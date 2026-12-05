@@ -4,14 +4,14 @@ import android.database.sqlite.SQLiteConstraintException
 import com.gardeningapp.data.entity.BedEntity
 import com.gardeningapp.data.entity.CropEntity
 import com.gardeningapp.data.entity.PlantingEntity
-import kotlinx.coroutines.test.runTest
-import org.junit.Test
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
 import java.time.LocalDate
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlinx.coroutines.test.runTest
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
 
 /** Checks the rules the database enforces on its own, bypassing the repository. */
 @RunWith(RobolectricTestRunner::class)

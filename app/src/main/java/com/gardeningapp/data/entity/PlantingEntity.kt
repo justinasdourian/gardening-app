@@ -57,7 +57,6 @@ data class PlantingEntity(
         copy(removedDate = date, activeMarker = activeMarkerFor(date))
 
     companion object {
-        fun activeMarkerFor(removedDate: LocalDate?): Boolean? =
-            if (removedDate == null) true else null
+        fun activeMarkerFor(removedDate: LocalDate?): Boolean? = if (removedDate == null) true else null
     }
 }

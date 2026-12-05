@@ -1,8 +1,8 @@
 package com.gardeningapp.data
 
-import org.junit.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import org.junit.Test
 
 class CropNamesTest {
     @Test

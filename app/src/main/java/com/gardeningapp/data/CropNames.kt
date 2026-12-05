@@ -16,6 +16,5 @@ object CropNames {
     fun cleanVariety(raw: String?): String? = raw?.let(::clean)?.takeIf { it.isNotEmpty() }
 
     /** Escapes LIKE wildcards so user input matches literally. Pair with ESCAPE '\'. */
-    fun escapeLike(raw: String): String =
-        raw.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+    fun escapeLike(raw: String): String = raw.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
 }

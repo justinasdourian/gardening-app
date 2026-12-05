@@ -5,9 +5,9 @@ import com.gardeningapp.data.dao.PlantingWithCropName
 import com.gardeningapp.data.entity.BedEntity
 import com.gardeningapp.data.entity.CropEntity
 import com.gardeningapp.data.entity.PlantingEntity
+import java.time.LocalDate
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
-import java.time.LocalDate
 
 /**
  * The UI's only entry point for garden data. Cleans and validates input; the database
@@ -138,8 +138,7 @@ class GardenRepository(private val db: GardenDatabase) {
         require(plantCount >= 1) { "Plant count must be at least 1" }
     }
 
-    private suspend fun requireBed(id: Long): BedEntity =
-        requireNotNull(beds.getById(id)) { "No bed with id $id" }
+    private suspend fun requireBed(id: Long): BedEntity = requireNotNull(beds.getById(id)) { "No bed with id $id" }
 
     private suspend fun requirePlanting(id: Long): PlantingEntity =
         requireNotNull(plantings.getById(id)) { "No planting with id $id" }
