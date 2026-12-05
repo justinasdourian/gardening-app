@@ -1,0 +1,79 @@
+package com.gardeningapp.ui.bed
+
+import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
+import com.gardeningapp.R
+import com.gardeningapp.data.Planting
+import com.gardeningapp.ui.components.DateField
+import com.gardeningapp.ui.theme.GardenTheme
+import com.gardeningapp.ui.theme.Spacing
+import java.time.LocalDate
+
+/** Asks when the crop came out, since clearing is often logged late. */
+@Composable
+fun ClearSquareDialog(
+    planting: Planting,
+    removedDate: LocalDate,
+    @StringRes errorRes: Int?,
+    onRemovedDateChange: (LocalDate) -> Unit,
+    onConfirm: () -> Unit,
+    onCancel: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    AlertDialog(
+        onDismissRequest = onCancel,
+        modifier = modifier,
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        title = { Text(stringResource(R.string.clear_title)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(Spacing.Large)) {
+                Text(
+                    text = stringResource(R.string.clear_body, planting.cropName.lowercase()),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                DateField(
+                    label = stringResource(R.string.clear_removed_on),
+                    date = removedDate,
+                    onDateChange = onRemovedDateChange,
+                    modifier = Modifier.fillMaxWidth(),
+                    // The data layer rejects removal before planting, so don't offer those dates.
+                    earliestDate = planting.plantedDate,
+                )
+                errorRes?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.error) }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onConfirm) {
+                Text(stringResource(R.string.clear_confirm), color = MaterialTheme.colorScheme.error)
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onCancel) { Text(stringResource(R.string.cancel)) }
+        },
+    )
+}
+
+@Preview
+@Composable
+private fun ClearSquareDialogPreview() {
+    GardenTheme {
+        ClearSquareDialog(
+            planting = BedPreviewData.garlic,
+            removedDate = BedPreviewData.today,
+            errorRes = null,
+            onRemovedDateChange = {},
+            onConfirm = {},
+            onCancel = {},
+        )
+    }
+}

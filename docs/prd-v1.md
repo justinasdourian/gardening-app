@@ -24,6 +24,8 @@ Anything not described in this PRD. Future ideas live in the [Gardening app back
 
 **Bed grid.** The home screen shows one 4x8 bed as 32 one-foot squares. Each planted square shows the first letter of its crop name. Empty squares look clearly empty.
 
+**Design.** The approved screen design, including the plant, view, edit and clear flows, is the [bed grid screen mockup](https://claude.ai/artifact/4NLRTsJ5EweDXj412C7iDM).
+
 **Plant a square.** Tap an empty square, pick or type a crop, optionally add a variety and plant count (defaults to 1), and set the planting date (defaults to today). One crop type per square.
 
 **View and edit a square.** Tap a planted square to see the crop and planting date. From there you can fix a mistake (edit crop or date) or clear the square when the crop comes out. Clearing asks for the removal date (defaults to today), since it's often logged late.

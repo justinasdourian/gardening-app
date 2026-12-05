@@ -154,6 +154,7 @@ private fun PlantingWithCropName.toModel() = Planting(
     bedId = planting.bedId,
     row = planting.rowIndex,
     column = planting.columnIndex,
+    cropId = planting.cropId,
     cropName = cropName,
     variety = planting.variety,
     plantCount = planting.plantCount,

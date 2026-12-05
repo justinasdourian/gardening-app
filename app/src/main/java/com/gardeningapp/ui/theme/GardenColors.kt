@@ -1,0 +1,23 @@
+package com.gardeningapp.ui.theme
+
+import androidx.compose.runtime.Immutable
+import androidx.compose.ui.graphics.Color
+
+/** Background and text color for one crop's squares. */
+@Immutable
+data class CropTint(val container: Color, val content: Color)
+
+/** Colors the bed needs beyond Material's color scheme. */
+@Immutable
+data class GardenColors(
+    val bedFrame: Color,
+    val soil: Color,
+    val selectedSquare: Color,
+    val cropTints: List<CropTint>,
+) {
+    /**
+     * A crop's tint, keyed on its id so a crop keeps its color for life and the first
+     * [cropTints] size crops all differ. Ids start at 1.
+     */
+    fun cropTint(cropId: Long): CropTint = cropTints[Math.floorMod(cropId - 1, cropTints.size.toLong()).toInt()]
+}
