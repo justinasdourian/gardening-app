@@ -5,16 +5,15 @@ import com.gardeningapp.data.dao.PlantingWithCropName
 import com.gardeningapp.data.entity.BedEntity
 import com.gardeningapp.data.entity.CropEntity
 import com.gardeningapp.data.entity.PlantingEntity
+import java.time.LocalDate
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
-import java.time.LocalDate
 
 /**
- * The single entry point the UI uses for garden data. Owns input normalization and
- * validation; the database enforces the invariants that matter most (one active planting
- * per square, unique crop names) as a backstop.
+ * The UI's only entry point for garden data. Cleans and validates input; the database
+ * enforces the same key rules as a backstop.
  *
- * Invalid input throws [IllegalArgumentException]; planting into a taken square throws
+ * Invalid input throws [IllegalArgumentException]. Planting into a taken square throws
  * [SquareOccupiedException].
  */
 class GardenRepository(private val db: GardenDatabase) {
@@ -24,13 +23,8 @@ class GardenRepository(private val db: GardenDatabase) {
 
     /** Returns the user's bed, creating the v1 default 4x8 bed on first run. */
     suspend fun getOrCreateDefaultBed(): Bed = db.withTransaction {
-        val existing = beds.getFirst()
-        val entity = existing ?: BedEntity(
-            name = DEFAULT_BED_NAME,
-            widthSquares = DEFAULT_BED_COLUMNS,
-            lengthSquares = DEFAULT_BED_ROWS,
-        ).let { it.copy(id = beds.insert(it)) }
-        entity.toModel()
+        val bed = beds.getFirst() ?: createDefaultBed()
+        bed.toModel()
     }
 
     /** Active plantings in a bed (one per occupied square), updated live. */
@@ -54,9 +48,9 @@ class GardenRepository(private val db: GardenDatabase) {
         plantedDate: LocalDate,
     ): Long = db.withTransaction {
         val bed = requireBed(bedId)
-        require(row in 0 until bed.lengthSquares) { "Row $row is outside bed ${bed.id}" }
-        require(column in 0 until bed.widthSquares) { "Column $column is outside bed ${bed.id}" }
-        require(plantCount >= 1) { "Plant count must be at least 1" }
+        require(row in 0 until bed.rowCount) { "Row $row is outside bed ${bed.id}" }
+        require(column in 0 until bed.columnCount) { "Column $column is outside bed ${bed.id}" }
+        requireValidPlantCount(plantCount)
         if (plantings.getActiveAt(bedId, row, column) != null) {
             throw SquareOccupiedException(bedId, row, column)
         }
@@ -84,9 +78,9 @@ class GardenRepository(private val db: GardenDatabase) {
         plantedDate: LocalDate,
     ) = db.withTransaction {
         val existing = requirePlanting(plantingId)
-        require(plantCount >= 1) { "Plant count must be at least 1" }
+        requireValidPlantCount(plantCount)
         existing.removedDate?.let { removed ->
-            require(!plantedDate.isAfter(removed)) { "Planted date can't be after removed date" }
+            require(plantedDate <= removed) { "Planted date can't be after removed date" }
         }
         val crop = getOrCreateCrop(cropName)
         plantings.update(
@@ -103,9 +97,7 @@ class GardenRepository(private val db: GardenDatabase) {
     suspend fun clearSquare(plantingId: Long, removedDate: LocalDate) = db.withTransaction {
         val existing = requirePlanting(plantingId)
         require(existing.removedDate == null) { "Planting $plantingId is already cleared" }
-        require(!removedDate.isBefore(existing.plantedDate)) {
-            "Removed date can't be before planted date"
-        }
+        require(removedDate >= existing.plantedDate) { "Removed date can't be before planted date" }
         plantings.update(existing.withRemovedDate(removedDate))
     }
 
@@ -114,38 +106,48 @@ class GardenRepository(private val db: GardenDatabase) {
         crops.suggestNames(CropNames.escapeLike(CropNames.key(prefix)), limit)
 
     /** Varieties used before with [cropName] that start with [prefix]. */
-    suspend fun suggestVarieties(
-        cropName: String,
-        prefix: String,
-        limit: Int = SUGGESTION_LIMIT,
-    ): List<String> {
+    suspend fun suggestVarieties(cropName: String, prefix: String, limit: Int = SUGGESTION_LIMIT): List<String> {
         val crop = crops.findByNormalizedName(CropNames.key(cropName)) ?: return emptyList()
-        return plantings.suggestVarieties(crop.id, CropNames.escapeLike(CropNames.clean(prefix)), limit)
+        val escapedPrefix = CropNames.escapeLike(CropNames.clean(prefix))
+        return plantings.suggestVarieties(crop.id, escapedPrefix, limit)
+    }
+
+    private suspend fun createDefaultBed(): BedEntity {
+        val bed = BedEntity(
+            name = DEFAULT_BED_NAME,
+            rowCount = DEFAULT_BED_ROW_COUNT,
+            columnCount = DEFAULT_BED_COLUMN_COUNT,
+        )
+        return bed.copy(id = beds.insert(bed))
     }
 
     private suspend fun getOrCreateCrop(rawName: String): CropEntity {
         val name = CropNames.clean(rawName)
         require(name.isNotEmpty()) { "Crop name can't be blank" }
         val key = CropNames.key(name)
-        return crops.findByNormalizedName(key)
-            ?: CropEntity(name = name, normalizedName = key).let { it.copy(id = crops.insert(it)) }
+        crops.findByNormalizedName(key)?.let { return it }
+        val crop = CropEntity(name = name, normalizedName = key)
+        return crop.copy(id = crops.insert(crop))
     }
 
-    private suspend fun requireBed(id: Long): BedEntity =
-        requireNotNull(beds.getById(id)) { "No bed with id $id" }
+    private fun requireValidPlantCount(plantCount: Int) {
+        require(plantCount >= 1) { "Plant count must be at least 1" }
+    }
+
+    private suspend fun requireBed(id: Long): BedEntity = requireNotNull(beds.getById(id)) { "No bed with id $id" }
 
     private suspend fun requirePlanting(id: Long): PlantingEntity =
         requireNotNull(plantings.getById(id)) { "No planting with id $id" }
 
     companion object {
         const val DEFAULT_BED_NAME = "Bed 1"
-        const val DEFAULT_BED_COLUMNS = 4
-        const val DEFAULT_BED_ROWS = 8
+        const val DEFAULT_BED_ROW_COUNT = 8
+        const val DEFAULT_BED_COLUMN_COUNT = 4
         const val SUGGESTION_LIMIT = 10
     }
 }
 
-private fun BedEntity.toModel() = Bed(id = id, name = name, columns = widthSquares, rows = lengthSquares)
+private fun BedEntity.toModel() = Bed(id = id, name = name, rowCount = rowCount, columnCount = columnCount)
 
 private fun PlantingWithCropName.toModel() = Planting(
     id = planting.id,

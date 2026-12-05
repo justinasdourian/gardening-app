@@ -1,0 +1,84 @@
+# Code style
+
+Code should be easy for the next reader to change, and that reader may be us in a year. Every rule here follows from that. If a machine can check a rule, CI checks it. The rest is enforced in review.
+
+## Glossary
+
+One name per concept, used the same way from the database to the UI. A new concept is added here before it shows up in code.
+
+| Term | Meaning |
+| --- | --- |
+| Bed | A raised bed, laid out as a grid of one-foot squares. Its size is `rowCount` × `columnCount`. |
+| Square | One cell of a bed, identified by `row` and `column` (zero-based). The `plantings` table stores these as `rowIndex`/`columnIndex`, because `ROW` is an SQL keyword. |
+| Crop | A kind of plant in the user's catalog, such as "Tomato". |
+| Variety | An optional cultivar name for a planting, such as "Cherokee Purple". |
+| Planting | One crop in one square, from `plantedDate` until `removedDate`. It is *active* while `removedDate` is null. |
+| Planned | An active planting whose `plantedDate` is after today. |
+| Clear | To end a planting by setting its `removedDate`. Rows are never deleted. |
+
+## Naming
+
+- Names say what a thing is or does. Avoid `Manager`, `Helper`, `Util`, `Data` and `Info` suffixes. Use only standard abbreviations (`id`, `db`, `ui`).
+- Booleans read as questions: `isPlanned`, `canSave`, `hasError`.
+- Composables are nouns (`PlantingFormSheet`). Event callbacks are `onX` (`onSave`, `onSquareClick`).
+- Constants are `UPPER_SNAKE_CASE` in a companion or at top level. Compose dimension constants are `PascalCase` private vals.
+
+## Structure
+
+- `data/` holds Room entities, DAOs, the database and `GardenRepository`. The UI uses `GardenRepository` and the models in `Models.kt` only, never entities or DAOs.
+- `ui/<feature>/` has one package per feature. Each feature has:
+  - `<Feature>Route`, the only composable that touches the view model.
+  - `<Feature>Screen`, which is stateless and takes state and callbacks.
+  - `<Feature>ViewModel`.
+  - `<Feature>UiState`, the state classes the screen renders.
+- `ui/components/` holds composables used by more than one feature. `ui/theme/` holds colors, type, spacing and shapes.
+- One public class or composable per file, with the file named after it. Private helpers live in the file of their only user.
+- Soft limits are 300 lines per file and 40 lines per function. Past either, split first. Keep it whole only if splitting hurts readability, and say why in the PR.
+
+## Comments and docs
+
+- Add KDoc to a public declaration when its name doesn't tell the whole story: units, ranges, nullability meaning, or what it throws. Skip KDoc that repeats the name.
+- Inline comments say *why*, never *what*. If code needs a comment to explain what it does, rename or restructure it.
+- Design decisions that had alternatives go in `docs/decisions.md`, newest first. Code links to the entry in one line and doesn't copy it.
+- README, decisions and this file are updated in the same PR as the code they describe.
+
+## Kotlin
+
+- No `!!` in app code. Use `?:`, `requireNotNull(x) { "why" }`, or restructure so the compiler knows. `!!` is fine in tests.
+- Prefer `val`, immutable `data class`es, and `sealed interface` for closed sets of states.
+- Use operators and Kotlin idioms over Java-style calls: `a <= b`, not `!a.isAfter(b)`; `list.isEmpty()`, not `list.size == 0`.
+- Validate at boundaries with `require` (bad arguments) and `check` (bad state). Messages are for developers and never shown to users.
+- Public functions with non-obvious return types declare them.
+- No dead code, commented-out code, or parameters "for later". Add them when there is a caller.
+
+## Compose UI
+
+- State is hoisted. Only the `Route` collects view model state. Everything below takes plain state and `onX` callbacks, so it can be previewed and tested in isolation.
+- Every public composable that emits UI takes `modifier: Modifier = Modifier` as its first optional parameter and applies it to its root.
+- Styling comes from the theme: `MaterialTheme.colorScheme`, `MaterialTheme.typography`, the app's extra colors (such as soil and bed frame), and `Spacing`. Outside `ui/theme`, there are no hex colors or `.sp` values. A one-off component dimension is a named private constant, not an inline number.
+- User-facing text lives in `res/values/strings.xml`, with `<plurals>` for counts. View models expose `@StringRes` ids or small sealed types for messages, never exception text.
+- Every screen and component has a `@Preview` with realistic data.
+- View models expose one `StateFlow<…UiState>` and public action functions. There are no test-only or `internal` copies of actions.
+
+## Tests
+
+- Test names are sentences in backticks: ``fun `clearing a square keeps its history`()``.
+- Separate arrange, act and assert with blank lines. Move repeated setup into small, well-named helpers in the test class.
+- Test through the public API only. To wait for async work, wait for the state it produces.
+- Use `kotlin.test` assertions (`assertEquals`, `assertFailsWith`, `assertContains`).
+- Pure logic gets plain JVM tests. Room and view models get Robolectric tests with an in-memory database. UI interactions get Compose UI tests.
+- Every bug fix comes with a test that fails without it.
+
+## Enforcement
+
+CI fails the build on any of these:
+
+| Check | Fix locally |
+| --- | --- |
+| Formatting and Compose rules (Spotless + ktlint, `android_studio` style, 120-character lines, `io.nlopez` Compose rules) | `./gradlew spotlessApply` |
+| Android lint, with warnings as errors (exceptions and reasons in `app/lint.xml`) | `./gradlew lintDebug` |
+| Kotlin compiler warnings, as errors | Fix the warning |
+| Unit tests | `./gradlew testDebugUnitTest` |
+| Room schema JSON committed | Commit `app/schemas` |
+
+Suppressing a check (`@Suppress`, a `lint.xml` entry, or a ktlint disable) needs a one-line comment saying why.

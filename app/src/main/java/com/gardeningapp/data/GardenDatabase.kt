@@ -14,13 +14,8 @@ import com.gardeningapp.data.entity.CropEntity
 import com.gardeningapp.data.entity.PlantingEntity
 
 /**
- * The app's local database.
- *
- * Schema rules (see docs/decisions.md):
- * - Every version's schema is exported to app/schemas and committed; CI fails otherwise.
- * - Every version bump ships a [Migration] in [MIGRATIONS] plus a migration test.
- * - Never use fallbackToDestructiveMigration: Auto Backup can restore an old database
- *   into a newer app, and a destructive fallback would wipe the garden.
+ * The app's local database. Every schema version bump needs a [Migration] in [MIGRATIONS]
+ * and a migration test. Never add a destructive fallback; see docs/decisions.md.
  */
 @Database(
     entities = [BedEntity::class, CropEntity::class, PlantingEntity::class],

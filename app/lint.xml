@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Lint warnings fail the build. Each disabled check says why. -->
+<lint>
+    <!-- Dependency upgrades are done on purpose, not whenever a new version ships. -->
+    <issue id="GradleDependency" severity="ignore" />
+    <issue id="NewerVersionAvailable" severity="ignore" />
+    <issue id="AndroidGradlePluginVersion" severity="ignore" />
+    <!-- targetSdk moves with deliberate testing, not with each new SDK release. -->
+    <issue id="OldTargetApi" severity="ignore" />
+    <!-- No launcher icon is designed yet. Remove this line when the app icon lands. -->
+    <issue id="MissingApplicationIcon" severity="ignore" />
+</lint>

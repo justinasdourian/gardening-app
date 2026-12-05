@@ -6,7 +6,7 @@
     "entities": [
       {
         "tableName": "beds",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `name` TEXT NOT NULL, `widthSquares` INTEGER NOT NULL, `lengthSquares` INTEGER NOT NULL)",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `name` TEXT NOT NULL, `rowCount` INTEGER NOT NULL, `columnCount` INTEGER NOT NULL)",
         "fields": [
           {
             "fieldPath": "id",
@@ -21,14 +21,14 @@
             "notNull": true
           },
           {
-            "fieldPath": "widthSquares",
-            "columnName": "widthSquares",
+            "fieldPath": "rowCount",
+            "columnName": "rowCount",
             "affinity": "INTEGER",
             "notNull": true
           },
           {
-            "fieldPath": "lengthSquares",
-            "columnName": "lengthSquares",
+            "fieldPath": "columnCount",
+            "columnName": "columnCount",
             "affinity": "INTEGER",
             "notNull": true
           }

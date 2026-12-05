@@ -1,30 +1,30 @@
 package com.gardeningapp.data
 
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
 import org.junit.Test
 
 class CropNamesTest {
     @Test
-    fun cleanTrimsAndCollapsesWhitespace() {
+    fun `clean trims and collapses whitespace`() {
         assertEquals("Cherry Tomato", CropNames.clean("  Cherry \t  Tomato \n"))
     }
 
     @Test
-    fun keyIsCaseInsensitive() {
+    fun `key ignores case and surrounding whitespace`() {
         assertEquals(CropNames.key("Tomato"), CropNames.key(" tomato "))
         assertEquals(CropNames.key("BASIL"), CropNames.key("basil"))
     }
 
     @Test
-    fun blankVarietyBecomesNull() {
+    fun `a blank variety becomes null`() {
         assertNull(CropNames.cleanVariety("   "))
         assertNull(CropNames.cleanVariety(null))
         assertEquals("Cherokee Purple", CropNames.cleanVariety(" Cherokee  Purple "))
     }
 
     @Test
-    fun escapeLikeEscapesWildcards() {
+    fun `escapeLike escapes LIKE wildcards and the escape character`() {
         assertEquals("50\\%\\_off\\\\", CropNames.escapeLike("50%_off\\"))
     }
 }

@@ -9,10 +9,7 @@ import com.gardeningapp.data.entity.PlantingEntity
 import kotlinx.coroutines.flow.Flow
 
 /** A planting joined with its crop's display name. */
-data class PlantingWithCropName(
-    @Embedded val planting: PlantingEntity,
-    val cropName: String,
-)
+data class PlantingWithCropName(@Embedded val planting: PlantingEntity, val cropName: String)
 
 @Dao
 interface PlantingDao {

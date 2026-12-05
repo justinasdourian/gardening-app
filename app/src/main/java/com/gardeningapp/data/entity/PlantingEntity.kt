@@ -8,16 +8,10 @@ import java.time.LocalDate
 
 /**
  * One crop planted in one square of a bed, from [plantedDate] until [removedDate].
+ * Rows are never deleted: clearing a square sets [removedDate], so this table is also the history.
  *
- * Clearing a square sets [removedDate]; rows are never deleted, so this table is also the
- * planting history that harvest, yield and rotation features will read.
- *
- * [activeMarker] exists only to let SQLite enforce "one active planting per square":
- * it is `true` while the planting is in the ground and `null` once removed. The unique
- * index on (bedId, rowIndex, columnIndex, activeMarker) then allows any number of removed
- * plantings per square (SQLite treats NULLs as distinct) but only one active one.
- * The value is derived from [removedDate] and checked in `init`, so it can't drift.
- * See docs/decisions.md for why this beats a partial index under Room.
+ * [activeMarker] is `true` while the planting is in the ground and `null` once removed. It exists
+ * only so a unique index can allow one active planting per square; see docs/decisions.md.
  */
 @Entity(
     tableName = "plantings",
@@ -63,7 +57,6 @@ data class PlantingEntity(
         copy(removedDate = date, activeMarker = activeMarkerFor(date))
 
     companion object {
-        fun activeMarkerFor(removedDate: LocalDate?): Boolean? =
-            if (removedDate == null) true else null
+        fun activeMarkerFor(removedDate: LocalDate?): Boolean? = if (removedDate == null) true else null
     }
 }

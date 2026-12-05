@@ -2,15 +2,23 @@
 
 Newest first. Each entry records what we decided and why, so we don't relitigate it later.
 
+## 2026-12-05: Code conventions and CI enforcement
+
+Conventions live in `docs/code-style.md`, and `CLAUDE.md` imports them so every coding session loads them. CI fails on formatting (Spotless + ktlint 1.8 with the `io.nlopez` Compose rules), Android lint warnings, and Kotlin compiler warnings. Machine-checkable rules are checked by machines, so review can focus on design.
+
+detekt isn't used. Its stable 1.x line targets Kotlin 2.0 and 2.x is still alpha, so it would add a second rule set that lags the compiler. File and function size limits are review rules for now. Revisit when detekt 2.0 is stable.
+
+A bed's size was renamed from `widthSquares`/`lengthSquares` to `rowCount`/`columnCount` so the table, model and UI use one vocabulary. Schema v1 was edited in place because no build with data has shipped. From the first install on, schema changes need migrations.
+
 ## 2026-12-05: Data layer design (v1)
 
-**Tables.** `beds`, `crops`, `plantings`, as in the PRD. Squares have no table; a planting's bed, row and column identify its square. Rows and columns are zero-based; the default bed is 4 columns by 8 rows. Foreign keys use RESTRICT, so deleting a bed or crop can never silently delete planting history.
+**Tables.** `beds`, `crops`, `plantings`, as in the PRD. Squares have no table; a planting's bed, row and column identify its square. A bed's size is `rowCount` × `columnCount`; rows and columns are zero-based; the default bed is 8 rows by 4 columns. Foreign keys use RESTRICT, so deleting a bed or crop can never silently delete planting history.
 
 **One active planting per square.** SQLite supports partial unique indexes (`WHERE removedDate IS NULL`), but Room can't declare them, and Room's schema check after a migration fails on any index it didn't create. Instead, `plantings` has an `activeMarker` column: `1` while the crop is in the ground, `NULL` once removed. A normal unique index on (bed, row, column, activeMarker) allows unlimited history per square but only one active planting, because SQLite treats NULLs as distinct. The entity derives the marker from `removedDate` and rejects inconsistent values, so the two can't drift. The repository also checks occupancy first so the UI gets a clear `SquareOccupiedException`.
 
 **Dates.** Stored as ISO-8601 text (`2026-04-15`) via a `LocalDate` converter. No time or zone, so nothing shifts; text sorts correctly and is readable when debugging.
 
-**Crop names.** Input is trimmed and internal whitespace collapsed. A separate `normalizedName` column (lowercased) has a unique index and drives matching, so "Tomato", " tomato" and "TOMATO" are one crop. The first spelling entered is the one displayed. Variety gets the same cleanup, and blank becomes empty.
+**Crop names.** Input is trimmed and internal whitespace collapsed. A separate `normalizedName` column (lowercased) has a unique index and drives matching, so "Tomato", " tomato" and "TOMATO" are one crop. The first spelling entered is the one displayed. Variety gets the same cleanup, and a blank variety is stored as null.
 
 **Autocomplete.** Crop suggestions only include crops used by at least one planting, so a corrected typo drops out without needing a delete feature. Variety suggestions are scoped to the chosen crop and deduplicated case-insensitively.
 
