@@ -1,0 +1,606 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Yard map</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+input{font-family:inherit}
+button{font-family:inherit}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #F8FAF2; font-family: Roboto, system-ui, sans-serif; color: #1A1C18">
+
+  <header style="position: absolute; left: 0; right: 0; top: 0; height: 72px; box-sizing: border-box; padding: 0 12px 0 20px; display: flex; align-items: center; justify-content: space-between; background: {{headerBg}}; border-bottom: 1px solid #DDE3D5; z-index: 3">
+    <div style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+      <h1 style="margin: 0; font-size: 22px; font-weight: 400">{{title}}</h1>
+      <span style="font-size: 13px; color: #43483F">{{summary}}</span>
+    </div>
+    <sc-if value="{{isArrange}}" hint-placeholder-val="{{ false }}">
+      <button onClick="{{exitArrange}}" style="height: 40px; padding: 0 20px; border: 0; border-radius: 20px; background: #3B6939; color: #FFFFFF; font-size: 14px; font-weight: 500; cursor: pointer">Done</button>
+    </sc-if>
+  </header>
+
+  <div onPointerDown="{{onDown}}" onPointerMove="{{onMove}}" onPointerUp="{{onUp}}" onPointerCancel="{{onCancel}}" onWheel="{{onWheel}}" style="position: absolute; left: 0; top: 72px; width: 390px; height: 772px; overflow: hidden; touch-action: none; user-select: none; cursor: {{cursor}}; background-color: {{mapBg}}; background-image: radial-gradient(circle, {{dot}} 1.1px, transparent 1.6px); background-size: {{dotSize}}px {{dotSize}}px; background-position: {{dotX}}px {{dotY}}px">
+    <sc-for list="{{beds}}" as="b" hint-placeholder-count="6">
+      <div style="position: absolute; left: {{b.left}}px; top: {{b.tagTop}}px; max-width: {{b.tagMax}}px; height: 18px; line-height: 18px; padding: 0 6px; box-sizing: border-box; border-radius: 4px; background: rgba(248,250,242,0.92); font-size: 12px; font-weight: {{b.tagWeight}}; color: {{b.tagColor}}; white-space: nowrap; overflow: hidden; transition: {{tr}}; z-index: {{b.z}}">{{b.tagText}}</div>
+      <div aria-label="{{b.aria}}" style="position: absolute; left: {{b.left}}px; top: {{b.top}}px; width: {{b.W}}px; height: {{b.H}}px; border-radius: {{b.rad}}px; background: #6B4F3A; outline: {{b.outline}}; outline-offset: 3px; box-shadow: {{b.shadow}}; opacity: {{b.opacity}}; transition: {{tr}}; z-index: {{b.z}}">
+        <sc-for list="{{b.squares}}" as="sq" hint-placeholder-count="12">
+          <div style="position: absolute; left: {{sq.left}}px; top: {{sq.top}}px; width: {{sq.w}}px; height: {{sq.h}}px; box-sizing: border-box; border-radius: {{sq.rad}}px; background: {{sq.bg}}; color: {{sq.fg}}; border: {{sq.border}}; outline: {{sq.outline}}; outline-offset: -1px; font-size: {{sq.fs}}px; font-weight: 500; display: flex; align-items: center; justify-content: center; transition: {{tr}}">{{sq.letter}}</div>
+        </sc-for>
+      </div>
+    </sc-for>
+  </div>
+
+  <sc-if value="{{showBanner}}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; left: 12px; right: 12px; top: 84px; min-height: 48px; box-sizing: border-box; padding: 6px 6px 6px 16px; border-radius: 12px; background: #FFDDB3; color: #2A1800; display: flex; align-items: center; gap: 8px; font-size: 14px; z-index: 4">
+      <span style="flex: 1">{{bannerText}}</span>
+      <sc-if value="{{bannerCanRemove}}" hint-placeholder-val="{{ false }}">
+        <button onClick="{{bannerRemove}}" style="height: 36px; padding: 0 12px; border: 0; border-radius: 18px; background: transparent; color: #8C1D18; font-size: 14px; font-weight: 500; cursor: pointer">Remove</button>
+      </sc-if>
+      <button aria-label="Dismiss" onClick="{{closeBanner}}" style="width: 36px; height: 36px; border: 0; border-radius: 18px; background: transparent; color: #2A1800; display: flex; align-items: center; justify-content: center; cursor: pointer">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+      </button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{isEmpty}}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; left: 32px; right: 32px; top: 280px; padding: 28px 24px; box-sizing: border-box; border-radius: 24px; background: #EEF2E8; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; z-index: 4">
+      <div aria-hidden="true" style="width: 88px; height: 56px; padding: 4px; box-sizing: border-box; border-radius: 8px; background: #6B4F3A; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px">
+        <div style="background: #DCCBB3; border-radius: 3px"></div><div style="background: #DCCBB3; border-radius: 3px"></div><div style="background: #CDE8C4; border-radius: 3px"></div><div style="background: #DCCBB3; border-radius: 3px"></div>
+        <div style="background: #DCCBB3; border-radius: 3px"></div><div style="background: #F5D7E1; border-radius: 3px"></div><div style="background: #DCCBB3; border-radius: 3px"></div><div style="background: #DCCBB3; border-radius: 3px"></div>
+      </div>
+      <h2 style="margin: 4px 0 0; font-size: 22px; font-weight: 400">Start your yard</h2>
+      <p style="margin: 0; font-size: 14px; line-height: 20px; color: #43483F">Add a bed for each one in your garden, then drag them to where they really sit.</p>
+      <button onClick="{{openAdd}}" style="margin-top: 8px; height: 48px; padding: 0 24px; border: 0; border-radius: 24px; background: #3B6939; color: #FFFFFF; font-size: 15px; font-weight: 500; display: flex; align-items: center; gap: 8px; cursor: pointer">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+        Add your first bed
+      </button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{showGardenControls}}" hint-placeholder-val="{{ true }}">
+    <div style="position: absolute; right: 16px; bottom: 88px; display: flex; flex-direction: column; border-radius: 14px; background: #F8FAF2; border: 1px solid #C3C8BB; overflow: hidden; z-index: 4">
+      <button aria-label="Zoom in" onClick="{{zoomIn}}" style="width: 48px; height: 44px; border: 0; background: transparent; color: #1A1C18; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
+      <button aria-label="Zoom out" onClick="{{zoomOut}}" style="width: 48px; height: 44px; border: 0; border-top: 1px solid #DDE3D5; background: transparent; color: #1A1C18; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"></path></svg></button>
+      <button aria-label="Fit all beds" onClick="{{fitAll}}" style="width: 48px; height: 44px; border: 0; border-top: 1px solid #DDE3D5; background: transparent; color: #1A1C18; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"></path></svg></button>
+    </div>
+    <button onClick="{{openAdd}}" style="position: absolute; right: 16px; bottom: 20px; height: 56px; padding: 0 20px 0 16px; border: 0; border-radius: 16px; background: #CDE8C4; color: #0B2009; font-size: 15px; font-weight: 500; display: flex; align-items: center; gap: 10px; box-shadow: 0 3px 8px rgba(0,0,0,0.18); cursor: pointer; z-index: 4">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+      Add bed
+    </button>
+  </sc-if>
+
+  <sc-if value="{{showArrangeBar}}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; left: 12px; right: 12px; bottom: 16px; padding: 12px 8px 8px 16px; border-radius: 16px; background: #EEF2E8; box-shadow: 0 3px 10px rgba(0,0,0,0.18); display: flex; align-items: center; gap: 4px; z-index: 4">
+      <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; padding-bottom: 4px">
+        <strong style="font-size: 16px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{sb.name}}</strong>
+        <span style="font-size: 13px; color: #43483F; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{sb.size}} · {{sb.counts}}</span>
+      </div>
+      <button onClick="{{rotateSel}}" style="width: 64px; height: 56px; border: 0; border-radius: 12px; background: transparent; color: #1A1C18; font-size: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; cursor: pointer">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"></path></svg>Rotate</button>
+      <button onClick="{{renameSel}}" style="width: 64px; height: 56px; border: 0; border-radius: 12px; background: transparent; color: #1A1C18; font-size: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; cursor: pointer">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM13 7l4 4"></path></svg>Rename</button>
+      <button onClick="{{removeSel}}" style="width: 64px; height: 56px; border: 0; border-radius: 12px; background: transparent; color: #A4161A; font-size: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; cursor: pointer">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"></path></svg>Remove</button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{hasSnack}}" hint-placeholder-val="{{ false }}">
+    <div role="status" style="position: absolute; left: 16px; right: 16px; bottom: {{snackBottom}}px; padding: 14px 16px; border-radius: 8px; background: #2F312D; color: #F0F1EA; font-size: 14px; line-height: 20px; box-shadow: 0 3px 8px rgba(0,0,0,0.25); z-index: 6">{{snack}}</div>
+  </sc-if>
+
+  <sc-if value="{{showScrim}}" hint-placeholder-val="{{ false }}">
+    <button aria-label="Close" onClick="{{closeSheet}}" style="position: absolute; inset: 0; border: 0; background: rgba(0,0,0,0.32); cursor: default; z-index: 7"></button>
+  </sc-if>
+
+  <sc-if value="{{showAdd}}" hint-placeholder-val="{{ false }}">
+    <section style="position: absolute; left: 0; right: 0; bottom: 0; background: #EEF2E8; border-radius: 28px 28px 0 0; padding: 12px 24px 24px; display: flex; flex-direction: column; gap: 16px; z-index: 8">
+      <div style="width: 32px; height: 4px; border-radius: 2px; background: #73796E; align-self: center; opacity: 0.5"></div>
+      <h2 style="margin: 0; font-size: 22px; font-weight: 400">Add a bed</h2>
+      <label style="display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: #43483F">Name
+        <input value="{{add.name}}" onChange="{{onAddName}}" maxlength="30" style="height: 52px; box-sizing: border-box; padding: 0 14px; border: 1px solid #73796E; border-radius: 6px; background: #F8FAF2; font-size: 16px; color: #1A1C18"/>
+      </label>
+      <div style="display: flex; gap: 20px; align-items: center">
+        <div style="display: flex; flex-direction: column; gap: 12px">
+          <div style="display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: #43483F">Width (ft)
+            <div style="display: flex; align-items: center; height: 52px; border: 1px solid #73796E; border-radius: 6px; background: #F8FAF2">
+              <button aria-label="Narrower" onClick="{{wDec}}" disabled="{{wMin}}" style="width: 48px; height: 50px; border: 0; background: transparent; font-size: 22px; color: {{wDecColor}}; cursor: pointer">−</button>
+              <span style="width: 36px; text-align: center; font-size: 16px; color: #1A1C18">{{add.w}}</span>
+              <button aria-label="Wider" onClick="{{wInc}}" disabled="{{wMax}}" style="width: 48px; height: 50px; border: 0; background: transparent; font-size: 22px; color: {{wIncColor}}; cursor: pointer">+</button>
+            </div>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: #43483F">Length (ft)
+            <div style="display: flex; align-items: center; height: 52px; border: 1px solid #73796E; border-radius: 6px; background: #F8FAF2">
+              <button aria-label="Shorter" onClick="{{lDec}}" disabled="{{lMin}}" style="width: 48px; height: 50px; border: 0; background: transparent; font-size: 22px; color: {{lDecColor}}; cursor: pointer">−</button>
+              <span style="width: 36px; text-align: center; font-size: 16px; color: #1A1C18">{{add.l}}</span>
+              <button aria-label="Longer" onClick="{{lInc}}" disabled="{{lMax}}" style="width: 48px; height: 50px; border: 0; background: transparent; font-size: 22px; color: {{lIncColor}}; cursor: pointer">+</button>
+            </div>
+          </div>
+        </div>
+        <div style="flex: 1; height: 136px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px">
+          <div aria-hidden="true" style="width: {{prevW}}px; height: {{prevH}}px; box-sizing: border-box; padding: 2px; border-radius: 3px; background: #6B4F3A; background-image: linear-gradient(#DCCBB3, #DCCBB3); background-clip: content-box"></div>
+          <span style="font-size: 13px; color: #43483F">{{addSquares}}</span>
+        </div>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px">
+        <sc-for list="{{presets}}" as="pr" hint-placeholder-count="4">
+          <button onClick="{{pr.pick}}" style="height: 32px; padding: 0 12px; border: 1px solid #73796E; border-radius: 8px; background: {{pr.bg}}; font-size: 14px; color: #1A1C18; cursor: pointer">{{pr.label}}</button>
+        </sc-for>
+      </div>
+      <p style="margin: 0; font-size: 12px; line-height: 16px; color: #43483F">1 to 10 ft per side. A bed's size can't be changed later.</p>
+      <div style="display: flex; justify-content: flex-end; gap: 8px">
+        <button onClick="{{closeSheet}}" style="height: 44px; padding: 0 16px; border: 0; border-radius: 22px; background: transparent; color: #3B6939; font-size: 14px; font-weight: 500; cursor: pointer">Cancel</button>
+        <button onClick="{{confirmAdd}}" disabled="{{addDisabled}}" style="height: 44px; padding: 0 24px; border: 0; border-radius: 22px; background: {{addBg}}; color: {{addFg}}; font-size: 14px; font-weight: 500; cursor: pointer">Add bed</button>
+      </div>
+    </section>
+  </sc-if>
+
+  <sc-if value="{{showView}}" hint-placeholder-val="{{ false }}">
+    <section style="position: absolute; left: 0; right: 0; bottom: 0; background: #EEF2E8; border-radius: 28px 28px 0 0; padding: 12px 24px 28px; display: flex; flex-direction: column; gap: 18px; z-index: 8">
+      <div style="width: 32px; height: 4px; border-radius: 2px; background: #73796E; align-self: center; opacity: 0.5"></div>
+      <span style="font-size: 12px; color: #43483F; margin-bottom: -10px">{{where}}</span>
+      <div style="display: flex; align-items: center; gap: 16px">
+        <div style="width: 56px; height: 56px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 26px; font-weight: 500; background: {{v.bg}}; color: {{v.fg}}; border: {{v.border}}; box-sizing: border-box">{{v.letter}}</div>
+        <div style="display: flex; flex-direction: column; gap: 2px">
+          <h2 style="margin: 0; font-size: 22px; font-weight: 400">{{v.crop}}</h2>
+          <span style="font-size: 14px; color: #43483F">{{v.variety}}</span>
+        </div>
+      </div>
+      <dl style="margin: 0; display: grid; grid-template-columns: 110px 1fr; row-gap: 10px; font-size: 16px">
+        <dt style="color: #43483F">Plants</dt><dd style="margin: 0">{{v.count}}</dd>
+        <dt style="color: #43483F">{{v.dateLabel}}</dt><dd style="margin: 0">{{v.date}}</dd>
+        <dt style="color: #43483F">{{v.ageLabel}}</dt><dd style="margin: 0">{{v.age}}</dd>
+      </dl>
+      <div style="display: flex; justify-content: space-between; align-items: center">
+        <button onClick="{{startClear}}" style="height: 44px; padding: 0 16px; border: 0; border-radius: 22px; background: transparent; color: #A4161A; font-size: 14px; font-weight: 500; cursor: pointer">Clear square</button>
+        <button onClick="{{startEdit}}" style="height: 44px; padding: 0 24px; border: 0; border-radius: 22px; background: #CDE8C4; color: #0B2009; font-size: 14px; font-weight: 500; cursor: pointer">Edit</button>
+      </div>
+    </section>
+  </sc-if>
+
+  <sc-if value="{{showForm}}" hint-placeholder-val="{{ false }}">
+    <section style="position: absolute; left: 0; right: 0; bottom: 0; background: #EEF2E8; border-radius: 28px 28px 0 0; padding: 12px 24px 24px; display: flex; flex-direction: column; gap: 14px; z-index: 8">
+      <div style="width: 32px; height: 4px; border-radius: 2px; background: #73796E; align-self: center; opacity: 0.5"></div>
+      <div style="display: flex; flex-direction: column; gap: 2px">
+        <span style="font-size: 12px; color: #43483F">{{where}}</span>
+        <h2 style="margin: 0; font-size: 22px; font-weight: 400">{{formTitle}}</h2>
+      </div>
+      <label style="display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: #43483F">Crop
+        <input value="{{form.crop}}" onChange="{{onCrop}}" placeholder="e.g. Tomato" style="height: 52px; box-sizing: border-box; padding: 0 14px; border: 1px solid #73796E; border-radius: 6px; background: #F8FAF2; font-size: 16px; color: #1A1C18"/>
+      </label>
+      <sc-if value="{{hasCropChips}}" hint-placeholder-val="{{ true }}">
+        <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: -4px">
+          <sc-for list="{{cropChips}}" as="chip" hint-placeholder-count="4">
+            <button onClick="{{chip.pick}}" style="height: 32px; padding: 0 12px; border: 1px solid #73796E; border-radius: 8px; background: transparent; font-size: 14px; color: #1A1C18; cursor: pointer">{{chip.label}}</button>
+          </sc-for>
+        </div>
+      </sc-if>
+      <label style="display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: #43483F">Variety (optional)
+        <input value="{{form.variety}}" onChange="{{onVariety}}" placeholder="e.g. Cherokee Purple" style="height: 52px; box-sizing: border-box; padding: 0 14px; border: 1px solid #73796E; border-radius: 6px; background: #F8FAF2; font-size: 16px; color: #1A1C18"/>
+      </label>
+      <div style="display: flex; gap: 16px; align-items: flex-start">
+        <div style="display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: #43483F">Plants
+          <div style="display: flex; align-items: center; height: 52px; border: 1px solid #73796E; border-radius: 6px; background: #F8FAF2">
+            <button aria-label="Fewer plants" onClick="{{dec}}" style="width: 44px; height: 50px; border: 0; background: transparent; font-size: 22px; color: #1A1C18; cursor: pointer">−</button>
+            <span style="width: 32px; text-align: center; font-size: 16px; color: #1A1C18">{{form.count}}</span>
+            <button aria-label="More plants" onClick="{{inc}}" style="width: 44px; height: 50px; border: 0; background: transparent; font-size: 22px; color: #1A1C18; cursor: pointer">+</button>
+          </div>
+        </div>
+        <label style="flex: 1; display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: #43483F">Planting date
+          <input type="date" value="{{form.planted}}" onChange="{{onDate}}" style="height: 52px; box-sizing: border-box; padding: 0 12px; border: 1px solid #73796E; border-radius: 6px; background: #F8FAF2; font-size: 16px; color: #1A1C18"/>
+          <span style="font-size: 12px; color: #3B6939; min-height: 16px">{{dateHelper}}</span>
+        </label>
+      </div>
+      <div style="display: flex; justify-content: flex-end; gap: 8px">
+        <button onClick="{{cancelForm}}" style="height: 44px; padding: 0 16px; border: 0; border-radius: 22px; background: transparent; color: #3B6939; font-size: 14px; font-weight: 500; cursor: pointer">Cancel</button>
+        <button onClick="{{save}}" disabled="{{saveDisabled}}" style="height: 44px; padding: 0 24px; border: 0; border-radius: 22px; background: {{saveBg}}; color: {{saveFg}}; font-size: 14px; font-weight: 500; cursor: pointer">Save</button>
+      </div>
+    </section>
+  </sc-if>
+
+  <sc-if value="{{showDialog}}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; inset: 0; background: rgba(0,0,0,0.32); display: flex; align-items: center; justify-content: center; z-index: 9">
+      <section role="dialog" aria-label="{{dlg.title}}" style="width: 320px; box-sizing: border-box; background: #EEF2E8; border-radius: 28px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+        <h2 style="margin: 0; font-size: 24px; font-weight: 400">{{dlg.title}}</h2>
+        <p style="margin: 0; font-size: 14px; color: #43483F; line-height: 20px">{{dlg.body}}</p>
+        <sc-if value="{{dlg.hasDate}}" hint-placeholder-val="{{ false }}">
+          <label style="display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: #43483F">Removed on
+            <input type="date" value="{{clearDate}}" onChange="{{onClearDate}}" style="height: 52px; box-sizing: border-box; padding: 0 12px; border: 1px solid #73796E; border-radius: 6px; background: #F8FAF2; font-size: 16px; color: #1A1C18"/>
+          </label>
+        </sc-if>
+        <sc-if value="{{dlg.hasName}}" hint-placeholder-val="{{ false }}">
+          <label style="display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: #43483F">Name
+            <input value="{{renameText}}" onChange="{{onRename}}" maxlength="30" style="height: 52px; box-sizing: border-box; padding: 0 14px; border: 1px solid #73796E; border-radius: 6px; background: #F8FAF2; font-size: 16px; color: #1A1C18"/>
+          </label>
+        </sc-if>
+        <div style="display: flex; justify-content: flex-end; gap: 8px">
+          <sc-if value="{{dlg.hasSecondary}}" hint-placeholder-val="{{ true }}">
+            <button onClick="{{dlg.secondary}}" style="height: 44px; padding: 0 16px; border: 0; border-radius: 22px; background: transparent; color: #3B6939; font-size: 14px; font-weight: 500; cursor: pointer">{{dlg.secondaryLabel}}</button>
+          </sc-if>
+          <button onClick="{{dlg.primary}}" style="height: 44px; padding: 0 16px; border: 0; border-radius: 22px; background: transparent; color: {{dlg.primaryColor}}; font-size: 14px; font-weight: 500; cursor: pointer">{{dlg.primaryLabel}}</button>
+        </div>
+      </section>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"scenario":{"editor":"enum","options":["My yard","New user","Full yard (20 beds)"],"default":"My yard"},"$preview":{"width":390,"height":844}}'>
+var VW = 390, VH = 772, MINP = 8, MAXP = 72, LETTERS_AT = 28, TODAY = '2026-12-05';
+var TINTS = [['#CDE8C4','#0B2009'],['#D3E4F5','#0D2E4D'],['#F5D7E1','#4F1028'],['#E3DAF4','#2E1A5C'],['#F1E9B5','#3D3500'],['#C9EAE3','#0A3A33'],['#F6D9CB','#4E1C08'],['#E1E6C3','#2C3300']];
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.g = null; this.lp = null; this.snT = null;
+    this.state = this.initial(props.scenario || 'My yard');
+  }
+  componentDidUpdate(prev) {
+    if ((prev.scenario || 'My yard') !== (this.props.scenario || 'My yard')) this.setState(this.initial(this.props.scenario || 'My yard'));
+  }
+  componentWillUnmount() { clearTimeout(this.lp); clearTimeout(this.snT); }
+
+  initial(scn) {
+    var beds = [], p = {};
+    var put = function (id, cells, crop, variety, count, planted) { cells.forEach(function (rc) { p[id + ':' + rc[0] + '-' + rc[1]] = { crop: crop, variety: variety, count: count, planted: planted }; }); };
+    if (scn === 'My yard') {
+      beds = [
+        { id: 1, name: 'Garlic bed', w: 4, l: 8, x: 0, y: 0, rot: 0, hist: true },
+        { id: 2, name: 'Bed 2', w: 4, l: 8, x: 6, y: 0, rot: 0, hist: true },
+        { id: 3, name: 'Herbs', w: 2, l: 6, x: 0, y: 10, rot: 90, hist: true },
+        { id: 4, name: 'Bed 4', w: 4, l: 4, x: 12, y: 0, rot: 0, hist: true },
+        { id: 5, name: 'Strawberries', w: 3, l: 8, x: 8, y: 10, rot: 90, hist: true },
+        { id: 6, name: 'Bed 6', w: 3, l: 3, x: 12, y: 6, rot: 0, hist: false }
+      ];
+      put(1, [[0,0],[0,1],[0,2],[0,3],[1,0],[1,1],[1,2],[1,3]], 'Garlic', 'Music', 9, '2026-10-20');
+      put(1, [[2,0],[2,1]], 'Kale', 'Lacinato', 1, '2026-09-01');
+      put(1, [[2,2],[2,3]], 'Spinach', 'Bloomsdale', 9, '2026-10-05');
+      put(1, [[3,0],[3,1]], 'Shallot', '', 4, '2026-10-20');
+      put(1, [[4,0],[4,1]], 'Carrot', 'Danvers', 16, '2026-09-15');
+      put(1, [[7,0],[7,1]], 'Peas', 'Sugar Snap', 8, '2027-02-15');
+      put(2, [[0,0],[0,1],[0,2],[0,3]], 'Peas', 'Sugar Snap', 8, '2027-02-20');
+      put(2, [[2,0],[2,1],[2,2],[2,3]], 'Lettuce', 'Buttercrunch', 4, '2026-10-12');
+      put(2, [[3,0],[3,1]], 'Onion', 'Walla Walla', 9, '2026-10-01');
+      put(3, [[0,0],[0,1]], 'Parsley', 'Italian', 1, '2026-08-20');
+      put(3, [[1,0]], 'Thyme', '', 1, '2026-05-01');
+      put(3, [[1,1]], 'Chives', '', 4, '2026-05-01');
+      put(3, [[2,0]], 'Sage', '', 1, '2026-05-01');
+      put(5, [[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[0,1],[1,1],[2,1],[3,1],[4,1],[5,1]], 'Strawberry', 'Albion', 1, '2026-04-10');
+    } else if (scn !== 'New user') {
+      for (var i = 0; i < 20; i++) {
+        beds.push({ id: i + 1, name: 'Bed ' + (i + 1), w: 4, l: 4, x: (i % 5) * 5, y: Math.floor(i / 5) * 6, rot: 0, hist: true });
+        put(i + 1, [[0,0],[0,1],[0,2],[0,3]], 'Garlic', 'Music', 9, '2026-10-20');
+      }
+    }
+    var nextNo = beds.length + 1;
+    return Object.assign({
+      beds: beds, p: p, nextId: nextNo, nextNo: nextNo,
+      mode: 'garden', sel: null, sheet: null, sq: null, editing: false,
+      form: { crop: '', variety: '', count: 1, planted: TODAY }, clearDate: TODAY,
+      drag: null, snack: '', highlight: null, renameText: '', anim: false,
+      add: { name: '', w: 4, l: 8 },
+      catalog: ['Garlic','Kale','Spinach','Shallot','Lettuce','Carrot','Onion','Peas','Parsley','Thyme','Chives','Sage','Strawberry','Tomato','Basil','Pepper']
+    }, this.fitView(beds));
+  }
+
+  fp(b) { return b.rot % 180 === 0 ? { fw: b.w, fh: b.l } : { fw: b.l, fh: b.w }; }
+  clamp(v) { return Math.max(MINP, Math.min(MAXP, v)); }
+  frame(minX, minY, bw, bh) {
+    var top = 44, bottom = VH - 100, side = 24;
+    var ppf = this.clamp(Math.min((VW - 2 * side) / bw, (bottom - top) / bh));
+    return { ppf: ppf, ox: (VW - bw * ppf) / 2 - minX * ppf, oy: top + ((bottom - top) - bh * ppf) / 2 - minY * ppf };
+  }
+  fitView(beds) {
+    if (!beds.length) return { ppf: 24, ox: VW / 2, oy: VH / 2 };
+    var self = this, x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    beds.forEach(function (b) { var f = self.fp(b); x0 = Math.min(x0, b.x); y0 = Math.min(y0, b.y); x1 = Math.max(x1, b.x + f.fw); y1 = Math.max(y1, b.y + f.fh); });
+    return this.frame(x0, y0, x1 - x0, y1 - y0);
+  }
+  fitBed(b) { var f = this.fp(b); return this.frame(b.x, b.y, f.fw, f.fh); }
+  overlaps(c, ignoreId, beds, pad) {
+    var self = this, cf = this.fp(c), m = pad || 0;
+    return beds.some(function (b) {
+      if (b.id === ignoreId) return false;
+      var f = self.fp(b);
+      return c.x < b.x + f.fw + m && b.x - m < c.x + cf.fw && c.y < b.y + f.fh + m && b.y - m < c.y + cf.fh;
+    });
+  }
+  toCell(b, r, c) {
+    if (b.rot === 90) return { dx: b.l - 1 - r, dy: c };
+    if (b.rot === 180) return { dx: b.w - 1 - c, dy: b.l - 1 - r };
+    if (b.rot === 270) return { dx: r, dy: b.w - 1 - c };
+    return { dx: c, dy: r };
+  }
+  fromCell(b, dx, dy) {
+    if (b.rot === 90) return { r: b.l - 1 - dx, c: dy };
+    if (b.rot === 180) return { r: b.l - 1 - dy, c: b.w - 1 - dx };
+    if (b.rot === 270) return { r: dx, c: b.w - 1 - dy };
+    return { r: dy, c: dx };
+  }
+  look(p) {
+    var i = Math.max(0, this.state.catalog.findIndex(function (n) { return n.toLowerCase() === p.crop.toLowerCase(); }));
+    var t = TINTS[i % TINTS.length], planned = p.planted > TODAY;
+    return { planned: planned, fg: t[1], bg: planned ? '#F8FAF2' : t[0], letter: p.crop.trim().charAt(0).toUpperCase() };
+  }
+  bedCounts(id) {
+    var st = this.state, active = 0, planned = 0;
+    Object.keys(st.p).forEach(function (k) { if (k.split(':')[0] === String(id)) { active++; if (st.p[k].planted > TODAY) planned++; } });
+    return { active: active, planned: planned };
+  }
+  fit(name, px) {
+    var max = Math.max(1, Math.floor(px / 6.6));
+    return name.length <= max ? name : name.slice(0, Math.max(1, max - 3)).trimEnd() + '...';
+  }
+  bed(id) { return this.state.beds.find(function (b) { return b.id === id; }); }
+  flash(msg) { var self = this; clearTimeout(this.snT); this.setState({ snack: msg }); this.snT = setTimeout(function () { self.setState({ snack: '' }); }, 3600); }
+  local(e) { var r = this.g ? this.g.rect : e.currentTarget.getBoundingClientRect(); var k = r.width / VW; return { x: (e.clientX - r.left) / k, y: (e.clientY - r.top) / k, rect: r }; }
+  hit(px, py) {
+    var st = this.state, fx = (px - st.ox) / st.ppf, fy = (py - st.oy) / st.ppf;
+    for (var i = st.beds.length - 1; i >= 0; i--) {
+      var b = st.beds[i], f = this.fp(b), left = st.ox + b.x * st.ppf, top = st.oy + b.y * st.ppf;
+      if (py >= top - 20 && py < top && px >= left && px <= left + Math.max(f.fw * st.ppf, 60)) return { bed: b, tag: true };
+      if (fx >= b.x && fx < b.x + f.fw && fy >= b.y && fy < b.y + f.fh) {
+        var rc = this.fromCell(b, Math.floor(fx - b.x), Math.floor(fy - b.y));
+        return { bed: b, r: rc.r, c: rc.c };
+      }
+    }
+    return null;
+  }
+  zoomAt(px, py, f, anim) {
+    var st = this.state, np = this.clamp(st.ppf * f);
+    this.setState({ ppf: np, ox: px - (px - st.ox) * np / st.ppf, oy: py - (py - st.oy) * np / st.ppf, anim: !!anim });
+  }
+  startDrag(b) { this.g.kind = 'bed'; this.g.bx = b.x; this.g.by = b.y; this.g.id = b.id; this.setState({ sel: b.id, drag: { id: b.id, x: b.x, y: b.y, valid: true }, anim: false }); }
+
+  onDown(e) {
+    var self = this, st = this.state;
+    if (st.sheet) return;
+    var pt = this.local(e);
+    try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) {}
+    var hit = this.hit(pt.x, pt.y);
+    this.g = { sx: pt.x, sy: pt.y, rect: pt.rect, moved: false, hit: hit, ox: st.ox, oy: st.oy, kind: 'pan' };
+    this.setState({ anim: false });
+    if (st.mode === 'arrange' && hit) { this.startDrag(hit.bed); return; }
+    if (st.mode === 'garden' && hit) {
+      clearTimeout(this.lp);
+      this.lp = setTimeout(function () {
+        if (!self.g || self.g.moved) return;
+        self.startDrag(hit.bed);
+        self.g.moved = true; self.g.sx = self.g.lx; self.g.sy = self.g.ly; self.g.longPress = true;
+        self.setState({ mode: 'arrange', highlight: null, snack: '' });
+      }, 500);
+      this.g.lx = pt.x; this.g.ly = pt.y;
+    }
+  }
+  onMove(e) {
+    var g = this.g; if (!g) return;
+    var pt = this.local(e), dx = pt.x - g.sx, dy = pt.y - g.sy;
+    g.lx = pt.x; g.ly = pt.y;
+    if (!g.moved && Math.hypot(dx, dy) > 6) { g.moved = true; clearTimeout(this.lp); }
+    if (!g.moved && !g.longPress) return;
+    if (g.kind === 'pan') { this.setState({ ox: g.ox + dx, oy: g.oy + dy }); return; }
+    if (g.kind === 'bed') {
+      var st = this.state, b = this.bed(g.id);
+      var nx = Math.round(g.bx + dx / st.ppf), ny = Math.round(g.by + dy / st.ppf);
+      if (st.drag && st.drag.x === nx && st.drag.y === ny) return;
+      var valid = !this.overlaps(Object.assign({}, b, { x: nx, y: ny }), b.id, st.beds, 0);
+      this.setState({ drag: { id: b.id, x: nx, y: ny, valid: valid } });
+    }
+  }
+  onUp(e, cancel) {
+    clearTimeout(this.lp);
+    var g = this.g; this.g = null; if (!g) return;
+    var st = this.state;
+    if (g.kind === 'bed') {
+      var d = st.drag;
+      if (d && (d.x !== g.bx || d.y !== g.by)) {
+        if (d.valid) this.setState({ beds: st.beds.map(function (b) { return b.id === d.id ? Object.assign({}, b, { x: d.x, y: d.y }) : b; }), drag: null, anim: false });
+        else { this.setState({ drag: null, anim: true }); this.flash("Beds can't overlap, so it went back."); }
+      } else this.setState({ drag: null });
+      return;
+    }
+    if (!g.moved && !cancel) this.tap(g.hit);
+  }
+  tap(hit) {
+    var st = this.state;
+    if (st.mode === 'arrange') { this.setState(hit ? { sel: hit.bed.id } : { mode: 'garden', sel: null }); return; }
+    if (!hit) return;
+    if (hit.tag) { this.setState({ mode: 'arrange', sel: hit.bed.id, highlight: null }); return; }
+    if (st.ppf < LETTERS_AT) { this.setState(Object.assign({ anim: true }, this.fitBed(hit.bed))); return; }
+    var key = hit.bed.id + ':' + hit.r + '-' + hit.c, p = st.p[key];
+    var sq = { bedId: hit.bed.id, r: hit.r, c: hit.c, key: key };
+    if (p) this.setState({ sheet: 'view', sq: sq });
+    else this.setState({ sheet: 'form', sq: sq, editing: false, form: { crop: '', variety: '', count: 1, planted: TODAY } });
+  }
+
+  placeNew(w, l) {
+    var st = this.state, cx = Math.round((VW / 2 - st.ox) / st.ppf), cy = Math.round((VH / 2 - 40 - st.oy) / st.ppf);
+    var cand = { w: w, l: l, rot: 0 };
+    for (var pad = 1; pad >= 0; pad--) {
+      for (var rad = 0; rad < 60; rad++) {
+        var best = null, bd = Infinity;
+        for (var dx = -rad; dx <= rad; dx++) for (var dy = -rad; dy <= rad; dy++) {
+          if (Math.max(Math.abs(dx), Math.abs(dy)) !== rad) continue;
+          var c = Object.assign({}, cand, { x: cx - Math.floor(w / 2) + dx, y: cy - Math.floor(l / 2) + dy });
+          var dist = dx * dx + dy * dy;
+          if (dist < bd && !this.overlaps(c, -1, st.beds, pad)) { best = c; bd = dist; }
+        }
+        if (best) return best;
+      }
+    }
+    return Object.assign({}, cand, { x: cx, y: cy });
+  }
+  rotate(id) {
+    var st = this.state, b = this.bed(id), f = this.fp(b);
+    var nb = Object.assign({}, b, { rot: (b.rot + 90) % 360 }), nf = this.fp(nb);
+    nb.x = b.x + Math.trunc((f.fw - nf.fw) / 2); nb.y = b.y + Math.trunc((f.fh - nf.fh) / 2);
+    if (this.overlaps(nb, id, st.beds, 0)) { this.flash('No room to rotate here. Move the bed first.'); this.setState({ sheet: null }); return; }
+    this.setState({ beds: st.beds.map(function (x) { return x.id === id ? nb : x; }), anim: true, sheet: null });
+  }
+  startRemove(id) {
+    var c = this.bedCounts(id);
+    this.setState({ sel: id, sheet: c.active > 0 ? 'blocked' : 'confirmRemove' });
+  }
+  doRemove(id) {
+    var st = this.state, b = this.bed(id);
+    this.setState({ beds: st.beds.filter(function (x) { return x.id !== id; }), sheet: null, sel: null, highlight: null });
+    this.flash(b.name + (b.hist ? ' removed. Its planting history is kept.' : ' removed.'));
+  }
+  setForm(patch) { this.setState({ form: Object.assign({}, this.state.form, patch) }); }
+  setAdd(patch) { this.setState({ add: Object.assign({}, this.state.add, patch) }); }
+  days(a, b) { var f = function (s) { var q = s.split('-').map(Number); return Date.UTC(q[0], q[1] - 1, q[2]); }; return Math.round((f(b) - f(a)) / 864e5); }
+  fmt(s) { var M = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']; var q = s.split('-').map(Number); return M[q[1] - 1] + ' ' + q[2] + ', ' + q[0]; }
+
+  dialog(st) {
+    var self = this, b = st.sel ? this.bed(st.sel) : null, close = function () { self.setState({ sheet: null }); };
+    var base = { hasDate: false, hasName: false, hasSecondary: true, secondaryLabel: 'Cancel', secondary: close, primaryColor: '#3B6939' };
+    if (st.sheet === 'limit') return Object.assign(base, { title: 'Your yard is full', body: 'A yard holds up to 20 beds. Remove a bed to add another.', hasSecondary: false, primaryLabel: 'OK', primary: close });
+    if (st.sheet === 'clear' && st.sq) {
+      var cp = st.p[st.sq.key];
+      return Object.assign(base, { title: 'Clear this square?', body: 'When did the ' + cp.crop.toLowerCase() + ' come out? It will be marked removed on this date.', hasDate: true, secondary: function () { self.setState({ sheet: 'view' }); }, primaryLabel: 'Clear', primaryColor: '#A4161A', primary: function () {
+        var p = Object.assign({}, st.p); delete p[st.sq.key]; self.setState({ p: p, sheet: null, sq: null }); } });
+    }
+    if (!b) return null;
+    if (st.sheet === 'rename') return Object.assign(base, { title: 'Rename bed', body: 'Use a name you will recognize on the map.', hasName: true, primaryLabel: 'Save', primary: function () {
+      var n = st.renameText.trim(); if (!n) return;
+      self.setState({ beds: st.beds.map(function (x) { return x.id === b.id ? Object.assign({}, x, { name: n }) : x; }), sheet: null }); } });
+    var c = this.bedCounts(b.id);
+    if (st.sheet === 'blocked') {
+      var n = c.active + (c.active === 1 ? ' square still has' : ' squares still have') + ' a crop' + (c.planned ? ', including ' + c.planned + ' planned' : '') + '.';
+      return Object.assign(base, { title: 'Clear ' + b.name + ' first', body: n + ' Clear each one, then remove the bed.', secondaryLabel: 'OK', primaryLabel: 'Show squares', primary: function () {
+        self.setState(Object.assign({ sheet: null, mode: 'garden', highlight: b.id, anim: true }, self.fitBed(b))); } });
+    }
+    if (st.sheet === 'confirmRemove') return Object.assign(base, { title: 'Remove ' + b.name + '?',
+      body: b.hist ? 'It leaves your yard map. Its planting history is kept for later. You can’t undo this.' : 'Nothing was ever planted here, so it will be deleted. You can’t undo this.',
+      primaryLabel: 'Remove', primaryColor: '#A4161A', primary: function () { self.doRemove(b.id); } });
+    return null;
+  }
+
+  renderVals() {
+    var self = this, st = this.state, ppf = st.ppf, arrange = st.mode === 'arrange';
+    var tr = st.anim ? 'left 280ms ease, top 280ms ease, width 280ms ease, height 280ms ease' : 'none';
+    var showLetters = ppf >= LETTERS_AT, planted = 0, plannedN = 0;
+    var beds = st.beds.map(function (b0) {
+      var dragging = st.drag && st.drag.id === b0.id;
+      var b = dragging ? Object.assign({}, b0, { x: st.drag.x, y: st.drag.y }) : b0;
+      var f = self.fp(b), W = f.fw * ppf, H = f.fh * ppf, left = st.ox + b.x * ppf, top = st.oy + b.y * ppf;
+      var fr = Math.max(2, ppf * 0.11), gap = Math.max(1, ppf * 0.055), cw = (W - 2 * fr) / f.fw, ch = (H - 2 * fr) / f.fh;
+      var squares = [];
+      for (var r = 0; r < b.l; r++) for (var c = 0; c < b.w; c++) {
+        var p = st.p[b.id + ':' + r + '-' + c], cell = self.toCell(b, r, c), L = p ? self.look(p) : null;
+        if (L) { if (L.planned) plannedN++; else planted++; }
+        var hl = st.highlight === b.id && p;
+        squares.push({ left: fr + cell.dx * cw + gap / 2, top: fr + cell.dy * ch + gap / 2, w: cw - gap, h: ch - gap,
+          rad: Math.max(1, ppf * 0.08), bg: L ? L.bg : '#DCCBB3', fg: L ? L.fg : '#1A1C18',
+          border: L && L.planned ? Math.max(1, ppf * 0.03) + 'px dashed ' + L.fg : '0px solid transparent',
+          outline: hl ? '3px solid #B3261E' : '0px solid transparent',
+          letter: L && showLetters ? L.letter : '', fs: ppf * 0.38 });
+      }
+      var selected = arrange && st.sel === b.id, invalid = dragging && !st.drag.valid;
+      return { name: b.name, squares: squares, left: left, top: top, W: W, H: H, rad: Math.max(3, ppf * 0.14),
+        tagTop: top - 20, tagMax: Math.max(W, 44), tagText: self.fit(b.name, Math.max(W, 44) - 12), aria: b.name + ', ' + b.w + ' by ' + b.l + ' feet',
+        outline: invalid ? '3px solid #BA1A1A' : (selected ? '3px solid #1B5E20' : '0px solid transparent'),
+        shadow: dragging ? '0 10px 24px rgba(0,0,0,0.3)' : 'none', opacity: invalid ? 0.7 : 1, z: dragging ? 3 : 1,
+        tagWeight: selected ? 600 : 500, tagColor: selected ? '#1B5E20' : '#43483F' };
+    });
+    var dotSize = ppf >= 14 ? ppf : ppf * 5;
+    var mod = function (a, m) { return ((a % m) + m) % m; };
+    var sb = st.sel ? this.bed(st.sel) : null, sbc = sb ? this.bedCounts(sb.id) : null;
+    var sbv = sb ? { name: sb.name, size: sb.w + ' × ' + sb.l + ' ft', counts: sbc.active ? (sbc.active - sbc.planned) + ' of ' + (sb.w * sb.l) + ' squares planted' + (sbc.planned ? ' · ' + sbc.planned + ' planned' : '') : 'Empty' } : {};
+    var hb = st.highlight ? this.bed(st.highlight) : null, hc = hb ? this.bedCounts(hb.id) : null;
+    var sqBed = st.sq ? this.bed(st.sq.bedId) : null, vp = st.sq ? st.p[st.sq.key] : null, v = {};
+    if (vp) {
+      var VL = this.look(vp), d = this.days(TODAY, vp.planted);
+      v = { bg: VL.bg, fg: VL.fg, letter: VL.letter, border: VL.planned ? '2px dashed ' + VL.fg : '0', crop: vp.crop, variety: vp.variety || 'No variety',
+        count: vp.count + (vp.count === 1 ? ' plant' : ' plants'), dateLabel: VL.planned ? 'Planned for' : 'Planted', date: this.fmt(vp.planted),
+        ageLabel: VL.planned ? 'Starts in' : 'In the ground', age: VL.planned ? d + ' days' : (-d) + ' days' };
+    }
+    var f = st.form, q = f.crop.trim().toLowerCase();
+    var cropChips = st.catalog.filter(function (n) { return q && n.toLowerCase().indexOf(q) === 0 && n.toLowerCase() !== q; }).slice(0, 5).map(function (n) { return { label: n, pick: function () { self.setForm({ crop: n }); } }; });
+    var dd = f.planted ? this.days(TODAY, f.planted) : 0, saveDisabled = !f.crop.trim() || !f.planted;
+    var a = st.add, addDisabled = !a.name.trim(), sc = 11, dlg = this.dialog(st);
+    var dimColor = function (off) { return off ? '#A9AEA3' : '#1A1C18'; };
+    var openAdd = function () {
+      if (st.beds.length >= 20) { self.setState({ sheet: 'limit' }); return; }
+      var n = 1; while (st.beds.some(function (b) { return b.name.toLowerCase() === 'bed ' + n; })) n++;
+      self.setState({ sheet: 'add', add: { name: 'Bed ' + n, w: 4, l: 8 } });
+    };
+    var empty = st.beds.length === 0;
+    return {
+      tr: tr, beds: beds, cursor: arrange ? 'grab' : 'default',
+      headerBg: arrange ? '#E3EBDA' : '#F8FAF2', mapBg: arrange ? '#F1F4EA' : '#F8FAF2', dot: arrange ? '#9AA392' : '#C9CFC0',
+      dotSize: dotSize, dotX: mod(st.ox, dotSize) - dotSize / 2, dotY: mod(st.oy, dotSize) - dotSize / 2,
+      title: arrange ? 'Edit bed' : 'My yard',
+      summary: arrange ? 'Drag to move. Tap the map to finish.' : (empty ? 'No beds yet' : st.beds.length + (st.beds.length === 1 ? ' bed · ' : ' beds · ') + planted + ' squares planted' + (plannedN ? ' · ' + plannedN + ' planned' : '')),
+      isArrange: arrange,
+      exitArrange: function () { self.setState({ mode: 'garden', sel: null }); },
+      onDown: function (e) { self.onDown(e); }, onMove: function (e) { self.onMove(e); },
+      onUp: function (e) { self.onUp(e, false); }, onCancel: function (e) { self.onUp(e, true); },
+      onWheel: function (e) { if (st.sheet) return; var pt = self.local(e); self.zoomAt(pt.x, pt.y, e.deltaY < 0 ? 1.12 : 1 / 1.12, false); },
+      zoomIn: function () { self.zoomAt(VW / 2, VH / 2 - 40, 1.5, true); },
+      zoomOut: function () { self.zoomAt(VW / 2, VH / 2 - 40, 1 / 1.5, true); },
+      fitAll: function () { self.setState(Object.assign({ anim: true }, self.fitView(st.beds))); },
+      isEmpty: empty, showGardenControls: !arrange && !empty, openAdd: openAdd,
+      showArrangeBar: arrange && !!sb, sb: sbv,
+      rotateSel: function () { self.rotate(st.sel); },
+      renameSel: function () { self.setState({ sheet: 'rename', renameText: sb ? sb.name : '' }); },
+      removeSel: function () { self.startRemove(st.sel); },
+      showBanner: !!hb && !arrange && !st.sheet,
+      bannerText: hb ? (hc.active ? hc.active + (hc.active === 1 ? ' square' : ' squares') + ' in ' + hb.name + ' to clear before removing.' : hb.name + ' is empty. You can remove it now.') : '',
+      bannerCanRemove: !!hb && hc.active === 0,
+      bannerRemove: function () { self.setState({ sel: hb.id, sheet: 'confirmRemove' }); },
+      closeBanner: function () { self.setState({ highlight: null }); },
+      hasSnack: !!st.snack, snack: st.snack, snackBottom: arrange ? 112 : 92,
+      showScrim: ['add', 'view', 'form'].indexOf(st.sheet) >= 0,
+      closeSheet: function () { self.setState({ sheet: null }); },
+            showAdd: st.sheet === 'add', add: a,
+      onAddName: function (e) { self.setAdd({ name: e.target.value }); },
+      wDec: function () { self.setAdd({ w: Math.max(1, a.w - 1) }); }, wInc: function () { self.setAdd({ w: Math.min(10, a.w + 1) }); },
+      lDec: function () { self.setAdd({ l: Math.max(1, a.l - 1) }); }, lInc: function () { self.setAdd({ l: Math.min(10, a.l + 1) }); },
+      wMin: a.w <= 1, wMax: a.w >= 10, lMin: a.l <= 1, lMax: a.l >= 10,
+      wDecColor: dimColor(a.w <= 1), wIncColor: dimColor(a.w >= 10), lDecColor: dimColor(a.l <= 1), lIncColor: dimColor(a.l >= 10),
+      prevW: a.w * sc + 4, prevH: a.l * sc + 4, addSquares: a.w + ' × ' + a.l + ' ft · ' + (a.w * a.l) + (a.w * a.l === 1 ? ' square' : ' squares'),
+      presets: [[4, 8], [4, 4], [3, 6], [2, 8]].map(function (s) { var on = a.w === s[0] && a.l === s[1]; return { label: s[0] + ' × ' + s[1], bg: on ? '#CDE8C4' : 'transparent', pick: function () { self.setAdd({ w: s[0], l: s[1] }); } }; }),
+      addDisabled: addDisabled, addBg: addDisabled ? '#E0E3DA' : '#3B6939', addFg: addDisabled ? '#74796F' : '#FFFFFF',
+      confirmAdd: function () {
+        if (addDisabled) return;
+        var spot = self.placeNew(a.w, a.l), nb = Object.assign(spot, { id: st.nextId, name: a.name.trim(), hist: false });
+        self.setState({ beds: st.beds.concat([nb]), nextId: st.nextId + 1, nextNo: st.nextNo + 1, sheet: null, mode: 'arrange', sel: nb.id, highlight: null, anim: false });
+        if (!st.beds.length) self.setState(Object.assign({ anim: true }, self.fitBed(nb)));
+        self.flash(nb.name + ' added. Drag it into place.');
+      },
+      where: sqBed ? sqBed.name + ' · Row ' + (st.sq.r + 1) + ', Column ' + (st.sq.c + 1) : '',
+      showView: st.sheet === 'view' && !!vp, v: v,
+      startEdit: function () { self.setState({ sheet: 'form', editing: true, form: Object.assign({}, vp) }); },
+      startClear: function () { self.setState({ sheet: 'clear', clearDate: TODAY }); },
+      showForm: st.sheet === 'form', formTitle: st.editing ? 'Edit square' : 'Plant this square', form: f,
+      cropChips: cropChips, hasCropChips: cropChips.length > 0,
+      onCrop: function (e) { self.setForm({ crop: e.target.value }); },
+      onVariety: function (e) { self.setForm({ variety: e.target.value }); },
+      onDate: function (e) { self.setForm({ planted: e.target.value }); },
+      dec: function () { self.setForm({ count: Math.max(1, f.count - 1) }); }, inc: function () { self.setForm({ count: f.count + 1 }); },
+      dateHelper: dd > 0 ? 'Planned · ' + dd + ' days from now' : (dd === 0 ? 'Today' : ''),
+      saveDisabled: saveDisabled, saveBg: saveDisabled ? '#E0E3DA' : '#3B6939', saveFg: saveDisabled ? '#74796F' : '#FFFFFF',
+      cancelForm: function () { self.setState({ sheet: st.editing ? 'view' : null }); },
+      save: function () {
+        if (saveDisabled) return;
+        var typed = f.crop.trim(), ex = st.catalog.find(function (n) { return n.toLowerCase() === typed.toLowerCase(); });
+        var name = ex || typed.charAt(0).toUpperCase() + typed.slice(1), p = Object.assign({}, st.p);
+        p[st.sq.key] = { crop: name, variety: f.variety.trim(), count: f.count, planted: f.planted };
+        self.setState({ p: p, catalog: ex ? st.catalog : st.catalog.concat([name]), sheet: st.editing ? 'view' : null,
+          beds: st.beds.map(function (x) { return x.id === st.sq.bedId ? Object.assign({}, x, { hist: true }) : x; }) });
+      },
+      showDialog: !!dlg, dlg: dlg || {}, clearDate: st.clearDate,
+      onClearDate: function (e) { self.setState({ clearDate: e.target.value }); },
+      renameText: st.renameText, onRename: function (e) { self.setState({ renameText: e.target.value }); }
+    };
+  }
+}
+</script>
+</body>
+</html>
