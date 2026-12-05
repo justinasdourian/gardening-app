@@ -27,4 +27,5 @@ The APK lands in `app/build/outputs/apk/debug/`. GitHub Actions builds every pus
 
 ## Docs
 
+- [V1 PRD](docs/prd-v1.md)
 - [Decisions log](docs/decisions.md)
