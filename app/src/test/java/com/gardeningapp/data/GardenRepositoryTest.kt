@@ -2,151 +2,141 @@ package com.gardeningapp.data
 
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
-import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import java.time.LocalDate
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 @RunWith(RobolectricTestRunner::class)
 class GardenRepositoryTest : DatabaseTestBase() {
-    private lateinit var repo: GardenRepository
     private val april = LocalDate.of(2026, 4, 15)
     private val july = LocalDate.of(2026, 7, 20)
 
+    private lateinit var repo: GardenRepository
+    private lateinit var bed: Bed
+
     @Before
-    fun createRepository() {
+    fun createRepository() = runTest {
         repo = GardenRepository(db)
+        bed = repo.getOrCreateDefaultBed()
     }
 
-    private inline fun <reified T : Throwable> assertFails(block: () -> Unit) {
-        try {
-            block()
-        } catch (e: Throwable) {
-            assertTrue("Expected ${T::class.simpleName}, got $e", e is T)
-            return
-        }
-        throw AssertionError("Expected ${T::class.simpleName}")
+    private suspend fun plant(
+        row: Int = 0,
+        column: Int = 0,
+        crop: String = "Kale",
+        variety: String? = null,
+        plantCount: Int = 1,
+        on: LocalDate = april,
+    ): Long = repo.plant(bed.id, row, column, crop, variety, plantCount, on)
+
+    private suspend fun activePlantings(): List<Planting> = repo.observeActivePlantings(bed.id).first()
+
+    @Test
+    fun `default bed is 8 rows by 4 columns and created once`() = runTest {
+        val again = repo.getOrCreateDefaultBed()
+
+        assertEquals(bed, again)
+        assertEquals(8, bed.rowCount)
+        assertEquals(4, bed.columnCount)
     }
 
     @Test
-    fun defaultBedIsFourColumnsByEightRowsAndCreatedOnce() = runTest {
-        val first = repo.getOrCreateDefaultBed()
-        val second = repo.getOrCreateDefaultBed()
-        assertEquals(first, second)
-        assertEquals(4, first.columns)
-        assertEquals(8, first.rows)
+    fun `a planted square shows up as active with cleaned names`() = runTest {
+        plant(row = 1, column = 2, crop = " Tomato ", variety = "Cherokee  Purple", plantCount = 2)
+
+        val planting = activePlantings().single()
+        assertEquals(1, planting.row)
+        assertEquals(2, planting.column)
+        assertEquals("Tomato", planting.cropName)
+        assertEquals("Cherokee Purple", planting.variety)
+        assertEquals(2, planting.plantCount)
+        assertEquals(april, planting.plantedDate)
+        assertNull(planting.removedDate)
     }
 
     @Test
-    fun plantedSquareShowsUpAsActive() = runTest {
-        val bed = repo.getOrCreateDefaultBed()
-        repo.plant(bed.id, row = 1, column = 2, cropName = " Tomato ", variety = "Cherokee Purple",
-            plantCount = 2, plantedDate = april)
-
-        val active = repo.observeActivePlantings(bed.id).first()
-        assertEquals(1, active.size)
-        with(active.single()) {
-            assertEquals(1, row)
-            assertEquals(2, column)
-            assertEquals("Tomato", cropName)
-            assertEquals("Cherokee Purple", variety)
-            assertEquals(2, plantCount)
-            assertEquals(april, plantedDate)
-            assertNull(removedDate)
-        }
-    }
-
-    @Test
-    fun defaultsAreOnePlantAndNoVariety() = runTest {
-        val bed = repo.getOrCreateDefaultBed()
+    fun `plant count defaults to one and a blank variety is stored as null`() = runTest {
         val id = repo.plant(bed.id, 0, 0, cropName = "Basil", variety = "  ", plantedDate = april)
+
         val planting = repo.getPlanting(id)!!
         assertEquals(1, planting.plantCount)
         assertNull(planting.variety)
     }
 
     @Test
-    fun plantingAnOccupiedSquareFails() = runTest {
-        val bed = repo.getOrCreateDefaultBed()
-        repo.plant(bed.id, 0, 0, cropName = "Basil", plantedDate = april)
-        assertFails<SquareOccupiedException> {
-            repo.plant(bed.id, 0, 0, cropName = "Kale", plantedDate = april)
-        }
+    fun `planting an occupied square fails`() = runTest {
+        plant(crop = "Basil")
+
+        assertFailsWith<SquareOccupiedException> { plant(crop = "Kale") }
     }
 
     @Test
-    fun clearingKeepsHistoryAndFreesTheSquare() = runTest {
-        val bed = repo.getOrCreateDefaultBed()
-        val first = repo.plant(bed.id, 3, 1, cropName = "Lettuce", plantedDate = april)
-        repo.clearSquare(first, removedDate = july)
+    fun `clearing a square keeps its history and frees it`() = runTest {
+        val lettuce = plant(row = 3, column = 1, crop = "Lettuce")
 
-        assertTrue(repo.observeActivePlantings(bed.id).first().isEmpty())
-        assertEquals(july, repo.getPlanting(first)!!.removedDate)
+        repo.clearSquare(lettuce, removedDate = july)
+        plant(row = 3, column = 1, crop = "Garlic", on = july)
 
-        repo.plant(bed.id, 3, 1, cropName = "Garlic", plantedDate = july)
-        val history = repo.getSquareHistory(bed.id, 3, 1)
+        assertEquals(july, repo.getPlanting(lettuce)!!.removedDate)
+        val history = repo.getSquareHistory(bed.id, row = 3, column = 1)
         assertEquals(listOf("Garlic", "Lettuce"), history.map { it.cropName })
         assertEquals(listOf(true, false), history.map { it.isActive })
     }
 
     @Test
-    fun clearingTwiceOrBeforePlantingFails() = runTest {
-        val bed = repo.getOrCreateDefaultBed()
-        val id = repo.plant(bed.id, 0, 0, cropName = "Peas", plantedDate = july)
-        assertFails<IllegalArgumentException> { repo.clearSquare(id, removedDate = april) }
-        repo.clearSquare(id, removedDate = july)
-        assertFails<IllegalArgumentException> { repo.clearSquare(id, removedDate = july) }
+    fun `clearing before the planted date or clearing twice fails`() = runTest {
+        val peas = plant(crop = "Peas", on = july)
+
+        assertFailsWith<IllegalArgumentException> { repo.clearSquare(peas, removedDate = april) }
+        repo.clearSquare(peas, removedDate = july)
+        assertFailsWith<IllegalArgumentException> { repo.clearSquare(peas, removedDate = july) }
     }
 
     @Test
-    fun cropNamesMatchCaseInsensitivelyAndKeepFirstSpelling() = runTest {
-        val bed = repo.getOrCreateDefaultBed()
-        repo.plant(bed.id, 0, 0, cropName = "Tomato", plantedDate = april)
-        repo.plant(bed.id, 0, 1, cropName = "  tomato ", plantedDate = april)
-        repo.plant(bed.id, 0, 2, cropName = "TOMATO", plantedDate = april)
+    fun `crop names match case-insensitively and keep the first spelling`() = runTest {
+        plant(column = 0, crop = "Tomato")
+        plant(column = 1, crop = "  tomato ")
+        plant(column = 2, crop = "TOMATO")
 
-        val active = repo.observeActivePlantings(bed.id).first()
-        assertEquals(setOf("Tomato"), active.map { it.cropName }.toSet())
+        assertEquals(setOf("Tomato"), activePlantings().map { it.cropName }.toSet())
         assertEquals(listOf("Tomato"), repo.suggestCropNames("to"))
     }
 
     @Test
-    fun cropSuggestionsMatchPrefixAndSkipUnusedCrops() = runTest {
-        val bed = repo.getOrCreateDefaultBed()
-        val id = repo.plant(bed.id, 0, 0, cropName = "Tomatillo", plantedDate = april)
-        repo.plant(bed.id, 0, 1, cropName = "Tomato", plantedDate = april)
-        repo.plant(bed.id, 0, 2, cropName = "Basil", plantedDate = april)
+    fun `crop suggestions match the prefix and skip crops no longer used`() = runTest {
+        val typo = plant(column = 0, crop = "Tomatillo")
+        plant(column = 1, crop = "Tomato")
+        plant(column = 2, crop = "Basil")
         assertEquals(listOf("Tomatillo", "Tomato"), repo.suggestCropNames("TOM"))
 
-        // Correcting a typo leaves the old crop unused, so it stops being suggested.
-        repo.updatePlanting(id, cropName = "Thyme", variety = null, plantCount = 1, plantedDate = april)
+        repo.updatePlanting(typo, cropName = "Thyme", variety = null, plantCount = 1, plantedDate = april)
+
         assertEquals(listOf("Tomato"), repo.suggestCropNames("tom"))
         assertTrue(repo.suggestCropNames("%").isEmpty())
     }
 
     @Test
-    fun varietySuggestionsAreScopedToTheCrop() = runTest {
-        val bed = repo.getOrCreateDefaultBed()
-        repo.plant(bed.id, 0, 0, cropName = "Tomato", variety = "Cherokee Purple", plantedDate = april)
-        repo.plant(bed.id, 0, 1, cropName = "tomato", variety = "cherokee purple", plantedDate = april)
-        repo.plant(bed.id, 0, 2, cropName = "Tomato", variety = "Sungold", plantedDate = april)
-        repo.plant(bed.id, 0, 3, cropName = "Pepper", variety = "Carmen", plantedDate = april)
+    fun `variety suggestions are scoped to the crop and deduplicated`() = runTest {
+        plant(column = 0, crop = "Tomato", variety = "Cherokee Purple")
+        plant(column = 1, crop = "tomato", variety = "cherokee purple")
+        plant(column = 2, crop = "Tomato", variety = "Sungold")
+        plant(column = 3, crop = "Pepper", variety = "Carmen")
 
-        val all = repo.suggestVarieties("TOMATO", prefix = "")
-        assertEquals(2, all.size)
+        assertEquals(2, repo.suggestVarieties("TOMATO", prefix = "").size)
         assertEquals(listOf("Sungold"), repo.suggestVarieties("Tomato", prefix = "sun"))
         assertTrue(repo.suggestVarieties("Squash", prefix = "").isEmpty())
     }
 
     @Test
-    fun editingFixesCropDateAndCount() = runTest {
-        val bed = repo.getOrCreateDefaultBed()
-        val id = repo.plant(bed.id, 5, 3, cropName = "Carot", plantedDate = july)
+    fun `editing changes crop, variety, count and date but not the square`() = runTest {
+        val id = plant(row = 5, column = 3, crop = "Carot", on = july)
+
         repo.updatePlanting(id, cropName = "Carrot", variety = "Nantes", plantCount = 16, plantedDate = april)
 
         val planting = repo.getPlanting(id)!!
@@ -158,25 +148,26 @@ class GardenRepositoryTest : DatabaseTestBase() {
     }
 
     @Test
-    fun futurePlantedDateIsStoredAsIs() = runTest {
-        val bed = repo.getOrCreateDefaultBed()
-        val future = LocalDate.of(2027, 3, 1)
-        val id = repo.plant(bed.id, 7, 3, cropName = "Spinach", plantedDate = future)
-        assertEquals(future, repo.getPlanting(id)!!.plantedDate)
-        assertNotNull(repo.observeActivePlantings(bed.id).first().singleOrNull())
+    fun `a future planted date is stored as is and counts as active`() = runTest {
+        val nextSpring = LocalDate.of(2027, 3, 1)
+
+        val id = plant(crop = "Spinach", on = nextSpring)
+
+        assertEquals(nextSpring, repo.getPlanting(id)!!.plantedDate)
+        assertEquals(1, activePlantings().size)
     }
 
     @Test
-    fun invalidInputIsRejected() = runTest {
-        val bed = repo.getOrCreateDefaultBed()
-        assertFails<IllegalArgumentException> { repo.plant(bed.id, 8, 0, cropName = "Kale", plantedDate = april) }
-        assertFails<IllegalArgumentException> { repo.plant(bed.id, 0, 4, cropName = "Kale", plantedDate = april) }
-        assertFails<IllegalArgumentException> { repo.plant(bed.id, -1, 0, cropName = "Kale", plantedDate = april) }
-        assertFails<IllegalArgumentException> { repo.plant(bed.id, 0, 0, cropName = "   ", plantedDate = april) }
-        assertFails<IllegalArgumentException> {
-            repo.plant(bed.id, 0, 0, cropName = "Kale", plantCount = 0, plantedDate = april)
+    fun `invalid input is rejected and nothing is planted`() = runTest {
+        assertFailsWith<IllegalArgumentException> { plant(row = 8) }
+        assertFailsWith<IllegalArgumentException> { plant(column = 4) }
+        assertFailsWith<IllegalArgumentException> { plant(row = -1) }
+        assertFailsWith<IllegalArgumentException> { plant(crop = "   ") }
+        assertFailsWith<IllegalArgumentException> { plant(plantCount = 0) }
+        assertFailsWith<IllegalArgumentException> {
+            repo.plant(bedId = 999, row = 0, column = 0, cropName = "Kale", plantedDate = april)
         }
-        assertFails<IllegalArgumentException> { repo.plant(999, 0, 0, cropName = "Kale", plantedDate = april) }
-        assertTrue(repo.observeActivePlantings(bed.id).first().isEmpty())
+
+        assertTrue(activePlantings().isEmpty())
     }
 }

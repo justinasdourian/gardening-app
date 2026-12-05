@@ -4,7 +4,6 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.Query
 import com.gardeningapp.data.entity.BedEntity
-import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface BedDao {
@@ -16,7 +15,4 @@ interface BedDao {
 
     @Query("SELECT * FROM beds ORDER BY id LIMIT 1")
     suspend fun getFirst(): BedEntity?
-
-    @Query("SELECT * FROM beds ORDER BY id")
-    fun observeAll(): Flow<List<BedEntity>>
 }

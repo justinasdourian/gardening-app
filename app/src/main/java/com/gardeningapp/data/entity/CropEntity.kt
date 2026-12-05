@@ -5,11 +5,10 @@ import androidx.room.Index
 import androidx.room.PrimaryKey
 
 /**
- * A crop in the user's catalog, e.g. "Tomato". The catalog grows as the user types new names.
+ * A crop in the user's catalog, such as "Tomato". The catalog grows as the user types new names.
  *
- * [name] is the display form (cleaned, first-entered casing). [normalizedName] is the
- * case-folded key that makes "Tomato" and " tomato" the same crop; it is unique.
- * Future per-crop facts (days to harvest, plant family for rotation) attach to this table.
+ * [name] is the display form, as first entered. [normalizedName] is the unique matching key
+ * from [com.gardeningapp.data.CropNames.key].
  */
 @Entity(
     tableName = "crops",
