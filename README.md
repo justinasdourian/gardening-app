@@ -13,7 +13,7 @@ V1 target: one 4x8 bed shown as 32 one-foot squares. Each square holds one crop 
 - Kotlin, Jetpack Compose (Material 3)
 - Room for local storage (wired up, no entities yet)
 - Android Gradle Plugin 9.5, Gradle 9.6, built-in Kotlin, KSP
-- minSdk 26, target/compile SDK 36
+- minSdk 26, targetSdk 36, compileSdk 37.1 (current Compose libraries require it)
 
 ## Build
 
