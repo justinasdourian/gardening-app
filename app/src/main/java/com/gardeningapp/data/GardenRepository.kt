@@ -106,11 +106,7 @@ class GardenRepository(private val db: GardenDatabase) {
         crops.suggestNames(CropNames.escapeLike(CropNames.key(prefix)), limit)
 
     /** Varieties used before with [cropName] that start with [prefix]. */
-    suspend fun suggestVarieties(
-        cropName: String,
-        prefix: String,
-        limit: Int = SUGGESTION_LIMIT,
-    ): List<String> {
+    suspend fun suggestVarieties(cropName: String, prefix: String, limit: Int = SUGGESTION_LIMIT): List<String> {
         val crop = crops.findByNormalizedName(CropNames.key(cropName)) ?: return emptyList()
         val escapedPrefix = CropNames.escapeLike(CropNames.clean(prefix))
         return plantings.suggestVarieties(crop.id, escapedPrefix, limit)

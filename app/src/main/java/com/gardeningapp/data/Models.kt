@@ -3,12 +3,7 @@ package com.gardeningapp.data
 import java.time.LocalDate
 
 /** A bed as the app sees it. Squares run from row 0 to [rowCount] - 1, and likewise for columns. */
-data class Bed(
-    val id: Long,
-    val name: String,
-    val rowCount: Int,
-    val columnCount: Int,
-)
+data class Bed(val id: Long, val name: String, val rowCount: Int, val columnCount: Int)
 
 /** A crop in a square, active or historical. */
 data class Planting(

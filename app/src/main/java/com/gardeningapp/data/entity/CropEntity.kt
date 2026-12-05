@@ -14,8 +14,4 @@ import androidx.room.PrimaryKey
     tableName = "crops",
     indices = [Index(value = ["normalizedName"], unique = true)],
 )
-data class CropEntity(
-    @PrimaryKey(autoGenerate = true) val id: Long = 0,
-    val name: String,
-    val normalizedName: String,
-)
+data class CropEntity(@PrimaryKey(autoGenerate = true) val id: Long = 0, val name: String, val normalizedName: String)
