@@ -10,6 +10,12 @@ Follow these on every change. CI enforces most of them.
 
 ## Working here
 
-- Before pushing, run `./gradlew spotlessApply`. If the Android SDK isn't available locally, CI (`.github/workflows/build.yml`) is the source of truth for build, lint and tests.
+- Before pushing, run the full local check (Windows, PowerShell, repo root). Don't use CI for trial and error:
+
+  ```
+  $env:JAVA_HOME="C:\Program Files\Android\Android Studio\jbr"; .\gradlew.bat spotlessApply spotlessCheck assembleDebug lint testDebugUnitTest
+  ```
+
+  It needs the Android SDK and a gitignored `local.properties` containing `sdk.dir=C\:\\Users\\<user>\\AppData\\Local\\Android\\Sdk` (the escaping matters). If lint reports a stale `local.properties` error after you fix it, add `--rerun-tasks`. Where the SDK isn't available, CI (`.github/workflows/build.yml`) is the source of truth.
 - A Room schema change edits `app/schemas` and needs a migration and a migration test once the app has shipped. See `docs/decisions.md`.
 - Record any decision with real alternatives in `docs/decisions.md`, in the same PR.
