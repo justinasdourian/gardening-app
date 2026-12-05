@@ -17,7 +17,9 @@ fun GardenTheme(darkTheme: Boolean = isSystemInDarkTheme(), content: @Composable
             val context = LocalContext.current
             if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
         }
+
         darkTheme -> darkColorScheme()
+
         else -> lightColorScheme()
     }
     MaterialTheme(colorScheme = colorScheme, content = content)
