@@ -7,7 +7,11 @@ plugins {
 
 android {
     namespace = "com.gardeningapp"
-    compileSdk = 36
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 1
+        }
+    }
 
     defaultConfig {
         applicationId = "com.gardeningapp"
