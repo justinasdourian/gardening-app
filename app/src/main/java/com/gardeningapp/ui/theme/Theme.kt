@@ -1,26 +1,18 @@
 package com.gardeningapp.ui.theme
 
-import android.os.Build
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalContext
 
+/**
+ * The app's theme: a fixed light palette from the approved mockup. The wood, soil and crop
+ * tints are designed against it, so v1 has no dynamic color or dark mode.
+ */
 @Composable
-fun GardenTheme(darkTheme: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
-    val colorScheme = when {
-        Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        }
+fun GardenTheme(content: @Composable () -> Unit) {
+    MaterialTheme(colorScheme = GardenColorScheme, typography = GardenTypography, content = content)
+}
 
-        darkTheme -> darkColorScheme()
-
-        else -> lightColorScheme()
-    }
-    MaterialTheme(colorScheme = colorScheme, content = content)
+/** Theme values that Material's [MaterialTheme] doesn't cover. */
+object GardenTheme {
+    val colors: GardenColors = DefaultGardenColors
 }

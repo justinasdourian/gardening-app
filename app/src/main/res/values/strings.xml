@@ -1,3 +1,71 @@
 <resources>
     <string name="app_name">Garden</string>
+
+    <!-- Bed screen -->
+    <string name="bed_title">Garden bed</string>
+    <string name="bed_hint">Tap a square to plant or edit it</string>
+    <plurals name="bed_summary">
+        <item quantity="one">%1$d of %2$d square planted</item>
+        <item quantity="other">%1$d of %2$d squares planted</item>
+    </plurals>
+    <plurals name="bed_summary_with_planned">
+        <item quantity="one">%1$d of %2$d square planted · %3$d planned</item>
+        <item quantity="other">%1$d of %2$d squares planted · %3$d planned</item>
+    </plurals>
+    <string name="square_empty">Empty square, row %1$d, column %2$d</string>
+    <string name="square_planted">%1$s, row %2$d, column %3$d</string>
+    <string name="square_planned">%1$s, planned, row %2$d, column %3$d</string>
+
+    <!-- Planting details -->
+    <string name="details_no_variety">No variety</string>
+    <string name="details_plants">Plants</string>
+    <string name="details_planted">Planted</string>
+    <string name="details_planned_for">Planned for</string>
+    <string name="details_in_ground">In the ground</string>
+    <string name="details_starts_in">Starts in</string>
+    <string name="details_clear">Clear square</string>
+    <string name="details_edit">Edit</string>
+    <plurals name="plant_count">
+        <item quantity="one">%d plant</item>
+        <item quantity="other">%d plants</item>
+    </plurals>
+    <plurals name="day_count">
+        <item quantity="one">%d day</item>
+        <item quantity="other">%d days</item>
+    </plurals>
+
+    <!-- Planting form -->
+    <string name="form_title_plant">Plant this square</string>
+    <string name="form_title_edit">Edit square</string>
+    <string name="form_crop">Crop</string>
+    <string name="form_crop_placeholder">e.g. Tomato</string>
+    <string name="form_variety">Variety (optional)</string>
+    <string name="form_variety_placeholder">e.g. Cherokee Purple</string>
+    <string name="form_plants">Plants</string>
+    <string name="form_fewer_plants">Fewer plants</string>
+    <string name="form_more_plants">More plants</string>
+    <string name="form_minus" translatable="false">−</string>
+    <string name="form_plus" translatable="false">+</string>
+    <string name="form_planting_date">Planting date</string>
+    <string name="form_date_today">Today</string>
+    <plurals name="form_date_planned">
+        <item quantity="one">Planned · %d day from now</item>
+        <item quantity="other">Planned · %d days from now</item>
+    </plurals>
+    <string name="form_save">Save</string>
+
+    <!-- Clear square -->
+    <string name="clear_title">Clear this square?</string>
+    <string name="clear_body">When did the %1$s come out? It will be marked removed on this date.</string>
+    <string name="clear_removed_on">Removed on</string>
+    <string name="clear_confirm">Clear</string>
+
+    <!-- Shared -->
+    <string name="cancel">Cancel</string>
+    <string name="ok">OK</string>
+
+    <!-- Errors -->
+    <string name="error_square_occupied">Something is already planted here.</string>
+    <string name="error_save_failed">Couldn\'t save. Check the details and try again.</string>
+    <string name="error_clear_failed">Couldn\'t clear this square. Check the removal date.</string>
 </resources>

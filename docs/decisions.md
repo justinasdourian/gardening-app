@@ -2,6 +2,22 @@
 
 Newest first. Each entry records what we decided and why, so we don't relitigate it later.
 
+## 2026-12-05: Bed grid screen (v1)
+
+The approved [mockup](https://claude.ai/artifact/4NLRTsJ5EweDXj412C7iDM) is the spec. Its Tweaks panel was for review only, so per-crop color is always on.
+
+**Screen state.** `BedViewModel` owns everything on screen, including which sheet or dialog is open (`Overlay`). One state object means the grid's selected outline, the sheet and the form can't disagree. The sheets' dozen callbacks are grouped in `BedOverlayCallbacks` so `BedScreen` stays readable.
+
+**Crop colors.** A crop's tint is picked by its id from an 8-color palette (`GardenColors.cropTint`). Ids never change, so a crop keeps its color for life, and the first eight crops all differ. Hashing the name was the alternative, but it can give two crops in the same bed one color. `Planting` carries `cropId` for this.
+
+**Today.** Read from an injected `Clock` and re-read when the screen resumes, so day counts and planned squares are right past midnight.
+
+**Theme.** A fixed light palette from the mockup, with no dynamic color or dark mode in v1. The wood, soil and crop tints are designed against that background.
+
+**Grid size.** Squares are up to 72dp and shrink so the whole 8x4 bed fits without scrolling.
+
+**Clearing a planned planting.** The data layer rejects a removal date before the planting date, so the clear dialog starts at the later of today and the planting date, and its date picker blocks earlier dates.
+
 ## 2026-12-05: Code conventions and CI enforcement
 
 Conventions live in `docs/code-style.md`, and `CLAUDE.md` imports them so every coding session loads them. CI fails on formatting (Spotless + ktlint 1.8 with the `io.nlopez` Compose rules), Android lint warnings, and Kotlin compiler warnings. Machine-checkable rules are checked by machines, so review can focus on design.

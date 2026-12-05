@@ -1,0 +1,110 @@
+package com.gardeningapp.ui.components
+
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.PressInteraction
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SelectableDates
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberDatePickerState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
+import com.gardeningapp.R
+import com.gardeningapp.ui.theme.GardenTheme
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneOffset
+
+/** A read-only text field showing a calendar date. Tapping it opens a date picker. */
+@Composable
+fun DateField(
+    label: String,
+    date: LocalDate,
+    onDateChange: (LocalDate) -> Unit,
+    modifier: Modifier = Modifier,
+    earliestDate: LocalDate? = null,
+) {
+    var isPicking by rememberSaveable { mutableStateOf(false) }
+    val interactionSource = remember { MutableInteractionSource() }
+    LaunchedEffect(interactionSource) {
+        interactionSource.interactions.collect { if (it is PressInteraction.Release) isPicking = true }
+    }
+    Box(modifier = modifier) {
+        OutlinedTextField(
+            value = date.toDisplayString(),
+            onValueChange = {},
+            readOnly = true,
+            label = { Text(label) },
+            singleLine = true,
+            interactionSource = interactionSource,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        if (isPicking) {
+            PickDateDialog(
+                initialDate = date,
+                earliestDate = earliestDate,
+                onPick = {
+                    onDateChange(it)
+                    isPicking = false
+                },
+                onDismiss = { isPicking = false },
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun PickDateDialog(
+    initialDate: LocalDate,
+    earliestDate: LocalDate?,
+    onPick: (LocalDate) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val state = rememberDatePickerState(
+        initialSelectedDateMillis = initialDate.toUtcMillis(),
+        selectableDates = object : SelectableDates {
+            override fun isSelectableDate(utcTimeMillis: Long): Boolean =
+                earliestDate == null || utcMillisToDate(utcTimeMillis) >= earliestDate
+        },
+    )
+    DatePickerDialog(
+        onDismissRequest = onDismiss,
+        confirmButton = {
+            TextButton(onClick = { state.selectedDateMillis?.let { onPick(utcMillisToDate(it)) } ?: onDismiss() }) {
+                Text(stringResource(R.string.ok))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
+        },
+    ) {
+        DatePicker(state = state)
+    }
+}
+
+// Material's date picker works in UTC-midnight millis. Our dates have no zone, so convert at UTC.
+private fun LocalDate.toUtcMillis(): Long = atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
+
+private fun utcMillisToDate(millis: Long): LocalDate = Instant.ofEpochMilli(millis).atZone(ZoneOffset.UTC).toLocalDate()
+
+@Preview
+@Composable
+private fun DateFieldPreview() {
+    GardenTheme {
+        DateField(label = "Planting date", date = LocalDate.of(2026, 12, 5), onDateChange = {})
+    }
+}

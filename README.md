@@ -4,7 +4,7 @@ A personal Android app for tracking a home garden: what's growing, seed inventor
 
 ## Status
 
-The data layer (Room database and `GardenRepository`) is done. The app still shows a placeholder screen while the bed grid screen is built.
+The data layer (Room database and `GardenRepository`) and the bed grid screen are done: plant, view, edit and clear any square of the bed.
 
 V1 target: one 4x8 bed shown as 32 one-foot squares. Each square holds one crop type and its planting date.
 
