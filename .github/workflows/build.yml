@@ -5,9 +5,16 @@ on:
     branches: [main]
   pull_request:
 
+# A new push to a PR cancels the superseded run. Runs on main are never cancelled, so each
+# merge keeps its own result and refreshes the Gradle cache that PR runs read.
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
 jobs:
   assemble:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -17,7 +24,11 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - name: Check formatting, build, lint and unit tests
         # --continue reports every failing check in one run instead of stopping at the first.
-        run: ./gradlew --continue spotlessCheck assembleDebug lintDebug testDebugUnitTest
+        # The build and configuration caches are enabled here, not in gradle.properties, so
+        # local builds are unaffected. setup-gradle persists both between runs.
+        run: >
+          ./gradlew --continue --build-cache --configuration-cache --configuration-cache-problems=warn
+          spotlessCheck assembleDebug lintDebug testDebugUnitTest
       - name: Check Room schemas are committed
         if: always()
         # Room exports each schema version to app/schemas during the build. Migrations and
