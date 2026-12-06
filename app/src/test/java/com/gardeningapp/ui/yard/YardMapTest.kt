@@ -71,6 +71,28 @@ class YardMapTest {
     }
 
     @Test
+    fun `an empty yard centers the origin so a new bed lands in range`() {
+        showMap(emptyList())
+
+        val cell = viewport.centerCell()
+
+        assertEquals(0, cell.x)
+        assertEquals(0, cell.y)
+        assertTrue(viewport.zoom > 1f)
+    }
+
+    @Test
+    fun `a map panned far away still offers a spot in range for a new bed`() {
+        showMap(emptyList())
+
+        viewport.transformBy(Offset.Zero, Offset(-1_000_000f, 1_000_000f), 1f)
+        val cell = viewport.centerCell()
+
+        assertTrue(cell.x in -YardGeometry.MAX_COORDINATE..YardGeometry.MAX_COORDINATE)
+        assertTrue(cell.y in -YardGeometry.MAX_COORDINATE..YardGeometry.MAX_COORDINATE)
+    }
+
+    @Test
     fun `the first beds are framed to fit the map`() {
         showMap(YardPreviewData.beds)
 

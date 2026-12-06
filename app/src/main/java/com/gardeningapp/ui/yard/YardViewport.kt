@@ -14,6 +14,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.util.lerp
 import com.gardeningapp.data.YardCell
+import com.gardeningapp.data.YardGeometry
 import com.gardeningapp.data.YardRect
 import kotlin.math.roundToInt
 
@@ -56,12 +57,26 @@ class YardViewport(zoom: Float = 1f, offset: Offset = Offset.Zero, hasFitted: Bo
         if (zoom !in limits) zoom = zoom.coerceIn(limits)
     }
 
+    /**
+     * Shows an empty yard: the origin at the middle of the map at a fixed [zoom], so the cell [centerCell]
+     * reports is a sensible place for the first bed. The first bed's [configure] replaces these limits.
+     */
+    fun showEmptyYard(zoom: Float) {
+        limits = zoom..zoom
+        this.zoom = zoom
+        offset = Offset(size.width / 2f, size.height / 2f)
+    }
+
     fun toYard(point: Offset): Offset = (point - offset) / zoom
 
     /** The yard cell at the middle of the map, where a new bed should appear. */
     fun centerCell(): YardCell {
         val center = toYard(Offset(size.width / 2f, size.height / 2f))
-        return YardCell(center.x.roundToInt(), center.y.roundToInt())
+        // Panning is unbounded, but a bed can't be saved past the yard's limit.
+        return YardCell(
+            center.x.roundToInt().coerceIn(-CENTER_LIMIT, CENTER_LIMIT),
+            center.y.roundToInt().coerceIn(-CENTER_LIMIT, CENTER_LIMIT),
+        )
     }
 
     /** Pans by [pan] and zooms by [zoomFactor] about [centroid], both in map pixels. */
@@ -118,6 +133,8 @@ class YardViewport(zoom: Float = 1f, offset: Offset = Offset.Zero, hasFitted: Bo
     companion object {
         /** Free yard around the beds when framing all of them. */
         const val FIT_ALL_MARGIN_FEET = 1
+
+        private const val CENTER_LIMIT = YardGeometry.MAX_COORDINATE / 2
 
         val Saver: Saver<YardViewport, Any> = listSaver(
             save = { listOf(it.zoom, it.offset.x, it.offset.y, it.hasFitted) },

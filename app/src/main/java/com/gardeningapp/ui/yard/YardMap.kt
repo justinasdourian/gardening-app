@@ -38,6 +38,7 @@ import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 
 private val MaxZoom = 72.dp
+private val EmptyYardZoom = 36.dp
 private val FitSideInset = 24.dp
 private val FitTopInset = 44.dp
 
@@ -96,7 +97,9 @@ private fun FrameBeds(bounds: YardRect?, viewport: YardViewport) {
     LaunchedEffect(bounds, viewport.size) {
         if (viewport.size == IntSize.Zero) return@LaunchedEffect
         if (bounds == null) {
-            // An empty yard starts over: the first bed added gets framed.
+            // An empty yard starts over: the first bed added gets framed. Until then the zoom is a readable
+            // one, because the dot grid and the first bed's spot both depend on pixels per foot.
+            viewport.showEmptyYard(with(density) { EmptyYardZoom.toPx() })
             viewport.hasFitted = false
             return@LaunchedEffect
         }
