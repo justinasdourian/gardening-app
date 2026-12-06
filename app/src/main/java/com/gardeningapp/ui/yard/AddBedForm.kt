@@ -21,6 +21,8 @@ data class AddBedForm(
     )
 
     companion object {
+        /** Longest bed name, so it still reads on a tag above a small bed. */
+        const val MAX_NAME_LENGTH = 30
         private const val DEFAULT_WIDTH = 4
         private const val DEFAULT_LENGTH = 8
     }

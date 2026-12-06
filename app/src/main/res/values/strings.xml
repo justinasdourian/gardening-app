@@ -30,6 +30,25 @@
     <string name="yard_empty_body">Add a bed for each one in your garden. You\'ll be able to drag them to where they really sit.</string>
     <string name="yard_empty_action">Add your first bed</string>
 
+    <!-- Edit bed -->
+    <string name="edit_title">Edit bed</string>
+    <string name="edit_hint">Drag to move. Tap the map to finish.</string>
+    <string name="done">Done</string>
+    <string name="tray_rotate">Rotate</string>
+    <string name="tray_rename">Rename</string>
+    <string name="tray_size" translatable="false">%1$d × %2$d ft</string>
+    <string name="tray_empty">Empty</string>
+    <plurals name="tray_planted">
+        <item quantity="one">%1$d of %2$d square planted</item>
+        <item quantity="other">%1$d of %2$d squares planted</item>
+    </plurals>
+    <string name="rename_title">Rename bed</string>
+    <string name="rename_body">Use a name you will recognize on the map.</string>
+    <string name="rename_save">Save</string>
+    <string name="message_bed_added">%1$s added. Drag it into place.</string>
+    <string name="message_bed_overlap">Beds can\'t overlap, so it went back.</string>
+    <string name="message_no_room_to_rotate">No room to rotate here. Move the bed first.</string>
+
     <!-- Add bed -->
     <string name="add_bed_title">Add a bed</string>
     <string name="add_bed_name">Name</string>

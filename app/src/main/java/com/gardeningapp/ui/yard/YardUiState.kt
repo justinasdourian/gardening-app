@@ -15,14 +15,26 @@ data class YardUiState(
     val plantings: Map<Long, Map<BedSquare, Planting>> = emptyMap(),
     val today: LocalDate,
     val overlay: Overlay = Overlay.None,
+    val mode: YardMode = YardMode.Garden,
+    val message: YardMessage? = null,
 ) {
+    /** The bed whose edit tray is open, if any. */
+    val editingBed: Bed?
+        get() = (mode as? YardMode.Editing)?.let { editing -> beds.firstOrNull { it.id == editing.bedId } }
+
+    /** Squares with a crop in [bed], and how many of those are planned, for the edit tray. */
+    fun countsFor(bed: Bed): BedCounts {
+        val inBed = plantings[bed.id].orEmpty().values
+        return BedCounts(planted = inBed.count { !it.isPlanned(today) }, planned = inBed.count { it.isPlanned(today) })
+    }
+
     /** The square the open sheet or dialog is about, outlined on the map. */
     val selectedSquare: Square?
         get() = when (overlay) {
             is Overlay.Details -> overlay.square
             is Overlay.Form -> overlay.form.square
             is Overlay.Clear -> overlay.square
-            Overlay.None, is Overlay.AddBed -> null
+            Overlay.None, is Overlay.AddBed, is Overlay.RenameBed -> null
         }
 
     val plantedCount: Int get() = allPlantings().count { !it.isPlanned(today) }

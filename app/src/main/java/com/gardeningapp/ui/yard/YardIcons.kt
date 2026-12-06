@@ -14,12 +14,16 @@ private const val ICON_STROKE_WIDTH = 2f
 // The path data is the design's icon set, which Material's core icons don't cover.
 private const val ADD_PATH = "M12 5v14M5 12h14"
 private const val REMOVE_PATH = "M5 12h14"
+private const val ROTATE_PATH = "M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"
+private const val RENAME_PATH = "M4 20h4L19 9l-4-4L4 16v4zM13 7l4 4"
 private const val FIT_ALL_PATH = "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"
 
 /** Line icons from the yard map design. They're tinted by the `Icon` that shows them, so the color here is unused. */
 internal object YardIcons {
     val Add: ImageVector = strokeIcon("Add", ADD_PATH)
     val Remove: ImageVector = strokeIcon("Remove", REMOVE_PATH)
+    val Rotate: ImageVector = strokeIcon("Rotate", ROTATE_PATH)
+    val Rename: ImageVector = strokeIcon("Rename", RENAME_PATH)
     val FitAll: ImageVector = strokeIcon("FitAll", FIT_ALL_PATH)
 
     private fun strokeIcon(name: String, pathData: String): ImageVector = ImageVector.Builder(

@@ -15,6 +15,10 @@ data class GardenColors(
     val selectedSquare: Color,
     /** The dots of the yard map's one-foot grid. */
     val mapDot: Color,
+    /** The yard map's background and dots while a bed is being edited, tinted so the mode reads at a glance. */
+    val editMapBackground: Color,
+    val editMapDot: Color,
+    val editHeader: Color,
     val cropTints: List<CropTint>,
 ) {
     /**

@@ -2,6 +2,22 @@
 
 Newest first. Each entry records what we decided and why, so we don't relitigate it later.
 
+## 2026-12-06: Editing beds on the map
+
+Implements PR 3 of the [multi-bed tech spec](tech-spec-multi-bed.md).
+
+**One detector, now with press-and-hold and bed drag.** A touch inside touch slop is a tap, or a press-and-hold after 500ms (the system long-press timeout). Past slop it drags the selected bed if it started inside that bed, otherwise pans. Press-and-hold on a bed selects it and keeps following the finger, so press-and-drag is one gesture. Holding on empty yard picks nothing up and the touch carries on as a pan, so a slow start never makes the map ignore a drag.
+
+**The view model decides, the map snaps.** The map turns the finger into a snapped corner and reports it only when the cell changes. `BedEditor` checks overlap with the geometry module and keeps `BedDrag(placement, isValid)` in the mode, which colors the outline. The drag is cleared only after the save finishes, so the bed doesn't flick back to its old spot before the database catches up.
+
+**Slide back.** A bed let go over another eases from where it was dropped to its old spot over 280ms, with a note. Nothing is saved, so the animation is pure view state in the map.
+
+**Rotating checks first.** `rotate` tests the turned footprint against the other beds and says so if there's no room, rather than relying on the repository's exception. The repository still enforces it.
+
+**View model split again.** Bed editing lives in `BedEditor`, next to `PlantingEditor`, and the view model only delegates. Both move the same `overlay` flow, so a sheet and an edit tray can't disagree.
+
+**Tray without Remove.** Remove arrives in PR 4 with its dialogs, so the tray has Rotate and Rename only for now.
+
 ## 2026-12-06: Yard map rendering and gestures
 
 Implements PR 2 of the [multi-bed tech spec](tech-spec-multi-bed.md).
@@ -16,7 +32,7 @@ Implements PR 2 of the [multi-bed tech spec](tech-spec-multi-bed.md).
 
 **First fit.** The map frames the beds once, without animation, the first time it has a size and beds. An empty yard resets that, so the first bed added is framed.
 
-**Add bed.** New beds go to the free spot nearest the middle of the map (`findOpenPlacement`), and the form is part of the single `Overlay`. Width counts columns and length counts rows, so a 4 × 8 bed is the v1 8-row, 4-column bed. If the repository refuses (20 beds), the sheet shows the message; the dedicated limit notice arrives in PR 4.
+**Add bed.** New beds go to the free spot nearest the middle of the map (`findOpenPlacement`), and the form is part of the single `Overlay`. Width counts columns and length counts rows, so a 4 Ã— 8 bed is the v1 8-row, 4-column bed. If the repository refuses (20 beds), the sheet shows the message; the dedicated limit notice arrives in PR 4.
 
 **View model split.** The v1 planting form logic moved unchanged into `PlantingEditor`, which the view model delegates to, so neither file nears the 300-line limit.
 

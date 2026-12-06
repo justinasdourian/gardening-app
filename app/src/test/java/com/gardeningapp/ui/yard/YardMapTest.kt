@@ -3,9 +3,12 @@ package com.gardeningapp.ui.yard
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipe
 import com.gardeningapp.data.Bed
+import com.gardeningapp.data.BedPlacement
 import com.gardeningapp.data.YardGeometry
 import com.gardeningapp.ui.planting.Square
 import com.gardeningapp.ui.theme.GardenTheme
@@ -22,9 +25,21 @@ class YardMapTest {
     val composeRule = createComposeRule()
 
     private val clicked = mutableListOf<Square>()
+    private val edited = mutableListOf<Long>()
+    private val drags = mutableListOf<Pair<Long, BedPlacement>>()
+    private var drops = 0
+    private var finished = 0
     private val viewport = YardViewport()
+    private val callbacks = BedEditCallbacks(
+        onEditBed = { edited += it },
+        onFinishEditing = { finished++ },
+        onBedDrag = { id, placement -> drags += id to placement },
+        onBedDrop = { drops++ },
+        onRotate = {},
+        onRename = {},
+    )
 
-    private fun showMap(beds: List<Bed>) {
+    private fun showMap(beds: List<Bed>, mode: YardMode = YardMode.Garden) {
         composeRule.setContent {
             GardenTheme {
                 YardMap(
@@ -32,8 +47,10 @@ class YardMapTest {
                     plantings = YardPreviewData.state.plantings,
                     today = YardPreviewData.today,
                     selectedSquare = null,
+                    mode = mode,
                     viewport = viewport,
                     onSquareClick = { clicked += it },
+                    editCallbacks = callbacks,
                 )
             }
         }
@@ -87,4 +104,71 @@ class YardMapTest {
 
         assertTrue(clicked.isEmpty())
     }
+
+    @Test
+    fun `tapping a name tag opens its bed for editing`() {
+        val bed = YardPreviewData.beds.first()
+        showMap(listOf(bed))
+        val top = viewport.offset + Offset(1f, bed.footprint.top.toFloat()) * viewport.zoom
+
+        tap(top + Offset(10f, -6f))
+
+        assertEquals(listOf(bed.id), edited)
+        assertTrue(clicked.isEmpty())
+    }
+
+    @Test
+    fun `holding a bed opens it for editing`() {
+        val bed = YardPreviewData.beds.first()
+        showMap(listOf(bed))
+
+        composeRule.onRoot().performTouchInput { longClick(center(bed)) }
+
+        assertEquals(listOf(bed.id), edited)
+        assertEquals(1, drops)
+    }
+
+    @Test
+    fun `while editing, dragging inside the selected bed moves it by whole feet`() {
+        val bed = YardPreviewData.beds.first()
+        showMap(listOf(bed), YardMode.Editing(bed.id))
+        val start = centerOf(bed, row = 2, column = 1)
+        val feet = 2
+        val end = start + Offset(feet * viewport.zoom + viewport.zoom * 0.2f, 0f)
+
+        composeRule.onRoot().performTouchInput { swipe(start, end, durationMillis = 200) }
+        composeRule.waitForIdle()
+
+        assertEquals(bed.id to BedPlacement(feet, 0), drags.last())
+        assertEquals(1, drops)
+    }
+
+    @Test
+    fun `while editing, dragging outside the selected bed pans the map`() {
+        val bed = YardPreviewData.beds.first()
+        showMap(listOf(bed), YardMode.Editing(bed.id))
+        val before = viewport.offset
+
+        composeRule.onRoot().performTouchInput { swipe(Offset(300f, 300f), Offset(250f, 280f), durationMillis = 200) }
+        composeRule.waitForIdle()
+
+        assertTrue(drags.isEmpty())
+        assertTrue(viewport.offset != before)
+    }
+
+    @Test
+    fun `while editing, tapping empty yard finishes and tapping another bed switches`() {
+        val first = YardPreviewData.beds.first()
+        val second = YardPreviewData.beds[2]
+        showMap(listOf(first, second), YardMode.Editing(first.id))
+
+        tap(Offset(2f, 2f))
+        tap(centerOf(second, row = 1, column = 1))
+
+        assertEquals(1, finished)
+        assertEquals(listOf(second.id), edited)
+        assertTrue(clicked.isEmpty())
+    }
+
+    private fun center(bed: Bed) = centerOf(bed, row = 2, column = 2)
 }

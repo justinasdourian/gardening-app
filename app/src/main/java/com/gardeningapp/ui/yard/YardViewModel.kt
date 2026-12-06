@@ -6,9 +6,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.gardeningapp.GardenApplication
-import com.gardeningapp.R
-import com.gardeningapp.data.BedLimitException
-import com.gardeningapp.data.BedOverlapException
+import com.gardeningapp.data.BedPlacement
 import com.gardeningapp.data.BedSquare
 import com.gardeningapp.data.GardenRepository
 import com.gardeningapp.data.Planting
@@ -22,12 +20,12 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.launch
 
 class YardViewModel(private val repository: GardenRepository, private val clock: Clock) : ViewModel() {
     private val today = MutableStateFlow(LocalDate.now(clock))
     private val overlay = MutableStateFlow<Overlay>(Overlay.None)
+    private val mode = MutableStateFlow<YardMode>(YardMode.Garden)
+    private val message = MutableStateFlow<YardMessage?>(null)
     private val editor = PlantingEditor(
         repository = repository,
         scope = viewModelScope,
@@ -35,6 +33,7 @@ class YardViewModel(private val repository: GardenRepository, private val clock:
         today = { today.value },
         plantingAt = { uiState.value.plantingAt(it) },
     )
+    private val bedEditor = BedEditor(repository, viewModelScope, mode, overlay, message) { uiState.value.beds }
 
     private val plantings: StateFlow<Map<Long, Map<BedSquare, Planting>>> = repository.observeYardPlantings()
         .map { list ->
@@ -42,13 +41,12 @@ class YardViewModel(private val repository: GardenRepository, private val clock:
         }
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
 
-    val uiState: StateFlow<YardUiState> = combine(repository.observeYard(), plantings, today, overlay) {
-            beds,
-            plantings,
-            today,
-            overlay,
-        ->
-        YardUiState(isLoaded = true, beds = beds, plantings = plantings, today = today, overlay = overlay)
+    private val yard = combine(repository.observeYard(), plantings, today) { beds, plantings, today ->
+        YardUiState(isLoaded = true, beds = beds, plantings = plantings, today = today)
+    }
+
+    val uiState: StateFlow<YardUiState> = combine(yard, overlay, mode, message) { yard, overlay, mode, message ->
+        yard.copy(overlay = overlay, mode = mode, message = message)
     }.stateIn(viewModelScope, SharingStarted.Eagerly, YardUiState(today = today.value))
 
     /** Re-reads the date, so day counts and planned squares stay right past midnight. */
@@ -60,7 +58,10 @@ class YardViewModel(private val repository: GardenRepository, private val clock:
         overlay.value = Overlay.None
     }
 
-    fun selectSquare(square: Square) = editor.selectSquare(square)
+    /** Squares can't be opened while a bed is being edited. */
+    fun selectSquare(square: Square) {
+        if (mode.value == YardMode.Garden) editor.selectSquare(square)
+    }
 
     fun startEditing() = editor.startEditing()
 
@@ -84,40 +85,31 @@ class YardViewModel(private val repository: GardenRepository, private val clock:
 
     fun confirmClear() = editor.confirmClear()
 
-    fun startAddingBed() {
-        viewModelScope.launch {
-            overlay.value = Overlay.AddBed(AddBedForm(name = repository.nextDefaultBedName()))
-        }
-    }
+    fun startAddingBed() = bedEditor.startAdding()
 
-    fun updateNewBedName(name: String) = updateAddForm { it.copy(name = name, errorRes = null) }
+    fun updateNewBedName(name: String) = bedEditor.updateNewBedName(name)
 
-    fun updateNewBedSize(width: Int, length: Int) = updateAddForm { it.withSize(width, length).copy(errorRes = null) }
+    fun updateNewBedSize(width: Int, length: Int) = bedEditor.updateNewBedSize(width, length)
 
-    /** Adds the bed at the free spot nearest [near], the yard cell at the middle of the map. */
-    fun addBed(near: YardCell) {
-        val form = (overlay.value as? Overlay.AddBed)?.form?.takeIf { it.canAdd } ?: return
-        updateAddForm { it.copy(isSaving = true, errorRes = null) }
-        viewModelScope.launch {
-            try {
-                val placement = repository.findOpenPlacement(rowCount = form.length, columnCount = form.width, near)
-                repository.addBed(form.name, rowCount = form.length, columnCount = form.width, placement)
-                overlay.value = Overlay.None
-            } catch (e: BedLimitException) {
-                failAdd(R.string.error_bed_limit)
-            } catch (e: BedOverlapException) {
-                failAdd(R.string.error_add_bed_failed)
-            } catch (e: IllegalArgumentException) {
-                failAdd(R.string.error_add_bed_failed)
-            }
-        }
-    }
+    fun addBed(near: YardCell) = bedEditor.addBed(near)
 
-    private fun failAdd(errorRes: Int) = updateAddForm { it.copy(isSaving = false, errorRes = errorRes) }
+    fun editBed(bedId: Long) = bedEditor.edit(bedId)
 
-    private fun updateAddForm(change: (AddBedForm) -> AddBedForm) {
-        overlay.update { if (it is Overlay.AddBed) Overlay.AddBed(change(it.form)) else it }
-    }
+    fun finishEditing() = bedEditor.finishEditing()
+
+    fun dragBed(bedId: Long, placement: BedPlacement) = bedEditor.drag(bedId, placement)
+
+    fun dropBed() = bedEditor.drop()
+
+    fun rotateBed() = bedEditor.rotate()
+
+    fun startRenamingBed() = bedEditor.startRenaming()
+
+    fun updateRename(name: String) = bedEditor.updateRename(name)
+
+    fun confirmRename() = bedEditor.confirmRename()
+
+    fun dismissMessage() = bedEditor.dismissMessage()
 
     companion object {
         val Factory: ViewModelProvider.Factory = viewModelFactory {

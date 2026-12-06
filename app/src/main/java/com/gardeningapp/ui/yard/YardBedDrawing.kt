@@ -26,6 +26,7 @@ private val MinFrameCorner = 3.dp
 private val MinSquareGap = 1.dp
 private val MinSquareCorner = 1.dp
 private val SelectedOutlineWidth = 3.dp
+private val OutlineGap = 3.dp
 
 /** Pixels per foot at which a square is big enough for its crop letter: 28dp, as in the design. */
 internal val LettersMinZoom = 28.dp
@@ -137,6 +138,20 @@ private fun DrawScope.drawSelection(topLeft: Offset, size: Size, paint: BedPaint
         topLeft = topLeft + Offset(width / 2, width / 2),
         size = Size(size.width - width, size.height - width),
         cornerRadius = CornerRadius(width),
+        style = Stroke(width),
+    )
+}
+
+/** Outlines the whole bed, just outside its frame, to mark it as the one being edited. */
+internal fun DrawScope.drawBedOutline(color: Color) {
+    val width = SelectedOutlineWidth.toPx()
+    val gap = OutlineGap.toPx()
+    val inset = -(gap + width / 2)
+    drawRoundRect(
+        color = color,
+        topLeft = Offset(inset, inset),
+        size = Size(size.width - inset * 2, size.height - inset * 2),
+        cornerRadius = CornerRadius(width * 2),
         style = Stroke(width),
     )
 }
