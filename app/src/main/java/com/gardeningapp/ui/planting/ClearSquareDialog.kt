@@ -1,4 +1,4 @@
-package com.gardeningapp.ui.bed
+package com.gardeningapp.ui.planting
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
@@ -68,8 +68,8 @@ fun ClearSquareDialog(
 private fun ClearSquareDialogPreview() {
     GardenTheme {
         ClearSquareDialog(
-            planting = BedPreviewData.garlic,
-            removedDate = BedPreviewData.today,
+            planting = PlantingPreviewData.garlic,
+            removedDate = PlantingPreviewData.today,
             errorRes = null,
             onRemovedDateChange = {},
             onConfirm = {},

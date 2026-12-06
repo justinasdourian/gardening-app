@@ -1,4 +1,4 @@
-package com.gardeningapp.ui.bed
+package com.gardeningapp.ui.planting
 
 import com.gardeningapp.data.Planting
 import java.time.LocalDate
@@ -56,7 +56,7 @@ class PlantingDisplayTest {
     }
 
     @Test
-    fun `a planting's square is its row and column`() {
-        assertEquals(Square(row = 2, column = 3), planting(today).square)
+    fun `a planting's square is its bed, row and column`() {
+        assertEquals(Square(bedId = 1, row = 2, column = 3), planting(today).square)
     }
 }

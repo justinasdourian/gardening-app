@@ -4,9 +4,9 @@ A personal Android app for tracking a home garden: what's growing, seed inventor
 
 ## Status
 
-The data layer (Room database and `GardenRepository`) and the bed grid screen are done: plant, view, edit and clear any square of the bed.
+The data layer (Room database and `GardenRepository`) and the yard map are done: add beds to a to-scale yard you can pan and zoom, and plant, view, edit and clear any square. Moving, rotating, renaming and removing beds are the next multi-bed PRs (see `docs/tech-spec-multi-bed.md`).
 
-V1 target: one 4x8 bed shown as 32 one-foot squares. Each square holds one crop type and its planting date.
+Each square holds one crop type and its planting date. A yard holds up to 20 beds, each 1 to 10 ft per side.
 
 ## Stack
 

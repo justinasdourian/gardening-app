@@ -25,6 +25,7 @@ internal val DefaultGardenColors = GardenColors(
     bedFrame = Color(0xFF6B4F3A),
     soil = Color(0xFFDCCBB3),
     selectedSquare = Color(0xFF1B5E20),
+    mapDot = Color(0xFFC9CFC0),
     cropTints = listOf(
         CropTint(container = Color(0xFFCDE8C4), content = Color(0xFF0B2009)),
         CropTint(container = Color(0xFFD3E4F5), content = Color(0xFF0D2E4D)),

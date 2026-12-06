@@ -1,0 +1,32 @@
+package com.gardeningapp.ui.planting
+
+import com.gardeningapp.data.Planting
+import java.time.LocalDate
+
+/** Realistic sample data for the planting previews: garlic in the ground, peas planned. */
+internal object PlantingPreviewData {
+    val today: LocalDate = LocalDate.of(2026, 12, 5)
+
+    val garlic: Planting = planting(0, 1, "Garlic", "Music", 9, "2026-10-20")
+    val peas: Planting = planting(7, 6, "Peas", "Sugar Snap", 8, "2027-02-15")
+
+    private fun planting(
+        row: Int,
+        cropId: Long,
+        cropName: String,
+        variety: String?,
+        plantCount: Int,
+        plantedDate: String,
+    ) = Planting(
+        id = row + 1L,
+        bedId = 1,
+        row = row,
+        column = 0,
+        cropId = cropId,
+        cropName = cropName,
+        variety = variety,
+        plantCount = plantCount,
+        plantedDate = LocalDate.parse(plantedDate),
+        removedDate = null,
+    )
+}

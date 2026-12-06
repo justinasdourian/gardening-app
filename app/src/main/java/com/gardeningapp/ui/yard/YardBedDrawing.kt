@@ -1,0 +1,142 @@
+package com.gardeningapp.ui.yard
+
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.text.TextMeasurer
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import com.gardeningapp.data.Bed
+import com.gardeningapp.data.BedSquare
+import com.gardeningapp.data.Planting
+import com.gardeningapp.data.YardGeometry
+import com.gardeningapp.ui.planting.cropInitial
+import com.gardeningapp.ui.planting.isPlanned
+import com.gardeningapp.ui.theme.GardenColors
+import java.time.LocalDate
+
+private val MinFramePadding = 2.dp
+private val MinFrameCorner = 3.dp
+private val MinSquareGap = 1.dp
+private val MinSquareCorner = 1.dp
+private val SelectedOutlineWidth = 3.dp
+
+/** Pixels per foot at which a square is big enough for its crop letter: 28dp, as in the design. */
+internal val LettersMinZoom = 28.dp
+
+private const val FRAME_PADDING_PER_FOOT = 0.11f
+private const val FRAME_CORNER_PER_FOOT = 0.14f
+private const val SQUARE_GAP_PER_FOOT = 0.055f
+private const val SQUARE_CORNER_PER_FOOT = 0.08f
+private const val PLANNED_OUTLINE_PER_FOOT = 0.03f
+private const val LETTER_SIZE_PER_FOOT = 0.38f
+private const val PLANNED_DASH_PER_FOOT = 0.25f
+
+/** What [drawBed] needs besides the bed itself. */
+internal class BedPaint(val colors: GardenColors, val background: Color, val textMeasurer: TextMeasurer)
+
+/**
+ * Draws a bed filling this scope: wood frame, soil, and one tile per planted square. Squares are drawn at their
+ * yard cells through [YardGeometry], so a turned bed needs no canvas rotation and crop letters stay upright.
+ */
+internal fun DrawScope.drawBed(
+    bed: Bed,
+    plantings: Map<BedSquare, Planting>,
+    today: LocalDate,
+    selected: BedSquare?,
+    paint: BedPaint,
+) {
+    val footprint = bed.footprint
+    val zoom = size.width / footprint.width
+    val frame = maxOf(MinFramePadding.toPx(), zoom * FRAME_PADDING_PER_FOOT)
+    val gap = maxOf(MinSquareGap.toPx(), zoom * SQUARE_GAP_PER_FOOT)
+    val cellSize = Size((size.width - 2 * frame) / footprint.width, (size.height - 2 * frame) / footprint.height)
+    drawRoundRect(
+        paint.colors.bedFrame,
+        size = size,
+        cornerRadius = CornerRadius(maxOf(MinFrameCorner.toPx(), zoom * FRAME_CORNER_PER_FOOT)),
+    )
+    for (row in 0 until bed.rowCount) {
+        for (column in 0 until bed.columnCount) {
+            val cell = YardGeometry.squareToYardCell(bed.rowCount, bed.columnCount, bed.placement, row, column)
+            val topLeft = Offset(
+                frame + (cell.x - footprint.left) * cellSize.width + gap / 2,
+                frame + (cell.y - footprint.top) * cellSize.height + gap / 2,
+            )
+            val square = BedSquare(row, column)
+            drawSquare(
+                topLeft,
+                Size(cellSize.width - gap, cellSize.height - gap),
+                zoom,
+                plantings[square],
+                today,
+                paint,
+            )
+            if (square == selected) drawSelection(topLeft, Size(cellSize.width - gap, cellSize.height - gap), paint)
+        }
+    }
+}
+
+private fun DrawScope.drawSquare(
+    topLeft: Offset,
+    size: Size,
+    zoom: Float,
+    planting: Planting?,
+    today: LocalDate,
+    paint: BedPaint,
+) {
+    val corner = CornerRadius(maxOf(MinSquareCorner.toPx(), zoom * SQUARE_CORNER_PER_FOOT))
+    if (planting == null) {
+        drawRoundRect(paint.colors.soil, topLeft, size, corner)
+        return
+    }
+    val tint = paint.colors.cropTint(planting.cropId)
+    val isPlanned = planting.isPlanned(today)
+    drawRoundRect(if (isPlanned) paint.background else tint.container, topLeft, size, corner)
+    if (isPlanned) {
+        val width = maxOf(1f, zoom * PLANNED_OUTLINE_PER_FOOT)
+        val dash = zoom * PLANNED_DASH_PER_FOOT
+        drawRoundRect(
+            color = tint.content,
+            topLeft = topLeft + Offset(width / 2, width / 2),
+            size = Size(size.width - width, size.height - width),
+            cornerRadius = corner,
+            style = Stroke(width, pathEffect = PathEffect.dashPathEffect(floatArrayOf(dash, dash))),
+        )
+    }
+    if (zoom >= LettersMinZoom.toPx()) drawLetter(planting, tint.content, topLeft, size, zoom, paint.textMeasurer)
+}
+
+private fun DrawScope.drawLetter(
+    planting: Planting,
+    color: Color,
+    topLeft: Offset,
+    size: Size,
+    zoom: Float,
+    textMeasurer: TextMeasurer,
+) {
+    val style =
+        TextStyle(color = color, fontSize = (zoom * LETTER_SIZE_PER_FOOT).toSp(), fontWeight = FontWeight.Medium)
+    val layout = textMeasurer.measure(cropInitial(planting.cropName), style)
+    drawText(
+        layout,
+        topLeft = topLeft + Offset((size.width - layout.size.width) / 2, (size.height - layout.size.height) / 2),
+    )
+}
+
+private fun DrawScope.drawSelection(topLeft: Offset, size: Size, paint: BedPaint) {
+    val width = SelectedOutlineWidth.toPx()
+    drawRoundRect(
+        color = paint.colors.selectedSquare,
+        topLeft = topLeft + Offset(width / 2, width / 2),
+        size = Size(size.width - width, size.height - width),
+        cornerRadius = CornerRadius(width),
+        style = Stroke(width),
+    )
+}

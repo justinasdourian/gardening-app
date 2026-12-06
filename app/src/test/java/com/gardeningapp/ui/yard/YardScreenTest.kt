@@ -1,0 +1,106 @@
+package com.gardeningapp.ui.yard
+
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import com.gardeningapp.ui.planting.Square
+import com.gardeningapp.ui.theme.GardenTheme
+import kotlin.test.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+
+@RunWith(RobolectricTestRunner::class)
+class YardScreenTest {
+    @get:Rule
+    val composeRule = createComposeRule()
+
+    private var addBedClicks = 0
+
+    private fun showYard(state: YardUiState = YardPreviewData.state) {
+        composeRule.setContent {
+            GardenTheme {
+                YardScreen(
+                    state = state,
+                    onSquareClick = {},
+                    onAddBedClick = { addBedClicks++ },
+                    overlayCallbacks = YardOverlayCallbacks.None,
+                )
+            }
+        }
+    }
+
+    @Test
+    fun `an empty yard invites the first bed`() {
+        showYard(YardUiState(isLoaded = true, today = YardPreviewData.today))
+
+        composeRule.onNodeWithText("Start your yard").assertIsDisplayed()
+        composeRule.onNodeWithText("No beds yet").assertIsDisplayed()
+        composeRule.onNodeWithText("Add your first bed").performClick()
+        assertEquals(1, addBedClicks)
+    }
+
+    @Test
+    fun `a yard that hasn't loaded yet doesn't claim to be empty`() {
+        showYard(YardUiState(today = YardPreviewData.today))
+
+        composeRule.onNodeWithText("Start your yard").assertDoesNotExist()
+    }
+
+    @Test
+    fun `the summary counts beds, planted squares and planned squares`() {
+        showYard()
+
+        composeRule.onNodeWithText("3 beds · 8 squares planted · 1 planned").assertIsDisplayed()
+    }
+
+    @Test
+    fun `every bed can be found by its name, size and crop count`() {
+        showYard()
+
+        composeRule.onNodeWithContentDescription("Garlic bed, 4 by 8 feet, 7 crops").assertExists()
+        composeRule.onNodeWithContentDescription("Herbs, 2 by 6 feet, 2 crops").assertExists()
+        composeRule.onNodeWithContentDescription("Bed 3, 3 by 3 feet, 0 crops").assertExists()
+    }
+
+    @Test
+    fun `the add bed button asks to add a bed`() {
+        showYard()
+
+        composeRule.onNodeWithText("Add bed", useUnmergedTree = true).performClick()
+
+        assertEquals(1, addBedClicks)
+    }
+
+    @Test
+    fun `the zoom controls are labeled`() {
+        showYard()
+
+        composeRule.onNodeWithContentDescription("Zoom in").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Zoom out").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Fit all beds").assertIsDisplayed()
+    }
+
+    @Test
+    fun `the clear dialog asks when the crop came out`() {
+        val state = YardPreviewData.state.copy(overlay = Overlay.Clear(Square(1, 0, 0), YardPreviewData.today))
+
+        showYard(state)
+
+        composeRule.onNodeWithText("When did the garlic come out?", substring = true).assertIsDisplayed()
+        composeRule.onNodeWithText("Dec 5, 2026").assertIsDisplayed()
+    }
+
+    @Test
+    fun `the add bed sheet shows the name and size`() {
+        val state = YardPreviewData.state.copy(overlay = Overlay.AddBed(AddBedForm(name = "Bed 4")))
+
+        showYard(state)
+
+        composeRule.onNodeWithText("Add a bed").assertIsDisplayed()
+        composeRule.onNodeWithText("4 × 8 ft · 32 squares").assertIsDisplayed()
+    }
+}

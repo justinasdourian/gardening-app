@@ -1,11 +1,12 @@
-package com.gardeningapp.ui.bed
+package com.gardeningapp.ui.yard
 
 import androidx.compose.runtime.Immutable
+import com.gardeningapp.data.YardCell
 import java.time.LocalDate
 
-/** Everything the bed's sheets and dialogs can ask for, grouped so screens don't take a dozen lambdas. */
+/** Everything the yard's sheets and dialogs can ask for, grouped so screens don't take a dozen lambdas. */
 @Immutable
-data class BedOverlayCallbacks(
+data class YardOverlayCallbacks(
     val onDismiss: () -> Unit,
     val onEditClick: () -> Unit,
     val onClearClick: () -> Unit,
@@ -18,9 +19,12 @@ data class BedOverlayCallbacks(
     val onRemovedDateChange: (LocalDate) -> Unit,
     val onClearCancel: () -> Unit,
     val onClearConfirm: () -> Unit,
+    val onNewBedNameChange: (String) -> Unit,
+    val onNewBedSizeChange: (width: Int, length: Int) -> Unit,
+    val onNewBedConfirm: (near: YardCell) -> Unit,
 ) {
     companion object {
         /** Does nothing. For previews and tests. */
-        val None = BedOverlayCallbacks({}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {})
+        val None = YardOverlayCallbacks({}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, { _, _ -> }, {})
     }
 }

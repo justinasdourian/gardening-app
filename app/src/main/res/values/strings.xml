@@ -1,20 +1,51 @@
 <resources>
     <string name="app_name">Garden</string>
 
-    <!-- Bed screen -->
-    <string name="bed_title">Garden bed</string>
-    <string name="bed_hint">Tap a square to plant or edit it</string>
-    <plurals name="bed_summary">
-        <item quantity="one">%1$d of %2$d square planted</item>
-        <item quantity="other">%1$d of %2$d squares planted</item>
+    <!-- Yard map -->
+    <string name="yard_title">My yard</string>
+    <string name="yard_no_beds">No beds yet</string>
+    <string name="yard_loading" translatable="false"> </string>
+    <string name="yard_summary_separator" translatable="false">" · "</string>
+    <plurals name="yard_bed_count">
+        <item quantity="one">%d bed</item>
+        <item quantity="other">%d beds</item>
     </plurals>
-    <plurals name="bed_summary_with_planned">
-        <item quantity="one">%1$d of %2$d square planted · %3$d planned</item>
-        <item quantity="other">%1$d of %2$d squares planted · %3$d planned</item>
+    <plurals name="yard_planted_count">
+        <item quantity="one">%d square planted</item>
+        <item quantity="other">%d squares planted</item>
     </plurals>
-    <string name="square_empty">Empty square, row %1$d, column %2$d</string>
-    <string name="square_planted">%1$s, row %2$d, column %3$d</string>
-    <string name="square_planned">%1$s, planned, row %2$d, column %3$d</string>
+    <plurals name="yard_planned_count">
+        <item quantity="one">%d planned</item>
+        <item quantity="other">%d planned</item>
+    </plurals>
+    <plurals name="yard_bed_description">
+        <item quantity="one">%1$s, %2$d by %3$d feet, %4$d crop</item>
+        <item quantity="other">%1$s, %2$d by %3$d feet, %4$d crops</item>
+    </plurals>
+    <string name="yard_zoom_in">Zoom in</string>
+    <string name="yard_zoom_out">Zoom out</string>
+    <string name="yard_fit_all">Fit all beds</string>
+    <string name="yard_add_bed">Add bed</string>
+    <string name="yard_empty_title">Start your yard</string>
+    <string name="yard_empty_body">Add a bed for each one in your garden. You\'ll be able to drag them to where they really sit.</string>
+    <string name="yard_empty_action">Add your first bed</string>
+
+    <!-- Add bed -->
+    <string name="add_bed_title">Add a bed</string>
+    <string name="add_bed_name">Name</string>
+    <string name="add_bed_width">Width (ft)</string>
+    <string name="add_bed_length">Length (ft)</string>
+    <string name="add_bed_narrower">Narrower</string>
+    <string name="add_bed_wider">Wider</string>
+    <string name="add_bed_shorter">Shorter</string>
+    <string name="add_bed_longer">Longer</string>
+    <string name="add_bed_preset" translatable="false">%1$d × %2$d</string>
+    <plurals name="add_bed_summary">
+        <item quantity="one">%1$d × %2$d ft · %3$d square</item>
+        <item quantity="other">%1$d × %2$d ft · %3$d squares</item>
+    </plurals>
+    <string name="add_bed_size_note">1 to 10 ft per side. A bed\'s size can\'t be changed later.</string>
+    <string name="add_bed_confirm">Add bed</string>
 
     <!-- Planting details -->
     <string name="details_no_variety">No variety</string>
@@ -67,5 +98,7 @@
     <!-- Errors -->
     <string name="error_square_occupied">Something is already planted here.</string>
     <string name="error_save_failed">Couldn\'t save. Check the details and try again.</string>
+    <string name="error_bed_limit">A yard holds up to 20 beds.</string>
+    <string name="error_add_bed_failed">Couldn\'t add the bed. Check the name and try again.</string>
     <string name="error_clear_failed">Couldn\'t clear this square. Check the removal date.</string>
 </resources>

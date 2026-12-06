@@ -1,4 +1,4 @@
-package com.gardeningapp.ui.bed
+package com.gardeningapp.ui.planting
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -124,7 +124,7 @@ private fun DetailRow(label: String, value: String) {
 @Composable
 private fun PlantingDetailsPreview() {
     GardenTheme {
-        PlantingDetails(BedPreviewData.garlic, BedPreviewData.today, onEditClick = {}, onClearClick = {})
+        PlantingDetails(PlantingPreviewData.garlic, PlantingPreviewData.today, onEditClick = {}, onClearClick = {})
     }
 }
 
@@ -132,6 +132,6 @@ private fun PlantingDetailsPreview() {
 @Composable
 private fun PlannedPlantingDetailsPreview() {
     GardenTheme {
-        PlantingDetails(BedPreviewData.peas, BedPreviewData.today, onEditClick = {}, onClearClick = {})
+        PlantingDetails(PlantingPreviewData.peas, PlantingPreviewData.today, onEditClick = {}, onClearClick = {})
     }
 }

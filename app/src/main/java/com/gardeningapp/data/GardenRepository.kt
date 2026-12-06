@@ -22,12 +22,6 @@ class GardenRepository(private val db: GardenDatabase) {
     private val crops = db.cropDao()
     private val plantings = db.plantingDao()
 
-    /** Returns the first active bed, creating the v1 default 4x8 bed at the yard origin on first run. */
-    suspend fun getOrCreateDefaultBed(): Bed = db.withTransaction {
-        val bed = beds.getFirstActive() ?: createDefaultBed()
-        bed.toModel()
-    }
-
     /** Active beds, updated live. Archived beds are not on the map. */
     fun observeYard(): Flow<List<Bed>> = beds.observeActive().map { rows -> rows.map { it.toModel() } }
 
@@ -194,18 +188,6 @@ class GardenRepository(private val db: GardenDatabase) {
         return plantings.suggestVarieties(crop.id, escapedPrefix, limit)
     }
 
-    private suspend fun createDefaultBed(): BedEntity {
-        val bed = BedEntity(
-            name = DEFAULT_BED_NAME,
-            rowCount = DEFAULT_BED_ROW_COUNT,
-            columnCount = DEFAULT_BED_COLUMN_COUNT,
-            yardX = 0,
-            yardY = 0,
-            quarterTurns = 0,
-        )
-        return bed.copy(id = beds.insert(bed))
-    }
-
     private suspend fun getOrCreateCrop(rawName: String): CropEntity {
         val name = CropNames.clean(rawName)
         require(name.isNotEmpty()) { "Crop name can't be blank" }
@@ -238,10 +220,10 @@ class GardenRepository(private val db: GardenDatabase) {
 
     companion object {
         const val MAX_BEDS = 20
+
+        /** Feet per side of a bed. */
+        val BED_SIZE_RANGE: IntRange = BedEntity.SIZE_RANGE
         private const val BED_NAME_PREFIX = "Bed "
-        const val DEFAULT_BED_NAME = "Bed 1"
-        const val DEFAULT_BED_ROW_COUNT = 8
-        const val DEFAULT_BED_COLUMN_COUNT = 4
         const val SUGGESTION_LIMIT = 10
     }
 }
