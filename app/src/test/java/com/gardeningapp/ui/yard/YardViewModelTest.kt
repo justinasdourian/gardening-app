@@ -425,6 +425,6 @@ class YardViewModelTest : DatabaseTestBase() {
 
         viewModel.dismissMessage()
 
-        assertNull(viewModel.uiState.value.message)
+        assertNull(awaitState { it.message == null }.message)
     }
 }
