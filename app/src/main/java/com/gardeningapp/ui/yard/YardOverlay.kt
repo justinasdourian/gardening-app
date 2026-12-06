@@ -46,6 +46,7 @@ fun YardOverlay(
             ClearSquareDialog(
                 planting = planting,
                 removedDate = overlay.removedDate,
+                latestDate = overlay.latestDate,
                 errorRes = overlay.errorRes,
                 onRemovedDateChange = callbacks.onRemovedDateChange,
                 onConfirm = callbacks.onClearConfirm,

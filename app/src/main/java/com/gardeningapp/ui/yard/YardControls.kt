@@ -2,6 +2,8 @@ package com.gardeningapp.ui.yard
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -27,7 +29,8 @@ fun ZoomControls(onZoomIn: () -> Unit, onZoomOut: () -> Unit, onFitAll: () -> Un
         color = MaterialTheme.colorScheme.background,
         border = BorderStroke(width = 1.dp, color = MaterialTheme.colorScheme.outlineVariant),
     ) {
-        Column {
+        // Dividers fill the width they are given, so size the panel to its buttons instead.
+        Column(modifier = Modifier.width(IntrinsicSize.Min)) {
             ControlButton(YardIcons.Add, stringResource(R.string.yard_zoom_in), onZoomIn)
             HorizontalDivider()
             ControlButton(YardIcons.Remove, stringResource(R.string.yard_zoom_out), onZoomOut)

@@ -13,7 +13,12 @@ sealed interface Overlay {
 
     data class Form(val form: PlantingForm) : Overlay
 
-    data class Clear(val square: Square, val removedDate: LocalDate, @StringRes val errorRes: Int? = null) : Overlay
+    data class Clear(
+        val square: Square,
+        val removedDate: LocalDate,
+        val latestDate: LocalDate,
+        @StringRes val errorRes: Int? = null,
+    ) : Overlay
 
     data class AddBed(val form: AddBedForm) : Overlay
 

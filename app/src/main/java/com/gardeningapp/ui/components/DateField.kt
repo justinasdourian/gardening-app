@@ -36,6 +36,7 @@ fun DateField(
     onDateChange: (LocalDate) -> Unit,
     modifier: Modifier = Modifier,
     earliestDate: LocalDate? = null,
+    latestDate: LocalDate? = null,
 ) {
     var isPicking by rememberSaveable { mutableStateOf(false) }
     val interactionSource = remember { MutableInteractionSource() }
@@ -56,6 +57,7 @@ fun DateField(
             PickDateDialog(
                 initialDate = date,
                 earliestDate = earliestDate,
+                latestDate = latestDate,
                 onPick = {
                     onDateChange(it)
                     isPicking = false
@@ -71,14 +73,16 @@ fun DateField(
 private fun PickDateDialog(
     initialDate: LocalDate,
     earliestDate: LocalDate?,
+    latestDate: LocalDate?,
     onPick: (LocalDate) -> Unit,
     onDismiss: () -> Unit,
 ) {
     val state = rememberDatePickerState(
         initialSelectedDateMillis = initialDate.toUtcMillis(),
         selectableDates = object : SelectableDates {
-            override fun isSelectableDate(utcTimeMillis: Long): Boolean =
-                earliestDate == null || utcMillisToDate(utcTimeMillis) >= earliestDate
+            override fun isSelectableDate(utcTimeMillis: Long): Boolean = utcMillisToDate(utcTimeMillis).let {
+                (earliestDate == null || it >= earliestDate) && (latestDate == null || it <= latestDate)
+            }
         },
     )
     DatePickerDialog(

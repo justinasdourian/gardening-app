@@ -148,6 +148,19 @@ class YardViewModelTest : DatabaseTestBase() {
     }
 
     @Test
+    fun `a removal date after today is held at today`() = runTest {
+        plant(3, 3, "Lettuce", plantedDate = today.minusDays(50))
+        viewModel.selectSquare(square(3, 3))
+        viewModel.startClearing()
+        awaitState { it.overlay is Overlay.Clear }
+
+        viewModel.updateRemovedDate(today.plusDays(5))
+
+        val clear = assertIs<Overlay.Clear>(awaitState { it.overlay is Overlay.Clear }.overlay)
+        assertEquals(today, clear.removedDate)
+    }
+
+    @Test
     fun `clearing a planned planting starts at its planned date`() = runTest {
         val planned = today.plusDays(70)
         plant(7, 0, "Peas", plantedDate = planned)

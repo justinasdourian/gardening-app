@@ -88,7 +88,9 @@ class YardScreenTest {
 
     @Test
     fun `the clear dialog asks when the crop came out`() {
-        val state = YardPreviewData.state.copy(overlay = Overlay.Clear(Square(1, 0, 0), YardPreviewData.today))
+        val state = YardPreviewData.state.copy(
+            overlay = Overlay.Clear(Square(1, 0, 0), YardPreviewData.today, YardPreviewData.today),
+        )
 
         showYard(state)
 

@@ -2,10 +2,11 @@ package com.gardeningapp.ui.yard
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -27,7 +28,7 @@ import com.gardeningapp.data.Bed
 import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.theme.Spacing
 
-private val ActionWidth = 72.dp
+private val ActionMinWidth = 72.dp
 
 /** The tray for the bed being edited: its name, size and crops, with Rotate and Rename. */
 @Composable
@@ -91,12 +92,13 @@ private fun TrayAction(
 ) {
     TextButton(
         onClick = onClick,
-        modifier = Modifier.width(ActionWidth),
+        modifier = Modifier.widthIn(min = ActionMinWidth),
+        contentPadding = PaddingValues(horizontal = Spacing.Small, vertical = Spacing.Small),
         colors = ButtonDefaults.textButtonColors(contentColor = color),
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Icon(icon, contentDescription = null)
-            Text(text = label, style = MaterialTheme.typography.labelSmall)
+            Text(text = label, style = MaterialTheme.typography.labelSmall, maxLines = 1, softWrap = false)
         }
     }
 }
