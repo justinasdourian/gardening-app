@@ -20,7 +20,9 @@ class PlantingConstraintsTest : DatabaseTestBase() {
     private val july = LocalDate.of(2026, 7, 1)
 
     private suspend fun insertBedAndCrop(): Pair<Long, Long> {
-        val bedId = db.bedDao().insert(BedEntity(name = "Bed", rowCount = 8, columnCount = 4))
+        val bedId = db.bedDao().insert(
+            BedEntity(name = "Bed", rowCount = 8, columnCount = 4, yardX = 0, yardY = 0, quarterTurns = 0),
+        )
         val cropId = db.cropDao().insert(CropEntity(name = "Tomato", normalizedName = "tomato"))
         return bedId to cropId
     }

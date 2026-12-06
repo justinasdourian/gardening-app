@@ -1,13 +1,14 @@
 package com.gardeningapp.ui.bed
 
 import com.gardeningapp.data.Bed
+import com.gardeningapp.data.BedPlacement
 import com.gardeningapp.data.Planting
 import java.time.LocalDate
 
 /** Realistic sample data for previews: a fall bed with garlic, greens and planned peas. */
 internal object BedPreviewData {
     val today: LocalDate = LocalDate.of(2026, 12, 5)
-    val bed = Bed(id = 1, name = "Bed 1", rowCount = 8, columnCount = 4)
+    val bed = Bed(id = 1, name = "Bed 1", rowCount = 8, columnCount = 4, placement = BedPlacement(0, 0))
 
     val plantings: Map<Square, Planting> = buildList {
         (0..3).forEach { column -> add(planting(0, column, 1, "Garlic", "Music", 9, "2026-10-20")) }

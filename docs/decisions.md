@@ -2,6 +2,22 @@
 
 Newest first. Each entry records what we decided and why, so we don't relitigate it later.
 
+## 2026-12-05: Multi-bed data layer (schema v2)
+
+Implements the [multi-bed tech spec](tech-spec-multi-bed.md). Decisions made while building it:
+
+**Fresh-start migration.** `Migration(1, 2)` deletes plantings, crops and beds, then drops and recreates `beds`. `fallbackToDestructiveMigration` would also work but stays banned, and an explicit migration is covered by a test that opens a v1 database and validates it against the v2 schema.
+
+**Migration test builds v1 by hand.** The spec called for Room's `MigrationTestHelper`, but in Room 2.8.5 it can't create a database under Robolectric (its driver rejects the resolved file path). The test instead builds a v1 database from the committed `1.json` and opens it through `Room.databaseBuilder` with the real migrations, which makes Room validate the result against the v2 entities. Same coverage, no extra dependency.
+
+**Free-spot search has no flush fallback.** The spec's second pass (flush placement when no gapped spot exists) can't trigger, because the yard has no edge and at most 19 other beds exist, so a spot with a 1 ft gap always turns up. The search is one gapped pass over expanding rings. Alternative: keep the fallback as insurance; rejected as dead code.
+
+**Search centers the new bed on the target.** `findOpenPlacement` treats `near` as where the bed's center should land (the viewport center), so a new bed appears around the middle of the screen instead of hanging off it.
+
+**Exceptions for state, not input.** Too many beds, overlap and a non-empty bed throw `IllegalStateException` subclasses, like `SquareOccupiedException`, because they depend on what is in the yard. Bad sizes, blank names and out-of-range coordinates throw `IllegalArgumentException` from the repository and the `BedEntity` guards.
+
+**Removal outcome as an enum.** `removeBed` returns `BedRemoval.Deleted` or `Archived` so the UI can say which happened. A bed with no planting rows at all is deleted; any history, even all cleared, archives it.
+
 ## 2026-12-05: Bed grid screen (v1)
 
 The approved [mockup](https://claude.ai/artifact/4NLRTsJ5EweDXj412C7iDM) is the spec. Its Tweaks panel was for review only, so per-crop color is always on.

@@ -51,6 +51,24 @@ interface PlantingDao {
     )
     fun observeActive(bedId: Long): Flow<List<PlantingWithCropName>>
 
+    /** Active plantings in every bed that is still on the map, in one query. */
+    @Query(
+        """
+        SELECT plantings.*, crops.name AS cropName FROM plantings
+        JOIN crops ON crops.id = plantings.cropId
+        JOIN beds ON beds.id = plantings.bedId
+        WHERE plantings.removedDate IS NULL AND beds.archivedDate IS NULL
+        ORDER BY plantings.bedId, plantings.rowIndex, plantings.columnIndex
+        """,
+    )
+    fun observeActiveInYard(): Flow<List<PlantingWithCropName>>
+
+    @Query("SELECT * FROM plantings WHERE bedId = :bedId AND removedDate IS NULL ORDER BY rowIndex, columnIndex")
+    suspend fun getActiveInBed(bedId: Long): List<PlantingEntity>
+
+    @Query("SELECT COUNT(*) FROM plantings WHERE bedId = :bedId")
+    suspend fun countInBed(bedId: Long): Int
+
     /** All plantings ever made in one square, newest first. */
     @Query(
         """

@@ -14,18 +14,100 @@ import kotlinx.coroutines.flow.map
  * enforces the same key rules as a backstop.
  *
  * Invalid input throws [IllegalArgumentException]. Planting into a taken square throws
- * [SquareOccupiedException].
+ * [SquareOccupiedException]. Every bed write runs in one transaction that re-reads the active beds, so the
+ * size, 20-bed and overlap limits hold even when two edits race.
  */
 class GardenRepository(private val db: GardenDatabase) {
     private val beds = db.bedDao()
     private val crops = db.cropDao()
     private val plantings = db.plantingDao()
 
-    /** Returns the user's bed, creating the v1 default 4x8 bed on first run. */
+    /** Returns the first active bed, creating the v1 default 4x8 bed at the yard origin on first run. */
     suspend fun getOrCreateDefaultBed(): Bed = db.withTransaction {
-        val bed = beds.getFirst() ?: createDefaultBed()
+        val bed = beds.getFirstActive() ?: createDefaultBed()
         bed.toModel()
     }
+
+    /** Active beds, updated live. Archived beds are not on the map. */
+    fun observeYard(): Flow<List<Bed>> = beds.observeActive().map { rows -> rows.map { it.toModel() } }
+
+    /** Active plantings in every active bed, in one query, updated live. */
+    fun observeYardPlantings(): Flow<List<Planting>> =
+        plantings.observeActiveInYard().map { rows -> rows.map { it.toModel() } }
+
+    /**
+     * Adds a bed of [rowCount] by [columnCount] feet, 1 to 10 each. Returns its id.
+     *
+     * @throws BedLimitException when the yard already has [MAX_BEDS] active beds.
+     * @throws BedOverlapException when the bed would sit on another active bed.
+     */
+    suspend fun addBed(name: String, rowCount: Int, columnCount: Int, placement: BedPlacement): Long =
+        db.withTransaction {
+            val active = beds.getActive()
+            if (active.size >= MAX_BEDS) throw BedLimitException(MAX_BEDS)
+            val bed = BedEntity(
+                name = cleanBedName(name),
+                rowCount = rowCount,
+                columnCount = columnCount,
+                yardX = placement.yardX,
+                yardY = placement.yardY,
+                quarterTurns = placement.quarterTurns,
+            )
+            requireNoOverlap(bed.toModel(), active)
+            beds.insert(bed)
+        }
+
+    /**
+     * Moves and/or rotates a bed in one call.
+     *
+     * @throws BedOverlapException when the new spot overlaps another active bed.
+     * @throws IllegalStateException when the bed is archived.
+     */
+    suspend fun placeBed(bedId: Long, placement: BedPlacement) = db.withTransaction {
+        val existing = requireActiveBed(bedId)
+        val moved = existing.copy(
+            yardX = placement.yardX,
+            yardY = placement.yardY,
+            quarterTurns = placement.quarterTurns,
+        )
+        requireNoOverlap(moved.toModel(), beds.getActive())
+        beds.update(moved)
+    }
+
+    suspend fun renameBed(bedId: Long, name: String) = db.withTransaction {
+        beds.update(requireActiveBed(bedId).copy(name = cleanBedName(name)))
+    }
+
+    /**
+     * Removes a bed from the map: deletes it if it never had a planting, otherwise archives it on [today]
+     * so its history stays.
+     *
+     * @throws BedNotEmptyException when any active or planned planting is still in it.
+     */
+    suspend fun removeBed(bedId: Long, today: LocalDate): BedRemoval = db.withTransaction {
+        val bed = requireActiveBed(bedId)
+        val occupied = plantings.getActiveInBed(bedId)
+        if (occupied.isNotEmpty()) {
+            throw BedNotEmptyException(occupied.map { BedSquare(it.rowIndex, it.columnIndex) })
+        }
+        if (plantings.countInBed(bedId) == 0) {
+            beds.delete(bed)
+            BedRemoval.Deleted
+        } else {
+            beds.update(bed.copy(archivedDate = today))
+            BedRemoval.Archived
+        }
+    }
+
+    /** "Bed N" for the lowest N that no active bed uses, so a removed bed's number is reused. */
+    suspend fun nextDefaultBedName(): String {
+        val used = beds.getActive().map { it.name }.toSet()
+        return generateSequence(1) { it + 1 }.map { "$BED_NAME_PREFIX$it" }.first { it !in used }
+    }
+
+    /** A spot for a new bed, as close as possible to the yard cell [near] without touching other beds. */
+    suspend fun findOpenPlacement(rowCount: Int, columnCount: Int, near: YardCell): BedPlacement =
+        YardGeometry.findOpenPlacement(columnCount, rowCount, near, beds.getActive().map { it.toModel().footprint })
 
     /** Active plantings in a bed (one per occupied square), updated live. */
     fun observeActivePlantings(bedId: Long): Flow<List<Planting>> =
@@ -47,7 +129,7 @@ class GardenRepository(private val db: GardenDatabase) {
         plantCount: Int = 1,
         plantedDate: LocalDate,
     ): Long = db.withTransaction {
-        val bed = requireBed(bedId)
+        val bed = requireActiveBed(bedId)
         require(row in 0 until bed.rowCount) { "Row $row is outside bed ${bed.id}" }
         require(column in 0 until bed.columnCount) { "Column $column is outside bed ${bed.id}" }
         requireValidPlantCount(plantCount)
@@ -117,6 +199,9 @@ class GardenRepository(private val db: GardenDatabase) {
             name = DEFAULT_BED_NAME,
             rowCount = DEFAULT_BED_ROW_COUNT,
             columnCount = DEFAULT_BED_COLUMN_COUNT,
+            yardX = 0,
+            yardY = 0,
+            quarterTurns = 0,
         )
         return bed.copy(id = beds.insert(bed))
     }
@@ -134,12 +219,26 @@ class GardenRepository(private val db: GardenDatabase) {
         require(plantCount >= 1) { "Plant count must be at least 1" }
     }
 
-    private suspend fun requireBed(id: Long): BedEntity = requireNotNull(beds.getById(id)) { "No bed with id $id" }
+    private suspend fun requireActiveBed(id: Long): BedEntity {
+        val bed = requireNotNull(beds.getById(id)) { "No bed with id $id" }
+        check(bed.archivedDate == null) { "Bed $id is archived" }
+        return bed
+    }
+
+    private fun cleanBedName(rawName: String): String =
+        CropNames.clean(rawName).also { require(it.isNotEmpty()) { "Bed name can't be blank" } }
+
+    private fun requireNoOverlap(bed: Bed, active: List<BedEntity>) {
+        val footprint = bed.footprint
+        if (active.any { it.id != bed.id && it.toModel().footprint.overlaps(footprint) }) throw BedOverlapException()
+    }
 
     private suspend fun requirePlanting(id: Long): PlantingEntity =
         requireNotNull(plantings.getById(id)) { "No planting with id $id" }
 
     companion object {
+        const val MAX_BEDS = 20
+        private const val BED_NAME_PREFIX = "Bed "
         const val DEFAULT_BED_NAME = "Bed 1"
         const val DEFAULT_BED_ROW_COUNT = 8
         const val DEFAULT_BED_COLUMN_COUNT = 4
@@ -147,7 +246,13 @@ class GardenRepository(private val db: GardenDatabase) {
     }
 }
 
-private fun BedEntity.toModel() = Bed(id = id, name = name, rowCount = rowCount, columnCount = columnCount)
+private fun BedEntity.toModel() = Bed(
+    id = id,
+    name = name,
+    rowCount = rowCount,
+    columnCount = columnCount,
+    placement = BedPlacement(yardX, yardY, quarterTurns),
+)
 
 private fun PlantingWithCropName.toModel() = Planting(
     id = planting.id,

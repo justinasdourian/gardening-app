@@ -2,8 +2,14 @@ package com.gardeningapp.data
 
 import java.time.LocalDate
 
-/** A bed as the app sees it. Squares run from row 0 to [rowCount] - 1, and likewise for columns. */
-data class Bed(val id: Long, val name: String, val rowCount: Int, val columnCount: Int)
+/**
+ * An active bed as the app sees it. Squares run from row 0 to [rowCount] - 1, and likewise for columns;
+ * they keep those numbers wherever the bed sits or however it is turned.
+ */
+data class Bed(val id: Long, val name: String, val rowCount: Int, val columnCount: Int, val placement: BedPlacement) {
+    /** The yard cells the bed covers, which depends on its rotation. */
+    val footprint: YardRect get() = YardGeometry.footprint(rowCount, columnCount, placement)
+}
 
 /** A crop in a square, active or historical. */
 data class Planting(
@@ -26,3 +32,22 @@ data class Planting(
 /** Thrown when planting into a square that already has an active planting. */
 class SquareOccupiedException(val bedId: Long, val row: Int, val column: Int) :
     IllegalStateException("Square ($row, $column) in bed $bedId already has an active planting")
+
+/** Thrown when adding a bed to a yard that already has [limit] active beds. */
+class BedLimitException(val limit: Int) : IllegalStateException("A yard holds at most $limit beds")
+
+/** Thrown when a bed would sit on top of another active bed. Beds that share an edge don't overlap. */
+class BedOverlapException : IllegalStateException("Bed would overlap another bed")
+
+/** Thrown when removing a bed that still has active or planned plantings, in [squares]. */
+class BedNotEmptyException(val squares: List<BedSquare>) :
+    IllegalStateException("Bed still has crops in ${squares.size} squares")
+
+/** What removing a bed did to it. */
+enum class BedRemoval {
+    /** The bed never had a planting, so its row is gone. */
+    Deleted,
+
+    /** The bed has planting history, so it left the map but stays in the database. */
+    Archived,
+}
