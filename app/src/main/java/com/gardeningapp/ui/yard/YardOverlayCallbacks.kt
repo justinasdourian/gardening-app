@@ -22,9 +22,11 @@ data class YardOverlayCallbacks(
     val onNewBedNameChange: (String) -> Unit,
     val onNewBedSizeChange: (width: Int, length: Int) -> Unit,
     val onNewBedConfirm: (near: YardCell) -> Unit,
+    val onRenameChange: (String) -> Unit,
+    val onRenameConfirm: () -> Unit,
 ) {
     companion object {
         /** Does nothing. For previews and tests. */
-        val None = YardOverlayCallbacks({}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, { _, _ -> }, {})
+        val None = YardOverlayCallbacks({}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, { _, _ -> }, {}, {}, {})
     }
 }

@@ -1,15 +1,22 @@
 package com.gardeningapp.ui.yard
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
@@ -20,6 +27,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.gardeningapp.data.Bed
+import com.gardeningapp.data.BedPlacement
 import com.gardeningapp.data.BedSquare
 import com.gardeningapp.data.Planting
 import com.gardeningapp.data.YardRect
@@ -36,12 +44,17 @@ private val FitTopInset = 44.dp
 /** Room kept clear at the bottom when framing beds, for the zoom controls and the add button. */
 private val FitBottomInset = 100.dp
 
+/** A bed's name tag, for touches: it reaches this far above the bed and is at least this wide. */
+private val TagTouchMinWidth = 60.dp
+private const val SLIDE_BACK_MILLIS = 280
+
 /** The smallest rectangle holding every bed, or null for an empty yard. */
 fun List<Bed>.bounds(): YardRect? = map { it.footprint }.reduceOrNull(YardRect::union)
 
 /**
- * The to-scale yard: a dot grid with every bed drawn on it. Dragging pans, pinching zooms, and a tap on a
- * square reports it, or zooms to its bed when squares are too small to hit.
+ * The to-scale yard: a dot grid with every bed drawn on it. In garden mode a tap on a square reports it (or
+ * zooms to its bed when squares are too small to hit), and holding a bed or tapping its name tag opens it for
+ * editing. While a bed is being edited, dragging inside it moves it and any other drag pans.
  */
 @Composable
 fun YardMap(
@@ -49,37 +62,30 @@ fun YardMap(
     plantings: Map<Long, Map<BedSquare, Planting>>,
     today: LocalDate,
     selectedSquare: Square?,
+    mode: YardMode,
     viewport: YardViewport,
     onSquareClick: (Square) -> Unit,
+    editCallbacks: BedEditCallbacks,
     modifier: Modifier = Modifier,
 ) {
-    val bounds = beds.bounds()
-    FrameBeds(bounds, viewport)
-    val currentBeds by rememberUpdatedState(beds)
-    val scope = rememberCoroutineScope()
-    val letterZoom = with(LocalDensity.current) { LettersMinZoom.toPx() }
-    val dotColor = GardenTheme.colors.mapDot
+    FrameBeds(beds.bounds(), viewport)
+    val handlers = rememberGestureHandlers(beds, mode, viewport, onSquareClick, editCallbacks)
+    val slideBack = rememberSlideBack(mode)
+    val colors = GardenTheme.colors
+    val background = MaterialTheme.colorScheme.background
+    val isEditing = mode is YardMode.Editing
     Box(
         modifier = modifier
             .fillMaxSize()
             .clipToBounds()
             .onSizeChanged { viewport.size = it }
-            .drawBehind { drawDotGrid(viewport.zoom, viewport.offset, dotColor) }
-            .pointerInput(viewport) {
-                detectYardGestures(
-                    onTap = { point ->
-                        val hit = findHit(currentBeds, viewport.toYard(point)) ?: return@detectYardGestures
-                        if (viewport.zoom < letterZoom) {
-                            scope.launch { viewport.animateToFit(hit.bed.footprint) }
-                        } else {
-                            onSquareClick(Square(hit.bed.id, hit.square.row, hit.square.column))
-                        }
-                    },
-                    onTransform = viewport::transformBy,
-                )
-            },
+            .drawBehind {
+                drawRect(if (isEditing) colors.editMapBackground else background)
+                drawDotGrid(viewport.zoom, viewport.offset, if (isEditing) colors.editMapDot else colors.mapDot)
+            }
+            .pointerInput(viewport) { detectYardGestures(handlers) },
     ) {
-        BedLayer(beds, plantings, today, selectedSquare, viewport)
+        BedLayer(beds, plantings, today, selectedSquare, mode, slideBack, viewport)
     }
 }
 
@@ -105,6 +111,94 @@ private fun FrameBeds(bounds: YardRect?, viewport: YardViewport) {
     }
 }
 
+/** A bed dropped on another one, easing from where it was let go back to where it was. */
+private class SlideBack(val bedId: Long, val from: BedPlacement, val progress: Animatable<Float, *>)
+
+/** Eases a bed back when a drag ended somewhere invalid. [SlideBack.progress] runs from 1 (let go) to 0 (home). */
+@Composable
+private fun rememberSlideBack(mode: YardMode): SlideBack? {
+    val progress = remember { Animatable(0f) }
+    var slide by remember { mutableStateOf<SlideBack?>(null) }
+    var previous by remember { mutableStateOf<YardMode.Editing?>(null) }
+    LaunchedEffect(mode) {
+        val before = previous
+        previous = mode as? YardMode.Editing
+        val drag = before?.drag
+        if (mode is YardMode.Editing && mode.drag == null && drag != null && !drag.isValid) {
+            slide = SlideBack(before.bedId, drag.placement, progress)
+            progress.snapTo(1f)
+            progress.animateTo(0f, tween(SLIDE_BACK_MILLIS))
+            slide = null
+        }
+    }
+    return slide
+}
+
+@Composable
+private fun rememberGestureHandlers(
+    beds: List<Bed>,
+    mode: YardMode,
+    viewport: YardViewport,
+    onSquareClick: (Square) -> Unit,
+    editCallbacks: BedEditCallbacks,
+): YardGestureHandlers {
+    val currentBeds by rememberUpdatedState(beds)
+    val currentMode by rememberUpdatedState(mode)
+    val currentClick by rememberUpdatedState(onSquareClick)
+    val currentEdit by rememberUpdatedState(editCallbacks)
+    val scope = rememberCoroutineScope()
+    val density = LocalDensity.current
+    return remember(viewport, density) {
+        val letterZoom = with(density) { LettersMinZoom.toPx() }
+        val tagReach = with(density) { TagReach.toPx() }
+        val tagMinWidth = with(density) { TagTouchMinWidth.toPx() }
+        fun touchAt(point: Offset) =
+            findTouch(currentBeds, YardView(viewport.zoom, viewport.offset), point, tagReach, tagMinWidth)
+        var lastSnap: BedPlacement? = null
+        YardGestureHandlers(
+            onTap = { point ->
+                val touch = touchAt(point)
+                when {
+                    touch == null -> if (currentMode is YardMode.Editing) currentEdit.onFinishEditing()
+
+                    touch is YardTouch.Tag || currentMode is YardMode.Editing -> currentEdit.onEditBed(touch.bed.id)
+
+                    viewport.zoom < letterZoom -> scope.launch { viewport.animateToFit(touch.bed.footprint) }
+
+                    else -> (touch as YardTouch.Square).let {
+                        currentClick(Square(it.bed.id, it.square.row, it.square.column))
+                    }
+                }
+            },
+            onTransform = viewport::transformBy,
+            bedToDragAt = { point ->
+                val editing = currentMode as? YardMode.Editing
+                val bed = currentBeds.firstOrNull { it.id == editing?.bedId }
+                bed?.takeIf { isOverBed(it, YardView(viewport.zoom, viewport.offset), point) }?.id
+            },
+            onLongPress = { point ->
+                touchAt(point)?.bed?.id?.also(currentEdit.onEditBed)
+            },
+            onBedDrag = { bedId, delta ->
+                val origin = currentBeds.firstOrNull { it.id == bedId }?.placement
+                if (origin != null) {
+                    val snapped = origin.copy(
+                        yardX = origin.yardX + (delta.x / viewport.zoom).roundToInt(),
+                        yardY = origin.yardY + (delta.y / viewport.zoom).roundToInt(),
+                    )
+                    // Only a change of cell is worth telling the view model, which checks for overlaps.
+                    if (snapped != lastSnap || delta == Offset.Zero) currentEdit.onBedDrag(bedId, snapped)
+                    lastSnap = snapped
+                }
+            },
+            onBedDrop = {
+                lastSnap = null
+                currentEdit.onBedDrop()
+            },
+        )
+    }
+}
+
 /**
  * Places one [YardBed] per bed. Zoom changes remeasure the beds; panning only moves them in the placement
  * step, so dragging the map never recomposes or remeasures anything.
@@ -115,13 +209,21 @@ private fun BedLayer(
     plantings: Map<Long, Map<BedSquare, Planting>>,
     today: LocalDate,
     selectedSquare: Square?,
+    mode: YardMode,
+    slideBack: SlideBack?,
     viewport: YardViewport,
 ) {
+    val editing = mode as? YardMode.Editing
     Layout(
         content = {
             for (bed in beds) {
                 val selected = selectedSquare?.takeIf { it.bedId == bed.id }?.let { BedSquare(it.row, it.column) }
-                YardBed(bed, plantings[bed.id].orEmpty(), today, selected)
+                val emphasis = when {
+                    editing?.bedId != bed.id -> BedEmphasis.None
+                    editing.drag?.isValid == false -> BedEmphasis.Blocked
+                    else -> BedEmphasis.Selected
+                }
+                YardBed(bed, plantings[bed.id].orEmpty(), today, selected, emphasis)
             }
         },
         modifier = Modifier.fillMaxSize(),
@@ -139,14 +241,28 @@ private fun BedLayer(
         layout(constraints.maxWidth, constraints.maxHeight) {
             val offset = viewport.offset
             placeables.forEachIndexed { index, placeable ->
-                val footprint = beds[index].footprint
+                val corner = cornerOf(beds[index], editing, slideBack)
                 placeable.place(
-                    IntOffset(
-                        (offset.x + footprint.left * zoom).roundToInt(),
-                        (offset.y + footprint.top * zoom).roundToInt(),
-                    ),
+                    IntOffset((offset.x + corner.x * zoom).roundToInt(), (offset.y + corner.y * zoom).roundToInt()),
                 )
             }
         }
+    }
+}
+
+/** Where [bed]'s top-left corner is drawn, in feet: its own, or under the finger, or sliding home. */
+private fun cornerOf(bed: Bed, editing: YardMode.Editing?, slideBack: SlideBack?): Offset {
+    val home = Offset(bed.footprint.left.toFloat(), bed.footprint.top.toFloat())
+    val held = editing?.takeIf { it.bedId == bed.id }?.drag?.placement
+    val sliding = slideBack?.takeIf { it.bedId == bed.id }
+    return when {
+        held != null -> Offset(held.yardX.toFloat(), held.yardY.toFloat())
+
+        sliding != null -> {
+            val from = Offset(sliding.from.yardX.toFloat(), sliding.from.yardY.toFloat())
+            home + (from - home) * sliding.progress.value
+        }
+
+        else -> home
     }
 }

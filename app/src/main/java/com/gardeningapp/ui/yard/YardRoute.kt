@@ -33,12 +33,26 @@ fun YardRoute(modifier: Modifier = Modifier, viewModel: YardViewModel = viewMode
             onNewBedNameChange = viewModel::updateNewBedName,
             onNewBedSizeChange = viewModel::updateNewBedSize,
             onNewBedConfirm = viewModel::addBed,
+            onRenameChange = viewModel::updateRename,
+            onRenameConfirm = viewModel::confirmRename,
+        )
+    }
+    val editCallbacks = remember(viewModel) {
+        BedEditCallbacks(
+            onEditBed = viewModel::editBed,
+            onFinishEditing = viewModel::finishEditing,
+            onBedDrag = viewModel::dragBed,
+            onBedDrop = viewModel::dropBed,
+            onRotate = viewModel::rotateBed,
+            onRename = viewModel::startRenamingBed,
         )
     }
     YardScreen(
         state = state,
         onSquareClick = viewModel::selectSquare,
         onAddBedClick = viewModel::startAddingBed,
+        onMessageDismiss = viewModel::dismissMessage,
+        editCallbacks = editCallbacks,
         overlayCallbacks = overlayCallbacks,
         modifier = modifier,
     )

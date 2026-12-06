@@ -27,6 +27,8 @@ class YardScreenTest {
                     state = state,
                     onSquareClick = {},
                     onAddBedClick = { addBedClicks++ },
+                    onMessageDismiss = {},
+                    editCallbacks = BedEditCallbacks.None,
                     overlayCallbacks = YardOverlayCallbacks.None,
                 )
             }
@@ -102,5 +104,39 @@ class YardScreenTest {
 
         composeRule.onNodeWithText("Add a bed").assertIsDisplayed()
         composeRule.onNodeWithText("4 × 8 ft · 32 squares").assertIsDisplayed()
+    }
+
+    @Test
+    fun `editing a bed shows its tray, hides the add button and offers Done`() {
+        showYard(YardPreviewData.state.copy(mode = YardMode.Editing(bedId = 1)))
+
+        composeRule.onNodeWithText("Edit bed").assertIsDisplayed()
+        composeRule.onNodeWithText("Garlic bed").assertIsDisplayed()
+        composeRule.onNodeWithText("4 × 8 ft · 6 of 32 squares planted · 1 planned").assertIsDisplayed()
+        composeRule.onNodeWithText("Rotate").assertIsDisplayed()
+        composeRule.onNodeWithText("Rename").assertIsDisplayed()
+        composeRule.onNodeWithText("Done").assertIsDisplayed()
+        composeRule.onNodeWithText("Add bed").assertDoesNotExist()
+    }
+
+    @Test
+    fun `an empty bed says so in the tray`() {
+        showYard(YardPreviewData.state.copy(mode = YardMode.Editing(bedId = 3)))
+
+        composeRule.onNodeWithText("3 × 3 ft · Empty").assertIsDisplayed()
+    }
+
+    @Test
+    fun `the rename dialog asks for a name`() {
+        val state = YardPreviewData.state.copy(
+            mode = YardMode.Editing(bedId = 1),
+            overlay = Overlay.RenameBed(bedId = 1, name = "Garlic bed"),
+        )
+
+        showYard(state)
+
+        composeRule.onNodeWithText("Rename bed").assertIsDisplayed()
+        composeRule.onNodeWithText("Use a name you will recognize on the map.").assertIsDisplayed()
+        composeRule.onNodeWithText("Save").assertIsDisplayed()
     }
 }

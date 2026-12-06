@@ -7,6 +7,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -22,6 +23,7 @@ import java.time.LocalDate
 /** Enough cached text layouts for the eight crop letters and a few names, so panning never re-measures. */
 private const val TEXT_CACHE_SIZE = 64
 private const val TAG_BACKGROUND_ALPHA = 0.92f
+private const val BLOCKED_ALPHA = 0.7f
 
 /**
  * One bed, drawn on a single canvas whatever its size, so the map stays about 20 nodes instead of up to 2,000.
@@ -34,16 +36,19 @@ fun YardBed(
     plantings: Map<BedSquare, Planting>,
     today: LocalDate,
     selectedSquare: BedSquare?,
+    emphasis: BedEmphasis,
     modifier: Modifier = Modifier,
 ) {
     val textMeasurer = rememberTextMeasurer(cacheSize = TEXT_CACHE_SIZE)
     val colors = GardenTheme.colors
     val background = MaterialTheme.colorScheme.background
     val paint = remember(colors, background, textMeasurer) { BedPaint(colors, background, textMeasurer) }
+    val isSelected = emphasis != BedEmphasis.None
     val tagStyle = MaterialTheme.typography.labelMedium.copy(
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        fontWeight = FontWeight.Medium,
+        color = if (isSelected) colors.selectedSquare else MaterialTheme.colorScheme.onSurfaceVariant,
+        fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
     )
+    val outlineColor = if (emphasis == BedEmphasis.Blocked) MaterialTheme.colorScheme.error else colors.selectedSquare
     val tagBackground: Color = background.copy(alpha = TAG_BACKGROUND_ALPHA)
     val description = pluralStringResource(
         R.plurals.yard_bed_description,
@@ -56,8 +61,10 @@ fun YardBed(
     Spacer(
         modifier = modifier
             .semantics { contentDescription = description }
+            .graphicsLayer { alpha = if (emphasis == BedEmphasis.Blocked) BLOCKED_ALPHA else 1f }
             .drawBehind {
                 drawBed(bed, plantings, today, selectedSquare, paint)
+                if (isSelected) drawBedOutline(outlineColor)
                 drawBedNameTag(bed.name, size.width, textMeasurer, tagStyle, tagBackground)
             },
     )

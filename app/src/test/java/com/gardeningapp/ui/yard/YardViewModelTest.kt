@@ -263,4 +263,168 @@ class YardViewModelTest : DatabaseTestBase() {
 
         assertEquals(setOf(BedSquare(1, 1)), state.plantings.getValue(bedId).keys)
     }
+
+    private suspend fun addSecondBed(x: Int = 10, rows: Int = 4, columns: Int = 4): Long =
+        repo.addBed("Bed 2", rows, columns, BedPlacement(x, 0))
+
+    private fun editing(): YardMode.Editing = assertIs<YardMode.Editing>(viewModel.uiState.value.mode)
+
+    @Test
+    fun `selecting a bed opens it for editing and finishing returns to the garden`() = runTest {
+        awaitState { it.beds.isNotEmpty() }
+
+        viewModel.editBed(bedId)
+        assertEquals(bedId, editing().bedId)
+        assertEquals("Bed 1", viewModel.uiState.value.editingBed?.name)
+
+        viewModel.finishEditing()
+        assertEquals(YardMode.Garden, viewModel.uiState.value.mode)
+    }
+
+    @Test
+    fun `selecting another bed switches the selection`() = runTest {
+        val other = addSecondBed()
+        awaitState { it.beds.size == 2 }
+        viewModel.editBed(bedId)
+
+        viewModel.editBed(other)
+
+        assertEquals(other, editing().bedId)
+    }
+
+    @Test
+    fun `squares can't be opened while a bed is being edited`() = runTest {
+        awaitState { it.beds.isNotEmpty() }
+        viewModel.editBed(bedId)
+
+        viewModel.selectSquare(square(0, 0))
+
+        assertEquals(Overlay.None, viewModel.uiState.value.overlay)
+    }
+
+    @Test
+    fun `dragging a bed onto free yard is valid and onto another bed is not`() = runTest {
+        addSecondBed(x = 10)
+        awaitState { it.beds.size == 2 }
+        viewModel.editBed(bedId)
+
+        viewModel.dragBed(bedId, BedPlacement(4, 0))
+        assertEquals(BedDrag(BedPlacement(4, 0), isValid = true), editing().drag)
+
+        viewModel.dragBed(bedId, BedPlacement(8, 0))
+        assertEquals(BedDrag(BedPlacement(8, 0), isValid = false), editing().drag)
+    }
+
+    @Test
+    fun `dropping a bed on free yard moves it`() = runTest {
+        awaitState { it.beds.isNotEmpty() }
+        viewModel.editBed(bedId)
+        viewModel.dragBed(bedId, BedPlacement(20, 5))
+
+        viewModel.dropBed()
+
+        val state =
+            awaitState { state -> state.beds.single().placement == BedPlacement(20, 5) && editing().drag == null }
+        assertNull(state.message)
+    }
+
+    @Test
+    fun `dropping a bed on another bed sends it back with a note`() = runTest {
+        addSecondBed(x = 10)
+        awaitState { it.beds.size == 2 }
+        viewModel.editBed(bedId)
+        viewModel.dragBed(bedId, BedPlacement(8, 0))
+
+        viewModel.dropBed()
+
+        val state = awaitState { it.message != null && (it.mode as? YardMode.Editing)?.drag == null }
+        assertEquals(R.string.message_bed_overlap, state.message?.textRes)
+        assertEquals(BedPlacement(0, 0), state.beds.first { it.id == bedId }.placement)
+    }
+
+    @Test
+    fun `rotating turns the bed about its center`() = runTest {
+        awaitState { it.beds.isNotEmpty() }
+        viewModel.editBed(bedId)
+
+        viewModel.rotateBed()
+
+        val turned = awaitState { it.beds.single().placement.quarterTurns == 1 }.beds.single()
+        assertEquals(BedPlacement(-2, 2, 1), turned.placement)
+    }
+
+    @Test
+    fun `rotating into another bed says there's no room and changes nothing`() = runTest {
+        addSecondBed(x = 5, rows = 10, columns = 4)
+        awaitState { it.beds.size == 2 }
+        viewModel.editBed(bedId)
+
+        viewModel.rotateBed()
+
+        val state = awaitState { it.message != null }
+        assertEquals(R.string.message_no_room_to_rotate, state.message?.textRes)
+        assertEquals(0, state.beds.first { it.id == bedId }.placement.quarterTurns)
+    }
+
+    @Test
+    fun `renaming trims the name and closes the dialog`() = runTest {
+        awaitState { it.beds.isNotEmpty() }
+        viewModel.editBed(bedId)
+
+        viewModel.startRenamingBed()
+        assertEquals(Overlay.RenameBed(bedId, "Bed 1"), viewModel.uiState.value.overlay)
+        viewModel.updateRename("  Garlic bed ")
+        viewModel.confirmRename()
+
+        awaitState { it.overlay == Overlay.None && it.beds.single().name == "Garlic bed" }
+    }
+
+    @Test
+    fun `a blank name can't be saved`() = runTest {
+        awaitState { it.beds.isNotEmpty() }
+        viewModel.editBed(bedId)
+        viewModel.startRenamingBed()
+        viewModel.updateRename("   ")
+
+        viewModel.confirmRename()
+
+        assertIs<Overlay.RenameBed>(viewModel.uiState.value.overlay)
+        assertEquals("Bed 1", repo.observeYard().first().single().name)
+    }
+
+    @Test
+    fun `names stop at 30 characters`() = runTest {
+        awaitState { it.beds.isNotEmpty() }
+        viewModel.editBed(bedId)
+        viewModel.startRenamingBed()
+
+        viewModel.updateRename("x".repeat(40))
+
+        assertEquals(30, (viewModel.uiState.value.overlay as Overlay.RenameBed).name.length)
+    }
+
+    @Test
+    fun `a new bed opens in the edit tray with a note to drag it into place`() = runTest {
+        viewModel.startAddingBed()
+        awaitState { it.overlay is Overlay.AddBed }
+
+        viewModel.addBed(near = YardCell(2, 4))
+
+        val state = awaitState { it.overlay == Overlay.None && it.beds.size == 2 && it.mode is YardMode.Editing }
+        assertEquals(state.beds.last().id, (state.mode as YardMode.Editing).bedId)
+        assertEquals(R.string.message_bed_added, state.message?.textRes)
+        assertEquals("Bed 2", state.message?.argument)
+    }
+
+    @Test
+    fun `dismissing the note clears it`() = runTest {
+        viewModel.startAddingBed()
+        awaitState { it.overlay is Overlay.AddBed }
+        viewModel.addBed(near = YardCell(2, 4))
+        awaitState { it.message != null }
+
+        viewModel.dismissMessage()
+
+        assertNull(viewModel.uiState.value.message)
+    }
 }
