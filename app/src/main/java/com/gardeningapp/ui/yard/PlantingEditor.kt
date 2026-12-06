@@ -7,6 +7,7 @@ import com.gardeningapp.data.SquareOccupiedException
 import com.gardeningapp.ui.planting.PlantingForm
 import com.gardeningapp.ui.planting.Square
 import com.gardeningapp.ui.planting.defaultRemovalDate
+import com.gardeningapp.ui.planting.isPlanned
 import com.gardeningapp.ui.planting.square
 import java.time.LocalDate
 import kotlinx.coroutines.CoroutineScope
@@ -88,9 +89,15 @@ class PlantingEditor(
 
     fun startClearing() {
         val planting = detailsPlanting() ?: return
-        val removalDate = defaultRemovalDate(planting, today())
+        val today = today()
+        val removalDate = defaultRemovalDate(planting, today)
         // Removal can't be future-dated, except a planned planting, which can only come out on its planned date.
-        overlay.value = Overlay.Clear(planting.square, removalDate, latestDate = removalDate)
+        overlay.value = Overlay.Clear(
+            planting.square,
+            removalDate,
+            latestDate = removalDate,
+            isCancelingPlan = planting.isPlanned(today),
+        )
     }
 
     fun cancelClearing() {
@@ -112,9 +119,16 @@ class PlantingEditor(
         }
         scope.launch {
             try {
-                repository.clearSquare(planting.id, clear.removedDate)
+                if (clear.isCancelingPlan) {
+                    repository.cancelPlan(planting.id, today())
+                } else {
+                    repository.clearSquare(planting.id, clear.removedDate, planting.notes)
+                }
                 overlay.value = Overlay.None
             } catch (e: IllegalArgumentException) {
+                overlay.value = clear.copy(errorRes = R.string.error_clear_failed)
+            } catch (e: IllegalStateException) {
+                // The plan went in at midnight while the dialog was open, so it can't be canceled any more.
                 overlay.value = clear.copy(errorRes = R.string.error_clear_failed)
             }
         }
@@ -138,6 +152,7 @@ class PlantingEditor(
                 variety = form.variety,
                 plantCount = form.plantCount,
                 plantedDate = form.plantedDate,
+                notes = repository.getPlanting(form.editingPlantingId)?.notes,
             )
         }
     }

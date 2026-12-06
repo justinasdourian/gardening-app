@@ -78,7 +78,7 @@ class YardRemovalTest : DatabaseTestBase() {
 
     @Test
     fun `removing a bed with history archives it and says the history is kept`() = runTest {
-        repo.clearSquare(plant(0, 0), today)
+        repo.clearSquare(plant(0, 0), today, notes = null)
         awaitState { it.plantings.isEmpty() }
         val asked = startRemovingBed()
         assertEquals(Overlay.RemoveBed(bedId, hasHistory = true), asked.overlay)
@@ -139,7 +139,7 @@ class YardRemovalTest : DatabaseTestBase() {
         viewModel.showSquares()
         assertEquals(1, awaitState { it.mode is YardMode.Highlight }.cropCount(bedId))
 
-        repo.clearSquare(plantingId, today)
+        repo.clearSquare(plantingId, today, notes = null)
         awaitState { it.cropCount(bedId) == 0 }
         viewModel.removeBed()
 
