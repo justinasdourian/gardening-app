@@ -2,6 +2,12 @@
 
 Newest first. Each entry records what we decided and why, so we don't relitigate it later.
 
+## 2026-12-06: Rotating the yard map
+
+The map's view (zoom and offset) survives rotation, but the offset is measured from the map's top-left corner, so a rotation left the beds cut off or off-center until the user tapped Fit.
+
+**Decision.** `YardViewport.resizeTo` handles a new map size. A view that showed every bed fits them all again. Any other view keeps the same yard point at the middle of the map. The saver stores the old size and whether every bed was showing, because a restored viewport has no zoom limits until the beds are measured. Alternatives: always re-fit on rotation, rejected because it throws away a zoomed-in view; always keep the center, rejected because a fitted yard then stays cut off in the new shape.
+
 ## 2026-12-06: Field labels, date hints and canceling a plan
 
 Justin's phone review found three kinds of field label (above the box, in its border, or inside it until focused) and a Plants stepper that sat lower than the Planting date beside it. Approved design: [copy and form polish](https://claude.ai/artifact/AqoURtMqdZkeYzMbYsaHa6) (repo source: [docs/design/copy-form-polish](design/copy-form-polish/Main.dc.html)).

@@ -79,7 +79,7 @@ fun YardMap(
         modifier = modifier
             .fillMaxSize()
             .clipToBounds()
-            .onSizeChanged { viewport.size = it }
+            .onSizeChanged(viewport::resizeTo)
             .drawBehind {
                 drawRect(if (isEditing) colors.editMapBackground else background)
                 drawDotGrid(viewport.zoom, viewport.offset, if (isEditing) colors.editMapDot else colors.mapDot)
