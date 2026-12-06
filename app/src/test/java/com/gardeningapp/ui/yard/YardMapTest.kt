@@ -121,6 +121,19 @@ class YardMapTest {
     }
 
     @Test
+    fun `tapping a tall bed that already fills the map opens a square instead of zooming again`() {
+        val tall = Bed(9, "Tall", rowCount = 20, columnCount = 2, placement = BedPlacement(0, 0))
+        showMap(listOf(tall))
+
+        tap(centerOf(tall, row = 10, column = 1))
+        val zoomedIn = viewport.zoom
+        tap(centerOf(tall, row = 10, column = 1))
+
+        assertTrue(zoomedIn < 28f * composeRule.density.density)
+        assertEquals(listOf(Square(tall.id, 10, 1)), clicked)
+    }
+
+    @Test
     fun `tapping empty yard does nothing`() {
         showMap(listOf(YardPreviewData.beds.first()))
 

@@ -28,20 +28,47 @@ private const val ANIMATION_MILLIS = 280
  * point [x] feet along the yard is drawn at `offset.x + x * zoom`.
  */
 @Stable
-class YardViewport(zoom: Float = 1f, offset: Offset = Offset.Zero, hasFitted: Boolean = false) {
+class YardViewport(
+    zoom: Float = 1f,
+    offset: Offset = Offset.Zero,
+    hasFitted: Boolean = false,
+    size: IntSize = IntSize.Zero,
+    /** Whether the map was showing every bed when it was saved, which the zoom limits can't tell until configured. */
+    private var wasShowingAll: Boolean? = null,
+) {
     var zoom: Float by mutableFloatStateOf(zoom)
         private set
     var offset: Offset by mutableStateOf(offset)
         private set
 
     /** The map's size in pixels. Zero until the first layout. */
-    var size: IntSize by mutableStateOf(IntSize.Zero)
+    var size: IntSize by mutableStateOf(size)
+        private set
 
     /** False until the map has framed the beds for the first time. */
     var hasFitted: Boolean by mutableStateOf(hasFitted)
 
     private var limits = 1f..1f
     private var fitInsets = Rect.Zero
+
+    /**
+     * Records a new map size. A map that showed every bed shows them all again in the new shape, and any other
+     * view keeps the same yard point at the middle of the map, so rotating doesn't throw the view off.
+     */
+    fun resizeTo(newSize: IntSize) {
+        val old = size
+        val showedAll = wasShowingAll ?: isShowingAll()
+        wasShowingAll = null
+        size = newSize
+        if (old == IntSize.Zero || old == newSize) return
+        if (showedAll) {
+            hasFitted = false
+        } else {
+            offset += Offset((newSize.width - old.width) / 2f, (newSize.height - old.height) / 2f)
+        }
+    }
+
+    private fun isShowingAll() = zoom <= minZoom * SHOWING_ALL_TOLERANCE
 
     /** The smallest zoom allowed: the one that shows every bed. */
     val minZoom: Float get() = limits.start
@@ -99,6 +126,9 @@ class YardViewport(zoom: Float = 1f, offset: Offset = Offset.Zero, hasFitted: Bo
         animateTo(newZoom, newOffset)
     }
 
+    /** True when framing [rect] would noticeably enlarge it, so false once it already fills the map. */
+    fun canZoomIn(rect: YardRect): Boolean = fitFor(rect).first > zoom * ZOOM_IN_THRESHOLD
+
     suspend fun animateZoomBy(factor: Float) {
         val center = Offset(size.width / 2f, size.height / 2f)
         val newZoom = (zoom * factor).coerceIn(limits)
@@ -134,11 +164,35 @@ class YardViewport(zoom: Float = 1f, offset: Offset = Offset.Zero, hasFitted: Bo
         /** Free yard around the beds when framing all of them. */
         const val FIT_ALL_MARGIN_FEET = 1
 
+        /** Framing a bed counts as zooming in only when it grows the bed by more than this factor. */
+        private const val ZOOM_IN_THRESHOLD = 1.05f
+
+        /** A zoom this close to the smallest one still counts as showing every bed. */
+        private const val SHOWING_ALL_TOLERANCE = 1.01f
+
         private const val CENTER_LIMIT = YardGeometry.MAX_COORDINATE / 2
 
         val Saver: Saver<YardViewport, Any> = listSaver(
-            save = { listOf(it.zoom, it.offset.x, it.offset.y, it.hasFitted) },
-            restore = { YardViewport(it[0] as Float, Offset(it[1] as Float, it[2] as Float), it[3] as Boolean) },
+            save = {
+                listOf(
+                    it.zoom,
+                    it.offset.x,
+                    it.offset.y,
+                    it.hasFitted,
+                    it.size.width,
+                    it.size.height,
+                    it.isShowingAll(),
+                )
+            },
+            restore = {
+                YardViewport(
+                    zoom = it[0] as Float,
+                    offset = Offset(it[1] as Float, it[2] as Float),
+                    hasFitted = it[3] as Boolean,
+                    size = IntSize(it[4] as Int, it[5] as Int),
+                    wasShowingAll = it[6] as Boolean,
+                )
+            },
         )
     }
 }
