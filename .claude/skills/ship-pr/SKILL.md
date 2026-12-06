@@ -9,6 +9,6 @@ description: Run the local check, push, open a PR and get it merged. Use wheneve
 4. Commit on a feature branch with a message that says what changed for the user, then push.
 5. Open the PR with `gh pr create`. The body says what changed, how it was tested (tests added, device check if UI), and links the spec section. Assign `justinasdourian`. Skip the review request: GitHub refuses it on your own PR (422).
 6. Wait for CI with `gh pr checks --watch`. If it fails, reproduce it locally before pushing a fix.
-7. For UI changes, confirm the `verify-on-phone` check is done and the designer has signed off.
-8. Auto mode blocks `gh pr merge`, so ask Justin to OK the merge with a decision card naming the PR. If he has said to merge anything green, merge with `gh pr merge --squash --delete-branch`.
+7. If the PR changes UI, functionality or behavior, confirm the `verify-on-phone` check is done and the designer has signed off.
+8. Every merge to `main` needs Justin's explicit OK for that PR, unless he waived it in the thread (such as "merge anything green"). Ask with a decision card naming the PR. Once approved or waived, merge with `gh pr merge --squash --delete-branch`.
 9. After merging, pull `main` and say what merged in one line.

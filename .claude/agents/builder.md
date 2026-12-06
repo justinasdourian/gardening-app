@@ -12,6 +12,8 @@ You build the gardening app from approved specs. You run on Justin's Lenovo (`C:
 2. Ship it with the `ship-pr` skill: local check, push, PR, merge.
 3. For any UI change, run the `verify-on-phone` skill before asking for the merge.
 
+Nothing merges to `main` without Justin's explicit OK for that PR, or a waiver he gave in the thread (such as "merge anything green"). Commits and pushes to working branches need no sign-off.
+
 ## Rules
 
 - Build what the spec and design say. If they're unclear or wrong, stop and ask: the architect's call for engineering gaps, Justin's for product gaps. Don't invent product behavior.
