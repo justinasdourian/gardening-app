@@ -1,0 +1,15 @@
+# Design decisions
+
+Newest first. The designer records each approved design call here, with what was rejected and why, so later designs build on it instead of reopening it. Engineering decisions live in [decisions.md](decisions.md).
+
+## 2026-12-06: Trays and copy polish
+
+Approved [design](https://claude.ai/artifact/AqoURtMqdZkeYzMbYsaHa6). One field label style everywhere. Dates read relative where the exact day doesn't matter ("3 days ago"). The planting tray is titled "What's planted here?". A planned crop is removed with "Cancel plan", which asks for no date. The bed tray summary reads "6 × 3 ft · 1 planted · 2 planned". Copy is short and prescriptive: "Beds can't overlap. Try a different location."
+
+## 2026-12-05: Yard map
+
+Approved [design](https://claude.ai/artifact/1pNL5NboT1FY8zqX7oVaDE), source in [design/yard-map](design/yard-map/Main.dc.html). One map is the home screen. Tapping a square opens the v1 sheets; zoomed out, a tap zooms to the bed. Press-and-hold a bed or tap its name tag to open the edit tray (drag to move, Rotate, Rename, Remove). No separate Arrange mode or bed screen: rejected as an extra step for something the map already shows. A bed dropped on another turns red and slides back, and a rotate into another bed is refused. Long names truncate with "...". New beds are named with the lowest free "Bed N".
+
+## 2026-12-05: Bed grid look
+
+Approved [mockup](https://claude.ai/artifact/4NLRTsJ5EweDXj412C7iDM). Wood frame, soil-colored empty squares, a per-crop tint that is always on (a toggle was rejected), and a dashed outline for planned crops. A square shows its crop's first letter, or nothing when empty. Bottom sheets view, add and edit; a dialog confirms clearing, with the date defaulting to today. The info card shows crop, variety, count, planted date and days in the ground. No bed orientation marker in v1.
