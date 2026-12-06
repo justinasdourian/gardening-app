@@ -21,6 +21,17 @@ android {
         versionName = "0.1.0"
     }
 
+    signingConfigs {
+        // One debug key for everyone, so a CI-built APK installs over an Android Studio build and back.
+        // It is public on purpose: it only signs debug builds.
+        getByName("debug") {
+            storeFile = file("debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false

@@ -2,6 +2,14 @@
 
 Newest first. Each entry records what we decided and why, so we don't relitigate it later.
 
+## 2026-12-06: One committed debug keystore
+
+Debug APKs were signed with whichever debug key the machine had: Android Studio uses `~/.android/debug.keystore`, and each CI runner generates a new one. Android won't update an app over one signed with a different key, so the CI `app-debug.apk` wouldn't install over an Android Studio build, or the reverse.
+
+**Decision.** `app/debug.keystore` is committed, and `signingConfigs.debug` points at it with the standard `android` passwords. Local and CI debug builds now share one signature. It is public on purpose: it only signs debug builds. Alternatives: a CI secret (keeps CI and local different, defeats the purpose); asking the developer to copy their own key into CI (fragile). Release signing is separate and not set up yet, so this key must never sign a release.
+
+**Cost.** An install signed with any other key must be uninstalled once, which clears its data.
+
 ## 2026-12-06: Removing beds and the full-yard notice
 
 Implements PR 4 of the [multi-bed tech spec](tech-spec-multi-bed.md).
