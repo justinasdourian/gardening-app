@@ -28,5 +28,7 @@ internal object PlantingPreviewData {
         plantCount = plantCount,
         plantedDate = LocalDate.parse(plantedDate),
         removedDate = null,
+        notes = null,
+        isCanceled = false,
     )
 }

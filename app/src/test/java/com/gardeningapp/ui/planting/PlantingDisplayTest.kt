@@ -21,6 +21,8 @@ class PlantingDisplayTest {
         plantCount = 1,
         plantedDate = plantedDate,
         removedDate = null,
+        notes = null,
+        isCanceled = false,
     )
 
     @Test

@@ -7,6 +7,7 @@ import com.gardeningapp.data.SquareOccupiedException
 import com.gardeningapp.ui.planting.PlantingForm
 import com.gardeningapp.ui.planting.Square
 import com.gardeningapp.ui.planting.defaultRemovalDate
+import com.gardeningapp.ui.planting.isPlanned
 import com.gardeningapp.ui.planting.square
 import java.time.LocalDate
 import kotlinx.coroutines.CoroutineScope
@@ -112,7 +113,11 @@ class PlantingEditor(
         }
         scope.launch {
             try {
-                repository.clearSquare(planting.id, clear.removedDate)
+                if (planting.isPlanned(today())) {
+                    repository.cancelPlan(planting.id, today())
+                } else {
+                    repository.clearSquare(planting.id, clear.removedDate, planting.notes)
+                }
                 overlay.value = Overlay.None
             } catch (e: IllegalArgumentException) {
                 overlay.value = clear.copy(errorRes = R.string.error_clear_failed)
@@ -138,6 +143,7 @@ class PlantingEditor(
                 variety = form.variety,
                 plantCount = form.plantCount,
                 plantedDate = form.plantedDate,
+                notes = repository.getPlanting(form.editingPlantingId)?.notes,
             )
         }
     }

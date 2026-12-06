@@ -54,5 +54,7 @@ internal object YardPreviewData {
         plantCount = 1,
         plantedDate = LocalDate.parse(plantedDate),
         removedDate = null,
+        notes = null,
+        isCanceled = false,
     )
 }

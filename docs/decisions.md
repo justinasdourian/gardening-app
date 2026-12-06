@@ -2,6 +2,12 @@
 
 Newest first. Each entry records what we decided and why, so we don't relitigate it later.
 
+## 2026-12-06: Planting history data layer (schema v3)
+
+Implements PR 1 of the [planting history tech spec](tech-spec-history.md). The choices are explained there; this records what the code does.
+
+**Decision.** `plantings` gains `notes`, `isCanceled` and `clearedBedName`. Migration 2 to 3 backfills the bed name on cleared rows and flags same-day removals as canceled. `clearSquare` and `updatePlanting` take `notes` as a required parameter, so a caller can't wipe notes by leaving it out; the map passes the planting's existing notes until PR 2 adds the editor. `cancelPlan` replaces canceling through `clearSquare`, and its planned check uses the caller's `today`. History reads one query that returns `COALESCE(clearedBedName, beds.name)`. Alternative: default `notes` to null on `clearSquare`, rejected because it silently erases notes.
+
 ## 2026-12-06: Rotating the yard map
 
 The map's view (zoom and offset) survives rotation, but the offset is measured from the map's top-left corner, so a rotation left the beds cut off or off-center until the user tapped Fit.
