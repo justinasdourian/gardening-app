@@ -2,6 +2,12 @@
 
 Newest first. Each entry records what we decided and why, so we don't relitigate it later.
 
+## 2026-12-06: Empty-yard map starts at a real zoom
+
+On a phone the app hit an ANR and "Couldn't add the bed" on an empty yard. The viewport is only configured when beds exist, so an empty yard stayed at its initial 1 px per foot. That made the map's center cell about (540, 1100) ft, past the 1000 ft limit that `BedEntity` enforces (the add failed as `IllegalArgumentException`), and the dot grid drew tens of thousands of circles per frame.
+
+**Decision.** `YardViewport.showEmptyYard` sets a fixed 36dp per foot with the origin at the map's center, so the first bed lands near (0, 0). `centerCell` is also clamped to half the yard limit, because panning is unbounded, and `drawDotGrid` skips dots closer than 6dp. Alternative: zoom the empty yard to fit a default bed; rejected as more code for the same result.
+
 ## 2026-12-06: One committed debug keystore
 
 Debug APKs were signed with whichever debug key the machine had: Android Studio uses `~/.android/debug.keystore`, and each CI runner generates a new one. Android won't update an app over one signed with a different key, so the CI `app-debug.apk` wouldn't install over an Android Studio build, or the reverse.
