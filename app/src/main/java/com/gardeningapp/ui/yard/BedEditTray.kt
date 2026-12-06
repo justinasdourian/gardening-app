@@ -103,15 +103,14 @@ private fun TrayAction(
     }
 }
 
-/** "4 × 8 ft · 7 of 32 squares planted · 1 planned", or "4 × 8 ft · Empty". */
+/** "4 × 8 ft · 7 planted · 1 planned", or "4 × 8 ft · Empty". */
 @Composable
 private fun trayDetails(bed: Bed, counts: BedCounts): String {
-    val squareCount = bed.rowCount * bed.columnCount
     val size = stringResource(R.string.tray_size, bed.columnCount, bed.rowCount)
     val crops = if (counts.isEmpty) {
         stringResource(R.string.tray_empty)
     } else {
-        pluralStringResource(R.plurals.tray_planted, squareCount, counts.planted, squareCount) +
+        pluralStringResource(R.plurals.tray_planted, counts.planted, counts.planted) +
             if (counts.planned > 0) {
                 stringResource(R.string.yard_summary_separator) +
                     pluralStringResource(R.plurals.yard_planned_count, counts.planned, counts.planned)

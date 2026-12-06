@@ -114,7 +114,7 @@ class YardScreenTest {
 
         composeRule.onNodeWithText("Edit bed").assertIsDisplayed()
         composeRule.onNodeWithText("Garlic bed").assertIsDisplayed()
-        composeRule.onNodeWithText("4 × 8 ft · 6 of 32 squares planted · 1 planned").assertIsDisplayed()
+        composeRule.onNodeWithText("4 × 8 ft · 6 planted · 1 planned").assertIsDisplayed()
         composeRule.onNodeWithText("Rotate").assertIsDisplayed()
         composeRule.onNodeWithText("Rename").assertIsDisplayed()
         composeRule.onNodeWithText("Done").assertIsDisplayed()
