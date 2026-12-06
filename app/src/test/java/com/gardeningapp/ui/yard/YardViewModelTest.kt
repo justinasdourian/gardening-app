@@ -240,22 +240,6 @@ class YardViewModelTest : DatabaseTestBase() {
     }
 
     @Test
-    fun `a full yard shows the limit message`() = runTest {
-        repeat(GardenRepository.MAX_BEDS - 1) { repo.addBed("Bed", 1, 1, BedPlacement(10 + it * 2, 0)) }
-        viewModel.startAddingBed()
-        awaitState { it.overlay is Overlay.AddBed }
-
-        viewModel.addBed(near = YardCell(0, 0))
-
-        val form = assertIs<Overlay.AddBed>(
-            awaitState {
-                (it.overlay as? Overlay.AddBed)?.form?.errorRes != null
-            }.overlay,
-        ).form
-        assertEquals(R.string.error_bed_limit, form.errorRes)
-    }
-
-    @Test
     fun `plantings are grouped by bed and square`() = runTest {
         plant(1, 1, "Kale")
 

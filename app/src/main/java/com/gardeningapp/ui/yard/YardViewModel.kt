@@ -34,6 +34,16 @@ class YardViewModel(private val repository: GardenRepository, private val clock:
         plantingAt = { uiState.value.plantingAt(it) },
     )
     private val bedEditor = BedEditor(repository, viewModelScope, mode, overlay, message) { uiState.value.beds }
+    private val bedRemover = BedRemover(
+        repository = repository,
+        scope = viewModelScope,
+        mode = mode,
+        overlay = overlay,
+        message = message,
+        beds = { uiState.value.beds },
+        cropCount = { uiState.value.cropCount(it) },
+        today = { today.value },
+    )
 
     private val plantings: StateFlow<Map<Long, Map<BedSquare, Planting>>> = repository.observeYardPlantings()
         .map { list ->
@@ -60,7 +70,7 @@ class YardViewModel(private val repository: GardenRepository, private val clock:
 
     /** Squares can't be opened while a bed is being edited. */
     fun selectSquare(square: Square) {
-        if (mode.value == YardMode.Garden) editor.selectSquare(square)
+        if (mode.value !is YardMode.Editing) editor.selectSquare(square)
     }
 
     fun startEditing() = editor.startEditing()
@@ -110,6 +120,21 @@ class YardViewModel(private val repository: GardenRepository, private val clock:
     fun confirmRename() = bedEditor.confirmRename()
 
     fun dismissMessage() = bedEditor.dismissMessage()
+
+    /** Asks to remove the bed being edited, or the one whose squares are outlined. */
+    fun removeBed() {
+        when (val current = mode.value) {
+            is YardMode.Editing -> bedRemover.startRemoving(current.bedId)
+            is YardMode.Highlight -> bedRemover.startRemoving(current.bedId)
+            YardMode.Garden -> Unit
+        }
+    }
+
+    fun showSquares() = bedRemover.showSquares()
+
+    fun stopHighlighting() = bedRemover.stopHighlighting()
+
+    fun confirmRemoving() = bedRemover.confirmRemoving()
 
     companion object {
         val Factory: ViewModelProvider.Factory = viewModelFactory {

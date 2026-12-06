@@ -63,6 +63,28 @@ fun YardOverlay(
             modifier = modifier,
         )
 
+        is Overlay.RemoveBed -> state.beds.firstOrNull { it.id == overlay.bedId }?.let { bed ->
+            RemoveBedDialog(
+                bedName = bed.name,
+                hasHistory = overlay.hasHistory,
+                onConfirm = callbacks.onRemoveConfirm,
+                onCancel = callbacks.onDismiss,
+                modifier = modifier,
+            )
+        }
+
+        is Overlay.RemoveBlocked -> state.beds.firstOrNull { it.id == overlay.bedId }?.let { bed ->
+            RemoveBlockedDialog(
+                bedName = bed.name,
+                counts = state.countsFor(bed),
+                onShowSquares = callbacks.onShowSquares,
+                onDismiss = callbacks.onDismiss,
+                modifier = modifier,
+            )
+        }
+
+        Overlay.YardFull -> YardFullDialog(onDismiss = callbacks.onDismiss, modifier = modifier)
+
         is Overlay.RenameBed -> RenameBedDialog(
             name = overlay.name,
             onNameChange = callbacks.onRenameChange,

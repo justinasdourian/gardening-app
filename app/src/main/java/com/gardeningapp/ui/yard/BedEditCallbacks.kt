@@ -14,9 +14,12 @@ data class BedEditCallbacks(
     val onBedDrop: () -> Unit,
     val onRotate: () -> Unit,
     val onRename: () -> Unit,
+    /** Asks to remove the bed being edited. */
+    val onRemove: () -> Unit,
+    val onStopHighlighting: () -> Unit,
 ) {
     companion object {
         /** Does nothing. For previews and tests. */
-        val None = BedEditCallbacks({}, {}, { _, _ -> }, {}, {}, {})
+        val None = BedEditCallbacks({}, {}, { _, _ -> }, {}, {}, {}, {}, {})
     }
 }

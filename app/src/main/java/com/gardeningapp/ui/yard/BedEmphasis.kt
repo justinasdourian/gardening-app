@@ -9,4 +9,7 @@ enum class BedEmphasis {
 
     /** The selected bed, held over another bed, so it can't be dropped there. Outlined in red and faded. */
     Blocked,
+
+    /** A bed waiting to be emptied before removal. Its squares with a crop are outlined in red. */
+    ClearCrops,
 }

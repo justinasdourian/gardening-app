@@ -214,11 +214,13 @@ private fun BedLayer(
     viewport: YardViewport,
 ) {
     val editing = mode as? YardMode.Editing
+    val highlightedBedId = (mode as? YardMode.Highlight)?.bedId
     Layout(
         content = {
             for (bed in beds) {
                 val selected = selectedSquare?.takeIf { it.bedId == bed.id }?.let { BedSquare(it.row, it.column) }
                 val emphasis = when {
+                    bed.id == highlightedBedId -> BedEmphasis.ClearCrops
                     editing?.bedId != bed.id -> BedEmphasis.None
                     editing.drag?.isValid == false -> BedEmphasis.Blocked
                     else -> BedEmphasis.Selected

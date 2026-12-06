@@ -28,6 +28,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.gardeningapp.R
+import com.gardeningapp.data.Bed
 import com.gardeningapp.ui.planting.Square
 import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.theme.Spacing
@@ -95,6 +96,9 @@ private fun BoxScope.MapOverlays(
 ) {
     val scope = rememberCoroutineScope()
     val editingBed = state.editingBed
+    state.highlightedBed?.let { bed ->
+        HighlightOverlay(bed, remaining = state.cropCount(bed.id), viewport, editCallbacks)
+    }
     when {
         state.isLoaded && state.beds.isEmpty() -> EmptyYard(
             onAddBedClick = onAddBedClick,
@@ -108,6 +112,7 @@ private fun BoxScope.MapOverlays(
             counts = state.countsFor(editingBed),
             onRotateClick = editCallbacks.onRotate,
             onRenameClick = editCallbacks.onRename,
+            onRemoveClick = editCallbacks.onRemove,
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .padding(horizontal = Spacing.Medium, vertical = Spacing.Large),
@@ -126,6 +131,27 @@ private fun BoxScope.MapOverlays(
                 .padding(end = Spacing.Large, bottom = ZoomControlsBottomClearance),
         )
     }
+}
+
+/** The banner for a bed whose crops are outlined, and the zoom that frames the bed the moment it appears. */
+@Composable
+private fun BoxScope.HighlightOverlay(
+    bed: Bed,
+    remaining: Int,
+    viewport: YardViewport,
+    editCallbacks: BedEditCallbacks,
+) {
+    LaunchedEffect(bed.id) { viewport.animateToFit(bed.footprint) }
+    HighlightBanner(
+        bedName = bed.name,
+        remaining = remaining,
+        onRemoveClick = editCallbacks.onRemove,
+        onDismissClick = editCallbacks.onStopHighlighting,
+        modifier = Modifier
+            .align(Alignment.TopCenter)
+            .fillMaxWidth()
+            .padding(horizontal = Spacing.Medium, vertical = Spacing.Small),
+    )
 }
 
 /** Shows [message] in the snackbar, then reports it shown. */

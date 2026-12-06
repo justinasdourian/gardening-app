@@ -26,6 +26,10 @@ class BedEditor(
     private val beds: () -> List<Bed>,
 ) {
     fun startAdding() {
+        if (beds().size >= GardenRepository.MAX_BEDS) {
+            overlay.value = Overlay.YardFull
+            return
+        }
         scope.launch {
             overlay.value = Overlay.AddBed(AddBedForm(name = repository.nextDefaultBedName()))
         }
@@ -49,7 +53,8 @@ class BedEditor(
                 mode.value = YardMode.Editing(id)
                 message.value = YardMessage(R.string.message_bed_added, form.name.trim())
             } catch (e: BedLimitException) {
-                failAdd(R.string.error_bed_limit)
+                // Another change filled the yard while the sheet was open.
+                overlay.value = Overlay.YardFull
             } catch (e: BedOverlapException) {
                 failAdd(R.string.error_add_bed_failed)
             } catch (e: IllegalArgumentException) {
