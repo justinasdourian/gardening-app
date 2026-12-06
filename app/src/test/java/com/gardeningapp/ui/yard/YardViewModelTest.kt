@@ -9,6 +9,7 @@ import com.gardeningapp.data.YardCell
 import com.gardeningapp.ui.planting.PlantingForm
 import com.gardeningapp.ui.planting.Square
 import java.time.Clock
+import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
 import kotlin.test.assertEquals
@@ -158,6 +159,31 @@ class YardViewModelTest : DatabaseTestBase() {
 
         val clear = assertIs<Overlay.Clear>(awaitState { it.overlay is Overlay.Clear }.overlay)
         assertEquals(today, clear.removedDate)
+    }
+
+    @Test
+    fun `confirming a canceled plan after it went in fails instead of clearing it`() = runTest {
+        var now = today.atStartOfDay(ZoneOffset.UTC).toInstant()
+        val movingClock = object : Clock() {
+            override fun getZone() = ZoneOffset.UTC
+
+            override fun withZone(zone: java.time.ZoneId) = this
+
+            override fun instant(): Instant = now
+        }
+        viewModel = YardViewModel(repo, movingClock)
+        plant(7, 0, "Peas", plantedDate = today.plusDays(1))
+        viewModel.selectSquare(square(7, 0))
+        viewModel.startClearing()
+        awaitState { it.overlay is Overlay.Clear }
+
+        now = now.plusSeconds(24 * 60 * 60)
+        viewModel.refreshToday()
+        viewModel.confirmClear()
+
+        val clear = assertIs<Overlay.Clear>(awaitState { (it.overlay as? Overlay.Clear)?.errorRes != null }.overlay)
+        assertEquals(R.string.error_clear_failed, clear.errorRes)
+        assertNull(repo.getSquareHistory(bedId, 7, 0).single().removedDate)
     }
 
     @Test
