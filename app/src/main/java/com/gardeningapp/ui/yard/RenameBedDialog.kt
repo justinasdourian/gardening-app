@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -15,6 +14,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.tooling.preview.Preview
 import com.gardeningapp.R
+import com.gardeningapp.ui.components.LabeledTextField
 import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.theme.Spacing
 
@@ -35,17 +35,16 @@ fun RenameBedDialog(
         text = {
             Column(verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(Spacing.Medium)) {
                 Text(stringResource(R.string.rename_body))
-                OutlinedTextField(
+                LabeledTextField(
                     value = name,
                     onValueChange = onNameChange,
-                    label = { Text(stringResource(R.string.add_bed_name)) },
-                    singleLine = true,
+                    label = stringResource(R.string.add_bed_name),
                     keyboardOptions = KeyboardOptions(
                         capitalization = KeyboardCapitalization.Words,
                         imeAction = ImeAction.Done,
                     ),
                     isError = errorRes != null,
-                    supportingText = errorRes?.let { { Text(stringResource(it)) } },
+                    hint = errorRes?.let { stringResource(it) },
                     modifier = Modifier.fillMaxWidth(),
                 )
             }

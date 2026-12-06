@@ -19,6 +19,7 @@ One name per concept, used the same way from the database to the UI. A new conce
 | Placement | A bed's yard position (`yardX`, `yardY`, its footprint's top-left corner) and `quarterTurns` (clockwise 90° turns, 0 to 3). |
 | Archived | A removed bed that had planting history. It has an `archivedDate`, is off the map and doesn't count toward the 20-bed limit. A bed is *active* while `archivedDate` is null. |
 | Clear | To end a planting by setting its `removedDate`. Rows are never deleted. |
+| Cancel a plan | Clearing a planned planting. The UI calls it this because a planned crop never went in the ground. Its `removedDate` is its `plantedDate`. |
 
 ## Naming
 

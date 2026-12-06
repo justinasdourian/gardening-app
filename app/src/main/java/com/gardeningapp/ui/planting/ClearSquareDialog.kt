@@ -10,11 +10,13 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import com.gardeningapp.R
 import com.gardeningapp.data.Planting
 import com.gardeningapp.ui.components.DateField
+import com.gardeningapp.ui.components.relativeDay
 import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.theme.Spacing
 import java.time.LocalDate
@@ -25,6 +27,7 @@ fun ClearSquareDialog(
     planting: Planting,
     removedDate: LocalDate,
     latestDate: LocalDate,
+    today: LocalDate,
     @StringRes errorRes: Int?,
     onRemovedDateChange: (LocalDate) -> Unit,
     onConfirm: () -> Unit,
@@ -43,10 +46,11 @@ fun ClearSquareDialog(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 DateField(
-                    label = stringResource(R.string.clear_removed_on),
+                    label = stringResource(R.string.clear_removal_date),
                     date = removedDate,
                     onDateChange = onRemovedDateChange,
                     modifier = Modifier.fillMaxWidth(),
+                    hint = removalDateHint(planting.plantedDate, removedDate, today),
                     // The data layer rejects removal before planting, so don't offer those dates.
                     earliestDate = planting.plantedDate,
                     // A future removal would hide the crop from the map today, so only today or earlier.
@@ -66,6 +70,13 @@ fun ClearSquareDialog(
     )
 }
 
+/** "Today · 4 days in the ground". */
+@Composable
+private fun removalDateHint(plantedDate: LocalDate, removedDate: LocalDate, today: LocalDate): String {
+    val daysInGround = daysBetween(plantedDate, removedDate)
+    return pluralStringResource(R.plurals.clear_date_hint, daysInGround, relativeDay(removedDate, today), daysInGround)
+}
+
 @Preview
 @Composable
 private fun ClearSquareDialogPreview() {
@@ -74,6 +85,7 @@ private fun ClearSquareDialogPreview() {
             planting = PlantingPreviewData.garlic,
             removedDate = PlantingPreviewData.today,
             latestDate = PlantingPreviewData.today,
+            today = PlantingPreviewData.today,
             errorRes = null,
             onRemovedDateChange = {},
             onConfirm = {},

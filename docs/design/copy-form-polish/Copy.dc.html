@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Copy audit</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+.t{display:grid;grid-template-columns:150px minmax(0,1fr) minmax(0,1fr) minmax(0,1.1fr);column-gap:24px;padding:12px 0;border-bottom:1px solid #DDE3D5;font-size:14px;line-height:20px}
+.h{font-size:12px;font-weight:500;letter-spacing:0.5px;text-transform:uppercase;color:#43483F}
+.old{color:#5C6157;text-decoration:line-through;text-decoration-color:#A0A59A}
+.why{color:#43483F}
+</style>
+</helmet>
+<div style="width: 100%; max-width: 1280px; box-sizing: border-box; padding: 48px 56px; background: #F8FAF2; font-family: Roboto, system-ui, sans-serif; color: #1A1C18">
+  <h1 style="margin: 0 0 8px; font-size: 32px; font-weight: 400">Copy audit</h1>
+  <p style="margin: 0 0 32px; max-width: 760px; font-size: 16px; line-height: 24px; color: #43483F">Every user-facing string in the app, checked against one rule: it should read like a note about a real garden. Problems say what happened, then what to try. Only changed strings are listed; everything else stays as it is.</p>
+  <div class="t h"><span>Where</span><span>Now</span><span>Proposed</span><span>Why</span></div>
+  <sc-for list="{{rows}}" as="r" hint-placeholder-count="20">
+    <div class="t"><span class="h" style="padding-top: 2px">{{r.where}}</span><span class="old">{{r.now}}</span><span>{{r.next}}</span><span class="why">{{r.why}}</span></div>
+  </sc-for>
+  <h2 style="margin: 40px 0 8px; font-size: 20px; font-weight: 500">Kept as is</h2>
+  <p style="margin: 0; max-width: 900px; font-size: 14px; line-height: 22px; color: #43483F">My yard · No beds yet · Start your yard · Add your first bed · Bed 3 added. Drag it into place. · Bed A removed. · Bed A removed. Its planting history is kept. · Your yard is full · A yard holds up to 20 beds. Remove a bed to add another. · Clear Bed A first · Show squares · Bed A is empty. You can remove it now. · Add a bed · Width (ft) · Length (ft) · 1 to 10 ft per side. A bed's size can't be changed later. · 4 × 8 ft · 32 squares · Crop · e.g. Tomato · Variety (optional) · e.g. Cherokee Purple · Plants · Planting date · Something is already planted here. · Couldn't save. Check the details and try again. · Another bed already has that name. Pick a different one. · Couldn't add the bed. Check the name and try again. · Couldn't clear this square. Check the removal date.</p>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1900}}'>
+class Component extends DCLogic {
+renderVals() {
+const rows = [
+['Yard header', '2 beds · 1 square planted · 2 planned', '2 beds · 1 planted · 2 planned', 'Matches the bed tray, and fits on one line.'],
+['Empty yard', 'Add a bed for each one in your garden. You’ll be able to drag them to where they really sit.', 'Add each bed in your garden, then drag it to where it sits in your yard.', 'One sentence, same order you do it in.'],
+['Edit bed header', 'Drag to move. Tap the map to finish.', 'Drag the bed to where it sits in your yard.', 'Says what the move is for. Done sits right beside it; tapping the map still finishes too.'],
+['Bed tray', '6 × 3 ft · Empty', '6 × 3 ft · Nothing planted yet', 'A bed is waiting for crops, not empty like a box.'],
+['Rename', 'Use a name you will recognize on the map.', 'Pick a name you’ll recognize, like Back fence.', 'An example shows what a good name looks like.'],
+['Rotate refused', 'No room to rotate here. Move the bed first.', 'No room to rotate here. Try moving the bed first.', 'Same shape as the overlap message Justin wrote.'],
+['Remove, never planted', 'Nothing was ever planted here, so it will be deleted. You can’t undo this.', 'Nothing has grown here yet, so the bed will be deleted. You can’t undo this.', 'Names the bed, garden wording.'],
+['Remove, has history', 'It leaves your yard map. Its planting history is kept for later. You can’t undo this.', 'It comes off your yard map. Everything it grew stays in your planting history. You can’t undo this.', 'Reassures about the part people care about.'],
+['Remove blocked', '3 squares still have a crop. Clear each one, then remove the bed.', '3 squares still have something growing. Clear each one, then try again.', 'Natural; the title already says what to remove.'],
+['Remove blocked, planned', '3 squares still have a crop, including 2 planned. Clear each one, then remove the bed.', '3 squares still have something growing or planned. Clear each one, then try again.', 'Drops the nested count that read like a report.'],
+['Squares banner', '2 squares in Bed A to clear before removing.', 'Clear 2 more squares in Bed A to remove it.', 'Leads with the action; counts down as you go.'],
+['Plant sheet title', 'Plant this square', 'What’s planted here?', 'Justin’s wording. Works whether it went in today or weeks ago.'],
+['Edit sheet title', 'Edit square', 'Edit planting', 'You edit what’s growing, not the square.'],
+['Date hint, future', 'Planned · 3 days from now', 'Planned · in 3 days (Planned · tomorrow)', 'Shorter, reads aloud naturally.'],
+['Date hint, past', '(nothing)', '4 days ago (Yesterday)', 'New: for catching up on plantings logged late.'],
+['Details, planned', 'Planned for Dec 26 · Starts in 21 days', 'Planting on Dec 26, 2026 · In 21 days', 'One row; the relative date sits under the date.'],
+['Details, planted', 'Planted Dec 1 · In the ground 4 days', 'Planted Dec 1, 2026 · 4 days ago', 'Fixes the label that wraps at large font sizes.'],
+['Details, planned action', 'Clear square', 'Cancel plan', 'A planned crop never went in, so it can’t come out.'],
+['Clear dialog', 'When did the tomato come out? It will be marked removed on this date.', 'When did the tomato come out? It stays in this square’s history.', 'Says what happens to the record in garden terms.'],
+['Clear dialog field', 'Removed on', 'Removal date', 'Pairs with Planting date.'],
+['Clear dialog hint', '(nothing)', 'Today · 4 days in the ground', 'Same date hint as planting, plus how long it grew.'],
+['Cancel plan dialog', 'Clear this square? When did the tomato come out?', 'Cancel this plan? The tomato planned for Dec 26 comes off this square. The square is free to plant again.', 'Buttons: Keep plan, Cancel plan. No date to pick.'],
+];
+return { rows: rows.map(([where, now, next, why]) => ({ where, now, next, why })) };
+}
+}
+</script>
+</body>
+</html>

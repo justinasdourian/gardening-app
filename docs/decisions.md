@@ -2,6 +2,16 @@
 
 Newest first. Each entry records what we decided and why, so we don't relitigate it later.
 
+## 2026-12-06: Field labels, date hints and canceling a plan
+
+Justin's phone review found three kinds of field label (above the box, in its border, or inside it until focused) and a Plants stepper that sat lower than the Planting date beside it. Approved design: [copy and form polish](https://claude.ai/artifact/AqoURtMqdZkeYzMbYsaHa6) (repo source: [docs/design/copy-form-polish](design/copy-form-polish/Main.dc.html)).
+
+**Field labels.** Every text, date and number field is a `LabeledTextField`: an outlined field whose label always sits in its top border (`TextFieldLabelPosition.Cutout(isAlwaysMinimized = true)`), with a grey example inside while empty. Steppers (`StepperField`) are the same field with − and + as its icons, so a stepper and a date field side by side line up. Hints go in the field's supporting text, under the box, and rows of fields are top-aligned. Only Material's state-based `OutlinedTextField` takes a label position, so `LabeledTextField` mirrors the hoisted `String` into a `TextFieldState`. It only copies a new value in when the value didn't come from its own typing, so a slow round trip through the view model can't drop a keystroke. Alternatives: labels above every box, rejected because it adds a line per field to sheets that already fill the screen; the default floating label, rejected because it is the inconsistency Justin reported.
+
+**Date hints.** Every date field says how far the date is from today, in both directions: "4 days ago", "Yesterday", "Today", "Planned · tomorrow", "Planned · in 21 days". Always in days, never weeks or months, because seed packets and harvest times count days.
+
+**Canceling a plan.** A planned planting never went in, so asking when it "came out" made no sense. Its details sheet offers Cancel plan, and the dialog asks no date. It still clears the planting the same way (its removal date is its planned date, as `defaultRemovalDate` already chose), so no data changes. Alternative: delete the planned row, rejected because rows are never deleted.
+
 ## 2026-12-06: Active beds can't share a name
 
 The add and rename dialogs accepted a name another bed already had, so the map could show two "Bed A" tags.

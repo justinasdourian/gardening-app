@@ -11,8 +11,8 @@
         <item quantity="other">%d beds</item>
     </plurals>
     <plurals name="yard_planted_count">
-        <item quantity="one">%d square planted</item>
-        <item quantity="other">%d squares planted</item>
+        <item quantity="one">%d planted</item>
+        <item quantity="other">%d planted</item>
     </plurals>
     <plurals name="yard_planned_count">
         <item quantity="one">%d planned</item>
@@ -27,49 +27,49 @@
     <string name="yard_fit_all">Fit all beds</string>
     <string name="yard_add_bed">Add bed</string>
     <string name="yard_empty_title">Start your yard</string>
-    <string name="yard_empty_body">Add a bed for each one in your garden. You\'ll be able to drag them to where they really sit.</string>
+    <string name="yard_empty_body">Add each bed in your garden, then drag it to where it sits in your yard.</string>
     <string name="yard_empty_action">Add your first bed</string>
 
     <!-- Edit bed -->
     <string name="edit_title">Edit bed</string>
-    <string name="edit_hint">Drag to move. Tap the map to finish.</string>
+    <string name="edit_hint">Drag the bed to where it sits in your yard.</string>
     <string name="done">Done</string>
     <string name="tray_rotate">Rotate</string>
     <string name="tray_rename">Rename</string>
     <string name="tray_size" translatable="false">%1$d × %2$d ft</string>
     <string name="tray_remove">Remove</string>
-    <string name="tray_empty">Empty</string>
+    <string name="tray_empty">Nothing planted yet</string>
     <plurals name="tray_planted">
         <item quantity="one">%d planted</item>
         <item quantity="other">%d planted</item>
     </plurals>
     <string name="rename_title">Rename bed</string>
-    <string name="rename_body">Use a name you will recognize on the map.</string>
+    <string name="rename_body">Pick a name you\'ll recognize, like Back fence.</string>
     <string name="rename_save">Save</string>
     <string name="message_bed_added">%1$s added. Drag it into place.</string>
     <string name="message_bed_overlap">Beds can\'t overlap. Try a different location.</string>
     <string name="message_bed_removed">%1$s removed.</string>
     <string name="message_bed_archived">%1$s removed. Its planting history is kept.</string>
-    <string name="message_no_room_to_rotate">No room to rotate here. Move the bed first.</string>
+    <string name="message_no_room_to_rotate">No room to rotate here. Try moving the bed first.</string>
 
     <!-- Remove bed -->
     <string name="remove_title">Remove %1$s?</string>
-    <string name="remove_body_delete">Nothing was ever planted here, so it will be deleted. You can\'t undo this.</string>
-    <string name="remove_body_archive">It leaves your yard map. Its planting history is kept for later. You can\'t undo this.</string>
+    <string name="remove_body_delete">Nothing has grown here yet, so the bed will be deleted. You can\'t undo this.</string>
+    <string name="remove_body_archive">It comes off your yard map. Everything it grew stays in your planting history. You can\'t undo this.</string>
     <string name="remove_confirm">Remove</string>
     <string name="blocked_title">Clear %1$s first</string>
     <plurals name="blocked_body">
-        <item quantity="one">%1$d square still has a crop. Clear it, then remove the bed.</item>
-        <item quantity="other">%1$d squares still have a crop. Clear each one, then remove the bed.</item>
+        <item quantity="one">%1$d square still has something growing. Clear it, then try again.</item>
+        <item quantity="other">%1$d squares still have something growing. Clear each one, then try again.</item>
     </plurals>
     <plurals name="blocked_body_planned">
-        <item quantity="one">%1$d square still has a crop, including %2$d planned. Clear it, then remove the bed.</item>
-        <item quantity="other">%1$d squares still have a crop, including %2$d planned. Clear each one, then remove the bed.</item>
+        <item quantity="one">%1$d square still has something growing or planned. Clear it, then try again.</item>
+        <item quantity="other">%1$d squares still have something growing or planned. Clear each one, then try again.</item>
     </plurals>
     <string name="blocked_show_squares">Show squares</string>
     <plurals name="highlight_remaining">
-        <item quantity="one">%1$d square in %2$s to clear before removing.</item>
-        <item quantity="other">%1$d squares in %2$s to clear before removing.</item>
+        <item quantity="one">Clear %1$d more square in %2$s to remove it.</item>
+        <item quantity="other">Clear %1$d more squares in %2$s to remove it.</item>
     </plurals>
     <string name="highlight_empty">%1$s is empty. You can remove it now.</string>
     <string name="dismiss">Dismiss</string>
@@ -100,23 +100,31 @@
     <string name="details_no_variety">No variety</string>
     <string name="details_plants">Plants</string>
     <string name="details_planted">Planted</string>
-    <string name="details_planned_for">Planned for</string>
-    <string name="details_in_ground">In the ground</string>
-    <string name="details_starts_in">Starts in</string>
+    <string name="details_planting_on">Planting on</string>
     <string name="details_clear">Clear square</string>
+    <string name="details_cancel_plan">Cancel plan</string>
     <string name="details_edit">Edit</string>
     <plurals name="plant_count">
         <item quantity="one">%d plant</item>
         <item quantity="other">%d plants</item>
     </plurals>
-    <plurals name="day_count">
-        <item quantity="one">%d day</item>
-        <item quantity="other">%d days</item>
+
+    <!-- How far a date is from today -->
+    <string name="date_today">Today</string>
+    <string name="date_yesterday">Yesterday</string>
+    <string name="date_tomorrow">Tomorrow</string>
+    <plurals name="date_days_ago">
+        <item quantity="one">%d day ago</item>
+        <item quantity="other">%d days ago</item>
+    </plurals>
+    <plurals name="date_in_days">
+        <item quantity="one">In %d day</item>
+        <item quantity="other">In %d days</item>
     </plurals>
 
     <!-- Planting form -->
-    <string name="form_title_plant">Plant this square</string>
-    <string name="form_title_edit">Edit square</string>
+    <string name="form_title_plant">What\'s planted here?</string>
+    <string name="form_title_edit">Edit planting</string>
     <string name="form_crop">Crop</string>
     <string name="form_crop_placeholder">e.g. Tomato</string>
     <string name="form_variety">Variety (optional)</string>
@@ -127,18 +135,28 @@
     <string name="form_minus" translatable="false">−</string>
     <string name="form_plus" translatable="false">+</string>
     <string name="form_planting_date">Planting date</string>
-    <string name="form_date_today">Today</string>
+    <string name="form_date_planned_tomorrow">Planned · tomorrow</string>
     <plurals name="form_date_planned">
-        <item quantity="one">Planned · %d day from now</item>
-        <item quantity="other">Planned · %d days from now</item>
+        <item quantity="one">Planned · in %d day</item>
+        <item quantity="other">Planned · in %d days</item>
     </plurals>
     <string name="form_save">Save</string>
 
     <!-- Clear square -->
     <string name="clear_title">Clear this square?</string>
-    <string name="clear_body">When did the %1$s come out? It will be marked removed on this date.</string>
-    <string name="clear_removed_on">Removed on</string>
+    <string name="clear_body">When did the %1$s come out? It stays in this square\'s history.</string>
+    <string name="clear_removal_date">Removal date</string>
+    <plurals name="clear_date_hint">
+        <item quantity="one">%1$s · %2$d day in the ground</item>
+        <item quantity="other">%1$s · %2$d days in the ground</item>
+    </plurals>
     <string name="clear_confirm">Clear</string>
+
+    <!-- Cancel a planned planting -->
+    <string name="cancel_plan_title">Cancel this plan?</string>
+    <string name="cancel_plan_body">The %1$s planned for %2$s comes off this square. The square is free to plant again.</string>
+    <string name="cancel_plan_keep">Keep plan</string>
+    <string name="cancel_plan_confirm">Cancel plan</string>
 
     <!-- Shared -->
     <string name="cancel">Cancel</string>

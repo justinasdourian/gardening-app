@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -28,13 +27,17 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
 
-/** A read-only text field showing a calendar date. Tapping it opens a date picker. */
+/**
+ * A read-only text field showing a calendar date. Tapping it opens a date picker. [hint], if any, sits
+ * under the field, such as how far the date is from today.
+ */
 @Composable
 fun DateField(
     label: String,
     date: LocalDate,
     onDateChange: (LocalDate) -> Unit,
     modifier: Modifier = Modifier,
+    hint: String? = null,
     earliestDate: LocalDate? = null,
     latestDate: LocalDate? = null,
 ) {
@@ -44,12 +47,12 @@ fun DateField(
         interactionSource.interactions.collect { if (it is PressInteraction.Release) isPicking = true }
     }
     Box(modifier = modifier) {
-        OutlinedTextField(
+        LabeledTextField(
             value = date.toDisplayString(),
             onValueChange = {},
+            label = label,
             readOnly = true,
-            label = { Text(label) },
-            singleLine = true,
+            hint = hint,
             interactionSource = interactionSource,
             modifier = Modifier.fillMaxWidth(),
         )
@@ -109,6 +112,11 @@ private fun utcMillisToDate(millis: Long): LocalDate = Instant.ofEpochMilli(mill
 @Composable
 private fun DateFieldPreview() {
     GardenTheme {
-        DateField(label = "Planting date", date = LocalDate.of(2026, 12, 5), onDateChange = {})
+        DateField(
+            label = "Planting date",
+            date = LocalDate.of(2026, 12, 1),
+            onDateChange = {},
+            hint = "4 days ago",
+        )
     }
 }

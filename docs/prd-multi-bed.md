@@ -1,6 +1,6 @@
 # PRD: Multiple garden beds
 
-Status: Approved · Owner: Justin · Last updated: 2026-12-05
+Status: Approved · Owner: Justin · Last updated: 2026-12-06
 
 ## Problem
 
@@ -35,7 +35,7 @@ Anything not described here is out of scope. Future ideas live in the [backlog](
 
 **Remove.** A bed can be removed only when it has no active plantings. If it still has crops, the app blocks removal and tells the user to clear every square first. There is no bulk clear: harvesting will carry its own data later (yield, notes), so each planting ends on its own. Removing a bed with no planting history deletes it. Removing a bed with history archives it: it disappears from the map, and its plantings stay in the database for future rotation and yield features. There is no way to restore an archived bed in this release, and archived beds don't count toward the 20-bed cap. Planned plantings count as crops, so they block removal too.
 
-**Design.** Approved 2026-12-05: [yard map mockup](https://claude.ai/artifact/1pNL5NboT1FY8zqX7oVaDE) (repo source: [docs/design/yard-map](design/yard-map/Main.dc.html)). One map handles both planting and bed editing. Taps plant squares, and zoomed out, a tap zooms to the bed first. Press and hold a bed, or tap its name tag, to open its edit tray: drag to move, rotate, rename or remove. A bed dropped on another slides back. Removal is blocked while squares have crops, and Show squares outlines them. Bed names sit above each bed and are shortened with "..." when they don't fit.
+**Design.** Approved 2026-12-05: [yard map mockup](https://claude.ai/artifact/1pNL5NboT1FY8zqX7oVaDE) (repo source: [docs/design/yard-map](design/yard-map/Main.dc.html)). One map handles both planting and bed editing. Taps plant squares, and zoomed out, a tap zooms to the bed first. Press and hold a bed, or tap its name tag, to open its edit tray: drag to move, rotate, rename or remove. A bed dropped on another slides back. Removal is blocked while squares have crops, and Show squares outlines them. Bed names sit above each bed and are shortened with "..." when they don't fit. Copy, field labels and date hints follow the approved [copy and form polish](https://claude.ai/artifact/AqoURtMqdZkeYzMbYsaHa6) design, 2026-12-06 (repo source: [docs/design/copy-form-polish](design/copy-form-polish/Main.dc.html)).
 
 ## Technical notes
 

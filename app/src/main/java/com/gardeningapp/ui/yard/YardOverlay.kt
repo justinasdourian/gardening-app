@@ -3,9 +3,11 @@ package com.gardeningapp.ui.yard
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.gardeningapp.data.YardCell
+import com.gardeningapp.ui.planting.CancelPlanDialog
 import com.gardeningapp.ui.planting.ClearSquareDialog
 import com.gardeningapp.ui.planting.PlantingDetailsSheet
 import com.gardeningapp.ui.planting.PlantingFormSheet
+import com.gardeningapp.ui.planting.isPlanned
 
 /** Shows the sheet or dialog for [YardUiState.overlay], or nothing. [centerCell] is where a new bed appears. */
 @Composable
@@ -43,16 +45,27 @@ fun YardOverlay(
         )
 
         is Overlay.Clear -> state.plantingAt(overlay.square)?.let { planting ->
-            ClearSquareDialog(
-                planting = planting,
-                removedDate = overlay.removedDate,
-                latestDate = overlay.latestDate,
-                errorRes = overlay.errorRes,
-                onRemovedDateChange = callbacks.onRemovedDateChange,
-                onConfirm = callbacks.onClearConfirm,
-                onCancel = callbacks.onClearCancel,
-                modifier = modifier,
-            )
+            if (planting.isPlanned(state.today)) {
+                CancelPlanDialog(
+                    planting = planting,
+                    errorRes = overlay.errorRes,
+                    onConfirm = callbacks.onClearConfirm,
+                    onCancel = callbacks.onClearCancel,
+                    modifier = modifier,
+                )
+            } else {
+                ClearSquareDialog(
+                    planting = planting,
+                    removedDate = overlay.removedDate,
+                    latestDate = overlay.latestDate,
+                    today = state.today,
+                    errorRes = overlay.errorRes,
+                    onRemovedDateChange = callbacks.onRemovedDateChange,
+                    onConfirm = callbacks.onClearConfirm,
+                    onCancel = callbacks.onClearCancel,
+                    modifier = modifier,
+                )
+            }
         }
 
         is Overlay.AddBed -> AddBedSheet(

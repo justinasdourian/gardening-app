@@ -1,13 +1,11 @@
 package com.gardeningapp.ui.planting
 
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -15,10 +13,8 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.SuggestionChip
 import androidx.compose.material3.Text
@@ -29,22 +25,20 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.gardeningapp.R
 import com.gardeningapp.ui.components.DateField
+import com.gardeningapp.ui.components.LabeledTextField
+import com.gardeningapp.ui.components.StepperField
+import com.gardeningapp.ui.components.relativeDay
 import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.theme.Spacing
 import java.time.LocalDate
 
-private val StepperHeight = 56.dp
-private val StepperValueWidth = 32.dp
-private val StepperBorderWidth = 1.dp
+private val StepperWidth = 148.dp
 
 /** Plants an empty square, or edits a planting when [PlantingForm.isEditing]. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -121,22 +115,24 @@ private fun PlantingFormContent(
             suggestions = form.varietySuggestions,
             imeAction = ImeAction.Done,
         )
-        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.Large)) {
-            PlantCountStepper(count = form.plantCount, onCountChange = onPlantCountChange)
-            Column(modifier = Modifier.weight(1f)) {
-                DateField(
-                    label = stringResource(R.string.form_planting_date),
-                    date = form.plantedDate,
-                    onDateChange = onPlantedDateChange,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                Text(
-                    text = plantingDateHint(form.plantedDate, today),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(start = Spacing.ExtraSmall, top = Spacing.ExtraSmall),
-                )
-            }
+        // Top-aligned so the hint under the date never pushes the two boxes out of line.
+        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.Large), verticalAlignment = Alignment.Top) {
+            StepperField(
+                label = stringResource(R.string.form_plants),
+                value = form.plantCount,
+                range = 1..Int.MAX_VALUE,
+                lessDescription = stringResource(R.string.form_fewer_plants),
+                moreDescription = stringResource(R.string.form_more_plants),
+                onValueChange = onPlantCountChange,
+                modifier = Modifier.width(StepperWidth),
+            )
+            DateField(
+                label = stringResource(R.string.form_planting_date),
+                date = form.plantedDate,
+                onDateChange = onPlantedDateChange,
+                hint = plantingDateHint(form.plantedDate, today),
+                modifier = Modifier.weight(1f),
+            )
         }
         form.errorRes?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.error) }
         Row(
@@ -161,12 +157,11 @@ private fun NameField(
     imeAction: ImeAction,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.Small)) {
-        OutlinedTextField(
+        LabeledTextField(
             value = value,
             onValueChange = onValueChange,
-            label = { Text(label) },
-            placeholder = { Text(placeholder) },
-            singleLine = true,
+            label = label,
+            placeholder = placeholder,
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = imeAction),
             modifier = Modifier.fillMaxWidth(),
         )
@@ -180,53 +175,14 @@ private fun NameField(
     }
 }
 
-@Composable
-private fun PlantCountStepper(count: Int, onCountChange: (Int) -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(Spacing.ExtraSmall)) {
-        Text(
-            text = stringResource(R.string.form_plants),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Row(
-            modifier = Modifier
-                .height(StepperHeight)
-                .border(StepperBorderWidth, MaterialTheme.colorScheme.outline, MaterialTheme.shapes.extraSmall),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            val fewer = stringResource(R.string.form_fewer_plants)
-            val more = stringResource(R.string.form_more_plants)
-            IconButton(
-                onClick = { onCountChange(count - 1) },
-                enabled = count > 1,
-                modifier = Modifier.semantics { contentDescription = fewer },
-            ) {
-                Text(stringResource(R.string.form_minus), style = MaterialTheme.typography.titleLarge)
-            }
-            Text(
-                text = count.toString(),
-                style = MaterialTheme.typography.bodyLarge,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.width(StepperValueWidth),
-            )
-            IconButton(
-                onClick = { onCountChange(count + 1) },
-                modifier = Modifier.semantics { contentDescription = more },
-            ) {
-                Text(stringResource(R.string.form_plus), style = MaterialTheme.typography.titleLarge)
-            }
-        }
-    }
-}
-
-/** "Today", "Planned · 3 days from now", or nothing for a past date. */
+/** "4 days ago", "Today", "Planned · tomorrow" or "Planned · in 21 days". */
 @Composable
 private fun plantingDateHint(plantedDate: LocalDate, today: LocalDate): String {
     val daysAhead = daysBetween(today, plantedDate)
     return when {
-        daysAhead > 0 -> pluralStringResource(R.plurals.form_date_planned, daysAhead, daysAhead)
-        daysAhead == 0 -> stringResource(R.string.form_date_today)
-        else -> ""
+        daysAhead == 1 -> stringResource(R.string.form_date_planned_tomorrow)
+        daysAhead > 1 -> pluralStringResource(R.plurals.form_date_planned, daysAhead, daysAhead)
+        else -> relativeDay(plantedDate, today)
     }
 }
 
@@ -238,7 +194,7 @@ private fun PlantingFormPreview() {
             form = PlantingForm(
                 square = Square(1, 5, 2),
                 editingPlantingId = null,
-                plantedDate = PlantingPreviewData.today,
+                plantedDate = PlantingPreviewData.today.minusDays(4),
                 cropName = "To",
                 cropSuggestions = listOf("Tomato", "Tomatillo"),
             ),
