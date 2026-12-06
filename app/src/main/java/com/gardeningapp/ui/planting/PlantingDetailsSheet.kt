@@ -42,6 +42,7 @@ fun PlantingDetailsSheet(
     today: LocalDate,
     onEditClick: () -> Unit,
     onClearClick: () -> Unit,
+    onNotesClick: () -> Unit,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -50,12 +51,18 @@ fun PlantingDetailsSheet(
         modifier = modifier,
         containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
     ) {
-        PlantingDetails(planting, today, onEditClick, onClearClick)
+        PlantingDetails(planting, today, onEditClick, onClearClick, onNotesClick)
     }
 }
 
 @Composable
-private fun PlantingDetails(planting: Planting, today: LocalDate, onEditClick: () -> Unit, onClearClick: () -> Unit) {
+private fun PlantingDetails(
+    planting: Planting,
+    today: LocalDate,
+    onEditClick: () -> Unit,
+    onClearClick: () -> Unit,
+    onNotesClick: () -> Unit,
+) {
     val isPlanned = planting.isPlanned(today)
     Column(
         modifier = Modifier.padding(start = Spacing.ExtraLarge, end = Spacing.ExtraLarge, bottom = Spacing.ExtraLarge),
@@ -92,6 +99,7 @@ private fun PlantingDetails(planting: Planting, today: LocalDate, onEditClick: (
                 subValue = relativeDay(planting.plantedDate, today),
             )
         }
+        NotesCard(notes = planting.notes, onClick = onNotesClick)
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -134,7 +142,8 @@ private fun DetailRow(label: String, value: String, subValue: String? = null) {
 @Composable
 private fun PlantingDetailsPreview() {
     GardenTheme {
-        PlantingDetails(PlantingPreviewData.garlic, PlantingPreviewData.today, onEditClick = {}, onClearClick = {})
+        PlantingDetails(PlantingPreviewData.garlic, PlantingPreviewData.today, onEditClick = {
+        }, onClearClick = {}, onNotesClick = {})
     }
 }
 
@@ -142,6 +151,7 @@ private fun PlantingDetailsPreview() {
 @Composable
 private fun PlannedPlantingDetailsPreview() {
     GardenTheme {
-        PlantingDetails(PlantingPreviewData.peas, PlantingPreviewData.today, onEditClick = {}, onClearClick = {})
+        PlantingDetails(PlantingPreviewData.peas, PlantingPreviewData.today, onEditClick = {
+        }, onClearClick = {}, onNotesClick = {})
     }
 }

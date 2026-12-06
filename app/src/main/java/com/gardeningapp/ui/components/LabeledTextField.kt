@@ -21,7 +21,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.gardeningapp.ui.theme.GardenTheme
 
 /**
- * The app's one-line outlined text field. Its label always sits in the top border, even when the field
+ * The app's outlined text field, one line unless [lineLimits] says otherwise. Its label always sits in the top border, even when the field
  * is empty, so labels never move or hide and fields side by side line up. See "Field labels" in
  * docs/decisions.md. [hint] sits under the field; [placeholder] shows inside it while it is empty.
  */
@@ -40,6 +40,7 @@ fun LabeledTextField(
     leadingIcon: (@Composable () -> Unit)? = null,
     trailingIcon: (@Composable () -> Unit)? = null,
     interactionSource: MutableInteractionSource? = null,
+    lineLimits: TextFieldLineLimits = TextFieldLineLimits.SingleLine,
 ) {
     // Only the state-based field can keep its label up while empty, so mirror the hoisted value into it.
     val state = rememberTextFieldState(value)
@@ -71,7 +72,7 @@ fun LabeledTextField(
         supportingText = hint?.let { { Text(it) } },
         isError = isError,
         keyboardOptions = keyboardOptions,
-        lineLimits = TextFieldLineLimits.SingleLine,
+        lineLimits = lineLimits,
         interactionSource = interactionSource,
     )
 }

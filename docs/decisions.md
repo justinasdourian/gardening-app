@@ -2,6 +2,16 @@
 
 Newest first. Each entry records what we decided and why, so we don't relitigate it later.
 
+## 2026-12-06: Notes editor and the clear sheet
+
+Implements PR 2 of the [planting history tech spec](tech-spec-history.md).
+
+**One editor, shown as a full-screen dialog.** `NotesEditorRoute` owns its own `NotesEditorViewModel` (load by planting id, edit, explicit Save, discard check), so the map and, later, History details share the limit and discard rules. It is a full-screen `Dialog`, not a composable inside a tab shell, so the map can open it today and PR 3's History can open it the same way without the shell knowing about it. Back and the close button ask "Discard your changes?" only when the text changed. Alternative: a composable hosted by the tab shell, rejected because it needs the shell (PR 3) to exist first and forces every opener to route through it.
+
+**A view model per opening.** The activity keeps view models by key, so a fixed key would give a reopened editor the previous draft. Each opening saves a random key, which survives rotation and is new next time. Cost: a closed editor's small view model stays until the activity ends.
+
+**Clear is a bottom sheet with notes, prefilled.** `Overlay.Clear` carries the notes text, starting as the planting's notes, and `clearSquare` saves it with the date in one call. The sheet decides cancel versus clear from `Overlay.Clear.isCancelingPlan`, fixed when the dialog opens (see the data layer entry). Notes stop at 5,000 characters as typed, in both the sheet and the editor. The toast "cleared, find it in History" waits for PR 3, when the History tab exists.
+
 ## 2026-12-06: Planting history data layer (schema v3)
 
 Implements PR 1 of the [planting history tech spec](tech-spec-history.md).
