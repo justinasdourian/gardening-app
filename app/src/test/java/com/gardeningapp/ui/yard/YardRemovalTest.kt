@@ -170,7 +170,7 @@ class YardRemovalTest : DatabaseTestBase() {
 
     @Test
     fun `a full yard says so instead of opening the add sheet`() = runTest {
-        repeat(GardenRepository.MAX_BEDS - 1) { repo.addBed("Bed", 1, 1, BedPlacement(10 + it * 2, 0)) }
+        repeat(GardenRepository.MAX_BEDS - 1) { repo.addBed("Filler ${it + 1}", 1, 1, BedPlacement(10 + it * 2, 0)) }
         awaitState { it.beds.size == GardenRepository.MAX_BEDS }
 
         viewModel.startAddingBed()
@@ -180,7 +180,7 @@ class YardRemovalTest : DatabaseTestBase() {
 
     @Test
     fun `removing a bed from a full yard makes room for another`() = runTest {
-        repeat(GardenRepository.MAX_BEDS - 1) { repo.addBed("Bed", 1, 1, BedPlacement(10 + it * 2, 0)) }
+        repeat(GardenRepository.MAX_BEDS - 1) { repo.addBed("Filler ${it + 1}", 1, 1, BedPlacement(10 + it * 2, 0)) }
         awaitState { it.beds.size == GardenRepository.MAX_BEDS }
         startRemovingBed()
         viewModel.confirmRemoving()

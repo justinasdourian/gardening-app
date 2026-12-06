@@ -23,7 +23,7 @@ class BedManagementTest : DatabaseTestBase() {
     }
 
     private suspend fun addBed(x: Int = 0, y: Int = 0, rows: Int = 4, columns: Int = 4, turns: Int = 0): Long =
-        repo.addBed("Bed", rows, columns, BedPlacement(x, y, turns))
+        repo.addBed("Bed at $x,$y", rows, columns, BedPlacement(x, y, turns))
 
     private suspend fun plantIn(bedId: Long, row: Int = 0, column: Int = 0): Long =
         repo.plant(bedId, row, column, "Kale", null, 1, today)
@@ -95,6 +95,28 @@ class BedManagementTest : DatabaseTestBase() {
         addBed()
 
         assertEquals(1, yard().size)
+    }
+
+    @Test
+    fun `two active beds can't share a name, ignoring case`() = runTest {
+        repo.addBed("Herbs", 4, 4, BedPlacement(0, 0))
+        val other = repo.addBed("Salad", 4, 4, BedPlacement(10, 0))
+
+        assertFailsWith<BedNameTakenException> { repo.addBed("  herbs ", 4, 4, BedPlacement(20, 0)) }
+        assertFailsWith<BedNameTakenException> { repo.renameBed(other, "HERBS") }
+        repo.renameBed(other, "salad")
+        assertEquals(listOf("Herbs", "salad"), yard().map { it.name })
+    }
+
+    @Test
+    fun `an archived bed's name can be used again`() = runTest {
+        val old = repo.addBed("Herbs", 4, 4, BedPlacement(0, 0))
+        repo.clearSquare(plantIn(old), today)
+        repo.removeBed(old, today)
+
+        repo.addBed("Herbs", 4, 4, BedPlacement(0, 0))
+
+        assertEquals(listOf("Herbs"), yard().map { it.name })
     }
 
     @Test

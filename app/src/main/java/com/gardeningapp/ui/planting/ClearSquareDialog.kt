@@ -24,6 +24,7 @@ import java.time.LocalDate
 fun ClearSquareDialog(
     planting: Planting,
     removedDate: LocalDate,
+    latestDate: LocalDate,
     @StringRes errorRes: Int?,
     onRemovedDateChange: (LocalDate) -> Unit,
     onConfirm: () -> Unit,
@@ -48,6 +49,8 @@ fun ClearSquareDialog(
                     modifier = Modifier.fillMaxWidth(),
                     // The data layer rejects removal before planting, so don't offer those dates.
                     earliestDate = planting.plantedDate,
+                    // A future removal would hide the crop from the map today, so only today or earlier.
+                    latestDate = latestDate,
                 )
                 errorRes?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.error) }
             }
@@ -70,6 +73,7 @@ private fun ClearSquareDialogPreview() {
         ClearSquareDialog(
             planting = PlantingPreviewData.garlic,
             removedDate = PlantingPreviewData.today,
+            latestDate = PlantingPreviewData.today,
             errorRes = null,
             onRemovedDateChange = {},
             onConfirm = {},

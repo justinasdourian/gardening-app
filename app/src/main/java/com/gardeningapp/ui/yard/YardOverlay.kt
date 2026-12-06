@@ -46,6 +46,7 @@ fun YardOverlay(
             ClearSquareDialog(
                 planting = planting,
                 removedDate = overlay.removedDate,
+                latestDate = overlay.latestDate,
                 errorRes = overlay.errorRes,
                 onRemovedDateChange = callbacks.onRemovedDateChange,
                 onConfirm = callbacks.onClearConfirm,
@@ -87,6 +88,7 @@ fun YardOverlay(
 
         is Overlay.RenameBed -> RenameBedDialog(
             name = overlay.name,
+            errorRes = overlay.errorRes,
             onNameChange = callbacks.onRenameChange,
             onConfirm = callbacks.onRenameConfirm,
             onCancel = callbacks.onDismiss,

@@ -36,6 +36,9 @@ class SquareOccupiedException(val bedId: Long, val row: Int, val column: Int) :
 /** Thrown when adding a bed to a yard that already has [limit] active beds. */
 class BedLimitException(val limit: Int) : IllegalStateException("A yard holds at most $limit beds")
 
+/** Thrown when an active bed already has [name], ignoring case. Archived beds keep their names free. */
+class BedNameTakenException(val name: String) : IllegalStateException("Another bed is already named $name")
+
 /** Thrown when a bed would sit on top of another active bed. Beds that share an edge don't overlap. */
 class BedOverlapException : IllegalStateException("Bed would overlap another bed")
 

@@ -88,7 +88,9 @@ class PlantingEditor(
 
     fun startClearing() {
         val planting = detailsPlanting() ?: return
-        overlay.value = Overlay.Clear(planting.square, defaultRemovalDate(planting, today()))
+        val removalDate = defaultRemovalDate(planting, today())
+        // Removal can't be future-dated, except a planned planting, which can only come out on its planned date.
+        overlay.value = Overlay.Clear(planting.square, removalDate, latestDate = removalDate)
     }
 
     fun cancelClearing() {
@@ -97,7 +99,9 @@ class PlantingEditor(
     }
 
     fun updateRemovedDate(date: LocalDate) {
-        overlay.update { if (it is Overlay.Clear) it.copy(removedDate = date, errorRes = null) else it }
+        overlay.update {
+            if (it is Overlay.Clear) it.copy(removedDate = minOf(date, it.latestDate), errorRes = null) else it
+        }
     }
 
     fun confirmClear() {
