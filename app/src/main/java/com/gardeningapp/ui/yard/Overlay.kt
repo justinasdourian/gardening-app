@@ -13,11 +13,16 @@ sealed interface Overlay {
 
     data class Form(val form: PlantingForm) : Overlay
 
-    data class Clear(val square: Square, val removedDate: LocalDate, @StringRes val errorRes: Int? = null) : Overlay
+    data class Clear(
+        val square: Square,
+        val removedDate: LocalDate,
+        val latestDate: LocalDate,
+        @StringRes val errorRes: Int? = null,
+    ) : Overlay
 
     data class AddBed(val form: AddBedForm) : Overlay
 
-    data class RenameBed(val bedId: Long, val name: String) : Overlay
+    data class RenameBed(val bedId: Long, val name: String, @StringRes val errorRes: Int? = null) : Overlay
 
     /** Asks to remove an empty bed. [hasHistory] decides whether the bed is archived or deleted. */
     data class RemoveBed(val bedId: Long, val hasHistory: Boolean) : Overlay

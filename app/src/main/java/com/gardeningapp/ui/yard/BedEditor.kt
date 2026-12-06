@@ -3,6 +3,7 @@ package com.gardeningapp.ui.yard
 import com.gardeningapp.R
 import com.gardeningapp.data.Bed
 import com.gardeningapp.data.BedLimitException
+import com.gardeningapp.data.BedNameTakenException
 import com.gardeningapp.data.BedOverlapException
 import com.gardeningapp.data.BedPlacement
 import com.gardeningapp.data.GardenRepository
@@ -55,6 +56,8 @@ class BedEditor(
             } catch (e: BedLimitException) {
                 // Another change filled the yard while the sheet was open.
                 overlay.value = Overlay.YardFull
+            } catch (e: BedNameTakenException) {
+                failAdd(R.string.error_bed_name_taken)
             } catch (e: BedOverlapException) {
                 failAdd(R.string.error_add_bed_failed)
             } catch (e: IllegalArgumentException) {
@@ -118,7 +121,9 @@ class BedEditor(
     }
 
     fun updateRename(name: String) {
-        overlay.update { if (it is Overlay.RenameBed) it.copy(name = name.take(AddBedForm.MAX_NAME_LENGTH)) else it }
+        overlay.update {
+            if (it is Overlay.RenameBed) it.copy(name = name.take(AddBedForm.MAX_NAME_LENGTH), errorRes = null) else it
+        }
     }
 
     fun confirmRename() {
@@ -127,7 +132,13 @@ class BedEditor(
         scope.launch {
             try {
                 repository.renameBed(rename.bedId, rename.name)
-            } finally {
+                overlay.value = Overlay.None
+            } catch (e: BedNameTakenException) {
+                overlay.update {
+                    if (it is Overlay.RenameBed) it.copy(errorRes = R.string.error_bed_name_taken) else it
+                }
+            } catch (e: IllegalStateException) {
+                // The bed was archived or removed while the dialog was open, so there is nothing to rename.
                 overlay.value = Overlay.None
             }
         }

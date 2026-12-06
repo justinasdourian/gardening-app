@@ -34,13 +34,16 @@ class GardenRepository(private val db: GardenDatabase) {
      *
      * @throws BedLimitException when the yard already has [MAX_BEDS] active beds.
      * @throws BedOverlapException when the bed would sit on another active bed.
+     * @throws BedNameTakenException when another active bed has the same name, ignoring case.
      */
     suspend fun addBed(name: String, rowCount: Int, columnCount: Int, placement: BedPlacement): Long =
         db.withTransaction {
             val active = beds.getActive()
             if (active.size >= MAX_BEDS) throw BedLimitException(MAX_BEDS)
+            val cleanName = cleanBedName(name)
+            requireNameFree(cleanName, active, exceptBedId = null)
             val bed = BedEntity(
-                name = cleanBedName(name),
+                name = cleanName,
                 rowCount = rowCount,
                 columnCount = columnCount,
                 yardX = placement.yardX,
@@ -68,8 +71,12 @@ class GardenRepository(private val db: GardenDatabase) {
         beds.update(moved)
     }
 
+    /** @throws BedNameTakenException when another active bed has the same name, ignoring case. */
     suspend fun renameBed(bedId: Long, name: String) = db.withTransaction {
-        beds.update(requireActiveBed(bedId).copy(name = cleanBedName(name)))
+        val bed = requireActiveBed(bedId)
+        val cleanName = cleanBedName(name)
+        requireNameFree(cleanName, beds.getActive(), exceptBedId = bedId)
+        beds.update(bed.copy(name = cleanName))
     }
 
     /**
@@ -98,8 +105,8 @@ class GardenRepository(private val db: GardenDatabase) {
 
     /** "Bed N" for the lowest N that no active bed uses, so a removed bed's number is reused. */
     suspend fun nextDefaultBedName(): String {
-        val used = beds.getActive().map { it.name }.toSet()
-        return generateSequence(1) { it + 1 }.map { "$BED_NAME_PREFIX$it" }.first { it !in used }
+        val used = beds.getActive().map { CropNames.key(it.name) }.toSet()
+        return generateSequence(1) { it + 1 }.map { "$BED_NAME_PREFIX$it" }.first { CropNames.key(it) !in used }
     }
 
     /** A spot for a new bed, as close as possible to the yard cell [near] without touching other beds. */
@@ -212,6 +219,11 @@ class GardenRepository(private val db: GardenDatabase) {
 
     private fun cleanBedName(rawName: String): String =
         CropNames.clean(rawName).also { require(it.isNotEmpty()) { "Bed name can't be blank" } }
+
+    private fun requireNameFree(name: String, active: List<BedEntity>, exceptBedId: Long?) {
+        val key = CropNames.key(name)
+        if (active.any { it.id != exceptBedId && CropNames.key(it.name) == key }) throw BedNameTakenException(name)
+    }
 
     private fun requireNoOverlap(bed: Bed, active: List<BedEntity>) {
         val footprint = bed.footprint
