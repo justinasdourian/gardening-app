@@ -1,0 +1,266 @@
+package com.gardeningapp.ui.yard
+
+import com.gardeningapp.R
+import com.gardeningapp.data.BedPlacement
+import com.gardeningapp.data.BedSquare
+import com.gardeningapp.data.DatabaseTestBase
+import com.gardeningapp.data.GardenRepository
+import com.gardeningapp.data.YardCell
+import com.gardeningapp.ui.planting.PlantingForm
+import com.gardeningapp.ui.planting.Square
+import java.time.Clock
+import java.time.LocalDate
+import java.time.ZoneOffset
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertIs
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import org.junit.After
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+
+@OptIn(ExperimentalCoroutinesApi::class)
+@RunWith(RobolectricTestRunner::class)
+class YardViewModelTest : DatabaseTestBase() {
+    private val today = LocalDate.of(2026, 12, 5)
+    private val clock = Clock.fixed(today.atStartOfDay(ZoneOffset.UTC).toInstant(), ZoneOffset.UTC)
+
+    private lateinit var repo: GardenRepository
+    private lateinit var viewModel: YardViewModel
+    private var bedId = 0L
+
+    @Before
+    fun createViewModel() = runTest {
+        Dispatchers.setMain(UnconfinedTestDispatcher())
+        repo = GardenRepository(db)
+        bedId = repo.addBed("Bed 1", rowCount = 8, columnCount = 4, placement = BedPlacement(0, 0))
+        viewModel = YardViewModel(repo, clock)
+    }
+
+    @After
+    fun resetDispatcher() {
+        Dispatchers.resetMain()
+    }
+
+    private fun square(row: Int, column: Int) = Square(bedId, row, column)
+
+    private suspend fun awaitState(predicate: (YardUiState) -> Boolean): YardUiState =
+        viewModel.uiState.first(predicate)
+
+    private suspend fun awaitForm(predicate: (PlantingForm) -> Boolean = { true }): PlantingForm {
+        val state = awaitState { state -> state.formOrNull()?.let(predicate) == true }
+        return requireNotNull(state.formOrNull())
+    }
+
+    private fun YardUiState.formOrNull(): PlantingForm? = (overlay as? Overlay.Form)?.form
+
+    private suspend fun plant(row: Int, column: Int, crop: String, plantedDate: LocalDate = today.minusDays(10)) {
+        repo.plant(bedId, row, column, crop, variety = null, plantCount = 1, plantedDate = plantedDate)
+        awaitState { it.plantingAt(square(row, column)) != null }
+    }
+
+    @Test
+    fun `the yard loads its beds and plantings`() = runTest {
+        plant(0, 0, "Garlic")
+
+        val state = awaitState { it.isLoaded && it.plantings.isNotEmpty() }
+
+        assertEquals(listOf("Bed 1"), state.beds.map { it.name })
+        assertEquals(1, state.plantedCount)
+        assertEquals(0, state.plannedCount)
+    }
+
+    @Test
+    fun `tapping an empty square opens an empty form dated today`() = runTest {
+        viewModel.selectSquare(square(1, 2))
+
+        val form = awaitForm()
+        assertEquals(square(1, 2), form.square)
+        assertNull(form.editingPlantingId)
+        assertEquals(today, form.plantedDate)
+        assertEquals(1, form.plantCount)
+        assertFalse(form.canSave)
+    }
+
+    @Test
+    fun `saving the form plants the square and closes the sheet`() = runTest {
+        viewModel.selectSquare(square(0, 0))
+        viewModel.updateCropName("Garlic")
+        viewModel.updateVariety("Music")
+        viewModel.updatePlantCount(9)
+
+        viewModel.save()
+
+        val state = awaitState { it.overlay == Overlay.None && it.plantingAt(square(0, 0)) != null }
+        val planting = requireNotNull(state.plantingAt(square(0, 0)))
+        assertEquals("Garlic", planting.cropName)
+        assertEquals("Music", planting.variety)
+        assertEquals(9, planting.plantCount)
+        assertEquals(today, planting.plantedDate)
+    }
+
+    @Test
+    fun `tapping a planted square shows its details`() = runTest {
+        plant(2, 1, "Kale")
+
+        viewModel.selectSquare(square(2, 1))
+
+        assertEquals(Overlay.Details(square(2, 1)), awaitState { it.overlay !is Overlay.None }.overlay)
+    }
+
+    @Test
+    fun `editing a planting saves the change and returns to its details`() = runTest {
+        plant(2, 1, "Kale")
+        viewModel.selectSquare(square(2, 1))
+        viewModel.startEditing()
+        assertEquals("Kale", awaitForm().cropName)
+
+        viewModel.updateVariety("Lacinato")
+        viewModel.save()
+
+        awaitState { it.plantingAt(square(2, 1))?.variety == "Lacinato" }
+        assertEquals(Overlay.Details(square(2, 1)), awaitState { it.overlay is Overlay.Details }.overlay)
+    }
+
+    @Test
+    fun `clearing a square keeps its history with the chosen removal date`() = runTest {
+        plant(3, 3, "Lettuce", plantedDate = today.minusDays(50))
+        viewModel.selectSquare(square(3, 3))
+        viewModel.startClearing()
+        val clear = assertIs<Overlay.Clear>(awaitState { it.overlay is Overlay.Clear }.overlay)
+        assertEquals(today, clear.removedDate)
+
+        viewModel.updateRemovedDate(today.minusDays(2))
+        viewModel.confirmClear()
+
+        awaitState { it.plantings.isEmpty() && it.overlay == Overlay.None }
+        assertEquals(today.minusDays(2), repo.getSquareHistory(bedId, 3, 3).single().removedDate)
+    }
+
+    @Test
+    fun `clearing a planned planting starts at its planned date`() = runTest {
+        val planned = today.plusDays(70)
+        plant(7, 0, "Peas", plantedDate = planned)
+        viewModel.selectSquare(square(7, 0))
+
+        viewModel.startClearing()
+
+        val clear = assertIs<Overlay.Clear>(awaitState { it.overlay is Overlay.Clear }.overlay)
+        assertEquals(planned, clear.removedDate)
+    }
+
+    @Test
+    fun `the form suggests crops and varieties used before`() = runTest {
+        repo.plant(bedId, 0, 0, "Tomato", "Sungold", 1, today)
+        repo.plant(bedId, 0, 1, "Tomato", "Cherokee Purple", 1, today)
+        repo.plant(bedId, 0, 2, "Turnip", null, 1, today)
+        viewModel.selectSquare(square(5, 3))
+
+        viewModel.updateCropName("to")
+        // Waits for exactly the expected chips, since the empty field first suggests every crop.
+        awaitForm { it.cropName == "to" && it.cropSuggestions == listOf("Tomato") }
+
+        viewModel.updateCropName("Tomato")
+        val form = awaitForm { it.varietySuggestions.isNotEmpty() }
+        assertEquals(emptyList(), form.cropSuggestions)
+        assertEquals(listOf("Cherokee Purple", "Sungold"), form.varietySuggestions)
+    }
+
+    @Test
+    fun `planting a square that filled up meanwhile shows an error`() = runTest {
+        viewModel.selectSquare(square(4, 0))
+        repo.plant(bedId, 4, 0, "Carrot", null, 1, today)
+        viewModel.updateCropName("Onion")
+
+        viewModel.save()
+
+        val form = awaitForm { it.errorRes != null }
+        assertEquals(R.string.error_square_occupied, form.errorRes)
+        assertTrue(form.canSave)
+    }
+
+    @Test
+    fun `adding a bed opens the sheet with the next default name and a 4 by 8 size`() = runTest {
+        viewModel.startAddingBed()
+
+        val form = assertIs<Overlay.AddBed>(awaitState { it.overlay is Overlay.AddBed }.overlay).form
+        assertEquals("Bed 2", form.name)
+        assertEquals(4, form.width)
+        assertEquals(8, form.length)
+    }
+
+    @Test
+    fun `new bed sizes stay between 1 and 10 feet`() = runTest {
+        viewModel.startAddingBed()
+        awaitState { it.overlay is Overlay.AddBed }
+
+        viewModel.updateNewBedSize(width = 0, length = 11)
+
+        val form = assertIs<Overlay.AddBed>(viewModel.uiState.value.overlay).form
+        assertEquals(1, form.width)
+        assertEquals(10, form.length)
+    }
+
+    @Test
+    fun `confirming puts the bed in a free spot and closes the sheet`() = runTest {
+        viewModel.startAddingBed()
+        awaitState { it.overlay is Overlay.AddBed }
+        viewModel.updateNewBedName("Herbs")
+        viewModel.updateNewBedSize(width = 2, length = 6)
+
+        viewModel.addBed(near = YardCell(2, 4))
+
+        val state = awaitState { it.overlay == Overlay.None && it.beds.size == 2 }
+        val herbs = state.beds.single { it.name == "Herbs" }
+        assertEquals(6, herbs.rowCount)
+        assertEquals(2, herbs.columnCount)
+        assertTrue(state.beds.none { it.id != herbs.id && it.footprint.overlaps(herbs.footprint) })
+    }
+
+    @Test
+    fun `a blank name can't be added`() = runTest {
+        viewModel.startAddingBed()
+        awaitState { it.overlay is Overlay.AddBed }
+        viewModel.updateNewBedName("  ")
+
+        viewModel.addBed(near = YardCell(0, 0))
+
+        assertEquals(1, repo.observeYard().first().size)
+        assertIs<Overlay.AddBed>(viewModel.uiState.value.overlay)
+    }
+
+    @Test
+    fun `a full yard shows the limit message`() = runTest {
+        repeat(GardenRepository.MAX_BEDS - 1) { repo.addBed("Bed", 1, 1, BedPlacement(10 + it * 2, 0)) }
+        viewModel.startAddingBed()
+        awaitState { it.overlay is Overlay.AddBed }
+
+        viewModel.addBed(near = YardCell(0, 0))
+
+        val form = assertIs<Overlay.AddBed>(
+            awaitState {
+                (it.overlay as? Overlay.AddBed)?.form?.errorRes != null
+            }.overlay,
+        ).form
+        assertEquals(R.string.error_bed_limit, form.errorRes)
+    }
+
+    @Test
+    fun `plantings are grouped by bed and square`() = runTest {
+        plant(1, 1, "Kale")
+
+        val state = awaitState { it.plantings.isNotEmpty() }
+
+        assertEquals(setOf(BedSquare(1, 1)), state.plantings.getValue(bedId).keys)
+    }
+}

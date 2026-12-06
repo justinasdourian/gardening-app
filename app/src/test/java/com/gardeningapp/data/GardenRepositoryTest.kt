@@ -23,7 +23,8 @@ class GardenRepositoryTest : DatabaseTestBase() {
     @Before
     fun createRepository() = runTest {
         repo = GardenRepository(db)
-        bed = repo.getOrCreateDefaultBed()
+        val bedId = repo.addBed("Bed 1", 8, 4, BedPlacement(0, 0))
+        bed = repo.observeYard().first().single { it.id == bedId }
     }
 
     private suspend fun plant(
@@ -36,15 +37,6 @@ class GardenRepositoryTest : DatabaseTestBase() {
     ): Long = repo.plant(bed.id, row, column, crop, variety, plantCount, on)
 
     private suspend fun activePlantings(): List<Planting> = repo.observeActivePlantings(bed.id).first()
-
-    @Test
-    fun `default bed is 8 rows by 4 columns and created once`() = runTest {
-        val again = repo.getOrCreateDefaultBed()
-
-        assertEquals(bed, again)
-        assertEquals(8, bed.rowCount)
-        assertEquals(4, bed.columnCount)
-    }
 
     @Test
     fun `a planted square shows up as active with cleaned names`() = runTest {

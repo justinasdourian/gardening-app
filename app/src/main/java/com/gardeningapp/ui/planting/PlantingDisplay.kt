@@ -1,11 +1,11 @@
-package com.gardeningapp.ui.bed
+package com.gardeningapp.ui.planting
 
 import com.gardeningapp.data.Planting
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 import java.util.Locale
 
-val Planting.square: Square get() = Square(row, column)
+val Planting.square: Square get() = Square(bedId, row, column)
 
 /** A planting dated after today is planned. See the glossary in docs/code-style.md. */
 fun Planting.isPlanned(today: LocalDate): Boolean = plantedDate > today

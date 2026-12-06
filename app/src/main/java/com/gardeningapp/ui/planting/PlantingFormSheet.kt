@@ -1,4 +1,4 @@
-package com.gardeningapp.ui.bed
+package com.gardeningapp.ui.planting
 
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -236,13 +236,13 @@ private fun PlantingFormPreview() {
     GardenTheme {
         PlantingFormContent(
             form = PlantingForm(
-                square = Square(5, 2),
+                square = Square(1, 5, 2),
                 editingPlantingId = null,
-                plantedDate = BedPreviewData.today,
+                plantedDate = PlantingPreviewData.today,
                 cropName = "To",
                 cropSuggestions = listOf("Tomato", "Tomatillo"),
             ),
-            today = BedPreviewData.today,
+            today = PlantingPreviewData.today,
             onCropNameChange = {},
             onVarietyChange = {},
             onPlantCountChange = {},

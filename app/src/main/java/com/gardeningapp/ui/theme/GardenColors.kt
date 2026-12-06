@@ -13,6 +13,8 @@ data class GardenColors(
     val bedFrame: Color,
     val soil: Color,
     val selectedSquare: Color,
+    /** The dots of the yard map's one-foot grid. */
+    val mapDot: Color,
     val cropTints: List<CropTint>,
 ) {
     /**

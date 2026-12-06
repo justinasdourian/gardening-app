@@ -1,4 +1,4 @@
-package com.gardeningapp.ui.bed
+package com.gardeningapp.ui.yard
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -10,14 +10,14 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 
 /** The home screen, wired to its view model. */
 @Composable
-fun BedRoute(modifier: Modifier = Modifier, viewModel: BedViewModel = viewModel(factory = BedViewModel.Factory)) {
+fun YardRoute(modifier: Modifier = Modifier, viewModel: YardViewModel = viewModel(factory = YardViewModel.Factory)) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     LifecycleResumeEffect(viewModel) {
         viewModel.refreshToday()
         onPauseOrDispose {}
     }
     val overlayCallbacks = remember(viewModel) {
-        BedOverlayCallbacks(
+        YardOverlayCallbacks(
             onDismiss = viewModel::dismiss,
             onEditClick = viewModel::startEditing,
             onClearClick = viewModel::startClearing,
@@ -30,11 +30,15 @@ fun BedRoute(modifier: Modifier = Modifier, viewModel: BedViewModel = viewModel(
             onRemovedDateChange = viewModel::updateRemovedDate,
             onClearCancel = viewModel::cancelClearing,
             onClearConfirm = viewModel::confirmClear,
+            onNewBedNameChange = viewModel::updateNewBedName,
+            onNewBedSizeChange = viewModel::updateNewBedSize,
+            onNewBedConfirm = viewModel::addBed,
         )
     }
-    BedScreen(
+    YardScreen(
         state = state,
         onSquareClick = viewModel::selectSquare,
+        onAddBedClick = viewModel::startAddingBed,
         overlayCallbacks = overlayCallbacks,
         modifier = modifier,
     )

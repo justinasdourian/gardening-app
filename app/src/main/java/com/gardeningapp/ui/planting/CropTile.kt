@@ -1,4 +1,4 @@
-package com.gardeningapp.ui.bed
+package com.gardeningapp.ui.planting
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box

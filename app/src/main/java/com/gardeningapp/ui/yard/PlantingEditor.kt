@@ -1,73 +1,40 @@
-package com.gardeningapp.ui.bed
+package com.gardeningapp.ui.yard
 
-import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider
-import androidx.lifecycle.viewModelScope
-import androidx.lifecycle.viewmodel.initializer
-import androidx.lifecycle.viewmodel.viewModelFactory
-import com.gardeningapp.GardenApplication
 import com.gardeningapp.R
-import com.gardeningapp.data.Bed
 import com.gardeningapp.data.GardenRepository
 import com.gardeningapp.data.Planting
 import com.gardeningapp.data.SquareOccupiedException
-import java.time.Clock
+import com.gardeningapp.ui.planting.PlantingForm
+import com.gardeningapp.ui.planting.Square
+import com.gardeningapp.ui.planting.defaultRemovalDate
+import com.gardeningapp.ui.planting.square
 import java.time.LocalDate
-import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.filterNotNull
-import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.flow
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-class BedViewModel(private val repository: GardenRepository, private val clock: Clock) : ViewModel() {
-    private val bed = viewModelScope.async { repository.getOrCreateDefaultBed() }
-    private val today = MutableStateFlow(LocalDate.now(clock))
-    private val overlay = MutableStateFlow<Overlay>(Overlay.None)
+/**
+ * The planting half of [YardViewModel]: opening squares, the plant and edit form, and clearing. It moves
+ * [overlay] between the planting sheets and dialogs, and reads the current plantings through [plantingAt].
+ */
+class PlantingEditor(
+    private val repository: GardenRepository,
+    private val scope: CoroutineScope,
+    private val overlay: MutableStateFlow<Overlay>,
+    private val today: () -> LocalDate,
+    private val plantingAt: (Square) -> Planting?,
+) {
     private var suggestionJob: Job? = null
 
-    private val loadedBed: StateFlow<Bed?> = flow { emit(bed.await()) }
-        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
-
-    @OptIn(ExperimentalCoroutinesApi::class)
-    private val plantings: StateFlow<Map<Square, Planting>> = loadedBed.filterNotNull()
-        .flatMapLatest { repository.observeActivePlantings(it.id) }
-        .map { list -> list.associateBy { it.square } }
-        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
-
-    val uiState: StateFlow<BedUiState> = combine(loadedBed, plantings, today, overlay) {
-            bed,
-            plantings,
-            today,
-            overlay,
-        ->
-        BedUiState(bed, plantings, today, overlay)
-    }.stateIn(viewModelScope, SharingStarted.Eagerly, BedUiState(today = today.value))
-
-    /** Re-reads the date, so day counts and planned squares stay right past midnight. */
-    fun refreshToday() {
-        today.value = LocalDate.now(clock)
-    }
-
     fun selectSquare(square: Square) {
-        if (square in plantings.value) {
+        if (plantingAt(square) != null) {
             overlay.value = Overlay.Details(square)
         } else {
-            overlay.value = Overlay.Form(PlantingForm(square, editingPlantingId = null, plantedDate = today.value))
+            overlay.value = Overlay.Form(PlantingForm(square, editingPlantingId = null, plantedDate = today()))
             loadSuggestions()
         }
-    }
-
-    fun dismiss() {
-        overlay.value = Overlay.None
     }
 
     fun startEditing() {
@@ -107,7 +74,7 @@ class BedViewModel(private val repository: GardenRepository, private val clock: 
     fun save() {
         val form = currentForm()?.takeIf { it.canSave } ?: return
         updateForm { it.copy(isSaving = true, errorRes = null) }
-        viewModelScope.launch {
+        scope.launch {
             try {
                 savePlanting(form)
                 overlay.value = if (form.isEditing) Overlay.Details(form.square) else Overlay.None
@@ -121,7 +88,7 @@ class BedViewModel(private val repository: GardenRepository, private val clock: 
 
     fun startClearing() {
         val planting = detailsPlanting() ?: return
-        overlay.value = Overlay.Clear(planting.square, defaultRemovalDate(planting, today.value))
+        overlay.value = Overlay.Clear(planting.square, defaultRemovalDate(planting, today()))
     }
 
     fun cancelClearing() {
@@ -135,8 +102,11 @@ class BedViewModel(private val repository: GardenRepository, private val clock: 
 
     fun confirmClear() {
         val clear = overlay.value as? Overlay.Clear ?: return
-        val planting = plantings.value[clear.square] ?: return dismiss()
-        viewModelScope.launch {
+        val planting = plantingAt(clear.square) ?: run {
+            overlay.value = Overlay.None
+            return
+        }
+        scope.launch {
             try {
                 repository.clearSquare(planting.id, clear.removedDate)
                 overlay.value = Overlay.None
@@ -149,7 +119,7 @@ class BedViewModel(private val repository: GardenRepository, private val clock: 
     private suspend fun savePlanting(form: PlantingForm) {
         if (form.editingPlantingId == null) {
             repository.plant(
-                bedId = bed.await().id,
+                bedId = form.square.bedId,
                 row = form.square.row,
                 column = form.square.column,
                 cropName = form.cropName,
@@ -174,7 +144,7 @@ class BedViewModel(private val repository: GardenRepository, private val clock: 
     private fun loadSuggestions() {
         val form = currentForm() ?: return
         suggestionJob?.cancel()
-        suggestionJob = viewModelScope.launch {
+        suggestionJob = scope.launch {
             val cropName = form.cropName.trim()
             val variety = form.variety.trim()
             val crops = repository.suggestCropNames(cropName)
@@ -193,7 +163,7 @@ class BedViewModel(private val repository: GardenRepository, private val clock: 
         }
     }
 
-    private fun detailsPlanting(): Planting? = (overlay.value as? Overlay.Details)?.let { plantings.value[it.square] }
+    private fun detailsPlanting(): Planting? = (overlay.value as? Overlay.Details)?.let { plantingAt(it.square) }
 
     private fun currentForm(): PlantingForm? = (overlay.value as? Overlay.Form)?.form
 
@@ -201,15 +171,8 @@ class BedViewModel(private val repository: GardenRepository, private val clock: 
         overlay.update { if (it is Overlay.Form) Overlay.Form(change(it.form)) else it }
     }
 
-    companion object {
+    private companion object {
         /** Suggestion chips shown under a field. More would push the form off screen. */
         const val MAX_SUGGESTIONS = 5
-
-        val Factory: ViewModelProvider.Factory = viewModelFactory {
-            initializer {
-                val app = checkNotNull(this[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY])
-                BedViewModel((app as GardenApplication).repository, Clock.systemDefaultZone())
-            }
-        }
     }
 }

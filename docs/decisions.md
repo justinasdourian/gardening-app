@@ -2,6 +2,24 @@
 
 Newest first. Each entry records what we decided and why, so we don't relitigate it later.
 
+## 2026-12-06: Yard map rendering and gestures
+
+Implements PR 2 of the [multi-bed tech spec](tech-spec-multi-bed.md).
+
+**One canvas per bed.** Each `YardBed` is one composable that draws its frame, squares, crop letters and name tag itself. A custom `Layout` sizes each one to its footprint at the current zoom and places it from the viewport, reading zoom in measure and pan only in placement, so a pan never remeasures. Alternative: a composable per square (up to 2,000 nodes); rejected for pan and pinch smoothness.
+
+**Name tags are drawn, not composables.** The spec made them `Text` composables fitted with `TextMeasurer`. They are drawn by the bed's own canvas with the same fitting (`fitName`, a binary search over prefixes ending in a literal "..."). That keeps one node per bed and still crisp text. The tag strip sits above the bed's bounds, which draw outside their node unclipped.
+
+**One gesture detector.** `detectYardGestures` handles tap, pan and pinch in a single `awaitEachGesture`, so they can't fight. A touch inside touch slop is a tap at its start. Long press and bed drag join it in the edit PR.
+
+**Zoom limits.** The smallest zoom is the one that shows all beds plus 1 ft, so the user can't lose the yard; the largest is 72dp per foot (the v1 square size). `YardViewport.configure` takes the beds' bounds and the room the controls need, and computes both ends together so the insets used for the minimum and for fitting can't disagree.
+
+**First fit.** The map frames the beds once, without animation, the first time it has a size and beds. An empty yard resets that, so the first bed added is framed.
+
+**Add bed.** New beds go to the free spot nearest the middle of the map (`findOpenPlacement`), and the form is part of the single `Overlay`. Width counts columns and length counts rows, so a 4 × 8 bed is the v1 8-row, 4-column bed. If the repository refuses (20 beds), the sheet shows the message; the dedicated limit notice arrives in PR 4.
+
+**View model split.** The v1 planting form logic moved unchanged into `PlantingEditor`, which the view model delegates to, so neither file nears the 300-line limit.
+
 ## 2026-12-05: Multi-bed data layer (schema v2)
 
 Implements the [multi-bed tech spec](tech-spec-multi-bed.md). Decisions made while building it:

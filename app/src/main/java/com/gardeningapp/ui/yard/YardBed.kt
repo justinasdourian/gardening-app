@@ -1,0 +1,64 @@
+package com.gardeningapp.ui.yard
+
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
+import com.gardeningapp.R
+import com.gardeningapp.data.Bed
+import com.gardeningapp.data.BedSquare
+import com.gardeningapp.data.Planting
+import com.gardeningapp.ui.theme.GardenTheme
+import java.time.LocalDate
+
+/** Enough cached text layouts for the eight crop letters and a few names, so panning never re-measures. */
+private const val TEXT_CACHE_SIZE = 64
+private const val TAG_BACKGROUND_ALPHA = 0.92f
+
+/**
+ * One bed, drawn on a single canvas whatever its size, so the map stays about 20 nodes instead of up to 2,000.
+ * It fills the space its parent gives it, which is the bed's footprint at the current zoom, and its name tag
+ * hangs above that.
+ */
+@Composable
+fun YardBed(
+    bed: Bed,
+    plantings: Map<BedSquare, Planting>,
+    today: LocalDate,
+    selectedSquare: BedSquare?,
+    modifier: Modifier = Modifier,
+) {
+    val textMeasurer = rememberTextMeasurer(cacheSize = TEXT_CACHE_SIZE)
+    val colors = GardenTheme.colors
+    val background = MaterialTheme.colorScheme.background
+    val paint = remember(colors, background, textMeasurer) { BedPaint(colors, background, textMeasurer) }
+    val tagStyle = MaterialTheme.typography.labelMedium.copy(
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        fontWeight = FontWeight.Medium,
+    )
+    val tagBackground: Color = background.copy(alpha = TAG_BACKGROUND_ALPHA)
+    val description = pluralStringResource(
+        R.plurals.yard_bed_description,
+        plantings.size,
+        bed.name,
+        bed.columnCount,
+        bed.rowCount,
+        plantings.size,
+    )
+    Spacer(
+        modifier = modifier
+            .semantics { contentDescription = description }
+            .drawBehind {
+                drawBed(bed, plantings, today, selectedSquare, paint)
+                drawBedNameTag(bed.name, size.width, textMeasurer, tagStyle, tagBackground)
+            },
+    )
+}

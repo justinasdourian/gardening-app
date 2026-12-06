@@ -22,9 +22,6 @@ interface BedDao {
     @Query("SELECT * FROM beds WHERE id = :id")
     suspend fun getById(id: Long): BedEntity?
 
-    @Query("SELECT * FROM beds WHERE archivedDate IS NULL ORDER BY id LIMIT 1")
-    suspend fun getFirstActive(): BedEntity?
-
     @Query("SELECT * FROM beds WHERE archivedDate IS NULL ORDER BY id")
     suspend fun getActive(): List<BedEntity>
 

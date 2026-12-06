@@ -1,15 +1,24 @@
-package com.gardeningapp.ui.bed
+package com.gardeningapp.ui.yard
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import com.gardeningapp.data.YardCell
+import com.gardeningapp.ui.planting.ClearSquareDialog
+import com.gardeningapp.ui.planting.PlantingDetailsSheet
+import com.gardeningapp.ui.planting.PlantingFormSheet
 
-/** Shows the sheet or dialog for [BedUiState.overlay], or nothing. */
+/** Shows the sheet or dialog for [YardUiState.overlay], or nothing. [centerCell] is where a new bed appears. */
 @Composable
-fun BedOverlay(state: BedUiState, callbacks: BedOverlayCallbacks, modifier: Modifier = Modifier) {
+fun YardOverlay(
+    state: YardUiState,
+    callbacks: YardOverlayCallbacks,
+    centerCell: () -> YardCell,
+    modifier: Modifier = Modifier,
+) {
     when (val overlay = state.overlay) {
         Overlay.None -> Unit
 
-        is Overlay.Details -> state.plantings[overlay.square]?.let { planting ->
+        is Overlay.Details -> state.plantingAt(overlay.square)?.let { planting ->
             PlantingDetailsSheet(
                 planting = planting,
                 today = state.today,
@@ -33,7 +42,7 @@ fun BedOverlay(state: BedUiState, callbacks: BedOverlayCallbacks, modifier: Modi
             modifier = modifier,
         )
 
-        is Overlay.Clear -> state.plantings[overlay.square]?.let { planting ->
+        is Overlay.Clear -> state.plantingAt(overlay.square)?.let { planting ->
             ClearSquareDialog(
                 planting = planting,
                 removedDate = overlay.removedDate,
@@ -44,5 +53,14 @@ fun BedOverlay(state: BedUiState, callbacks: BedOverlayCallbacks, modifier: Modi
                 modifier = modifier,
             )
         }
+
+        is Overlay.AddBed -> AddBedSheet(
+            form = overlay.form,
+            onNameChange = callbacks.onNewBedNameChange,
+            onSizeChange = callbacks.onNewBedSizeChange,
+            onCancel = callbacks.onDismiss,
+            onConfirm = { callbacks.onNewBedConfirm(centerCell()) },
+            modifier = modifier,
+        )
     }
 }
