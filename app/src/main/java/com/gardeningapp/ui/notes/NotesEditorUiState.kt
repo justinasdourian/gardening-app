@@ -1,6 +1,7 @@
 package com.gardeningapp.ui.notes
 
 import androidx.annotation.StringRes
+import com.gardeningapp.data.notesLength
 
 data class NotesEditorUiState(
     val isLoaded: Boolean = false,

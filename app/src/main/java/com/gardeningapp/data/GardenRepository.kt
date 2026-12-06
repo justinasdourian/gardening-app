@@ -259,7 +259,7 @@ class GardenRepository(private val db: GardenDatabase) {
     /** Trailing whitespace trimmed, blank as null, line breaks kept. */
     private fun cleanNotes(raw: String?): String? {
         val notes = raw?.trimEnd()?.takeIf { it.isNotBlank() } ?: return null
-        require(notes.codePointCount(0, notes.length) <= MAX_NOTES_LENGTH) {
+        require(notesLength(notes) <= MAX_NOTES_LENGTH) {
             "Notes can't be longer than $MAX_NOTES_LENGTH characters"
         }
         return notes

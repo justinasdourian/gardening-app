@@ -6,6 +6,7 @@ import com.gardeningapp.data.GardenRepository
 import java.time.LocalDate
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -133,5 +134,20 @@ class NotesEditorViewModelTest : DatabaseTestBase() {
         val viewModel = NotesEditorViewModel(repo, planned)
 
         assertTrue(viewModel.uiState.first { it.isFinished }.isFinished)
+    }
+
+    @Test
+    fun `a planned planting without notes opens an empty editor and saving it keeps notes null`() = runTest {
+        val bedId = repo.observeYard().first().single().id
+        val planned = repo.plant(bedId, 1, 0, "Peas", plantedDate = today.plusDays(5))
+        val viewModel = NotesEditorViewModel(repo, planned)
+
+        val state = viewModel.loaded()
+        viewModel.save()
+
+        assertEquals("", state.draft)
+        assertFalse(state.isDirty)
+        assertTrue(viewModel.uiState.first { it.isFinished }.isFinished)
+        assertNull(repo.getPlanting(planned)?.notes)
     }
 }

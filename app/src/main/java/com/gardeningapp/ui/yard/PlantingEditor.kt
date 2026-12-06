@@ -4,7 +4,7 @@ import com.gardeningapp.R
 import com.gardeningapp.data.GardenRepository
 import com.gardeningapp.data.Planting
 import com.gardeningapp.data.SquareOccupiedException
-import com.gardeningapp.ui.notes.limitNotes
+import com.gardeningapp.data.limitNotes
 import com.gardeningapp.ui.planting.PlantingForm
 import com.gardeningapp.ui.planting.Square
 import com.gardeningapp.ui.planting.defaultRemovalDate

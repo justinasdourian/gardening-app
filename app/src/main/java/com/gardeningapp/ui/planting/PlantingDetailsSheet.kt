@@ -142,8 +142,13 @@ private fun DetailRow(label: String, value: String, subValue: String? = null) {
 @Composable
 private fun PlantingDetailsPreview() {
     GardenTheme {
-        PlantingDetails(PlantingPreviewData.garlic, PlantingPreviewData.today, onEditClick = {
-        }, onClearClick = {}, onNotesClick = {})
+        PlantingDetails(
+            planting = PlantingPreviewData.garlic,
+            today = PlantingPreviewData.today,
+            onEditClick = {},
+            onClearClick = {},
+            onNotesClick = {},
+        )
     }
 }
 
@@ -151,7 +156,12 @@ private fun PlantingDetailsPreview() {
 @Composable
 private fun PlannedPlantingDetailsPreview() {
     GardenTheme {
-        PlantingDetails(PlantingPreviewData.peas, PlantingPreviewData.today, onEditClick = {
-        }, onClearClick = {}, onNotesClick = {})
+        PlantingDetails(
+            planting = PlantingPreviewData.peas,
+            today = PlantingPreviewData.today,
+            onEditClick = {},
+            onClearClick = {},
+            onNotesClick = {},
+        )
     }
 }

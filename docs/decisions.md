@@ -10,7 +10,7 @@ Implements PR 2 of the [planting history tech spec](tech-spec-history.md).
 
 **A view model per opening.** The activity keeps view models by key, so a fixed key would give a reopened editor the previous draft. Each opening saves a random key, which survives rotation and is new next time. Cost: a closed editor's small view model stays until the activity ends.
 
-**Clear is a bottom sheet with notes, prefilled.** `Overlay.Clear` carries the notes text, starting as the planting's notes, and `clearSquare` saves it with the date in one call. The sheet decides cancel versus clear from `Overlay.Clear.isCancelingPlan`, fixed when the dialog opens (see the data layer entry). Notes stop at 5,000 characters as typed, in both the sheet and the editor. The toast "cleared, find it in History" waits for PR 3, when the History tab exists.
+**Clear is a bottom sheet with notes, prefilled.** `Overlay.Clear` carries the notes text, starting as the planting's notes, and `clearSquare` saves it with the date in one call. The sheet decides cancel versus clear from `Overlay.Clear.isCancelingPlan`, fixed when the dialog opens (see the data layer entry). Notes stop at 5,000 characters as typed, in both the sheet and the editor. Saving, closing or discarding the editor returns to the bare map, not the square sheet, as in the approved prototype. The toast "cleared, find it in History" waits for PR 3, when the History tab exists.
 
 ## 2026-12-06: Planting history data layer (schema v3)
 

@@ -21,9 +21,9 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.gardeningapp.ui.theme.GardenTheme
 
 /**
- * The app's outlined text field, one line unless [lineLimits] says otherwise. Its label always sits in the top border, even when the field
- * is empty, so labels never move or hide and fields side by side line up. See "Field labels" in
- * docs/decisions.md. [hint] sits under the field; [placeholder] shows inside it while it is empty.
+ * The app's outlined text field, one line unless [lineLimits] says otherwise. Its label always sits in the top
+ * border, even when the field is empty, so labels never move or hide and fields side by side line up. See
+ * "Field labels" in docs/decisions.md. [hint] sits under the field; [placeholder] shows inside it while it is empty.
  */
 @Composable
 fun LabeledTextField(
