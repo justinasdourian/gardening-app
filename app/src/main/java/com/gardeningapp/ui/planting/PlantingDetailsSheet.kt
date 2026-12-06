@@ -22,6 +22,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.gardeningapp.R
 import com.gardeningapp.data.Planting
+import com.gardeningapp.ui.components.relativeDay
 import com.gardeningapp.ui.components.toDisplayString
 import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.theme.Spacing
@@ -29,7 +30,9 @@ import java.time.LocalDate
 
 private val TileSize = 56.dp
 private val TileCornerRadius = 12.dp
-private val LabelColumnWidth = 110.dp
+
+// Fits "Planting on" on one line at large font sizes.
+private val LabelColumnWidth = 128.dp
 
 /** What's in a planted square, with Edit and Clear. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -54,7 +57,6 @@ fun PlantingDetailsSheet(
 @Composable
 private fun PlantingDetails(planting: Planting, today: LocalDate, onEditClick: () -> Unit, onClearClick: () -> Unit) {
     val isPlanned = planting.isPlanned(today)
-    val daysAway = daysBetween(today, planting.plantedDate)
     Column(
         modifier = Modifier.padding(start = Spacing.ExtraLarge, end = Spacing.ExtraLarge, bottom = Spacing.ExtraLarge),
         verticalArrangement = Arrangement.spacedBy(Spacing.ExtraLarge),
@@ -85,13 +87,9 @@ private fun PlantingDetails(planting: Planting, today: LocalDate, onEditClick: (
                 value = pluralStringResource(R.plurals.plant_count, planting.plantCount, planting.plantCount),
             )
             DetailRow(
-                label = stringResource(if (isPlanned) R.string.details_planned_for else R.string.details_planted),
+                label = stringResource(if (isPlanned) R.string.details_planting_on else R.string.details_planted),
                 value = planting.plantedDate.toDisplayString(),
-            )
-            val days = if (isPlanned) daysAway else -daysAway
-            DetailRow(
-                label = stringResource(if (isPlanned) R.string.details_starts_in else R.string.details_in_ground),
-                value = pluralStringResource(R.plurals.day_count, days, days),
+                subValue = relativeDay(planting.plantedDate, today),
             )
         }
         Row(
@@ -100,7 +98,10 @@ private fun PlantingDetails(planting: Planting, today: LocalDate, onEditClick: (
             verticalAlignment = Alignment.CenterVertically,
         ) {
             TextButton(onClick = onClearClick) {
-                Text(stringResource(R.string.details_clear), color = MaterialTheme.colorScheme.error)
+                Text(
+                    text = stringResource(if (isPlanned) R.string.details_cancel_plan else R.string.details_clear),
+                    color = MaterialTheme.colorScheme.error,
+                )
             }
             FilledTonalButton(onClick = onEditClick) { Text(stringResource(R.string.details_edit)) }
         }
@@ -108,7 +109,7 @@ private fun PlantingDetails(planting: Planting, today: LocalDate, onEditClick: (
 }
 
 @Composable
-private fun DetailRow(label: String, value: String) {
+private fun DetailRow(label: String, value: String, subValue: String? = null) {
     Row {
         Text(
             text = label,
@@ -116,7 +117,16 @@ private fun DetailRow(label: String, value: String) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.width(LabelColumnWidth),
         )
-        Text(text = value, style = MaterialTheme.typography.bodyLarge)
+        Column {
+            Text(text = value, style = MaterialTheme.typography.bodyLarge)
+            subValue?.let {
+                Text(
+                    text = it,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
     }
 }
 

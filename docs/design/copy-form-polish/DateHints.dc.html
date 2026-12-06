@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Date hints</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+.f{position:relative;box-sizing:border-box;height:56px;border:1px solid #73796E;border-radius:4px;display:flex;align-items:center;padding:0 16px;font-size:16px}
+.l{position:absolute;left:12px;top:-9px;padding:0 4px;font-size:12px;line-height:16px;background:#EFF2E8;color:#43483F}
+.hint{font-size:12px;line-height:16px;color:#43483F;padding:4px 16px 0}
+.cap{margin:0;font-size:12px;font-weight:500;letter-spacing:0.5px;text-transform:uppercase;color:#43483F}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #EFF2E8; font-family: Roboto, system-ui, sans-serif; color: #1A1C18; padding: 32px 24px; display: flex; flex-direction: column; gap: 22px">
+  <div style="display: flex; flex-direction: column; gap: 6px">
+    <h1 style="margin: 0; font-size: 22px; font-weight: 400">Date hints</h1>
+    <p style="margin: 0; font-size: 14px; line-height: 20px; color: #43483F">Every date field says how far the date is from today, whichever way. Today is Dec 5 in these examples.</p>
+  </div>
+  <p class="cap">Planting date</p>
+  <div><div class="f"><span class="l">Planting date</span>Oct 21, 2026</div><div class="hint">45 days ago</div></div>
+  <div><div class="f"><span class="l">Planting date</span>Dec 4, 2026</div><div class="hint">Yesterday</div></div>
+  <div><div class="f"><span class="l">Planting date</span>Dec 5, 2026</div><div class="hint">Today</div></div>
+  <div><div class="f"><span class="l">Planting date</span>Dec 6, 2026</div><div class="hint" style="color: #3B6939">Planned · tomorrow</div></div>
+  <div><div class="f"><span class="l">Planting date</span>Dec 26, 2026</div><div class="hint" style="color: #3B6939">Planned · in 21 days</div></div>
+  <p class="cap" style="margin-top: 6px">Removal date, when clearing</p>
+  <div><div class="f"><span class="l">Removal date</span>Dec 3, 2026</div><div class="hint">2 days ago · 33 days in the ground</div></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Square details and clear</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+.cap{margin:0;font-size:12px;font-weight:500;letter-spacing:0.5px;text-transform:uppercase;color:#43483F}
+.row{display:grid;grid-template-columns:max-content minmax(0,1fr);column-gap:24px;row-gap:12px;font-size:16px;line-height:24px}
+.k{color:#43483F}
+.sub{display:block;font-size:14px;line-height:20px;color:#43483F}
+.f{position:relative;box-sizing:border-box;height:56px;border:1px solid #73796E;border-radius:4px;display:flex;align-items:center;padding:0 16px;font-size:16px}
+.l{position:absolute;left:12px;top:-9px;padding:0 4px;font-size:12px;line-height:16px;background:#EFF2E8;color:#43483F}
+.hint{font-size:12px;line-height:16px;color:#43483F;padding:4px 16px 0}
+.tb{height:40px;padding:0 12px;border:0;background:transparent;font:500 14px Roboto,sans-serif}
+</style>
+</helmet>
+<div style="width: 390px; box-sizing: border-box; background: #F8FAF2; font-family: Roboto, system-ui, sans-serif; color: #1A1C18; padding: 24px 0; display: flex; flex-direction: column; gap: 16px">
+  <p class="cap" style="padding: 0 24px">Planted square</p>
+  <div style="background: #EFF2E8; border-radius: 28px 28px 0 0; padding: 28px 24px 24px; display: flex; flex-direction: column; gap: 24px">
+    <div style="display: flex; gap: 16px; align-items: center">
+      <div style="width: 56px; height: 56px; border-radius: 12px; background: #CDE8C6; display: flex; align-items: center; justify-content: center; font-size: 26px">T</div>
+      <div><div style="font-size: 22px">Tomato</div><div style="font-size: 14px; color: #43483F">Cherry</div></div>
+    </div>
+    <div class="row">
+      <span class="k">Plants</span><span>1 plant</span>
+      <span class="k">Planted</span><span>Dec 1, 2026<span class="sub">4 days ago</span></span>
+    </div>
+    <div style="display: flex; justify-content: space-between">
+      <button class="tb" style="color: #BA1A1A">Clear square</button>
+      <button style="height: 40px; padding: 0 24px; border: 0; border-radius: 20px; background: #CDE8C6; font: 500 14px Roboto, sans-serif; color: #1A1C18">Edit</button>
+    </div>
+  </div>
+  <p class="cap" style="padding: 8px 24px 0">Planned square</p>
+  <div style="background: #EFF2E8; border-radius: 28px 28px 0 0; padding: 28px 24px 24px; display: flex; flex-direction: column; gap: 24px">
+    <div style="display: flex; gap: 16px; align-items: center">
+      <div style="width: 52px; height: 52px; border-radius: 12px; border: 2px dashed #1A1C18; background: #F8FAF2; display: flex; align-items: center; justify-content: center; font-size: 26px">T</div>
+      <div><div style="font-size: 22px">Tomato</div><div style="font-size: 14px; color: #43483F">Roma</div></div>
+    </div>
+    <div class="row">
+      <span class="k">Plants</span><span>1 plant</span>
+      <span class="k">Planting on</span><span>Dec 26, 2026<span class="sub">In 21 days</span></span>
+    </div>
+    <div style="display: flex; justify-content: space-between">
+      <button class="tb" style="color: #BA1A1A">Cancel plan</button>
+      <button style="height: 40px; padding: 0 24px; border: 0; border-radius: 20px; background: #CDE8C6; font: 500 14px Roboto, sans-serif; color: #1A1C18">Edit</button>
+    </div>
+  </div>
+  <p class="cap" style="padding: 8px 24px 0">Clear dialogs</p>
+  <div style="margin: 0 24px; background: #EFF2E8; border-radius: 28px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+    <h2 style="margin: 0; font-size: 24px; font-weight: 400">Clear this square?</h2>
+    <p style="margin: 0; font-size: 14px; line-height: 20px; color: #43483F">When did the tomato come out? It stays in this square's history.</p>
+    <div style="margin-top: 8px"><div class="f"><span class="l">Removal date</span>Dec 5, 2026</div><div class="hint">Today · 4 days in the ground</div></div>
+    <div style="display: flex; justify-content: flex-end; gap: 8px"><button class="tb" style="color: #3B6939">Cancel</button><button class="tb" style="color: #BA1A1A">Clear</button></div>
+  </div>
+  <div style="margin: 0 24px; background: #EFF2E8; border-radius: 28px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+    <h2 style="margin: 0; font-size: 24px; font-weight: 400">Cancel this plan?</h2>
+    <p style="margin: 0; font-size: 14px; line-height: 20px; color: #43483F">The tomato planned for Dec 26 comes off this square. The square is free to plant again.</p>
+    <div style="display: flex; justify-content: flex-end; gap: 8px"><button class="tb" style="color: #3B6939">Keep plan</button><button class="tb" style="color: #BA1A1A">Cancel plan</button></div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1180}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>
