@@ -21,7 +21,7 @@ import com.gardeningapp.ui.planting.isPlanned
 import com.gardeningapp.ui.theme.GardenColors
 import java.time.LocalDate
 
-private val MinFramePadding = 2.dp
+internal val MinFramePadding = 2.dp
 private val MinFrameCorner = 3.dp
 private val MinSquareGap = 1.dp
 private val MinSquareCorner = 1.dp
@@ -38,6 +38,12 @@ private const val SQUARE_CORNER_PER_FOOT = 0.08f
 private const val PLANNED_OUTLINE_PER_FOOT = 0.03f
 private const val LETTER_SIZE_PER_FOOT = 0.38f
 private const val PLANNED_DASH_PER_FOOT = 0.25f
+
+/**
+ * The wood frame's width on each side of a bed drawn at [zoom] pixels per foot, at least [minPadding]. Touch
+ * handling uses it too, so a tap lands on the square it was drawn on.
+ */
+internal fun framePadding(zoom: Float, minPadding: Float): Float = maxOf(minPadding, zoom * FRAME_PADDING_PER_FOOT)
 
 /** What [drawBed] needs besides the bed itself. */
 internal class BedPaint(
@@ -62,7 +68,7 @@ internal fun DrawScope.drawBed(
 ) {
     val footprint = bed.footprint
     val zoom = size.width / footprint.width
-    val frame = maxOf(MinFramePadding.toPx(), zoom * FRAME_PADDING_PER_FOOT)
+    val frame = framePadding(zoom, MinFramePadding.toPx())
     val gap = maxOf(MinSquareGap.toPx(), zoom * SQUARE_GAP_PER_FOOT)
     val cellSize = Size((size.width - 2 * frame) / footprint.width, (size.height - 2 * frame) / footprint.height)
     drawRoundRect(

@@ -153,10 +153,8 @@ private fun rememberGestureHandlers(
     val density = LocalDensity.current
     return remember(viewport, density) {
         val letterZoom = with(density) { LettersMinZoom.toPx() }
-        val tagReach = with(density) { TagReach.toPx() }
-        val tagMinWidth = with(density) { TagTouchMinWidth.toPx() }
-        fun touchAt(point: Offset) =
-            findTouch(currentBeds, YardView(viewport.zoom, viewport.offset), point, tagReach, tagMinWidth)
+        val sizes = with(density) { TouchSizes(TagReach.toPx(), TagTouchMinWidth.toPx(), MinFramePadding.toPx()) }
+        fun touchAt(point: Offset) = findTouch(currentBeds, YardView(viewport.zoom, viewport.offset), point, sizes)
         var lastSnap: BedPlacement? = null
         YardGestureHandlers(
             onTap = { point ->
@@ -166,7 +164,9 @@ private fun rememberGestureHandlers(
 
                     touch is YardTouch.Tag || currentMode is YardMode.Editing -> currentEdit.onEditBed(touch.bed.id)
 
-                    viewport.zoom < letterZoom -> scope.launch { viewport.animateToFit(touch.bed.footprint) }
+                    // A bed that can't get any bigger on screen, such as a tall one in landscape, opens its square.
+                    viewport.zoom < letterZoom && viewport.canZoomIn(touch.bed.footprint) ->
+                        scope.launch { viewport.animateToFit(touch.bed.footprint) }
 
                     else -> (touch as YardTouch.Square).let {
                         currentClick(Square(it.bed.id, it.square.row, it.square.column))

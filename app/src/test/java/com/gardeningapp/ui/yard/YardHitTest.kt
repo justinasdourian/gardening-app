@@ -19,11 +19,27 @@ class YardHitTest {
     /** 10 pixels per foot, with the yard origin at the map's origin. */
     private val view = YardView(zoom = 10f, offset = Offset.Zero)
 
-    private fun touch(x: Float, y: Float) = findTouch(beds, view, Offset(x, y), tagReach = 20f, tagMinWidth = 60f)
+    private val sizes = TouchSizes(tagReach = 20f, tagMinWidth = 60f, minFramePadding = 2f)
+
+    private fun touch(x: Float, y: Float) = findTouch(beds, view, Offset(x, y), sizes)
 
     @Test
     fun `a point in an upright bed hits the square drawn there`() {
         assertEquals(YardTouch.Square(upright, BedSquare(row = 3, column = 2)), touch(25f, 32f))
+    }
+
+    @Test
+    fun `a tap just past a drawn square edge stays on that square`() {
+        // The 2 pixel frame shifts the drawn columns right: column 0 ends at 11 pixels, not 10.
+        assertEquals(YardTouch.Square(upright, BedSquare(row = 0, column = 0)), touch(10.5f, 5f))
+        // And the drawn rows start early at the bottom: row 7 starts at 68.5 pixels, not 70.
+        assertEquals(YardTouch.Square(upright, BedSquare(row = 7, column = 0)), touch(5f, 69f))
+    }
+
+    @Test
+    fun `a tap on a bed's frame counts for the nearest square`() {
+        assertEquals(YardTouch.Square(upright, BedSquare(row = 0, column = 0)), touch(0.5f, 0.5f))
+        assertEquals(YardTouch.Square(upright, BedSquare(row = 7, column = 3)), touch(39.5f, 79.5f))
     }
 
     @Test
@@ -35,7 +51,7 @@ class YardHitTest {
     @Test
     fun `empty yard and the gap between beds hit nothing`() {
         assertNull(touch(50f, 10f))
-        assertNull(findTouch(emptyList(), view, Offset.Zero, tagReach = 20f, tagMinWidth = 60f))
+        assertNull(findTouch(emptyList(), view, Offset.Zero, sizes))
     }
 
     @Test
@@ -54,10 +70,10 @@ class YardHitTest {
     fun `points left of or above the origin round toward the cell they are in`() {
         val negative = Bed(3, "Negative", rowCount = 2, columnCount = 2, placement = BedPlacement(-2, -2))
 
-        val hit = findTouch(listOf(negative), view, Offset(-15f, -15f), tagReach = 20f, tagMinWidth = 60f)
+        val hit = findTouch(listOf(negative), view, Offset(-15f, -15f), sizes)
 
         assertEquals(YardTouch.Square(negative, BedSquare(0, 0)), hit)
-        assertNull(findTouch(listOf(negative), view, Offset(1f, 1f), tagReach = 20f, tagMinWidth = 60f))
+        assertNull(findTouch(listOf(negative), view, Offset(1f, 1f), sizes))
     }
 
     @Test

@@ -99,6 +99,9 @@ class YardViewport(zoom: Float = 1f, offset: Offset = Offset.Zero, hasFitted: Bo
         animateTo(newZoom, newOffset)
     }
 
+    /** True when framing [rect] would noticeably enlarge it, so false once it already fills the map. */
+    fun canZoomIn(rect: YardRect): Boolean = fitFor(rect).first > zoom * ZOOM_IN_THRESHOLD
+
     suspend fun animateZoomBy(factor: Float) {
         val center = Offset(size.width / 2f, size.height / 2f)
         val newZoom = (zoom * factor).coerceIn(limits)
@@ -133,6 +136,9 @@ class YardViewport(zoom: Float = 1f, offset: Offset = Offset.Zero, hasFitted: Bo
     companion object {
         /** Free yard around the beds when framing all of them. */
         const val FIT_ALL_MARGIN_FEET = 1
+
+        /** Framing a bed counts as zooming in only when it grows the bed by more than this factor. */
+        private const val ZOOM_IN_THRESHOLD = 1.05f
 
         private const val CENTER_LIMIT = YardGeometry.MAX_COORDINATE / 2
 
