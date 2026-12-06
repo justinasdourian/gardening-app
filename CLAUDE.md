@@ -8,6 +8,10 @@ Follow these on every change. CI enforces most of them.
 
 @docs/code-style.md
 
+## Roles
+
+Work is split across three agents in `.claude/agents/`: `designer` (designs, copy, UX sign-off), `architect` (specs, data model, review) and `builder` (implements and ships). Repeatable jobs are skills in `.claude/skills/`. Design calls are logged in `docs/design-decisions.md`, engineering calls in `docs/decisions.md`.
+
 ## Working here
 
 - Before pushing, run the full local check (Windows, PowerShell, repo root). Don't use CI for trial and error:
