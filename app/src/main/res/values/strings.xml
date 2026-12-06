@@ -147,6 +147,7 @@
     <!-- Errors -->
     <string name="error_square_occupied">Something is already planted here.</string>
     <string name="error_save_failed">Couldn\'t save. Check the details and try again.</string>
+    <string name="error_bed_name_taken">Another bed already has that name. Pick a different one.</string>
     <string name="error_add_bed_failed">Couldn\'t add the bed. Check the name and try again.</string>
     <string name="error_clear_failed">Couldn\'t clear this square. Check the removal date.</string>
 </resources>

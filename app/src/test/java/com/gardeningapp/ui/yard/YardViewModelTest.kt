@@ -365,6 +365,21 @@ class YardViewModelTest : DatabaseTestBase() {
     }
 
     @Test
+    fun `renaming to another bed's name keeps the dialog open with an error`() = runTest {
+        addSecondBed()
+        awaitState { it.beds.size == 2 }
+        viewModel.editBed(bedId)
+        viewModel.startRenamingBed()
+
+        viewModel.updateRename("bed 2")
+        viewModel.confirmRename()
+
+        val rename =
+            assertIs<Overlay.RenameBed>(awaitState { (it.overlay as? Overlay.RenameBed)?.errorRes != null }.overlay)
+        assertEquals(R.string.error_bed_name_taken, rename.errorRes)
+    }
+
+    @Test
     fun `renaming trims the name and closes the dialog`() = runTest {
         awaitState { it.beds.isNotEmpty() }
         viewModel.editBed(bedId)

@@ -2,6 +2,12 @@
 
 Newest first. Each entry records what we decided and why, so we don't relitigate it later.
 
+## 2026-12-06: Active beds can't share a name
+
+The add and rename dialogs accepted a name another bed already had, so the map could show two "Bed A" tags.
+
+**Decision.** `GardenRepository.addBed` and `renameBed` throw `BedNameTakenException` when another active bed has the same name, compared with `CropNames.key` (trimmed, whitespace-collapsed, case-insensitive). Archived beds don't count, so a name frees up once its bed is archived. The dialogs show an inline error and stay open. Alternatives: auto-suffix the name ("Herbs 2"), rejected because the user didn't choose that name; a database unique index, rejected because it can't ignore archived beds without a partial index and a migration.
+
 ## 2026-12-06: Empty-yard map starts at a real zoom
 
 On a phone the app hit an ANR and "Couldn't add the bed" on an empty yard. The viewport is only configured when beds exist, so an empty yard stayed at its initial 1 px per foot. That made the map's center cell about (540, 1100) ft, past the 1000 ft limit that `BedEntity` enforces (the add failed as `IllegalArgumentException`), and the dot grid drew tens of thousands of circles per frame.

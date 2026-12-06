@@ -22,7 +22,7 @@ sealed interface Overlay {
 
     data class AddBed(val form: AddBedForm) : Overlay
 
-    data class RenameBed(val bedId: Long, val name: String) : Overlay
+    data class RenameBed(val bedId: Long, val name: String, @StringRes val errorRes: Int? = null) : Overlay
 
     /** Asks to remove an empty bed. [hasHistory] decides whether the bed is archived or deleted. */
     data class RemoveBed(val bedId: Long, val hasHistory: Boolean) : Overlay

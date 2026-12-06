@@ -88,6 +88,7 @@ fun YardOverlay(
 
         is Overlay.RenameBed -> RenameBedDialog(
             name = overlay.name,
+            errorRes = overlay.errorRes,
             onNameChange = callbacks.onRenameChange,
             onConfirm = callbacks.onRenameConfirm,
             onCancel = callbacks.onDismiss,

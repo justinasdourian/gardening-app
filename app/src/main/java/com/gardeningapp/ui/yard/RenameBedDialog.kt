@@ -1,5 +1,6 @@
 package com.gardeningapp.ui.yard
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardOptions
@@ -21,6 +22,7 @@ import com.gardeningapp.ui.theme.Spacing
 @Composable
 fun RenameBedDialog(
     name: String,
+    @StringRes errorRes: Int?,
     onNameChange: (String) -> Unit,
     onConfirm: () -> Unit,
     onCancel: () -> Unit,
@@ -42,6 +44,8 @@ fun RenameBedDialog(
                         capitalization = KeyboardCapitalization.Words,
                         imeAction = ImeAction.Done,
                     ),
+                    isError = errorRes != null,
+                    supportingText = errorRes?.let { { Text(stringResource(it)) } },
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
@@ -57,6 +61,6 @@ fun RenameBedDialog(
 @Composable
 private fun RenameBedDialogPreview() {
     GardenTheme {
-        RenameBedDialog(name = "Garlic bed", onNameChange = {}, onConfirm = {}, onCancel = {})
+        RenameBedDialog(name = "Garlic bed", errorRes = null, onNameChange = {}, onConfirm = {}, onCancel = {})
     }
 }
