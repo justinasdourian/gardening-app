@@ -206,7 +206,8 @@ class YardViewModelTest : DatabaseTestBase() {
 
         viewModel.updateNewBedSize(width = 0, length = 11)
 
-        val form = assertIs<Overlay.AddBed>(viewModel.uiState.value.overlay).form
+        val state = awaitState { (it.overlay as? Overlay.AddBed)?.form?.length == 10 }
+        val form = assertIs<Overlay.AddBed>(state.overlay).form
         assertEquals(1, form.width)
         assertEquals(10, form.length)
     }
@@ -384,7 +385,8 @@ class YardViewModelTest : DatabaseTestBase() {
 
         viewModel.updateRename("x".repeat(40))
 
-        assertEquals(30, (viewModel.uiState.value.overlay as Overlay.RenameBed).name.length)
+        val state = awaitState { (it.overlay as? Overlay.RenameBed)?.name?.length == 30 }
+        assertEquals(30, (state.overlay as Overlay.RenameBed).name.length)
     }
 
     @Test
