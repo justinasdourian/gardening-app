@@ -37,6 +37,8 @@ class YardMapTest {
         onBedDrop = { drops++ },
         onRotate = {},
         onRename = {},
+        onRemove = {},
+        onStopHighlighting = {},
     )
 
     private fun showMap(beds: List<Bed>, mode: YardMode = YardMode.Garden) {

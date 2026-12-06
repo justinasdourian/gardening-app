@@ -127,6 +127,67 @@ class YardScreenTest {
     }
 
     @Test
+    fun `the tray offers to remove the bed`() {
+        showYard(YardPreviewData.state.copy(mode = YardMode.Editing(bedId = 3)))
+
+        composeRule.onNodeWithText("Remove").assertIsDisplayed()
+    }
+
+    @Test
+    fun `the remove dialog says history is kept for a bed that had crops`() {
+        showYard(YardPreviewData.state.copy(overlay = Overlay.RemoveBed(bedId = 3, hasHistory = true)))
+
+        composeRule.onNodeWithText("Remove Bed 3?").assertIsDisplayed()
+        composeRule.onNodeWithText(
+            "It leaves your yard map. Its planting history is kept for later. You can't undo this.",
+        ).assertIsDisplayed()
+    }
+
+    @Test
+    fun `the remove dialog says a bed with no history is deleted`() {
+        showYard(YardPreviewData.state.copy(overlay = Overlay.RemoveBed(bedId = 3, hasHistory = false)))
+
+        composeRule.onNodeWithText(
+            "Nothing was ever planted here, so it will be deleted. You can't undo this.",
+        ).assertIsDisplayed()
+    }
+
+    @Test
+    fun `the blocked dialog counts crops, planned ones included, and offers to show them`() {
+        showYard(YardPreviewData.state.copy(overlay = Overlay.RemoveBlocked(bedId = 1)))
+
+        composeRule.onNodeWithText("Clear Garlic bed first").assertIsDisplayed()
+        composeRule.onNodeWithText(
+            "7 squares still have a crop, including 1 planned. Clear each one, then remove the bed.",
+        ).assertIsDisplayed()
+        composeRule.onNodeWithText("Show squares").assertIsDisplayed()
+    }
+
+    @Test
+    fun `the banner counts the squares left to clear`() {
+        showYard(YardPreviewData.state.copy(mode = YardMode.Highlight(bedId = 1)))
+
+        composeRule.onNodeWithText("7 squares in Garlic bed to clear before removing.").assertIsDisplayed()
+        composeRule.onNodeWithText("Remove").assertDoesNotExist()
+    }
+
+    @Test
+    fun `the banner offers Remove once the bed is empty`() {
+        showYard(YardPreviewData.state.copy(mode = YardMode.Highlight(bedId = 3)))
+
+        composeRule.onNodeWithText("Bed 3 is empty. You can remove it now.").assertIsDisplayed()
+        composeRule.onNodeWithText("Remove").assertIsDisplayed()
+    }
+
+    @Test
+    fun `a full yard dialog says how many beds fit`() {
+        showYard(YardPreviewData.state.copy(overlay = Overlay.YardFull))
+
+        composeRule.onNodeWithText("Your yard is full").assertIsDisplayed()
+        composeRule.onNodeWithText("A yard holds up to 20 beds. Remove a bed to add another.").assertIsDisplayed()
+    }
+
+    @Test
     fun `the rename dialog asks for a name`() {
         val state = YardPreviewData.state.copy(
             mode = YardMode.Editing(bedId = 1),

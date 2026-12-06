@@ -37,6 +37,7 @@
     <string name="tray_rotate">Rotate</string>
     <string name="tray_rename">Rename</string>
     <string name="tray_size" translatable="false">%1$d × %2$d ft</string>
+    <string name="tray_remove">Remove</string>
     <string name="tray_empty">Empty</string>
     <plurals name="tray_planted">
         <item quantity="one">%1$d of %2$d square planted</item>
@@ -47,7 +48,36 @@
     <string name="rename_save">Save</string>
     <string name="message_bed_added">%1$s added. Drag it into place.</string>
     <string name="message_bed_overlap">Beds can\'t overlap, so it went back.</string>
+    <string name="message_bed_removed">%1$s removed.</string>
+    <string name="message_bed_archived">%1$s removed. Its planting history is kept.</string>
     <string name="message_no_room_to_rotate">No room to rotate here. Move the bed first.</string>
+
+    <!-- Remove bed -->
+    <string name="remove_title">Remove %1$s?</string>
+    <string name="remove_body_delete">Nothing was ever planted here, so it will be deleted. You can\'t undo this.</string>
+    <string name="remove_body_archive">It leaves your yard map. Its planting history is kept for later. You can\'t undo this.</string>
+    <string name="remove_confirm">Remove</string>
+    <string name="blocked_title">Clear %1$s first</string>
+    <plurals name="blocked_body">
+        <item quantity="one">%1$d square still has a crop. Clear it, then remove the bed.</item>
+        <item quantity="other">%1$d squares still have a crop. Clear each one, then remove the bed.</item>
+    </plurals>
+    <plurals name="blocked_body_planned">
+        <item quantity="one">%1$d square still has a crop, including %2$d planned. Clear it, then remove the bed.</item>
+        <item quantity="other">%1$d squares still have a crop, including %2$d planned. Clear each one, then remove the bed.</item>
+    </plurals>
+    <string name="blocked_show_squares">Show squares</string>
+    <plurals name="highlight_remaining">
+        <item quantity="one">%1$d square in %2$s to clear before removing.</item>
+        <item quantity="other">%1$d squares in %2$s to clear before removing.</item>
+    </plurals>
+    <string name="highlight_empty">%1$s is empty. You can remove it now.</string>
+    <string name="dismiss">Dismiss</string>
+    <string name="full_title">Your yard is full</string>
+    <plurals name="full_body">
+        <item quantity="one">A yard holds up to %1$d bed. Remove a bed to add another.</item>
+        <item quantity="other">A yard holds up to %1$d beds. Remove a bed to add another.</item>
+    </plurals>
 
     <!-- Add bed -->
     <string name="add_bed_title">Add a bed</string>
@@ -117,7 +147,6 @@
     <!-- Errors -->
     <string name="error_square_occupied">Something is already planted here.</string>
     <string name="error_save_failed">Couldn\'t save. Check the details and try again.</string>
-    <string name="error_bed_limit">A yard holds up to 20 beds.</string>
     <string name="error_add_bed_failed">Couldn\'t add the bed. Check the name and try again.</string>
     <string name="error_clear_failed">Couldn\'t clear this square. Check the removal date.</string>
 </resources>

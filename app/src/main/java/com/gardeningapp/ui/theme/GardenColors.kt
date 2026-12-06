@@ -19,6 +19,9 @@ data class GardenColors(
     val editMapBackground: Color,
     val editMapDot: Color,
     val editHeader: Color,
+    /** A notice laid over the map, such as the one counting squares left to clear. */
+    val noticeContainer: Color,
+    val noticeContent: Color,
     val cropTints: List<CropTint>,
 ) {
     /**

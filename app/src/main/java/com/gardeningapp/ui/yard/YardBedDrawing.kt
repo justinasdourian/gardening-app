@@ -40,7 +40,13 @@ private const val LETTER_SIZE_PER_FOOT = 0.38f
 private const val PLANNED_DASH_PER_FOOT = 0.25f
 
 /** What [drawBed] needs besides the bed itself. */
-internal class BedPaint(val colors: GardenColors, val background: Color, val textMeasurer: TextMeasurer)
+internal class BedPaint(
+    val colors: GardenColors,
+    val background: Color,
+    /** Outlines the squares to clear before a bed can be removed. */
+    val cropOutline: Color,
+    val textMeasurer: TextMeasurer,
+)
 
 /**
  * Draws a bed filling this scope: wood frame, soil, and one tile per planted square. Squares are drawn at their
@@ -52,6 +58,7 @@ internal fun DrawScope.drawBed(
     today: LocalDate,
     selected: BedSquare?,
     paint: BedPaint,
+    outlineCrops: Boolean = false,
 ) {
     val footprint = bed.footprint
     val zoom = size.width / footprint.width
@@ -79,7 +86,9 @@ internal fun DrawScope.drawBed(
                 today,
                 paint,
             )
-            if (square == selected) drawSelection(topLeft, Size(cellSize.width - gap, cellSize.height - gap), paint)
+            val squareSize = Size(cellSize.width - gap, cellSize.height - gap)
+            if (square == selected) drawSquareOutline(topLeft, squareSize, paint.colors.selectedSquare)
+            if (outlineCrops && square in plantings) drawSquareOutline(topLeft, squareSize, paint.cropOutline)
         }
     }
 }
@@ -131,10 +140,10 @@ private fun DrawScope.drawLetter(
     )
 }
 
-private fun DrawScope.drawSelection(topLeft: Offset, size: Size, paint: BedPaint) {
+private fun DrawScope.drawSquareOutline(topLeft: Offset, size: Size, color: Color) {
     val width = SelectedOutlineWidth.toPx()
     drawRoundRect(
-        color = paint.colors.selectedSquare,
+        color = color,
         topLeft = topLeft + Offset(width / 2, width / 2),
         size = Size(size.width - width, size.height - width),
         cornerRadius = CornerRadius(width),

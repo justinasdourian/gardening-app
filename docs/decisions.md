@@ -2,6 +2,20 @@
 
 Newest first. Each entry records what we decided and why, so we don't relitigate it later.
 
+## 2026-12-06: Removing beds and the full-yard notice
+
+Implements PR 4 of the [multi-bed tech spec](tech-spec-multi-bed.md).
+
+**Asking decides on the live crop count.** Remove in the tray (or on the banner) counts squares with a crop from the yard state the screen already shows, planned ones included. Any crop opens the blocked dialog; none opens the confirm. The repository still refuses a bed with crops (`BedNotEmptyException`), so if a crop lands between asking and confirming, the confirm turns into the blocked dialog instead of failing. Alternative: always call `removeBed` and read the exception; rejected because the confirm has to be shown before anything changes.
+
+**History wording comes from a query.** The confirm says "deleted" or "history is kept" before the user commits, so `hasPlantingHistory` asks the database whether any planting row, cleared or not, exists. It is the same test `removeBed` uses to choose delete or archive, so the words always match what happens.
+
+**Show squares is a mode, not a dialog state.** `YardMode.Highlight(bedId)` outlines the bed's squares with a crop in the error color and frames the bed. Squares stay tappable there, so the user clears them one by one with the usual sheets. The banner count reads the same plantings flow, so it needs no extra query, and at zero it offers Remove. Tapping a bed's name tag or holding it leaves the mode and opens the edit tray, as in the design.
+
+**Removal ends in Garden mode with a note.** Whether the bed was deleted or archived, the map returns to Garden and a snackbar says "removed", with "Its planting history is kept" for an archived bed.
+
+**The full-yard notice replaces the inline error.** Tapping Add bed with 20 active beds opens a notice dialog instead of a form that would fail. The limit error in the add sheet is gone; if another change fills the yard while the sheet is open, the sheet is replaced by the same notice. The repository's `BedLimitException` is still the real guard.
+
 ## 2026-12-06: Editing beds on the map
 
 Implements PR 3 of the [multi-bed tech spec](tech-spec-multi-bed.md).
@@ -15,8 +29,6 @@ Implements PR 3 of the [multi-bed tech spec](tech-spec-multi-bed.md).
 **Rotating checks first.** `rotate` tests the turned footprint against the other beds and says so if there's no room, rather than relying on the repository's exception. The repository still enforces it.
 
 **View model split again.** Bed editing lives in `BedEditor`, next to `PlantingEditor`, and the view model only delegates. Both move the same `overlay` flow, so a sheet and an edit tray can't disagree.
-
-**Tray without Remove.** Remove arrives in PR 4 with its dialogs, so the tray has Rotate and Rename only for now.
 
 ## 2026-12-06: Yard map rendering and gestures
 

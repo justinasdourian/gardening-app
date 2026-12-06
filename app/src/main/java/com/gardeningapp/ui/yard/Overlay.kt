@@ -18,4 +18,13 @@ sealed interface Overlay {
     data class AddBed(val form: AddBedForm) : Overlay
 
     data class RenameBed(val bedId: Long, val name: String) : Overlay
+
+    /** Asks to remove an empty bed. [hasHistory] decides whether the bed is archived or deleted. */
+    data class RemoveBed(val bedId: Long, val hasHistory: Boolean) : Overlay
+
+    /** Says [bedId] can't be removed while squares in it have crops. */
+    data class RemoveBlocked(val bedId: Long) : Overlay
+
+    /** Says the yard already holds the most beds it can. */
+    data object YardFull : Overlay
 }

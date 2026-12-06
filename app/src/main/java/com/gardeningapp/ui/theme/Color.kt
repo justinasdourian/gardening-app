@@ -29,6 +29,8 @@ internal val DefaultGardenColors = GardenColors(
     editMapBackground = Color(0xFFF1F4EA),
     editMapDot = Color(0xFF9AA392),
     editHeader = Color(0xFFE3EBDA),
+    noticeContainer = Color(0xFFFFDDB3),
+    noticeContent = Color(0xFF2A1800),
     cropTints = listOf(
         CropTint(container = Color(0xFFCDE8C4), content = Color(0xFF0B2009)),
         CropTint(container = Color(0xFFD3E4F5), content = Color(0xFF0D2E4D)),

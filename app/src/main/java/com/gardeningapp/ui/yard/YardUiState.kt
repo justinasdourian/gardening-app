@@ -22,6 +22,13 @@ data class YardUiState(
     val editingBed: Bed?
         get() = (mode as? YardMode.Editing)?.let { editing -> beds.firstOrNull { it.id == editing.bedId } }
 
+    /** The bed whose planted squares are outlined, if any. */
+    val highlightedBed: Bed?
+        get() = (mode as? YardMode.Highlight)?.let { highlight -> beds.firstOrNull { it.id == highlight.bedId } }
+
+    /** How many squares in [bedId] have a crop, planned ones included. */
+    fun cropCount(bedId: Long): Int = plantings[bedId].orEmpty().size
+
     /** Squares with a crop in [bed], and how many of those are planned, for the edit tray. */
     fun countsFor(bed: Bed): BedCounts {
         val inBed = plantings[bed.id].orEmpty().values
@@ -32,9 +39,18 @@ data class YardUiState(
     val selectedSquare: Square?
         get() = when (overlay) {
             is Overlay.Details -> overlay.square
+
             is Overlay.Form -> overlay.form.square
+
             is Overlay.Clear -> overlay.square
-            Overlay.None, is Overlay.AddBed, is Overlay.RenameBed -> null
+
+            Overlay.None,
+            is Overlay.AddBed,
+            is Overlay.RenameBed,
+            is Overlay.RemoveBed,
+            is Overlay.RemoveBlocked,
+            Overlay.YardFull,
+            -> null
         }
 
     val plantedCount: Int get() = allPlantings().count { !it.isPlanned(today) }

@@ -3,6 +3,7 @@ package com.gardeningapp.data
 import java.time.LocalDate
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -126,6 +127,16 @@ class BedManagementTest : DatabaseTestBase() {
         assertTrue(yard().isEmpty())
         assertTrue(repo.observeYardPlantings().first().isEmpty())
         assertEquals(1, repo.getSquareHistory(id, 0, 0).size)
+    }
+
+    @Test
+    fun `a cleared planting still counts as history`() = runTest {
+        val id = addBed()
+        assertFalse(repo.hasPlantingHistory(id))
+
+        repo.clearSquare(plantIn(id), today)
+
+        assertTrue(repo.hasPlantingHistory(id))
     }
 
     @Test

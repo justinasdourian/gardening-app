@@ -93,6 +93,9 @@ class GardenRepository(private val db: GardenDatabase) {
         }
     }
 
+    /** Whether any planting, active or cleared, was ever recorded in the bed. It decides delete versus archive. */
+    suspend fun hasPlantingHistory(bedId: Long): Boolean = plantings.countInBed(bedId) > 0
+
     /** "Bed N" for the lowest N that no active bed uses, so a removed bed's number is reused. */
     suspend fun nextDefaultBedName(): String {
         val used = beds.getActive().map { it.name }.toSet()

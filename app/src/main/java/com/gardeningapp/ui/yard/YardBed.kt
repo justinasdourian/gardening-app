@@ -42,8 +42,11 @@ fun YardBed(
     val textMeasurer = rememberTextMeasurer(cacheSize = TEXT_CACHE_SIZE)
     val colors = GardenTheme.colors
     val background = MaterialTheme.colorScheme.background
-    val paint = remember(colors, background, textMeasurer) { BedPaint(colors, background, textMeasurer) }
-    val isSelected = emphasis != BedEmphasis.None
+    val cropOutline = MaterialTheme.colorScheme.error
+    val paint = remember(colors, background, cropOutline, textMeasurer) {
+        BedPaint(colors, background, cropOutline, textMeasurer)
+    }
+    val isSelected = emphasis == BedEmphasis.Selected || emphasis == BedEmphasis.Blocked
     val tagStyle = MaterialTheme.typography.labelMedium.copy(
         color = if (isSelected) colors.selectedSquare else MaterialTheme.colorScheme.onSurfaceVariant,
         fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
@@ -63,7 +66,7 @@ fun YardBed(
             .semantics { contentDescription = description }
             .graphicsLayer { alpha = if (emphasis == BedEmphasis.Blocked) BLOCKED_ALPHA else 1f }
             .drawBehind {
-                drawBed(bed, plantings, today, selectedSquare, paint)
+                drawBed(bed, plantings, today, selectedSquare, paint, outlineCrops = emphasis == BedEmphasis.ClearCrops)
                 if (isSelected) drawBedOutline(outlineColor)
                 drawBedNameTag(bed.name, size.width, textMeasurer, tagStyle, tagBackground)
             },
