@@ -32,6 +32,7 @@ class HistoryViewModel(repository: GardenRepository, private val clock: Clock) :
             query = query,
             hasHistory = entries.isNotEmpty(),
             years = historyYears(entries, query, date),
+            today = date,
         )
     }.stateIn(viewModelScope, SharingStarted.Eagerly, HistoryUiState())
 

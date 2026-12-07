@@ -23,7 +23,7 @@ class MainActivity : ComponentActivity() {
             GardenTheme {
                 GardenApp(
                     garden = { onTabBarHiddenChange -> YardRoute(onEditingChange = onTabBarHiddenChange) },
-                    history = { HistoryRoute() },
+                    history = { tabTaps -> HistoryRoute(tabTaps) },
                 )
             }
         }

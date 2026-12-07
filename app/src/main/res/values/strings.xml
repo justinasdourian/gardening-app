@@ -190,6 +190,12 @@
     <string name="history_empty_body">Every crop you put in the ground shows up here, with your notes on how it did. Plant a square in Garden to start.</string>
     <string name="history_no_match_title">No crops match “%1$s”</string>
     <string name="history_no_match_body">Search looks at crop and variety names. Check the spelling or try fewer letters.</string>
+    <string name="history_back">Back to History</string>
+    <string name="history_bed">Bed</string>
+    <string name="history_came_out">Came out</string>
+    <string name="history_still_growing">Still growing</string>
+    <string name="history_growing_for">Growing for</string>
+    <string name="history_grew_for">Grew for</string>
     <string name="message_crop_cleared">%1$s cleared. Find it in History.</string>
 
     <!-- Cancel a planned planting -->

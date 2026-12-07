@@ -1,6 +1,12 @@
 # Decisions log
 
 Newest first. Each entry records what we decided and why, so we don't relitigate it later.
+
+## 2026-12-06: History details
+
+- **The History tab keeps its own two-step stack**, a saved planting id plus a saved "editing notes" flag, with a `BackHandler`. No navigation library, per the app shell entry below.
+- **Switching tabs keeps the open details; pressing the History tab returns to the list**, as the approved prototype does for a press. `GardenApp` passes History a press count. Dropping the state on every switch was rejected because it also drops it on rotation.
+- **Details have their own view model** following one planting, so saved notes show at once.
 
 ## 2026-12-06: App shell and tabs
 

@@ -15,6 +15,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
@@ -26,17 +27,18 @@ import com.gardeningapp.ui.theme.GardenTheme
 
 /**
  * The app shell: the selected tab's screen over the tab bar. A tab that is switched away from keeps its saved
- * state, such as the map's zoom. [garden] reports through its argument whether the bar should be out of its way.
+ * state, such as the map's zoom. [history] is told how often its tab was pressed. [garden] reports through its argument whether the bar should be out of its way.
  * See "App shell and tabs" in docs/decisions.md.
  */
 @Composable
 fun GardenApp(
     garden: @Composable (onTabBarHiddenChange: (Boolean) -> Unit) -> Unit,
-    history: @Composable () -> Unit,
+    history: @Composable (tabTaps: Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var tab by rememberSaveable { mutableStateOf(GardenTab.Garden) }
     var isHiddenByGarden by rememberSaveable { mutableStateOf(false) }
+    var historyTabTaps by rememberSaveable { mutableIntStateOf(0) }
     val stateHolder = rememberSaveableStateHolder()
     BackHandler(enabled = tab != GardenTab.Garden) { tab = GardenTab.Garden }
     Scaffold(
@@ -45,14 +47,22 @@ fun GardenApp(
         // Each screen handles the system bars itself; the shell only makes room for the tab bar.
         contentWindowInsets = WindowInsets(),
         bottomBar = {
-            if (tab != GardenTab.Garden || !isHiddenByGarden) GardenTabBar(selected = tab, onSelect = { tab = it })
+            if (tab != GardenTab.Garden || !isHiddenByGarden) {
+                GardenTabBar(
+                    selected = tab,
+                    onSelect = {
+                        if (it == GardenTab.History) historyTabTaps++
+                        tab = it
+                    },
+                )
+            }
         },
     ) { padding ->
         Box(modifier = Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding)) {
             stateHolder.SaveableStateProvider(tab.name) {
                 when (tab) {
                     GardenTab.Garden -> garden { isHiddenByGarden = it }
-                    GardenTab.History -> history()
+                    GardenTab.History -> history(historyTabTaps)
                 }
             }
         }
