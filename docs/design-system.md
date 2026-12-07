@@ -16,7 +16,7 @@ Colors are named for heirloom tomatoes.
 
 | Name | Hex | Use |
 | --- | --- | --- |
-| Paper | `#FFFFFF` | Screens, sheets |
+| Paper | `#FFFFFF` | Screens, sheets, dialogs |
 | Blush | `#FFF7F3` | Yard ground (with `#F3DED5` dots), quiet panels |
 | Husk | `#F4EAE6` | Fields, search, pressed states, neutral tags |
 | Ink | `#2A1A22` | Text |
@@ -121,10 +121,10 @@ Errors that block saving use Roma text under the field, not the banner.
 ## Motion
 
 - **Plant:** the calyx pops onto the square, then the crop fills in (300 ms).
-- **Clear:** the crop lifts and drifts toward the History tab.
-- **Sheets:** slide up with a soft ease-out (280 ms).
+- **Clear:** the crop lifts and drifts toward the History tab (450 ms).
+- **Sheets:** slide up with Material's standard motion.
 
-Nothing loops or bounces. With reduced motion on, all three become a quick fade.
+Nothing loops or bounces. With reduced motion on, plant and clear become a quick fade, and sheets follow the system setting.
 
 ## Avoid
 

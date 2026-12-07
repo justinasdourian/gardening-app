@@ -26,3 +26,12 @@ Ideas that are out of scope for now. Nothing here is committed. Roughly ordered 
 - **Bed history.** Look back at everything a bed has held, including archived beds. Planting history is about the plant, not the bed (decided 2026-12-06).
 - **Backfill past plantings.** Log plantings from before the app. Not in the planting history release (decided 2026-12-06).
 - **Edit past plantings.** Fix a cleared planting's crop, variety or dates, or delete one entered by mistake. The planting history release only lets notes change after clearing.
+
+## Polish
+
+Small fixes found in the restyle's phone checks (2026-12-07). None blocks a release.
+
+- **Status bar over an open sheet.** With a sheet open on the Garden screen, the status bar's icons turn dark on the dimmed red header and are hard to read. They should stay white.
+- **Toast placement.** The toast briefly covers the zoom-to-fit button and, in edit mode at the largest font size, the bed tray. It should sit above the tray.
+- **Bed tray subtitle at large text.** At the largest font size the edit tray's "6 × 6 ft · 18 planted · 18 planned" cuts off at "18 plant...", hiding the planned count. Let it wrap to two lines.
+- **Header behind a sheet with the keyboard up.** At the largest font size, typing in the Add bed sheet pans the Garden screen behind it, so "My garden" slides under the status bar until the keyboard closes.

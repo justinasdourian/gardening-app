@@ -9,14 +9,14 @@
 <x-dc>
 <helmet>
 <link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@800&display=swap" rel="stylesheet">
-<style>body{margin:0}</style>
+<style>body{margin:0}.planned path,.planned circle,.planned ellipse{stroke:#2A1A22}.planned .hl{display:none}</style>
 </helmet>
 <div style="width:{{px}}px;height:{{px}}px;display:flex;align-items:center;justify-content:center;font-family:'Gabarito',sans-serif;color:#2A1A22">
-<svg viewBox="0 0 48 48" width="{{px}}" height="{{px}}" role="img" aria-label="{{label}}" fill-opacity="{{fo}}" stroke-dasharray="{{dash}}" stroke-linecap="round" stroke-linejoin="round">
+<svg class="{{mode}}" viewBox="0 0 48 48" width="{{px}}" height="{{px}}" role="img" aria-label="{{label}}" fill-opacity="{{fo}}" stroke-dasharray="{{dash}}" stroke-linecap="round" stroke-linejoin="round">
 <sc-if value="{{isTomato}}" hint-placeholder-val="{{ true }}">
 <circle cx="24" cy="28" r="14" fill="#D63A22" stroke="#2A1A22" stroke-width="2"></circle>
 <path d="M24 13l3 5 6-1-4 4 1 5-6-3-6 3 1-5-4-4 6 1z" fill="#4E7A3A" stroke="#2A1A22" stroke-width="1.6"></path>
-<path d="M15 27c1-4 3-6 6-7" stroke="#FFFFFF" stroke-width="2.4" fill="none" stroke-dasharray="none"></path>
+<path class="hl" d="M15 27c1-4 3-6 6-7" stroke="#FFFFFF" stroke-width="2.4" fill="none" stroke-dasharray="none"></path>
 </sc-if>
 <sc-if value="{{isPepper}}" hint-placeholder-val="{{ false }}">
 <path d="M13 21c0-5 5-7 11-7s11 2 11 7c0 8-2 18-7 20-2 1-3-1-4-1s-2 2-4 1c-5-2-7-12-7-20z" fill="#D9A441" stroke="#2A1A22" stroke-width="2"></path>
@@ -36,7 +36,7 @@
 <sc-if value="{{isBeet}}" hint-placeholder-val="{{ false }}">
 <path d="M22 18c-3-6-8-9-13-9 1 6 7 9 13 9zM26 18c3-6 8-9 13-9-1 6-7 9-13 9z" fill="#3F6B4A" stroke="#2A1A22" stroke-width="1.6"></path>
 <path d="M24 18c8 0 13 6 12 13-1 6-7 9-12 14-5-5-11-8-12-14-1-7 4-13 12-13z" fill="#7A2148" stroke="#2A1A22" stroke-width="2"></path>
-<path d="M18 27c1-3 3-5 6-5" stroke="#E8A6C0" stroke-width="2" fill="none" stroke-dasharray="none"></path>
+<path class="hl" d="M18 27c1-3 3-5 6-5" stroke="#E8A6C0" stroke-width="2" fill="none" stroke-dasharray="none"></path>
 </sc-if>
 <sc-if value="{{isOnion}}" hint-placeholder-val="{{ false }}">
 <path d="M24 7c2 6 12 12 12 22 0 7-5 12-12 12s-12-5-12-12c0-10 10-16 12-22z" fill="#D9A441" stroke="#2A1A22" stroke-width="2"></path>
@@ -71,7 +71,7 @@
 <sc-if value="{{isZucchini}}" hint-placeholder-val="{{ false }}">
 <path d="M10 37c-3-3-2-6 1-9L30 10c3-3 7-3 9 0s1 6-1 8L19 37c-3 3-7 3-9 0z" fill="#3F6B4A" stroke="#2A1A22" stroke-width="2"></path>
 <path d="M37 11l4-5" stroke="#4E7A3A" stroke-width="3" fill="none"></path>
-<path d="M16 30l14-14" stroke="#A9C79A" stroke-width="1.8" fill="none" stroke-dasharray="none"></path>
+<path class="hl" d="M16 30l14-14" stroke="#A9C79A" stroke-width="1.8" fill="none" stroke-dasharray="none"></path>
 </sc-if>
 <sc-if value="{{isCucumber}}" hint-placeholder-val="{{ false }}">
 <ellipse cx="24" cy="25" rx="17" ry="8" transform="rotate(-35 24 25)" fill="#6E9A3E" stroke="#2A1A22" stroke-width="2"></ellipse>
@@ -80,7 +80,7 @@
 <sc-if value="{{isStrawberry}}" hint-placeholder-val="{{ false }}">
 <path d="M24 42c-8-4-13-12-13-20 0-5 4-7 7-7 3 0 4 1 6 1s3-1 6-1c3 0 7 2 7 7 0 8-5 16-13 20z" fill="#D63A22" stroke="#2A1A22" stroke-width="2"></path>
 <path d="M16 16l8-7 8 7-8-2z" fill="#4E7A3A" stroke="#2A1A22" stroke-width="1.6"></path>
-<path d="M18 23h.1M24 22h.1M30 23h.1M21 29h.1M27 29h.1M24 35h.1" stroke="#FFFFFF" stroke-width="2.4" fill="none" stroke-dasharray="none"></path>
+<path class="hl" d="M18 23h.1M24 22h.1M30 23h.1M21 29h.1M27 29h.1M24 35h.1" stroke="#FFFFFF" stroke-width="2.4" fill="none" stroke-dasharray="none"></path>
 </sc-if>
 <sc-if value="{{isCorn}}" hint-placeholder-val="{{ false }}">
 <path d="M24 6c6 4 8 14 8 22s-3 14-8 14-8-6-8-14 2-18 8-22z" fill="#E8C14A" stroke="#2A1A22" stroke-width="2"></path>
@@ -107,6 +107,8 @@ class Component extends DCLogic {
       label: (planned ? 'Planned ' : '') + raw,
       fo: planned ? 0 : 1,
       dash: planned ? '3 2.5' : 'none',
+      // A planned crop is a dashed Ink sketch: no color, no highlights.
+      mode: planned ? 'planned' : '',
       letter: raw.charAt(0).toUpperCase(),
       isFallback: known.indexOf(crop) < 0
     };
