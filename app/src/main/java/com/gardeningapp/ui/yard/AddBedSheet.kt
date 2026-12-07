@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -44,6 +45,7 @@ private val StepperWidth = 148.dp
 private val PreviewAreaHeight = 136.dp
 private val PreviewFootPx = 11.dp
 private val PreviewFramePadding = 2.dp
+private val PreviewFrameCorner = 4.dp
 private val PRESETS = listOf(4 to 8, 4 to 4, 3 to 6, 2 to 8)
 
 /** Asks for a new bed's name and size. A bed's size can't change once added. */
@@ -152,7 +154,7 @@ private fun SizePreview(form: AddBedForm, modifier: Modifier = Modifier) {
                     width = PreviewFootPx * form.width + PreviewFramePadding * 2,
                     height = PreviewFootPx * form.length + PreviewFramePadding * 2,
                 )
-                .background(GardenTheme.colors.bedFrame, MaterialTheme.shapes.extraSmall)
+                .background(GardenTheme.colors.bedFrame, RoundedCornerShape(PreviewFrameCorner))
                 .padding(PreviewFramePadding)
                 .background(GardenTheme.colors.soil),
         )

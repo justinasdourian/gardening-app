@@ -13,6 +13,9 @@ data class GardenColors(
     val bedFrame: Color,
     val soil: Color,
     val selectedSquare: Color,
+    val mapBackground: Color,
+    /** A card that sits quietly on a white sheet, such as the notes card. */
+    val quietPanel: Color,
     /** The dots of the yard map's one-foot grid. */
     val mapDot: Color,
     /** The yard map's background and dots while a bed is being edited, tinted so the mode reads at a glance. */

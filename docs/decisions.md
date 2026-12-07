@@ -10,6 +10,8 @@ From the [restyle tech spec](tech-spec-restyle.md). The restyle changes no data.
 - **Crop icons are path layers drawn by our own `drawCrop`.** Vector drawables can't dash a stroke for planned crops, can't drop detail layers at small sizes and don't draw on the yard canvas.
 - **A crop finds its drawing by exact name, plural, last word, then a short alias list.** Exact match only would give "Cherry tomato" and "Peas" letter seals.
 - **The app keeps `com.gardeningapp`** under the new name. A new `applicationId` installs as a second app and leaves the garden behind.
+- **`surfaceContainerLow` is Paper, the other containers are Husk.** It is Material's role for sheets, which the design keeps white. Husk everywhere would need a color override on every sheet.
+- **Light status-bar icons arrive with the Roma header** (build PR 4), not with the theme: before the header is red, white icons would vanish on the white page.
 
 ## 2026-12-06: History details
 
