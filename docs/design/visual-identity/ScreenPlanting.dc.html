@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Planting sheet</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.h{font-family:'Gabarito',sans-serif}
+.stamp{font-size:14px;font-weight:600;padding:5px 12px;border-radius:999px;white-space:nowrap}
+</style>
+</helmet>
+<div style="width:390px;height:844px;position:relative;overflow:hidden;background:#FFFFFF;font-family:'Gabarito',sans-serif;color:#2A1A22">
+  <dc-import name="Yard" selected="{{ true }}" hint-size="390px,764px"></dc-import>
+  <div style="position:absolute;left:0;right:0;bottom:0"><dc-import name="Tabs" tab="garden" hint-size="390px,80px"></dc-import></div>
+  <div style="position:absolute;inset:0;background:rgba(43,33,24,.28)"></div>
+  <section aria-label="What's planted here?" style="position:absolute;left:0;right:0;bottom:0;background:#FFFFFF;border-radius:26px 26px 0 0;padding:12px 24px 28px;display:flex;flex-direction:column;gap:16px;box-shadow:0 -10px 30px rgba(43,33,24,.2)">
+    <div style="align-self:center;width:36px;height:4px;border-radius:2px;background:#F3DED5"></div>
+    <div style="font-size:15px;font-weight:500;color:#5E4D56">What's planted here?</div>
+    <div style="display:flex;gap:16px;align-items:center">
+      <div style="width:84px;height:84px;flex:none;border-radius:20px;background:#F6CFC4;display:flex;align-items:center;justify-content:center"><dc-import name="CropIcon" crop="Tomato" size="68" hint-size="68px,68px"></dc-import></div>
+      <div style="min-width:0">
+        <div class="h" style="font-size:28px;font-weight:600;line-height:1.1">Tomato</div>
+        <div class="h" style="font-size:16px;font-weight:500;color:#5E4D56">Cherokee Purple</div>
+        <div style="font-size:14px;color:#5E4D56;margin-top:4px">Kitchen bed</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <span class="stamp" style="background:#FCE0E6;color:#8A1F3C">Planted 12 days ago</span>
+      <span class="stamp" style="background:#F4EAE6;color:#2A1A22">2 plants</span>
+    </div>
+    <button style="border:none;border-radius:12px;background:#FFF7F3;padding:12px 14px;text-align:left;display:flex;flex-direction:column;gap:4px;color:#2A1A22;font-family:'Gabarito',sans-serif">
+      <span style="display:flex;justify-content:space-between;width:100%"><span style="font-size:13px;font-weight:600">Notes</span><span style="font-size:14px;font-weight:600;color:#6B2D4A">Edit notes</span></span>
+      <span style="font-size:14px;line-height:20px">Staked on the 20th. First flowers showing. Water deep twice a week once fruit sets.</span>
+    </button>
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <button style="height:48px;padding:0 8px;border:none;background:transparent;color:#D63A22;font:600 15px 'Gabarito',sans-serif">Clear square</button>
+      <button style="height:48px;padding:0 28px;border:none;border-radius:999px;background:#6B2D4A;color:#FFFFFF;font:600 15px 'Gabarito',sans-serif">Edit</button>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

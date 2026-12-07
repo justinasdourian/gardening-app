@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Components</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.sec{font-size:20px;font-weight:700;margin:0}
+.mut{font-size:14px;line-height:1.5;color:#5E4D56;margin:0}
+.blk{display:flex;flex-direction:column;gap:14px;border-top:1px solid #F3DED5;padding-top:18px}
+.btn{height:48px;padding:0 26px;border-radius:999px;font:600 16px 'Gabarito',sans-serif;cursor:pointer}
+.pill{padding:5px 12px;border-radius:999px;font-size:14px;font-weight:600;white-space:nowrap}
+.fl{font-size:14px;font-weight:600;color:#2A1A22}
+</style>
+</helmet>
+<div style="width:1200px;height:1040px;box-sizing:border-box;padding:48px 56px;background:#FFFFFF;color:#2A1A22;font-family:'Gabarito',sans-serif;display:flex;flex-direction:column;gap:28px">
+  <div style="display:flex;align-items:center;gap:14px">
+    <svg width="36" height="36" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.2 5.2 5.6-.9-3.9 4.2 2.8 4.9-5.3-1.9L12 19l-1.4-5.5-5.3 1.9 2.8-4.9-3.9-4.2 5.6.9z" fill="#5E8F2A"></path></svg>
+    <h1 style="margin:0;font-size:48px;font-weight:800;line-height:1">Components</h1>
+  </div>
+
+  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 36px;align-items:start">
+    <div class="blk">
+      <p class="sec">Buttons</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn" style="border:none;background:#6B2D4A;color:#FFFFFF">Plant here</button>
+        <button class="btn" style="border:2px solid #6B2D4A;background:#FFFFFF;color:#6B2D4A">Edit</button>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn" style="border:none;background:transparent;color:#6B2D4A;padding:0 12px">Cancel</button>
+        <button class="btn" style="border:none;background:transparent;color:#D63A22;padding:0 12px">Clear square</button>
+        <button class="btn" style="border:none;background:#D63A22;color:#FFFFFF">Clear</button>
+      </div>
+      <p class="mut">One filled Cherokee Purple button per sheet, for the thing you came to do. Roma red means "this ends something": text to start it, filled only to confirm.</p>
+    </div>
+
+    <div class="blk">
+      <p class="sec">Tags</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <span class="pill" style="background:#FCE0E6;color:#8A1F3C">Planted 12 days ago</span>
+        <span class="pill" style="background:#FFFFFF;color:#6B2D4A;border:2px dashed #6B2D4A;padding:3px 10px">Planned for May 3</span>
+        <span class="pill" style="background:#F4EAE6;color:#2A1A22">2 plants</span>
+        <span class="pill" style="background:#EAF3D9;color:#3D5A12">Growing</span>
+      </div>
+      <p class="mut">Tags are facts about a planting, always in sentence case. Brandywine for dates, Green Zebra for still growing, dashed for a plan.</p>
+    </div>
+
+    <div class="blk">
+      <p class="sec">Bed name and toast</p>
+      <div style="display:flex;gap:16px;align-items:center">
+        <span style="display:flex;align-items:center;gap:6px;font-size:16px;font-weight:700"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.2 5.2 5.6-.9-3.9 4.2 2.8 4.9-5.3-1.9L12 19l-1.4-5.5-5.3 1.9 2.8-4.9-3.9-4.2 5.6.9z" fill="#5E8F2A"></path></svg>Kitchen bed</span>
+        <span style="display:flex;align-items:center;gap:6px;font-size:16px;font-weight:700;max-width:130px;min-width:0"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" style="flex:none"><path d="M12 2l2.2 5.2 5.6-.9-3.9 4.2 2.8 4.9-5.3-1.9L12 19l-1.4-5.5-5.3 1.9 2.8-4.9-3.9-4.2 5.6.9z" fill="#5E8F2A"></path></svg><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Back fence long bed</span></span>
+      </div>
+      <div style="background:#2A1A22;color:#FFFFFF;border-radius:16px;padding:14px 18px;font-size:15px;line-height:20px">Tomato cleared. Find it in History.</div>
+      <p class="mut">Bed names get the calyx. Long names end in "...".</p>
+    </div>
+
+    <div class="blk">
+      <p class="sec">Fields</p>
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <label class="fl" for="cmp-crop">Crop</label>
+        <input id="cmp-crop" value="Tomato" style="height:50px;border:2px solid transparent;border-radius:14px;background:#F4EAE6;padding:0 14px;font:16px 'Gabarito',sans-serif;color:#2A1A22;outline:none">
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <label class="fl" for="cmp-var">Variety (optional)</label>
+        <input id="cmp-var" value="Cherokee Purple" style="height:50px;border:2px solid #6B2D4A;border-radius:14px;background:#FFFFFF;padding:0 14px;font:16px 'Gabarito',sans-serif;color:#2A1A22;outline:none">
+        <span style="font-size:13px;color:#5E4D56">While typing: purple outline on white</span>
+      </div>
+      <p class="mut">One label style everywhere: above the field, never inside it.</p>
+    </div>
+
+    <div class="blk">
+      <p class="sec">Notes</p>
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <label class="fl" for="cmp-notes">Notes (optional)</label>
+        <textarea id="cmp-notes" rows="4" style="border:none;border-radius:14px;background:#F4EAE6;padding:12px 14px;font:16px/24px 'Gabarito',sans-serif;color:#2A1A22;resize:none;outline:none">Huge crop until blight hit in late August. Stake earlier next year.</textarea>
+        <span style="font-size:13px;line-height:18px;color:#5E4D56">Write how much it produced, when it peaked, any pests or problems, and if you'd grow it again.</span>
+      </div>
+    </div>
+
+    <div class="blk">
+      <p class="sec">History row</p>
+      <div style="display:flex;gap:14px;align-items:flex-start">
+        <span style="flex:none;width:52px;height:52px;border-radius:16px;background:#F6CFC4;display:flex;align-items:center;justify-content:center"><dc-import name="CropIcon" crop="Tomato" size="40" hint-size="40px,40px"></dc-import></span>
+        <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px">
+          <div style="display:flex;gap:6px;align-items:baseline"><span style="font-size:18px;font-weight:700">Tomato</span><span style="font-size:15px;font-weight:500;color:#5E4D56;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Sungold</span></div>
+          <div style="font-size:14px;color:#5E4D56">Back fence · May 3 – Oct 1 · 151 days</div>
+          <div style="font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Best tomato we grew. The kids ate them off the vine.</div>
+        </div>
+      </div>
+      <p class="mut">Crop in a tinted tile, name bold, variety beside it. The first line of your notes gets a full line.</p>
+    </div>
+
+    <div class="blk">
+      <p class="sec">Bottom tabs</p>
+      <div style="width:320px;overflow:hidden;border-radius:14px;border:1px solid #F3DED5"><dc-import name="Tabs" tab="garden" hint-size="390px,80px"></dc-import></div>
+      <p class="mut">The selected tab gets a Brandywine pill. Utility icons are 2 px rounded line.</p>
+    </div>
+
+    <div class="blk">
+      <p class="sec">Header</p>
+      <div style="background:#D63A22;color:#FFFFFF;border-radius:14px;padding:16px 18px;display:flex;align-items:baseline;justify-content:space-between">
+        <span style="font-size:24px;font-weight:800">My garden</span><span style="font-size:14px;font-weight:500">29 planted · 3 planned</span>
+      </div>
+      <p class="mut">Roma red on the Garden screen only. History and other screens get a white header with Ink titles, so red always means home.</p>
+    </div>
+
+    <div class="blk" style="align-items:center;text-align:center">
+      <p class="sec" style="align-self:flex-start">Empty state</p>
+      <svg width="76" height="76" viewBox="0 0 88 88" aria-hidden="true"><circle cx="44" cy="50" r="26" fill="#FFFFFF" stroke="#D63A22" stroke-width="3" stroke-dasharray="6 5"></circle><path d="M44 24l4 9 10-2-7 7 5 9-10-4-2 10-2-10-10 4 5-9-7-7 10 2z" fill="#A8C66C"></path></svg>
+      <div style="font-size:20px;font-weight:700">Nothing in History yet</div>
+      <p class="mut">When you clear a square, the crop and your notes land here.</p>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1200,"height":1040}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Foundations</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.sec{font-size:20px;font-weight:700;margin:0}
+.mut{font-size:14px;line-height:1.5;color:#5E4D56;margin:0}
+</style>
+</helmet>
+<div style="width:1200px;height:1120px;box-sizing:border-box;background:#FFFFFF;color:#2A1A22;font-family:'Gabarito',sans-serif;display:flex;flex-direction:column">
+  <div style="background:#D63A22;color:#FFFFFF;padding:40px 56px 36px;display:flex;align-items:center;gap:24px">
+    <svg width="84" height="84" viewBox="0 0 88 88" role="img" aria-label="Garden Patch app icon"><rect width="88" height="88" rx="22" fill="#FFFFFF"></rect><circle cx="44" cy="49" r="24" fill="#D63A22"></circle><path d="M44 23l4 9 10-2-7 7 5 9-10-4-2 10-2-10-10 4 5-9-7-7 10 2z" fill="#5E8F2A"></path><path d="M44 23v-8" stroke="#5E8F2A" stroke-width="4" stroke-linecap="round"></path><path d="M30 46c1-5 4-8 8-9" stroke="#FFFFFF" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"></path></svg>
+    <div style="flex:1">
+      <div style="font-size:16px;font-weight:500">Garden Patch · Heirloom system</div>
+      <h1 style="margin:2px 0 0;font-size:56px;font-weight:800;line-height:1">Foundations</h1>
+    </div>
+    <p style="margin:0;max-width:440px;font-size:17px;line-height:1.5">A whole tomato patch of color on clean white paper. Friendly round type, said plainly. Personality comes from the crops and the colors, never from decoration.</p>
+  </div>
+
+  <div style="padding:36px 56px 48px;display:flex;flex-direction:column;gap:32px">
+    <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px">
+      <div style="display:flex;flex-direction:column;gap:6px;border-top:4px solid #D63A22;padding-top:14px"><p class="sec">Colorful garden, quiet chrome</p><p class="mut">Screens are white. Color belongs to crops, the header and the one action you came for.</p></div>
+      <div style="display:flex;flex-direction:column;gap:6px;border-top:4px solid #6B2D4A;padding-top:14px"><p class="sec">Easy to read outdoors</p><p class="mut">Sentence case, regular weight for reading, bold only for the names of things. No all-caps labels.</p></div>
+      <div style="display:flex;flex-direction:column;gap:6px;border-top:4px solid #A8C66C;padding-top:14px"><p class="sec">Talk like a gardener</p><p class="mut">Short and prescriptive. "Beds can't overlap. Try a different spot." No exclamation marks, no apologies.</p></div>
+    </div>
+
+    <div style="display:flex;gap:40px">
+      <div style="flex:1.3;min-width:0;display:flex;flex-direction:column;gap:14px">
+        <p class="sec">Colors</p>
+        <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 20px">
+          <sc-for list="{{colors}}" as="c" hint-placeholder-count="12">
+            <div style="display:flex;gap:12px;align-items:center">
+              <div style="width:46px;height:46px;flex:none;border-radius:50%;border:1px solid rgba(42,26,34,.15);background:{{c.hex}}"></div>
+              <div style="min-width:0">
+                <div style="font-size:15px;font-weight:700">{{c.name}} <span style="font-weight:400;color:#5E4D56;font-size:13px">{{c.hex}}</span></div>
+                <div style="font-size:13px;line-height:1.35;color:#5E4D56">{{c.use}}</div>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+        <p class="mut">Named for heirloom tomatoes. Ink and Plum Gray text pass 4.5:1 on white and Blush. Brandywine, Green Zebra and Sungold are fills only, never text.</p>
+      </div>
+
+      <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:14px">
+        <p class="sec">Type · Gabarito</p>
+        <div style="display:flex;flex-direction:column;gap:12px;background:#FFF7F3;border-radius:18px;padding:22px">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px"><span style="font-size:32px;font-weight:800;line-height:1.1">My garden</span><span class="mut">Screen title · 32 / 800</span></div>
+          <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px"><span style="font-size:26px;font-weight:700">Tomato</span><span class="mut">Crop name · 26 / 700</span></div>
+          <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px"><span style="font-size:17px;font-weight:500">Cherokee Purple</span><span class="mut">Variety · 17 / 500</span></div>
+          <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px"><span style="font-size:16px">Planted 12 days ago</span><span class="mut">Body · 16 / 400</span></div>
+          <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px"><span style="font-size:14px;color:#5E4D56">Kitchen bed · 2 plants</span><span class="mut">Detail · 14 / 400</span></div>
+          <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px"><span style="font-size:14px;font-weight:600">Removal date</span><span class="mut">Field label · 14 / 600</span></div>
+          <p class="mut">One family does everything. It's open-source and ships inside the app, and it stays legible at the phone's largest font size.</p>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px">
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <p class="sec">Shape</p>
+        <div style="display:flex;gap:10px;align-items:flex-end">
+          <div style="width:84px;height:36px;border-radius:999px;background:#6B2D4A"></div>
+          <div style="width:64px;height:40px;border-radius:14px;background:#F4EAE6"></div>
+          <div style="width:80px;height:44px;border-radius:26px 26px 0 0;background:#FFF7F3;border:1px solid #F3DED5"></div>
+          <div style="width:64px;height:28px;border-radius:999px;background:#FCE0E6"></div>
+        </div>
+        <p class="mut">Pill buttons and tags, 14 px fields, 26 px sheet tops. Spacing on a 4 px grid: 4, 8, 12, 16, 24, 32.</p>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <p class="sec">Motion</p>
+        <p class="mut" style="color:#2A1A22"><b>Plant:</b> the calyx pops onto the square, then the crop fills in with color (300 ms).<br><b>Clear:</b> the crop lifts and drifts toward the History tab.<br><b>Sheets:</b> slide up with a soft ease-out (280 ms).</p>
+        <p class="mut">Nothing loops. Reduced motion turns all three into a quick fade.</p>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <p class="sec">The calyx</p>
+        <div style="display:flex;gap:14px;align-items:center">
+          <svg width="40" height="40" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.2 5.2 5.6-.9-3.9 4.2 2.8 4.9-5.3-1.9L12 19l-1.4-5.5-5.3 1.9 2.8-4.9-3.9-4.2 5.6.9z" fill="#5E8F2A"></path></svg>
+          <svg width="40" height="40" viewBox="0 0 88 88" aria-hidden="true"><rect width="88" height="88" rx="22" fill="#D63A22"></rect><circle cx="44" cy="49" r="24" fill="#FFFFFF"></circle><path d="M44 23l4 9 10-2-7 7 5 9-10-4-2 10-2-10-10 4 5-9-7-7 10 2z" fill="#A8C66C"></path></svg>
+          <span style="font-size:26px;font-weight:800">Garden Patch</span>
+        </div>
+        <p class="mut">The green star on top of a tomato is our one ornament: in the app icon, before bed names, on the selected tab.</p>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1200,"height":1120}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      colors: [
+        { name: 'Paper', hex: '#FFFFFF', use: 'Screens, sheets' },
+        { name: 'Blush', hex: '#FFF7F3', use: 'Yard ground, quiet panels' },
+        { name: 'Husk', hex: '#F4EAE6', use: 'Fields, search, pressed states' },
+        { name: 'Ink', hex: '#2A1A22', use: 'Text' },
+        { name: 'Plum Gray', hex: '#5E4D56', use: 'Secondary text, hints' },
+        { name: 'Roma', hex: '#D63A22', use: 'Header, brand, Clear' },
+        { name: 'Cherokee Purple', hex: '#6B2D4A', use: 'Main action, selection' },
+        { name: 'Brandywine', hex: '#E8708A', use: 'Accent fills, planted tags' },
+        { name: 'Green Zebra', hex: '#A8C66C', use: 'Accent fills, Growing tag' },
+        { name: 'Sungold', hex: '#F6A623', use: 'Today marker, small accents' },
+        { name: 'Cedar', hex: '#8B5A2B', use: 'Bed frames' },
+        { name: 'Soil', hex: '#E7D7BF', use: 'Empty squares' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

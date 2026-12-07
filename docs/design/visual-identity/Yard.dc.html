@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Yard map</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width:390px;height:764px;position:relative;overflow:hidden;background-color:#FFF7F3;background-image:radial-gradient(#F3DED5 1.2px,transparent 1.3px);background-size:22px 22px;font-family:'Gabarito',sans-serif;color:#2A1A22">
+  <header style="position:absolute;left:0;right:0;top:0;background:#D63A22;color:#FFFFFF;padding:22px 20px 18px">
+    <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px">
+      <h1 style="margin:0;font-family:'Gabarito',sans-serif;font-size:30px;font-weight:800">My garden</h1>
+      <span style="font-size:14px;font-weight:500">29 planted · 3 planned</span>
+    </div>
+  </header>
+  <sc-for list="{{beds}}" as="b" hint-placeholder-count="3">
+    <div style="position:absolute;left:{{b.x}}px;top:{{b.tagY}}px;display:flex;align-items:center;gap:5px;font-size:15px;font-weight:700;background:rgba(255,247,243,.9);padding:0 6px 0 2px;border-radius:8px"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" style="flex:none"><path d="M12 2l2.2 5.2 5.6-.9-3.9 4.2 2.8 4.9-5.3-1.9L12 19l-1.4-5.5-5.3 1.9 2.8-4.9-3.9-4.2 5.6.9z" fill="#5E8F2A"></path></svg>{{b.name}}</div>
+    <div style="position:absolute;left:{{b.x}}px;top:{{b.y}}px;background:#8B5A2B;padding:5px;border-radius:6px;box-shadow:0 3px 0 #6A4320;display:grid;grid-template-columns:repeat({{b.cols}},42px);gap:2px">
+      <sc-for list="{{b.squares}}" as="s" hint-placeholder-count="12">
+        <button aria-label="{{s.aria}}" style="width:42px;height:42px;padding:0;border:none;border-radius:3px;background:{{s.bg}};outline:{{s.ring}};outline-offset:-3px;display:flex;align-items:center;justify-content:center">
+          <sc-if value="{{s.has}}" hint-placeholder-val="{{ true }}"><dc-import name="CropIcon" crop="{{s.crop}}" planned="{{s.planned}}" size="32" hint-size="32px,32px"></dc-import></sc-if>
+        </button>
+      </sc-for>
+    </div>
+  </sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"selected":{"editor":"boolean","default":false},"$preview":{"width":390,"height":764}}'>
+class Component extends DCLogic {
+  renderVals() {
+    var sel = this.props.selected === true || this.props.selected === 'true';
+    var key = { T: 'Tomato', P: 'Pepper', B: 'Basil', L: 'Lettuce', C: 'Carrot', K: 'Kale', Z: 'Zucchini', S: 'Strawberry', G: 'Garlic', O: 'Onion', R: 'Radish', N: 'Bean' };
+    var wash = { Tomato: '#EBC3B3', Pepper: '#F0DDB0', Basil: '#CBDDB9', Lettuce: '#D4E2BE', Kale: '#C3D4C0', Zucchini: '#C3D4C0', Strawberry: '#EBC3B3', Garlic: '#EDE3CF', Onion: '#F0DDB0', Radish: '#EBC2CC', Bean: '#D2DDB5' };
+    var planned = { C: true };
+    var mk = function (name, x, y, rows, selAt) {
+      var squares = [];
+      rows.forEach(function (row, r) {
+        row.split('').forEach(function (ch, c) {
+          var crop = key[ch];
+          var isPlanned = !!planned[ch];
+          squares.push({
+            has: !!crop, crop: crop || '', planned: isPlanned,
+            bg: crop && !isPlanned ? wash[crop] : '#E7D7BF',
+            ring: sel && selAt && selAt[0] === r && selAt[1] === c ? '3px solid #2A1A22' : 'none',
+            aria: crop ? (isPlanned ? 'Planned ' : '') + crop + ' in ' + name : 'Empty square in ' + name
+          });
+        });
+      });
+      return { name: name, x: x, y: y, tagY: y - 26, cols: rows[0].length, squares: squares };
+    };
+    return {
+            beds: [
+        mk('Kitchen bed', 24, 128, ['TTPPBB', 'TT..BB', 'LLLCCC'], [0, 1]),
+        mk('Back fence', 24, 344, ['KK', 'KK', 'ZZ', '..', 'SS']),
+        mk('Bed 3', 176, 344, ['GGO', 'RRO', 'N.N'])
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -10,7 +10,7 @@ Follow these on every change. CI enforces most of them.
 
 ## Roles
 
-Work is split across three agents in `.claude/agents/`: `designer` (designs, copy, UX sign-off), `architect` (specs, data model, review) and `builder` (implements and ships). Repeatable jobs are skills in `.claude/skills/`. Design calls are logged in `docs/design-decisions.md`, engineering calls in `docs/decisions.md`. When a role misses a rule or hits a new trap, fix its file in the same PR.
+Work is split across three agents in `.claude/agents/`: `designer` (designs, copy, UX sign-off), `architect` (specs, data model, review) and `builder` (implements and ships). Repeatable jobs are skills in `.claude/skills/`. Design calls are logged in `docs/design-decisions.md`, engineering calls in `docs/decisions.md`. The visual design system (colors, type, components) is `docs/design-system.md`. When a role misses a rule or hits a new trap, fix its file in the same PR.
 
 ## Working here
 

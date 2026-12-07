@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bottom tabs</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<nav style="width:390px;height:80px;box-sizing:border-box;background:#FFFFFF;border-top:1px solid #F4EAE6;display:flex;justify-content:space-around;align-items:center;font-family:'Gabarito',sans-serif">
+  <button aria-current="{{gardenCurrent}}" style="width:120px;border:none;background:transparent;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;font-weight:{{gardenWeight}};color:{{gardenColor}}">
+    <span style="width:60px;height:30px;border-radius:15px;background:{{gardenPill}};display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V11"></path><path d="M12 11c0-4 3-6 7-6 0 4-3 6-7 6z"></path><path d="M12 14c0-3-2.5-5-6-5 0 3 2.5 5 6 5z"></path><path d="M5 21h14"></path></svg></span>Garden</button>
+  <button aria-current="{{historyCurrent}}" style="width:120px;border:none;background:transparent;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;font-weight:{{historyWeight}};color:{{historyColor}}">
+    <span style="width:60px;height:30px;border-radius:15px;background:{{historyPill}};display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.5-6"></path><path d="M3 4v4h4"></path><path d="M12 8v4l3 2"></path></svg></span>History</button>
+</nav>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"tab":{"editor":"enum","options":["garden","history"],"default":"garden"},"$preview":{"width":390,"height":80}}'>
+class Component extends DCLogic {
+  renderVals() {
+    var g = (this.props.tab ?? 'garden') !== 'history';
+    return {
+      gardenCurrent: g ? 'page' : 'false', historyCurrent: g ? 'false' : 'page',
+      gardenWeight: g ? 600 : 500, historyWeight: g ? 500 : 600,
+      gardenColor: g ? '#2A1A22' : '#5E4D56', historyColor: g ? '#5E4D56' : '#2A1A22',
+      gardenPill: g ? '#FCE0E6' : 'transparent', historyPill: g ? 'transparent' : '#FCE0E6'
+    };
+  }
+}
+</script>
+</body>
+</html>

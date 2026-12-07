@@ -2,6 +2,18 @@
 
 Newest first. The designer records each approved design call here, with what was rejected and why, so later designs build on it instead of reopening it. Engineering decisions live in [decisions.md](decisions.md).
 
+## 2026-12-06: Garden Patch name and Heirloom design system
+
+Approved [design system](https://claude.ai/artifact/TQJUvtwttARkcTs1wuWzKS), written up in [design-system.md](design-system.md), source in [design/visual-identity](design/visual-identity/Foundations.dc.html). The app is named Garden Patch. The Heirloom look uses white paper, colors named for heirloom tomatoes (Roma header, Cherokee Purple actions, Brandywine and Green Zebra accents), Gabarito for all type in sentence case, and the calyx as the one ornament. Crops are drawn icons on the bed squares, with the first letter only as a fallback. This replaces the first-letter squares from the bed grid look. A planned crop is its icon as a dashed outline on bare soil, which replaces the dashed square border.
+
+Rejected along the way:
+- Seed Packet (cream, soft serif, clay) read as generic AI-made design.
+- Chromolitho was closest, but its all-bold blocky letters were hard to read.
+- Seed Crate and Market Sign missed.
+- Vine-ripe (Schibsted Grotesk, vine green) was calmer, but Heirloom had more personality and more of a seed-packet feel.
+
+Product direction: the identity must not depend on a grid of squares, which the app will move away from. The app may reach the Play Store and doubles as a portfolio piece. Dark mode comes later.
+
 ## 2026-12-06: Trays and copy polish
 
 Approved [design](https://claude.ai/artifact/AqoURtMqdZkeYzMbYsaHa6). One field label style everywhere. Dates read relative where the exact day doesn't matter ("3 days ago"). The planting tray is titled "What's planted here?". A planned crop is removed with "Cancel plan", which asks for no date. The bed tray summary reads "6 × 3 ft · 1 planted · 2 planned". Copy is short and prescriptive: "Beds can't overlap. Try a different location."
