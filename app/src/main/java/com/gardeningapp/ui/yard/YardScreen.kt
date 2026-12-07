@@ -1,19 +1,20 @@
 package com.gardeningapp.ui.yard
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.exclude
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.ScaffoldDefaults
+import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -24,7 +25,6 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -57,7 +57,11 @@ fun YardScreen(
     Scaffold(
         modifier = modifier,
         containerColor = MaterialTheme.colorScheme.background,
-        snackbarHost = { SnackbarHost(snackbarHostState) },
+        // The header runs under the status bar and keeps its own text clear of it.
+        contentWindowInsets = ScaffoldDefaults.contentWindowInsets.exclude(WindowInsets.statusBars),
+        snackbarHost = {
+            SnackbarHost(snackbarHostState) { Snackbar(it, shape = MaterialTheme.shapes.medium) }
+        },
         floatingActionButton = {
             if (state.beds.isNotEmpty() &&
                 editingBed == null
@@ -173,51 +177,6 @@ private fun ShowMessage(message: YardMessage?, snackbarHostState: SnackbarHostSt
 }
 
 private const val ZOOM_STEP = 1.5f
-
-@Composable
-private fun YardHeader(state: YardUiState, onDoneClick: () -> Unit, modifier: Modifier = Modifier) {
-    val isEditing = state.mode is YardMode.Editing
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .background(if (isEditing) GardenTheme.colors.editHeader else MaterialTheme.colorScheme.background)
-            .padding(horizontal = Spacing.ExtraLarge, vertical = Spacing.Medium),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = stringResource(if (isEditing) R.string.edit_title else R.string.yard_title),
-                style = MaterialTheme.typography.titleLarge,
-            )
-            Text(
-                text = if (isEditing) stringResource(R.string.edit_hint) else yardSummary(state),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        if (isEditing) Button(onClick = onDoneClick) { Text(stringResource(R.string.done)) }
-    }
-}
-
-/** "3 beds · 12 squares planted · 2 planned", or "No beds yet". */
-@Composable
-private fun yardSummary(state: YardUiState): String {
-    if (state.beds.isEmpty()) {
-        return stringResource(
-            if (state.isLoaded) R.string.yard_no_beds else R.string.yard_loading,
-        )
-    }
-    val parts = buildList {
-        add(pluralStringResource(R.plurals.yard_bed_count, state.beds.size, state.beds.size))
-        add(pluralStringResource(R.plurals.yard_planted_count, state.plantedCount, state.plantedCount))
-        if (state.plannedCount >
-            0
-        ) {
-            add(pluralStringResource(R.plurals.yard_planned_count, state.plannedCount, state.plannedCount))
-        }
-    }
-    return parts.joinToString(stringResource(R.string.yard_summary_separator))
-}
 
 @Preview
 @Composable

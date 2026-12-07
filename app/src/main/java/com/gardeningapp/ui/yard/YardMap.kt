@@ -153,9 +153,11 @@ private fun rememberGestureHandlers(
     val currentEdit by rememberUpdatedState(editCallbacks)
     val scope = rememberCoroutineScope()
     val density = LocalDensity.current
-    return remember(viewport, density) {
+    val tagLineHeight = bedNameStyle().lineHeight
+    return remember(viewport, density, tagLineHeight) {
         val iconZoom = with(density) { CropIconMinSquare.toPx() }
-        val sizes = with(density) { TouchSizes(TagReach.toPx(), TagTouchMinWidth.toPx(), MinFramePadding.toPx()) }
+        val sizes =
+            with(density) { TouchSizes(tagReach(tagLineHeight), TagTouchMinWidth.toPx(), MinFramePadding.toPx()) }
         fun touchAt(point: Offset) = findTouch(currentBeds, YardView(viewport.zoom, viewport.offset), point, sizes)
         var lastSnap: BedPlacement? = null
         YardGestureHandlers(

@@ -3,10 +3,17 @@ package com.gardeningapp.ui.theme
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
 
-/** Colors the bed needs beyond Material's color scheme. */
+/** Colors the design needs beyond Material's color scheme. */
 @Immutable
 data class GardenColors(
     val bedFrame: Color,
+    /** The hard shadow under a bed's frame. */
+    val bedLip: Color,
+    /** The brand red where it isn't an error: the Garden header and the empty-state tomato. */
+    val roma: Color,
+    val greenZebra: Color,
+    val calyx: Color,
+    val noticeIcon: Color,
     val soil: Color,
     val selectedSquare: Color,
     val mapBackground: Color,

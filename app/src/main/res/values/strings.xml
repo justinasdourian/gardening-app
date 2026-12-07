@@ -2,7 +2,7 @@
     <string name="app_name">Garden Patch</string>
 
     <!-- Yard map -->
-    <string name="yard_title">My yard</string>
+    <string name="yard_title">My garden</string>
     <string name="yard_no_beds">No beds yet</string>
     <string name="yard_loading" translatable="false"> </string>
     <string name="yard_summary_separator" translatable="false">" · "</string>

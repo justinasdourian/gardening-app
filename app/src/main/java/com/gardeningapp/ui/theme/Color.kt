@@ -16,6 +16,10 @@ private val Brandywine = Color(0xFFE8708A)
 private val BrandywineTag = Color(0xFFFCE0E6)
 private val BrandywineText = Color(0xFF8A1F3C)
 private val Cedar = Color(0xFF8B5A2B)
+private val CedarLip = Color(0xFF6A4320)
+private val GreenZebra = Color(0xFFA8C66C)
+private val CalyxGreen = Color(0xFF5E8F2A)
+private val Sungold = Color(0xFFF6A623)
 private val Soil = Color(0xFFE7D7BF)
 
 internal val GardenColorScheme = lightColorScheme(
@@ -56,6 +60,11 @@ internal val GardenColorScheme = lightColorScheme(
 
 internal val DefaultGardenColors = GardenColors(
     bedFrame = Cedar,
+    bedLip = CedarLip,
+    roma = Roma,
+    greenZebra = GreenZebra,
+    calyx = CalyxGreen,
+    noticeIcon = Sungold,
     soil = Soil,
     selectedSquare = Ink,
     mapBackground = Blush,

@@ -22,6 +22,7 @@ internal val MinFramePadding = 2.dp
 private val MinFrameCorner = 3.dp
 private val MinSquareGap = 1.dp
 private val MinSquareCorner = 1.dp
+private val MaxLipHeight = 3.dp
 private val SelectedOutlineWidth = 3.dp
 private val OutlineGap = 3.dp
 
@@ -40,6 +41,7 @@ private const val FRAME_CORNER_PER_FOOT = 0.14f
 private const val SQUARE_GAP_PER_FOOT = 0.055f
 private const val SQUARE_CORNER_PER_FOOT = 0.08f
 private const val ICON_PER_SQUARE = 0.76f
+private const val LIP_PER_FOOT = 0.07f
 
 /**
  * The wood frame's width on each side of a bed drawn at [zoom] pixels per foot, at least [minPadding]. Touch
@@ -63,7 +65,8 @@ internal class BedPaint(
 internal class SquareCrop(val art: CropArt?, val letter: String, val isPlanned: Boolean)
 
 /**
- * Draws a bed filling this scope: wood frame, soil, and one tile per planted square. Squares are drawn at their
+ * Draws a bed filling this scope: wood frame with its lip below, soil, and one tile per planted square. Squares are
+ * drawn at their
  * yard cells through [YardGeometry], so a turned bed needs no canvas rotation and crop icons stay upright.
  */
 internal fun DrawScope.drawBed(
@@ -78,11 +81,10 @@ internal fun DrawScope.drawBed(
     val frame = framePadding(zoom, MinFramePadding.toPx())
     val gap = maxOf(MinSquareGap.toPx(), zoom * SQUARE_GAP_PER_FOOT)
     val cellSize = Size((size.width - 2 * frame) / footprint.width, (size.height - 2 * frame) / footprint.height)
-    drawRoundRect(
-        paint.colors.bedFrame,
-        size = size,
-        cornerRadius = CornerRadius(maxOf(MinFrameCorner.toPx(), zoom * FRAME_CORNER_PER_FOOT)),
-    )
+    val frameCorner = CornerRadius(maxOf(MinFrameCorner.toPx(), zoom * FRAME_CORNER_PER_FOOT))
+    val lip = minOf(MaxLipHeight.toPx(), zoom * LIP_PER_FOOT)
+    drawRoundRect(paint.colors.bedLip, Offset(0f, lip), size, frameCorner)
+    drawRoundRect(paint.colors.bedFrame, size = size, cornerRadius = frameCorner)
     for (row in 0 until bed.rowCount) {
         for (column in 0 until bed.columnCount) {
             val cell = YardGeometry.squareToYardCell(bed.rowCount, bed.columnCount, bed.placement, row, column)

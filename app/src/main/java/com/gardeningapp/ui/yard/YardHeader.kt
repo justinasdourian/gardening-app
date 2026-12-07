@@ -1,0 +1,129 @@
+package com.gardeningapp.ui.yard
+
+import android.app.Activity
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.core.view.WindowCompat
+import com.gardeningapp.R
+import com.gardeningapp.ui.theme.GardenTheme
+import com.gardeningapp.ui.theme.Spacing
+
+/**
+ * The bar across the top of the Garden screen: red with the yard's summary, or the tinted edit bar with Done.
+ * It runs under the status bar, and turns the status bar's icons white while it is red.
+ */
+@Composable
+fun YardHeader(state: YardUiState, onDoneClick: () -> Unit, modifier: Modifier = Modifier) {
+    val isEditing = state.mode is YardMode.Editing
+    WhiteStatusBarIcons(areWhite = !isEditing)
+    if (isEditing) {
+        EditHeader(onDoneClick, modifier)
+    } else {
+        GardenHeader(yardSummary(state), modifier)
+    }
+}
+
+@Composable
+private fun GardenHeader(summary: String, modifier: Modifier = Modifier) {
+    // The summary sits beside the title when both fit on a line, and drops below it when they don't.
+    FlowRow(
+        modifier = modifier
+            .fillMaxWidth()
+            .background(GardenTheme.colors.roma)
+            .statusBarsPadding()
+            .padding(horizontal = Spacing.ExtraLarge, vertical = Spacing.Large),
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        Text(
+            text = stringResource(R.string.yard_title),
+            style = MaterialTheme.typography.headlineLarge,
+            color = MaterialTheme.colorScheme.onError,
+            modifier = Modifier.alignByBaseline().padding(end = Spacing.Medium),
+        )
+        Text(
+            text = summary,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onError,
+            modifier = Modifier.alignByBaseline(),
+        )
+    }
+}
+
+@Composable
+private fun EditHeader(onDoneClick: () -> Unit, modifier: Modifier = Modifier) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .background(GardenTheme.colors.editHeader)
+            .statusBarsPadding()
+            .padding(horizontal = Spacing.ExtraLarge, vertical = Spacing.Medium),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(text = stringResource(R.string.edit_title), style = MaterialTheme.typography.titleLarge)
+            Text(
+                text = stringResource(R.string.edit_hint),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Button(onClick = onDoneClick) { Text(stringResource(R.string.done)) }
+    }
+}
+
+/** The app's status bar icons are dark. This turns them white for as long as it is shown with [areWhite]. */
+@Composable
+private fun WhiteStatusBarIcons(areWhite: Boolean) {
+    val view = LocalView.current
+    DisposableEffect(view, areWhite) {
+        // Previews and other hosts that aren't an activity have no status bar to change.
+        val window = (view.context as? Activity)?.window
+        val controller = window?.let { WindowCompat.getInsetsController(it, view) }
+        controller?.isAppearanceLightStatusBars = !areWhite
+        onDispose { controller?.isAppearanceLightStatusBars = true }
+    }
+}
+
+/** "3 beds · 12 squares planted · 2 planned", or "No beds yet". */
+@Composable
+private fun yardSummary(state: YardUiState): String {
+    if (state.beds.isEmpty()) {
+        return stringResource(if (state.isLoaded) R.string.yard_no_beds else R.string.yard_loading)
+    }
+    val parts = buildList {
+        add(pluralStringResource(R.plurals.yard_bed_count, state.beds.size, state.beds.size))
+        add(pluralStringResource(R.plurals.yard_planted_count, state.plantedCount, state.plantedCount))
+        if (state.plannedCount > 0) {
+            add(pluralStringResource(R.plurals.yard_planned_count, state.plannedCount, state.plannedCount))
+        }
+    }
+    return parts.joinToString(stringResource(R.string.yard_summary_separator))
+}
+
+@Preview
+@Composable
+private fun YardHeaderPreview() {
+    GardenTheme {
+        Column {
+            YardHeader(YardPreviewData.state, onDoneClick = {})
+            YardHeader(YardPreviewData.state.copy(mode = YardMode.Editing(bedId = 2)), onDoneClick = {})
+        }
+    }
+}
