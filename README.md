@@ -1,34 +1,38 @@
 # Garden Patch
 
-A personal Android app for tracking a home garden: what's growing, seed inventory, and future plans.
+A personal Android app for tracking a home garden. Lay out your beds on a map of your yard, then plant, plan and keep notes on every square.
 
-## Status
+## What it does
 
-The data layer (Room database and `GardenRepository`) and the yard map are done: add beds to a to-scale yard you can pan and zoom, and plant, view, edit and clear any square. Beds can be moved by dragging, rotated, renamed and removed from an edit tray. A bed with crops can't be removed until they are cleared, and removing a bed with history archives it. The multi-bed work in `docs/tech-spec-multi-bed.md` is complete.
+- **Yard map.** The home screen is one pan-and-zoom map of all your beds. Add, move, rotate, rename and remove beds (up to 20 active, 1 to 10 ft per side). Removing a bed that has history archives it.
+- **Planting.** Tap a square to plant a crop or plan one for later. Crops show as drawn icons on the bed, and planned crops appear as sketched outlines until they go in the ground.
+- **Notes.** Each planting has free-text notes that save as you type.
+- **History.** The Garden and History tabs switch between the map and every planting so far, newest first.
 
-Each square holds one crop type and its planting date. A yard holds up to 20 beds, each 1 to 10 ft per side.
+Not built yet: seed inventory, harvest dates and yield tracking. See the [backlog](docs/backlog.md).
 
 ## Stack
 
-- Kotlin, Jetpack Compose (Material 3)
-- Room for local storage
-- Android Gradle Plugin 9.5, Gradle 9.6, built-in Kotlin, KSP
-- minSdk 26, targetSdk 36, compileSdk 37.1 (current Compose libraries require it)
+Native Kotlin, Jetpack Compose (Material 3) and Room. Android only, minSdk 26, targetSdk 36. Data is stored on the device.
 
 ## Build
 
-Open the folder in Android Studio, or from the command line:
+Open the folder in Android Studio, or build from the command line. Use Android Studio's bundled JDK for `JAVA_HOME`, and put your SDK path in a gitignored `local.properties` (`sdk.dir=...`).
+
+Full local check, the same one CI runs (Windows PowerShell shown):
 
 ```
-./gradlew assembleDebug        # build
-./gradlew testDebugUnitTest    # unit tests
-./gradlew spotlessApply        # format
+$env:JAVA_HOME="C:\Program Files\Android\Android Studio\jbr"
+.\gradlew.bat spotlessApply spotlessCheck assembleDebug lint testDebugUnitTest
 ```
 
-The APK lands in `app/build/outputs/apk/debug/`. GitHub Actions checks formatting, lint and tests on every pull request and push to `main`, and uploads the debug APK as an artifact.
+On macOS or Linux, run the same tasks with `./gradlew`. The debug APK lands in `app/build/outputs/apk/debug/`.
 
 ## Docs
 
-- [V1 PRD](docs/prd-v1.md)
-- [Decisions log](docs/decisions.md)
-- [Code style](docs/code-style.md)
+- [CLAUDE.md](CLAUDE.md): how work is organized in this repo
+- [Code style](docs/code-style.md): conventions and CI checks
+- [Decisions](docs/decisions.md) and [design decisions](docs/design-decisions.md)
+- [Design system](docs/design-system.md)
+- [Backlog](docs/backlog.md)
+- Product and tech specs: [V1](docs/prd-v1.md), [multi-bed](docs/prd-multi-bed.md) ([spec](docs/tech-spec-multi-bed.md)), [history](docs/prd-history.md) ([spec](docs/tech-spec-history.md)), [restyle](docs/tech-spec-restyle.md)
