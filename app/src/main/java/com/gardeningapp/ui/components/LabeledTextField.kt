@@ -44,17 +44,24 @@ fun LabeledTextField(
 ) {
     // Only the state-based field can keep its label up while empty, so mirror the hoisted value into it.
     val state = rememberTextFieldState(value)
-    val sent = remember { SentText(value) }
+    // Texts reported through onValueChange that haven't come back as [value] yet, oldest first.
+    val pending = remember { ArrayDeque<String>() }
     val currentValue by rememberUpdatedState(value)
     val currentOnValueChange by rememberUpdatedState(onValueChange)
     LaunchedEffect(value) {
-        // A value we sent can arrive after more typing, so only outside changes, like a suggestion, replace the text.
-        if (value != sent.text && state.text.toString() != value) state.setTextAndPlaceCursorAtEnd(value)
+        // What we sent can come back after more typing, so only outside changes, like a suggestion, replace the text.
+        val echo = pending.indexOf(value)
+        if (echo >= 0) {
+            repeat(echo + 1) { pending.removeFirst() }
+        } else {
+            pending.clear()
+            if (state.text.toString() != value) state.setTextAndPlaceCursorAtEnd(value)
+        }
     }
     LaunchedEffect(state) {
         snapshotFlow { state.text.toString() }.collect {
-            if (it != currentValue) {
-                sent.text = it
+            if (it != (pending.lastOrNull() ?: currentValue)) {
+                pending.addLast(it)
                 currentOnValueChange(it)
             }
         }
@@ -76,9 +83,6 @@ fun LabeledTextField(
         interactionSource = interactionSource,
     )
 }
-
-/** The last text this field reported through onValueChange. */
-private class SentText(var text: String)
 
 @Preview
 @Composable

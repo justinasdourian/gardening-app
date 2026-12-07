@@ -63,14 +63,14 @@ In memory, not SQL `LIKE`: one gardener's history is at most a few thousand rows
 
 **No navigation library yet.** Navigation 3 is stable and is the likely choice once Inventory brings deeper screens, but multiple back stacks there is a recipe, not built in, and keeping a hidden tab's saved state is exactly the part we'd have to verify. Two tabs and one details view don't need it. Alternatives: Navigation 3 now, deferred for the reason above; Navigation Compose 2.x, rejected because new Compose work should start on 3.
 
-**History details and the notes editor are full screens.** The History tab keeps a small saveable stack of what's open (list, details for a planting id, notes editor for a planting id), and a `BackHandler` pops it. The map opens the same notes editor from its square sheet, so the editor is a shared full-screen composable shown above the tab content, not a History-only screen. Leaving it with unsaved edits asks "Discard your changes?". Data comes from `observeHistoryEntry` and `updateNotes`.
+**History details and the notes editor are full screens.** The History tab keeps a small saveable stack of what's open (list, details for a planting id, notes editor for a planting id), and a `BackHandler` pops it. The map opens the same notes editor from its square sheet, so the editor is a shared full-screen composable shown above the tab content, not a History-only screen. Leaving it saves the notes. Data comes from `observeHistoryEntry` and `updateNotes`.
 
 **Insets and edit mode.** The map currently draws edge to edge to the bottom of the screen. With a tab bar, the yard's bottom controls sit above it. The tab bar hides while a bed is in edit mode, so the edit tray keeps its current spot; `YardRoute` reports whether it's editing and `GardenApp` hides the bar.
 
 ## UI state
 
 - `ui/history/`: `HistoryRoute`, `HistoryScreen`, `HistoryViewModel`, `HistoryUiState`, plus the details screen. State holds the search text, the grouped rows and which empty state applies. Each row carries crop, variety, bed name, planted date, removed date or null for growing, days in ground and the first non-blank line of the notes.
-- `ui/notes/`: the full-screen notes editor with its own small view model (load by planting id, edit, save, discard check), a counter near the 5,000 limit, and explicit Save. One editor serves both entry points, so the limit and discard rules live once.
+- `ui/notes/`: the full-screen notes editor with its own small view model (load by planting id, edit, save on leaving) and a counter near the 5,000 limit. One editor serves both entry points, so the limit and save rules live once.
 - Days in ground: removed date minus planted date for a cleared planting, today minus planted date while growing, using the existing `daysBetween`.
 - The map's square sheet gains a Notes card (planned plantings too) that opens the editor. Clear becomes a bottom sheet with the date and optional notes, prefilled, saved through `clearSquare` in one call. Cancel plan keeps its dialog with no notes and calls `cancelPlan`.
 

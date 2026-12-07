@@ -19,6 +19,7 @@ data class YardOverlayCallbacks(
     val onSave: () -> Unit,
     val onRemovedDateChange: (LocalDate) -> Unit,
     val onClearNotesChange: (String) -> Unit,
+    val onClearNotesLeave: () -> Unit,
     val onClearCancel: () -> Unit,
     val onClearConfirm: () -> Unit,
     val onNewBedNameChange: (String) -> Unit,
@@ -33,7 +34,7 @@ data class YardOverlayCallbacks(
         /** Does nothing. For previews and tests. */
         val None =
             YardOverlayCallbacks(
-                {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, { _, _ -> }, {}, {}, {}, {}, {},
+                {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, { _, _ -> }, {}, {}, {}, {}, {},
             )
     }
 }

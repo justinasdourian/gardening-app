@@ -15,11 +15,14 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
-/** Edits the notes of one planting. Saving is explicit, and leaving with unsaved edits asks first. */
+/** Edits the notes of one planting. Leaving the editor by any route saves them. */
 class NotesEditorViewModel(private val repository: GardenRepository, private val plantingId: Long) : ViewModel() {
     private val state = MutableStateFlow(NotesEditorUiState())
     val uiState: StateFlow<NotesEditorUiState> = state.asStateFlow()
+    private val writes = Mutex()
 
     init {
         viewModelScope.launch { load() }
@@ -44,31 +47,44 @@ class NotesEditorViewModel(private val repository: GardenRepository, private val
 
     fun updateDraft(text: String) = state.update { it.copy(draft = limitNotes(text), errorRes = null) }
 
-    fun save() {
-        val current = state.value
-        if (!current.isLoaded || current.isSaving) return
-        state.update { it.copy(isSaving = true, errorRes = null) }
+    /**
+     * Saves the draft and finishes. After a failed save the editor stays open to say so, and closing it again
+     * leaves without saving, so a save that can't succeed never traps the user.
+     */
+    fun close() {
+        if (state.value.errorRes != null) {
+            state.update { it.copy(isFinished = true) }
+            return
+        }
         viewModelScope.launch {
-            try {
-                repository.updateNotes(plantingId, current.draft)
-                state.update { it.copy(isSaving = false, isFinished = true) }
-            } catch (e: IllegalArgumentException) {
-                failSave()
-            } catch (e: IllegalStateException) {
-                failSave()
-            }
+            if (persistDraft()) state.update { it.copy(isFinished = true) }
         }
     }
 
-    /** Closes straight away when nothing changed, and asks before throwing edits away. */
-    fun requestClose() = state.update { if (it.isDirty) it.copy(isDiscardAsked = true) else it.copy(isFinished = true) }
+    /** Saves the draft and stays open, for when the editor is left without being closed. */
+    fun saveDraft() {
+        viewModelScope.launch { persistDraft() }
+    }
 
-    fun keepEditing() = state.update { it.copy(isDiscardAsked = false) }
-
-    fun discard() = state.update { it.copy(isDiscardAsked = false, isFinished = true) }
+    // One write at a time, each of the latest draft, so an older save can't land on top of a newer one.
+    private suspend fun persistDraft(): Boolean = writes.withLock {
+        val current = state.value
+        if (!current.isLoaded || !current.isDirty) return@withLock true
+        try {
+            repository.updateNotes(plantingId, current.draft)
+            state.update { it.copy(savedNotes = current.draft) }
+            true
+        } catch (e: IllegalArgumentException) {
+            failSave()
+            false
+        } catch (e: IllegalStateException) {
+            failSave()
+            false
+        }
+    }
 
     private fun failSave() {
-        state.update { it.copy(isSaving = false, errorRes = R.string.error_notes_save_failed) }
+        state.update { it.copy(errorRes = R.string.error_notes_save_failed) }
     }
 
     companion object {

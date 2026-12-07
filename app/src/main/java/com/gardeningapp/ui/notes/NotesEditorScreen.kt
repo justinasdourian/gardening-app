@@ -36,30 +36,24 @@ import com.gardeningapp.ui.theme.Spacing
 import com.gardeningapp.ui.yard.YardIcons
 import java.text.NumberFormat
 
-/** The full-screen notes editor for one planting. Nothing is saved until Save is pressed. */
+/** The full-screen notes editor for one planting. Save and close do the same thing: save, then leave. */
 @Composable
 fun NotesEditorScreen(
     state: NotesEditorUiState,
     onDraftChange: (String) -> Unit,
-    onSave: () -> Unit,
     onClose: () -> Unit,
-    onKeepEditing: () -> Unit,
-    onDiscard: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing).fillMaxSize()) {
-            NotesEditorHeader(state, onSave = onSave, onClose = onClose)
+            NotesEditorHeader(state, onClose = onClose)
             if (state.isLoaded) NotesEditorBody(state, onDraftChange, modifier = Modifier.weight(1f))
         }
-    }
-    if (state.isDiscardAsked) {
-        DiscardNotesDialog(cropName = state.cropName, onKeepEditing = onKeepEditing, onDiscard = onDiscard)
     }
 }
 
 @Composable
-private fun NotesEditorHeader(state: NotesEditorUiState, onSave: () -> Unit, onClose: () -> Unit) {
+private fun NotesEditorHeader(state: NotesEditorUiState, onClose: () -> Unit) {
     Row(
         modifier = Modifier.fillMaxWidth().padding(start = Spacing.Small, end = Spacing.Medium),
         verticalAlignment = Alignment.CenterVertically,
@@ -78,7 +72,7 @@ private fun NotesEditorHeader(state: NotesEditorUiState, onSave: () -> Unit, onC
                 overflow = TextOverflow.Ellipsis,
             )
         }
-        Button(onClick = onSave, enabled = state.isLoaded && !state.isSaving) {
+        Button(onClick = onClose, enabled = state.isLoaded) {
             Text(stringResource(R.string.notes_save))
         }
     }
@@ -143,10 +137,7 @@ private fun NotesEditorPreview() {
                 draft = "Best tomato we grew. Split after heavy rain in August.",
             ),
             onDraftChange = {},
-            onSave = {},
             onClose = {},
-            onKeepEditing = {},
-            onDiscard = {},
         )
     }
 }

@@ -39,6 +39,7 @@ fun YardRoute(
             onSave = viewModel::save,
             onRemovedDateChange = viewModel::updateRemovedDate,
             onClearNotesChange = viewModel::updateClearNotes,
+            onClearNotesLeave = viewModel::saveClearNotes,
             onClearCancel = viewModel::cancelClearing,
             onClearConfirm = viewModel::confirmClear,
             onNewBedNameChange = viewModel::updateNewBedName,

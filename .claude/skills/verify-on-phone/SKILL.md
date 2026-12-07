@@ -12,5 +12,5 @@ The app on the phone holds Justin's own garden. Before a step that changes data,
 3. Clear old logs (`adb logcat -c`), launch the app, and walk the changed flow, including its empty state.
 4. Screenshot each step with `adb shell screencap -p /sdcard/shot.png` then `adb pull /sdcard/shot.png`. Don't pipe `exec-out` to a file in PowerShell: it re-encodes the bytes and corrupts the PNG. Look at every screenshot.
 5. Check `adb logcat -d *:E` for crashes and ANRs.
-6. Repeat the changed screens at the largest font scale (`adb shell settings put system font_scale 2.0`, the top setting on Android 14 and later). Labels must not wrap or clip. Always reset to `1.0` afterwards, even if a step failed: this is Justin's own phone.
+6. Read the current font scale (`adb shell settings get system font_scale`), then repeat the changed screens at the largest one (`adb shell settings put system font_scale 2.0`, the top setting on Android 14 and later). Labels must not wrap or clip. Always put back the value you read, even if a step failed: this is Justin's own phone.
 7. Post what you checked and every screenshot in the thread, with any gap against the design. The designer signs off from these.

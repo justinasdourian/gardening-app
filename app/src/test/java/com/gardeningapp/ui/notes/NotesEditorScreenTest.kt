@@ -17,9 +17,7 @@ class NotesEditorScreenTest {
     @get:Rule
     val composeRule = createComposeRule()
 
-    private var saves = 0
     private var closes = 0
-    private var discards = 0
 
     private val state = NotesEditorUiState(
         isLoaded = true,
@@ -36,25 +34,21 @@ class NotesEditorScreenTest {
                 NotesEditorScreen(
                     state = state,
                     onDraftChange = {},
-                    onSave = { saves++ },
                     onClose = { closes++ },
-                    onKeepEditing = {},
-                    onDiscard = { discards++ },
                 )
             }
         }
     }
 
     @Test
-    fun `the editor names the planting and offers Save and close`() {
+    fun `the editor names the planting, and Save and close both leave it`() {
         show(state)
 
         composeRule.onNodeWithText("Tomato · Sungold · Back fence").assertIsDisplayed()
         composeRule.onNodeWithText("Save").performClick()
-        composeRule.onNodeWithContentDescription("Close without saving").performClick()
+        composeRule.onNodeWithContentDescription("Close").performClick()
 
-        assertEquals(1, saves)
-        assertEquals(1, closes)
+        assertEquals(2, closes)
     }
 
     @Test
@@ -69,16 +63,5 @@ class NotesEditorScreenTest {
         show(state.copy(draft = "a".repeat(4_612)))
 
         composeRule.onNodeWithText("4,612 / 5,000").assertIsDisplayed()
-    }
-
-    @Test
-    fun `the discard question offers to keep editing or discard`() {
-        show(state.copy(draft = "Sweet and early", isDiscardAsked = true))
-
-        composeRule.onNodeWithText("Discard your changes?").assertIsDisplayed()
-        composeRule.onNodeWithText("Your new notes for this tomato won't be saved.").assertIsDisplayed()
-        composeRule.onNodeWithText("Discard").performClick()
-
-        assertEquals(1, discards)
     }
 }

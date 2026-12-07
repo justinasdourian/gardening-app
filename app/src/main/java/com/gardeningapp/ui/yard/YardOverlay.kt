@@ -2,6 +2,7 @@ package com.gardeningapp.ui.yard
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.LifecycleStartEffect
 import com.gardeningapp.data.YardCell
 import com.gardeningapp.ui.notes.NotesEditorRoute
 import com.gardeningapp.ui.planting.CancelPlanDialog
@@ -59,6 +60,9 @@ fun YardOverlay(
                     modifier = modifier,
                 )
             } else {
+                LifecycleStartEffect(overlay.square) {
+                    onStopOrDispose { callbacks.onClearNotesLeave() }
+                }
                 ClearSquareSheet(
                     planting = planting,
                     removedDate = overlay.removedDate,
@@ -68,6 +72,7 @@ fun YardOverlay(
                     errorRes = overlay.errorRes,
                     onRemovedDateChange = callbacks.onRemovedDateChange,
                     onNotesChange = callbacks.onClearNotesChange,
+                    onNotesLeave = callbacks.onClearNotesLeave,
                     onConfirm = callbacks.onClearConfirm,
                     onCancel = callbacks.onClearCancel,
                     modifier = modifier,
