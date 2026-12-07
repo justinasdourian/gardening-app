@@ -7,7 +7,6 @@ import androidx.compose.ui.geometry.lerp
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.util.lerp
-import com.gardeningapp.data.YardGeometry
 import com.gardeningapp.ui.components.CropIcon
 
 /** The icon's side for each foot of zoom, so its tile starts out about the size of the square it left. */
@@ -27,9 +26,7 @@ private const val HISTORY_TAB_X = 0.75f
 @Composable
 internal fun DepartingCrop(motion: SquareMotion, viewport: YardViewport, modifier: Modifier = Modifier) {
     val change = motion.changes.cleared ?: return
-    val bed = change.bed
-    val square = change.square
-    val cell = YardGeometry.squareToYardCell(bed.rowCount, bed.columnCount, bed.placement, square.row, square.column)
+    val minPadding = with(LocalDensity.current) { MinFramePadding.toPx() }
     val side = with(LocalDensity.current) { (viewport.zoom * ICON_PER_FOOT).toDp() }
     CropIcon(
         cropName = change.planting.cropName,
@@ -37,7 +34,7 @@ internal fun DepartingCrop(motion: SquareMotion, viewport: YardViewport, modifie
         size = side,
         modifier = modifier.graphicsLayer {
             val progress = motion.clearProgress()
-            var center = viewport.offset + Offset(cell.x + 0.5f, cell.y + 0.5f) * viewport.zoom
+            var center = viewport.offset + squareCenter(change.bed, change.square, viewport.zoom, minPadding)
             var scale = 1f
             var opacity = 1f - progress
             if (!motion.isReduced) {

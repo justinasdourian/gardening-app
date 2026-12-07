@@ -55,6 +55,24 @@ private const val CALYX_PER_SQUARE = 0.6f
  */
 internal fun framePadding(zoom: Float, minPadding: Float): Float = maxOf(minPadding, zoom * FRAME_PADDING_PER_FOOT)
 
+/**
+ * Where the middle of [square] is drawn, in pixels from the yard's origin. The frame squeezes a bed's squares
+ * inward, so this isn't the middle of the yard cell.
+ */
+internal fun squareCenter(bed: Bed, square: BedSquare, zoom: Float, minPadding: Float): Offset {
+    val footprint = bed.footprint
+    val cell = YardGeometry.squareToYardCell(bed.rowCount, bed.columnCount, bed.placement, square.row, square.column)
+    val frame = framePadding(zoom, minPadding)
+
+    fun along(start: Int, length: Int, index: Int): Float =
+        start * zoom + frame + (index - start + 0.5f) * (length * zoom - 2 * frame) / length
+
+    return Offset(
+        along(footprint.left, footprint.width, cell.x),
+        along(footprint.top, footprint.height, cell.y),
+    )
+}
+
 /** What [drawBed] needs besides the bed itself. */
 internal class BedPaint(
     val colors: GardenColors,
