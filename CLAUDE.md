@@ -14,6 +14,7 @@ Work is split across three agents in `.claude/agents/`: `designer` (designs, cop
 
 ## Working here
 
+- **The repo is public: keep personal info out** (Justin, 2026-12-07). Commits, code, docs and PR bodies never contain an email address other than a GitHub noreply address, a local path or Windows username (write `<repo>` or `C:\Users\<user>`), IP addresses, or device serials. Commit as `218320810+justinasdourian@users.noreply.github.com` or Claude's noreply address. Check `git diff --cached` for these before each commit.
 - Before pushing, run the full local check (Windows, PowerShell, repo root). Don't use CI for trial and error:
 
   ```

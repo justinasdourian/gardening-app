@@ -25,6 +25,7 @@ Feature work branches from the feature branch that holds its approved docs, and 
 - Follow `CLAUDE.md` and `docs/code-style.md`. Log any decision with a real alternative in `docs/decisions.md` in the same PR.
 - Every bug fix has a test that fails without it. Empty states (empty yard, empty bed) get a test.
 - If another thread may be using the working copy, work in a separate `git worktree`, and copy `local.properties` into it.
+- The repo is public. Before each commit, check that `git config user.email` is a GitHub noreply address and that the diff has no local paths, Windows usernames, emails or IPs. See `CLAUDE.md`.
 - Never use CI as a trial-and-error loop. The local check passes before every push.
 - When you hit a new trap that cost real time, add it below in the same PR.
 
