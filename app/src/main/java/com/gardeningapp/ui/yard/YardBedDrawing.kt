@@ -2,6 +2,7 @@ package com.gardeningapp.ui.yard
 
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
@@ -14,6 +15,7 @@ import androidx.compose.ui.unit.dp
 import com.gardeningapp.data.Bed
 import com.gardeningapp.data.BedSquare
 import com.gardeningapp.data.YardGeometry
+import com.gardeningapp.data.YardRect
 import com.gardeningapp.ui.components.CropArt
 import com.gardeningapp.ui.components.drawCalyx
 import com.gardeningapp.ui.components.drawCrop
@@ -44,33 +46,67 @@ private const val SQUARE_GAP_PER_FOOT = 0.055f
 private const val SQUARE_CORNER_PER_FOOT = 0.08f
 private const val ICON_PER_SQUARE = 0.76f
 private const val LIP_PER_FOOT = 0.07f
+private const val SEAM_PER_GAP = 0.6f
 
 /** The share of the plant animation spent on the calyx popping up, before the crop fills in. */
 private const val CALYX_PART = 0.4f
 private const val CALYX_PER_SQUARE = 0.6f
 
 /**
- * The wood frame's width on each side of a bed drawn at [zoom] pixels per foot, at least [minPadding]. Touch
- * handling uses it too, so a tap lands on the square it was drawn on.
+ * The wood frame's width on each side of a bed drawn at [zoom] pixels per foot, at least [minPadding]. The frame
+ * sits outside the footprint, so every square is a full foot. Touch handling uses it too.
  */
 internal fun framePadding(zoom: Float, minPadding: Float): Float = maxOf(minPadding, zoom * FRAME_PADDING_PER_FOOT)
 
-/**
- * Where the middle of [square] is drawn, in pixels from the yard's origin. The frame squeezes a bed's squares
- * inward, so this isn't the middle of the yard cell.
- */
-internal fun squareCenter(bed: Bed, square: BedSquare, zoom: Float, minPadding: Float): Offset {
+/** The one-foot cell [square] covers at [zoom] pixels per foot, in pixels from [bed]'s footprint's top-left. */
+internal fun squareBounds(bed: Bed, square: BedSquare, zoom: Float): Rect {
     val footprint = bed.footprint
     val cell = YardGeometry.squareToYardCell(bed.rowCount, bed.columnCount, bed.placement, square.row, square.column)
-    val frame = framePadding(zoom, minPadding)
+    val topLeft = Offset((cell.x - footprint.left) * zoom, (cell.y - footprint.top) * zoom)
+    return Rect(topLeft, Size(zoom, zoom))
+}
 
-    fun along(start: Int, length: Int, index: Int): Float =
-        start * zoom + frame + (index - start + 0.5f) * (length * zoom - 2 * frame) / length
+/** Where the middle of [square] is drawn, in pixels from the yard's origin. */
+internal fun squareCenter(bed: Bed, square: BedSquare, zoom: Float): Offset =
+    Offset(bed.footprint.left * zoom, bed.footprint.top * zoom) + squareBounds(bed, square, zoom).center
 
-    return Offset(
-        along(footprint.left, footprint.width, cell.x),
-        along(footprint.top, footprint.height, cell.y),
-    )
+/**
+ * Draws a bed's wood frame, with its lip below, around a footprint of [footprintSize] pixels at [topLeft]. Frames
+ * go under every bed's squares, so beds that touch never cover each other's.
+ */
+internal fun DrawScope.drawBedFrame(
+    topLeft: Offset,
+    footprintSize: Size,
+    zoom: Float,
+    colors: GardenColors,
+    alpha: Float = 1f,
+) {
+    val frame = framePadding(zoom, MinFramePadding.toPx())
+    val frameTopLeft = topLeft - Offset(frame, frame)
+    val frameSize = Size(footprintSize.width + 2 * frame, footprintSize.height + 2 * frame)
+    val corner = CornerRadius(maxOf(MinFrameCorner.toPx(), zoom * FRAME_CORNER_PER_FOOT))
+    val lip = minOf(MaxLipHeight.toPx(), zoom * LIP_PER_FOOT)
+    drawRoundRect(colors.bedLip, frameTopLeft + Offset(0f, lip), frameSize, corner, alpha = alpha)
+    drawRoundRect(colors.bedFrame, frameTopLeft, frameSize, corner, alpha = alpha)
+}
+
+/**
+ * A line of yard showing between beds that touch, so they don't read as one. It is narrower than the wood between
+ * squares, so it covers none of them.
+ */
+internal fun DrawScope.drawBedSeams(footprints: List<YardRect>, view: YardView, color: Color) {
+    val frame = framePadding(view.zoom, MinFramePadding.toPx())
+    val width = maxOf(MinSquareGap.toPx(), view.zoom * SQUARE_GAP_PER_FOOT) * SEAM_PER_GAP
+    footprints.forEachIndexed { index, footprint ->
+        for (other in footprints.drop(index + 1)) {
+            val seam = seamBetween(footprint, other) ?: continue
+            // Out to the edge of the frame at both ends.
+            val reach = if (seam.start.x == seam.end.x) Offset(0f, frame) else Offset(frame, 0f)
+            val start = view.offset + seam.start * view.zoom - reach
+            val end = view.offset + seam.end * view.zoom + reach
+            drawLine(color, start, end, width)
+        }
+    }
 }
 
 /** What [drawBed] needs besides the bed itself. */
@@ -92,9 +128,9 @@ internal class SquareCrop(val art: CropArt?, val letter: String, val isPlanned: 
 internal class Arrival(val square: BedSquare, val progress: Float, val isReduced: Boolean)
 
 /**
- * Draws a bed filling this scope: wood frame with its lip below, soil, and one tile per planted square. Squares are
- * drawn at their
- * yard cells through [YardGeometry], so a turned bed needs no canvas rotation and crop icons stay upright.
+ * Draws a bed's squares filling this scope, which is its footprint: wood between them and one tile per square. The
+ * frame around them is [drawBedFrame]. Squares are drawn at their yard cells through [YardGeometry], so a turned bed
+ * needs no canvas rotation and crop icons stay upright.
  */
 internal fun DrawScope.drawBed(
     bed: Bed,
@@ -104,24 +140,15 @@ internal fun DrawScope.drawBed(
     outlineCrops: Boolean = false,
     arrival: Arrival? = null,
 ) {
-    val footprint = bed.footprint
-    val zoom = size.width / footprint.width
-    val frame = framePadding(zoom, MinFramePadding.toPx())
+    val zoom = size.width / bed.footprint.width
     val gap = maxOf(MinSquareGap.toPx(), zoom * SQUARE_GAP_PER_FOOT)
-    val cellSize = Size((size.width - 2 * frame) / footprint.width, (size.height - 2 * frame) / footprint.height)
-    val frameCorner = CornerRadius(maxOf(MinFrameCorner.toPx(), zoom * FRAME_CORNER_PER_FOOT))
-    val lip = minOf(MaxLipHeight.toPx(), zoom * LIP_PER_FOOT)
-    drawRoundRect(paint.colors.bedLip, Offset(0f, lip), size, frameCorner)
-    drawRoundRect(paint.colors.bedFrame, size = size, cornerRadius = frameCorner)
+    drawRect(paint.colors.bedFrame)
     for (row in 0 until bed.rowCount) {
         for (column in 0 until bed.columnCount) {
-            val cell = YardGeometry.squareToYardCell(bed.rowCount, bed.columnCount, bed.placement, row, column)
-            val topLeft = Offset(
-                frame + (cell.x - footprint.left) * cellSize.width + gap / 2,
-                frame + (cell.y - footprint.top) * cellSize.height + gap / 2,
-            )
             val square = BedSquare(row, column)
-            val squareSize = Size(cellSize.width - gap, cellSize.height - gap)
+            val bounds = squareBounds(bed, square, zoom).deflate(gap / 2)
+            val topLeft = bounds.topLeft
+            val squareSize = bounds.size
             val arriving = arrival?.takeIf { it.square == square && it.progress < 1f }
             if (arriving == null) {
                 drawSquare(topLeft, squareSize, zoom, crops[square], paint)
@@ -209,10 +236,10 @@ private fun DrawScope.drawSquareOutline(topLeft: Offset, size: Size, color: Colo
 }
 
 /** Outlines the whole bed, just outside its frame, to mark it as the one being edited. */
-internal fun DrawScope.drawBedOutline(color: Color) {
+internal fun DrawScope.drawBedOutline(color: Color, frame: Float) {
     val width = SelectedOutlineWidth.toPx()
     val gap = OutlineGap.toPx()
-    val inset = -(gap + width / 2)
+    val inset = -(frame + gap + width / 2)
     drawRoundRect(
         color = color,
         topLeft = Offset(inset, inset),

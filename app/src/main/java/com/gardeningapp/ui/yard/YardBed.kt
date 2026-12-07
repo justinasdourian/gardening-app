@@ -6,6 +6,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -30,8 +33,8 @@ private const val BLOCKED_ALPHA = 0.7f
 
 /**
  * One bed, drawn on a single canvas whatever its size, so the map stays about 20 nodes instead of up to 2,000.
- * It fills the space its parent gives it, which is the bed's footprint at the current zoom, and its name tag
- * hangs above that.
+ * It fills the space its parent gives it, which is the bed's footprint at the current zoom. The frame is drawn by
+ * the parent, outside that space, and the name tag hangs above the frame.
  */
 @Composable
 internal fun YardBed(
@@ -72,12 +75,22 @@ internal fun YardBed(
     Spacer(
         modifier = modifier
             .semantics { contentDescription = description }
-            .graphicsLayer { alpha = if (emphasis == BedEmphasis.Blocked) BLOCKED_ALPHA else 1f }
+            .graphicsLayer {
+                alpha = if (emphasis == BedEmphasis.Blocked) BLOCKED_ALPHA else 1f
+                // The default would clip a faded bed to its footprint, cutting off the frame and name.
+                compositingStrategy = CompositingStrategy.ModulateAlpha
+            }
             .drawBehind {
+                val zoom = size.width / bed.footprint.width
+                val frame = framePadding(zoom, MinFramePadding.toPx())
+                // The bed being edited is lifted above its neighbors, so it brings its own frame with it.
+                if (isSelected) drawBedFrame(Offset.Zero, size, zoom, colors)
                 val outlineCrops = emphasis == BedEmphasis.ClearCrops
                 drawBed(bed, crops, selectedSquare, paint, outlineCrops, arrival())
-                if (isSelected) drawBedOutline(outlineColor)
-                drawBedNameTag(bed.name, size.width, textMeasurer, tagStyle, tagBackground, colors.calyx)
+                if (isSelected) drawBedOutline(outlineColor, frame)
+                translate(top = -frame) {
+                    drawBedNameTag(bed.name, size.width, textMeasurer, tagStyle, tagBackground, colors.calyx)
+                }
             },
     )
 }

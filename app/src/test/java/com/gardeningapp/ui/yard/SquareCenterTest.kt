@@ -1,22 +1,29 @@
 package com.gardeningapp.ui.yard
 
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import com.gardeningapp.data.Bed
+import com.gardeningapp.data.BedPlacement
 import com.gardeningapp.data.BedSquare
 import kotlin.test.assertEquals
 import org.junit.Test
 
 class SquareCenterTest {
-    private val bed = YardPreviewData.beds.first()
+    private val tall = Bed(1, "Tall", rowCount = 8, columnCount = 2, placement = BedPlacement(3, 1))
 
     @Test
-    fun `a corner square sits inside the wood frame`() {
-        val frame = framePadding(zoom = 100f, minPadding = 2f)
-        val footprint = bed.footprint
+    fun `squares are one foot each way, whatever the bed's shape or rotation`() {
+        val wide = Bed(2, "Wide", rowCount = 3, columnCount = 6, placement = BedPlacement(0, 0))
+        val turned = tall.copy(placement = BedPlacement(0, 0, quarterTurns = 1))
 
-        val center = squareCenter(bed, BedSquare(0, 0), zoom = 100f, minPadding = 2f)
+        for (bed in listOf(tall, wide, turned)) {
+            assertEquals(Size(100f, 100f), squareBounds(bed, BedSquare(1, 1), zoom = 100f).size)
+        }
+    }
 
-        val cellWidth = (footprint.width * 100f - 2 * frame) / footprint.width
-        val cellHeight = (footprint.height * 100f - 2 * frame) / footprint.height
-        assertEquals(footprint.left * 100f + frame + cellWidth / 2, center.x, 0.01f)
-        assertEquals(footprint.top * 100f + frame + cellHeight / 2, center.y, 0.01f)
+    @Test
+    fun `a square is centered on its yard cell`() {
+        assertEquals(Offset(350f, 150f), squareCenter(tall, BedSquare(0, 0), zoom = 100f))
+        assertEquals(Offset(450f, 850f), squareCenter(tall, BedSquare(7, 1), zoom = 100f))
     }
 }

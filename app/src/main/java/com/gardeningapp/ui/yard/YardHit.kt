@@ -25,45 +25,50 @@ data class YardView(val zoom: Float, val offset: Offset) {
 data class TouchSizes(val tagReach: Float, val tagMinWidth: Float, val minFramePadding: Float)
 
 /**
- * What is under [point], in map pixels, or null for empty yard. A bed's name tag is [tagReach] pixels tall
- * above the bed and at least [tagMinWidth] wide, so tags of narrow beds stay tappable; tags win over squares
- * so a tag tap never lands on the bed beside it. Squares use the same geometry as drawing, frame included, so a
- * tap lands on the square it was drawn on, whatever the bed's rotation. A tap on the frame counts for the
- * nearest square.
+ * What is under [point], in map pixels, or null for empty yard. A bed's name tag is [TouchSizes.tagReach] pixels
+ * tall above the bed's frame and at least [TouchSizes.tagMinWidth] wide, so tags of narrow beds stay tappable; tags
+ * win over squares so a tag tap never lands on the bed beside it. Squares use the same geometry as drawing, so a
+ * tap lands on the square it was drawn on, whatever the bed's rotation. A tap on the frame counts for the nearest
+ * square, unless it is on a neighbor's square.
  */
 fun findTouch(beds: List<Bed>, view: YardView, point: Offset, sizes: TouchSizes): YardTouch? {
     beds.asReversed().firstOrNull { isOnTag(it, view, point, sizes) }?.let { return YardTouch.Tag(it) }
-    return beds.asReversed().firstNotNullOfOrNull { bed -> squareAt(bed, view, point, sizes) }
+    val frame = framePadding(view.zoom, sizes.minFramePadding)
+    val topDown = beds.asReversed()
+    return topDown.firstNotNullOfOrNull { squareAt(it, view, point, reach = 0f) }
+        ?: topDown.firstNotNullOfOrNull { squareAt(it, view, point, reach = frame) }
 }
 
-private fun squareAt(bed: Bed, view: YardView, point: Offset, sizes: TouchSizes): YardTouch.Square? {
+/** The square of [bed] under [point], counting [reach] pixels around the footprint as its outermost squares. */
+private fun squareAt(bed: Bed, view: YardView, point: Offset, reach: Float): YardTouch.Square? {
+    if (!isWithin(bed, view, point, reach)) return null
     val footprint = bed.footprint
-    val local = point - Offset(view.offset.x + footprint.left * view.zoom, view.offset.y + footprint.top * view.zoom)
-    val frame = framePadding(view.zoom, sizes.minFramePadding)
-    val cellWidth = (footprint.width * view.zoom - 2 * frame) / footprint.width
-    val cellHeight = (footprint.height * view.zoom - 2 * frame) / footprint.height
-    // The drawing's frame is not a whole number of feet, so the cell grid starts [frame] pixels in.
-    val bedPixels = Offset(footprint.width * view.zoom, footprint.height * view.zoom)
-    if (local.x < 0f || local.y < 0f || local.x >= bedPixels.x || local.y >= bedPixels.y) return null
+    val feet = view.toYard(point)
     val cell = YardCell(
-        footprint.left + floor((local.x - frame) / cellWidth).toInt().coerceIn(0, footprint.width - 1),
-        footprint.top + floor((local.y - frame) / cellHeight).toInt().coerceIn(0, footprint.height - 1),
+        floor(feet.x).toInt().coerceIn(footprint.left, footprint.right - 1),
+        floor(feet.y).toInt().coerceIn(footprint.top, footprint.bottom - 1),
     )
     return YardGeometry.yardCellToSquare(bed.rowCount, bed.columnCount, bed.placement, cell)
         ?.let { YardTouch.Square(bed, it) }
 }
 
-/** True when [point], in map pixels, is anywhere over [bed]'s footprint. */
-fun isOverBed(bed: Bed, view: YardView, point: Offset): Boolean {
-    val feet = view.toYard(point)
+/** True when [point], in map pixels, is anywhere over [bed], its frame included. */
+fun isOverBed(bed: Bed, view: YardView, point: Offset, minFramePadding: Float): Boolean =
+    isWithin(bed, view, point, framePadding(view.zoom, minFramePadding))
+
+private fun isWithin(bed: Bed, view: YardView, point: Offset, reach: Float): Boolean {
     val footprint = bed.footprint
-    return feet.x >= footprint.left && feet.x < footprint.right && feet.y >= footprint.top && feet.y < footprint.bottom
+    val local = point - view.offset
+    return local.x >= footprint.left * view.zoom - reach &&
+        local.x < footprint.right * view.zoom + reach &&
+        local.y >= footprint.top * view.zoom - reach &&
+        local.y < footprint.bottom * view.zoom + reach
 }
 
 private fun isOnTag(bed: Bed, view: YardView, point: Offset, sizes: TouchSizes): Boolean {
     val footprint = bed.footprint
     val left = view.offset.x + footprint.left * view.zoom
-    val top = view.offset.y + footprint.top * view.zoom
+    val bottom = view.offset.y + footprint.top * view.zoom - framePadding(view.zoom, sizes.minFramePadding)
     val width = maxOf(footprint.width * view.zoom, sizes.tagMinWidth)
-    return point.y >= top - sizes.tagReach && point.y < top && point.x >= left && point.x <= left + width
+    return point.y >= bottom - sizes.tagReach && point.y < bottom && point.x >= left && point.x <= left + width
 }

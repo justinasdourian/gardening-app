@@ -2,6 +2,11 @@
 
 Newest first. Each entry records what we decided and why, so we don't relitigate it later.
 
+## 2026-12-07: A bed's frame sits outside its footprint
+
+- **Every square is one full foot on screen**, and the wood frame is drawn around the footprint. With the frame inside, each bed squeezed its squares by a different amount per axis, so a 2 × 8 bed's squares were taller than wide. Squeezing both axes equally was rejected: squares would differ between beds and long beds would stop short of their footprint.
+- **All frames are drawn under all squares**, so beds that touch don't cover each other. The bed being edited is lifted above its neighbors with its own frame. A thin seam of yard marks where two beds touch, or they read as one.
+
 ## 2026-12-06: Garden Patch restyle
 
 From the [restyle tech spec](tech-spec-restyle.md). The restyle changes no data.
