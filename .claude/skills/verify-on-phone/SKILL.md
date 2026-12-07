@@ -7,6 +7,8 @@ The phone connects to the Lenovo over Wi-Fi adb. `adb` is in the Android SDK's `
 
 1. Run `adb devices`. If the Pixel isn't listed, ask Justin for the IP and port from Developer options > Wireless debugging, then `adb connect <ip>:<port>`. The port changes when wireless debugging restarts.
 2. Build and install: `.\gradlew.bat installDebug`. Debug builds share the committed `app/debug.keystore`, so this installs over CI builds too. If install fails with a signature mismatch, uninstall once (`adb uninstall com.gardeningapp`), which clears app data, and say so.
+The app on the phone holds Justin's own garden. Before a step that changes data, force-stop the app and back it up with `adb exec-out run-as com.gardeningapp tar -cf - databases > backup.tar` (in Git Bash, not PowerShell). Afterwards force-stop again, restore with `adb exec-in run-as com.gardeningapp tar -xf - < backup.tar`, and check the files match.
+
 3. Clear old logs (`adb logcat -c`), launch the app, and walk the changed flow, including its empty state.
 4. Screenshot each step with `adb shell screencap -p /sdcard/shot.png` then `adb pull /sdcard/shot.png`. Don't pipe `exec-out` to a file in PowerShell: it re-encodes the bytes and corrupts the PNG. Look at every screenshot.
 5. Check `adb logcat -d *:E` for crashes and ANRs.
