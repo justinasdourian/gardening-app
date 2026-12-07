@@ -1,0 +1,162 @@
+package com.gardeningapp.ui.planting
+
+import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.SheetValue
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberBottomSheetState
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.tooling.preview.Preview
+import com.gardeningapp.R
+import com.gardeningapp.data.Planting
+import com.gardeningapp.ui.components.DateField
+import com.gardeningapp.ui.components.LabeledTextField
+import com.gardeningapp.ui.components.relativeDay
+import com.gardeningapp.ui.theme.GardenTheme
+import com.gardeningapp.ui.theme.Spacing
+import java.time.LocalDate
+
+private const val NOTES_MIN_LINES = 5
+
+/** Asks when the crop came out, since clearing is often logged late, and for notes on how it did. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun ClearSquareSheet(
+    planting: Planting,
+    removedDate: LocalDate,
+    latestDate: LocalDate,
+    notes: String,
+    today: LocalDate,
+    @StringRes errorRes: Int?,
+    onRemovedDateChange: (LocalDate) -> Unit,
+    onNotesChange: (String) -> Unit,
+    onConfirm: () -> Unit,
+    onCancel: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    ModalBottomSheet(
+        onDismissRequest = onCancel,
+        modifier = modifier,
+        // Fully expanded only: a half-open sheet would hide the Clear button.
+        sheetState = rememberBottomSheetState(
+            initialValue = SheetValue.Hidden,
+            enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
+        ),
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+    ) {
+        ClearSquareContent(
+            planting = planting,
+            removedDate = removedDate,
+            latestDate = latestDate,
+            notes = notes,
+            today = today,
+            errorRes = errorRes,
+            onRemovedDateChange = onRemovedDateChange,
+            onNotesChange = onNotesChange,
+            onConfirm = onConfirm,
+            onCancel = onCancel,
+        )
+    }
+}
+
+@Composable
+private fun ClearSquareContent(
+    planting: Planting,
+    removedDate: LocalDate,
+    latestDate: LocalDate,
+    notes: String,
+    today: LocalDate,
+    @StringRes errorRes: Int?,
+    onRemovedDateChange: (LocalDate) -> Unit,
+    onNotesChange: (String) -> Unit,
+    onConfirm: () -> Unit,
+    onCancel: () -> Unit,
+) {
+    Column(
+        modifier = Modifier
+            .verticalScroll(rememberScrollState())
+            .padding(start = Spacing.ExtraLarge, end = Spacing.ExtraLarge, bottom = Spacing.ExtraLarge),
+        verticalArrangement = Arrangement.spacedBy(Spacing.Large),
+    ) {
+        Text(stringResource(R.string.clear_title), style = MaterialTheme.typography.headlineSmall)
+        Text(
+            text = stringResource(R.string.clear_body, planting.cropName.lowercase()),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        DateField(
+            label = stringResource(R.string.clear_removal_date),
+            date = removedDate,
+            onDateChange = onRemovedDateChange,
+            modifier = Modifier.fillMaxWidth(),
+            hint = removalDateHint(planting.plantedDate, removedDate, today),
+            // The data layer rejects removal before planting, so don't offer those dates.
+            earliestDate = planting.plantedDate,
+            // A future removal would hide the crop from the map today, so only today or earlier.
+            latestDate = latestDate,
+        )
+        LabeledTextField(
+            value = notes,
+            onValueChange = onNotesChange,
+            label = stringResource(R.string.notes_optional_label),
+            placeholder = stringResource(R.string.notes_placeholder),
+            hint = stringResource(R.string.notes_hint),
+            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+            lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = NOTES_MIN_LINES),
+            modifier = Modifier.fillMaxWidth(),
+        )
+        errorRes?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.error) }
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.Small, Alignment.End),
+        ) {
+            TextButton(onClick = onCancel) { Text(stringResource(R.string.cancel)) }
+            TextButton(onClick = onConfirm) {
+                Text(stringResource(R.string.clear_confirm), color = MaterialTheme.colorScheme.error)
+            }
+        }
+    }
+}
+
+/** "Today · 4 days in the ground". */
+@Composable
+private fun removalDateHint(plantedDate: LocalDate, removedDate: LocalDate, today: LocalDate): String {
+    val daysInGround = daysBetween(plantedDate, removedDate)
+    return pluralStringResource(R.plurals.clear_date_hint, daysInGround, relativeDay(removedDate, today), daysInGround)
+}
+
+@Preview
+@Composable
+private fun ClearSquareContentPreview() {
+    GardenTheme {
+        ClearSquareContent(
+            planting = PlantingPreviewData.garlic,
+            removedDate = PlantingPreviewData.today,
+            latestDate = PlantingPreviewData.today,
+            notes = "Small bulbs this year.",
+            today = PlantingPreviewData.today,
+            errorRes = null,
+            onRemovedDateChange = {},
+            onNotesChange = {},
+            onConfirm = {},
+            onCancel = {},
+        )
+    }
+}

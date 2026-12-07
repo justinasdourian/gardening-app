@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>History states</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+.cap{margin:0 0 12px;font-size:12px;font-weight:500;letter-spacing:0.5px;text-transform:uppercase;color:#43483F}
+.ph{width:390px;height:844px;position:relative;overflow:hidden;background:#F8FAF2;border:1px solid #DDE3D5;box-sizing:border-box}
+.nav{position:absolute;left:0;right:0;bottom:0;background:#EEF2E8;display:flex;justify-content:space-around;align-items:center}
+.tab{width:120px;border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:4px;padding:0;color:#1A1C18;font-family:inherit}
+.pill{width:64px;height:32px;border-radius:16px;display:flex;align-items:center;justify-content:center}
+.one{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb{height:40px;padding:0 12px;border:0;background:transparent;font:500 14px Roboto,sans-serif}
+</style>
+</helmet>
+<div style="width: 1250px; display: flex; gap: 40px; font-family: Roboto, system-ui, sans-serif; color: #1A1C18; background: #FFFFFF">
+
+  <div>
+    <p class="cap">Nothing grown yet</p>
+    <div class="ph">
+      <header style="padding: 16px 16px 8px; display: flex; flex-direction: column; gap: 12px">
+        <h1 style="margin: 0 4px; font-size: 22px; font-weight: 400">History</h1>
+      </header>
+      <div style="position: absolute; left: 32px; right: 32px; top: 260px; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center">
+        <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#3B6939" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.5-6"></path><path d="M3 4v4h4"></path><path d="M12 8v4l3 2"></path></svg>
+        <h2 style="margin: 4px 0 0; font-size: 22px; font-weight: 400">Nothing grown yet</h2>
+        <p style="margin: 0; font-size: 14px; line-height: 20px; color: #43483F">Every crop you put in the ground shows up here, with your notes on how it did. Plant a square in Garden to start.</p>
+      </div>
+      <nav class="nav" style="height: 80px">
+        <button class="tab" style="font-size: 12px"><span class="pill"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V11"></path><path d="M12 11c0-4 3-6 7-6 0 4-3 6-7 6z"></path><path d="M12 14c0-3-2.5-5-6-5 0 3 2.5 5 6 5z"></path><path d="M5 21h14"></path></svg></span>Garden</button>
+        <button class="tab" style="font-size: 12px; font-weight: 500"><span class="pill" style="background: #CDE8C4"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.5-6"></path><path d="M3 4v4h4"></path><path d="M12 8v4l3 2"></path></svg></span>History</button>
+      </nav>
+    </div>
+  </div>
+
+  <div>
+    <p class="cap">Largest font size</p>
+    <div class="ph">
+      <header style="padding: 16px 16px 8px; display: flex; flex-direction: column; gap: 12px">
+        <h1 style="margin: 0 4px; font-size: 32px; font-weight: 400">History</h1>
+        <div style="height: 64px; border-radius: 32px; background: #E6EBDF; display: flex; align-items: center; gap: 12px; padding: 0 20px; color: #43483F; font-size: 28px"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="M16 16l4.5 4.5"></path></svg>Search crops</div>
+      </header>
+      <h2 style="margin: 0; padding: 12px 20px 4px; font-size: 24px; font-weight: 500; color: #3B6939">2027</h2>
+      <div style="padding: 10px 20px; display: flex; gap: 16px; align-items: flex-start">
+        <span style="flex: none; width: 40px; height: 40px; margin-top: 6px; border-radius: 10px; background: #D3E4F5; color: #0D2E4D; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 500">K</span>
+        <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+          <span class="one" style="font-size: 28px; line-height: 36px">Kale · Lacinato</span>
+          <span style="align-self: flex-start; font-size: 22px; font-weight: 500; line-height: 30px; padding: 0 10px; border-radius: 15px; background: #CDE8C4; color: #0B2009">Growing</span>
+          <span style="font-size: 26px; line-height: 34px; color: #43483F">Back fence · Since Aug 20 · 45 days</span>
+          <span class="one" style="font-size: 26px; line-height: 34px">Cabbage worms on the lower leaves</span>
+        </span>
+      </div>
+      <div style="padding: 10px 20px; display: flex; gap: 16px; align-items: flex-start">
+        <span style="flex: none; width: 40px; height: 40px; margin-top: 6px; border-radius: 10px; background: #F5D7E1; color: #4F1028; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 500">T</span>
+        <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+          <span class="one" style="font-size: 28px; line-height: 36px">Tomato · Cherokee Purple</span>
+          <span style="font-size: 26px; line-height: 34px; color: #43483F">Back fence · May 3 – Sep 18 · 138 days</span>
+          <span class="one" style="font-size: 26px; line-height: 34px">Huge crop until blight hit in late August.</span>
+        </span>
+      </div>
+      <nav class="nav" style="height: 104px">
+        <button class="tab" style="font-size: 24px"><span class="pill"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V11"></path><path d="M12 11c0-4 3-6 7-6 0 4-3 6-7 6z"></path><path d="M12 14c0-3-2.5-5-6-5 0 3 2.5 5 6 5z"></path><path d="M5 21h14"></path></svg></span>Garden</button>
+        <button class="tab" style="font-size: 24px; font-weight: 500"><span class="pill" style="background: #CDE8C4"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.5-6"></path><path d="M3 4v4h4"></path><path d="M12 8v4l3 2"></path></svg></span>History</button>
+      </nav>
+    </div>
+  </div>
+
+  <div>
+    <p class="cap">Leaving notes unsaved</p>
+    <div class="ph">
+      <header style="height: 64px; display: flex; align-items: center; gap: 4px; padding: 0 12px 0 8px">
+        <span style="width: 48px; height: 48px; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></span>
+        <div style="flex: 1; min-width: 0"><div style="font-size: 18px">Notes</div><div class="one" style="font-size: 13px; color: #43483F">Tomato · Sungold · Back fence</div></div>
+        <span style="height: 40px; padding: 0 20px; border-radius: 20px; background: #3B6939; color: #FFFFFF; font-size: 14px; font-weight: 500; display: flex; align-items: center">Save</span>
+      </header>
+      <div style="margin: 16px; height: 600px; border: 2px solid #3B6939; border-radius: 4px; padding: 16px; font-size: 16px; line-height: 24px; box-sizing: border-box">Best tomato we grew. The kids ate them off the vine from July to the first cold nights. Split after heavy rain in August</div>
+      <div style="position: absolute; inset: 0; background: rgba(26,28,24,0.32)"></div>
+      <div style="position: absolute; left: 32px; right: 32px; top: 300px; background: #EEF2E8; border-radius: 28px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+        <h2 style="margin: 0; font-size: 24px; font-weight: 400">Discard your changes?</h2>
+        <p style="margin: 0; font-size: 14px; line-height: 20px; color: #43483F">Your new notes for this tomato won't be saved.</p>
+        <div style="display: flex; justify-content: flex-end; gap: 8px"><button class="tb" style="color: #3B6939">Keep editing</button><button class="tb" style="color: #A4161A">Discard</button></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1250,"height":880}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

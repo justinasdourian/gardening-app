@@ -4,9 +4,11 @@ import com.gardeningapp.R
 import com.gardeningapp.data.GardenRepository
 import com.gardeningapp.data.Planting
 import com.gardeningapp.data.SquareOccupiedException
+import com.gardeningapp.data.limitNotes
 import com.gardeningapp.ui.planting.PlantingForm
 import com.gardeningapp.ui.planting.Square
 import com.gardeningapp.ui.planting.defaultRemovalDate
+import com.gardeningapp.ui.planting.isPlanned
 import com.gardeningapp.ui.planting.square
 import java.time.LocalDate
 import kotlinx.coroutines.CoroutineScope
@@ -17,12 +19,14 @@ import kotlinx.coroutines.launch
 
 /**
  * The planting half of [YardViewModel]: opening squares, the plant and edit form, and clearing. It moves
- * [overlay] between the planting sheets and dialogs, and reads the current plantings through [plantingAt].
+ * [overlay] between the planting sheets and dialogs,
+ * posts snackbar text to [message], and reads the current plantings through [plantingAt].
  */
 class PlantingEditor(
     private val repository: GardenRepository,
     private val scope: CoroutineScope,
     private val overlay: MutableStateFlow<Overlay>,
+    private val message: MutableStateFlow<YardMessage?>,
     private val today: () -> LocalDate,
     private val plantingAt: (Square) -> Planting?,
 ) {
@@ -88,9 +92,26 @@ class PlantingEditor(
 
     fun startClearing() {
         val planting = detailsPlanting() ?: return
-        val removalDate = defaultRemovalDate(planting, today())
+        val today = today()
+        val removalDate = defaultRemovalDate(planting, today)
         // Removal can't be future-dated, except a planned planting, which can only come out on its planned date.
-        overlay.value = Overlay.Clear(planting.square, removalDate, latestDate = removalDate)
+        overlay.value = Overlay.Clear(
+            planting.square,
+            removalDate,
+            latestDate = removalDate,
+            notes = planting.notes.orEmpty(),
+            isCancelingPlan = planting.isPlanned(today),
+        )
+    }
+
+    /** Opens the full-screen notes editor for the open square. */
+    fun startEditingNotes() {
+        val planting = detailsPlanting() ?: return
+        overlay.value = Overlay.Notes(planting.square)
+    }
+
+    fun updateClearNotes(notes: String) {
+        overlay.update { if (it is Overlay.Clear) it.copy(notes = limitNotes(notes)) else it }
     }
 
     fun cancelClearing() {
@@ -112,9 +133,17 @@ class PlantingEditor(
         }
         scope.launch {
             try {
-                repository.clearSquare(planting.id, clear.removedDate)
+                if (clear.isCancelingPlan) {
+                    repository.cancelPlan(planting.id, today())
+                } else {
+                    repository.clearSquare(planting.id, clear.removedDate, clear.notes)
+                    message.value = YardMessage(R.string.message_crop_cleared, planting.cropName)
+                }
                 overlay.value = Overlay.None
             } catch (e: IllegalArgumentException) {
+                overlay.value = clear.copy(errorRes = R.string.error_clear_failed)
+            } catch (e: IllegalStateException) {
+                // The plan went in at midnight while the dialog was open, so it can't be canceled any more.
                 overlay.value = clear.copy(errorRes = R.string.error_clear_failed)
             }
         }
@@ -138,6 +167,7 @@ class PlantingEditor(
                 variety = form.variety,
                 plantCount = form.plantCount,
                 plantedDate = form.plantedDate,
+                notes = repository.getPlanting(form.editingPlantingId)?.notes,
             )
         }
     }

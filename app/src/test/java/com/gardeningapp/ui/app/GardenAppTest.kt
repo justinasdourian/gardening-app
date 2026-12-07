@@ -1,0 +1,63 @@
+package com.gardeningapp.ui.app
+
+import androidx.compose.foundation.clickable
+import androidx.compose.material3.Text
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import com.gardeningapp.ui.theme.GardenTheme
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+
+@RunWith(RobolectricTestRunner::class)
+class GardenAppTest {
+    @get:Rule
+    val composeRule = createComposeRule()
+
+    private fun show(isBarHidden: Boolean = false) {
+        composeRule.setContent {
+            GardenTheme {
+                GardenApp(
+                    garden = { onTabBarHiddenChange ->
+                        val taps = rememberSaveable { mutableIntStateOf(0) }
+                        Text(
+                            text = "Map ${taps.intValue}",
+                            modifier = Modifier.clickable {
+                                taps.intValue++
+                                onTabBarHiddenChange(isBarHidden)
+                            },
+                        )
+                    },
+                    history = { Text("Past crops") },
+                )
+            }
+        }
+    }
+
+    @Test
+    fun `the garden keeps its saved state while History is open`() {
+        show()
+        composeRule.onNodeWithText("Map 0").performClick()
+
+        composeRule.onNodeWithText("History").performClick()
+        composeRule.onNodeWithText("Past crops").assertIsDisplayed()
+        composeRule.onNodeWithText("Garden").performClick()
+
+        composeRule.onNodeWithText("Map 1").assertIsDisplayed()
+    }
+
+    @Test
+    fun `the tab bar hides when the garden asks`() {
+        show(isBarHidden = true)
+
+        composeRule.onNodeWithText("Map 0").performClick()
+
+        composeRule.onNodeWithText("History").assertDoesNotExist()
+    }
+}

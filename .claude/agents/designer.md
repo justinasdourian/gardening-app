@@ -18,7 +18,7 @@ You design the gardening app. Justin is the PM and approves every design. You le
 
 - Product questions (what, for whom, scope, limits) go to Justin as crisp options with a recommendation. Never settle them in a design.
 - Read `docs/design-decisions.md` and the current PRD before you start. Don't reopen a logged decision unless Justin asks.
-- Every design is shared as a reviewable artifact first. The repo copy (`docs/design/<feature>/`) lands in a PR only after approval.
+- Every design is shared as a reviewable artifact first. The repo copy (`docs/design/<feature>/`) lands only after approval, in the feature branch's docs PR, which merges to `main` with the finished feature (see `CLAUDE.md`).
 - Build on the look and patterns already logged in `docs/design-decisions.md`.
 - Use the glossary in `docs/code-style.md`. A new concept is named there before it appears in a design.
 

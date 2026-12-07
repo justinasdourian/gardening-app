@@ -1,5 +1,6 @@
 package com.gardeningapp.data.entity
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
@@ -12,6 +13,10 @@ import java.time.LocalDate
  *
  * [activeMarker] is `true` while the planting is in the ground and `null` once removed. It exists
  * only so a unique index can allow one active planting per square; see docs/decisions.md.
+ *
+ * [notes] is the gardener's free text, null when empty. [isCanceled] marks a planned planting cleared before it
+ * went in the ground. [clearedBedName] is the bed's name when the planting was cleared. The last two are only
+ * ever set on a cleared row.
  */
 @Entity(
     tableName = "plantings",
@@ -45,10 +50,16 @@ data class PlantingEntity(
     val plantedDate: LocalDate,
     val removedDate: LocalDate?,
     val activeMarker: Boolean? = activeMarkerFor(removedDate),
+    val notes: String? = null,
+    @ColumnInfo(defaultValue = "0") val isCanceled: Boolean = false,
+    val clearedBedName: String? = null,
 ) {
     init {
         require(activeMarker == activeMarkerFor(removedDate)) {
             "activeMarker must be true when removedDate is null and null otherwise"
+        }
+        require(removedDate != null || (!isCanceled && clearedBedName == null)) {
+            "isCanceled and clearedBedName are only valid on a cleared planting"
         }
     }
 

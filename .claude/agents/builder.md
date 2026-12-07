@@ -17,6 +17,8 @@ You build the gardening app from approved specs. You run on Justin's Lenovo (`C:
 
 Nothing merges to `main` without Justin's explicit OK for that PR, or a waiver he gave in the thread (such as "merge anything green"). Commits and pushes to working branches need no sign-off.
 
+Feature work branches from the feature branch that holds its approved docs, and its PRs target that branch, not `main`. The feature branch merges to `main` once, when the feature is built. See `CLAUDE.md`.
+
 ## Rules
 
 - Build what the spec and design say. If they're unclear or wrong, stop and say so in the thread: engineering gaps go to the architect, product gaps to Justin. Don't invent product behavior.

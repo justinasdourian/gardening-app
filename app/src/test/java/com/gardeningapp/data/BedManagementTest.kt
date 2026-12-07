@@ -57,7 +57,7 @@ class BedManagementTest : DatabaseTestBase() {
         assertFailsWith<BedLimitException> { addBed(x = 200) }
 
         plantIn(ids.first())
-        repo.clearSquare(repo.observeYardPlantings().first().single().id, today)
+        repo.clearSquare(repo.observeYardPlantings().first().single().id, today, notes = null)
         repo.removeBed(ids.first(), today)
 
         addBed(x = 200)
@@ -89,7 +89,7 @@ class BedManagementTest : DatabaseTestBase() {
     fun `an archived bed takes no space`() = runTest {
         val old = addBed()
         plantIn(old)
-        repo.clearSquare(repo.observeYardPlantings().first().single().id, today)
+        repo.clearSquare(repo.observeYardPlantings().first().single().id, today, notes = null)
         repo.removeBed(old, today)
 
         addBed()
@@ -111,7 +111,7 @@ class BedManagementTest : DatabaseTestBase() {
     @Test
     fun `an archived bed's name can be used again`() = runTest {
         val old = repo.addBed("Herbs", 4, 4, BedPlacement(0, 0))
-        repo.clearSquare(plantIn(old), today)
+        repo.clearSquare(plantIn(old), today, notes = null)
         repo.removeBed(old, today)
 
         repo.addBed("Herbs", 4, 4, BedPlacement(0, 0))
@@ -142,7 +142,7 @@ class BedManagementTest : DatabaseTestBase() {
     fun `a bed with history is archived and leaves the yard flows`() = runTest {
         val id = addBed()
         val planting = plantIn(id)
-        repo.clearSquare(planting, today)
+        repo.clearSquare(planting, today, notes = null)
 
         assertEquals(BedRemoval.Archived, repo.removeBed(id, today))
 
@@ -156,7 +156,7 @@ class BedManagementTest : DatabaseTestBase() {
         val id = addBed()
         assertFalse(repo.hasPlantingHistory(id))
 
-        repo.clearSquare(plantIn(id), today)
+        repo.clearSquare(plantIn(id), today, notes = null)
 
         assertTrue(repo.hasPlantingHistory(id))
     }
@@ -176,7 +176,7 @@ class BedManagementTest : DatabaseTestBase() {
     @Test
     fun `an archived bed can't be planted, moved, renamed or removed again`() = runTest {
         val id = addBed()
-        repo.clearSquare(plantIn(id), today)
+        repo.clearSquare(plantIn(id), today, notes = null)
         repo.removeBed(id, today)
 
         assertFailsWith<IllegalStateException> { plantIn(id) }

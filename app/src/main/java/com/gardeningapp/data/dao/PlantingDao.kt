@@ -6,7 +6,11 @@ import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Update
 import com.gardeningapp.data.entity.PlantingEntity
+import java.time.LocalDate
 import kotlinx.coroutines.flow.Flow
+
+/** A planting with its crop's display name and the bed name History shows for it. */
+data class PlantingWithBedName(@Embedded val planting: PlantingEntity, val cropName: String, val bedName: String)
 
 /** A planting joined with its crop's display name. */
 data class PlantingWithCropName(@Embedded val planting: PlantingEntity, val cropName: String)
@@ -96,4 +100,32 @@ interface PlantingDao {
         """,
     )
     suspend fun suggestVarieties(cropId: Long, escapedPrefix: String, limit: Int): List<String>
+
+    /**
+     * Every planting that was in the ground on [today] or earlier, canceled ones excluded, newest planted first.
+     * The bed name is the one saved at clearing, or the bed's current name while the crop grows.
+     */
+    @Query(
+        """
+        SELECT plantings.*, crops.name AS cropName, COALESCE(plantings.clearedBedName, beds.name) AS bedName
+        FROM plantings
+        JOIN crops ON crops.id = plantings.cropId
+        JOIN beds ON beds.id = plantings.bedId
+        WHERE plantings.isCanceled = 0 AND plantings.plantedDate <= :today
+        ORDER BY plantings.plantedDate DESC, plantings.id DESC
+        """,
+    )
+    fun observeHistory(today: LocalDate): Flow<List<PlantingWithBedName>>
+
+    /** One planting for the details screen, whatever its bed's state. Canceled plantings are not History. */
+    @Query(
+        """
+        SELECT plantings.*, crops.name AS cropName, COALESCE(plantings.clearedBedName, beds.name) AS bedName
+        FROM plantings
+        JOIN crops ON crops.id = plantings.cropId
+        JOIN beds ON beds.id = plantings.bedId
+        WHERE plantings.id = :id AND plantings.isCanceled = 0
+        """,
+    )
+    fun observeWithBedName(id: Long): Flow<PlantingWithBedName?>
 }

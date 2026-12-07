@@ -1,6 +1,7 @@
 package com.gardeningapp.data
 
 import androidx.room.withTransaction
+import com.gardeningapp.data.dao.PlantingWithBedName
 import com.gardeningapp.data.dao.PlantingWithCropName
 import com.gardeningapp.data.entity.BedEntity
 import com.gardeningapp.data.entity.CropEntity
@@ -117,6 +118,18 @@ class GardenRepository(private val db: GardenDatabase) {
     fun observeActivePlantings(bedId: Long): Flow<List<Planting>> =
         plantings.observeActive(bedId).map { rows -> rows.map { it.toModel() } }
 
+    /**
+     * Every planting that has gone in the ground by [today], growing or cleared, newest planted first, in any bed
+     * (archived ones too). Planned and canceled plantings are left out. Each entry's bed name is the one saved when
+     * the crop was cleared, or the bed's current name while it grows.
+     */
+    fun observeHistory(today: LocalDate): Flow<List<HistoryEntry>> =
+        plantings.observeHistory(today).map { rows -> rows.map { it.toEntry() } }
+
+    /** One planting for its details screen, or null if it doesn't exist or was canceled. */
+    fun observeHistoryEntry(plantingId: Long): Flow<HistoryEntry?> =
+        plantings.observeWithBedName(plantingId).map { it?.toEntry() }
+
     suspend fun getPlanting(id: Long): Planting? = plantings.getWithCropName(id)?.toModel()
 
     /** Every planting ever made in a square, newest first. */
@@ -132,6 +145,7 @@ class GardenRepository(private val db: GardenDatabase) {
         variety: String? = null,
         plantCount: Int = 1,
         plantedDate: LocalDate,
+        notes: String? = null,
     ): Long = db.withTransaction {
         val bed = requireActiveBed(bedId)
         require(row in 0 until bed.rowCount) { "Row $row is outside bed ${bed.id}" }
@@ -151,6 +165,7 @@ class GardenRepository(private val db: GardenDatabase) {
                 plantCount = plantCount,
                 plantedDate = plantedDate,
                 removedDate = null,
+                notes = cleanNotes(notes),
             ),
         )
     }
@@ -162,6 +177,7 @@ class GardenRepository(private val db: GardenDatabase) {
         variety: String?,
         plantCount: Int,
         plantedDate: LocalDate,
+        notes: String?,
     ) = db.withTransaction {
         val existing = requirePlanting(plantingId)
         requireValidPlantCount(plantCount)
@@ -175,16 +191,49 @@ class GardenRepository(private val db: GardenDatabase) {
                 variety = CropNames.cleanVariety(variety),
                 plantCount = plantCount,
                 plantedDate = plantedDate,
+                notes = cleanNotes(notes),
             ),
         )
     }
 
-    /** Clears a square: records when the crop came out and keeps the planting as history. */
-    suspend fun clearSquare(plantingId: Long, removedDate: LocalDate) = db.withTransaction {
+    /**
+     * Clears a square: records when the crop came out and keeps the planting as history, with its [notes]
+     * and the bed's name as it is now.
+     */
+    suspend fun clearSquare(plantingId: Long, removedDate: LocalDate, notes: String?) = db.withTransaction {
         val existing = requirePlanting(plantingId)
         require(existing.removedDate == null) { "Planting $plantingId is already cleared" }
         require(removedDate >= existing.plantedDate) { "Removed date can't be before planted date" }
-        plantings.update(existing.withRemovedDate(removedDate))
+        val bed = requireNotNull(beds.getById(existing.bedId)) { "No bed with id ${existing.bedId}" }
+        plantings.update(
+            existing.withRemovedDate(removedDate).copy(notes = cleanNotes(notes), clearedBedName = bed.name),
+        )
+    }
+
+    /**
+     * Cancels a planned planting: it never went in the ground, so it is cleared on its planned date and
+     * flagged as canceled.
+     *
+     * @throws IllegalStateException when the planting isn't planned on [today] (already cleared, or planted).
+     */
+    suspend fun cancelPlan(plantingId: Long, today: LocalDate) = db.withTransaction {
+        val existing = requirePlanting(plantingId)
+        check(existing.removedDate == null && existing.plantedDate > today) { "Planting $plantingId isn't planned" }
+        val bed = requireNotNull(beds.getById(existing.bedId)) { "No bed with id ${existing.bedId}" }
+        plantings.update(
+            existing.withRemovedDate(existing.plantedDate).copy(isCanceled = true, clearedBedName = bed.name),
+        )
+    }
+
+    /**
+     * Saves only the notes of a planting, active or cleared.
+     *
+     * @throws IllegalStateException when the planting was canceled; its notes are read-only.
+     */
+    suspend fun updateNotes(plantingId: Long, notes: String?) = db.withTransaction {
+        val existing = requirePlanting(plantingId)
+        check(!existing.isCanceled) { "Planting $plantingId was canceled" }
+        plantings.update(existing.copy(notes = cleanNotes(notes)))
     }
 
     /** Crop names used before that start with [prefix], case-insensitively. */
@@ -205,6 +254,15 @@ class GardenRepository(private val db: GardenDatabase) {
         crops.findByNormalizedName(key)?.let { return it }
         val crop = CropEntity(name = name, normalizedName = key)
         return crop.copy(id = crops.insert(crop))
+    }
+
+    /** Trailing whitespace trimmed, blank as null, line breaks kept. */
+    private fun cleanNotes(raw: String?): String? {
+        val notes = raw?.trimEnd()?.takeIf { it.isNotBlank() } ?: return null
+        require(notesLength(notes) <= MAX_NOTES_LENGTH) {
+            "Notes can't be longer than $MAX_NOTES_LENGTH characters"
+        }
+        return notes
     }
 
     private fun requireValidPlantCount(plantCount: Int) {
@@ -240,6 +298,9 @@ class GardenRepository(private val db: GardenDatabase) {
         val BED_SIZE_RANGE: IntRange = BedEntity.SIZE_RANGE
         private const val BED_NAME_PREFIX = "Bed "
         const val SUGGESTION_LIMIT = 10
+
+        /** Longest notes, in Unicode code points, so an emoji counts as one. */
+        const val MAX_NOTES_LENGTH = 5_000
     }
 }
 
@@ -262,4 +323,11 @@ private fun PlantingWithCropName.toModel() = Planting(
     plantCount = planting.plantCount,
     plantedDate = planting.plantedDate,
     removedDate = planting.removedDate,
+    notes = planting.notes,
+    isCanceled = planting.isCanceled,
+)
+
+private fun PlantingWithBedName.toEntry() = HistoryEntry(
+    planting = PlantingWithCropName(planting, cropName).toModel(),
+    bedName = bedName,
 )

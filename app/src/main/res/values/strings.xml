@@ -144,13 +144,59 @@
 
     <!-- Clear square -->
     <string name="clear_title">Clear this square?</string>
-    <string name="clear_body">When did the %1$s come out? It stays in this square\'s history.</string>
+    <string name="clear_body">When did the %1$s come out? It moves to History with your notes.</string>
     <string name="clear_removal_date">Removal date</string>
     <plurals name="clear_date_hint">
         <item quantity="one">%1$s · %2$d day in the ground</item>
         <item quantity="other">%1$s · %2$d days in the ground</item>
     </plurals>
     <string name="clear_confirm">Clear</string>
+
+    <!-- Notes -->
+    <string name="notes_title">Notes</string>
+    <string name="notes_add">Add notes</string>
+    <string name="notes_edit">Edit notes</string>
+    <string name="notes_card_empty">How much it produced, when it peaked, pests or problems.</string>
+    <string name="notes_optional_label">Notes (optional)</string>
+    <string name="notes_hint">Write how much it produced, when it peaked, any pests or problems, and if you\'d grow it again.</string>
+    <string name="notes_placeholder">How did it do?</string>
+    <string name="notes_counter">%1$s / %2$s</string>
+    <string name="notes_close">Close without saving</string>
+    <string name="notes_save">Save</string>
+    <string name="notes_subtitle">%1$s · %2$s</string>
+    <string name="notes_subtitle_with_variety">%1$s · %2$s · %3$s</string>
+    <string name="notes_discard_title">Discard your changes?</string>
+    <string name="notes_discard_body">Your new notes for this %1$s won\'t be saved.</string>
+    <string name="notes_discard_keep">Keep editing</string>
+    <string name="notes_discard_confirm">Discard</string>
+    <string name="error_notes_save_failed">Couldn\'t save your notes. Try again.</string>
+
+    <!-- Tabs -->
+    <string name="tab_garden">Garden</string>
+    <string name="tab_history">History</string>
+
+    <!-- History -->
+    <string name="history_search">Search crops</string>
+    <string name="history_title_with_variety">%1$s · %2$s</string>
+    <string name="history_growing">Growing</string>
+    <string name="history_meta_growing">%1$s · Since %2$s · %3$s</string>
+    <string name="history_meta_cleared">%1$s · %2$s – %3$s · %4$s</string>
+    <plurals name="history_days">
+        <item quantity="one">%d day</item>
+        <item quantity="other">%d days</item>
+    </plurals>
+    <string name="history_no_notes">No notes yet</string>
+    <string name="history_empty_title">Nothing grown yet</string>
+    <string name="history_empty_body">Every crop you put in the ground shows up here, with your notes on how it did. Plant a square in Garden to start.</string>
+    <string name="history_no_match_title">No crops match “%1$s”</string>
+    <string name="history_no_match_body">Search looks at crop and variety names. Check the spelling or try fewer letters.</string>
+    <string name="history_back">Back to History</string>
+    <string name="history_bed">Bed</string>
+    <string name="history_came_out">Came out</string>
+    <string name="history_still_growing">Still growing</string>
+    <string name="history_growing_for">Growing for</string>
+    <string name="history_grew_for">Grew for</string>
+    <string name="message_crop_cleared">%1$s cleared. Find it in History.</string>
 
     <!-- Cancel a planned planting -->
     <string name="cancel_plan_title">Cancel this plan?</string>

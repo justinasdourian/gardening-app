@@ -40,6 +40,8 @@ data class YardUiState(
         get() = when (overlay) {
             is Overlay.Details -> overlay.square
 
+            is Overlay.Notes -> overlay.square
+
             is Overlay.Form -> overlay.form.square
 
             is Overlay.Clear -> overlay.square

@@ -19,7 +19,10 @@ One name per concept, used the same way from the database to the UI. A new conce
 | Placement | A bed's yard position (`yardX`, `yardY`, its footprint's top-left corner) and `quarterTurns` (clockwise 90° turns, 0 to 3). |
 | Archived | A removed bed that had planting history. It has an `archivedDate`, is off the map and doesn't count toward the 20-bed limit. A bed is *active* while `archivedDate` is null. |
 | Clear | To end a planting by setting its `removedDate`. Rows are never deleted. |
-| Cancel a plan | Clearing a planned planting. The UI calls it this because a planned crop never went in the ground. Its `removedDate` is its `plantedDate`. |
+| Cancel a plan | Clearing a planned planting. The UI calls it this because a planned crop never went in the ground. Its `removedDate` is its `plantedDate` and it is flagged `isCanceled`. |
+| Notes | The gardener's free text on a planting (`notes`), up to 5,000 characters, counted in Unicode code points. |
+| Canceled | A planned planting that was canceled before it went in the ground (`isCanceled`). It never appears in History, and its notes are read-only. |
+| History | The list of every planting that has gone in the ground by today, growing or cleared, in any bed, newest planted first. It is about the plant, not the bed. |
 
 ## Naming
 
@@ -30,7 +33,8 @@ One name per concept, used the same way from the database to the UI. A new conce
 
 ## Structure
 
-- `data/` holds Room entities, DAOs, the database and `GardenRepository`. The UI uses `GardenRepository` and the models in `Models.kt` only, never entities or DAOs.
+- `data/` holds Room entities, DAOs, the database and `GardenRepository`. The UI uses `GardenRepository`, the models in `Models.kt` and the package's pure helpers (such as `CropNames`) only, never entities or DAOs.
+- `ui/app/` holds the app shell: the tab bar and which tab is showing.
 - `ui/<feature>/` has one package per feature. Each feature has:
   - `<Feature>Route`, the only composable that touches the view model.
   - `<Feature>Screen`, which is stateless and takes state and callbacks.

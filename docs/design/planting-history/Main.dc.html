@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>History tab prototype</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+input,button,textarea{font-family:inherit}
+button{cursor:pointer}
+.k{color:#43483F}
+.kv{display:grid;grid-template-columns:max-content minmax(0,1fr);column-gap:24px;row-gap:12px;font-size:16px;line-height:24px}
+.lbl{position:absolute;left:12px;top:-9px;padding:0 4px;font-size:12px;line-height:16px;color:#43483F}
+.hint{font-size:12px;line-height:16px;color:#43483F;padding:4px 16px 0}
+.tb{height:40px;padding:0 12px;border:0;background:transparent;font-size:14px;font-weight:500}
+.one{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #F8FAF2; font-family: Roboto, system-ui, sans-serif; color: #1A1C18">
+
+  <sc-if value="{{showGarden}}" hint-placeholder-val="{{ true }}">
+    <div style="position: absolute; left: 0; right: 0; top: 0; bottom: 80px; background-color: #F8FAF2; background-image: radial-gradient(#C9CFC0 1.2px, transparent 1.3px); background-size: 22px 22px">
+      <header style="height: 72px; box-sizing: border-box; padding: 0 20px; display: flex; flex-direction: column; justify-content: center; gap: 2px; background: #F8FAF2; border-bottom: 1px solid #DDE3D5">
+        <h1 style="margin: 0; font-size: 22px; font-weight: 400">My yard</h1>
+        <span style="font-size: 13px; color: #43483F">{{yardSummary}}</span>
+      </header>
+      <sc-for list="{{beds}}" as="b" hint-placeholder-count="2">
+        <div style="position: absolute; left: {{b.x}}px; top: {{b.tagY}}px; font-size: 12px; font-weight: 500; padding: 0 6px; border-radius: 4px; background: rgba(248,250,242,0.92)">{{b.name}}</div>
+        <div style="position: absolute; left: {{b.x}}px; top: {{b.y}}px; padding: 5px; border-radius: 6px; background: #6B4F3A; display: grid; grid-template-columns: repeat({{b.cols}}, 44px); gap: 2px">
+          <sc-for list="{{b.squares}}" as="sq" hint-placeholder-count="8">
+            <button onClick="{{sq.tap}}" aria-label="{{sq.aria}}" style="width: 44px; height: 44px; border: 0; border-radius: 3px; background: {{sq.bg}}; color: {{sq.fg}}; font-size: 18px; font-weight: 500; padding: 0">{{sq.letter}}</button>
+          </sc-for>
+        </div>
+      </sc-for>
+      <p style="position: absolute; left: 20px; right: 20px; bottom: 16px; margin: 0; font-size: 13px; color: #43483F">Prototype: tap a planted square, then try Clear.</p>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{showList}}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; left: 0; right: 0; top: 0; bottom: 80px; display: flex; flex-direction: column">
+      <header style="padding: 16px 16px 8px; display: flex; flex-direction: column; gap: 12px">
+        <h1 style="margin: 0 4px; font-size: 22px; font-weight: 400">History</h1>
+        <label style="height: 48px; border-radius: 24px; background: #E6EBDF; display: flex; align-items: center; gap: 12px; padding: 0 16px; color: #43483F">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="M16 16l4.5 4.5"></path></svg>
+          <input value="{{query}}" onChange="{{onQuery}}" placeholder="Search crops" aria-label="Search crops" style="flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font-size: 16px; color: #1A1C18">
+        </label>
+      </header>
+      <div style="flex: 1; overflow-y: auto; padding-bottom: 8px">
+        <sc-for list="{{groups}}" as="g" hint-placeholder-count="2">
+          <h2 style="margin: 0; padding: 16px 20px 4px; font-size: 14px; font-weight: 500; color: #3B6939">{{g.year}}</h2>
+          <sc-for list="{{g.rows}}" as="r" hint-placeholder-count="4">
+            <button onClick="{{r.open}}" style="width: 100%; border: 0; background: transparent; text-align: left; padding: 10px 20px; display: flex; gap: 16px; align-items: flex-start; color: #1A1C18">
+              <span style="flex: none; width: 40px; height: 40px; margin-top: 2px; border-radius: 10px; background: {{r.tintBg}}; color: {{r.tintFg}}; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 500">{{r.letter}}</span>
+              <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+                <span style="display: flex; align-items: center; gap: 8px">
+                  <span class="one" style="flex: 1; min-width: 0; font-size: 16px; line-height: 24px">{{r.title}}</span>
+                  <sc-if value="{{r.growing}}" hint-placeholder-val="{{ false }}"><span style="flex: none; font-size: 12px; font-weight: 500; line-height: 20px; padding: 0 8px; border-radius: 10px; background: #CDE8C4; color: #0B2009">Growing</span></sc-if>
+                </span>
+                <span style="font-size: 14px; line-height: 20px; color: #43483F">{{r.meta}}</span>
+                <span class="one" style="font-size: 14px; line-height: 20px; color: {{r.noteColor}}; font-style: {{r.noteStyle}}">{{r.note}}</span>
+              </span>
+            </button>
+          </sc-for>
+        </sc-for>
+        <sc-if value="{{noResults}}" hint-placeholder-val="{{ false }}">
+          <div style="padding: 48px 32px; text-align: center; display: flex; flex-direction: column; gap: 8px">
+            <h2 style="margin: 0; font-size: 18px; font-weight: 400">No crops match “{{query}}”</h2>
+            <p style="margin: 0; font-size: 14px; line-height: 20px; color: #43483F">Search looks at crop and variety names. Check the spelling or try fewer letters.</p>
+          </div>
+        </sc-if>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{showDetail}}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; left: 0; right: 0; top: 0; bottom: 80px; display: flex; flex-direction: column; background: #F8FAF2">
+      <header style="height: 64px; flex: none; display: flex; align-items: center; gap: 4px; padding: 0 8px">
+        <button onClick="{{back}}" aria-label="Back to History" style="width: 48px; height: 48px; border: 0; border-radius: 24px; background: transparent; display: flex; align-items: center; justify-content: center; color: #1A1C18"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg></button>
+        <span style="font-size: 18px">History</span>
+      </header>
+      <div style="flex: 1; overflow-y: auto; padding: 8px 24px 24px; display: flex; flex-direction: column; gap: 24px">
+        <div style="display: flex; gap: 16px; align-items: center">
+          <div style="width: 56px; height: 56px; border-radius: 12px; background: {{sel.tintBg}}; color: {{sel.tintFg}}; display: flex; align-items: center; justify-content: center; font-size: 26px">{{sel.letter}}</div>
+          <div><div style="font-size: 22px">{{sel.crop}}</div><div style="font-size: 14px; color: #43483F">{{sel.varietyText}}</div></div>
+        </div>
+        <div class="kv">
+          <span class="k">Bed</span><span>{{sel.bed}}</span>
+          <span class="k">Plants</span><span>{{sel.plantsText}}</span>
+          <span class="k">Planted</span><span>{{sel.plantedLong}}</span>
+          <span class="k">Came out</span><span>{{sel.removedLong}}</span>
+          <span class="k">{{sel.spanLabel}}</span><span>{{sel.spanText}}</span>
+        </div>
+        <div style="border-top: 1px solid #DDE3D5; padding-top: 20px; display: flex; flex-direction: column; gap: 8px">
+          <div style="display: flex; align-items: center; justify-content: space-between">
+            <h2 style="margin: 0; font-size: 16px; font-weight: 500">Notes</h2>
+            <button onClick="{{editFromDetail}}" class="tb" style="color: #3B6939">{{sel.notesAction}}</button>
+          </div>
+          <sc-if value="{{sel.hasNotes}}" hint-placeholder-val="{{ true }}"><p style="margin: 0; font-size: 16px; line-height: 24px; white-space: pre-wrap">{{sel.notes}}</p></sc-if>
+          <sc-if value="{{sel.noNotes}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 14px; line-height: 20px; color: #43483F">Write how much it produced, when it peaked, any pests or problems, and if you'd grow it again.</p></sc-if>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <nav style="position: absolute; left: 0; right: 0; bottom: 0; height: 80px; background: #EEF2E8; display: flex; justify-content: space-around; align-items: center">
+    <sc-for list="{{tabs}}" as="t" hint-placeholder-count="2">
+      <button onClick="{{t.go}}" aria-current="{{t.current}}" style="width: 120px; border: 0; background: transparent; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 0; color: #1A1C18; font-size: 12px; font-weight: {{t.weight}}">
+        <span style="width: 64px; height: 32px; border-radius: 16px; background: {{t.pill}}; display: flex; align-items: center; justify-content: center">
+          <sc-if value="{{t.isGarden}}" hint-placeholder-val="{{ true }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V11"></path><path d="M12 11c0-4 3-6 7-6 0 4-3 6-7 6z"></path><path d="M12 14c0-3-2.5-5-6-5 0 3 2.5 5 6 5z"></path><path d="M5 21h14"></path></svg></sc-if>
+          <sc-if value="{{t.isHistory}}" hint-placeholder-val="{{ false }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.5-6"></path><path d="M3 4v4h4"></path><path d="M12 8v4l3 2"></path></svg></sc-if>
+        </span>
+        {{t.label}}
+      </button>
+    </sc-for>
+  </nav>
+
+  <sc-if value="{{hasScrim}}" hint-placeholder-val="{{ false }}">
+    <div onClick="{{closeSheet}}" style="position: absolute; inset: 0; background: rgba(26,28,24,0.32)"></div>
+  </sc-if>
+
+  <sc-if value="{{sheetDetails}}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; left: 0; right: 0; bottom: 0; background: #EEF2E8; border-radius: 28px 28px 0 0; padding: 12px 24px 24px; display: flex; flex-direction: column; gap: 20px">
+      <div style="align-self: center; width: 32px; height: 4px; border-radius: 2px; background: #73796E"></div>
+      <div style="display: flex; gap: 16px; align-items: center">
+        <div style="width: 56px; height: 56px; border-radius: 12px; background: {{sel.tintBg}}; color: {{sel.tintFg}}; display: flex; align-items: center; justify-content: center; font-size: 26px">{{sel.letter}}</div>
+        <div><div style="font-size: 22px">{{sel.crop}}</div><div style="font-size: 14px; color: #43483F">{{sel.varietyText}}</div></div>
+      </div>
+      <div class="kv">
+        <span class="k">Plants</span><span>{{sel.plantsText}}</span>
+        <span class="k">Planted</span><span>{{sel.plantedShort}}<span style="display: block; font-size: 14px; line-height: 20px; color: #43483F">{{sel.ago}}</span></span>
+      </div>
+      <button onClick="{{editFromSheet}}" style="border: 0; border-radius: 12px; background: #F8FAF2; padding: 12px 16px; text-align: left; display: flex; flex-direction: column; gap: 4px; color: #1A1C18">
+        <span style="display: flex; justify-content: space-between; width: 100%"><span style="font-size: 12px; font-weight: 500; color: #43483F">Notes</span><span style="font-size: 14px; font-weight: 500; color: #3B6939">{{sel.notesAction}}</span></span>
+        <span style="font-size: 14px; line-height: 20px; color: {{sel.previewColor}}; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden">{{sel.preview}}</span>
+      </button>
+      <div style="display: flex; justify-content: space-between">
+        <button onClick="{{openClear}}" class="tb" style="color: #A4161A">Clear square</button>
+        <button style="height: 40px; padding: 0 24px; border: 0; border-radius: 20px; background: #CDE8C4; font-size: 14px; font-weight: 500; color: #1A1C18">Edit</button>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{sheetClear}}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; left: 0; right: 0; bottom: 0; background: #EEF2E8; border-radius: 28px 28px 0 0; padding: 12px 24px 24px; display: flex; flex-direction: column; gap: 16px">
+      <div style="align-self: center; width: 32px; height: 4px; border-radius: 2px; background: #73796E"></div>
+      <h2 style="margin: 0; font-size: 24px; font-weight: 400">Clear this square?</h2>
+      <p style="margin: 0; font-size: 14px; line-height: 20px; color: #43483F">When did the {{sel.cropLower}} come out? It moves to History with your notes.</p>
+      <div style="margin-top: 8px">
+        <div style="position: relative; height: 56px; box-sizing: border-box; border: 1px solid #73796E; border-radius: 4px; display: flex; align-items: center; padding: 0 16px; font-size: 16px"><span class="lbl" style="background: #EEF2E8">Removal date</span>{{todayLong}}</div>
+        <div class="hint">Today · {{sel.daysSoFar}} in the ground</div>
+      </div>
+      <div style="margin-top: 8px">
+        <div style="position: relative; border: 1px solid #73796E; border-radius: 4px; padding: 16px 16px 12px"><span class="lbl" style="background: #EEF2E8">Notes (optional)</span>
+          <textarea value="{{draft}}" onChange="{{onDraft}}" maxlength="5000" rows="5" aria-label="Notes" placeholder="How did it do?" style="width: 100%; box-sizing: border-box; border: 0; outline: 0; resize: none; background: transparent; font-size: 16px; line-height: 24px; color: #1A1C18"></textarea>
+        </div>
+        <div class="hint">Write how much it produced, when it peaked, any pests or problems, and if you'd grow it again.</div>
+      </div>
+      <div style="display: flex; justify-content: flex-end; gap: 8px">
+        <button onClick="{{closeSheet}}" class="tb" style="color: #3B6939">Cancel</button>
+        <button onClick="{{confirmClear}}" class="tb" style="color: #A4161A">Clear</button>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{showNotes}}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; inset: 0; background: #F8FAF2; display: flex; flex-direction: column">
+      <header style="height: 64px; flex: none; display: flex; align-items: center; gap: 4px; padding: 0 12px 0 8px">
+        <button onClick="{{closeNotes}}" aria-label="Close without saving" style="width: 48px; height: 48px; border: 0; border-radius: 24px; background: transparent; display: flex; align-items: center; justify-content: center; color: #1A1C18"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+        <div style="flex: 1; min-width: 0"><div style="font-size: 18px">Notes</div><div class="one" style="font-size: 13px; color: #43483F">{{sel.subtitle}}</div></div>
+        <button onClick="{{saveNotes}}" style="height: 40px; padding: 0 20px; border: 0; border-radius: 20px; background: #3B6939; color: #FFFFFF; font-size: 14px; font-weight: 500">Save</button>
+      </header>
+      <div style="flex: 1; padding: 16px; display: flex; flex-direction: column">
+        <div style="position: relative; flex: 1; display: flex; border: 2px solid #3B6939; border-radius: 4px; padding: 16px"><span class="lbl" style="background: #F8FAF2; color: #3B6939">Notes</span>
+          <textarea value="{{draft}}" onChange="{{onDraft}}" maxlength="5000" aria-label="Notes" placeholder="How did it do?" style="flex: 1; border: 0; outline: 0; resize: none; background: transparent; font-size: 16px; line-height: 24px; color: #1A1C18"></textarea>
+        </div>
+        <div style="display: flex; gap: 16px; justify-content: space-between" class="hint"><span>Write how much it produced, when it peaked, any pests or problems, and if you'd grow it again.</span><span style="flex: none">{{counter}}</span></div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{hasToast}}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; left: 12px; right: 12px; bottom: 92px; min-height: 48px; box-sizing: border-box; padding: 14px 16px; border-radius: 8px; background: #2F312D; color: #F1F1EA; font-size: 14px; line-height: 20px">{{toast}}</div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+  const s = Object.assign({ tab: 'garden', screen: 'list', sheet: null, selId: null, notesFrom: null, query: '', draft: '', notes: {}, cleared: {}, toast: '' }, this.state || {});
+  const set = (p) => this.setState(Object.assign({}, s, p));
+  const TODAY = '2027-10-04';
+  const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const dt = (x) => { const a = x.split('-').map(Number); return new Date(a[0], a[1] - 1, a[2]); };
+  const fmt = (x, yr) => { const d = dt(x); return MON[d.getMonth()] + ' ' + d.getDate() + (yr ? ', ' + d.getFullYear() : ''); };
+  const diff = (a, b) => Math.round((dt(b) - dt(a)) / 86400000);
+  const nd = (n) => n === 1 ? '1 day' : n + ' days';
+  const TINTS = [['#CDE8C4','#0B2009'],['#D3E4F5','#0D2E4D'],['#F5D7E1','#4F1028'],['#E3DAF4','#2E1A5C'],['#F1E9B5','#3D3500'],['#C9EAE3','#0A3A33'],['#F6D9CB','#4E1C08'],['#E1E6C3','#2C3300']];
+  const CROPS = ['Lettuce','Kale','Bean','Zucchini','Basil','Tomato','Radish','Pea','Garlic'];
+  const BASE = [
+    { id: 'lettuce', crop: 'Lettuce', variety: 'Buttercrunch', bed: 'Bed 2', plants: 4, planted: '2027-09-10', removed: null, notes: '' },
+    { id: 'kale', crop: 'Kale', variety: 'Lacinato', bed: 'Back fence', plants: 1, planted: '2027-08-20', removed: null, notes: 'Cabbage worms on the lower leaves in mid September. Picked them off by hand every few days and it bounced back.' },
+    { id: 'bean', crop: 'Bean', variety: 'Provider', bed: 'Bed 2', plants: 9, planted: '2027-05-20', removed: '2027-08-30', notes: 'Two big flushes in July, then it tapered off. Plenty for freezing. Grow again.' },
+    { id: 'zuc', crop: 'Zucchini', variety: '', bed: 'Bed 1', plants: 1, planted: '2027-05-10', removed: '2027-07-28', notes: 'Squash vine borer got it by late July. Only two zucchini. Try row cover until it flowers.' },
+    { id: 'basil', crop: 'Basil', variety: 'Genovese', bed: 'Bed 1', plants: 4, planted: '2027-05-10', removed: '2027-09-02', notes: '' },
+    { id: 'cp', crop: 'Tomato', variety: 'Cherokee Purple', bed: 'Back fence', plants: 1, planted: '2027-05-03', removed: '2027-09-18', notes: 'Huge crop until blight hit in late August. Peaked the first two weeks of August. Stake earlier next year.\n\nGrow again, but give it more air.' },
+    { id: 'sun', crop: 'Tomato', variety: 'Sungold', bed: 'Back fence', plants: 1, planted: '2027-05-03', removed: '2027-10-01', notes: 'Best tomato we grew. The kids ate them off the vine from July to the first cold nights.' },
+    { id: 'rad', crop: 'Radish', variety: 'French Breakfast', bed: 'Herb bed', plants: 16, planted: '2027-03-20', removed: '2027-04-25', notes: 'Ready in five weeks. Sow a new row every two weeks instead of all at once.' },
+    { id: 'pea', crop: 'Pea', variety: 'Sugar Snap', bed: 'Bed 2', plants: 8, planted: '2027-03-15', removed: '2027-06-20', notes: 'Picked daily for three weeks in June, then the heat ended it. Plant two weeks earlier.' },
+    { id: 'gar', crop: 'Garlic', variety: 'Music', bed: 'Bed 1', plants: 9, planted: '2026-12-10', removed: '2027-07-02', notes: 'Planted late, still sized up well. Cured for three weeks in the garage.' }
+  ];
+  const all = BASE.map((p) => {
+    const removed = s.cleared[p.id] || p.removed;
+    const notes = s.notes[p.id] !== undefined ? s.notes[p.id] : p.notes;
+    const t = TINTS[CROPS.indexOf(p.crop) % TINTS.length];
+    const growing = !removed;
+    const end = removed || TODAY;
+    const span = diff(p.planted, end);
+    const sameYear = !removed || dt(removed).getFullYear() === dt(p.planted).getFullYear();
+    const meta = growing ? p.bed + ' · Since ' + fmt(p.planted) + ' · ' + nd(span) : p.bed + ' · ' + fmt(p.planted) + ' – ' + fmt(removed, !sameYear) + ' · ' + nd(span);
+    const firstLine = notes.split('\n')[0];
+    return Object.assign({}, p, { removed, notes, growing, span, meta, tintBg: t[0], tintFg: t[1], letter: p.crop[0],
+      title: p.variety ? p.crop + ' · ' + p.variety : p.crop,
+      note: notes ? firstLine : 'No notes yet', noteColor: notes ? '#1A1C18' : '#5C6157', noteStyle: notes ? 'normal' : 'italic',
+      open: () => set({ screen: 'detail', selId: p.id, toast: '' }) });
+  });
+  const q = s.query.trim().toLowerCase();
+  const hits = all.filter((p) => !q || p.crop.toLowerCase().includes(q) || p.variety.toLowerCase().includes(q));
+  const years = [];
+  hits.forEach((p) => { const y = String(dt(p.planted).getFullYear()); let g = years.find((x) => x.year === y); if (!g) { g = { year: y, rows: [] }; years.push(g); } g.rows.push(p); });
+  const selP = all.find((p) => p.id === s.selId) || all[0];
+  const sel = Object.assign({}, selP, {
+    cropLower: selP.crop.toLowerCase(), varietyText: selP.variety || 'No variety',
+    plantsText: selP.plants === 1 ? '1 plant' : selP.plants + ' plants',
+    plantedLong: fmt(selP.planted, true), plantedShort: fmt(selP.planted, true), ago: nd(diff(selP.planted, TODAY)) + ' ago',
+    removedLong: selP.growing ? 'Still growing' : fmt(selP.removed, true),
+    spanLabel: selP.growing ? 'Growing for' : 'Grew for', spanText: nd(selP.span), daysSoFar: nd(diff(selP.planted, TODAY)),
+    hasNotes: !!selP.notes, noNotes: !selP.notes, notesAction: selP.notes ? 'Edit notes' : 'Add notes',
+    preview: selP.notes || 'How much it produced, when it peaked, pests or problems.', previewColor: selP.notes ? '#1A1C18' : '#5C6157',
+    subtitle: selP.title + ' · ' + selP.bed
+  });
+  const squaresFor = (bed, cols, rows, map) => {
+    const out = [];
+    for (let i = 0; i < cols * rows; i++) {
+      const id = map[i]; const p = id && all.find((x) => x.id === id && x.growing);
+      out.push(p ? { letter: p.letter, bg: p.tintBg, fg: p.tintFg, aria: p.crop + ' in ' + bed, tap: () => set({ sheet: 'details', selId: p.id, toast: '' }) }
+                 : { letter: '', bg: '#DCCBB3', fg: '#1A1C18', aria: 'Empty square in ' + bed, tap: () => {} });
+    }
+    return out;
+  };
+  const beds = [
+    { name: 'Back fence', x: 40, y: 150, tagY: 128, cols: 6, squares: squaresFor('Back fence', 6, 2, { 1: 'kale' }) },
+    { name: 'Bed 2', x: 40, y: 330, tagY: 308, cols: 4, squares: squaresFor('Bed 2', 4, 3, { 5: 'lettuce' }) },
+    { name: 'Bed 1', x: 262, y: 330, tagY: 308, cols: 2, squares: squaresFor('Bed 1', 2, 4, {}) }
+  ];
+  const growingCount = all.filter((p) => p.growing).length;
+  const n = s.draft.length;
+  return {
+    showGarden: s.tab === 'garden', showList: s.tab === 'history' && s.screen === 'list', showDetail: s.tab === 'history' && s.screen === 'detail',
+    showNotes: s.screen === 'notes', yardSummary: '3 beds · ' + growingCount + ' planted', beds,
+    query: s.query, onQuery: (e) => set({ query: e.target.value }),
+    groups: years, noResults: hits.length === 0, sel, draft: s.draft, todayLong: fmt(TODAY, true),
+    counter: n > 4500 ? n.toLocaleString('en-US') + ' / 5,000' : '',
+    tabs: [
+      { label: 'Garden', isGarden: true, isHistory: false, go: () => set({ tab: 'garden', sheet: null, screen: 'list', toast: '' }) },
+      { label: 'History', isGarden: false, isHistory: true, go: () => set({ tab: 'history', sheet: null, screen: 'list', toast: '' }) }
+    ].map((t) => Object.assign(t, { pill: s.tab === t.label.toLowerCase() ? '#CDE8C4' : 'transparent', weight: s.tab === t.label.toLowerCase() ? 500 : 400, current: s.tab === t.label.toLowerCase() ? 'page' : 'false' })),
+    back: () => set({ screen: 'list' }),
+    hasScrim: !!s.sheet && s.screen !== 'notes', sheetDetails: s.sheet === 'details' && s.screen !== 'notes', sheetClear: s.sheet === 'clear',
+    closeSheet: () => set({ sheet: null }),
+    openClear: () => set({ sheet: 'clear', draft: sel.notes }),
+    onDraft: (e) => set({ draft: e.target.value }),
+    confirmClear: () => set({ sheet: null, cleared: Object.assign({}, s.cleared, { [sel.id]: TODAY }), notes: Object.assign({}, s.notes, { [sel.id]: s.draft }), toast: sel.crop + ' cleared. Find it in History.' }),
+    editFromDetail: () => set({ screen: 'notes', notesFrom: 'detail', draft: sel.notes }),
+    editFromSheet: () => set({ screen: 'notes', notesFrom: 'sheet', draft: sel.notes }),
+    closeNotes: () => set({ screen: s.notesFrom === 'detail' ? 'detail' : 'list' }),
+    saveNotes: () => set({ screen: s.notesFrom === 'detail' ? 'detail' : 'list', notes: Object.assign({}, s.notes, { [sel.id]: s.draft }) }),
+    hasToast: !!s.toast, toast: s.toast
+  };
+}
+}
+</script>
+</body>
+</html>

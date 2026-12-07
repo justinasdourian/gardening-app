@@ -1,0 +1,76 @@
+package com.gardeningapp.ui.history
+
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
+import com.gardeningapp.ui.theme.GardenTheme
+import kotlin.test.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+
+@RunWith(RobolectricTestRunner::class)
+class HistoryScreenTest {
+    @get:Rule
+    val composeRule = createComposeRule()
+
+    private var query = ""
+    private var openedId: Long? = null
+
+    private fun show(state: HistoryUiState) {
+        composeRule.setContent {
+            GardenTheme {
+                HistoryScreen(state = state, onQueryChange = { query = it }, onItemClick = { openedId = it })
+            }
+        }
+    }
+
+    @Test
+    fun `nothing grown yet explains what will show up, with no search`() {
+        show(HistoryUiState(isLoaded = true))
+
+        composeRule.onNodeWithText("Nothing grown yet").assertIsDisplayed()
+        composeRule.onNodeWithText("Search crops").assertDoesNotExist()
+    }
+
+    @Test
+    fun `rows sit under their year with their bed, dates and notes`() {
+        show(HistoryPreviewData.state)
+
+        composeRule.onNodeWithText("2027").assertIsDisplayed()
+        composeRule.onNodeWithText("Kale · Lacinato", substring = true).assertIsDisplayed()
+        composeRule.onNodeWithText("Back fence · Since Aug 20 · 45 days", substring = true).assertExists()
+        composeRule.onNodeWithText("Growing", substring = true).assertExists()
+        composeRule.onNodeWithText("Bed 1 · Dec 10 – Jul 2, 2027 · 204 days", substring = true).assertExists()
+        composeRule.onNodeWithText("No notes yet", substring = true).assertExists()
+    }
+
+    @Test
+    fun `tapping an item opens that planting`() {
+        show(HistoryPreviewData.state)
+
+        composeRule.onNodeWithText("Kale · Lacinato", substring = true).performClick()
+
+        assertEquals(1L, openedId)
+    }
+
+    @Test
+    fun `a search with no match says so`() {
+        show(HistoryUiState(isLoaded = true, query = "okra", hasHistory = true))
+
+        composeRule.onNodeWithText("No crops match “okra”").assertIsDisplayed()
+    }
+
+    @Test
+    fun `typing in the search field reports the text`() {
+        show(HistoryPreviewData.state)
+
+        composeRule.onNodeWithText("Search crops").performTextInput("kal")
+        composeRule.waitForIdle()
+
+        assertEquals("kal", query)
+    }
+}

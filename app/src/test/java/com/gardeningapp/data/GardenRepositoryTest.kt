@@ -72,7 +72,7 @@ class GardenRepositoryTest : DatabaseTestBase() {
     fun `clearing a square keeps its history and frees it`() = runTest {
         val lettuce = plant(row = 3, column = 1, crop = "Lettuce")
 
-        repo.clearSquare(lettuce, removedDate = july)
+        repo.clearSquare(lettuce, removedDate = july, notes = null)
         plant(row = 3, column = 1, crop = "Garlic", on = july)
 
         assertEquals(july, repo.getPlanting(lettuce)!!.removedDate)
@@ -85,9 +85,9 @@ class GardenRepositoryTest : DatabaseTestBase() {
     fun `clearing before the planted date or clearing twice fails`() = runTest {
         val peas = plant(crop = "Peas", on = july)
 
-        assertFailsWith<IllegalArgumentException> { repo.clearSquare(peas, removedDate = april) }
-        repo.clearSquare(peas, removedDate = july)
-        assertFailsWith<IllegalArgumentException> { repo.clearSquare(peas, removedDate = july) }
+        assertFailsWith<IllegalArgumentException> { repo.clearSquare(peas, removedDate = april, notes = null) }
+        repo.clearSquare(peas, removedDate = july, notes = null)
+        assertFailsWith<IllegalArgumentException> { repo.clearSquare(peas, removedDate = july, notes = null) }
     }
 
     @Test
@@ -107,7 +107,7 @@ class GardenRepositoryTest : DatabaseTestBase() {
         plant(column = 2, crop = "Basil")
         assertEquals(listOf("Tomatillo", "Tomato"), repo.suggestCropNames("TOM"))
 
-        repo.updatePlanting(typo, cropName = "Thyme", variety = null, plantCount = 1, plantedDate = april)
+        repo.updatePlanting(typo, cropName = "Thyme", variety = null, plantCount = 1, plantedDate = april, notes = null)
 
         assertEquals(listOf("Tomato"), repo.suggestCropNames("tom"))
         assertTrue(repo.suggestCropNames("%").isEmpty())
@@ -129,7 +129,14 @@ class GardenRepositoryTest : DatabaseTestBase() {
     fun `editing changes crop, variety, count and date but not the square`() = runTest {
         val id = plant(row = 5, column = 3, crop = "Carot", on = july)
 
-        repo.updatePlanting(id, cropName = "Carrot", variety = "Nantes", plantCount = 16, plantedDate = april)
+        repo.updatePlanting(
+            id,
+            cropName = "Carrot",
+            variety = "Nantes",
+            plantCount = 16,
+            plantedDate = april,
+            notes = null,
+        )
 
         val planting = repo.getPlanting(id)!!
         assertEquals("Carrot", planting.cropName)
