@@ -1,0 +1,113 @@
+package com.gardeningapp.ui.history
+
+import androidx.activity.ComponentActivity
+import androidx.compose.material3.Text
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isSelectable
+import androidx.compose.ui.test.junit4.StateRestorationTester
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
+import androidx.test.core.app.ApplicationProvider
+import com.gardeningapp.GardenApplication
+import com.gardeningapp.data.BedPlacement
+import com.gardeningapp.ui.app.GardenApp
+import com.gardeningapp.ui.theme.GardenTheme
+import java.time.LocalDate
+import kotlinx.coroutines.runBlocking
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+
+/** History as the app runs it: the real routes and view models on the app's own repository. */
+@RunWith(RobolectricTestRunner::class)
+class HistoryRouteTest {
+    @get:Rule
+    val composeRule = createAndroidComposeRule<ComponentActivity>()
+
+    private val restoration = StateRestorationTester(composeRule)
+
+    @Before
+    fun showHistory() {
+        val repository = ApplicationProvider.getApplicationContext<GardenApplication>().repository
+        runBlocking {
+            val bedId = repository.addBed("Back fence", 4, 4, BedPlacement(0, 0))
+            repository.plant(bedId, 0, 0, "Kale", "Lacinato", plantedDate = LocalDate.now().minusDays(5))
+        }
+        restoration.setContent {
+            GardenTheme {
+                GardenApp(garden = { Text("Map") }, history = { tabTaps -> HistoryRoute(tabTaps) })
+            }
+        }
+        pressTab("History")
+        await("Kale · Lacinato")
+    }
+
+    private fun pressTab(label: String) = composeRule.onNode(hasText(label) and isSelectable()).performClick()
+
+    private fun await(text: String) = composeRule.waitUntil(TIMEOUT_MILLIS) {
+        composeRule.onAllNodes(hasText(text, substring = true)).fetchSemanticsNodes().isNotEmpty()
+    }
+
+    private fun openDetails() {
+        composeRule.onNodeWithText("Kale · Lacinato", substring = true).performClick()
+        await("Still growing")
+    }
+
+    private fun pressBack() = composeRule.runOnUiThread { composeRule.activity.onBackPressedDispatcher.onBackPressed() }
+
+    @Test
+    fun `back from details returns to the list with the search still there`() {
+        composeRule.onNodeWithText("Search crops").performTextInput("kal")
+        openDetails()
+
+        pressBack()
+
+        await("Kale · Lacinato")
+        composeRule.onNodeWithText("kal").assertExists()
+        composeRule.onNodeWithText("Still growing").assertDoesNotExist()
+    }
+
+    @Test
+    fun `pressing the History tab shows the list again`() {
+        openDetails()
+        pressTab("Garden")
+
+        pressTab("History")
+
+        await("Kale · Lacinato")
+        composeRule.onNodeWithText("Still growing").assertDoesNotExist()
+    }
+
+    @Test
+    fun `open details survive the screen being recreated`() {
+        openDetails()
+
+        restoration.emulateSavedInstanceStateRestore()
+
+        await("Still growing")
+        composeRule.onNodeWithContentDescription("Back to History").assertExists()
+    }
+
+    @Test
+    fun `notes saved from details show on them`() {
+        openDetails()
+        composeRule.onNodeWithText("Add notes").performScrollTo().performClick()
+        await("How did it do?")
+        composeRule.onNodeWithText("How did it do?").performTextInput("Worms in September")
+
+        composeRule.onNodeWithText("Save").performClick()
+
+        await("Edit notes")
+        composeRule.onNodeWithText("Worms in September").assertExists()
+    }
+
+    private companion object {
+        const val TIMEOUT_MILLIS = 5_000L
+    }
+}

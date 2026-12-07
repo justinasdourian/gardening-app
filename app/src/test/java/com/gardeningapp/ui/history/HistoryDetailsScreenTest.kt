@@ -43,6 +43,12 @@ class HistoryDetailsScreenTest {
         composeRule.onNodeWithText("Sep 18, 2027").assertIsDisplayed()
         composeRule.onNodeWithText("Grew for").assertIsDisplayed()
         composeRule.onNodeWithText("138 days").assertIsDisplayed()
+    }
+
+    @Test
+    fun `back and the notes button report their presses`() {
+        show(HistoryPreviewData.entry)
+
         composeRule.onNodeWithText("Edit notes").performClick()
         composeRule.onNodeWithContentDescription("Back to History").performClick()
 

@@ -2,7 +2,6 @@ package com.gardeningapp.ui.history
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -29,26 +28,26 @@ fun HistoryRoute(
         viewModel.refreshToday()
         onPauseOrDispose {}
     }
-    var openPlantingId by rememberSaveable { mutableStateOf<Long?>(null) }
-    var seenTabTaps by rememberSaveable { mutableIntStateOf(tabTaps) }
-    LaunchedEffect(tabTaps) {
-        if (tabTaps != seenTabTaps) openPlantingId = null
-        seenTabTaps = tabTaps
-    }
-    BackHandler(enabled = openPlantingId != null) { openPlantingId = null }
+    var openedId by rememberSaveable { mutableStateOf<Long?>(null) }
+    var openedAtTabTaps by rememberSaveable { mutableIntStateOf(0) }
+    // Details opened before the last press of the History tab are closed.
+    val plantingId = openedId.takeIf { openedAtTabTaps == tabTaps }
+    BackHandler(enabled = plantingId != null) { openedId = null }
     // Keeps the list's scroll position and search text while details are open.
     val listState = rememberSaveableStateHolder()
-    val plantingId = openPlantingId
     if (plantingId == null) {
         listState.SaveableStateProvider("list") {
             HistoryScreen(
                 state = state,
                 onQueryChange = viewModel::updateQuery,
-                onItemClick = { openPlantingId = it },
+                onItemClick = {
+                    openedId = it
+                    openedAtTabTaps = tabTaps
+                },
                 modifier = modifier,
             )
         }
     } else {
-        HistoryDetailsRoute(plantingId, state.today, onBack = { openPlantingId = null }, modifier = modifier)
+        HistoryDetailsRoute(plantingId, onBack = { openedId = null }, modifier = modifier)
     }
 }

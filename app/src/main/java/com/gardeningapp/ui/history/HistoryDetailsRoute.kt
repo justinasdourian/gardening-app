@@ -8,16 +8,15 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.gardeningapp.ui.notes.NotesEditorRoute
-import java.time.LocalDate
 
 /** One planting's details wired to its view model, with the notes editor over them when it is open. */
 @Composable
 fun HistoryDetailsRoute(
     plantingId: Long,
-    today: LocalDate,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: HistoryDetailsViewModel = viewModel(
@@ -26,6 +25,10 @@ fun HistoryDetailsRoute(
     ),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    LifecycleResumeEffect(viewModel) {
+        viewModel.refreshToday()
+        onPauseOrDispose {}
+    }
     var isEditingNotes by rememberSaveable { mutableStateOf(false) }
     val currentOnBack by rememberUpdatedState(onBack)
     val isGone = state.isLoaded && state.entry == null
@@ -34,7 +37,7 @@ fun HistoryDetailsRoute(
     }
     HistoryDetailsScreen(
         entry = state.entry,
-        today = today,
+        today = state.today,
         onBack = onBack,
         onNotesClick = { isEditingNotes = true },
         modifier = modifier,

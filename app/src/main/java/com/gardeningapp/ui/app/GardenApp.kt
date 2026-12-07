@@ -27,8 +27,8 @@ import com.gardeningapp.ui.theme.GardenTheme
 
 /**
  * The app shell: the selected tab's screen over the tab bar. A tab that is switched away from keeps its saved
- * state, such as the map's zoom. [history] is told how often its tab was pressed. [garden] reports through its argument whether the bar should be out of its way.
- * See "App shell and tabs" in docs/decisions.md.
+ * state, such as the map's zoom. [garden] reports through its argument whether the bar should be out of its
+ * way, and [history] is told how often its tab was pressed. See "App shell and tabs" in docs/decisions.md.
  */
 @Composable
 fun GardenApp(

@@ -51,7 +51,6 @@ internal object HistoryPreviewData {
     val state = HistoryUiState(
         isLoaded = true,
         hasHistory = true,
-        today = LocalDate.of(2027, 10, 4),
         years = listOf(HistoryYear(2027, listOf(growing)), HistoryYear(2026, listOf(cleared))),
     )
 }

@@ -5,6 +5,7 @@ import com.gardeningapp.MainDispatcherRule
 import com.gardeningapp.data.BedPlacement
 import com.gardeningapp.data.DatabaseTestBase
 import com.gardeningapp.data.GardenRepository
+import java.time.Clock
 import java.time.LocalDate
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -27,7 +28,7 @@ class HistoryDetailsViewModelTest : DatabaseTestBase() {
     fun clearViewModels() = viewModels.clear()
 
     private fun details(repo: GardenRepository, plantingId: Long) =
-        HistoryDetailsViewModel(repo, plantingId).also { viewModels.put("details", it) }
+        HistoryDetailsViewModel(repo, plantingId, Clock.systemUTC()).also { viewModels.put("details", it) }
 
     @Test
     fun `notes saved elsewhere show up on the details`() = runTest {
