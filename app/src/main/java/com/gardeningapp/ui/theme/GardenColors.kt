@@ -12,6 +12,8 @@ data class GardenColors(
     /** The brand red where it isn't an error: the Garden header and the empty-state tomato. */
     val roma: Color,
     val greenZebra: Color,
+    val growingTag: Color,
+    val onGrowingTag: Color,
     val calyx: Color,
     val noticeIcon: Color,
     val soil: Color,

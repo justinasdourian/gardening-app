@@ -10,6 +10,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -24,8 +26,10 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import com.gardeningapp.R
 import com.gardeningapp.data.Planting
+import com.gardeningapp.ui.components.CropIcon
 import com.gardeningapp.ui.components.DateField
 import com.gardeningapp.ui.components.LabeledTextField
 import com.gardeningapp.ui.components.relativeDay
@@ -33,6 +37,7 @@ import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.theme.Spacing
 import java.time.LocalDate
 
+private val CropIconSize = 40.dp
 private const val NOTES_MIN_LINES = 5
 
 /** Asks when the crop came out, since clearing is often logged late, and for notes on how it did. */
@@ -95,12 +100,7 @@ private fun ClearSquareContent(
             .padding(start = Spacing.ExtraLarge, end = Spacing.ExtraLarge, bottom = Spacing.ExtraLarge),
         verticalArrangement = Arrangement.spacedBy(Spacing.Large),
     ) {
-        Text(stringResource(R.string.clear_title), style = MaterialTheme.typography.headlineSmall)
-        Text(
-            text = stringResource(R.string.clear_body, planting.cropName.lowercase()),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        ClearHeading(planting.cropName)
         DateField(
             label = stringResource(R.string.clear_removal_date),
             date = removedDate,
@@ -128,9 +128,27 @@ private fun ClearSquareContent(
             horizontalArrangement = Arrangement.spacedBy(Spacing.Small, Alignment.End),
         ) {
             TextButton(onClick = onCancel) { Text(stringResource(R.string.cancel)) }
-            TextButton(onClick = onConfirm) {
-                Text(stringResource(R.string.clear_confirm), color = MaterialTheme.colorScheme.error)
+            Button(
+                onClick = onConfirm,
+                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
+            ) {
+                Text(stringResource(R.string.clear_confirm))
             }
+        }
+    }
+}
+
+@Composable
+private fun ClearHeading(cropName: String) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.Large)) {
+        CropIcon(cropName, isPlanned = false, size = CropIconSize)
+        Column {
+            Text(stringResource(R.string.clear_title), style = MaterialTheme.typography.headlineSmall)
+            Text(
+                text = stringResource(R.string.clear_body, cropName.lowercase()),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }

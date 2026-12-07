@@ -87,10 +87,10 @@ private fun CropHeading(planting: Planting) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.Large)) {
         CropIcon(planting.cropName, isPlanned = false, size = CropIconSize)
         Column {
-            Text(planting.cropName, style = MaterialTheme.typography.titleLarge)
+            Text(planting.cropName, style = MaterialTheme.typography.headlineSmall)
             Text(
                 text = planting.variety ?: stringResource(R.string.details_no_variety),
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }

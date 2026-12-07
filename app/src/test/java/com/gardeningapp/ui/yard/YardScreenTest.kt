@@ -170,7 +170,7 @@ class YardScreenTest {
     fun `a planted square says how long ago it went in`() {
         showYard(YardPreviewData.state.copy(overlay = Overlay.Details(Square(1, 0, 0))))
 
-        composeRule.onNodeWithText("Planted").assertIsDisplayed()
+        composeRule.onNodeWithText("Planted ", substring = true).assertIsDisplayed()
         composeRule.onNodeWithText("46 days ago").assertIsDisplayed()
         composeRule.onNodeWithText("Clear square").assertExists()
     }
@@ -201,7 +201,7 @@ class YardScreenTest {
     fun `a planned square says how soon it goes in and offers to cancel the plan`() {
         showYard(YardPreviewData.state.copy(overlay = Overlay.Details(Square(1, 7, 0))))
 
-        composeRule.onNodeWithText("Planting on").assertIsDisplayed()
+        composeRule.onNodeWithText("Planned for ", substring = true).assertIsDisplayed()
         composeRule.onNodeWithText("In 72 days").assertIsDisplayed()
         composeRule.onNodeWithText("Cancel plan").assertExists()
     }

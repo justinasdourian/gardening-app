@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -17,6 +18,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.SuggestionChip
+import androidx.compose.material3.SuggestionChipDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberBottomSheetState
@@ -97,7 +99,7 @@ private fun PlantingFormContent(
     ) {
         Text(
             text = stringResource(if (form.isEditing) R.string.form_title_edit else R.string.form_title_plant),
-            style = MaterialTheme.typography.titleLarge,
+            style = MaterialTheme.typography.headlineSmall,
         )
         NameField(
             value = form.cropName,
@@ -168,7 +170,15 @@ private fun NameField(
         if (suggestions.isNotEmpty()) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.Small)) {
                 suggestions.forEach { suggestion ->
-                    SuggestionChip(onClick = { onValueChange(suggestion) }, label = { Text(suggestion) })
+                    SuggestionChip(
+                        onClick = { onValueChange(suggestion) },
+                        label = { Text(suggestion) },
+                        shape = CircleShape,
+                        colors = SuggestionChipDefaults.suggestionChipColors(
+                            containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                        ),
+                        border = null,
+                    )
                 }
             }
         }

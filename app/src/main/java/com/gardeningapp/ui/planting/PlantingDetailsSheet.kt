@@ -2,17 +2,21 @@ package com.gardeningapp.ui.planting
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -23,7 +27,8 @@ import androidx.compose.ui.unit.dp
 import com.gardeningapp.R
 import com.gardeningapp.data.Planting
 import com.gardeningapp.ui.components.CropIcon
-import com.gardeningapp.ui.components.DetailRow
+import com.gardeningapp.ui.components.Tag
+import com.gardeningapp.ui.components.TagKind
 import com.gardeningapp.ui.components.relativeDay
 import com.gardeningapp.ui.components.toDisplayString
 import com.gardeningapp.ui.theme.GardenTheme
@@ -47,6 +52,11 @@ fun PlantingDetailsSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         modifier = modifier,
+        // Fully expanded only: a half-open sheet would hide Clear and Edit.
+        sheetState = rememberBottomSheetState(
+            initialValue = SheetValue.Hidden,
+            enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
+        ),
         containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
     ) {
         PlantingDetails(planting, today, onEditClick, onClearClick, onNotesClick)
@@ -75,25 +85,15 @@ private fun PlantingDetails(
         ) {
             CropIcon(planting.cropName, isPlanned, CropIconSize)
             Column {
-                Text(planting.cropName, style = MaterialTheme.typography.titleLarge)
+                Text(planting.cropName, style = MaterialTheme.typography.headlineSmall)
                 Text(
                     text = planting.variety ?: stringResource(R.string.details_no_variety),
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         }
-        Column(verticalArrangement = Arrangement.spacedBy(Spacing.Small)) {
-            DetailRow(
-                label = stringResource(R.string.details_plants),
-                value = pluralStringResource(R.plurals.plant_count, planting.plantCount, planting.plantCount),
-            )
-            DetailRow(
-                label = stringResource(if (isPlanned) R.string.details_planting_on else R.string.details_planted),
-                value = planting.plantedDate.toDisplayString(),
-                subValue = relativeDay(planting.plantedDate, today),
-            )
-        }
+        PlantingTags(planting, today)
         NotesCard(notes = planting.notes, onClick = onNotesClick)
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -106,8 +106,25 @@ private fun PlantingDetails(
                     color = MaterialTheme.colorScheme.error,
                 )
             }
-            FilledTonalButton(onClick = onEditClick) { Text(stringResource(R.string.details_edit)) }
+            Button(onClick = onEditClick) { Text(stringResource(R.string.details_edit)) }
         }
+    }
+}
+
+/** When it went in or will, and how many plants. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun PlantingTags(planting: Planting, today: LocalDate) {
+    val isPlanned = planting.isPlanned(today)
+    val date = planting.plantedDate.toDisplayString()
+    val kind = if (isPlanned) TagKind.Plan else TagKind.Date
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(Spacing.Small),
+        verticalArrangement = Arrangement.spacedBy(Spacing.Small),
+    ) {
+        Tag(stringResource(if (isPlanned) R.string.details_planned_for else R.string.details_planted_on, date), kind)
+        Tag(relativeDay(planting.plantedDate, today), kind)
+        Tag(pluralStringResource(R.plurals.plant_count, planting.plantCount, planting.plantCount), TagKind.Count)
     }
 }
 
