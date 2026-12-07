@@ -15,6 +15,9 @@ From the [restyle tech spec](tech-spec-restyle.md). The restyle changes no data.
 - **Off-screen beds are measured but not placed**, so they aren't drawn. With 20 full beds on the Pixel 9 Pro XL, panning and button zoom stayed smooth, so the planned fallback, an `ImageBitmap` cache per crop, wasn't needed. A bed left unplaced also leaves the semantics tree, so tests can't find an off-screen bed by its description; taps are unaffected.
 - **`CropIcon`'s size is the drawing's side**, with a wash tile 1.25 times larger around it, matching the canvas's tile-to-icon proportions.
 - **A planned crop has no color at all**: every line is dashed Ink and highlights are left out. The icon canvas only hid the fills; the written rule wins.
+- **The header sets the status bar's icons itself**, white while it is red and dark again when it leaves the screen. Setting them from the app shell would need the shell to know about edit mode.
+- **A bed's name tag is one line of the name's style tall**, so it and its touch area grow with the phone's font size. A fixed 18 dp tag let large text hang out of it.
+- **The header keeps the full summary**, including the bed count the canvas leaves out. It sits beside the title when both fit and drops below when they don't.
 
 ## 2026-12-06: History details
 
