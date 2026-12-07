@@ -1,5 +1,7 @@
 package com.gardeningapp.ui.yard
 
+import androidx.lifecycle.ViewModelStore
+import com.gardeningapp.MainDispatcherRule
 import com.gardeningapp.R
 import com.gardeningapp.data.BedPlacement
 import com.gardeningapp.data.DatabaseTestBase
@@ -11,15 +13,12 @@ import java.time.ZoneOffset
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertNull
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.test.UnconfinedTestDispatcher
-import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
-import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -27,6 +26,11 @@ import org.robolectric.RobolectricTestRunner
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
 class YardRemovalTest : DatabaseTestBase() {
+    @get:Rule
+    val mainDispatcherRule = MainDispatcherRule()
+
+    private val viewModels = ViewModelStore()
+
     private val today = LocalDate.of(2026, 12, 5)
     private val clock = Clock.fixed(today.atStartOfDay(ZoneOffset.UTC).toInstant(), ZoneOffset.UTC)
 
@@ -36,16 +40,14 @@ class YardRemovalTest : DatabaseTestBase() {
 
     @Before
     fun createViewModel() = runTest {
-        Dispatchers.setMain(UnconfinedTestDispatcher())
         repo = GardenRepository(db)
         bedId = repo.addBed("Bed 1", rowCount = 4, columnCount = 4, placement = BedPlacement(0, 0))
         viewModel = YardViewModel(repo, clock)
+        viewModels.put("yard", viewModel)
     }
 
     @After
-    fun resetDispatcher() {
-        Dispatchers.resetMain()
-    }
+    fun clearViewModels() = viewModels.clear()
 
     private suspend fun awaitState(predicate: (YardUiState) -> Boolean): YardUiState =
         viewModel.uiState.first(predicate)

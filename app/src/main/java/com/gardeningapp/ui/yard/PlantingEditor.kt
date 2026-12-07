@@ -19,12 +19,13 @@ import kotlinx.coroutines.launch
 
 /**
  * The planting half of [YardViewModel]: opening squares, the plant and edit form, and clearing. It moves
- * [overlay] between the planting sheets and dialogs, and reads the current plantings through [plantingAt].
+ * [overlay] between the planting sheets and dialogs, posts notes to [message], and reads the current plantings through [plantingAt].
  */
 class PlantingEditor(
     private val repository: GardenRepository,
     private val scope: CoroutineScope,
     private val overlay: MutableStateFlow<Overlay>,
+    private val message: MutableStateFlow<YardMessage?>,
     private val today: () -> LocalDate,
     private val plantingAt: (Square) -> Planting?,
 ) {
@@ -135,6 +136,7 @@ class PlantingEditor(
                     repository.cancelPlan(planting.id, today())
                 } else {
                     repository.clearSquare(planting.id, clear.removedDate, clear.notes)
+                    message.value = YardMessage(R.string.message_crop_cleared, planting.cropName)
                 }
                 overlay.value = Overlay.None
             } catch (e: IllegalArgumentException) {

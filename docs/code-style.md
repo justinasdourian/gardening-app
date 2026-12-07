@@ -33,7 +33,8 @@ One name per concept, used the same way from the database to the UI. A new conce
 
 ## Structure
 
-- `data/` holds Room entities, DAOs, the database and `GardenRepository`. The UI uses `GardenRepository` and the models in `Models.kt` only, never entities or DAOs.
+- `data/` holds Room entities, DAOs, the database and `GardenRepository`. The UI uses `GardenRepository`, the models in `Models.kt` and the package's pure helpers (such as `CropNames`) only, never entities or DAOs.
+- `ui/app/` holds the app shell: the tab bar and which tab is showing.
 - `ui/<feature>/` has one package per feature. Each feature has:
   - `<Feature>Route`, the only composable that touches the view model.
   - `<Feature>Screen`, which is stateless and takes state and callbacks.

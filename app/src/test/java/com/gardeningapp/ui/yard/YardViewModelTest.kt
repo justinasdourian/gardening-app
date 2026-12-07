@@ -1,5 +1,7 @@
 package com.gardeningapp.ui.yard
 
+import androidx.lifecycle.ViewModelStore
+import com.gardeningapp.MainDispatcherRule
 import com.gardeningapp.R
 import com.gardeningapp.data.BedPlacement
 import com.gardeningapp.data.BedSquare
@@ -17,15 +19,12 @@ import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.test.UnconfinedTestDispatcher
-import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
-import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -33,6 +32,11 @@ import org.robolectric.RobolectricTestRunner
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
 class YardViewModelTest : DatabaseTestBase() {
+    @get:Rule
+    val mainDispatcherRule = MainDispatcherRule()
+
+    private val viewModels = ViewModelStore()
+
     private val today = LocalDate.of(2026, 12, 5)
     private val clock = Clock.fixed(today.atStartOfDay(ZoneOffset.UTC).toInstant(), ZoneOffset.UTC)
 
@@ -42,16 +46,14 @@ class YardViewModelTest : DatabaseTestBase() {
 
     @Before
     fun createViewModel() = runTest {
-        Dispatchers.setMain(UnconfinedTestDispatcher())
         repo = GardenRepository(db)
         bedId = repo.addBed("Bed 1", rowCount = 8, columnCount = 4, placement = BedPlacement(0, 0))
         viewModel = YardViewModel(repo, clock)
+        viewModels.put("yard", viewModel)
     }
 
     @After
-    fun resetDispatcher() {
-        Dispatchers.resetMain()
-    }
+    fun clearViewModels() = viewModels.clear()
 
     private fun square(row: Int, column: Int) = Square(bedId, row, column)
 
@@ -91,6 +93,18 @@ class YardViewModelTest : DatabaseTestBase() {
         assertEquals(today, form.plantedDate)
         assertEquals(1, form.plantCount)
         assertFalse(form.canSave)
+    }
+
+    @Test
+    fun `clearing a square says where the crop went`() = runTest {
+        plant(0, 0, "Garlic")
+        viewModel.selectSquare(square(0, 0))
+        viewModel.startClearing()
+
+        viewModel.confirmClear()
+
+        val message = awaitState { it.message != null }.message
+        assertEquals(YardMessage(R.string.message_crop_cleared, "Garlic"), message)
     }
 
     @Test
@@ -172,6 +186,7 @@ class YardViewModelTest : DatabaseTestBase() {
             override fun instant(): Instant = now
         }
         viewModel = YardViewModel(repo, movingClock)
+        viewModels.put("yard", viewModel)
         plant(7, 0, "Peas", plantedDate = today.plusDays(1))
         viewModel.selectSquare(square(7, 0))
         viewModel.startClearing()

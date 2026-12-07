@@ -1,0 +1,95 @@
+package com.gardeningapp.ui.history
+
+import androidx.lifecycle.ViewModelStore
+import com.gardeningapp.MainDispatcherRule
+import com.gardeningapp.data.BedPlacement
+import com.gardeningapp.data.DatabaseTestBase
+import com.gardeningapp.data.GardenRepository
+import java.time.Clock
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+import java.time.ZoneOffset
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.runTest
+import org.junit.After
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+
+@RunWith(RobolectricTestRunner::class)
+class HistoryViewModelTest : DatabaseTestBase() {
+    @get:Rule
+    val mainDispatcherRule = MainDispatcherRule()
+
+    private val viewModels = ViewModelStore()
+    private var today = LocalDate.of(2027, 5, 1)
+    private val clock = object : Clock() {
+        override fun getZone(): ZoneId = ZoneOffset.UTC
+
+        override fun withZone(zone: ZoneId): Clock = this
+
+        override fun instant(): Instant = today.atStartOfDay(ZoneOffset.UTC).toInstant()
+    }
+
+    private lateinit var repo: GardenRepository
+    private lateinit var viewModel: HistoryViewModel
+    private var bedId = 0L
+
+    @Before
+    fun createViewModel() = runTest {
+        repo = GardenRepository(db)
+        bedId = repo.addBed("Bed 1", rowCount = 4, columnCount = 4, placement = BedPlacement(0, 0))
+        viewModel = HistoryViewModel(repo, clock)
+        viewModels.put("history", viewModel)
+    }
+
+    @After
+    fun clearViewModels() = viewModels.clear()
+
+    private suspend fun plant(column: Int, crop: String, planted: LocalDate = today.minusDays(3)) {
+        repo.plant(bedId, 0, column, crop, variety = null, plantCount = 1, plantedDate = planted)
+    }
+
+    private suspend fun awaitState(predicate: (HistoryUiState) -> Boolean) = viewModel.uiState.first(predicate)
+
+    private fun HistoryUiState.crops() = years.flatMap { it.rows }.map { it.cropName }
+
+    @Test
+    fun `a garden with only plans has no history yet`() = runTest {
+        plant(0, "Peas", planted = today.plusDays(7))
+
+        val state = awaitState { it.isLoaded }
+
+        assertFalse(state.hasHistory)
+        assertEquals(emptyList(), state.years)
+    }
+
+    @Test
+    fun `searching narrows the list without emptying the history`() = runTest {
+        plant(0, "Kale")
+        plant(1, "Bean")
+        awaitState { it.crops().size == 2 }
+
+        viewModel.updateQuery("ka")
+
+        val state = awaitState { it.query == "ka" }
+        assertEquals(listOf("Kale"), state.crops())
+        assertTrue(state.hasHistory)
+    }
+
+    @Test
+    fun `a plan joins the history once its date arrives`() = runTest {
+        plant(0, "Peas", planted = today.plusDays(1))
+
+        today = today.plusDays(1)
+        viewModel.refreshToday()
+
+        assertEquals(listOf("Peas"), awaitState { it.hasHistory }.crops())
+    }
+}
