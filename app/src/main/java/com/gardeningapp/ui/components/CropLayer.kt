@@ -30,10 +30,8 @@ class CropLayer(
 
     val stroke: Stroke by lazy { cropStroke(lineWidth) }
 
-    /** The stroke of a planned crop, dashed like a sketch. Highlights stay solid. */
-    val plannedStroke: Stroke by lazy {
-        cropStroke(lineWidth, isDashed = role != CropLayerRole.Highlight)
-    }
+    /** The stroke of a planned crop, dashed like a sketch. */
+    val plannedStroke: Stroke by lazy { cropStroke(lineWidth, isDashed = true) }
 }
 
 /** The rounded line every crop drawing uses, [width] crop grid units wide. */

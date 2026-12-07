@@ -23,6 +23,7 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.gardeningapp.data.Bed
@@ -252,9 +253,10 @@ private fun BedLayer(
                 val x = (offset.x + corner.x * zoom).roundToInt()
                 val y = (offset.y + corner.y * zoom).roundToInt()
                 // A bed left unplaced isn't drawn, so a big yard costs only what is on screen.
-                val isInView = x - margin < constraints.maxWidth && x + placeable.width + margin > 0 &&
-                    y - margin < constraints.maxHeight && y + placeable.height + margin > 0
-                if (isInView) placeable.place(x, y)
+                val drawnAt = IntRect(IntOffset(x, y), IntSize(placeable.width, placeable.height))
+                if (isInView(drawnAt, IntSize(constraints.maxWidth, constraints.maxHeight), margin)) {
+                    placeable.place(x, y)
+                }
             }
         }
     }
