@@ -2,6 +2,10 @@
 
 Newest first. The designer records each approved design call here, with what was rejected and why, so later designs build on it instead of reopening it. Engineering decisions live in [decisions.md](decisions.md).
 
+## 2026-12-06: Notes save themselves
+
+Justin: notes should always be saved when the field is left. This replaces the explicit Save and the "Discard your changes?" question below. The notes editor saves on Save, close, back and leaving the app. The clear sheet saves its notes even when the square isn't cleared.
+
 ## 2026-12-06: Planting history tab
 
 Approved [design](https://claude.ai/artifact/GA67zhQtwR477yEXXagyja), source in [design/planting-history](design/planting-history/Main.dc.html). A bottom tab bar holds Garden and History, and hides while a bed is in edit mode. History lists plantings newest planted first under year headers, with search (crop and variety) above the list. A growing crop shows a "Growing" tag instead of an end date. A row opens full-screen details where only notes can change; clearing stays on the map (Justin: a Clear button in History details was rejected, since you rarely clear without seeing the bed). Notes use one full-screen editor with an explicit Save, reached from History details or a Notes card on the map's square sheet, and leaving with unsaved edits asks "Discard your changes?". Clear becomes a bottom sheet with the date and optional, prefilled notes; Cancel plan keeps its dialog with no notes. The square sheet's button stays "Edit", because it opens the planting form, not a save.

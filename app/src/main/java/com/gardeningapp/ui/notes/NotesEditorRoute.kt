@@ -12,13 +12,14 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
 import androidx.core.view.WindowCompat
+import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import java.util.UUID
 
 /**
  * Shows the notes editor for [plantingId] as a full-screen window above whatever is open, and calls [onClose]
- * when it is saved or discarded. Back asks before discarding edits.
+ * when it is closed. Save, close and back all save, and so does leaving the app.
  */
 @Composable
 fun NotesEditorRoute(plantingId: Long, onClose: () -> Unit, modifier: Modifier = Modifier) {
@@ -34,18 +35,18 @@ fun NotesEditorRoute(plantingId: Long, onClose: () -> Unit, modifier: Modifier =
     LaunchedEffect(state.isFinished) {
         if (state.isFinished) currentOnClose()
     }
+    LifecycleStartEffect(viewModel) {
+        onStopOrDispose { viewModel.saveDraft() }
+    }
     Dialog(
-        onDismissRequest = viewModel::requestClose,
+        onDismissRequest = viewModel::close,
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
     ) {
         LightSystemBars()
         NotesEditorScreen(
             state = state,
             onDraftChange = viewModel::updateDraft,
-            onSave = viewModel::save,
-            onClose = viewModel::requestClose,
-            onKeepEditing = viewModel::keepEditing,
-            onDiscard = viewModel::discard,
+            onClose = viewModel::close,
             modifier = modifier,
         )
     }
