@@ -3,6 +3,7 @@ package com.gardeningapp.ui.history
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import com.gardeningapp.ui.theme.GardenTheme
 import kotlin.test.assertEquals
@@ -17,11 +18,12 @@ class HistoryScreenTest {
     val composeRule = createComposeRule()
 
     private var query = ""
+    private var openedId: Long? = null
 
     private fun show(state: HistoryUiState) {
         composeRule.setContent {
             GardenTheme {
-                HistoryScreen(state = state, onQueryChange = { query = it })
+                HistoryScreen(state = state, onQueryChange = { query = it }, onItemClick = { openedId = it })
             }
         }
     }
@@ -44,6 +46,15 @@ class HistoryScreenTest {
         composeRule.onNodeWithText("Growing", substring = true).assertExists()
         composeRule.onNodeWithText("Bed 1 · Dec 10 – Jul 2, 2027 · 204 days", substring = true).assertExists()
         composeRule.onNodeWithText("No notes yet", substring = true).assertExists()
+    }
+
+    @Test
+    fun `tapping an item opens that planting`() {
+        show(HistoryPreviewData.state)
+
+        composeRule.onNodeWithText("Kale · Lacinato", substring = true).performClick()
+
+        assertEquals(1L, openedId)
     }
 
     @Test

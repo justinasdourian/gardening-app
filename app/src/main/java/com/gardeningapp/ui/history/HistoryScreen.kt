@@ -31,7 +31,12 @@ private val MessageMargin = 32.dp
 
 /** Every planting that has gone in the ground, newest first, with search above the list. */
 @Composable
-fun HistoryScreen(state: HistoryUiState, onQueryChange: (String) -> Unit, modifier: Modifier = Modifier) {
+fun HistoryScreen(
+    state: HistoryUiState,
+    onQueryChange: (String) -> Unit,
+    onItemClick: (plantingId: Long) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(modifier = Modifier.safeDrawingPadding()) {
             Column(
@@ -49,14 +54,14 @@ fun HistoryScreen(state: HistoryUiState, onQueryChange: (String) -> Unit, modifi
                 !state.isLoaded -> Unit
                 !state.hasHistory -> NothingGrown()
                 state.years.isEmpty() -> NoMatch(state.query)
-                else -> HistoryYears(state.years)
+                else -> HistoryYears(state.years, onItemClick)
             }
         }
     }
 }
 
 @Composable
-private fun HistoryYears(years: List<HistoryYear>) {
+private fun HistoryYears(years: List<HistoryYear>, onItemClick: (Long) -> Unit) {
     LazyColumn(modifier = Modifier.fillMaxSize()) {
         years.forEach { year ->
             item(key = "year-${year.year}") {
@@ -71,7 +76,7 @@ private fun HistoryYears(years: List<HistoryYear>) {
                     ),
                 )
             }
-            items(year.items, key = { it.plantingId }) { HistoryItemRow(it) }
+            items(year.items, key = { it.plantingId }) { HistoryItemRow(it, onClick = { onItemClick(it.plantingId) }) }
         }
     }
 }
@@ -128,7 +133,7 @@ private fun CenteredMessage(
 @Composable
 private fun HistoryScreenPreview() {
     GardenTheme {
-        HistoryScreen(state = HistoryPreviewData.state, onQueryChange = {})
+        HistoryScreen(state = HistoryPreviewData.state, onQueryChange = {}, onItemClick = {})
     }
 }
 
@@ -136,7 +141,7 @@ private fun HistoryScreenPreview() {
 @Composable
 private fun EmptyHistoryScreenPreview() {
     GardenTheme {
-        HistoryScreen(state = HistoryUiState(isLoaded = true), onQueryChange = {})
+        HistoryScreen(state = HistoryUiState(isLoaded = true), onQueryChange = {}, onItemClick = {})
     }
 }
 
@@ -144,6 +149,10 @@ private fun EmptyHistoryScreenPreview() {
 @Composable
 private fun NoMatchHistoryScreenPreview() {
     GardenTheme {
-        HistoryScreen(state = HistoryUiState(isLoaded = true, query = "okra", hasHistory = true), onQueryChange = {})
+        HistoryScreen(
+            state = HistoryUiState(isLoaded = true, query = "okra", hasHistory = true),
+            onQueryChange = {},
+            onItemClick = {},
+        )
     }
 }

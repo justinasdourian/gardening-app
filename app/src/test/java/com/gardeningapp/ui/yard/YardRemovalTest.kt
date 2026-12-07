@@ -177,7 +177,7 @@ class YardRemovalTest : DatabaseTestBase() {
 
         viewModel.startAddingBed()
 
-        assertEquals(Overlay.YardFull, viewModel.uiState.value.overlay)
+        awaitState { it.overlay == Overlay.YardFull }
     }
 
     @Test

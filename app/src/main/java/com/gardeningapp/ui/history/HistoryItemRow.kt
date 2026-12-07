@@ -1,6 +1,7 @@
 package com.gardeningapp.ui.history
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -16,7 +17,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -34,11 +34,11 @@ private const val STACKED_TAG_FONT_SCALE = 1.5f
 
 /** One planting: crop and variety, where and when it grew, and the first line of its notes. */
 @Composable
-fun HistoryItemRow(item: HistoryItem, modifier: Modifier = Modifier) {
+fun HistoryItemRow(item: HistoryItem, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .semantics(mergeDescendants = true) {}
+            .clickable(onClick = onClick)
             .padding(horizontal = Spacing.Large, vertical = Spacing.Medium),
         horizontalArrangement = Arrangement.spacedBy(Spacing.Large),
     ) {
@@ -121,5 +121,5 @@ private fun NotesLine(preview: String?) {
 @Preview
 @Composable
 private fun HistoryItemRowPreview() {
-    GardenTheme { HistoryItemRow(HistoryPreviewData.growing) }
+    GardenTheme { HistoryItemRow(HistoryPreviewData.growing, onClick = {}) }
 }

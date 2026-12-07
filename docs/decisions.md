@@ -2,6 +2,12 @@
 
 Newest first. Each entry records what we decided and why, so we don't relitigate it later.
 
+## 2026-12-06: History details
+
+- **The History tab keeps its own two-step stack**, a saved planting id plus a saved "editing notes" flag, with a `BackHandler`. No navigation library, per the app shell entry below.
+- **Any press of the History tab shows the list**, as the approved prototype does. Open details survive rotation and process death. `GardenApp` passes History a press count, and details show only while it matches the count they were opened at.
+- **Details have their own view model** following one planting, so saved notes show at once.
+
 ## 2026-12-06: App shell and tabs
 
 `GardenApp` is a `Scaffold` with a Material 3 `NavigationBar` and a `SaveableStateHolder` keyed by tab, so the map keeps its zoom and position across switches. System back on History returns to Garden. The bar hides while a bed's edit tray is open; the Garden tab reports that up.

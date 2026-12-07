@@ -1,5 +1,7 @@
 package com.gardeningapp.ui.history
 
+import com.gardeningapp.data.HistoryEntry
+import com.gardeningapp.data.Planting
 import java.time.LocalDate
 
 /** Realistic History content for previews. */
@@ -26,6 +28,24 @@ internal object HistoryPreviewData {
         removedDate = LocalDate.of(2027, 7, 2),
         daysInGround = 204,
         notesPreview = null,
+    )
+
+    val entry = HistoryEntry(
+        planting = Planting(
+            id = 3,
+            bedId = 1,
+            row = 0,
+            column = 0,
+            cropId = 6,
+            cropName = "Tomato",
+            variety = "Cherokee Purple",
+            plantCount = 1,
+            plantedDate = LocalDate.of(2027, 5, 3),
+            removedDate = LocalDate.of(2027, 9, 18),
+            notes = "Huge crop until blight hit in late August.\n\nGrow again, but give it more air.",
+            isCanceled = false,
+        ),
+        bedName = "Back fence",
     )
 
     val state = HistoryUiState(

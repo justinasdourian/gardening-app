@@ -331,7 +331,7 @@ class YardViewModelTest : DatabaseTestBase() {
         viewModel.addBed(near = YardCell(0, 0))
 
         assertEquals(1, repo.observeYard().first().size)
-        assertIs<Overlay.AddBed>(viewModel.uiState.value.overlay)
+        awaitState { it.overlay is Overlay.AddBed }
     }
 
     @Test
@@ -346,18 +346,20 @@ class YardViewModelTest : DatabaseTestBase() {
     private suspend fun addSecondBed(x: Int = 10, rows: Int = 4, columns: Int = 4): Long =
         repo.addBed("Bed 2", rows, columns, BedPlacement(x, 0))
 
-    private fun editing(): YardMode.Editing = assertIs<YardMode.Editing>(viewModel.uiState.value.mode)
+    // The state is combined across threads, so wait for it rather than read it straight after an action.
+    private suspend fun awaitEditing(predicate: (YardMode.Editing) -> Boolean) {
+        awaitState { state -> (state.mode as? YardMode.Editing)?.let(predicate) == true }
+    }
 
     @Test
     fun `selecting a bed opens it for editing and finishing returns to the garden`() = runTest {
         awaitState { it.beds.isNotEmpty() }
 
         viewModel.editBed(bedId)
-        assertEquals(bedId, editing().bedId)
-        assertEquals("Bed 1", viewModel.uiState.value.editingBed?.name)
+        awaitState { it.editingBed?.name == "Bed 1" }
 
         viewModel.finishEditing()
-        assertEquals(YardMode.Garden, viewModel.uiState.value.mode)
+        awaitState { it.mode == YardMode.Garden }
     }
 
     @Test
@@ -368,7 +370,7 @@ class YardViewModelTest : DatabaseTestBase() {
 
         viewModel.editBed(other)
 
-        assertEquals(other, editing().bedId)
+        awaitEditing { it.bedId == other }
     }
 
     @Test
@@ -388,10 +390,10 @@ class YardViewModelTest : DatabaseTestBase() {
         viewModel.editBed(bedId)
 
         viewModel.dragBed(bedId, BedPlacement(4, 0))
-        assertEquals(BedDrag(BedPlacement(4, 0), isValid = true), editing().drag)
+        awaitEditing { it.drag == BedDrag(BedPlacement(4, 0), isValid = true) }
 
         viewModel.dragBed(bedId, BedPlacement(8, 0))
-        assertEquals(BedDrag(BedPlacement(8, 0), isValid = false), editing().drag)
+        awaitEditing { it.drag == BedDrag(BedPlacement(8, 0), isValid = false) }
     }
 
     @Test
@@ -402,8 +404,9 @@ class YardViewModelTest : DatabaseTestBase() {
 
         viewModel.dropBed()
 
-        val state =
-            awaitState { state -> state.beds.single().placement == BedPlacement(20, 5) && editing().drag == null }
+        val state = awaitState {
+            it.beds.single().placement == BedPlacement(20, 5) && (it.mode as? YardMode.Editing)?.drag == null
+        }
         assertNull(state.message)
     }
 
@@ -466,7 +469,7 @@ class YardViewModelTest : DatabaseTestBase() {
         viewModel.editBed(bedId)
 
         viewModel.startRenamingBed()
-        assertEquals(Overlay.RenameBed(bedId, "Bed 1"), viewModel.uiState.value.overlay)
+        awaitState { it.overlay == Overlay.RenameBed(bedId, "Bed 1") }
         viewModel.updateRename("  Garlic bed ")
         viewModel.confirmRename()
 
@@ -482,7 +485,7 @@ class YardViewModelTest : DatabaseTestBase() {
 
         viewModel.confirmRename()
 
-        assertIs<Overlay.RenameBed>(viewModel.uiState.value.overlay)
+        awaitState { it.overlay is Overlay.RenameBed }
         assertEquals("Bed 1", repo.observeYard().first().single().name)
     }
 
