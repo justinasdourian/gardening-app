@@ -12,5 +12,7 @@ The app on the phone holds Justin's own garden. Before a step that changes data,
 3. Clear old logs (`adb logcat -c`), launch the app, and walk the changed flow, including its empty state.
 4. Screenshot each step with `adb shell screencap -p /sdcard/shot.png` then `adb pull /sdcard/shot.png`. Don't pipe `exec-out` to a file in PowerShell: it re-encodes the bytes and corrupts the PNG. Look at every screenshot.
 5. Check `adb logcat -d *:E` for crashes and ANRs.
-6. Repeat the changed screens at the largest font scale (`adb shell settings put system font_scale 2.0`, the top setting on Android 14 and later). Labels must not wrap or clip. Always reset to `1.0` afterwards, even if a step failed: this is Justin's own phone.
+6. Repeat the changed screens at the largest font scale (`adb shell settings put system font_scale 2.0`, the top setting on Android 14 and later). Labels must not wrap or clip. Read his own setting first (`adb shell settings get system font_scale`, not always `1.0`) and put that value back afterwards, even if a step failed: this is Justin's own phone.
 7. Post what you checked and every screenshot in the thread, with any gap against the design. The designer signs off from these.
+
+Don't screenshot Justin's home screen: it shows his photo and his apps. To check the launcher icon and label, search the app drawer (`adb shell input keyevent KEYCODE_ALL_APPS`, then `input text Garden`). If another change is waiting on the phone, pull its APK first (`adb shell pm path com.gardeningapp`) and reinstall it when you finish.
