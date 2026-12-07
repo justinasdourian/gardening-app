@@ -48,7 +48,7 @@ fun YardBed(
     val plannedMark = MaterialTheme.colorScheme.onSurfaceVariant
     val cropOutline = MaterialTheme.colorScheme.error
     val sealStyle = MaterialTheme.typography.headlineLarge.copy(fontWeight = FontWeight.ExtraBold)
-    val paint = remember(colors, textMeasurer, sealStyle) {
+    val paint = remember(colors, sealWash, plannedMark, cropOutline, textMeasurer, sealStyle) {
         BedPaint(colors, sealWash, plannedMark, cropOutline, textMeasurer, sealStyle)
     }
     val crops = remember(plantings, today) {

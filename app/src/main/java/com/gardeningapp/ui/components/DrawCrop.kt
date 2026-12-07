@@ -19,15 +19,21 @@ private val SealPlannedStroke by lazy { cropStroke(SEAL_LINE, isDashed = true) }
 private val SealInnerStroke by lazy { cropStroke(SEAL_INNER_LINE) }
 
 /**
- * Draws [art] into the square of side [size] pixels at [topLeft]. A planned crop is a dashed sketch with no
- * fills. [showDetail] is false for icons too small for inner lines and highlights.
+ * Draws [art] into the square of side [size] pixels at [topLeft]. A planned crop is a dashed Ink sketch with no
+ * color: no fills and no highlights. [showDetail] is false for icons too small for inner lines and highlights.
  */
 fun DrawScope.drawCrop(art: CropArt, topLeft: Offset, size: Float, isPlanned: Boolean, showDetail: Boolean) {
     onCropGrid(topLeft, size) {
         for (layer in art.layers) {
             if (!showDetail && layer.role != CropLayerRole.Body) continue
-            if (!isPlanned) layer.fill?.let { drawPath(layer.path, it) }
-            drawPath(layer.path, layer.line, style = if (isPlanned) layer.plannedStroke else layer.stroke)
+            if (isPlanned) {
+                if (layer.role != CropLayerRole.Highlight) {
+                    drawPath(layer.path, CropPalette.Line, style = layer.plannedStroke)
+                }
+            } else {
+                layer.fill?.let { drawPath(layer.path, it) }
+                drawPath(layer.path, layer.line, style = layer.stroke)
+            }
         }
     }
 }
