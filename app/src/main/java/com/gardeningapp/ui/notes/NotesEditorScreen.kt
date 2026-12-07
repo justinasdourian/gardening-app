@@ -26,6 +26,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import com.gardeningapp.R
 import com.gardeningapp.data.GardenRepository
@@ -60,7 +61,7 @@ fun NotesEditorScreen(
 @Composable
 private fun NotesEditorHeader(state: NotesEditorUiState, onSave: () -> Unit, onClose: () -> Unit) {
     Row(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.Small),
+        modifier = Modifier.fillMaxWidth().padding(start = Spacing.Small, end = Spacing.Medium),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Spacing.ExtraSmall),
     ) {
@@ -74,6 +75,7 @@ private fun NotesEditorHeader(state: NotesEditorUiState, onSave: () -> Unit, onC
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
         }
         Button(onClick = onSave, enabled = state.isLoaded && !state.isSaving) {
