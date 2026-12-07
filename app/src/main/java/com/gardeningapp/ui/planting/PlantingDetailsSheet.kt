@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
@@ -62,7 +64,10 @@ private fun PlantingDetails(
 ) {
     val isPlanned = planting.isPlanned(today)
     Column(
-        modifier = Modifier.padding(start = Spacing.ExtraLarge, end = Spacing.ExtraLarge, bottom = Spacing.ExtraLarge),
+        // Large text can make the sheet taller than the screen, and Clear and Edit sit at the bottom.
+        modifier = Modifier
+            .verticalScroll(rememberScrollState())
+            .padding(start = Spacing.ExtraLarge, end = Spacing.ExtraLarge, bottom = Spacing.ExtraLarge),
         verticalArrangement = Arrangement.spacedBy(Spacing.ExtraLarge),
     ) {
         Row(
