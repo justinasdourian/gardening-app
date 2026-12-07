@@ -4,6 +4,7 @@ import com.gardeningapp.R
 import com.gardeningapp.data.GardenRepository
 import com.gardeningapp.data.Planting
 import com.gardeningapp.data.SquareOccupiedException
+import com.gardeningapp.data.limitNotes
 import com.gardeningapp.ui.planting.PlantingForm
 import com.gardeningapp.ui.planting.Square
 import com.gardeningapp.ui.planting.defaultRemovalDate
@@ -96,8 +97,19 @@ class PlantingEditor(
             planting.square,
             removalDate,
             latestDate = removalDate,
+            notes = planting.notes.orEmpty(),
             isCancelingPlan = planting.isPlanned(today),
         )
+    }
+
+    /** Opens the full-screen notes editor for the open square. */
+    fun startEditingNotes() {
+        val planting = detailsPlanting() ?: return
+        overlay.value = Overlay.Notes(planting.square)
+    }
+
+    fun updateClearNotes(notes: String) {
+        overlay.update { if (it is Overlay.Clear) it.copy(notes = limitNotes(notes)) else it }
     }
 
     fun cancelClearing() {
@@ -122,7 +134,7 @@ class PlantingEditor(
                 if (clear.isCancelingPlan) {
                     repository.cancelPlan(planting.id, today())
                 } else {
-                    repository.clearSquare(planting.id, clear.removedDate, planting.notes)
+                    repository.clearSquare(planting.id, clear.removedDate, clear.notes)
                 }
                 overlay.value = Overlay.None
             } catch (e: IllegalArgumentException) {

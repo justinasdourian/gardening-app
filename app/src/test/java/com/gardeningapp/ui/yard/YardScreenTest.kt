@@ -94,14 +94,21 @@ class YardScreenTest {
     }
 
     @Test
-    fun `the clear dialog asks when the crop came out`() {
+    fun `the clear sheet asks when the crop came out and for notes`() {
         val state = YardPreviewData.state.copy(
-            overlay = Overlay.Clear(Square(1, 0, 0), YardPreviewData.today, YardPreviewData.today),
+            overlay = Overlay.Clear(
+                Square(1, 0, 0),
+                YardPreviewData.today,
+                YardPreviewData.today,
+                notes = "Small bulbs",
+            ),
         )
 
         showYard(state)
 
         composeRule.onNodeWithText("When did the garlic come out?", substring = true).assertIsDisplayed()
+        composeRule.onNodeWithText("Notes (optional)").assertIsDisplayed()
+        composeRule.onNodeWithText("Small bulbs").assertIsDisplayed()
         composeRule.onNodeWithText("Dec 5, 2026").assertIsDisplayed()
         composeRule.onNodeWithText("Today · 46 days in the ground").assertIsDisplayed()
     }
@@ -109,7 +116,12 @@ class YardScreenTest {
     @Test
     fun `clearing a planned crop cancels the plan without asking for a date`() {
         val state = YardPreviewData.state.copy(
-            overlay = Overlay.Clear(Square(1, 7, 0), LocalDate.of(2027, 2, 15), LocalDate.of(2027, 2, 15)),
+            overlay = Overlay.Clear(
+                Square(1, 7, 0),
+                LocalDate.of(2027, 2, 15),
+                LocalDate.of(2027, 2, 15),
+                isCancelingPlan = true,
+            ),
         )
 
         showYard(state)
@@ -126,6 +138,28 @@ class YardScreenTest {
         composeRule.onNodeWithText("Planted").assertIsDisplayed()
         composeRule.onNodeWithText("46 days ago").assertIsDisplayed()
         composeRule.onNodeWithText("Clear square").assertExists()
+    }
+
+    @Test
+    fun `a square without notes offers to add them`() {
+        showYard(YardPreviewData.state.copy(overlay = Overlay.Details(Square(1, 0, 0))))
+
+        composeRule.onNodeWithText("Add notes").assertExists()
+    }
+
+    @Test
+    fun `a square with notes shows them and offers to edit`() {
+        val withNotes = YardPreviewData.state.copy(
+            plantings = YardPreviewData.state.plantings.mapValues { (_, squares) ->
+                squares.mapValues { (_, planting) -> planting.copy(notes = "Tiny bulbs, plant earlier") }
+            },
+            overlay = Overlay.Details(Square(1, 0, 0)),
+        )
+
+        showYard(withNotes)
+
+        composeRule.onNodeWithText("Tiny bulbs, plant earlier").assertExists()
+        composeRule.onNodeWithText("Edit notes").assertExists()
     }
 
     @Test

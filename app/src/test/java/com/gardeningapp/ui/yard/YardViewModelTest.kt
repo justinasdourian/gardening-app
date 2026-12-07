@@ -187,6 +187,46 @@ class YardViewModelTest : DatabaseTestBase() {
     }
 
     @Test
+    fun `the clear sheet starts with the notes so far and saves the edited notes`() = runTest {
+        repo.plant(bedId, 3, 3, "Lettuce", null, 1, today.minusDays(50), notes = "Bolted early")
+        awaitState { it.plantingAt(square(3, 3)) != null }
+        viewModel.selectSquare(square(3, 3))
+        viewModel.startClearing()
+        val clear = assertIs<Overlay.Clear>(awaitState { it.overlay is Overlay.Clear }.overlay)
+        assertEquals("Bolted early", clear.notes)
+
+        viewModel.updateClearNotes("Bolted early. Plant in fall.")
+        viewModel.confirmClear()
+
+        awaitState { it.overlay == Overlay.None }
+        assertEquals("Bolted early. Plant in fall.", repo.getSquareHistory(bedId, 3, 3).single().notes)
+    }
+
+    @Test
+    fun `notes typed into the clear sheet stop at the limit`() = runTest {
+        plant(3, 3, "Lettuce", plantedDate = today.minusDays(50))
+        viewModel.selectSquare(square(3, 3))
+        viewModel.startClearing()
+        awaitState { it.overlay is Overlay.Clear }
+
+        viewModel.updateClearNotes("a".repeat(5_001))
+
+        val clear =
+            assertIs<Overlay.Clear>(awaitState { (it.overlay as? Overlay.Clear)?.notes?.isNotEmpty() == true }.overlay)
+        assertEquals(5_000, clear.notes.length)
+    }
+
+    @Test
+    fun `the notes card opens the notes editor for that square`() = runTest {
+        plant(3, 3, "Lettuce")
+        viewModel.selectSquare(square(3, 3))
+
+        viewModel.startEditingNotes()
+
+        assertEquals(Overlay.Notes(square(3, 3)), awaitState { it.overlay is Overlay.Notes }.overlay)
+    }
+
+    @Test
     fun `clearing a planned planting starts at its planned date`() = runTest {
         val planned = today.plusDays(70)
         plant(7, 0, "Peas", plantedDate = planned)
