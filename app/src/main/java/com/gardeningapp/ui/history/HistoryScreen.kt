@@ -3,14 +3,14 @@ package com.gardeningapp.ui.history
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Icon
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -18,15 +18,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.gardeningapp.R
-import com.gardeningapp.ui.app.GardenTab
+import com.gardeningapp.ui.components.DashedTomato
 import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.theme.Spacing
 
-private val EmptyIconSize = 56.dp
+private val YearRuleThickness = 2.dp
 private val MessageMargin = 32.dp
 
 /** Every planting that has gone in the ground, newest first, with search above the list. */
@@ -45,7 +46,7 @@ fun HistoryScreen(
             ) {
                 Text(
                     text = stringResource(R.string.tab_history),
-                    style = MaterialTheme.typography.titleLarge,
+                    style = MaterialTheme.typography.headlineLarge,
                     modifier = Modifier.padding(horizontal = Spacing.ExtraSmall),
                 )
                 if (state.hasHistory) HistorySearchField(state.query, onQueryChange)
@@ -64,20 +65,26 @@ fun HistoryScreen(
 private fun HistoryYears(years: List<HistoryYear>, onItemClick: (Long) -> Unit) {
     LazyColumn(modifier = Modifier.fillMaxSize()) {
         years.forEach { year ->
-            item(key = "year-${year.year}") {
-                Text(
-                    text = year.year.toString(),
-                    style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(
-                        start = Spacing.Large,
-                        top = Spacing.Large,
-                        bottom = Spacing.ExtraSmall,
-                    ),
-                )
-            }
+            item(key = "year-${year.year}") { YearHeading(year.year) }
             items(year.items, key = { it.plantingId }) { HistoryItemRow(it, onClick = { onItemClick(it.plantingId) }) }
         }
+    }
+}
+
+@Composable
+private fun YearHeading(year: Int) {
+    Row(
+        modifier = Modifier.padding(start = Spacing.Large, top = Spacing.Large, end = Spacing.Large),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Spacing.Medium),
+    ) {
+        Text(
+            text = year.toString(),
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.ExtraBold,
+            color = GardenTheme.colors.roma,
+        )
+        HorizontalDivider(thickness = YearRuleThickness)
     }
 }
 
@@ -88,12 +95,7 @@ private fun ColumnScope.NothingGrown() {
         body = stringResource(R.string.history_empty_body),
         modifier = Modifier.weight(1f),
     ) {
-        Icon(
-            imageVector = GardenTab.History.icon,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.size(EmptyIconSize),
-        )
+        DashedTomato()
     }
 }
 

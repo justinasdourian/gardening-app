@@ -1,6 +1,5 @@
 package com.gardeningapp.ui.history
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -8,25 +7,25 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.gardeningapp.R
 import com.gardeningapp.ui.components.CropIcon
+import com.gardeningapp.ui.components.Tag
+import com.gardeningapp.ui.components.TagKind
 import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.theme.Spacing
 
-private val CropIconSize = 44.dp
+private val CropIconSize = 38.dp
 
 /** From this font scale up, the "Growing" tag gets its own line so it doesn't squeeze the crop's name. */
 private const val STACKED_TAG_FONT_SCALE = 1.5f
@@ -56,34 +55,34 @@ fun HistoryItemRow(item: HistoryItem, onClick: () -> Unit, modifier: Modifier = 
 
 @Composable
 private fun TitleLine(item: HistoryItem) {
-    val title = item.variety
-        ?.let { stringResource(R.string.history_title_with_variety, item.cropName, it) }
-        ?: item.cropName
     val isGrowing = item.removedDate == null
     val isStacked = LocalDensity.current.fontScale >= STACKED_TAG_FONT_SCALE
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.Small)) {
+    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.Small)) {
         Text(
-            text = title,
-            style = MaterialTheme.typography.bodyLarge,
+            text = item.cropName,
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.alignByBaseline(),
         )
-        if (isGrowing && !isStacked) GrowingTag()
+        Text(
+            text = item.variety.orEmpty(),
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = FontWeight.Medium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f).alignByBaseline(),
+        )
+        if (isGrowing && !isStacked) GrowingTag(Modifier.alignByBaseline())
     }
     if (isGrowing && isStacked) GrowingTag()
 }
 
 @Composable
-private fun GrowingTag() {
-    Text(
-        text = stringResource(R.string.history_growing),
-        style = MaterialTheme.typography.labelMedium,
-        color = MaterialTheme.colorScheme.onSecondaryContainer,
-        modifier = Modifier
-            .background(MaterialTheme.colorScheme.secondaryContainer, CircleShape)
-            .padding(horizontal = Spacing.Small, vertical = Spacing.ExtraSmall),
-    )
+private fun GrowingTag(modifier: Modifier = Modifier) {
+    Tag(stringResource(R.string.history_growing), TagKind.Growing, modifier)
 }
 
 /** "Back fence · Since Aug 20 · 45 days", or "Back fence · May 3 – Sep 18 · 138 days" once cleared. */
@@ -104,7 +103,6 @@ private fun NotesLine(preview: String?) {
     Text(
         text = preview ?: stringResource(R.string.history_no_notes),
         style = MaterialTheme.typography.bodyMedium,
-        fontStyle = if (preview == null) FontStyle.Italic else FontStyle.Normal,
         color = if (preview == null) colors.onSurfaceVariant else colors.onSurface,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,

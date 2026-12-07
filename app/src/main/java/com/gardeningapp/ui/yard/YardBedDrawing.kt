@@ -7,6 +7,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
@@ -14,6 +15,7 @@ import com.gardeningapp.data.Bed
 import com.gardeningapp.data.BedSquare
 import com.gardeningapp.data.YardGeometry
 import com.gardeningapp.ui.components.CropArt
+import com.gardeningapp.ui.components.drawCalyx
 import com.gardeningapp.ui.components.drawCrop
 import com.gardeningapp.ui.components.drawSeal
 import com.gardeningapp.ui.theme.GardenColors
@@ -43,11 +45,33 @@ private const val SQUARE_CORNER_PER_FOOT = 0.08f
 private const val ICON_PER_SQUARE = 0.76f
 private const val LIP_PER_FOOT = 0.07f
 
+/** The share of the plant animation spent on the calyx popping up, before the crop fills in. */
+private const val CALYX_PART = 0.4f
+private const val CALYX_PER_SQUARE = 0.6f
+
 /**
  * The wood frame's width on each side of a bed drawn at [zoom] pixels per foot, at least [minPadding]. Touch
  * handling uses it too, so a tap lands on the square it was drawn on.
  */
 internal fun framePadding(zoom: Float, minPadding: Float): Float = maxOf(minPadding, zoom * FRAME_PADDING_PER_FOOT)
+
+/**
+ * Where the middle of [square] is drawn, in pixels from the yard's origin. The frame squeezes a bed's squares
+ * inward, so this isn't the middle of the yard cell.
+ */
+internal fun squareCenter(bed: Bed, square: BedSquare, zoom: Float, minPadding: Float): Offset {
+    val footprint = bed.footprint
+    val cell = YardGeometry.squareToYardCell(bed.rowCount, bed.columnCount, bed.placement, square.row, square.column)
+    val frame = framePadding(zoom, minPadding)
+
+    fun along(start: Int, length: Int, index: Int): Float =
+        start * zoom + frame + (index - start + 0.5f) * (length * zoom - 2 * frame) / length
+
+    return Offset(
+        along(footprint.left, footprint.width, cell.x),
+        along(footprint.top, footprint.height, cell.y),
+    )
+}
 
 /** What [drawBed] needs besides the bed itself. */
 internal class BedPaint(
@@ -64,6 +88,9 @@ internal class BedPaint(
 /** What a planted square shows, worked out when the plantings change instead of on every frame. */
 internal class SquareCrop(val art: CropArt?, val letter: String, val isPlanned: Boolean)
 
+/** A crop part way into its square. [progress] runs from 0 to 1; with [isReduced] motion it only fades in. */
+internal class Arrival(val square: BedSquare, val progress: Float, val isReduced: Boolean)
+
 /**
  * Draws a bed filling this scope: wood frame with its lip below, soil, and one tile per planted square. Squares are
  * drawn at their
@@ -75,6 +102,7 @@ internal fun DrawScope.drawBed(
     selected: BedSquare?,
     paint: BedPaint,
     outlineCrops: Boolean = false,
+    arrival: Arrival? = null,
 ) {
     val footprint = bed.footprint
     val zoom = size.width / footprint.width
@@ -94,7 +122,12 @@ internal fun DrawScope.drawBed(
             )
             val square = BedSquare(row, column)
             val squareSize = Size(cellSize.width - gap, cellSize.height - gap)
-            drawSquare(topLeft, squareSize, zoom, crops[square], paint)
+            val arriving = arrival?.takeIf { it.square == square && it.progress < 1f }
+            if (arriving == null) {
+                drawSquare(topLeft, squareSize, zoom, crops[square], paint)
+            } else {
+                drawArrival(topLeft, squareSize, zoom, crops[square], arriving, paint)
+            }
             if (square == selected) drawSquareOutline(topLeft, squareSize, paint.colors.selectedSquare)
             if (outlineCrops && square in crops) drawSquareOutline(topLeft, squareSize, paint.cropOutline)
         }
@@ -113,6 +146,31 @@ private fun DrawScope.drawSquare(topLeft: Offset, size: Size, zoom: Float, crop:
         size.minDimension >= CropShapeMinSquare.toPx() -> drawSquareIcon(crop, topLeft, size, paint)
         crop.isPlanned -> drawPlannedMark(topLeft, size, corner, paint.plannedMark)
     }
+}
+
+/** The calyx pops onto the square, then the crop fills in from the soil up. */
+private fun DrawScope.drawArrival(
+    topLeft: Offset,
+    size: Size,
+    zoom: Float,
+    crop: SquareCrop?,
+    arrival: Arrival,
+    paint: BedPaint,
+) {
+    drawSquare(topLeft, size, zoom, crop = null, paint)
+    if (arrival.isReduced) {
+        drawSquare(topLeft, size, zoom, crop, paint)
+        val corner = CornerRadius(maxOf(MinSquareCorner.toPx(), zoom * SQUARE_CORNER_PER_FOOT))
+        drawRoundRect(paint.colors.soil, topLeft, size, corner, alpha = 1f - arrival.progress)
+        return
+    }
+    val filled = ((arrival.progress - CALYX_PART) / (1 - CALYX_PART)).coerceAtLeast(0f)
+    clipRect(topLeft.x, topLeft.y + size.height * (1 - filled), topLeft.x + size.width, topLeft.y + size.height) {
+        drawSquare(topLeft, size, zoom, crop, paint)
+    }
+    val side = size.minDimension * CALYX_PER_SQUARE * (arrival.progress / CALYX_PART).coerceAtMost(1f)
+    val corner = topLeft + Offset((size.width - side) / 2, (size.height - side) / 2)
+    drawCalyx(corner, side, paint.colors.calyx.copy(alpha = 1f - filled))
 }
 
 private fun DrawScope.drawSquareIcon(crop: SquareCrop, topLeft: Offset, size: Size, paint: BedPaint) {

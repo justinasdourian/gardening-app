@@ -41,7 +41,7 @@ class HistoryScreenTest {
         show(HistoryPreviewData.state)
 
         composeRule.onNodeWithText("2027").assertIsDisplayed()
-        composeRule.onNodeWithText("Kale · Lacinato", substring = true).assertIsDisplayed()
+        composeRule.onNodeWithText("Lacinato", substring = true).assertIsDisplayed()
         composeRule.onNodeWithText("Back fence · Since Aug 20 · 45 days", substring = true).assertExists()
         composeRule.onNodeWithText("Growing", substring = true).assertExists()
         composeRule.onNodeWithText("Bed 1 · Dec 10 – Jul 2, 2027 · 204 days", substring = true).assertExists()
@@ -52,7 +52,7 @@ class HistoryScreenTest {
     fun `tapping an item opens that planting`() {
         show(HistoryPreviewData.state)
 
-        composeRule.onNodeWithText("Kale · Lacinato", substring = true).performClick()
+        composeRule.onNodeWithText("Lacinato", substring = true).performClick()
 
         assertEquals(1L, openedId)
     }

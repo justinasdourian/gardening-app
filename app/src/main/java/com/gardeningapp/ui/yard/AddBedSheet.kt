@@ -86,7 +86,7 @@ private fun AddBedContent(
             .padding(start = Spacing.ExtraLarge, end = Spacing.ExtraLarge, bottom = Spacing.ExtraLarge),
         verticalArrangement = Arrangement.spacedBy(Spacing.Large),
     ) {
-        Text(text = stringResource(R.string.add_bed_title), style = MaterialTheme.typography.titleLarge)
+        Text(text = stringResource(R.string.add_bed_title), style = MaterialTheme.typography.headlineSmall)
         LabeledTextField(
             value = form.name,
             onValueChange = onNameChange,
