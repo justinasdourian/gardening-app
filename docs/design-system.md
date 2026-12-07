@@ -60,7 +60,22 @@ The green star on top of a tomato is the one ornament. It appears in the app ico
 Each crop is drawn like a seed-packet illustration: one dark outline, flat color, one highlight. They sit on the bed squares, over a pale wash of the crop's color.
 
 - 16 drawn crops: tomato, pepper, carrot, radish, beet, onion, garlic, lettuce, kale, basil, bean, pea, zucchini, cucumber, strawberry, corn. The set grows over time.
-- Any other crop gets a stamped seal with its first letter.
+- Any other crop gets a stamped seal with its first letter, on a Husk square.
+- Each planted square gets its crop's wash behind the icon:
+
+  | Crop | Wash | Crop | Wash |
+  | --- | --- | --- | --- |
+  | Tomato | `#F6CFC4` | Lettuce | `#DDEBC9` |
+  | Pepper | `#F8E3B0` | Kale | `#C3D4C0` |
+  | Carrot | `#F8DCC2` | Basil | `#D3E6C6` |
+  | Radish | `#EBC2CC` | Bean | `#D2DDB5` |
+  | Beet | `#EAC7D6` | Pea | `#D8E8C2` |
+  | Onion | `#F0DDB0` | Zucchini | `#C3D4C0` |
+  | Garlic | `#EDE3CF` | Cucumber | `#CFE0BF` |
+  | Strawberry | `#F6CFC4` | Corn | `#F7E7B0` |
+  | Any other crop | `#F4EAE6` (Husk) | | |
+
+- Icon line is Ink `#2A1A22`, highlights are white, and the letter seal is Gabarito 800 on Blush.
 - A planned crop is the same drawing as a dashed outline with no color, on bare soil. It fills in when planted. This replaces the dashed square border.
 - Sizes: 24 (lists), 32 (bed square), 40 to 48 (History rows), 60 to 72 (sheets). Under 32, the highlight and inner lines drop out.
 

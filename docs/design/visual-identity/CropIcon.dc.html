@@ -8,89 +8,89 @@
 <body>
 <x-dc>
 <helmet>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,400..800,100,1&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@800&display=swap" rel="stylesheet">
 <style>body{margin:0}</style>
 </helmet>
-<div style="width:{{px}}px;height:{{px}}px;display:flex;align-items:center;justify-content:center;font-family:'Fraunces',serif;color:#2B2118">
+<div style="width:{{px}}px;height:{{px}}px;display:flex;align-items:center;justify-content:center;font-family:'Gabarito',sans-serif;color:#2A1A22">
 <svg viewBox="0 0 48 48" width="{{px}}" height="{{px}}" role="img" aria-label="{{label}}" fill-opacity="{{fo}}" stroke-dasharray="{{dash}}" stroke-linecap="round" stroke-linejoin="round">
 <sc-if value="{{isTomato}}" hint-placeholder-val="{{ true }}">
-<circle cx="24" cy="28" r="14" fill="#C8462D" stroke="#2B2118" stroke-width="2"></circle>
-<path d="M24 13l3 5 6-1-4 4 1 5-6-3-6 3 1-5-4-4 6 1z" fill="#4E7A3A" stroke="#2B2118" stroke-width="1.6"></path>
-<path d="M15 27c1-4 3-6 6-7" stroke="#F4EBD9" stroke-width="2.4" fill="none" stroke-dasharray="none"></path>
+<circle cx="24" cy="28" r="14" fill="#D63A22" stroke="#2A1A22" stroke-width="2"></circle>
+<path d="M24 13l3 5 6-1-4 4 1 5-6-3-6 3 1-5-4-4 6 1z" fill="#4E7A3A" stroke="#2A1A22" stroke-width="1.6"></path>
+<path d="M15 27c1-4 3-6 6-7" stroke="#FFFFFF" stroke-width="2.4" fill="none" stroke-dasharray="none"></path>
 </sc-if>
 <sc-if value="{{isPepper}}" hint-placeholder-val="{{ false }}">
-<path d="M13 21c0-5 5-7 11-7s11 2 11 7c0 8-2 18-7 20-2 1-3-1-4-1s-2 2-4 1c-5-2-7-12-7-20z" fill="#D9A441" stroke="#2B2118" stroke-width="2"></path>
+<path d="M13 21c0-5 5-7 11-7s11 2 11 7c0 8-2 18-7 20-2 1-3-1-4-1s-2 2-4 1c-5-2-7-12-7-20z" fill="#D9A441" stroke="#2A1A22" stroke-width="2"></path>
 <path d="M24 14V9c0-2 2-4 5-4" stroke="#4E7A3A" stroke-width="3" fill="none"></path>
-<path d="M24 20v18" stroke="#2B2118" stroke-width="1.4" fill="none"></path>
+<path d="M24 20v18" stroke="#2A1A22" stroke-width="1.4" fill="none"></path>
 </sc-if>
 <sc-if value="{{isCarrot}}" hint-placeholder-val="{{ false }}">
 <path d="M24 15c-1-5-4-8-8-9M24 15c0-5 1-9 3-11M24 15c2-4 5-7 9-7" stroke="#4E7A3A" stroke-width="2.6" fill="none"></path>
-<path d="M15 16c3-2 15-2 18 0 1 6-5 22-9 27-4-5-10-21-9-27z" fill="#E07B2E" stroke="#2B2118" stroke-width="2"></path>
-<path d="M18 22h5M21 29h5M22 35h3" stroke="#2B2118" stroke-width="1.4" fill="none"></path>
+<path d="M15 16c3-2 15-2 18 0 1 6-5 22-9 27-4-5-10-21-9-27z" fill="#E07B2E" stroke="#2A1A22" stroke-width="2"></path>
+<path d="M18 22h5M21 29h5M22 35h3" stroke="#2A1A22" stroke-width="1.4" fill="none"></path>
 </sc-if>
 <sc-if value="{{isRadish}}" hint-placeholder-val="{{ false }}">
-<path d="M24 18c-2-6-7-10-12-10 1 6 6 10 12 10zM24 18c2-6 7-10 12-10-1 6-6 10-12 10z" fill="#5E9A4A" stroke="#2B2118" stroke-width="1.6"></path>
-<path d="M24 18c8 0 12 5 12 11 0 7-6 11-12 11s-12-4-12-11c0-6 4-11 12-11z" fill="#C94A6A" stroke="#2B2118" stroke-width="2"></path>
-<path d="M24 40v6" stroke="#2B2118" stroke-width="1.6" fill="none"></path>
+<path d="M24 18c-2-6-7-10-12-10 1 6 6 10 12 10zM24 18c2-6 7-10 12-10-1 6-6 10-12 10z" fill="#5E9A4A" stroke="#2A1A22" stroke-width="1.6"></path>
+<path d="M24 18c8 0 12 5 12 11 0 7-6 11-12 11s-12-4-12-11c0-6 4-11 12-11z" fill="#C94A6A" stroke="#2A1A22" stroke-width="2"></path>
+<path d="M24 40v6" stroke="#2A1A22" stroke-width="1.6" fill="none"></path>
 </sc-if>
 <sc-if value="{{isBeet}}" hint-placeholder-val="{{ false }}">
-<path d="M22 18c-3-6-8-9-13-9 1 6 7 9 13 9zM26 18c3-6 8-9 13-9-1 6-7 9-13 9z" fill="#3F6B4A" stroke="#2B2118" stroke-width="1.6"></path>
-<path d="M24 18c8 0 13 6 12 13-1 6-7 9-12 14-5-5-11-8-12-14-1-7 4-13 12-13z" fill="#7A2148" stroke="#2B2118" stroke-width="2"></path>
+<path d="M22 18c-3-6-8-9-13-9 1 6 7 9 13 9zM26 18c3-6 8-9 13-9-1 6-7 9-13 9z" fill="#3F6B4A" stroke="#2A1A22" stroke-width="1.6"></path>
+<path d="M24 18c8 0 13 6 12 13-1 6-7 9-12 14-5-5-11-8-12-14-1-7 4-13 12-13z" fill="#7A2148" stroke="#2A1A22" stroke-width="2"></path>
 <path d="M18 27c1-3 3-5 6-5" stroke="#E8A6C0" stroke-width="2" fill="none" stroke-dasharray="none"></path>
 </sc-if>
 <sc-if value="{{isOnion}}" hint-placeholder-val="{{ false }}">
-<path d="M24 7c2 6 12 12 12 22 0 7-5 12-12 12s-12-5-12-12c0-10 10-16 12-22z" fill="#D9A441" stroke="#2B2118" stroke-width="2"></path>
-<path d="M24 14c-4 6-6 12-6 18M24 14c4 6 6 12 6 18M20 41l-1 4M24 41v4M28 41l1 4" stroke="#2B2118" stroke-width="1.4" fill="none"></path>
+<path d="M24 7c2 6 12 12 12 22 0 7-5 12-12 12s-12-5-12-12c0-10 10-16 12-22z" fill="#D9A441" stroke="#2A1A22" stroke-width="2"></path>
+<path d="M24 14c-4 6-6 12-6 18M24 14c4 6 6 12 6 18M20 41l-1 4M24 41v4M28 41l1 4" stroke="#2A1A22" stroke-width="1.4" fill="none"></path>
 </sc-if>
 <sc-if value="{{isGarlic}}" hint-placeholder-val="{{ false }}">
-<path d="M24 7c3 6 13 10 13 21 0 8-6 13-13 13s-13-5-13-13c0-11 10-15 13-21z" fill="#EFE3CB" stroke="#2B2118" stroke-width="2"></path>
-<path d="M24 16c-6 6-6 18 0 25M24 16c6 6 6 18 0 25M17 24c-2 6-1 12 3 16M31 24c2 6 1 12-3 16" stroke="#2B2118" stroke-width="1.3" fill="none"></path>
+<path d="M24 7c3 6 13 10 13 21 0 8-6 13-13 13s-13-5-13-13c0-11 10-15 13-21z" fill="#EFE3CB" stroke="#2A1A22" stroke-width="2"></path>
+<path d="M24 16c-6 6-6 18 0 25M24 16c6 6 6 18 0 25M17 24c-2 6-1 12 3 16M31 24c2 6 1 12-3 16" stroke="#2A1A22" stroke-width="1.3" fill="none"></path>
 </sc-if>
 <sc-if value="{{isLettuce}}" hint-placeholder-val="{{ false }}">
-<path d="M24 9c5 0 7 3 8 5 4 0 8 4 7 9 3 3 2 9-2 11-1 4-6 6-9 4-2 2-6 2-8 0-3 2-8 0-9-4-4-2-5-8-2-11-1-5 3-9 7-9 1-2 3-5 8-5z" fill="#8DB36A" stroke="#2B2118" stroke-width="2"></path>
-<path d="M24 38V20M24 27l-6-6M24 27l6-6M24 33l-8-4M24 33l8-4" stroke="#2B2118" stroke-width="1.4" fill="none"></path>
+<path d="M24 9c5 0 7 3 8 5 4 0 8 4 7 9 3 3 2 9-2 11-1 4-6 6-9 4-2 2-6 2-8 0-3 2-8 0-9-4-4-2-5-8-2-11-1-5 3-9 7-9 1-2 3-5 8-5z" fill="#8DB36A" stroke="#2A1A22" stroke-width="2"></path>
+<path d="M24 38V20M24 27l-6-6M24 27l6-6M24 33l-8-4M24 33l8-4" stroke="#2A1A22" stroke-width="1.4" fill="none"></path>
 </sc-if>
 <sc-if value="{{isKale}}" hint-placeholder-val="{{ false }}">
-<path d="M24 30c-9 0-14-8-13-18 3 1 4-2 7-1 1-3 4-4 6-3 2-1 5 0 6 3 3-1 4 2 7 1 1 10-4 18-13 18z" fill="#3F6B4A" stroke="#2B2118" stroke-width="2"></path>
-<path d="M24 44V12M24 22l-5-4M24 22l5-4" stroke="#2B2118" stroke-width="1.6" fill="none"></path>
+<path d="M24 30c-9 0-14-8-13-18 3 1 4-2 7-1 1-3 4-4 6-3 2-1 5 0 6 3 3-1 4 2 7 1 1 10-4 18-13 18z" fill="#3F6B4A" stroke="#2A1A22" stroke-width="2"></path>
+<path d="M24 44V12M24 22l-5-4M24 22l5-4" stroke="#2A1A22" stroke-width="1.6" fill="none"></path>
 </sc-if>
 <sc-if value="{{isBasil}}" hint-placeholder-val="{{ false }}">
-<path d="M24 42V14" stroke="#2B2118" stroke-width="2" fill="none"></path>
-<path d="M24 25c-10 2-14-4-14-10 8-1 14 2 14 10zM24 32c10 2 14-4 14-10-8-1-14 2-14 10zM24 15c-3-3-3-6 0-9 3 3 3 6 0 9z" fill="#5E9A4A" stroke="#2B2118" stroke-width="1.8"></path>
+<path d="M24 42V14" stroke="#2A1A22" stroke-width="2" fill="none"></path>
+<path d="M24 25c-10 2-14-4-14-10 8-1 14 2 14 10zM24 32c10 2 14-4 14-10-8-1-14 2-14 10zM24 15c-3-3-3-6 0-9 3 3 3 6 0 9z" fill="#5E9A4A" stroke="#2A1A22" stroke-width="1.8"></path>
 </sc-if>
 <sc-if value="{{isBean}}" hint-placeholder-val="{{ false }}">
-<path d="M12 9c4 0 6 6 9 14s8 13 15 14c-2 4-9 5-15 0S10 18 9 12c0-2 1-3 3-3z" fill="#6E9A3E" stroke="#2B2118" stroke-width="2"></path>
-<path d="M12 9c-1-2 0-4 2-5M15 17l2 1M19 25l2 1M24 32l2 1" stroke="#2B2118" stroke-width="1.6" fill="none"></path>
+<path d="M12 9c4 0 6 6 9 14s8 13 15 14c-2 4-9 5-15 0S10 18 9 12c0-2 1-3 3-3z" fill="#6E9A3E" stroke="#2A1A22" stroke-width="2"></path>
+<path d="M12 9c-1-2 0-4 2-5M15 17l2 1M19 25l2 1M24 32l2 1" stroke="#2A1A22" stroke-width="1.6" fill="none"></path>
 </sc-if>
 <sc-if value="{{isPea}}" hint-placeholder-val="{{ false }}">
-<path d="M7 31c6-11 20-17 33-15-2 11-14 21-29 19-3 0-5-2-4-4z" fill="#8DB36A" stroke="#2B2118" stroke-width="2"></path>
-<circle cx="16" cy="29" r="3.6" fill="#4E7A3A" stroke="#2B2118" stroke-width="1.4"></circle>
-<circle cx="23.5" cy="25.5" r="3.6" fill="#4E7A3A" stroke="#2B2118" stroke-width="1.4"></circle>
-<circle cx="31" cy="21.5" r="3.6" fill="#4E7A3A" stroke="#2B2118" stroke-width="1.4"></circle>
+<path d="M7 31c6-11 20-17 33-15-2 11-14 21-29 19-3 0-5-2-4-4z" fill="#8DB36A" stroke="#2A1A22" stroke-width="2"></path>
+<circle cx="16" cy="29" r="3.6" fill="#4E7A3A" stroke="#2A1A22" stroke-width="1.4"></circle>
+<circle cx="23.5" cy="25.5" r="3.6" fill="#4E7A3A" stroke="#2A1A22" stroke-width="1.4"></circle>
+<circle cx="31" cy="21.5" r="3.6" fill="#4E7A3A" stroke="#2A1A22" stroke-width="1.4"></circle>
 </sc-if>
 <sc-if value="{{isZucchini}}" hint-placeholder-val="{{ false }}">
-<path d="M10 37c-3-3-2-6 1-9L30 10c3-3 7-3 9 0s1 6-1 8L19 37c-3 3-7 3-9 0z" fill="#3F6B4A" stroke="#2B2118" stroke-width="2"></path>
+<path d="M10 37c-3-3-2-6 1-9L30 10c3-3 7-3 9 0s1 6-1 8L19 37c-3 3-7 3-9 0z" fill="#3F6B4A" stroke="#2A1A22" stroke-width="2"></path>
 <path d="M37 11l4-5" stroke="#4E7A3A" stroke-width="3" fill="none"></path>
 <path d="M16 30l14-14" stroke="#A9C79A" stroke-width="1.8" fill="none" stroke-dasharray="none"></path>
 </sc-if>
 <sc-if value="{{isCucumber}}" hint-placeholder-val="{{ false }}">
-<ellipse cx="24" cy="25" rx="17" ry="8" transform="rotate(-35 24 25)" fill="#6E9A3E" stroke="#2B2118" stroke-width="2"></ellipse>
-<path d="M15 29h.1M20 24h.1M25 21h.1M30 18h.1M19 31h.1M24 28h.1M29 24h.1" stroke="#2B2118" stroke-width="2.4" fill="none"></path>
+<ellipse cx="24" cy="25" rx="17" ry="8" transform="rotate(-35 24 25)" fill="#6E9A3E" stroke="#2A1A22" stroke-width="2"></ellipse>
+<path d="M15 29h.1M20 24h.1M25 21h.1M30 18h.1M19 31h.1M24 28h.1M29 24h.1" stroke="#2A1A22" stroke-width="2.4" fill="none"></path>
 </sc-if>
 <sc-if value="{{isStrawberry}}" hint-placeholder-val="{{ false }}">
-<path d="M24 42c-8-4-13-12-13-20 0-5 4-7 7-7 3 0 4 1 6 1s3-1 6-1c3 0 7 2 7 7 0 8-5 16-13 20z" fill="#C8462D" stroke="#2B2118" stroke-width="2"></path>
-<path d="M16 16l8-7 8 7-8-2z" fill="#4E7A3A" stroke="#2B2118" stroke-width="1.6"></path>
-<path d="M18 23h.1M24 22h.1M30 23h.1M21 29h.1M27 29h.1M24 35h.1" stroke="#F4EBD9" stroke-width="2.4" fill="none" stroke-dasharray="none"></path>
+<path d="M24 42c-8-4-13-12-13-20 0-5 4-7 7-7 3 0 4 1 6 1s3-1 6-1c3 0 7 2 7 7 0 8-5 16-13 20z" fill="#D63A22" stroke="#2A1A22" stroke-width="2"></path>
+<path d="M16 16l8-7 8 7-8-2z" fill="#4E7A3A" stroke="#2A1A22" stroke-width="1.6"></path>
+<path d="M18 23h.1M24 22h.1M30 23h.1M21 29h.1M27 29h.1M24 35h.1" stroke="#FFFFFF" stroke-width="2.4" fill="none" stroke-dasharray="none"></path>
 </sc-if>
 <sc-if value="{{isCorn}}" hint-placeholder-val="{{ false }}">
-<path d="M24 6c6 4 8 14 8 22s-3 14-8 14-8-6-8-14 2-18 8-22z" fill="#E8C14A" stroke="#2B2118" stroke-width="2"></path>
-<path d="M24 42c-8-2-14-10-14-20 4 4 8 8 10 14M24 42c8-2 14-10 14-20-4 4-8 8-10 14" fill="#5E9A4A" stroke="#2B2118" stroke-width="1.8"></path>
-<path d="M24 10v28M19 18h10M18 25h12M19 32h10" stroke="#2B2118" stroke-width="1.2" fill="none"></path>
+<path d="M24 6c6 4 8 14 8 22s-3 14-8 14-8-6-8-14 2-18 8-22z" fill="#E8C14A" stroke="#2A1A22" stroke-width="2"></path>
+<path d="M24 42c-8-2-14-10-14-20 4 4 8 8 10 14M24 42c8-2 14-10 14-20-4 4-8 8-10 14" fill="#5E9A4A" stroke="#2A1A22" stroke-width="1.8"></path>
+<path d="M24 10v28M19 18h10M18 25h12M19 32h10" stroke="#2A1A22" stroke-width="1.2" fill="none"></path>
 </sc-if>
 <sc-if value="{{isFallback}}" hint-placeholder-val="{{ false }}">
-<circle cx="24" cy="24" r="17" fill="#F4EBD9" stroke="#2B2118" stroke-width="2"></circle>
-<circle cx="24" cy="24" r="13.5" fill="none" stroke="#2B2118" stroke-width="1" stroke-dasharray="none"></circle>
-<text x="24" y="31" text-anchor="middle" font-family="Fraunces, serif" font-weight="700" font-size="20" fill="#2B2118" fill-opacity="1">{{letter}}</text>
+<circle cx="24" cy="24" r="17" fill="#FFF7F3" stroke="#2A1A22" stroke-width="2"></circle>
+<circle cx="24" cy="24" r="13.5" fill="none" stroke="#2A1A22" stroke-width="1" stroke-dasharray="none"></circle>
+<text x="24" y="31" text-anchor="middle" font-family="Gabarito, sans-serif" font-weight="800" font-size="20" fill="#2A1A22" fill-opacity="1">{{letter}}</text>
 </sc-if>
 </svg>
 </div>
