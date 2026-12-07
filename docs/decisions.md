@@ -1,7 +1,7 @@
 # Decisions log
 
 Newest first. Each entry records what we decided and why, so we don't relitigate it later.
-
+
 ## 2026-12-06: History details
 
 - **The History tab keeps its own two-step stack**, a saved planting id plus a saved "editing notes" flag, with a `BackHandler`. No navigation library, per the app shell entry below.
