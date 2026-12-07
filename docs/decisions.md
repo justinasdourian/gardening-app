@@ -2,6 +2,15 @@
 
 Newest first. Each entry records what we decided and why, so we don't relitigate it later.
 
+## 2026-12-06: App shell and tabs
+
+`GardenApp` is a `Scaffold` with a Material 3 `NavigationBar` and a `SaveableStateHolder` keyed by tab, so the map keeps its zoom and position across switches. System back on History returns to Garden. The bar hides while a bed's edit tray is open; the Garden tab reports that up.
+
+- **No navigation library yet.** Navigation 3 is the likely choice once there are deeper screens, but keeping a hidden tab's state there is a recipe we would have to verify. Navigation Compose 2.x was rejected because new work should start on 3.
+- **History searches in memory**, with `CropNames.key`, not SQL `LIKE`: one gardener has at most a few thousand rows, and it avoids a second query with wildcard escaping.
+- **A row with no notes says "No notes yet"**, as the approved design shows. The tech spec's test list said such a row has no notes line; the design wins.
+- **Tests reset Main in a rule** (`MainDispatcherRule`), after view models are cleared and the database is closed. Resetting it earlier failed `YardViewModelTest` at random.
+
 ## 2026-12-06: Notes editor and the clear sheet
 
 Implements PR 2 of the [planting history tech spec](tech-spec-history.md).

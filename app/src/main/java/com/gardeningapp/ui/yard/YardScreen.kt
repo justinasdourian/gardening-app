@@ -15,6 +15,7 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -164,6 +165,10 @@ private fun ShowMessage(message: YardMessage?, snackbarHostState: SnackbarHostSt
             snackbarHostState.showSnackbar(text)
             currentDismiss()
         }
+    }
+    // Leaving the screen cancels the wait above, and the message would show again on the way back.
+    DisposableEffect(Unit) {
+        onDispose { currentDismiss() }
     }
 }
 

@@ -14,6 +14,7 @@ internal val GardenColorScheme = lightColorScheme(
     surface = Color(0xFFF8FAF2),
     onSurface = Color(0xFF1A1C18),
     surfaceContainerLow = Color(0xFFEEF2E8),
+    surfaceContainer = Color(0xFFEEF2E8),
     surfaceContainerHigh = Color(0xFFEEF2E8),
     surfaceContainerHighest = Color(0xFFEEF2E8),
     onSurfaceVariant = Color(0xFF43483F),

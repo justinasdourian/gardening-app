@@ -1,10 +1,14 @@
 package com.gardeningapp.ui.yard
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import com.gardeningapp.R
 import com.gardeningapp.ui.planting.PlantingForm
 import com.gardeningapp.ui.planting.Square
 import com.gardeningapp.ui.theme.GardenTheme
@@ -21,6 +25,37 @@ class YardScreenTest {
     val composeRule = createComposeRule()
 
     private var addBedClicks = 0
+
+    @Test
+    fun `leaving the screen drops its message, so it doesn't show again`() {
+        var isShown by mutableStateOf(true)
+        var dismissals = 0
+        // The clock is stepped by hand, so the snackbar can't time out and dismiss the message by itself.
+        composeRule.mainClock.autoAdvance = false
+        composeRule.setContent {
+            GardenTheme {
+                if (isShown) {
+                    YardScreen(
+                        state = YardPreviewData.state.copy(
+                            message = YardMessage(R.string.message_crop_cleared, "Garlic"),
+                        ),
+                        onSquareClick = {},
+                        onAddBedClick = {},
+                        onMessageDismiss = { dismissals++ },
+                        editCallbacks = BedEditCallbacks.None,
+                        overlayCallbacks = YardOverlayCallbacks.None,
+                    )
+                }
+            }
+        }
+        composeRule.mainClock.advanceTimeByFrame()
+        assertEquals(0, dismissals)
+
+        composeRule.runOnUiThread { isShown = false }
+        repeat(2) { composeRule.mainClock.advanceTimeByFrame() }
+
+        assertEquals(1, dismissals)
+    }
 
     private fun showPlantingForm(plantedDate: LocalDate) {
         val form = PlantingForm(Square(1, 1, 1), editingPlantingId = null, plantedDate = plantedDate)

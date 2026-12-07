@@ -24,6 +24,8 @@ private const val PREVIEW_LINES = 3
 /** The planting's notes, cut to a few lines, that opens the notes editor when tapped. */
 @Composable
 fun NotesCard(notes: String?, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val colors = MaterialTheme.colorScheme
+    val previewColor = if (notes == null) colors.onSurfaceVariant else colors.onSurface
     Card(
         onClick = onClick,
         modifier = modifier.fillMaxWidth(),
@@ -52,13 +54,7 @@ fun NotesCard(notes: String?, onClick: () -> Unit, modifier: Modifier = Modifier
             Text(
                 text = notes ?: stringResource(R.string.notes_card_empty),
                 style = MaterialTheme.typography.bodyMedium,
-                color = if (notes ==
-                    null
-                ) {
-                    MaterialTheme.colorScheme.onSurfaceVariant
-                } else {
-                    MaterialTheme.colorScheme.onSurface
-                },
+                color = previewColor,
                 maxLines = PREVIEW_LINES,
                 overflow = TextOverflow.Ellipsis,
             )

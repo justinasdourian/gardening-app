@@ -30,6 +30,7 @@ class YardViewModel(private val repository: GardenRepository, private val clock:
         repository = repository,
         scope = viewModelScope,
         overlay = overlay,
+        message = message,
         today = { today.value },
         plantingAt = { uiState.value.plantingAt(it) },
     )
