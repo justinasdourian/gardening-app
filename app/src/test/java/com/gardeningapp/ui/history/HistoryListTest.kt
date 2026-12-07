@@ -41,7 +41,7 @@ class HistoryListTest {
         entry(1, "Garlic", "Music", planted = LocalDate.of(2026, 12, 10)),
     )
 
-    private fun matches(query: String) = historyYears(entries, query, today).flatMap { it.rows }.map { it.plantingId }
+    private fun matches(query: String) = historyYears(entries, query, today).flatMap { it.items }.map { it.plantingId }
 
     @Test
     fun `search matches part of a crop or variety, whatever the case and spacing`() {
@@ -62,7 +62,7 @@ class HistoryListTest {
         val years = historyYears(entries, "", today)
 
         assertEquals(listOf(2027, 2026), years.map { it.year })
-        assertEquals(listOf(3L, 2L), years.first().rows.map { it.plantingId })
+        assertEquals(listOf(3L, 2L), years.first().items.map { it.plantingId })
     }
 
     @Test
@@ -71,18 +71,18 @@ class HistoryListTest {
         val growing = entry(1, "Kale", planted = planted)
         val cleared = entry(2, "Bean", planted = planted, removed = today.minusDays(5))
 
-        val rows = historyYears(listOf(growing, cleared), "", today).single().rows
+        val items = historyYears(listOf(growing, cleared), "", today).single().items
 
-        assertEquals(listOf(30, 25), rows.map { it.daysInGround })
+        assertEquals(listOf(30, 25), items.map { it.daysInGround })
     }
 
     @Test
     fun `the notes preview is the first line with text`() {
         val noted = entry(1, "Kale", notes = "\n  \nWorms in September.\nBounced back.")
 
-        val rows = historyYears(listOf(noted, entry(2, "Bean")), "", today).single().rows
+        val items = historyYears(listOf(noted, entry(2, "Bean")), "", today).single().items
 
-        assertEquals("Worms in September.", rows.first().notesPreview)
-        assertNull(rows.last().notesPreview)
+        assertEquals("Worms in September.", items.first().notesPreview)
+        assertNull(items.last().notesPreview)
     }
 }

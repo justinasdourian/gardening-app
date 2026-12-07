@@ -58,7 +58,16 @@ class HistoryViewModelTest : DatabaseTestBase() {
 
     private suspend fun awaitState(predicate: (HistoryUiState) -> Boolean) = viewModel.uiState.first(predicate)
 
-    private fun HistoryUiState.crops() = years.flatMap { it.rows }.map { it.cropName }
+    private fun HistoryUiState.crops() = years.flatMap { it.items }.map { it.cropName }
+
+    @Test
+    fun `a new install with no beds loads with no history`() = runTest {
+        repo.removeBed(bedId, today)
+
+        val state = awaitState { it.isLoaded }
+
+        assertFalse(state.hasHistory)
+    }
 
     @Test
     fun `a garden with only plans has no history yet`() = runTest {

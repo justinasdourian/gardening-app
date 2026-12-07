@@ -3,7 +3,7 @@ package com.gardeningapp.ui.history
 import java.time.LocalDate
 
 /** One planting in the History list. */
-data class HistoryRow(
+data class HistoryItem(
     val plantingId: Long,
     val cropId: Long,
     val cropName: String,

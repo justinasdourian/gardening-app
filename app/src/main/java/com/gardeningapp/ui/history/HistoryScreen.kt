@@ -71,7 +71,7 @@ private fun HistoryYears(years: List<HistoryYear>) {
                     ),
                 )
             }
-            items(year.rows, key = { it.plantingId }) { HistoryRowItem(it) }
+            items(year.items, key = { it.plantingId }) { HistoryItemRow(it) }
         }
     }
 }

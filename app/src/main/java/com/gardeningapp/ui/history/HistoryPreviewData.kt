@@ -4,7 +4,7 @@ import java.time.LocalDate
 
 /** Realistic History content for previews. */
 internal object HistoryPreviewData {
-    val growing = HistoryRow(
+    val growing = HistoryItem(
         plantingId = 1,
         cropId = 2,
         cropName = "Kale",
@@ -16,7 +16,7 @@ internal object HistoryPreviewData {
         notesPreview = "Cabbage worms on the lower leaves in mid September.",
     )
 
-    private val cleared = HistoryRow(
+    private val cleared = HistoryItem(
         plantingId = 2,
         cropId = 1,
         cropName = "Garlic",

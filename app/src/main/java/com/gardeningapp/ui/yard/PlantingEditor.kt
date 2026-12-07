@@ -19,7 +19,8 @@ import kotlinx.coroutines.launch
 
 /**
  * The planting half of [YardViewModel]: opening squares, the plant and edit form, and clearing. It moves
- * [overlay] between the planting sheets and dialogs, posts notes to [message], and reads the current plantings through [plantingAt].
+ * [overlay] between the planting sheets and dialogs,
+ * posts snackbar text to [message], and reads the current plantings through [plantingAt].
  */
 class PlantingEditor(
     private val repository: GardenRepository,

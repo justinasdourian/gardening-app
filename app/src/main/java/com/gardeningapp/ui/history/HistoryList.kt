@@ -13,15 +13,15 @@ fun historyYears(entries: List<HistoryEntry>, query: String, today: LocalDate): 
     val key = CropNames.key(query)
     return entries
         .filter { it.matches(key) }
-        .map { it.toRow(today) }
+        .map { it.toItem(today) }
         .groupBy { it.plantedDate.year }
-        .map { (year, rows) -> HistoryYear(year, rows) }
+        .map { (year, items) -> HistoryYear(year, items) }
 }
 
 private fun HistoryEntry.matches(key: String): Boolean =
     key in CropNames.key(planting.cropName) || planting.variety?.let { key in CropNames.key(it) } == true
 
-private fun HistoryEntry.toRow(today: LocalDate) = HistoryRow(
+private fun HistoryEntry.toItem(today: LocalDate) = HistoryItem(
     plantingId = planting.id,
     cropId = planting.cropId,
     cropName = planting.cropName,

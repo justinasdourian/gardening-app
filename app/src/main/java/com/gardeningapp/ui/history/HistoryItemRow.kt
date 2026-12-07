@@ -34,7 +34,7 @@ private const val STACKED_TAG_FONT_SCALE = 1.5f
 
 /** One planting: crop and variety, where and when it grew, and the first line of its notes. */
 @Composable
-fun HistoryRowItem(row: HistoryRow, modifier: Modifier = Modifier) {
+fun HistoryItemRow(item: HistoryItem, modifier: Modifier = Modifier) {
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -43,30 +43,30 @@ fun HistoryRowItem(row: HistoryRow, modifier: Modifier = Modifier) {
         horizontalArrangement = Arrangement.spacedBy(Spacing.Large),
     ) {
         CropTile(
-            cropName = row.cropName,
-            tint = GardenTheme.colors.cropTint(row.cropId),
+            cropName = item.cropName,
+            tint = GardenTheme.colors.cropTint(item.cropId),
             isPlanned = false,
             cornerRadius = TileCornerRadius,
             modifier = Modifier.size(TileSize),
         )
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.ExtraSmall)) {
-            TitleLine(row)
+            TitleLine(item)
             Text(
-                text = metaLine(row),
+                text = metaLine(item),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            NotesLine(row.notesPreview)
+            NotesLine(item.notesPreview)
         }
     }
 }
 
 @Composable
-private fun TitleLine(row: HistoryRow) {
-    val title = row.variety
-        ?.let { stringResource(R.string.history_title_with_variety, row.cropName, it) }
-        ?: row.cropName
-    val isGrowing = row.removedDate == null
+private fun TitleLine(item: HistoryItem) {
+    val title = item.variety
+        ?.let { stringResource(R.string.history_title_with_variety, item.cropName, it) }
+        ?: item.cropName
+    val isGrowing = item.removedDate == null
     val isStacked = LocalDensity.current.fontScale >= STACKED_TAG_FONT_SCALE
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.Small)) {
         Text(
@@ -95,14 +95,14 @@ private fun GrowingTag() {
 
 /** "Back fence · Since Aug 20 · 45 days", or "Back fence · May 3 – Sep 18 · 138 days" once cleared. */
 @Composable
-private fun metaLine(row: HistoryRow): String {
-    val days = pluralStringResource(R.plurals.history_days, row.daysInGround, row.daysInGround)
+private fun metaLine(item: HistoryItem): String {
+    val days = pluralStringResource(R.plurals.history_days, item.daysInGround, item.daysInGround)
     // The year header gives the planting year, so only a removal in another year needs one.
-    val planted = row.plantedDate.toShortDate(withYear = false)
-    val removed = row.removedDate
-        ?: return stringResource(R.string.history_meta_growing, row.bedName, planted, days)
-    val removedText = removed.toShortDate(withYear = removed.year != row.plantedDate.year)
-    return stringResource(R.string.history_meta_cleared, row.bedName, planted, removedText, days)
+    val planted = item.plantedDate.toShortDate(withYear = false)
+    val removed = item.removedDate
+        ?: return stringResource(R.string.history_meta_growing, item.bedName, planted, days)
+    val removedText = removed.toShortDate(withYear = removed.year != item.plantedDate.year)
+    return stringResource(R.string.history_meta_cleared, item.bedName, planted, removedText, days)
 }
 
 @Composable
@@ -120,6 +120,6 @@ private fun NotesLine(preview: String?) {
 
 @Preview
 @Composable
-private fun HistoryRowItemPreview() {
-    GardenTheme { HistoryRowItem(HistoryPreviewData.growing) }
+private fun HistoryItemRowPreview() {
+    GardenTheme { HistoryItemRow(HistoryPreviewData.growing) }
 }
