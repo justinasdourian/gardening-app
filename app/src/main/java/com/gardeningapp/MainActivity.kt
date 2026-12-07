@@ -6,6 +6,8 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import com.gardeningapp.ui.app.GardenApp
+import com.gardeningapp.ui.history.HistoryRoute
 import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.yard.YardRoute
 
@@ -19,7 +21,10 @@ class MainActivity : ComponentActivity() {
         )
         setContent {
             GardenTheme {
-                YardRoute()
+                GardenApp(
+                    garden = { onTabBarHiddenChange -> YardRoute(onEditingChange = onTabBarHiddenChange) },
+                    history = { tabTaps -> HistoryRoute(tabTaps) },
+                )
             }
         }
     }

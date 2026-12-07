@@ -11,12 +11,19 @@ sealed interface Overlay {
 
     data class Details(val square: Square) : Overlay
 
+    /** The full-screen notes editor for the planting in [square]. */
+    data class Notes(val square: Square) : Overlay
+
     data class Form(val form: PlantingForm) : Overlay
 
     data class Clear(
         val square: Square,
         val removedDate: LocalDate,
         val latestDate: LocalDate,
+        /** What the clear sheet's notes field holds. It starts as the planting's notes. */
+        val notes: String = "",
+        /** The dialog was opened on a planned planting, so confirming cancels the plan rather than clearing it. */
+        val isCancelingPlan: Boolean = false,
         @StringRes val errorRes: Int? = null,
     ) : Overlay
 

@@ -14,6 +14,10 @@ Rejected along the way:
 
 Product direction: the identity must not depend on a grid of squares, which the app will move away from. The app may reach the Play Store and doubles as a portfolio piece. Dark mode comes later.
 
+## 2026-12-06: Planting history tab
+
+Approved [design](https://claude.ai/artifact/GA67zhQtwR477yEXXagyja), source in [design/planting-history](design/planting-history/Main.dc.html). A bottom tab bar holds Garden and History, and hides while a bed is in edit mode. History lists plantings newest planted first under year headers, with search (crop and variety) above the list. A growing crop shows a "Growing" tag instead of an end date. A row opens full-screen details where only notes can change; clearing stays on the map (Justin: a Clear button in History details was rejected, since you rarely clear without seeing the bed). Notes use one full-screen editor with an explicit Save, reached from History details or a Notes card on the map's square sheet, and leaving with unsaved edits asks "Discard your changes?". Clear becomes a bottom sheet with the date and optional, prefilled notes; Cancel plan keeps its dialog with no notes. The square sheet's button stays "Edit", because it opens the planting form, not a save.
+
 ## 2026-12-06: Trays and copy polish
 
 Approved [design](https://claude.ai/artifact/AqoURtMqdZkeYzMbYsaHa6). One field label style everywhere. Dates read relative where the exact day doesn't matter ("3 days ago"). The planting tray is titled "What's planted here?". A planned crop is removed with "Cancel plan", which asks for no date. The bed tray summary reads "6 × 3 ft · 1 planted · 2 planned". Copy is short and prescriptive: "Beds can't overlap. Try a different location."

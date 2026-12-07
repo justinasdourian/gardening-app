@@ -1,0 +1,64 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-06T22:20:00Z"
+ },
+ "title": "Planting history tab design",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Prototype: Garden and History tabs",
+   "is_interactive": true
+  },
+  "States.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 1250,
+   "h": 880,
+   "title": "Empty, largest font, unsaved notes"
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "States.dc.html"
+ ],
+ "notes": {
+  "title": {
+   "x": 0,
+   "y": -300,
+   "text": "Planting history · design proposal",
+   "kind": "title1",
+   "maxW": 1720
+  },
+  "calls": {
+   "x": 1800,
+   "y": 0,
+   "w": 400,
+   "fill": "orange",
+   "text": "Design calls\n\n1. Two bottom tabs, Garden and History. The tab bar hides while a bed is being edited, so the edit tray keeps the bottom of the screen.\n2. History is one list, newest planted first, under year headers (the year it went in). Each row: crop · variety, bed, dates, days in the ground, first line of notes. Growing crops get a green Growing tag instead of an end date.\n3. Search sits above the list and narrows it as you type, by crop or variety.\n4. Tapping a row opens a full details screen (back returns to the list). It shows bed, plants, dates, days and the full notes. Only notes can change there.\n5. Notes get one full-screen editor, used from History details and from the map's square sheet. Save is explicit. A counter appears past 4,500 characters.\n6. Clear moves from a dialog to a bottom sheet, because it now holds a long notes field next to the date. Notes are prefilled and optional.\n7. The map's square sheet gains a Notes card showing the first three lines, so notes can be written while the crop is still growing."
+  },
+  "rejected": {
+   "x": 1800,
+   "y": 560,
+   "w": 400,
+   "fill": "gray",
+   "text": "Rejected\n\n• Notes inside the Edit planting form: buries the one thing you'll update most often behind a form about crop and dates.\n• Keeping Clear as a dialog: a multi-line field in a dialog fights the keyboard on a phone.\n• Growing crops in their own section at the top: breaks the newest-first order the PRD sets, and the Growing tag already makes them easy to spot.\n• History details as a sheet: long notes need the full screen."
+  },
+  "questions": {
+   "x": 2280,
+   "y": 0,
+   "w": 380,
+   "fill": "blue",
+   "text": "Decided by Justin\n\nHistory details only edits notes, for growing and cleared crops. Clearing stays on the map, where you can see the square."
+  }
+ },
+ "designSystems": []
+}

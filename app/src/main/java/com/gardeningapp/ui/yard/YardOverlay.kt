@@ -3,11 +3,11 @@ package com.gardeningapp.ui.yard
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.gardeningapp.data.YardCell
+import com.gardeningapp.ui.notes.NotesEditorRoute
 import com.gardeningapp.ui.planting.CancelPlanDialog
-import com.gardeningapp.ui.planting.ClearSquareDialog
+import com.gardeningapp.ui.planting.ClearSquareSheet
 import com.gardeningapp.ui.planting.PlantingDetailsSheet
 import com.gardeningapp.ui.planting.PlantingFormSheet
-import com.gardeningapp.ui.planting.isPlanned
 
 /** Shows the sheet or dialog for [YardUiState.overlay], or nothing. [centerCell] is where a new bed appears. */
 @Composable
@@ -26,9 +26,14 @@ fun YardOverlay(
                 today = state.today,
                 onEditClick = callbacks.onEditClick,
                 onClearClick = callbacks.onClearClick,
+                onNotesClick = callbacks.onNotesClick,
                 onDismiss = callbacks.onDismiss,
                 modifier = modifier,
             )
+        }
+
+        is Overlay.Notes -> state.plantingAt(overlay.square)?.let { planting ->
+            NotesEditorRoute(plantingId = planting.id, onClose = callbacks.onDismiss, modifier = modifier)
         }
 
         is Overlay.Form -> PlantingFormSheet(
@@ -45,7 +50,7 @@ fun YardOverlay(
         )
 
         is Overlay.Clear -> state.plantingAt(overlay.square)?.let { planting ->
-            if (planting.isPlanned(state.today)) {
+            if (overlay.isCancelingPlan) {
                 CancelPlanDialog(
                     planting = planting,
                     errorRes = overlay.errorRes,
@@ -54,13 +59,15 @@ fun YardOverlay(
                     modifier = modifier,
                 )
             } else {
-                ClearSquareDialog(
+                ClearSquareSheet(
                     planting = planting,
                     removedDate = overlay.removedDate,
                     latestDate = overlay.latestDate,
+                    notes = overlay.notes,
                     today = state.today,
                     errorRes = overlay.errorRes,
                     onRemovedDateChange = callbacks.onRemovedDateChange,
+                    onNotesChange = callbacks.onClearNotesChange,
                     onConfirm = callbacks.onClearConfirm,
                     onCancel = callbacks.onClearCancel,
                     modifier = modifier,

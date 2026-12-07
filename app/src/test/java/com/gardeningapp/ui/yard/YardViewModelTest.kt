@@ -1,5 +1,7 @@
 package com.gardeningapp.ui.yard
 
+import androidx.lifecycle.ViewModelStore
+import com.gardeningapp.MainDispatcherRule
 import com.gardeningapp.R
 import com.gardeningapp.data.BedPlacement
 import com.gardeningapp.data.BedSquare
@@ -9,6 +11,7 @@ import com.gardeningapp.data.YardCell
 import com.gardeningapp.ui.planting.PlantingForm
 import com.gardeningapp.ui.planting.Square
 import java.time.Clock
+import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
 import kotlin.test.assertEquals
@@ -16,15 +19,12 @@ import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.test.UnconfinedTestDispatcher
-import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
-import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -32,6 +32,11 @@ import org.robolectric.RobolectricTestRunner
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
 class YardViewModelTest : DatabaseTestBase() {
+    @get:Rule
+    val mainDispatcherRule = MainDispatcherRule()
+
+    private val viewModels = ViewModelStore()
+
     private val today = LocalDate.of(2026, 12, 5)
     private val clock = Clock.fixed(today.atStartOfDay(ZoneOffset.UTC).toInstant(), ZoneOffset.UTC)
 
@@ -41,16 +46,14 @@ class YardViewModelTest : DatabaseTestBase() {
 
     @Before
     fun createViewModel() = runTest {
-        Dispatchers.setMain(UnconfinedTestDispatcher())
         repo = GardenRepository(db)
         bedId = repo.addBed("Bed 1", rowCount = 8, columnCount = 4, placement = BedPlacement(0, 0))
         viewModel = YardViewModel(repo, clock)
+        viewModels.put("yard", viewModel)
     }
 
     @After
-    fun resetDispatcher() {
-        Dispatchers.resetMain()
-    }
+    fun clearViewModels() = viewModels.clear()
 
     private fun square(row: Int, column: Int) = Square(bedId, row, column)
 
@@ -90,6 +93,18 @@ class YardViewModelTest : DatabaseTestBase() {
         assertEquals(today, form.plantedDate)
         assertEquals(1, form.plantCount)
         assertFalse(form.canSave)
+    }
+
+    @Test
+    fun `clearing a square says where the crop went`() = runTest {
+        plant(0, 0, "Garlic")
+        viewModel.selectSquare(square(0, 0))
+        viewModel.startClearing()
+
+        viewModel.confirmClear()
+
+        val message = awaitState { it.message != null }.message
+        assertEquals(YardMessage(R.string.message_crop_cleared, "Garlic"), message)
     }
 
     @Test
@@ -158,6 +173,72 @@ class YardViewModelTest : DatabaseTestBase() {
 
         val clear = assertIs<Overlay.Clear>(awaitState { it.overlay is Overlay.Clear }.overlay)
         assertEquals(today, clear.removedDate)
+    }
+
+    @Test
+    fun `confirming a canceled plan after it went in fails instead of clearing it`() = runTest {
+        var now = today.atStartOfDay(ZoneOffset.UTC).toInstant()
+        val movingClock = object : Clock() {
+            override fun getZone() = ZoneOffset.UTC
+
+            override fun withZone(zone: java.time.ZoneId) = this
+
+            override fun instant(): Instant = now
+        }
+        viewModel = YardViewModel(repo, movingClock)
+        viewModels.put("yard", viewModel)
+        plant(7, 0, "Peas", plantedDate = today.plusDays(1))
+        viewModel.selectSquare(square(7, 0))
+        viewModel.startClearing()
+        awaitState { it.overlay is Overlay.Clear }
+
+        now = now.plusSeconds(24 * 60 * 60)
+        viewModel.refreshToday()
+        viewModel.confirmClear()
+
+        val clear = assertIs<Overlay.Clear>(awaitState { (it.overlay as? Overlay.Clear)?.errorRes != null }.overlay)
+        assertEquals(R.string.error_clear_failed, clear.errorRes)
+        assertNull(repo.getSquareHistory(bedId, 7, 0).single().removedDate)
+    }
+
+    @Test
+    fun `the clear sheet starts with the notes so far and saves the edited notes`() = runTest {
+        repo.plant(bedId, 3, 3, "Lettuce", null, 1, today.minusDays(50), notes = "Bolted early")
+        awaitState { it.plantingAt(square(3, 3)) != null }
+        viewModel.selectSquare(square(3, 3))
+        viewModel.startClearing()
+        val clear = assertIs<Overlay.Clear>(awaitState { it.overlay is Overlay.Clear }.overlay)
+        assertEquals("Bolted early", clear.notes)
+
+        viewModel.updateClearNotes("Bolted early. Plant in fall.")
+        viewModel.confirmClear()
+
+        awaitState { it.overlay == Overlay.None }
+        assertEquals("Bolted early. Plant in fall.", repo.getSquareHistory(bedId, 3, 3).single().notes)
+    }
+
+    @Test
+    fun `notes typed into the clear sheet stop at the limit`() = runTest {
+        plant(3, 3, "Lettuce", plantedDate = today.minusDays(50))
+        viewModel.selectSquare(square(3, 3))
+        viewModel.startClearing()
+        awaitState { it.overlay is Overlay.Clear }
+
+        viewModel.updateClearNotes("a".repeat(5_001))
+
+        val clear =
+            assertIs<Overlay.Clear>(awaitState { (it.overlay as? Overlay.Clear)?.notes?.isNotEmpty() == true }.overlay)
+        assertEquals(5_000, clear.notes.length)
+    }
+
+    @Test
+    fun `the notes card opens the notes editor for that square`() = runTest {
+        plant(3, 3, "Lettuce")
+        viewModel.selectSquare(square(3, 3))
+
+        viewModel.startEditingNotes()
+
+        assertEquals(Overlay.Notes(square(3, 3)), awaitState { it.overlay is Overlay.Notes }.overlay)
     }
 
     @Test
@@ -250,7 +331,7 @@ class YardViewModelTest : DatabaseTestBase() {
         viewModel.addBed(near = YardCell(0, 0))
 
         assertEquals(1, repo.observeYard().first().size)
-        assertIs<Overlay.AddBed>(viewModel.uiState.value.overlay)
+        awaitState { it.overlay is Overlay.AddBed }
     }
 
     @Test
@@ -265,18 +346,20 @@ class YardViewModelTest : DatabaseTestBase() {
     private suspend fun addSecondBed(x: Int = 10, rows: Int = 4, columns: Int = 4): Long =
         repo.addBed("Bed 2", rows, columns, BedPlacement(x, 0))
 
-    private fun editing(): YardMode.Editing = assertIs<YardMode.Editing>(viewModel.uiState.value.mode)
+    // The state is combined across threads, so wait for it rather than read it straight after an action.
+    private suspend fun awaitEditing(predicate: (YardMode.Editing) -> Boolean) {
+        awaitState { state -> (state.mode as? YardMode.Editing)?.let(predicate) == true }
+    }
 
     @Test
     fun `selecting a bed opens it for editing and finishing returns to the garden`() = runTest {
         awaitState { it.beds.isNotEmpty() }
 
         viewModel.editBed(bedId)
-        assertEquals(bedId, editing().bedId)
-        assertEquals("Bed 1", viewModel.uiState.value.editingBed?.name)
+        awaitState { it.editingBed?.name == "Bed 1" }
 
         viewModel.finishEditing()
-        assertEquals(YardMode.Garden, viewModel.uiState.value.mode)
+        awaitState { it.mode == YardMode.Garden }
     }
 
     @Test
@@ -287,7 +370,7 @@ class YardViewModelTest : DatabaseTestBase() {
 
         viewModel.editBed(other)
 
-        assertEquals(other, editing().bedId)
+        awaitEditing { it.bedId == other }
     }
 
     @Test
@@ -307,10 +390,10 @@ class YardViewModelTest : DatabaseTestBase() {
         viewModel.editBed(bedId)
 
         viewModel.dragBed(bedId, BedPlacement(4, 0))
-        assertEquals(BedDrag(BedPlacement(4, 0), isValid = true), editing().drag)
+        awaitEditing { it.drag == BedDrag(BedPlacement(4, 0), isValid = true) }
 
         viewModel.dragBed(bedId, BedPlacement(8, 0))
-        assertEquals(BedDrag(BedPlacement(8, 0), isValid = false), editing().drag)
+        awaitEditing { it.drag == BedDrag(BedPlacement(8, 0), isValid = false) }
     }
 
     @Test
@@ -321,8 +404,9 @@ class YardViewModelTest : DatabaseTestBase() {
 
         viewModel.dropBed()
 
-        val state =
-            awaitState { state -> state.beds.single().placement == BedPlacement(20, 5) && editing().drag == null }
+        val state = awaitState {
+            it.beds.single().placement == BedPlacement(20, 5) && (it.mode as? YardMode.Editing)?.drag == null
+        }
         assertNull(state.message)
     }
 
@@ -385,7 +469,7 @@ class YardViewModelTest : DatabaseTestBase() {
         viewModel.editBed(bedId)
 
         viewModel.startRenamingBed()
-        assertEquals(Overlay.RenameBed(bedId, "Bed 1"), viewModel.uiState.value.overlay)
+        awaitState { it.overlay == Overlay.RenameBed(bedId, "Bed 1") }
         viewModel.updateRename("  Garlic bed ")
         viewModel.confirmRename()
 
@@ -401,7 +485,7 @@ class YardViewModelTest : DatabaseTestBase() {
 
         viewModel.confirmRename()
 
-        assertIs<Overlay.RenameBed>(viewModel.uiState.value.overlay)
+        awaitState { it.overlay is Overlay.RenameBed }
         assertEquals("Bed 1", repo.observeYard().first().single().name)
     }
 

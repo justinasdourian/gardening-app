@@ -25,9 +25,16 @@ data class Planting(
     val plantedDate: LocalDate,
     /** Null while the crop is in the ground. */
     val removedDate: LocalDate?,
+    /** The gardener's notes, at most [GardenRepository.MAX_NOTES_LENGTH] characters, or null when there are none. */
+    val notes: String?,
+    /** A planned planting that was canceled before it went in. Always false for an active planting. */
+    val isCanceled: Boolean,
 ) {
     val isActive: Boolean get() = removedDate == null
 }
+
+/** One planting as History lists it, with the bed's name as it was when the crop was cleared (current while growing). */
+data class HistoryEntry(val planting: Planting, val bedName: String)
 
 /** Thrown when planting into a square that already has an active planting. */
 class SquareOccupiedException(val bedId: Long, val row: Int, val column: Int) :

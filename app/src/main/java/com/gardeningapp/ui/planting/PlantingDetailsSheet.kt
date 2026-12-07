@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
@@ -22,6 +21,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.gardeningapp.R
 import com.gardeningapp.data.Planting
+import com.gardeningapp.ui.components.DetailRow
 import com.gardeningapp.ui.components.relativeDay
 import com.gardeningapp.ui.components.toDisplayString
 import com.gardeningapp.ui.theme.GardenTheme
@@ -31,9 +31,6 @@ import java.time.LocalDate
 private val TileSize = 56.dp
 private val TileCornerRadius = 12.dp
 
-// Fits "Planting on" on one line at large font sizes.
-private val LabelColumnWidth = 128.dp
-
 /** What's in a planted square, with Edit and Clear. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -42,6 +39,7 @@ fun PlantingDetailsSheet(
     today: LocalDate,
     onEditClick: () -> Unit,
     onClearClick: () -> Unit,
+    onNotesClick: () -> Unit,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -50,12 +48,18 @@ fun PlantingDetailsSheet(
         modifier = modifier,
         containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
     ) {
-        PlantingDetails(planting, today, onEditClick, onClearClick)
+        PlantingDetails(planting, today, onEditClick, onClearClick, onNotesClick)
     }
 }
 
 @Composable
-private fun PlantingDetails(planting: Planting, today: LocalDate, onEditClick: () -> Unit, onClearClick: () -> Unit) {
+private fun PlantingDetails(
+    planting: Planting,
+    today: LocalDate,
+    onEditClick: () -> Unit,
+    onClearClick: () -> Unit,
+    onNotesClick: () -> Unit,
+) {
     val isPlanned = planting.isPlanned(today)
     Column(
         modifier = Modifier.padding(start = Spacing.ExtraLarge, end = Spacing.ExtraLarge, bottom = Spacing.ExtraLarge),
@@ -92,6 +96,7 @@ private fun PlantingDetails(planting: Planting, today: LocalDate, onEditClick: (
                 subValue = relativeDay(planting.plantedDate, today),
             )
         }
+        NotesCard(notes = planting.notes, onClick = onNotesClick)
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -108,33 +113,17 @@ private fun PlantingDetails(planting: Planting, today: LocalDate, onEditClick: (
     }
 }
 
-@Composable
-private fun DetailRow(label: String, value: String, subValue: String? = null) {
-    Row {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.width(LabelColumnWidth),
-        )
-        Column {
-            Text(text = value, style = MaterialTheme.typography.bodyLarge)
-            subValue?.let {
-                Text(
-                    text = it,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
-    }
-}
-
 @Preview
 @Composable
 private fun PlantingDetailsPreview() {
     GardenTheme {
-        PlantingDetails(PlantingPreviewData.garlic, PlantingPreviewData.today, onEditClick = {}, onClearClick = {})
+        PlantingDetails(
+            planting = PlantingPreviewData.garlic,
+            today = PlantingPreviewData.today,
+            onEditClick = {},
+            onClearClick = {},
+            onNotesClick = {},
+        )
     }
 }
 
@@ -142,6 +131,12 @@ private fun PlantingDetailsPreview() {
 @Composable
 private fun PlannedPlantingDetailsPreview() {
     GardenTheme {
-        PlantingDetails(PlantingPreviewData.peas, PlantingPreviewData.today, onEditClick = {}, onClearClick = {})
+        PlantingDetails(
+            planting = PlantingPreviewData.peas,
+            today = PlantingPreviewData.today,
+            onEditClick = {},
+            onClearClick = {},
+            onNotesClick = {},
+        )
     }
 }

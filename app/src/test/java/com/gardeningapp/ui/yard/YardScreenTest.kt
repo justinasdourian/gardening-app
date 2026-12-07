@@ -1,10 +1,14 @@
 package com.gardeningapp.ui.yard
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import com.gardeningapp.R
 import com.gardeningapp.ui.planting.PlantingForm
 import com.gardeningapp.ui.planting.Square
 import com.gardeningapp.ui.theme.GardenTheme
@@ -21,6 +25,37 @@ class YardScreenTest {
     val composeRule = createComposeRule()
 
     private var addBedClicks = 0
+
+    @Test
+    fun `leaving the screen drops its message, so it doesn't show again`() {
+        var isShown by mutableStateOf(true)
+        var dismissals = 0
+        // The clock is stepped by hand, so the snackbar can't time out and dismiss the message by itself.
+        composeRule.mainClock.autoAdvance = false
+        composeRule.setContent {
+            GardenTheme {
+                if (isShown) {
+                    YardScreen(
+                        state = YardPreviewData.state.copy(
+                            message = YardMessage(R.string.message_crop_cleared, "Garlic"),
+                        ),
+                        onSquareClick = {},
+                        onAddBedClick = {},
+                        onMessageDismiss = { dismissals++ },
+                        editCallbacks = BedEditCallbacks.None,
+                        overlayCallbacks = YardOverlayCallbacks.None,
+                    )
+                }
+            }
+        }
+        composeRule.mainClock.advanceTimeByFrame()
+        assertEquals(0, dismissals)
+
+        composeRule.runOnUiThread { isShown = false }
+        repeat(2) { composeRule.mainClock.advanceTimeByFrame() }
+
+        assertEquals(1, dismissals)
+    }
 
     private fun showPlantingForm(plantedDate: LocalDate) {
         val form = PlantingForm(Square(1, 1, 1), editingPlantingId = null, plantedDate = plantedDate)
@@ -94,14 +129,21 @@ class YardScreenTest {
     }
 
     @Test
-    fun `the clear dialog asks when the crop came out`() {
+    fun `the clear sheet asks when the crop came out and for notes`() {
         val state = YardPreviewData.state.copy(
-            overlay = Overlay.Clear(Square(1, 0, 0), YardPreviewData.today, YardPreviewData.today),
+            overlay = Overlay.Clear(
+                Square(1, 0, 0),
+                YardPreviewData.today,
+                YardPreviewData.today,
+                notes = "Small bulbs",
+            ),
         )
 
         showYard(state)
 
         composeRule.onNodeWithText("When did the garlic come out?", substring = true).assertIsDisplayed()
+        composeRule.onNodeWithText("Notes (optional)").assertIsDisplayed()
+        composeRule.onNodeWithText("Small bulbs").assertIsDisplayed()
         composeRule.onNodeWithText("Dec 5, 2026").assertIsDisplayed()
         composeRule.onNodeWithText("Today · 46 days in the ground").assertIsDisplayed()
     }
@@ -109,7 +151,12 @@ class YardScreenTest {
     @Test
     fun `clearing a planned crop cancels the plan without asking for a date`() {
         val state = YardPreviewData.state.copy(
-            overlay = Overlay.Clear(Square(1, 7, 0), LocalDate.of(2027, 2, 15), LocalDate.of(2027, 2, 15)),
+            overlay = Overlay.Clear(
+                Square(1, 7, 0),
+                LocalDate.of(2027, 2, 15),
+                LocalDate.of(2027, 2, 15),
+                isCancelingPlan = true,
+            ),
         )
 
         showYard(state)
@@ -126,6 +173,28 @@ class YardScreenTest {
         composeRule.onNodeWithText("Planted").assertIsDisplayed()
         composeRule.onNodeWithText("46 days ago").assertIsDisplayed()
         composeRule.onNodeWithText("Clear square").assertExists()
+    }
+
+    @Test
+    fun `a square without notes offers to add them`() {
+        showYard(YardPreviewData.state.copy(overlay = Overlay.Details(Square(1, 0, 0))))
+
+        composeRule.onNodeWithText("Add notes").assertExists()
+    }
+
+    @Test
+    fun `a square with notes shows them and offers to edit`() {
+        val withNotes = YardPreviewData.state.copy(
+            plantings = YardPreviewData.state.plantings.mapValues { (_, squares) ->
+                squares.mapValues { (_, planting) -> planting.copy(notes = "Tiny bulbs, plant earlier") }
+            },
+            overlay = Overlay.Details(Square(1, 0, 0)),
+        )
+
+        showYard(withNotes)
+
+        composeRule.onNodeWithText("Tiny bulbs, plant earlier").assertExists()
+        composeRule.onNodeWithText("Edit notes").assertExists()
     }
 
     @Test

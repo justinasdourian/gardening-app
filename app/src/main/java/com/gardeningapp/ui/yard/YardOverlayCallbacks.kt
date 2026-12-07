@@ -10,6 +10,7 @@ data class YardOverlayCallbacks(
     val onDismiss: () -> Unit,
     val onEditClick: () -> Unit,
     val onClearClick: () -> Unit,
+    val onNotesClick: () -> Unit,
     val onCropNameChange: (String) -> Unit,
     val onVarietyChange: (String) -> Unit,
     val onPlantCountChange: (Int) -> Unit,
@@ -17,6 +18,7 @@ data class YardOverlayCallbacks(
     val onFormCancel: () -> Unit,
     val onSave: () -> Unit,
     val onRemovedDateChange: (LocalDate) -> Unit,
+    val onClearNotesChange: (String) -> Unit,
     val onClearCancel: () -> Unit,
     val onClearConfirm: () -> Unit,
     val onNewBedNameChange: (String) -> Unit,
@@ -30,6 +32,8 @@ data class YardOverlayCallbacks(
     companion object {
         /** Does nothing. For previews and tests. */
         val None =
-            YardOverlayCallbacks({}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, { _, _ -> }, {}, {}, {}, {}, {})
+            YardOverlayCallbacks(
+                {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, { _, _ -> }, {}, {}, {}, {}, {},
+            )
     }
 }

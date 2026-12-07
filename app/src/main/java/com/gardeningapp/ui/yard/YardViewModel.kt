@@ -30,6 +30,7 @@ class YardViewModel(private val repository: GardenRepository, private val clock:
         repository = repository,
         scope = viewModelScope,
         overlay = overlay,
+        message = message,
         today = { today.value },
         plantingAt = { uiState.value.plantingAt(it) },
     )
@@ -91,7 +92,11 @@ class YardViewModel(private val repository: GardenRepository, private val clock:
 
     fun cancelClearing() = editor.cancelClearing()
 
+    fun startEditingNotes() = editor.startEditingNotes()
+
     fun updateRemovedDate(date: LocalDate) = editor.updateRemovedDate(date)
+
+    fun updateClearNotes(notes: String) = editor.updateClearNotes(notes)
 
     fun confirmClear() = editor.confirmClear()
 

@@ -2,6 +2,47 @@
 
 Newest first. Each entry records what we decided and why, so we don't relitigate it later.
 
+## 2026-12-06: History details
+
+- **The History tab keeps its own two-step stack**, a saved planting id plus a saved "editing notes" flag, with a `BackHandler`. No navigation library, per the app shell entry below.
+- **Any press of the History tab shows the list**, as the approved prototype does. Open details survive rotation and process death. `GardenApp` passes History a press count, and details show only while it matches the count they were opened at.
+- **Details have their own view model** following one planting, so saved notes show at once.
+
+## 2026-12-06: App shell and tabs
+
+`GardenApp` is a `Scaffold` with a Material 3 `NavigationBar` and a `SaveableStateHolder` keyed by tab, so the map keeps its zoom and position across switches. System back on History returns to Garden. The bar hides while a bed's edit tray is open; the Garden tab reports that up.
+
+- **No navigation library yet.** Navigation 3 is the likely choice once there are deeper screens, but keeping a hidden tab's state there is a recipe we would have to verify. Navigation Compose 2.x was rejected because new work should start on 3.
+- **History searches in memory**, with `CropNames.key`, not SQL `LIKE`: one gardener has at most a few thousand rows, and it avoids a second query with wildcard escaping.
+- **A row with no notes says "No notes yet"**, as the approved design shows. The tech spec's test list said such a row has no notes line; the design wins.
+- **Tests reset Main in a rule** (`MainDispatcherRule`), after view models are cleared and the database is closed. Resetting it earlier failed `YardViewModelTest` at random.
+
+## 2026-12-06: Notes editor and the clear sheet
+
+Implements PR 2 of the [planting history tech spec](tech-spec-history.md).
+
+**One editor, shown as a full-screen dialog.** `NotesEditorRoute` owns its own `NotesEditorViewModel` (load by planting id, edit, explicit Save, discard check), so the map and, later, History details share the limit and discard rules. It is a full-screen `Dialog`, not a composable inside a tab shell, so the map can open it today and PR 3's History can open it the same way without the shell knowing about it. Back and the close button ask "Discard your changes?" only when the text changed. Alternative: a composable hosted by the tab shell, rejected because it needs the shell (PR 3) to exist first and forces every opener to route through it.
+
+**A view model per opening.** The activity keeps view models by key, so a fixed key would give a reopened editor the previous draft. Each opening saves a random key, which survives rotation and is new next time. Cost: a closed editor's small view model stays until the activity ends.
+
+**Clear is a bottom sheet with notes, prefilled.** `Overlay.Clear` carries the notes text, starting as the planting's notes, and `clearSquare` saves it with the date in one call. The sheet decides cancel versus clear from `Overlay.Clear.isCancelingPlan`, fixed when the dialog opens (see the data layer entry). Notes stop at 5,000 characters as typed, in both the sheet and the editor. Saving, closing or discarding the editor returns to the bare map, not the square sheet, as in the approved prototype. The toast "cleared, find it in History" waits for PR 3, when the History tab exists.
+
+## 2026-12-06: Planting history data layer (schema v3)
+
+Implements PR 1 of the [planting history tech spec](tech-spec-history.md).
+
+**Canceled is a flag.** `plantings.isCanceled` marks a plan canceled before it went in; its removal date stays its planned date. Today a canceled plan looks the same as a crop pulled the day it went in, and History must hide one and show the other. Alternatives: a status enum (active, cleared, canceled), rejected because active and cleared already derive from `removedDate` and two sources would drift; deleting canceled rows, rejected because rows are never deleted and the PRD keeps their notes.
+
+**Bed name is copied at clearing.** `clearedBedName` is set when a planting is cleared (or canceled), so renaming a bed later doesn't rewrite its history. While growing, History shows the bed's current name: the query returns `COALESCE(clearedBedName, beds.name)`, so the rule lives in one place. Alternative: a bed-name history table with date ranges, rejected as more code for a question only History asks.
+
+**Migration 2 to 3 hides same-day pulls.** It backfills `clearedBedName` with each bed's current name and sets `isCanceled` where `removedDate = plantedDate`. This also hides a crop that was really pulled the day it went in, which is almost always a correction; the rows stay. The alternative, marking none, would list every canceled plan in History as a zero-day planting. `fallbackToDestructiveMigration` stays banned.
+
+**Notes limit counts code points.** 5,000 Unicode code points, so an emoji counts as one, matching a counter the user sees. Notes are cleaned in the repository: trailing whitespace trimmed, blank becomes null, line breaks kept. Alternative: count UTF-16 chars, rejected because an emoji would count twice.
+
+**Notes are required on `clearSquare` and `updatePlanting`.** A caller can't wipe notes by leaving the argument out; the map passes the planting's existing notes until PR 2 adds the editor. Alternative: default to null, rejected because it silently erases notes.
+
+**The clear dialog remembers whether it cancels a plan.** `Overlay.Clear.isCancelingPlan` is fixed when the dialog opens, so a confirmation after midnight can't turn a cancel into a clear. `cancelPlan` then fails and the dialog shows its error.
+
 ## 2026-12-06: Rotating the yard map
 
 The map's view (zoom and offset) survives rotation, but the offset is measured from the map's top-left corner, so a rotation left the beds cut off or off-center until the user tapped Fit.

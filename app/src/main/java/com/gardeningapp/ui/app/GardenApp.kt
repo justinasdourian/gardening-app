@@ -1,0 +1,99 @@
+package com.gardeningapp.ui.app
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
+import com.gardeningapp.ui.theme.GardenTheme
+
+/**
+ * The app shell: the selected tab's screen over the tab bar. A tab that is switched away from keeps its saved
+ * state, such as the map's zoom. [garden] reports through its argument whether the bar should be out of its
+ * way, and [history] is told how often its tab was pressed. See "App shell and tabs" in docs/decisions.md.
+ */
+@Composable
+fun GardenApp(
+    garden: @Composable (onTabBarHiddenChange: (Boolean) -> Unit) -> Unit,
+    history: @Composable (tabTaps: Int) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    var tab by rememberSaveable { mutableStateOf(GardenTab.Garden) }
+    var isHiddenByGarden by rememberSaveable { mutableStateOf(false) }
+    var historyTabTaps by rememberSaveable { mutableIntStateOf(0) }
+    val stateHolder = rememberSaveableStateHolder()
+    BackHandler(enabled = tab != GardenTab.Garden) { tab = GardenTab.Garden }
+    Scaffold(
+        modifier = modifier,
+        containerColor = MaterialTheme.colorScheme.background,
+        // Each screen handles the system bars itself; the shell only makes room for the tab bar.
+        contentWindowInsets = WindowInsets(),
+        bottomBar = {
+            if (tab != GardenTab.Garden || !isHiddenByGarden) {
+                GardenTabBar(
+                    selected = tab,
+                    onSelect = {
+                        if (it == GardenTab.History) historyTabTaps++
+                        tab = it
+                    },
+                )
+            }
+        },
+    ) { padding ->
+        Box(modifier = Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding)) {
+            stateHolder.SaveableStateProvider(tab.name) {
+                when (tab) {
+                    GardenTab.Garden -> garden { isHiddenByGarden = it }
+                    GardenTab.History -> history(historyTabTaps)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun GardenTabBar(selected: GardenTab, onSelect: (GardenTab) -> Unit) {
+    NavigationBar {
+        GardenTab.entries.forEach { tab ->
+            NavigationBarItem(
+                selected = tab == selected,
+                onClick = { onSelect(tab) },
+                icon = { Icon(tab.icon, contentDescription = null) },
+                label = { Text(stringResource(tab.labelRes)) },
+                colors = NavigationBarItemDefaults.colors(
+                    selectedIconColor = MaterialTheme.colorScheme.onSurface,
+                    selectedTextColor = MaterialTheme.colorScheme.onSurface,
+                    unselectedIconColor = MaterialTheme.colorScheme.onSurface,
+                    unselectedTextColor = MaterialTheme.colorScheme.onSurface,
+                    indicatorColor = MaterialTheme.colorScheme.secondaryContainer,
+                ),
+            )
+        }
+    }
+}
+
+@Preview
+@Composable
+private fun GardenAppPreview() {
+    GardenTheme {
+        GardenApp(garden = { Text("Map") }, history = { Text("History") })
+    }
+}
