@@ -52,7 +52,8 @@ internal val GardenColorScheme = lightColorScheme(
     // Material's role for sheets, which are paper.
     surfaceContainerLow = Paper,
     surfaceContainer = Husk,
-    surfaceContainerHigh = Husk,
+    // Material's role for dialogs and the date picker, which are paper too.
+    surfaceContainerHigh = Paper,
     surfaceContainerHighest = Husk,
     outline = PlumGray,
     outlineVariant = BlushDot,
