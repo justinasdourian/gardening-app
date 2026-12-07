@@ -8,7 +8,6 @@ import java.time.LocalDate
 internal object HistoryPreviewData {
     val growing = HistoryItem(
         plantingId = 1,
-        cropId = 2,
         cropName = "Kale",
         variety = "Lacinato",
         bedName = "Back fence",
@@ -20,7 +19,6 @@ internal object HistoryPreviewData {
 
     private val cleared = HistoryItem(
         plantingId = 2,
-        cropId = 1,
         cropName = "Garlic",
         variety = "Music",
         bedName = "Bed 1",

@@ -4,7 +4,6 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -24,6 +23,7 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.gardeningapp.data.Bed
@@ -52,6 +52,9 @@ private const val SLIDE_BACK_MILLIS = 280
 /** The smallest rectangle holding every bed, or null for an empty yard. */
 fun List<Bed>.bounds(): YardRect? = map { it.footprint }.reduceOrNull(YardRect::union)
 
+/** How far outside the map a bed still gets drawn, to cover its name tag and outline. */
+private val CullMargin = 48.dp
+
 /**
  * The to-scale yard: a dot grid with every bed drawn on it. In garden mode a tap on a square reports it (or
  * zooms to its bed when squares are too small to hit), and holding a bed or tapping its name tag opens it for
@@ -72,8 +75,8 @@ fun YardMap(
     FrameBeds(beds.bounds(), viewport)
     val handlers = rememberGestureHandlers(beds, mode, viewport, onSquareClick, editCallbacks)
     val slideBack = rememberSlideBack(mode)
+    val motion = rememberSquareMotion(YardSnapshot(beds, plantings), today)
     val colors = GardenTheme.colors
-    val background = MaterialTheme.colorScheme.background
     val isEditing = mode is YardMode.Editing
     Box(
         modifier = modifier
@@ -81,12 +84,13 @@ fun YardMap(
             .clipToBounds()
             .onSizeChanged(viewport::resizeTo)
             .drawBehind {
-                drawRect(if (isEditing) colors.editMapBackground else background)
+                drawRect(if (isEditing) colors.editMapBackground else colors.mapBackground)
                 drawDotGrid(viewport.zoom, viewport.offset, if (isEditing) colors.editMapDot else colors.mapDot)
             }
             .pointerInput(viewport) { detectYardGestures(handlers) },
     ) {
-        BedLayer(beds, plantings, today, selectedSquare, mode, slideBack, viewport)
+        BedLayer(beds, plantings, today, selectedSquare, mode, slideBack, motion, viewport)
+        DepartingCrop(motion, viewport)
     }
 }
 
@@ -151,9 +155,11 @@ private fun rememberGestureHandlers(
     val currentEdit by rememberUpdatedState(editCallbacks)
     val scope = rememberCoroutineScope()
     val density = LocalDensity.current
-    return remember(viewport, density) {
-        val letterZoom = with(density) { LettersMinZoom.toPx() }
-        val sizes = with(density) { TouchSizes(TagReach.toPx(), TagTouchMinWidth.toPx(), MinFramePadding.toPx()) }
+    val tagLineHeight = bedNameStyle().lineHeight
+    return remember(viewport, density, tagLineHeight) {
+        val iconZoom = with(density) { CropIconMinSquare.toPx() }
+        val sizes =
+            with(density) { TouchSizes(tagReach(tagLineHeight), TagTouchMinWidth.toPx(), MinFramePadding.toPx()) }
         fun touchAt(point: Offset) = findTouch(currentBeds, YardView(viewport.zoom, viewport.offset), point, sizes)
         var lastSnap: BedPlacement? = null
         YardGestureHandlers(
@@ -165,7 +171,7 @@ private fun rememberGestureHandlers(
                     touch is YardTouch.Tag || currentMode is YardMode.Editing -> currentEdit.onEditBed(touch.bed.id)
 
                     // A bed that can't get any bigger on screen, such as a tall one in landscape, opens its square.
-                    viewport.zoom < letterZoom && viewport.canZoomIn(touch.bed.footprint) ->
+                    viewport.zoom < iconZoom && viewport.canZoomIn(touch.bed.footprint) ->
                         scope.launch { viewport.animateToFit(touch.bed.footprint) }
 
                     else -> (touch as YardTouch.Square).let {
@@ -214,6 +220,7 @@ private fun BedLayer(
     selectedSquare: Square?,
     mode: YardMode,
     slideBack: SlideBack?,
+    motion: SquareMotion,
     viewport: YardViewport,
 ) {
     val editing = mode as? YardMode.Editing
@@ -228,7 +235,10 @@ private fun BedLayer(
                     editing.drag?.isValid == false -> BedEmphasis.Blocked
                     else -> BedEmphasis.Selected
                 }
-                YardBed(bed, plantings[bed.id].orEmpty(), today, selected, emphasis)
+                val planted = motion.changes.planted?.takeIf { it.bed.id == bed.id }
+                YardBed(bed, plantings[bed.id].orEmpty(), today, selected, emphasis) {
+                    planted?.let { Arrival(it.square, motion.plantProgress(), motion.isReduced) }
+                }
             }
         },
         modifier = Modifier.fillMaxSize(),
@@ -245,11 +255,16 @@ private fun BedLayer(
         }
         layout(constraints.maxWidth, constraints.maxHeight) {
             val offset = viewport.offset
+            val margin = CullMargin.roundToPx()
             placeables.forEachIndexed { index, placeable ->
                 val corner = cornerOf(beds[index], editing, slideBack)
-                placeable.place(
-                    IntOffset((offset.x + corner.x * zoom).roundToInt(), (offset.y + corner.y * zoom).roundToInt()),
-                )
+                val x = (offset.x + corner.x * zoom).roundToInt()
+                val y = (offset.y + corner.y * zoom).roundToInt()
+                // A bed left unplaced isn't drawn, so a big yard costs only what is on screen.
+                val drawnAt = IntRect(IntOffset(x, y), IntSize(placeable.width, placeable.height))
+                if (isInView(drawnAt, IntSize(constraints.maxWidth, constraints.maxHeight), margin)) {
+                    placeable.place(x, y)
+                }
             }
         }
     }

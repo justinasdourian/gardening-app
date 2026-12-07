@@ -7,8 +7,10 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -17,6 +19,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.SuggestionChip
+import androidx.compose.material3.SuggestionChipDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberBottomSheetState
@@ -31,6 +34,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.gardeningapp.R
 import com.gardeningapp.ui.components.DateField
+import com.gardeningapp.ui.components.GardenSheetProperties
 import com.gardeningapp.ui.components.LabeledTextField
 import com.gardeningapp.ui.components.StepperField
 import com.gardeningapp.ui.components.relativeDay
@@ -57,13 +61,15 @@ fun PlantingFormSheet(
 ) {
     ModalBottomSheet(
         onDismissRequest = onDismiss,
-        modifier = modifier,
+        // A tall sheet stops below the status bar, whose icons are white.
+        modifier = modifier.statusBarsPadding(),
         // Fully expanded only: a half-open form would hide the Save button.
         sheetState = rememberBottomSheetState(
             initialValue = SheetValue.Hidden,
             enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
         ),
         containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        properties = GardenSheetProperties,
     ) {
         PlantingFormContent(
             form = form,
@@ -97,7 +103,7 @@ private fun PlantingFormContent(
     ) {
         Text(
             text = stringResource(if (form.isEditing) R.string.form_title_edit else R.string.form_title_plant),
-            style = MaterialTheme.typography.titleLarge,
+            style = MaterialTheme.typography.headlineSmall,
         )
         NameField(
             value = form.cropName,
@@ -168,7 +174,15 @@ private fun NameField(
         if (suggestions.isNotEmpty()) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.Small)) {
                 suggestions.forEach { suggestion ->
-                    SuggestionChip(onClick = { onValueChange(suggestion) }, label = { Text(suggestion) })
+                    SuggestionChip(
+                        onClick = { onValueChange(suggestion) },
+                        label = { Text(suggestion) },
+                        shape = CircleShape,
+                        colors = SuggestionChipDefaults.suggestionChipColors(
+                            containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                        ),
+                        border = null,
+                    )
                 }
             }
         }

@@ -1,32 +1,37 @@
 package com.gardeningapp.ui.yard
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.exclude
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.ScaffoldDefaults
+import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.gardeningapp.R
 import com.gardeningapp.data.Bed
@@ -38,6 +43,7 @@ import kotlinx.coroutines.launch
 /** Room under the zoom controls for the add button below them. */
 private val ZoomControlsBottomClearance = 88.dp
 private val EmptyYardSideMargin = 32.dp
+private val ZoomControlsWidth = 48.dp
 
 /** The home screen: the yard map, its controls, and whichever sheet or dialog [YardUiState.overlay] calls for. */
 @Composable
@@ -54,10 +60,13 @@ fun YardScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     ShowMessage(state.message, snackbarHostState, onMessageDismiss)
     val editingBed = state.editingBed
+    var trayHeight by remember { mutableStateOf(0.dp) }
     Scaffold(
         modifier = modifier,
         containerColor = MaterialTheme.colorScheme.background,
-        snackbarHost = { SnackbarHost(snackbarHostState) },
+        // The header runs under the status bar and keeps its own text clear of it.
+        contentWindowInsets = ScaffoldDefaults.contentWindowInsets.exclude(WindowInsets.statusBars),
+        snackbarHost = { YardSnackbarHost(snackbarHostState, state, trayHeight) },
         floatingActionButton = {
             if (state.beds.isNotEmpty() &&
                 editingBed == null
@@ -79,7 +88,7 @@ fun YardScreen(
                     onSquareClick = onSquareClick,
                     editCallbacks = editCallbacks,
                 )
-                MapOverlays(state, viewport, onAddBedClick, editCallbacks)
+                MapOverlays(state, viewport, onAddBedClick, editCallbacks, onTrayHeightChange = { trayHeight = it })
             }
         }
         // Sheets and dialogs open in their own windows, so where they sit in the tree doesn't matter.
@@ -94,7 +103,9 @@ private fun BoxScope.MapOverlays(
     viewport: YardViewport,
     onAddBedClick: () -> Unit,
     editCallbacks: BedEditCallbacks,
+    onTrayHeightChange: (Dp) -> Unit,
 ) {
+    val density = LocalDensity.current
     val scope = rememberCoroutineScope()
     val editingBed = state.editingBed
     state.highlightedBed?.let { bed ->
@@ -116,6 +127,8 @@ private fun BoxScope.MapOverlays(
             onRemoveClick = editCallbacks.onRemove,
             modifier = Modifier
                 .align(Alignment.BottomCenter)
+                // Measured outside the padding, so the toast clears the margin too.
+                .onSizeChanged { onTrayHeightChange(with(density) { it.height.toDp() }) }
                 .padding(horizontal = Spacing.Medium, vertical = Spacing.Large),
         )
 
@@ -132,6 +145,20 @@ private fun BoxScope.MapOverlays(
                 .padding(end = Spacing.Large, bottom = ZoomControlsBottomClearance),
         )
     }
+}
+
+/** The toast, kept above the edit tray and beside the zoom controls so it covers neither. */
+@Composable
+private fun YardSnackbarHost(hostState: SnackbarHostState, state: YardUiState, trayHeight: Dp) {
+    val isEditing = state.editingBed != null
+    val hasZoomControls = !isEditing && state.beds.isNotEmpty()
+    SnackbarHost(
+        hostState = hostState,
+        modifier = Modifier.padding(
+            end = if (hasZoomControls) ZoomControlsWidth + Spacing.Large else 0.dp,
+            bottom = if (isEditing) trayHeight else 0.dp,
+        ),
+    ) { Snackbar(it, shape = MaterialTheme.shapes.medium) }
 }
 
 /** The banner for a bed whose crops are outlined, and the zoom that frames the bed the moment it appears. */
@@ -173,51 +200,6 @@ private fun ShowMessage(message: YardMessage?, snackbarHostState: SnackbarHostSt
 }
 
 private const val ZOOM_STEP = 1.5f
-
-@Composable
-private fun YardHeader(state: YardUiState, onDoneClick: () -> Unit, modifier: Modifier = Modifier) {
-    val isEditing = state.mode is YardMode.Editing
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .background(if (isEditing) GardenTheme.colors.editHeader else MaterialTheme.colorScheme.background)
-            .padding(horizontal = Spacing.ExtraLarge, vertical = Spacing.Medium),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = stringResource(if (isEditing) R.string.edit_title else R.string.yard_title),
-                style = MaterialTheme.typography.titleLarge,
-            )
-            Text(
-                text = if (isEditing) stringResource(R.string.edit_hint) else yardSummary(state),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        if (isEditing) Button(onClick = onDoneClick) { Text(stringResource(R.string.done)) }
-    }
-}
-
-/** "3 beds · 12 squares planted · 2 planned", or "No beds yet". */
-@Composable
-private fun yardSummary(state: YardUiState): String {
-    if (state.beds.isEmpty()) {
-        return stringResource(
-            if (state.isLoaded) R.string.yard_no_beds else R.string.yard_loading,
-        )
-    }
-    val parts = buildList {
-        add(pluralStringResource(R.plurals.yard_bed_count, state.beds.size, state.beds.size))
-        add(pluralStringResource(R.plurals.yard_planted_count, state.plantedCount, state.plantedCount))
-        if (state.plannedCount >
-            0
-        ) {
-            add(pluralStringResource(R.plurals.yard_planned_count, state.plannedCount, state.plannedCount))
-        }
-    }
-    return parts.joinToString(stringResource(R.string.yard_summary_separator))
-}
 
 @Preview
 @Composable

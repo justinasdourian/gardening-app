@@ -1,8 +1,8 @@
 <resources>
-    <string name="app_name">Garden</string>
+    <string name="app_name">Garden Patch</string>
 
     <!-- Yard map -->
-    <string name="yard_title">My yard</string>
+    <string name="yard_title">My garden</string>
     <string name="yard_no_beds">No beds yet</string>
     <string name="yard_loading" translatable="false"> </string>
     <string name="yard_summary_separator" translatable="false">" · "</string>
@@ -100,7 +100,8 @@
     <string name="details_no_variety">No variety</string>
     <string name="details_plants">Plants</string>
     <string name="details_planted">Planted</string>
-    <string name="details_planting_on">Planting on</string>
+    <string name="details_planted_on">Planted %1$s</string>
+    <string name="details_planned_for">Planned for %1$s</string>
     <string name="details_clear">Clear square</string>
     <string name="details_cancel_plan">Cancel plan</string>
     <string name="details_edit">Edit</string>
@@ -173,7 +174,6 @@
 
     <!-- History -->
     <string name="history_search">Search crops</string>
-    <string name="history_title_with_variety">%1$s · %2$s</string>
     <string name="history_growing">Growing</string>
     <string name="history_meta_growing">%1$s · Since %2$s · %3$s</string>
     <string name="history_meta_cleared">%1$s · %2$s – %3$s · %4$s</string>

@@ -8,11 +8,13 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -35,6 +37,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.gardeningapp.R
 import com.gardeningapp.data.GardenRepository
+import com.gardeningapp.ui.components.GardenSheetProperties
 import com.gardeningapp.ui.components.LabeledTextField
 import com.gardeningapp.ui.components.StepperField
 import com.gardeningapp.ui.theme.GardenTheme
@@ -44,6 +47,7 @@ private val StepperWidth = 148.dp
 private val PreviewAreaHeight = 136.dp
 private val PreviewFootPx = 11.dp
 private val PreviewFramePadding = 2.dp
+private val PreviewFrameCorner = 4.dp
 private val PRESETS = listOf(4 to 8, 4 to 4, 3 to 6, 2 to 8)
 
 /** Asks for a new bed's name and size. A bed's size can't change once added. */
@@ -59,12 +63,14 @@ fun AddBedSheet(
 ) {
     ModalBottomSheet(
         onDismissRequest = onCancel,
-        modifier = modifier,
+        // A tall sheet stops below the status bar, whose icons are white.
+        modifier = modifier.statusBarsPadding(),
         sheetState = rememberBottomSheetState(
             initialValue = SheetValue.Hidden,
             enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
         ),
         containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        properties = GardenSheetProperties,
     ) {
         AddBedContent(form, onNameChange, onSizeChange, onCancel, onConfirm)
     }
@@ -84,7 +90,7 @@ private fun AddBedContent(
             .padding(start = Spacing.ExtraLarge, end = Spacing.ExtraLarge, bottom = Spacing.ExtraLarge),
         verticalArrangement = Arrangement.spacedBy(Spacing.Large),
     ) {
-        Text(text = stringResource(R.string.add_bed_title), style = MaterialTheme.typography.titleLarge)
+        Text(text = stringResource(R.string.add_bed_title), style = MaterialTheme.typography.headlineSmall)
         LabeledTextField(
             value = form.name,
             onValueChange = onNameChange,
@@ -142,7 +148,7 @@ private fun AddBedContent(
 @Composable
 private fun SizePreview(form: AddBedForm, modifier: Modifier = Modifier) {
     Column(
-        modifier = modifier.height(PreviewAreaHeight),
+        modifier = modifier.heightIn(min = PreviewAreaHeight),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(Spacing.Small, Alignment.CenterVertically),
     ) {
@@ -152,7 +158,7 @@ private fun SizePreview(form: AddBedForm, modifier: Modifier = Modifier) {
                     width = PreviewFootPx * form.width + PreviewFramePadding * 2,
                     height = PreviewFootPx * form.length + PreviewFramePadding * 2,
                 )
-                .background(GardenTheme.colors.bedFrame, MaterialTheme.shapes.extraSmall)
+                .background(GardenTheme.colors.bedFrame, RoundedCornerShape(PreviewFrameCorner))
                 .padding(PreviewFramePadding)
                 .background(GardenTheme.colors.soil),
         )

@@ -2,9 +2,38 @@
 
 Newest first. The designer records each approved design call here, with what was rejected and why, so later designs build on it instead of reopening it. Engineering decisions live in [decisions.md](decisions.md).
 
+## 2026-12-07: Restyle build calls
+
+Designer calls made while signing off the Garden Patch restyle builds. They fill gaps the design system left open; none changes scope, so none needed Justin.
+
+- **Planned crops are Ink only.** A planned icon is dashed Ink outlines with no fills, no colored stems and no highlights, as the design system says. The icon canvas kept colored strokes and highlights and is now fixed to match.
+- **The Garden header keeps the full summary**, "2 beds · 20 planted · 18 planned", not the canvas's shorter "29 planted · 3 planned", because the bed count is useful and costs nothing. It sits beside the title when both fit and drops below it when they don't.
+- **Add bed is a filled Cherokee Purple pill** with "+ Add bed". It's the Garden screen's main action. The canvases never drew it; the old Brandywine-tint button read as secondary.
+- **Dialogs are Paper**, like sheets. Husk is for fields and search only.
+- **The empty yard keeps "Start your yard".** The screen is titled "My garden", but the empty state is about starting the map, which the glossary calls the yard, and its body uses both words: "Add each bed in your garden, then drag it to where it sits in your yard."
+- **Clearing takes 450 ms**: the crop lifts, then drifts to the History tab. The design gave no number. Sheets keep Material's own slide instead of a custom 280 ms, because changing it means replacing the theme's motion scheme for every component.
+- **The planting sheet keeps the full date beside the relative day** ("Planted Nov 25, 2026", "12 days ago"), because the exact date is part of the record. It drops the canvas's "What's planted here?" line and bed name: the gardener just tapped that square.
+- **The notes editor shows "Notes" once**, as its header title. The field's own label is hidden but still read by TalkBack.
+- **Tall sheets stop below the status bar**, which keeps its white icons over the dimmed red header. A sheet that ran under it put white icons on white.
+- **The bed tray's actions drop below its text only when large text leaves no room.** At normal sizes they sit beside the name and summary, and the summary is never cut off.
+- **The toast stays clear of the controls**: left of the zoom buttons on the map, and above the bed tray in edit mode.
+- **Captions wrap rather than cut off**, such as the Add bed size line "4 × 8 ft · 32 squares".
+
 ## 2026-12-06: Notes save themselves
 
 Justin: notes should always be saved when the field is left. This replaces the explicit Save and the "Discard your changes?" question below. The notes editor saves on Save, close, back and leaving the app. The clear sheet saves its notes even when the square isn't cleared.
+
+## 2026-12-06: Garden Patch name and Heirloom design system
+
+Approved [design system](https://claude.ai/artifact/TQJUvtwttARkcTs1wuWzKS), written up in [design-system.md](design-system.md), source in [design/visual-identity](design/visual-identity/Foundations.dc.html). The app is named Garden Patch. The Heirloom look uses white paper, colors named for heirloom tomatoes (Roma header, Cherokee Purple actions, Brandywine and Green Zebra accents), Gabarito for all type in sentence case, and the calyx as the one ornament. Crops are drawn icons on the bed squares, with the first letter only as a fallback. This replaces the first-letter squares from the bed grid look. A planned crop is its icon as a dashed outline on bare soil, which replaces the dashed square border.
+
+Rejected along the way:
+- Seed Packet (cream, soft serif, clay) read as generic AI-made design.
+- Chromolitho was closest, but its all-bold blocky letters were hard to read.
+- Seed Crate and Market Sign missed.
+- Vine-ripe (Schibsted Grotesk, vine green) was calmer, but Heirloom had more personality and more of a seed-packet feel.
+
+Product direction: the identity must not depend on a grid of squares, which the app will move away from. The app may reach the Play Store and doubles as a portfolio piece. Dark mode comes later.
 
 ## 2026-12-06: Planting history tab
 

@@ -2,6 +2,27 @@
 
 Newest first. Each entry records what we decided and why, so we don't relitigate it later.
 
+## 2026-12-06: Garden Patch restyle
+
+From the [restyle tech spec](tech-spec-restyle.md). The restyle changes no data.
+
+- **Gabarito ships as five static TTFs** in `res/font`. Downloadable Google Fonts were rejected because they need Play services, load late and break previews. One variable font would be smaller, but weight handling is less predictable in previews and Robolectric.
+- **Crop icons are path layers drawn by our own `drawCrop`.** Vector drawables can't dash a stroke for planned crops, can't drop detail layers at small sizes and don't draw on the yard canvas.
+- **A crop finds its drawing by exact name, plural, last word, then a short alias list.** Exact match only would give "Cherry tomato" and "Peas" letter seals.
+- **The app keeps `com.gardeningapp`** under the new name. A new `applicationId` installs as a second app and leaves the garden behind.
+- **`surfaceContainerLow` is Paper, the other containers are Husk.** It is Material's role for sheets, which the design keeps white. Husk everywhere would need a color override on every sheet.
+- **Light status-bar icons arrive with the Roma header** (build PR 4), not with the theme: before the header is red, white icons would vanish on the white page.
+- **Off-screen beds are measured but not placed**, so they aren't drawn. With 20 full beds on the Pixel 9 Pro XL, panning and button zoom stayed smooth, so the planned fallback, an `ImageBitmap` cache per crop, wasn't needed. A bed left unplaced also leaves the semantics tree, so tests can't find an off-screen bed by its description; taps are unaffected.
+- **`CropIcon`'s size is the drawing's side**, with a wash tile 1.25 times larger around it, matching the canvas's tile-to-icon proportions.
+- **A planned crop has no color at all**: every line is dashed Ink and highlights are left out. The icon canvas only hid the fills; the written rule wins.
+- **The header sets the status bar's icons itself**, white while it is red and dark again when it leaves the screen. Setting them from the app shell would need the shell to know about edit mode.
+- **A bed's name tag is one line of the name's style tall**, so it and its touch area grow with the phone's font size. A fixed 18 dp tag let large text hang out of it.
+- **The header keeps the full summary**, including the bed count the canvas leaves out. It sits beside the title when both fit and drops below when they don't.
+- **The map works out what was planted or cleared by comparing what it shows** before and after, rather than the view model sending events. It needs no new state, and the first load, a removed bed and a planned crop animate nothing.
+- **Sheets keep Material's own slide.** Setting their timing means replacing the theme's experimental motion scheme, which also changes every other component.
+- **With animations turned off, plant and clear still fade for 150 ms**, as the design asks. Everything else follows the system and doesn't animate.
+- **The planting details sheet opens fully**, like the other sheets. Half open, it could hide Clear and Edit.
+
 ## 2026-12-06: Notes autosave
 
 Notes are written when they are left, not on each keystroke: the editor on close and when the app or screen stops, the clear sheet when its field loses focus, the sheet is dismissed or the app stops. Writing per keystroke was rejected as many writes for no gain. After a failed save the editor stays open, and closing it again leaves without saving.
@@ -57,7 +78,7 @@ The map's view (zoom and offset) survives rotation, but the offset is measured f
 
 Justin's phone review found three kinds of field label (above the box, in its border, or inside it until focused) and a Plants stepper that sat lower than the Planting date beside it. Approved design: [copy and form polish](https://claude.ai/artifact/AqoURtMqdZkeYzMbYsaHa6) (repo source: [docs/design/copy-form-polish](design/copy-form-polish/Main.dc.html)).
 
-**Field labels.** Every text, date and number field is a `LabeledTextField`: an outlined field whose label always sits in its top border (`TextFieldLabelPosition.Cutout(isAlwaysMinimized = true)`), with a grey example inside while empty. Steppers (`StepperField`) are the same field with − and + as its icons, so a stepper and a date field side by side line up. Hints go in the field's supporting text, under the box, and rows of fields are top-aligned. Only Material's state-based `OutlinedTextField` takes a label position, so `LabeledTextField` mirrors the hoisted `String` into a `TextFieldState`. It only copies a new value in when the value didn't come from its own typing, so a slow round trip through the view model can't drop a keystroke. Alternatives: labels above every box, rejected because it adds a line per field to sheets that already fill the screen; the default floating label, rejected because it is the inconsistency Justin reported.
+**Field labels.** Every text, date and number field is a `LabeledTextField`: an outlined field whose label always sits in its top border (`TextFieldLabelPosition.Cutout(isAlwaysMinimized = true)`), with a grey example inside while empty. Steppers (`StepperField`) are the same field with − and + as its icons, so a stepper and a date field side by side line up. Hints go in the field's supporting text, under the box, and rows of fields are top-aligned. Only Material's state-based `OutlinedTextField` takes a label position, so `LabeledTextField` mirrors the hoisted `String` into a `TextFieldState`. It only copies a new value in when the value didn't come from its own typing, so a slow round trip through the view model can't drop a keystroke. Alternatives: labels above every box, rejected because it adds a line per field to sheets that already fill the screen; the default floating label, rejected because it is the inconsistency Justin reported. *Changed on 2026-12-07 by the Garden Patch restyle: the label now sits above a filled field (`TextFieldLabelPosition.Above`), in every field alike.*
 
 **Date hints.** Every date field says how far the date is from today, in both directions: "4 days ago", "Yesterday", "Today", "Planned · tomorrow", "Planned · in 21 days". Always in days, never weeks or months, because seed packets and harvest times count days.
 
@@ -161,7 +182,7 @@ The approved [mockup](https://claude.ai/artifact/4NLRTsJ5EweDXj412C7iDM) is the 
 
 **Screen state.** `BedViewModel` owns everything on screen, including which sheet or dialog is open (`Overlay`). One state object means the grid's selected outline, the sheet and the form can't disagree. The sheets' dozen callbacks are grouped in `BedOverlayCallbacks` so `BedScreen` stays readable.
 
-**Crop colors.** A crop's tint is picked by its id from an 8-color palette (`GardenColors.cropTint`). Ids never change, so a crop keeps its color for life, and the first eight crops all differ. Hashing the name was the alternative, but it can give two crops in the same bed one color. `Planting` carries `cropId` for this.
+**Crop colors.** A crop's tint is picked by its id from an 8-color palette (`GardenColors.cropTint`). Ids never change, so a crop keeps its color for life, and the first eight crops all differ. Hashing the name was the alternative, but it can give two crops in the same bed one color. `Planting` carries `cropId` for this. *Replaced on 2026-12-07 by the Garden Patch restyle: a crop's color is now the wash of its drawing, picked by name.*
 
 **Today.** Read from an injected `Clock` and re-read when the screen resumes, so day counts and planned squares are right past midnight.
 

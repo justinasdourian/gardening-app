@@ -6,23 +6,26 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import com.gardeningapp.R
 import com.gardeningapp.data.Bed
 import com.gardeningapp.data.BedSquare
 import com.gardeningapp.data.Planting
+import com.gardeningapp.ui.components.CropArt
+import com.gardeningapp.ui.components.sealLetter
+import com.gardeningapp.ui.planting.isPlanned
 import com.gardeningapp.ui.theme.GardenTheme
 import java.time.LocalDate
 
-/** Enough cached text layouts for the eight crop letters and a few names, so panning never re-measures. */
+/** Enough cached text layouts for the seal letters and a few names, so panning never re-measures. */
 private const val TEXT_CACHE_SIZE = 64
-private const val TAG_BACKGROUND_ALPHA = 0.92f
+private const val TAG_BACKGROUND_ALPHA = 0.9f
 private const val BLOCKED_ALPHA = 0.7f
 
 /**
@@ -31,28 +34,33 @@ private const val BLOCKED_ALPHA = 0.7f
  * hangs above that.
  */
 @Composable
-fun YardBed(
+internal fun YardBed(
     bed: Bed,
     plantings: Map<BedSquare, Planting>,
     today: LocalDate,
     selectedSquare: BedSquare?,
     emphasis: BedEmphasis,
     modifier: Modifier = Modifier,
+    arrival: () -> Arrival? = { null },
 ) {
     val textMeasurer = rememberTextMeasurer(cacheSize = TEXT_CACHE_SIZE)
     val colors = GardenTheme.colors
-    val background = MaterialTheme.colorScheme.background
+    val sealWash = MaterialTheme.colorScheme.surfaceContainer
+    val plannedMark = MaterialTheme.colorScheme.onSurfaceVariant
     val cropOutline = MaterialTheme.colorScheme.error
-    val paint = remember(colors, background, cropOutline, textMeasurer) {
-        BedPaint(colors, background, cropOutline, textMeasurer)
+    val sealStyle = MaterialTheme.typography.headlineLarge.copy(fontWeight = FontWeight.ExtraBold)
+    val paint = remember(colors, sealWash, plannedMark, cropOutline, textMeasurer, sealStyle) {
+        BedPaint(colors, sealWash, plannedMark, cropOutline, textMeasurer, sealStyle)
+    }
+    val crops = remember(plantings, today) {
+        plantings.mapValues { (_, planting) ->
+            SquareCrop(CropArt.forName(planting.cropName), sealLetter(planting.cropName), planting.isPlanned(today))
+        }
     }
     val isSelected = emphasis == BedEmphasis.Selected || emphasis == BedEmphasis.Blocked
-    val tagStyle = MaterialTheme.typography.labelMedium.copy(
-        color = if (isSelected) colors.selectedSquare else MaterialTheme.colorScheme.onSurfaceVariant,
-        fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
-    )
+    val tagStyle = bedNameStyle()
     val outlineColor = if (emphasis == BedEmphasis.Blocked) MaterialTheme.colorScheme.error else colors.selectedSquare
-    val tagBackground: Color = background.copy(alpha = TAG_BACKGROUND_ALPHA)
+    val tagBackground = colors.mapBackground.copy(alpha = TAG_BACKGROUND_ALPHA)
     val description = pluralStringResource(
         R.plurals.yard_bed_description,
         plantings.size,
@@ -66,9 +74,17 @@ fun YardBed(
             .semantics { contentDescription = description }
             .graphicsLayer { alpha = if (emphasis == BedEmphasis.Blocked) BLOCKED_ALPHA else 1f }
             .drawBehind {
-                drawBed(bed, plantings, today, selectedSquare, paint, outlineCrops = emphasis == BedEmphasis.ClearCrops)
+                val outlineCrops = emphasis == BedEmphasis.ClearCrops
+                drawBed(bed, crops, selectedSquare, paint, outlineCrops, arrival())
                 if (isSelected) drawBedOutline(outlineColor)
-                drawBedNameTag(bed.name, size.width, textMeasurer, tagStyle, tagBackground)
+                drawBedNameTag(bed.name, size.width, textMeasurer, tagStyle, tagBackground, colors.calyx)
             },
     )
 }
+
+/** Bed names, which the map also needs for the height of the tags it takes touches on. */
+@Composable
+internal fun bedNameStyle(): TextStyle = MaterialTheme.typography.labelLarge.copy(
+    color = MaterialTheme.colorScheme.onSurface,
+    fontWeight = FontWeight.Bold,
+)

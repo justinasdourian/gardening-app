@@ -3,43 +3,81 @@ package com.gardeningapp.ui.theme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
 
-// Palette from the approved bed grid mockup.
+// The Heirloom palette from docs/design-system.md, named for heirloom tomatoes.
+private val Paper = Color(0xFFFFFFFF)
+private val Blush = Color(0xFFFFF7F3)
+private val BlushDot = Color(0xFFF3DED5)
+private val Husk = Color(0xFFF4EAE6)
+private val Ink = Color(0xFF2A1A22)
+private val PlumGray = Color(0xFF5E4D56)
+private val Roma = Color(0xFFD63A22)
+private val CherokeePurple = Color(0xFF6B2D4A)
+private val Brandywine = Color(0xFFE8708A)
+private val BrandywineTag = Color(0xFFFCE0E6)
+private val BrandywineText = Color(0xFF8A1F3C)
+private val Cedar = Color(0xFF8B5A2B)
+private val CedarLip = Color(0xFF6A4320)
+private val GreenZebra = Color(0xFFA8C66C)
+private val GreenZebraTag = Color(0xFFEAF3D9)
+private val GreenZebraText = Color(0xFF3D5A12)
+private val CalyxGreen = Color(0xFF5E8F2A)
+private val Sungold = Color(0xFFF6A623)
+private val Soil = Color(0xFFE7D7BF)
+
 internal val GardenColorScheme = lightColorScheme(
-    primary = Color(0xFF3B6939),
-    onPrimary = Color.White,
-    secondaryContainer = Color(0xFFCDE8C4),
-    onSecondaryContainer = Color(0xFF0B2009),
-    background = Color(0xFFF8FAF2),
-    onBackground = Color(0xFF1A1C18),
-    surface = Color(0xFFF8FAF2),
-    onSurface = Color(0xFF1A1C18),
-    surfaceContainerLow = Color(0xFFEEF2E8),
-    surfaceContainer = Color(0xFFEEF2E8),
-    surfaceContainerHigh = Color(0xFFEEF2E8),
-    surfaceContainerHighest = Color(0xFFEEF2E8),
-    onSurfaceVariant = Color(0xFF43483F),
-    outline = Color(0xFF73796E),
-    error = Color(0xFFA4161A),
+    primary = CherokeePurple,
+    onPrimary = Paper,
+    primaryContainer = BrandywineTag,
+    onPrimaryContainer = BrandywineText,
+    inversePrimary = Brandywine,
+    secondary = CherokeePurple,
+    onSecondary = Paper,
+    secondaryContainer = BrandywineTag,
+    onSecondaryContainer = BrandywineText,
+    tertiary = CherokeePurple,
+    onTertiary = Paper,
+    tertiaryContainer = BrandywineTag,
+    onTertiaryContainer = BrandywineText,
+    background = Paper,
+    onBackground = Ink,
+    surface = Paper,
+    onSurface = Ink,
+    surfaceVariant = Husk,
+    onSurfaceVariant = PlumGray,
+    // White paper stays white: no tonal tint on raised surfaces.
+    surfaceTint = Paper,
+    inverseSurface = Ink,
+    inverseOnSurface = Paper,
+    surfaceContainerLowest = Paper,
+    // Material's role for sheets, which are paper.
+    surfaceContainerLow = Paper,
+    surfaceContainer = Husk,
+    // Material's role for dialogs and the date picker, which are paper too.
+    surfaceContainerHigh = Paper,
+    surfaceContainerHighest = Husk,
+    outline = PlumGray,
+    outlineVariant = BlushDot,
+    error = Roma,
+    onError = Paper,
 )
 
 internal val DefaultGardenColors = GardenColors(
-    bedFrame = Color(0xFF6B4F3A),
-    soil = Color(0xFFDCCBB3),
-    selectedSquare = Color(0xFF1B5E20),
-    mapDot = Color(0xFFC9CFC0),
-    editMapBackground = Color(0xFFF1F4EA),
-    editMapDot = Color(0xFF9AA392),
-    editHeader = Color(0xFFE3EBDA),
-    noticeContainer = Color(0xFFFFDDB3),
-    noticeContent = Color(0xFF2A1800),
-    cropTints = listOf(
-        CropTint(container = Color(0xFFCDE8C4), content = Color(0xFF0B2009)),
-        CropTint(container = Color(0xFFD3E4F5), content = Color(0xFF0D2E4D)),
-        CropTint(container = Color(0xFFF5D7E1), content = Color(0xFF4F1028)),
-        CropTint(container = Color(0xFFE3DAF4), content = Color(0xFF2E1A5C)),
-        CropTint(container = Color(0xFFF1E9B5), content = Color(0xFF3D3500)),
-        CropTint(container = Color(0xFFC9EAE3), content = Color(0xFF0A3A33)),
-        CropTint(container = Color(0xFFF6D9CB), content = Color(0xFF4E1C08)),
-        CropTint(container = Color(0xFFE1E6C3), content = Color(0xFF2C3300)),
-    ),
+    bedFrame = Cedar,
+    bedLip = CedarLip,
+    roma = Roma,
+    greenZebra = GreenZebra,
+    growingTag = GreenZebraTag,
+    onGrowingTag = GreenZebraText,
+    calyx = CalyxGreen,
+    noticeIcon = Sungold,
+    soil = Soil,
+    selectedSquare = Ink,
+    mapBackground = Blush,
+    quietPanel = Blush,
+    mapDot = BlushDot,
+    editMapBackground = Husk,
+    editMapDot = Color(0xFFDCC6BC),
+    editHeader = Color(0xFFF1E4EA),
+    noticeContainer = Color(0xFFFFF0CC),
+    noticeContent = Color(0xFF4A3000),
 )

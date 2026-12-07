@@ -27,17 +27,16 @@ import androidx.compose.ui.unit.dp
 import com.gardeningapp.R
 import com.gardeningapp.data.HistoryEntry
 import com.gardeningapp.data.Planting
+import com.gardeningapp.ui.components.CropIcon
 import com.gardeningapp.ui.components.DetailRow
 import com.gardeningapp.ui.components.strokeIcon
 import com.gardeningapp.ui.components.toDisplayString
-import com.gardeningapp.ui.planting.CropTile
 import com.gardeningapp.ui.planting.daysBetween
 import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.theme.Spacing
 import java.time.LocalDate
 
-private val TileSize = 56.dp
-private val TileCornerRadius = 12.dp
+private val CropIconSize = 72.dp
 private val BackIcon = strokeIcon("Back", "M19 12H5M11 6l-6 6 6 6")
 
 /** How one planting went: where and when it grew, and its notes, which are all that can change here. */
@@ -86,18 +85,12 @@ private fun BackHeader(onBack: () -> Unit) {
 @Composable
 private fun CropHeading(planting: Planting) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.Large)) {
-        CropTile(
-            cropName = planting.cropName,
-            tint = GardenTheme.colors.cropTint(planting.cropId),
-            isPlanned = false,
-            cornerRadius = TileCornerRadius,
-            modifier = Modifier.size(TileSize),
-        )
+        CropIcon(planting.cropName, isPlanned = false, size = CropIconSize)
         Column {
-            Text(planting.cropName, style = MaterialTheme.typography.titleLarge)
+            Text(planting.cropName, style = MaterialTheme.typography.headlineSmall)
             Text(
                 text = planting.variety ?: stringResource(R.string.details_no_variety),
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }

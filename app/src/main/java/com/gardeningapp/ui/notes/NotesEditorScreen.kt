@@ -63,10 +63,10 @@ private fun NotesEditorHeader(state: NotesEditorUiState, onClose: () -> Unit) {
             Icon(YardIcons.Close, contentDescription = stringResource(R.string.notes_close))
         }
         Column(modifier = Modifier.weight(1f)) {
-            Text(stringResource(R.string.notes_title), style = MaterialTheme.typography.titleLarge)
+            Text(stringResource(R.string.notes_title), style = MaterialTheme.typography.headlineSmall)
             Text(
                 text = subtitle(state),
-                style = MaterialTheme.typography.bodySmall,
+                style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -93,6 +93,7 @@ private fun NotesEditorBody(state: NotesEditorUiState, onDraftChange: (String) -
             onValueChange = onDraftChange,
             label = stringResource(R.string.notes_title),
             placeholder = stringResource(R.string.notes_placeholder),
+            isLabelVisible = false,
             isError = state.errorRes != null,
             keyboardOptions = KeyboardOptions(
                 capitalization = KeyboardCapitalization.Sentences,

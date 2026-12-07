@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Crop icons</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.h{font-family:'Gabarito',sans-serif}
+.cap{font-size:18px;font-weight:700;color:#2A1A22}
+</style>
+</helmet>
+<div style="width:1200px;height:980px;box-sizing:border-box;padding:56px;background:#FFFFFF;color:#2A1A22;font-family:'Gabarito',sans-serif;display:flex;flex-direction:column;gap:32px">
+  <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:40px">
+    <div>
+      <div style="font-size:16px;font-weight:500;color:#D63A22">Garden Patch · Heirloom system</div>
+      <h1 class="h" style="margin:6px 0 0;font-size:48px;font-weight:800;line-height:1">Crop icons</h1>
+    </div>
+    <p style="margin:0;max-width:560px;font-size:15px;line-height:1.5">Each crop is drawn like a seed-packet illustration: one dark outline, flat color, a single highlight. They sit on the bed itself, so they're built to read at 32 px on soil and still have charm at 96 px on a card.</p>
+  </div>
+
+  <div style="display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:14px 10px">
+    <sc-for list="{{crops}}" as="c" hint-placeholder-count="17">
+      <div style="display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 4px;background:#FFF7F3;border-radius:16px">
+        <dc-import name="CropIcon" crop="{{c.name}}" size="72" hint-size="72px,72px"></dc-import>
+        <div style="font-size:13px;font-weight:500">{{c.name}}</div>
+      </div>
+    </sc-for>
+  </div>
+
+  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px">
+    <div style="background:#FFF7F3;border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:14px">
+      <div class="cap">On the bed</div>
+      <div style="align-self:flex-start;background:#8B5A2B;padding:5px;border-radius:6px;box-shadow:0 3px 0 #6A4320">
+        <div style="display:grid;grid-template-columns:repeat(4,44px);gap:2px">
+          <sc-for list="{{bed}}" as="s" hint-placeholder-count="8">
+            <div style="width:44px;height:44px;background:{{s.bg}};border-radius:3px;display:flex;align-items:center;justify-content:center;box-sizing:border-box;border:{{s.border}}">
+              <sc-if value="{{s.has}}" hint-placeholder-val="{{ true }}"><dc-import name="CropIcon" crop="{{s.crop}}" planned="{{s.planned}}" size="34" hint-size="34px,34px"></dc-import></sc-if>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+      <p style="margin:0;font-size:13px;line-height:1.5;color:#5E4D56">Planted squares get a pale wash of the crop's ink behind the icon, so a full bed still reads as color blocks from far away.</p>
+    </div>
+    <div style="background:#FFF7F3;border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:14px">
+      <div class="cap">Planned</div>
+      <div style="display:flex;gap:16px;align-items:center">
+        <dc-import name="CropIcon" crop="Carrot" size="64" hint-size="64px,64px"></dc-import>
+        <svg width="28" height="16" viewBox="0 0 28 16" aria-hidden="true"><path d="M2 8h22M18 2l6 6-6 6" stroke="#5E4D56" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+        <dc-import name="CropIcon" crop="Carrot" planned="{{ true }}" size="64" hint-size="64px,64px"></dc-import>
+      </div>
+      <p style="margin:0;font-size:13px;line-height:1.5;color:#5E4D56">A planned crop is the uninked sketch: dashed outline, no fill, on bare soil. When it goes in the ground, the ink "prints" in. This replaces the dashed square border.</p>
+    </div>
+    <div style="background:#FFF7F3;border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:14px">
+      <div class="cap">Anything else</div>
+      <div style="display:flex;gap:16px;align-items:center">
+        <dc-import name="CropIcon" crop="Okra" size="64" hint-size="64px,64px"></dc-import>
+        <dc-import name="CropIcon" crop="Tomatillo" size="64" hint-size="64px,64px"></dc-import>
+        <dc-import name="CropIcon" crop="Sunflower" size="64" hint-size="64px,64px"></dc-import>
+      </div>
+      <p style="margin:0;font-size:13px;line-height:1.5;color:#5E4D56">Crops are free text, so anything without a drawing gets a stamped seal with its first letter. Matching ignores case and plurals ("tomatoes" finds Tomato). The set grows over time.</p>
+    </div>
+  </div>
+
+  <div style="display:flex;gap:32px;align-items:flex-end">
+    <div class="cap" style="align-self:center">Sizes</div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:4px"><dc-import name="CropIcon" crop="Pepper" size="24" hint-size="24px,24px"></dc-import><span style="font-size:12px;color:#5E4D56">24 · lists</span></div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:4px"><dc-import name="CropIcon" crop="Pepper" size="34" hint-size="34px,34px"></dc-import><span style="font-size:12px;color:#5E4D56">34 · bed square</span></div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:4px"><dc-import name="CropIcon" crop="Pepper" size="48" hint-size="48px,48px"></dc-import><span style="font-size:12px;color:#5E4D56">48 · History rows</span></div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:4px"><dc-import name="CropIcon" crop="Pepper" size="72" hint-size="72px,72px"></dc-import><span style="font-size:12px;color:#5E4D56">72 · sheets</span></div>
+    <p style="margin:0 0 4px auto;max-width:340px;font-size:13px;line-height:1.5;color:#5E4D56">Under 32 px the highlight and inner lines drop out. A future version can show one icon spanning several squares when a crop fills them.</p>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1200,"height":980}}'>
+class Component extends DCLogic {
+  renderVals() {
+    var names = ['Tomato','Pepper','Carrot','Radish','Beet','Onion','Garlic','Lettuce','Kale','Basil','Bean','Pea','Zucchini','Cucumber','Strawberry','Corn','Okra'];
+    var wash = { Tomato: '#F6CFC4', Basil: '#D3E6C6', Lettuce: '#DDEBC9', Beet: '#EAC7D6' };
+    var layout = ['Tomato','Tomato','Basil','Lettuce','Beet','','Carrot*','Carrot*'];
+    var bed = layout.map(function (x) {
+      var planned = x.charAt(x.length - 1) === '*';
+      var crop = x.replace('*', '');
+      return { has: !!crop, crop: crop, planned: planned, bg: crop && !planned ? wash[crop] : '#E7D7BF', border: 'none' };
+    });
+    return { crops: names.map(function (n) { return { name: n }; }), bed: bed };
+  }
+}
+</script>
+</body>
+</html>

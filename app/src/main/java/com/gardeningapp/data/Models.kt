@@ -17,7 +17,7 @@ data class Planting(
     val bedId: Long,
     val row: Int,
     val column: Int,
-    /** Never changes for a crop, so the UI can key per-crop styling on it. */
+    /** Never changes for a crop. */
     val cropId: Long,
     val cropName: String,
     val variety: String?,

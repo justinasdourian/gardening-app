@@ -45,7 +45,7 @@ class HistoryRouteTest {
             }
         }
         pressTab("History")
-        await("Kale · Lacinato")
+        await("Lacinato")
     }
 
     private fun pressTab(label: String) = composeRule.onNode(hasText(label) and isSelectable()).performClick()
@@ -55,7 +55,7 @@ class HistoryRouteTest {
     }
 
     private fun openDetails() {
-        composeRule.onNodeWithText("Kale · Lacinato", substring = true).performClick()
+        composeRule.onNodeWithText("Lacinato", substring = true).performClick()
         await("Still growing")
     }
 
@@ -68,7 +68,7 @@ class HistoryRouteTest {
 
         pressBack()
 
-        await("Kale · Lacinato")
+        await("Lacinato")
         composeRule.onNodeWithText("kal").assertExists()
         composeRule.onNodeWithText("Still growing").assertDoesNotExist()
     }
@@ -80,7 +80,7 @@ class HistoryRouteTest {
 
         pressTab("History")
 
-        await("Kale · Lacinato")
+        await("Lacinato")
         composeRule.onNodeWithText("Still growing").assertDoesNotExist()
     }
 
