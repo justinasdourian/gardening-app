@@ -93,6 +93,31 @@ Each crop is drawn like a seed-packet illustration: one dark outline, flat color
 - **Toast.** Ink background, white text, 16 px radius.
 - **Empty states** get the same care as full ones: a dashed tomato with the calyx, one line of what to do.
 
+## Map and edit mode
+
+| Token | Hex | Use |
+| --- | --- | --- |
+| Map ground | `#FFF7F3` (Blush) | Yard background |
+| Map dot | `#F3DED5` | Dot grid |
+| Edit map ground | `#F4EAE6` (Husk) | Yard background while editing beds, so edit mode reads as a different surface |
+| Edit map dot | `#DCC6BC` | Dot grid while editing |
+| Edit header | `#F1E4EA` with Ink text | The bar across the top while editing; Done is a Cherokee Purple pill |
+| Selected square / selected bed | `#2A1A22` (Ink), 3 dp | Outline on the selected square, and the bed being edited |
+| Blocked bed | Roma `#D63A22` outline, 3 dp | A bed dropped or rotated onto another, before it slides back |
+
+The Roma header doesn't appear in edit mode. The edit header replaces it, so it's obvious you're arranging beds and not planting.
+
+## Notice banner
+
+A notice is a calm heads-up, not an error (for example "Beds can't overlap. Try a different spot."):
+
+- Container: `#FFF0CC` (Sungold tint)
+- Text: `#4A3000` (10.8:1 on the container)
+- Leading icon: Sungold `#F6A623` in a 2 dp line style
+- Radius: 14 dp
+
+Errors that block saving use Roma text under the field, not the banner.
+
 ## Motion
 
 - **Plant:** the calyx pops onto the square, then the crop fills in (300 ms).
