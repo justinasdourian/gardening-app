@@ -4,6 +4,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -14,10 +15,12 @@ import com.gardeningapp.ui.planting.Square
 import com.gardeningapp.ui.theme.GardenTheme
 import java.time.LocalDate
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.GraphicsMode
 
 @RunWith(RobolectricTestRunner::class)
 class YardScreenTest {
@@ -55,6 +58,31 @@ class YardScreenTest {
         repeat(2) { composeRule.mainClock.advanceTimeByFrame() }
 
         assertEquals(1, dismissals)
+    }
+
+    private val clearedMessage = YardMessage(R.string.message_crop_cleared, "Garlic")
+
+    private fun bounds(text: String) = composeRule.onNodeWithText(text).getUnclippedBoundsInRoot()
+
+    @Test
+    fun `a toast sits above the edit tray`() {
+        showYard(YardPreviewData.state.copy(mode = YardMode.Editing(bedId = 2), message = clearedMessage))
+
+        val toast = bounds("Garlic cleared. Find it in History.")
+        assertTrue(toast.bottom <= composeRule.onNodeWithText("Rotate").getUnclippedBoundsInRoot().top)
+    }
+
+    @Test
+    // Real text widths; the default mode measures every character as one pixel.
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun `a toast leaves the zoom controls uncovered`() {
+        // Long enough to fill the toast's width, so the text's right edge stands for the toast's.
+        val message = YardMessage(R.string.message_bed_archived, "The long bed along the back fence")
+        showYard(YardPreviewData.state.copy(message = message))
+
+        val toast = bounds("The long bed along the back fence removed. Its planting history is kept.")
+        val fitAll = composeRule.onNodeWithContentDescription("Fit all beds").getUnclippedBoundsInRoot()
+        assertTrue(toast.right <= fitAll.left || toast.top >= fitAll.bottom)
     }
 
     private fun showPlantingForm(plantedDate: LocalDate) {

@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
@@ -36,6 +37,7 @@ import com.gardeningapp.R
 import com.gardeningapp.data.Planting
 import com.gardeningapp.ui.components.CropIcon
 import com.gardeningapp.ui.components.DateField
+import com.gardeningapp.ui.components.GardenSheetProperties
 import com.gardeningapp.ui.components.LabeledTextField
 import com.gardeningapp.ui.components.relativeDay
 import com.gardeningapp.ui.theme.GardenTheme
@@ -64,13 +66,15 @@ fun ClearSquareSheet(
 ) {
     ModalBottomSheet(
         onDismissRequest = onCancel,
-        modifier = modifier,
+        // A tall sheet stops below the status bar, whose icons are white.
+        modifier = modifier.statusBarsPadding(),
         // Fully expanded only: a half-open sheet would hide the Clear button.
         sheetState = rememberBottomSheetState(
             initialValue = SheetValue.Hidden,
             enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
         ),
         containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        properties = GardenSheetProperties,
     ) {
         ClearSquareContent(
             planting = planting,

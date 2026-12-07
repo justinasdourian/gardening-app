@@ -8,9 +8,10 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -36,6 +37,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.gardeningapp.R
 import com.gardeningapp.data.GardenRepository
+import com.gardeningapp.ui.components.GardenSheetProperties
 import com.gardeningapp.ui.components.LabeledTextField
 import com.gardeningapp.ui.components.StepperField
 import com.gardeningapp.ui.theme.GardenTheme
@@ -61,12 +63,14 @@ fun AddBedSheet(
 ) {
     ModalBottomSheet(
         onDismissRequest = onCancel,
-        modifier = modifier,
+        // A tall sheet stops below the status bar, whose icons are white.
+        modifier = modifier.statusBarsPadding(),
         sheetState = rememberBottomSheetState(
             initialValue = SheetValue.Hidden,
             enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
         ),
         containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        properties = GardenSheetProperties,
     ) {
         AddBedContent(form, onNameChange, onSizeChange, onCancel, onConfirm)
     }
@@ -144,7 +148,7 @@ private fun AddBedContent(
 @Composable
 private fun SizePreview(form: AddBedForm, modifier: Modifier = Modifier) {
     Column(
-        modifier = modifier.height(PreviewAreaHeight),
+        modifier = modifier.heightIn(min = PreviewAreaHeight),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(Spacing.Small, Alignment.CenterVertically),
     ) {
