@@ -25,7 +25,7 @@ import com.gardeningapp.ui.components.TagKind
 import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.theme.Spacing
 
-private val CropIconSize = 44.dp
+private val CropIconSize = 38.dp
 
 /** From this font scale up, the "Growing" tag gets its own line so it doesn't squeeze the crop's name. */
 private const val STACKED_TAG_FONT_SCALE = 1.5f
