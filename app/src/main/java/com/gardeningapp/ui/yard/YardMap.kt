@@ -4,7 +4,6 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -73,7 +72,6 @@ fun YardMap(
     val handlers = rememberGestureHandlers(beds, mode, viewport, onSquareClick, editCallbacks)
     val slideBack = rememberSlideBack(mode)
     val colors = GardenTheme.colors
-    val background = MaterialTheme.colorScheme.background
     val isEditing = mode is YardMode.Editing
     Box(
         modifier = modifier
@@ -81,7 +79,7 @@ fun YardMap(
             .clipToBounds()
             .onSizeChanged(viewport::resizeTo)
             .drawBehind {
-                drawRect(if (isEditing) colors.editMapBackground else background)
+                drawRect(if (isEditing) colors.editMapBackground else colors.mapBackground)
                 drawDotGrid(viewport.zoom, viewport.offset, if (isEditing) colors.editMapDot else colors.mapDot)
             }
             .pointerInput(viewport) { detectYardGestures(handlers) },
