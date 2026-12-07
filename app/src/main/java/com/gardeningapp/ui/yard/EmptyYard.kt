@@ -21,6 +21,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.gardeningapp.R
+import com.gardeningapp.ui.theme.CropPalette
 import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.theme.Spacing
 
@@ -76,8 +77,8 @@ private fun BedIllustration() {
         for (row in 0 until ILLUSTRATION_ROWS) {
             for (column in 0 until ILLUSTRATION_COLUMNS) {
                 val planted = when (row to column) {
-                    0 to 2 -> colors.cropTint(1).container
-                    1 to 1 -> colors.cropTint(3).container
+                    0 to 2 -> CropPalette.TomatoWash
+                    1 to 1 -> CropPalette.LettuceWash
                     else -> colors.soil
                 }
                 drawRoundRect(

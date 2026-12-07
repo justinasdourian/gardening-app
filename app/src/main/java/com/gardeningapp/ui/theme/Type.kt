@@ -48,7 +48,4 @@ internal val GardenTypography = Typography(
     labelSmall = Material.labelSmall.inGabarito(),
 )
 
-/** The crop's first letter on a square or crop tile. */
-val CropInitialTextStyle = TextStyle(fontFamily = Gabarito, fontSize = 28.sp, fontWeight = FontWeight.Medium)
-
 private fun TextStyle.inGabarito() = copy(fontFamily = Gabarito, letterSpacing = 0.sp)

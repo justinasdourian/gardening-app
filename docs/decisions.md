@@ -12,6 +12,9 @@ From the [restyle tech spec](tech-spec-restyle.md). The restyle changes no data.
 - **The app keeps `com.gardeningapp`** under the new name. A new `applicationId` installs as a second app and leaves the garden behind.
 - **`surfaceContainerLow` is Paper, the other containers are Husk.** It is Material's role for sheets, which the design keeps white. Husk everywhere would need a color override on every sheet.
 - **Light status-bar icons arrive with the Roma header** (build PR 4), not with the theme: before the header is red, white icons would vanish on the white page.
+- **Off-screen beds are measured but not placed**, so they aren't drawn. With 20 full beds on the Pixel 9 Pro XL, panning and button zoom stayed smooth, so the planned fallback, an `ImageBitmap` cache per crop, wasn't needed.
+- **`CropIcon`'s size is the drawing's side**, with a wash tile 1.25 times larger around it, matching the canvas's tile-to-icon proportions.
+- **A planned crop keeps its colored stems and highlights**, as the icon canvas draws it, although the prose says "no color".
 
 ## 2026-12-06: History details
 

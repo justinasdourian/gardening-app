@@ -66,14 +66,4 @@ internal val DefaultGardenColors = GardenColors(
     editHeader = Color(0xFFF1E4EA),
     noticeContainer = Color(0xFFFFF0CC),
     noticeContent = Color(0xFF4A3000),
-    cropTints = listOf(
-        CropTint(container = Color(0xFFCDE8C4), content = Color(0xFF0B2009)),
-        CropTint(container = Color(0xFFD3E4F5), content = Color(0xFF0D2E4D)),
-        CropTint(container = Color(0xFFF5D7E1), content = Color(0xFF4F1028)),
-        CropTint(container = Color(0xFFE3DAF4), content = Color(0xFF2E1A5C)),
-        CropTint(container = Color(0xFFF1E9B5), content = Color(0xFF3D3500)),
-        CropTint(container = Color(0xFFC9EAE3), content = Color(0xFF0A3A33)),
-        CropTint(container = Color(0xFFF6D9CB), content = Color(0xFF4E1C08)),
-        CropTint(container = Color(0xFFE1E6C3), content = Color(0xFF2C3300)),
-    ),
 )

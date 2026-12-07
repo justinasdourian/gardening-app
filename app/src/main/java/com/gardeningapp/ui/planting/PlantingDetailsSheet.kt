@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -23,6 +22,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.gardeningapp.R
 import com.gardeningapp.data.Planting
+import com.gardeningapp.ui.components.CropIcon
 import com.gardeningapp.ui.components.DetailRow
 import com.gardeningapp.ui.components.relativeDay
 import com.gardeningapp.ui.components.toDisplayString
@@ -30,8 +30,7 @@ import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.theme.Spacing
 import java.time.LocalDate
 
-private val TileSize = 56.dp
-private val TileCornerRadius = 12.dp
+private val CropIconSize = 64.dp
 
 /** What's in a planted square, with Edit and Clear. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -74,13 +73,7 @@ private fun PlantingDetails(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(Spacing.Large),
         ) {
-            CropTile(
-                cropName = planting.cropName,
-                tint = GardenTheme.colors.cropTint(planting.cropId),
-                isPlanned = isPlanned,
-                cornerRadius = TileCornerRadius,
-                modifier = Modifier.size(TileSize),
-            )
+            CropIcon(planting.cropName, isPlanned, CropIconSize)
             Column {
                 Text(planting.cropName, style = MaterialTheme.typography.titleLarge)
                 Text(
