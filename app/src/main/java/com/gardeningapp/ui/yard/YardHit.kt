@@ -39,7 +39,7 @@ fun findTouch(beds: List<Bed>, view: YardView, point: Offset, sizes: TouchSizes)
 private fun squareAt(bed: Bed, view: YardView, point: Offset, sizes: TouchSizes): YardTouch.Square? {
     val footprint = bed.footprint
     val local = point - Offset(view.offset.x + footprint.left * view.zoom, view.offset.y + footprint.top * view.zoom)
-    val frame = framePadding(footprint.width * view.zoom, sizes.minFramePadding)
+    val frame = framePadding(view.zoom, sizes.minFramePadding)
     val cellWidth = (footprint.width * view.zoom - 2 * frame) / footprint.width
     val cellHeight = (footprint.height * view.zoom - 2 * frame) / footprint.height
     // The drawing's frame is not a whole number of feet, so the cell grid starts [frame] pixels in.

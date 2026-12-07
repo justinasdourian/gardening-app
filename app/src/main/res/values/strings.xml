@@ -162,14 +162,10 @@
     <string name="notes_hint">Write how much it produced, when it peaked, any pests or problems, and if you\'d grow it again.</string>
     <string name="notes_placeholder">How did it do?</string>
     <string name="notes_counter">%1$s / %2$s</string>
-    <string name="notes_close">Close without saving</string>
+    <string name="notes_close">Close</string>
     <string name="notes_save">Save</string>
     <string name="notes_subtitle">%1$s · %2$s</string>
     <string name="notes_subtitle_with_variety">%1$s · %2$s · %3$s</string>
-    <string name="notes_discard_title">Discard your changes?</string>
-    <string name="notes_discard_body">Your new notes for this %1$s won\'t be saved.</string>
-    <string name="notes_discard_keep">Keep editing</string>
-    <string name="notes_discard_confirm">Discard</string>
     <string name="error_notes_save_failed">Couldn\'t save your notes. Try again.</string>
 
     <!-- Tabs -->

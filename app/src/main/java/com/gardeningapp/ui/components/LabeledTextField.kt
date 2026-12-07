@@ -1,6 +1,7 @@
 package com.gardeningapp.ui.components
 
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
@@ -21,12 +22,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import com.gardeningapp.ui.theme.GardenTheme
 
 /**
  * The app's text field, one line unless [lineLimits] says otherwise: a Husk well with its label above, outlined
  * in purple on white while typing. See "Field labels" in docs/decisions.md. [hint] sits under the field;
- * [placeholder] shows inside it while it is empty.
+ * [placeholder] shows inside it while it is empty. Without [isLabelVisible] the label is only read aloud, for a
+ * field whose screen title already says what it is.
  */
 @Composable
 fun LabeledTextField(
@@ -38,6 +41,7 @@ fun LabeledTextField(
     hint: String? = null,
     isError: Boolean = false,
     readOnly: Boolean = false,
+    isLabelVisible: Boolean = true,
     textStyle: TextStyle = MaterialTheme.typography.bodyLarge,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     leadingIcon: (@Composable () -> Unit)? = null,
@@ -47,17 +51,24 @@ fun LabeledTextField(
 ) {
     // Only the state-based field takes a label position, so mirror the hoisted value into it.
     val state = rememberTextFieldState(value)
-    val sent = remember { SentText(value) }
+    // Texts reported through onValueChange that haven't come back as [value] yet, oldest first.
+    val pending = remember { ArrayDeque<String>() }
     val currentValue by rememberUpdatedState(value)
     val currentOnValueChange by rememberUpdatedState(onValueChange)
     LaunchedEffect(value) {
-        // A value we sent can arrive after more typing, so only outside changes, like a suggestion, replace the text.
-        if (value != sent.text && state.text.toString() != value) state.setTextAndPlaceCursorAtEnd(value)
+        // What we sent can come back after more typing, so only outside changes, like a suggestion, replace the text.
+        val echo = pending.indexOf(value)
+        if (echo >= 0) {
+            repeat(echo + 1) { pending.removeFirst() }
+        } else {
+            pending.clear()
+            if (state.text.toString() != value) state.setTextAndPlaceCursorAtEnd(value)
+        }
     }
     LaunchedEffect(state) {
         snapshotFlow { state.text.toString() }.collect {
-            if (it != currentValue) {
-                sent.text = it
+            if (it != (pending.lastOrNull() ?: currentValue)) {
+                pending.addLast(it)
                 currentOnValueChange(it)
             }
         }
@@ -68,7 +79,11 @@ fun LabeledTextField(
         readOnly = readOnly,
         textStyle = textStyle,
         labelPosition = TextFieldLabelPosition.Above(),
-        label = { Text(label, style = MaterialTheme.typography.labelMedium) },
+        label = {
+            // Hidden by size, so the text stays part of the field for TalkBack.
+            val labelModifier = if (isLabelVisible) Modifier else Modifier.height(0.dp)
+            Text(label, modifier = labelModifier, style = MaterialTheme.typography.labelMedium)
+        },
         shape = MaterialTheme.shapes.small,
         colors = fieldColors(readOnly),
         placeholder = placeholder?.let { { Text(it) } },
@@ -96,9 +111,6 @@ private fun fieldColors(readOnly: Boolean): TextFieldColors {
         unfocusedLabelColor = colors.onSurface,
     )
 }
-
-/** The last text this field reported through onValueChange. */
-private class SentText(var text: String)
 
 @Preview
 @Composable

@@ -37,6 +37,20 @@ class YardHitTest {
     }
 
     @Test
+    fun `a tap near either side of a square on a wide bed stays on that square`() {
+        val wide = Bed(4, "Wide", rowCount = 4, columnCount = 8, placement = BedPlacement(0, 0))
+        // At 100 pixels per foot the frame is 11 pixels, so column 3 is drawn from 302.75 to 400.
+        val zoomedIn = YardView(zoom = 100f, offset = Offset.Zero)
+        val expected = YardTouch.Square(wide, BedSquare(row = 1, column = 3))
+
+        val nearLeftEdge = findTouch(listOf(wide), zoomedIn, Offset(305f, 150f), sizes)
+        val nearRightEdge = findTouch(listOf(wide), zoomedIn, Offset(398f, 150f), sizes)
+
+        assertEquals(expected, nearLeftEdge)
+        assertEquals(expected, nearRightEdge)
+    }
+
+    @Test
     fun `a tap on a bed's frame counts for the nearest square`() {
         assertEquals(YardTouch.Square(upright, BedSquare(row = 0, column = 0)), touch(0.5f, 0.5f))
         assertEquals(YardTouch.Square(upright, BedSquare(row = 7, column = 3)), touch(39.5f, 79.5f))
