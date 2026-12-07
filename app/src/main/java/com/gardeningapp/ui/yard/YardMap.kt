@@ -75,6 +75,7 @@ fun YardMap(
     FrameBeds(beds.bounds(), viewport)
     val handlers = rememberGestureHandlers(beds, mode, viewport, onSquareClick, editCallbacks)
     val slideBack = rememberSlideBack(mode)
+    val motion = rememberSquareMotion(YardSnapshot(beds, plantings), today)
     val colors = GardenTheme.colors
     val isEditing = mode is YardMode.Editing
     Box(
@@ -88,7 +89,8 @@ fun YardMap(
             }
             .pointerInput(viewport) { detectYardGestures(handlers) },
     ) {
-        BedLayer(beds, plantings, today, selectedSquare, mode, slideBack, viewport)
+        BedLayer(beds, plantings, today, selectedSquare, mode, slideBack, motion, viewport)
+        DepartingCrop(motion, viewport)
     }
 }
 
@@ -218,6 +220,7 @@ private fun BedLayer(
     selectedSquare: Square?,
     mode: YardMode,
     slideBack: SlideBack?,
+    motion: SquareMotion,
     viewport: YardViewport,
 ) {
     val editing = mode as? YardMode.Editing
@@ -232,7 +235,10 @@ private fun BedLayer(
                     editing.drag?.isValid == false -> BedEmphasis.Blocked
                     else -> BedEmphasis.Selected
                 }
-                YardBed(bed, plantings[bed.id].orEmpty(), today, selected, emphasis)
+                val planted = motion.changes.planted?.takeIf { it.bed.id == bed.id }
+                YardBed(bed, plantings[bed.id].orEmpty(), today, selected, emphasis) {
+                    planted?.let { Arrival(it.square, motion.plantProgress(), motion.isReduced) }
+                }
             }
         },
         modifier = Modifier.fillMaxSize(),

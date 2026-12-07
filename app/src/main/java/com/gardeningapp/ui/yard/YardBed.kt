@@ -34,13 +34,14 @@ private const val BLOCKED_ALPHA = 0.7f
  * hangs above that.
  */
 @Composable
-fun YardBed(
+internal fun YardBed(
     bed: Bed,
     plantings: Map<BedSquare, Planting>,
     today: LocalDate,
     selectedSquare: BedSquare?,
     emphasis: BedEmphasis,
     modifier: Modifier = Modifier,
+    arrival: () -> Arrival? = { null },
 ) {
     val textMeasurer = rememberTextMeasurer(cacheSize = TEXT_CACHE_SIZE)
     val colors = GardenTheme.colors
@@ -73,7 +74,8 @@ fun YardBed(
             .semantics { contentDescription = description }
             .graphicsLayer { alpha = if (emphasis == BedEmphasis.Blocked) BLOCKED_ALPHA else 1f }
             .drawBehind {
-                drawBed(bed, crops, selectedSquare, paint, outlineCrops = emphasis == BedEmphasis.ClearCrops)
+                val outlineCrops = emphasis == BedEmphasis.ClearCrops
+                drawBed(bed, crops, selectedSquare, paint, outlineCrops, arrival())
                 if (isSelected) drawBedOutline(outlineColor)
                 drawBedNameTag(bed.name, size.width, textMeasurer, tagStyle, tagBackground, colors.calyx)
             },
