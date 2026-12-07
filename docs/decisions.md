@@ -2,6 +2,14 @@
 
 Newest first. Each entry records what we decided and why, so we don't relitigate it later.
 
+## 2026-12-07: License for the public repo
+
+Justin chose the **PolyForm Noncommercial License 1.0.0** so the repo can be public as a portfolio piece that people can download and use, while commercial use stays his. Alternatives: no license (all rights reserved; people couldn't legally build or install it), GPL-3.0 (open source, but allows commercial use and resale) and Apache-2.0 (allows closed commercial clones).
+
+- **The notice lives in `LICENSE.md`, `NOTICE` and the README, not in file headers.** Headers on every file add noise and need a CI check to stay complete. One license for the whole repo makes them unnecessary.
+- **Gabarito stays under the OFL**, listed in `NOTICE`. Its license text already ships in the APK under `assets/licenses`.
+- **The name and icon are excluded** from the license in `NOTICE`. Copyright licenses don't grant trademark rights, so this just says so plainly.
+
 ## 2026-12-07: A bed's frame sits outside its footprint
 
 - **Every square is one full foot on screen**, and the wood frame is drawn around the footprint. With the frame inside, each bed squeezed its squares by a different amount per axis, so a 2 × 8 bed's squares were taller than wide. Squeezing both axes equally was rejected: squares would differ between beds and long beds would stop short of their footprint.

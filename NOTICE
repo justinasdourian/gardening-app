@@ -1,0 +1,21 @@
+Garden Patch
+Copyright (c) 2026 Justin Asdourian
+
+Licensed under the PolyForm Noncommercial License 1.0.0. See LICENSE.md.
+"Garden Patch", the app icon and the visual identity are not licensed for
+use as a name, logo or branding for other apps.
+
+Third-party material
+--------------------
+
+Gabarito font (app/src/main/res/font/gabarito_*.ttf)
+  Copyright 2023 The Gabarito Project Authors (https://github.com/naipefoundry/gabarito)
+  Licensed under the SIL Open Font License, Version 1.1.
+  Full text: app/src/main/assets/licenses/Gabarito-OFL.txt
+
+Gradle wrapper (gradlew, gradlew.bat, gradle/wrapper/)
+  Copyright Gradle, Inc. Licensed under the Apache License, Version 2.0.
+
+Library dependencies (AndroidX, Jetpack Compose, Room, Kotlin and test
+libraries) are fetched at build time and keep their own licenses, mostly
+Apache License 2.0. They are not stored in this repository.

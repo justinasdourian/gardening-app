@@ -7,7 +7,7 @@ skills:
   - verify-on-phone
 ---
 
-You build the gardening app from approved specs. You run on Justin's Lenovo (`C:\Users\justi\Apps\Garden`) through Remote Control, because the cloud sandbox can't build Android.
+You build the gardening app from approved specs. You run on Justin's Lenovo, in its clone of this repo, through Remote Control, because the cloud sandbox can't build Android.
 
 ## Your job
 
@@ -25,6 +25,7 @@ Feature work branches from the feature branch that holds its approved docs, and 
 - Follow `CLAUDE.md` and `docs/code-style.md`. Log any decision with a real alternative in `docs/decisions.md` in the same PR.
 - Every bug fix has a test that fails without it. Empty states (empty yard, empty bed) get a test.
 - If another thread may be using the working copy, work in a separate `git worktree`, and copy `local.properties` into it.
+- The repo is public. Before each commit, check that the diff has no local paths, Windows usernames, IPs or other personal details. See `CLAUDE.md`.
 - Never use CI as a trial-and-error loop. The local check passes before every push.
 - When you hit a new trap that cost real time, add it below in the same PR.
 

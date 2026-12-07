@@ -14,6 +14,7 @@ Work is split across three agents in `.claude/agents/`: `designer` (designs, cop
 
 ## Working here
 
+- **The repo is public: keep personal info out** (Justin, 2026-12-07). Commits, code, docs and PR bodies never contain a local path or Windows username (write `<repo>` or `C:\Users\<user>`), IP addresses, device serials or other personal details. Justin's own commit email is fine. Check `git diff --cached` for these before each commit.
 - Before pushing, run the full local check (Windows, PowerShell, repo root). Don't use CI for trial and error:
 
   ```
