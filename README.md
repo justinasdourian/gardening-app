@@ -1,4 +1,4 @@
-# Gardening App
+# Garden Patch
 
 A personal Android app for tracking a home garden: what's growing, seed inventory, and future plans.
 
