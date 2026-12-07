@@ -11,4 +11,4 @@ description: Run the local check, push, open a PR and get it merged. Use wheneve
 6. Wait for CI with `gh pr checks --watch`. If it fails, reproduce it locally before pushing a fix.
 7. Before asking to merge, confirm the sign-offs this PR needs: the designer's if it changes UI, functionality or behavior (after `verify-on-phone`), and the architect's if it implements a spec PR or touches `data/`, `app/schemas` or migrations.
 8. A merge into a feature branch needs no OK from Justin, only the sign-offs above. Every merge to `main`, including a finished feature branch, needs Justin's explicit OK for that PR, unless he waived it in the thread (such as "merge anything green"). Ask with a decision card naming the PR. Once approved or waived, merge with `gh pr merge --squash --delete-branch`.
-9. After merging, pull `main` and say what merged in one line.
+9. After merging, confirm the branch is gone from the remote (`git ls-remote --heads origin <branch>`). If it isn't, run `git push origin --delete <branch>`. Delete your local copy too, pull `main`, and say what merged in one line.
