@@ -38,7 +38,7 @@ fun HighlightBanner(
 ) {
     Surface(
         modifier = modifier,
-        shape = MaterialTheme.shapes.medium,
+        shape = MaterialTheme.shapes.small,
         color = GardenTheme.colors.noticeContainer,
         contentColor = GardenTheme.colors.noticeContent,
     ) {
@@ -49,6 +49,7 @@ fun HighlightBanner(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(Spacing.Small),
         ) {
+            Icon(YardIcons.Notice, contentDescription = null, tint = GardenTheme.colors.noticeIcon)
             Text(
                 text = if (remaining > 0) {
                     pluralStringResource(R.plurals.highlight_remaining, remaining, remaining, bedName)
