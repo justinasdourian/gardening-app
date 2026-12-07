@@ -8,6 +8,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import com.gardeningapp.ui.theme.GardenTheme
+import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -19,17 +20,28 @@ class DetailRowTest {
     @get:Rule
     val composeRule = createComposeRule()
 
-    @Test
-    fun `a long label keeps a gap before its value at large font sizes`() {
+    private fun show(fontScale: Float) {
         composeRule.setContent {
-            CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, fontScale = 2f)) {
+            CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, fontScale)) {
                 GardenTheme { DetailRow(label = "Came out", value = "Dec 6, 2026") }
             }
         }
+    }
 
-        val label = composeRule.onNodeWithText("Came out").getUnclippedBoundsInRoot()
-        val value = composeRule.onNodeWithText("Dec 6, 2026").getUnclippedBoundsInRoot()
+    private fun bounds(text: String) = composeRule.onNodeWithText(text).getUnclippedBoundsInRoot()
 
-        assertTrue(value.left - label.right >= 8.dp, "label ends at ${label.right}, value starts at ${value.left}")
+    @Test
+    fun `the value sits beside its label in a shared column`() {
+        show(fontScale = 1f)
+
+        assertEquals(bounds("Came out").left + 128.dp, bounds("Dec 6, 2026").left)
+    }
+
+    @Test
+    fun `the value sits under its label at large font sizes`() {
+        show(fontScale = 2f)
+
+        assertEquals(bounds("Came out").left, bounds("Dec 6, 2026").left)
+        assertTrue(bounds("Dec 6, 2026").top >= bounds("Came out").bottom)
     }
 }
