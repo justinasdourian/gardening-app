@@ -9,17 +9,14 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.drawText
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.gardeningapp.data.Bed
 import com.gardeningapp.data.BedSquare
-import com.gardeningapp.data.Planting
 import com.gardeningapp.data.YardGeometry
-import com.gardeningapp.ui.planting.cropInitial
-import com.gardeningapp.ui.planting.isPlanned
+import com.gardeningapp.ui.components.CropArt
+import com.gardeningapp.ui.components.drawCrop
+import com.gardeningapp.ui.components.drawSeal
 import com.gardeningapp.ui.theme.GardenColors
-import java.time.LocalDate
 
 internal val MinFramePadding = 2.dp
 private val MinFrameCorner = 3.dp
@@ -28,16 +25,21 @@ private val MinSquareCorner = 1.dp
 private val SelectedOutlineWidth = 3.dp
 private val OutlineGap = 3.dp
 
-/** Pixels per foot at which a square is big enough for its crop letter: 28dp, as in the design. */
-internal val LettersMinZoom = 28.dp
+/** The side of a square on screen from which it shows its crop's full icon. A tap on a smaller bed zooms in. */
+internal val CropIconMinSquare = 28.dp
+
+/** Down to this side a square shows the icon without inner lines; below it, only the crop's color. */
+private val CropShapeMinSquare = 20.dp
+
+private val PlannedMarkWidth = 1.5.dp
+private val PlannedMarkDash = 3.dp
+private val PlannedMarkGap = 2.dp
 
 private const val FRAME_PADDING_PER_FOOT = 0.11f
 private const val FRAME_CORNER_PER_FOOT = 0.14f
 private const val SQUARE_GAP_PER_FOOT = 0.055f
 private const val SQUARE_CORNER_PER_FOOT = 0.08f
-private const val PLANNED_OUTLINE_PER_FOOT = 0.03f
-private const val LETTER_SIZE_PER_FOOT = 0.38f
-private const val PLANNED_DASH_PER_FOOT = 0.25f
+private const val ICON_PER_SQUARE = 0.76f
 
 /**
  * The wood frame's width on each side of a bed drawn at [zoom] pixels per foot, at least [minPadding]. Touch
@@ -48,20 +50,25 @@ internal fun framePadding(zoom: Float, minPadding: Float): Float = maxOf(minPadd
 /** What [drawBed] needs besides the bed itself. */
 internal class BedPaint(
     val colors: GardenColors,
-    val background: Color,
+    /** The square of a planted crop that has no drawing, and so no wash of its own. */
+    val sealWash: Color,
+    val plannedMark: Color,
     /** Outlines the squares to clear before a bed can be removed. */
     val cropOutline: Color,
     val textMeasurer: TextMeasurer,
+    val sealStyle: TextStyle,
 )
+
+/** What a planted square shows, worked out when the plantings change instead of on every frame. */
+internal class SquareCrop(val art: CropArt?, val letter: String, val isPlanned: Boolean)
 
 /**
  * Draws a bed filling this scope: wood frame, soil, and one tile per planted square. Squares are drawn at their
- * yard cells through [YardGeometry], so a turned bed needs no canvas rotation and crop letters stay upright.
+ * yard cells through [YardGeometry], so a turned bed needs no canvas rotation and crop icons stay upright.
  */
 internal fun DrawScope.drawBed(
     bed: Bed,
-    plantings: Map<BedSquare, Planting>,
-    today: LocalDate,
+    crops: Map<BedSquare, SquareCrop>,
     selected: BedSquare?,
     paint: BedPaint,
     outlineCrops: Boolean = false,
@@ -84,65 +91,49 @@ internal fun DrawScope.drawBed(
                 frame + (cell.y - footprint.top) * cellSize.height + gap / 2,
             )
             val square = BedSquare(row, column)
-            drawSquare(
-                topLeft,
-                Size(cellSize.width - gap, cellSize.height - gap),
-                zoom,
-                plantings[square],
-                today,
-                paint,
-            )
             val squareSize = Size(cellSize.width - gap, cellSize.height - gap)
+            drawSquare(topLeft, squareSize, zoom, crops[square], paint)
             if (square == selected) drawSquareOutline(topLeft, squareSize, paint.colors.selectedSquare)
-            if (outlineCrops && square in plantings) drawSquareOutline(topLeft, squareSize, paint.cropOutline)
+            if (outlineCrops && square in crops) drawSquareOutline(topLeft, squareSize, paint.cropOutline)
         }
     }
 }
 
-private fun DrawScope.drawSquare(
-    topLeft: Offset,
-    size: Size,
-    zoom: Float,
-    planting: Planting?,
-    today: LocalDate,
-    paint: BedPaint,
-) {
+private fun DrawScope.drawSquare(topLeft: Offset, size: Size, zoom: Float, crop: SquareCrop?, paint: BedPaint) {
     val corner = CornerRadius(maxOf(MinSquareCorner.toPx(), zoom * SQUARE_CORNER_PER_FOOT))
-    if (planting == null) {
-        drawRoundRect(paint.colors.soil, topLeft, size, corner)
-        return
+    val background = when {
+        crop == null || crop.isPlanned -> paint.colors.soil
+        else -> crop.art?.wash ?: paint.sealWash
     }
-    val tint = paint.colors.cropTint(planting.cropId)
-    val isPlanned = planting.isPlanned(today)
-    drawRoundRect(if (isPlanned) paint.background else tint.container, topLeft, size, corner)
-    if (isPlanned) {
-        val width = maxOf(1f, zoom * PLANNED_OUTLINE_PER_FOOT)
-        val dash = zoom * PLANNED_DASH_PER_FOOT
-        drawRoundRect(
-            color = tint.content,
-            topLeft = topLeft + Offset(width / 2, width / 2),
-            size = Size(size.width - width, size.height - width),
-            cornerRadius = corner,
-            style = Stroke(width, pathEffect = PathEffect.dashPathEffect(floatArrayOf(dash, dash))),
-        )
+    drawRoundRect(background, topLeft, size, corner)
+    if (crop == null) return
+    when {
+        size.minDimension >= CropShapeMinSquare.toPx() -> drawSquareIcon(crop, topLeft, size, paint)
+        crop.isPlanned -> drawPlannedMark(topLeft, size, corner, paint.plannedMark)
     }
-    if (zoom >= LettersMinZoom.toPx()) drawLetter(planting, tint.content, topLeft, size, zoom, paint.textMeasurer)
 }
 
-private fun DrawScope.drawLetter(
-    planting: Planting,
-    color: Color,
-    topLeft: Offset,
-    size: Size,
-    zoom: Float,
-    textMeasurer: TextMeasurer,
-) {
-    val style =
-        TextStyle(color = color, fontSize = (zoom * LETTER_SIZE_PER_FOOT).toSp(), fontWeight = FontWeight.Medium)
-    val layout = textMeasurer.measure(cropInitial(planting.cropName), style)
-    drawText(
-        layout,
-        topLeft = topLeft + Offset((size.width - layout.size.width) / 2, (size.height - layout.size.height) / 2),
+private fun DrawScope.drawSquareIcon(crop: SquareCrop, topLeft: Offset, size: Size, paint: BedPaint) {
+    val iconSize = size.minDimension * ICON_PER_SQUARE
+    val iconTopLeft = topLeft + Offset((size.width - iconSize) / 2, (size.height - iconSize) / 2)
+    val showDetail = size.minDimension >= CropIconMinSquare.toPx()
+    if (crop.art != null) {
+        drawCrop(crop.art, iconTopLeft, iconSize, crop.isPlanned, showDetail)
+    } else {
+        drawSeal(crop.letter, iconTopLeft, iconSize, crop.isPlanned, showDetail, paint.textMeasurer, paint.sealStyle)
+    }
+}
+
+/** All that marks a planned square once it is too small for a sketch of its crop. */
+private fun DrawScope.drawPlannedMark(topLeft: Offset, size: Size, corner: CornerRadius, color: Color) {
+    val width = PlannedMarkWidth.toPx()
+    val dashes = floatArrayOf(PlannedMarkDash.toPx(), PlannedMarkGap.toPx())
+    drawRoundRect(
+        color = color,
+        topLeft = topLeft + Offset(width, width),
+        size = Size(size.width - 2 * width, size.height - 2 * width),
+        cornerRadius = corner,
+        style = Stroke(width, pathEffect = PathEffect.dashPathEffect(dashes)),
     )
 }
 

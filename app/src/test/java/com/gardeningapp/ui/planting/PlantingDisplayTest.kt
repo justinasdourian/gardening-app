@@ -33,13 +33,6 @@ class PlantingDisplayTest {
     }
 
     @Test
-    fun `the initial is the first letter of the trimmed name, uppercased`() {
-        assertEquals("G", cropInitial("garlic"))
-        assertEquals("S", cropInitial("  sugar snap peas"))
-        assertEquals("", cropInitial(" "))
-    }
-
-    @Test
     fun `days between counts whole calendar days in either direction`() {
         assertEquals(46, daysBetween(LocalDate.of(2026, 10, 20), today))
         assertEquals(-46, daysBetween(today, LocalDate.of(2026, 10, 20)))

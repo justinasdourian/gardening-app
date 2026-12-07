@@ -23,7 +23,6 @@ private fun HistoryEntry.matches(key: String): Boolean =
 
 private fun HistoryEntry.toItem(today: LocalDate) = HistoryItem(
     plantingId = planting.id,
-    cropId = planting.cropId,
     cropName = planting.cropName,
     variety = planting.variety,
     bedName = bedName,

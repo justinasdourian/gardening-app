@@ -12,6 +12,9 @@ From the [restyle tech spec](tech-spec-restyle.md). The restyle changes no data.
 - **The app keeps `com.gardeningapp`** under the new name. A new `applicationId` installs as a second app and leaves the garden behind.
 - **`surfaceContainerLow` is Paper, the other containers are Husk.** It is Material's role for sheets, which the design keeps white. Husk everywhere would need a color override on every sheet.
 - **Light status-bar icons arrive with the Roma header** (build PR 4), not with the theme: before the header is red, white icons would vanish on the white page.
+- **Off-screen beds are measured but not placed**, so they aren't drawn. With 20 full beds on the Pixel 9 Pro XL, panning and button zoom stayed smooth, so the planned fallback, an `ImageBitmap` cache per crop, wasn't needed. A bed left unplaced also leaves the semantics tree, so tests can't find an off-screen bed by its description; taps are unaffected.
+- **`CropIcon`'s size is the drawing's side**, with a wash tile 1.25 times larger around it, matching the canvas's tile-to-icon proportions.
+- **A planned crop has no color at all**: every line is dashed Ink and highlights are left out. The icon canvas only hid the fills; the written rule wins.
 
 ## 2026-12-06: History details
 
@@ -168,7 +171,7 @@ The approved [mockup](https://claude.ai/artifact/4NLRTsJ5EweDXj412C7iDM) is the 
 
 **Screen state.** `BedViewModel` owns everything on screen, including which sheet or dialog is open (`Overlay`). One state object means the grid's selected outline, the sheet and the form can't disagree. The sheets' dozen callbacks are grouped in `BedOverlayCallbacks` so `BedScreen` stays readable.
 
-**Crop colors.** A crop's tint is picked by its id from an 8-color palette (`GardenColors.cropTint`). Ids never change, so a crop keeps its color for life, and the first eight crops all differ. Hashing the name was the alternative, but it can give two crops in the same bed one color. `Planting` carries `cropId` for this.
+**Crop colors.** A crop's tint is picked by its id from an 8-color palette (`GardenColors.cropTint`). Ids never change, so a crop keeps its color for life, and the first eight crops all differ. Hashing the name was the alternative, but it can give two crops in the same bed one color. `Planting` carries `cropId` for this. *Replaced on 2026-12-07 by the Garden Patch restyle: a crop's color is now the wash of its drawing, picked by name.*
 
 **Today.** Read from an injected `Clock` and re-read when the screen resumes, so day counts and planned squares are right past midnight.
 

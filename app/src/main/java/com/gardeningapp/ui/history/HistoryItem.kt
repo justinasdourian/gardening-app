@@ -5,7 +5,6 @@ import java.time.LocalDate
 /** One planting in the History list. */
 data class HistoryItem(
     val plantingId: Long,
-    val cropId: Long,
     val cropName: String,
     val variety: String?,
     val bedName: String,

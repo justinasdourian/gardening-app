@@ -22,12 +22,11 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.gardeningapp.R
-import com.gardeningapp.ui.planting.CropTile
+import com.gardeningapp.ui.components.CropIcon
 import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.theme.Spacing
 
-private val TileSize = 40.dp
-private val TileCornerRadius = 10.dp
+private val CropIconSize = 44.dp
 
 /** From this font scale up, the "Growing" tag gets its own line so it doesn't squeeze the crop's name. */
 private const val STACKED_TAG_FONT_SCALE = 1.5f
@@ -42,13 +41,7 @@ fun HistoryItemRow(item: HistoryItem, onClick: () -> Unit, modifier: Modifier = 
             .padding(horizontal = Spacing.Large, vertical = Spacing.Medium),
         horizontalArrangement = Arrangement.spacedBy(Spacing.Large),
     ) {
-        CropTile(
-            cropName = item.cropName,
-            tint = GardenTheme.colors.cropTint(item.cropId),
-            isPlanned = false,
-            cornerRadius = TileCornerRadius,
-            modifier = Modifier.size(TileSize),
-        )
+        CropIcon(item.cropName, isPlanned = false, size = CropIconSize)
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.ExtraSmall)) {
             TitleLine(item)
             Text(
