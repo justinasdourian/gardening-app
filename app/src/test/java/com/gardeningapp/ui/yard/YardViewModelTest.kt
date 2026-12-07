@@ -108,6 +108,32 @@ class YardViewModelTest : DatabaseTestBase() {
     }
 
     @Test
+    fun `notes typed in the clear sheet are kept when clearing is canceled`() = runTest {
+        plant(0, 0, "Garlic")
+        viewModel.selectSquare(square(0, 0))
+        viewModel.startClearing()
+        viewModel.updateClearNotes("Small bulbs")
+
+        viewModel.cancelClearing()
+
+        val state = awaitState { it.plantingAt(square(0, 0))?.notes == "Small bulbs" }
+        assertEquals(Overlay.Details(square(0, 0)), state.overlay)
+    }
+
+    @Test
+    fun `leaving the notes field saves them and leaves the sheet open`() = runTest {
+        plant(0, 0, "Garlic")
+        viewModel.selectSquare(square(0, 0))
+        viewModel.startClearing()
+        viewModel.updateClearNotes("Small bulbs")
+
+        viewModel.saveClearNotes()
+
+        val state = awaitState { it.plantingAt(square(0, 0))?.notes == "Small bulbs" }
+        assertIs<Overlay.Clear>(state.overlay)
+    }
+
+    @Test
     fun `saving the form plants the square and closes the sheet`() = runTest {
         viewModel.selectSquare(square(0, 0))
         viewModel.updateCropName("Garlic")

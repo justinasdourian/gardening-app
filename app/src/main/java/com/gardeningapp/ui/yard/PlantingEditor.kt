@@ -114,8 +114,19 @@ class PlantingEditor(
         overlay.update { if (it is Overlay.Clear) it.copy(notes = limitNotes(notes)) else it }
     }
 
+    /** Keeps what was typed in the clear sheet even when the square isn't cleared. */
+    fun saveClearNotes() {
+        val clear = overlay.value as? Overlay.Clear ?: return
+        // Canceling a plan has no notes field.
+        if (clear.isCancelingPlan) return
+        val planting = plantingAt(clear.square) ?: return
+        if (clear.notes.trimEnd() == planting.notes.orEmpty().trimEnd()) return
+        scope.launch { repository.updateNotes(planting.id, clear.notes) }
+    }
+
     fun cancelClearing() {
         val clear = overlay.value as? Overlay.Clear ?: return
+        saveClearNotes()
         overlay.value = Overlay.Details(clear.square)
     }
 

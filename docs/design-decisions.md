@@ -2,6 +2,10 @@
 
 Newest first. The designer records each approved design call here, with what was rejected and why, so later designs build on it instead of reopening it. Engineering decisions live in [decisions.md](decisions.md).
 
+## 2026-12-06: Notes save themselves
+
+Justin: notes should always be saved when the field is left. This replaces the explicit Save and the "Discard your changes?" question below. The notes editor saves on Save, close, back and leaving the app. The clear sheet saves its notes even when the square isn't cleared.
+
 ## 2026-12-06: Garden Patch name and Heirloom design system
 
 Approved [design system](https://claude.ai/artifact/TQJUvtwttARkcTs1wuWzKS), written up in [design-system.md](design-system.md), source in [design/visual-identity](design/visual-identity/Foundations.dc.html). The app is named Garden Patch. The Heirloom look uses white paper, colors named for heirloom tomatoes (Roma header, Cherokee Purple actions, Brandywine and Green Zebra accents), Gabarito for all type in sentence case, and the calyx as the one ornament. Crops are drawn icons on the bed squares, with the first letter only as a fallback. This replaces the first-letter squares from the bed grid look. A planned crop is its icon as a dashed outline on bare soil, which replaces the dashed square border.

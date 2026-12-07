@@ -8,12 +8,9 @@ data class NotesEditorUiState(
     val cropName: String = "",
     val variety: String? = null,
     val bedName: String = "",
-    /** The notes as last saved, so leaving can tell whether anything changed. */
+    /** The notes as last saved, so leaving only writes when something changed. */
     val savedNotes: String = "",
     val draft: String = "",
-    val isSaving: Boolean = false,
-    /** Asks "Discard your changes?" over the editor. */
-    val isDiscardAsked: Boolean = false,
     @StringRes val errorRes: Int? = null,
     /** The editor has nothing left to do, so whoever shows it should close it. */
     val isFinished: Boolean = false,

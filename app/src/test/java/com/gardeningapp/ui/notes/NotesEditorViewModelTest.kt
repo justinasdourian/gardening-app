@@ -58,49 +58,44 @@ class NotesEditorViewModelTest : DatabaseTestBase() {
         assertFalse(state.isDirty)
     }
 
-    @Test
-    fun `saving writes the notes and finishes`() = runTest {
-        val viewModel = editor(plantingId)
-        viewModel.loaded()
-
-        viewModel.updateDraft("Sweet and early")
-        viewModel.save()
-
-        assertTrue(viewModel.uiState.first { it.isFinished }.isFinished)
-        assertEquals("Sweet and early", repo.getPlanting(plantingId)?.notes)
+    private suspend fun awaitNotes(expected: String?) {
+        repo.observeHistoryEntry(plantingId).first { it?.planting?.notes == expected }
     }
 
     @Test
-    fun `closing an unchanged editor finishes without asking`() = runTest {
-        val viewModel = editor(plantingId)
-        viewModel.loaded()
-
-        viewModel.requestClose()
-
-        val state = viewModel.uiState.value
-        assertTrue(state.isFinished)
-        assertFalse(state.isDiscardAsked)
-    }
-
-    @Test
-    fun `closing with edits asks first and discarding keeps the old notes`() = runTest {
+    fun `closing with edits saves them`() = runTest {
         val viewModel = editor(plantingId)
         viewModel.loaded()
         viewModel.updateDraft("Something new")
 
-        viewModel.requestClose()
+        viewModel.close()
 
-        assertTrue(viewModel.uiState.value.isDiscardAsked)
-        assertFalse(viewModel.uiState.value.isFinished)
+        viewModel.uiState.first { it.isFinished }
+        assertEquals("Something new", repo.getPlanting(plantingId)?.notes)
+    }
 
-        viewModel.keepEditing()
-        assertFalse(viewModel.uiState.value.isDiscardAsked)
+    @Test
+    fun `leaving without closing saves the draft and keeps the editor open`() = runTest {
+        val viewModel = editor(plantingId)
+        viewModel.loaded()
+        viewModel.updateDraft("Aphids in June")
 
-        viewModel.requestClose()
-        viewModel.discard()
+        viewModel.saveDraft()
 
-        assertTrue(viewModel.uiState.value.isFinished)
-        assertEquals("Sweet", repo.getPlanting(plantingId)?.notes)
+        awaitNotes("Aphids in June")
+        assertFalse(viewModel.uiState.first { !it.isDirty }.isFinished)
+    }
+
+    @Test
+    fun `erasing the notes and closing removes them`() = runTest {
+        val viewModel = editor(plantingId)
+        viewModel.loaded()
+        viewModel.updateDraft("")
+
+        viewModel.close()
+
+        viewModel.uiState.first { it.isFinished }
+        assertNull(repo.getPlanting(plantingId)?.notes)
     }
 
     @Test
@@ -146,7 +141,7 @@ class NotesEditorViewModelTest : DatabaseTestBase() {
         val viewModel = editor(planned)
 
         val state = viewModel.loaded()
-        viewModel.save()
+        viewModel.close()
 
         assertEquals("", state.draft)
         assertFalse(state.isDirty)

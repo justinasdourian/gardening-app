@@ -20,8 +20,13 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -52,6 +57,7 @@ fun ClearSquareSheet(
     @StringRes errorRes: Int?,
     onRemovedDateChange: (LocalDate) -> Unit,
     onNotesChange: (String) -> Unit,
+    onNotesLeave: () -> Unit,
     onConfirm: () -> Unit,
     onCancel: () -> Unit,
     modifier: Modifier = Modifier,
@@ -75,6 +81,7 @@ fun ClearSquareSheet(
             errorRes = errorRes,
             onRemovedDateChange = onRemovedDateChange,
             onNotesChange = onNotesChange,
+            onNotesLeave = onNotesLeave,
             onConfirm = onConfirm,
             onCancel = onCancel,
         )
@@ -91,6 +98,7 @@ private fun ClearSquareContent(
     @StringRes errorRes: Int?,
     onRemovedDateChange: (LocalDate) -> Unit,
     onNotesChange: (String) -> Unit,
+    onNotesLeave: () -> Unit,
     onConfirm: () -> Unit,
     onCancel: () -> Unit,
 ) {
@@ -112,6 +120,7 @@ private fun ClearSquareContent(
             // A future removal would hide the crop from the map today, so only today or earlier.
             latestDate = latestDate,
         )
+        var hadNotesFocus by remember { mutableStateOf(false) }
         LabeledTextField(
             value = notes,
             onValueChange = onNotesChange,
@@ -120,7 +129,10 @@ private fun ClearSquareContent(
             hint = stringResource(R.string.notes_hint),
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
             lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = NOTES_MIN_LINES),
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().onFocusChanged {
+                if (hadNotesFocus && !it.hasFocus) onNotesLeave()
+                hadNotesFocus = it.hasFocus
+            },
         )
         errorRes?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.error) }
         Row(
@@ -173,6 +185,7 @@ private fun ClearSquareContentPreview() {
             errorRes = null,
             onRemovedDateChange = {},
             onNotesChange = {},
+            onNotesLeave = {},
             onConfirm = {},
             onCancel = {},
         )

@@ -92,6 +92,8 @@ class YardViewModel(private val repository: GardenRepository, private val clock:
 
     fun cancelClearing() = editor.cancelClearing()
 
+    fun saveClearNotes() = editor.saveClearNotes()
+
     fun startEditingNotes() = editor.startEditingNotes()
 
     fun updateRemovedDate(date: LocalDate) = editor.updateRemovedDate(date)
