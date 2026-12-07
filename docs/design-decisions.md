@@ -14,6 +14,10 @@ Designer calls made while signing off the Garden Patch restyle builds. They fill
 - **Clearing takes 450 ms**: the crop lifts, then drifts to the History tab. The design gave no number. Sheets keep Material's own slide instead of a custom 280 ms, because changing it means replacing the theme's motion scheme for every component.
 - **The planting sheet keeps the full date beside the relative day** ("Planted Nov 25, 2026", "12 days ago"), because the exact date is part of the record. It drops the canvas's "What's planted here?" line and bed name: the gardener just tapped that square.
 - **The notes editor shows "Notes" once**, as its header title. The field's own label is hidden but still read by TalkBack.
+- **Tall sheets stop below the status bar**, which keeps its white icons over the dimmed red header. A sheet that ran under it put white icons on white.
+- **The bed tray's actions drop below its text only when large text leaves no room.** At normal sizes they sit beside the name and summary, and the summary is never cut off.
+- **The toast stays clear of the controls**: left of the zoom buttons on the map, and above the bed tray in edit mode.
+- **Captions wrap rather than cut off**, such as the Add bed size line "4 × 8 ft · 32 squares".
 
 ## 2026-12-06: Notes save themselves
 

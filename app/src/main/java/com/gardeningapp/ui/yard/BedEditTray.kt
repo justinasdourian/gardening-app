@@ -2,6 +2,8 @@ package com.gardeningapp.ui.yard
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -18,6 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -30,7 +33,11 @@ import com.gardeningapp.ui.theme.Spacing
 
 private val ActionMinWidth = 72.dp
 
+/** The text column's least width at normal text size. It grows with the text. */
+private val TextMinWidth = 120.dp
+
 /** The tray for the bed being edited: its name, size and crops, with Rotate and Rename. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun BedEditTray(
     bed: Bed,
@@ -46,17 +53,18 @@ fun BedEditTray(
         color = MaterialTheme.colorScheme.surfaceContainerLow,
         shadowElevation = Spacing.ExtraSmall,
     ) {
-        Row(
+        // Large text leaves no room beside the actions, so they drop below it.
+        FlowRow(
             modifier = Modifier.padding(
                 start = Spacing.Large,
                 top = Spacing.Medium,
                 end = Spacing.Small,
                 bottom = Spacing.Small,
             ),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(Spacing.ExtraSmall),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.ExtraSmall, Alignment.End),
+            itemVerticalAlignment = Alignment.CenterVertically,
         ) {
-            Column(modifier = Modifier.weight(1f)) {
+            Column(modifier = Modifier.weight(1f).widthIn(min = TextMinWidth * LocalDensity.current.fontScale)) {
                 Text(
                     text = bed.name,
                     style = MaterialTheme.typography.titleMedium,
@@ -67,18 +75,18 @@ fun BedEditTray(
                     text = trayDetails(bed, counts),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
                 )
             }
-            TrayAction(YardIcons.Rotate, stringResource(R.string.tray_rotate), onRotateClick)
-            TrayAction(YardIcons.Rename, stringResource(R.string.tray_rename), onRenameClick)
-            TrayAction(
-                YardIcons.Delete,
-                stringResource(R.string.tray_remove),
-                onRemoveClick,
-                color = MaterialTheme.colorScheme.error,
-            )
+            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.ExtraSmall)) {
+                TrayAction(YardIcons.Rotate, stringResource(R.string.tray_rotate), onRotateClick)
+                TrayAction(YardIcons.Rename, stringResource(R.string.tray_rename), onRenameClick)
+                TrayAction(
+                    YardIcons.Delete,
+                    stringResource(R.string.tray_remove),
+                    onRemoveClick,
+                    color = MaterialTheme.colorScheme.error,
+                )
+            }
         }
     }
 }

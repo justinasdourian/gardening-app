@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -27,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import com.gardeningapp.R
 import com.gardeningapp.data.Planting
 import com.gardeningapp.ui.components.CropIcon
+import com.gardeningapp.ui.components.GardenSheetProperties
 import com.gardeningapp.ui.components.Tag
 import com.gardeningapp.ui.components.TagKind
 import com.gardeningapp.ui.components.relativeDay
@@ -51,13 +53,15 @@ fun PlantingDetailsSheet(
 ) {
     ModalBottomSheet(
         onDismissRequest = onDismiss,
-        modifier = modifier,
+        // A tall sheet stops below the status bar, whose icons are white.
+        modifier = modifier.statusBarsPadding(),
         // Fully expanded only: a half-open sheet would hide Clear and Edit.
         sheetState = rememberBottomSheetState(
             initialValue = SheetValue.Hidden,
             enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
         ),
         containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        properties = GardenSheetProperties,
     ) {
         PlantingDetails(planting, today, onEditClick, onClearClick, onNotesClick)
     }
