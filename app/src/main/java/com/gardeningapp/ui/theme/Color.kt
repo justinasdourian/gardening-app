@@ -59,6 +59,7 @@ internal val DefaultGardenColors = GardenColors(
     soil = Soil,
     selectedSquare = Ink,
     mapBackground = Blush,
+    quietPanel = Blush,
     mapDot = BlushDot,
     editMapBackground = Husk,
     editMapDot = Color(0xFFDCC6BC),

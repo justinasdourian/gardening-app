@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
@@ -15,11 +16,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import com.gardeningapp.R
 import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.theme.Spacing
 
 private const val PREVIEW_LINES = 3
+
+private val CardCorner = 12.dp
 
 /** The planting's notes, cut to a few lines, that opens the notes editor when tapped. */
 @Composable
@@ -29,7 +33,8 @@ fun NotesCard(notes: String?, onClick: () -> Unit, modifier: Modifier = Modifier
     Card(
         onClick = onClick,
         modifier = modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        shape = RoundedCornerShape(CardCorner),
+        colors = CardDefaults.cardColors(containerColor = GardenTheme.colors.quietPanel),
     ) {
         Column(
             modifier = Modifier.padding(horizontal = Spacing.Large, vertical = Spacing.Medium),
