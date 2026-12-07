@@ -29,31 +29,31 @@ class YardHitTest {
     }
 
     @Test
-    fun `a tap just past a drawn square edge stays on that square`() {
-        // The 2 pixel frame shifts the drawn columns right: column 0 ends at 11 pixels, not 10.
-        assertEquals(YardTouch.Square(upright, BedSquare(row = 0, column = 0)), touch(10.5f, 5f))
-        // And the drawn rows start early at the bottom: row 7 starts at 68.5 pixels, not 70.
-        assertEquals(YardTouch.Square(upright, BedSquare(row = 7, column = 0)), touch(5f, 69f))
-    }
-
-    @Test
-    fun `a tap near either side of a square on a wide bed stays on that square`() {
-        val wide = Bed(4, "Wide", rowCount = 4, columnCount = 8, placement = BedPlacement(0, 0))
-        // At 100 pixels per foot the frame is 11 pixels, so column 3 is drawn from 302.75 to 400.
+    fun `the squares of a tall bed meet on whole feet`() {
+        val tall = Bed(4, "Tall", rowCount = 8, columnCount = 2, placement = BedPlacement(0, 0))
         val zoomedIn = YardView(zoom = 100f, offset = Offset.Zero)
-        val expected = YardTouch.Square(wide, BedSquare(row = 1, column = 3))
+        fun at(x: Float, y: Float) = findTouch(listOf(tall), zoomedIn, Offset(x, y), sizes)
 
-        val nearLeftEdge = findTouch(listOf(wide), zoomedIn, Offset(305f, 150f), sizes)
-        val nearRightEdge = findTouch(listOf(wide), zoomedIn, Offset(398f, 150f), sizes)
-
-        assertEquals(expected, nearLeftEdge)
-        assertEquals(expected, nearRightEdge)
+        assertEquals(YardTouch.Square(tall, BedSquare(row = 0, column = 0)), at(99f, 99f))
+        assertEquals(YardTouch.Square(tall, BedSquare(row = 1, column = 1)), at(101f, 101f))
+        assertEquals(YardTouch.Square(tall, BedSquare(row = 6, column = 0)), at(99f, 699f))
+        assertEquals(YardTouch.Square(tall, BedSquare(row = 7, column = 0)), at(99f, 701f))
     }
 
     @Test
     fun `a tap on a bed's frame counts for the nearest square`() {
-        assertEquals(YardTouch.Square(upright, BedSquare(row = 0, column = 0)), touch(0.5f, 0.5f))
-        assertEquals(YardTouch.Square(upright, BedSquare(row = 7, column = 3)), touch(39.5f, 79.5f))
+        assertEquals(YardTouch.Square(upright, BedSquare(row = 0, column = 0)), touch(-1.5f, 0.5f))
+        assertEquals(YardTouch.Square(upright, BedSquare(row = 7, column = 3)), touch(41.5f, 81.5f))
+        assertNull(touch(43f, 40f))
+    }
+
+    @Test
+    fun `where beds touch, a square wins over the neighbor's frame`() {
+        val neighbor = Bed(5, "Neighbor", rowCount = 8, columnCount = 4, placement = BedPlacement(4, 0))
+
+        val hit = findTouch(listOf(upright, neighbor), view, Offset(39f, 5f), sizes)
+
+        assertEquals(YardTouch.Square(upright, BedSquare(row = 0, column = 3)), hit)
     }
 
     @Test
@@ -87,12 +87,13 @@ class YardHitTest {
         val hit = findTouch(listOf(negative), view, Offset(-15f, -15f), sizes)
 
         assertEquals(YardTouch.Square(negative, BedSquare(0, 0)), hit)
-        assertNull(findTouch(listOf(negative), view, Offset(1f, 1f), sizes))
+        assertNull(findTouch(listOf(negative), view, Offset(3f, 3f), sizes))
     }
 
     @Test
-    fun `a point is over a bed anywhere in its footprint`() {
-        assertTrue(isOverBed(upright, view, Offset(39f, 79f)))
-        assertFalse(isOverBed(upright, view, Offset(41f, 10f)))
+    fun `a point is over a bed anywhere in its footprint or frame`() {
+        assertTrue(isOverBed(upright, view, Offset(39f, 79f), minFramePadding = 2f))
+        assertTrue(isOverBed(upright, view, Offset(41f, 10f), minFramePadding = 2f))
+        assertFalse(isOverBed(upright, view, Offset(43f, 10f), minFramePadding = 2f))
     }
 }

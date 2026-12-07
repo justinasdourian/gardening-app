@@ -15,7 +15,7 @@ One name per concept, used the same way from the database to the UI. A new conce
 | Planting | One crop in one square, from `plantedDate` until `removedDate`. It is *active* while `removedDate` is null. |
 | Planned | An active planting whose `plantedDate` is after today. |
 | Yard | The one map of all active beds. It is an unbounded grid of one-foot cells; x grows right and y grows down, in feet, and may be negative. |
-| Footprint | The rectangle of yard cells a bed covers. Odd quarter turns swap its width and height. |
+| Footprint | The rectangle of yard cells a bed covers. Odd quarter turns swap its width and height. The bed's wood frame is drawn just outside it. |
 | Placement | A bed's yard position (`yardX`, `yardY`, its footprint's top-left corner) and `quarterTurns` (clockwise 90° turns, 0 to 3). |
 | Archived | A removed bed that had planting history. It has an `archivedDate`, is off the map and doesn't count toward the 20-bed limit. A bed is *active* while `archivedDate` is null. |
 | Clear | To end a planting by setting its `removedDate`. Rows are never deleted. |

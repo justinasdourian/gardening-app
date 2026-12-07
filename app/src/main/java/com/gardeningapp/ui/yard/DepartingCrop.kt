@@ -26,7 +26,6 @@ private const val HISTORY_TAB_X = 0.75f
 @Composable
 internal fun DepartingCrop(motion: SquareMotion, viewport: YardViewport, modifier: Modifier = Modifier) {
     val change = motion.changes.cleared ?: return
-    val minPadding = with(LocalDensity.current) { MinFramePadding.toPx() }
     val side = with(LocalDensity.current) { (viewport.zoom * ICON_PER_FOOT).toDp() }
     CropIcon(
         cropName = change.planting.cropName,
@@ -34,7 +33,7 @@ internal fun DepartingCrop(motion: SquareMotion, viewport: YardViewport, modifie
         size = side,
         modifier = modifier.graphicsLayer {
             val progress = motion.clearProgress()
-            var center = viewport.offset + squareCenter(change.bed, change.square, viewport.zoom, minPadding)
+            var center = viewport.offset + squareCenter(change.bed, change.square, viewport.zoom)
             var scale = 1f
             var opacity = 1f - progress
             if (!motion.isReduced) {

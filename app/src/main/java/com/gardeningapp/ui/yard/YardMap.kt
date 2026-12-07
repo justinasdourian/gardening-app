@@ -15,8 +15,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.onSizeChanged
@@ -32,6 +34,7 @@ import com.gardeningapp.data.BedSquare
 import com.gardeningapp.data.Planting
 import com.gardeningapp.data.YardRect
 import com.gardeningapp.ui.planting.Square
+import com.gardeningapp.ui.theme.GardenColors
 import com.gardeningapp.ui.theme.GardenTheme
 import java.time.LocalDate
 import kotlin.math.roundToInt
@@ -183,7 +186,8 @@ private fun rememberGestureHandlers(
             bedToDragAt = { point ->
                 val editing = currentMode as? YardMode.Editing
                 val bed = currentBeds.firstOrNull { it.id == editing?.bedId }
-                bed?.takeIf { isOverBed(it, YardView(viewport.zoom, viewport.offset), point) }?.id
+                val view = YardView(viewport.zoom, viewport.offset)
+                bed?.takeIf { isOverBed(it, view, point, sizes.minFramePadding) }?.id
             },
             onLongPress = { point ->
                 touchAt(point)?.bed?.id?.also(currentEdit.onEditBed)
@@ -225,6 +229,7 @@ private fun BedLayer(
 ) {
     val editing = mode as? YardMode.Editing
     val highlightedBedId = (mode as? YardMode.Highlight)?.bedId
+    val colors = GardenTheme.colors
     Layout(
         content = {
             for (bed in beds) {
@@ -241,7 +246,7 @@ private fun BedLayer(
                 }
             }
         },
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier.fillMaxSize().drawAroundBeds(beds, editing?.bedId, viewport, colors),
     ) { measurables, constraints ->
         val zoom = viewport.zoom
         val placeables = measurables.mapIndexed { index, measurable ->
@@ -263,11 +268,32 @@ private fun BedLayer(
                 // A bed left unplaced isn't drawn, so a big yard costs only what is on screen.
                 val drawnAt = IntRect(IntOffset(x, y), IntSize(placeable.width, placeable.height))
                 if (isInView(drawnAt, IntSize(constraints.maxWidth, constraints.maxHeight), margin)) {
-                    placeable.place(x, y)
+                    placeable.place(x, y, zIndex = if (beds[index].id == editing?.bedId) 1f else 0f)
                 }
             }
         }
     }
+}
+
+/**
+ * Draws what beds share: every frame under all the squares, and the seams over them. The bed being edited is left
+ * out, because it is lifted above the others and draws its own frame.
+ */
+private fun Modifier.drawAroundBeds(
+    beds: List<Bed>,
+    editedBedId: Long?,
+    viewport: YardViewport,
+    colors: GardenColors,
+): Modifier = drawWithContent {
+    val view = YardView(viewport.zoom, viewport.offset)
+    val footprints = beds.filter { it.id != editedBedId }.map { it.footprint }
+    for (footprint in footprints) {
+        val topLeft = view.offset + Offset(footprint.left * view.zoom, footprint.top * view.zoom)
+        val size = Size(footprint.width * view.zoom, footprint.height * view.zoom)
+        drawBedFrame(topLeft, size, view.zoom, colors)
+    }
+    drawContent()
+    drawBedSeams(footprints, view, colors.mapBackground)
 }
 
 /** Where [bed]'s top-left corner is drawn, in feet: its own, or under the finger, or sliding home. */
