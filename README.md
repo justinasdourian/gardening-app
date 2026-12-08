@@ -2,6 +2,10 @@
 
 A personal Android app for tracking a home garden. Lay out your beds on a map of your yard, then plant, plan and keep notes on every square.
 
+## Download
+
+Get the APK from the [latest release](https://github.com/justinasdourian/gardening-app/releases/latest), open it on an Android phone (Android 8 or later) and allow the install when asked. New releases install over old ones and keep your garden.
+
 ## What it does
 
 - **Yard map.** The home screen is one pan-and-zoom map of all your beds. Add, move, rotate, rename and remove beds (up to 20 active, 1 to 10 ft per side). Removing a bed that has history archives it.

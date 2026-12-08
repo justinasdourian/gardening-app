@@ -22,6 +22,7 @@ Work is split across three agents in `.claude/agents/`: `designer` (designs, cop
   ```
 
   It needs the Android SDK and a gitignored `local.properties` containing `sdk.dir=C\:\\Users\\<user>\\AppData\\Local\\Android\\Sdk` (the escaping matters). If lint reports a stale `local.properties` error after you fix it, add `--rerun-tasks`. Where the SDK isn't available, CI (`.github/workflows/build.yml`) is the source of truth.
+- **Release only when Justin asks** (Justin, 2026-12-07): `gh workflow run release.yml -f version=X.Y.Z` builds the signed APK from `main` and publishes it to GitHub Releases. He picks the version. The signing key lives outside the repo and in Actions secrets; `scripts/create-release-key.ps1` is for him to run, since he holds its password.
 - A Room schema change edits `app/schemas` and needs a migration and a migration test once the app has shipped. See `docs/decisions.md`.
 - **Delete your branch after it merges** (Justin, 2026-12-07), local and remote, so merged branches don't pile up. The repo also auto-deletes head branches on merge. See `ship-pr`.
 - Record any decision with real alternatives in `docs/decisions.md`, in the same PR.
