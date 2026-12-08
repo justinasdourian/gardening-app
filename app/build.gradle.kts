@@ -5,6 +5,14 @@ plugins {
     alias(libs.plugins.room)
 }
 
+// The release workflow passes -PappVersion=X.Y.Z. versionCode follows from it, so a later release always
+// installs over an earlier one. Minor and patch stay under 100.
+val appVersion = providers.gradleProperty("appVersion").getOrElse("0.1.0")
+val (major, minor, patch) = appVersion.split(".").map(String::toInt)
+
+// Only the release workflow has the release key. Without it, release builds come out unsigned.
+val releaseKeystore: String? = System.getenv("RELEASE_KEYSTORE_FILE")
+
 android {
     namespace = "com.gardeningapp"
     compileSdk {
@@ -17,8 +25,8 @@ android {
         applicationId = "com.gardeningapp"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = major * 10_000 + minor * 100 + patch
+        versionName = appVersion
     }
 
     signingConfigs {
@@ -30,11 +38,21 @@ android {
             keyAlias = "androiddebugkey"
             keyPassword = "android"
         }
+        if (releaseKeystore != null) {
+            create("release") {
+                storeFile = file(releaseKeystore)
+                storePassword = System.getenv("RELEASE_KEYSTORE_PASSWORD")
+                keyAlias = "garden-patch"
+                // A PKCS12 keystore has one password for the store and its keys.
+                keyPassword = storePassword
+            }
+        }
     }
 
     buildTypes {
         release {
             isMinifyEnabled = false
+            signingConfig = signingConfigs.findByName("release")
         }
     }
 

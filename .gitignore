@@ -9,3 +9,6 @@
 /captures/
 .externalNativeBuild/
 .cxx/
+# Release signing keys never go in the repo. debug.keystore is committed on purpose.
+*release*.keystore
+*.jks

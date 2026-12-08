@@ -2,6 +2,16 @@
 
 Newest first. Each entry records what we decided and why, so we don't relitigate it later.
 
+## 2026-12-07: APK releases on request
+
+Justin wants a downloadable APK on GitHub, published when he says so.
+
+- **A manual workflow (`release.yml`), not a build per merge.** Per-merge releases would pile up near-identical APKs that nobody can tell apart. A tag-push trigger was left out: one way to release is enough, and the workflow creates the tag.
+- **The version is typed at release time** and passed as `-PappVersion`. `versionCode` is computed from it, so no version-bump PR is needed and codes only go up. Local and CI debug builds stay at 0.1.0.
+- **A permanent release key, held outside the repo** and in two Actions secrets. Justin creates it with `scripts/create-release-key.ps1` and keeps the backup. Android won't update an app signed with a different key, so losing it forces every user to uninstall and lose their garden. The public debug key never signs a release. A protected GitHub environment for the secrets was skipped: only the owner can push to this repo, and fork pull requests don't get secrets.
+- **R8 stays off.** A smaller APK isn't worth debugging shrinker problems yet.
+- **The app has now shipped** once the first release is out: every schema change needs a migration.
+
 ## 2026-12-07: License for the public repo
 
 Justin chose the **PolyForm Noncommercial License 1.0.0** so the repo can be public as a portfolio piece that people can download and use, while commercial use stays his. Alternatives: no license (all rights reserved; people couldn't legally build or install it), GPL-3.0 (open source, but allows commercial use and resale) and Apache-2.0 (allows closed commercial clones).
