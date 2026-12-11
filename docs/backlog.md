@@ -28,3 +28,4 @@ Ideas that are out of scope for now. Nothing here is committed. Roughly ordered 
 - **Edit past plantings.** Fix a cleared planting's crop, variety or dates, or delete one entered by mistake. The planting history release only lets notes change after clearing.
 - **Heirloom-dev pre-release app.** A separate debug/testing build with its own applicationId, name and icon, so the release app Justin uses daily stays isolated from testing while builds can still go on the Pixel (decided 2026-12-11). Until then, testing uses the emulator.
 - **Heirloom-dev build for testing.** A separate pre-release app (own application id and name, such as Heirloom-dev) for debug and testing on the Pixel, so the release app Justin actually uses stays airlocked from testing (added 2026-12-11).
+- **Fancier icons for heirloom plants.** Heirloom plant types get a fancier animation or icon in the garden. A fun nice-to-have that shows the app's personality (added 2026-12-11).
