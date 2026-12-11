@@ -2,6 +2,16 @@
 
 Newest first. Each entry records what we decided and why, so we don't relitigate it later.
 
+## 2026-12-11: Heirloom rebrand
+
+From the [Heirloom tech spec](tech-spec-heirloom.md). The rebrand changes no data.
+
+- **The package id `com.gardeningapp` stays.** Changing it makes Heirloom a different app to Android, so 1.0.0 couldn't upgrade to it.
+- **The release key alias `garden-patch`, its keystore and its secrets stay.** The alias is internal. Renaming it means re-exporting the key into Actions secrets for no user benefit.
+- **Classes named for the garden keep their names** (`GardenApplication`, `GardenTheme`, `GardenApp`, `GardenRepository`): they name the subject, which hasn't changed. The theme style `Theme.GardenPatch` was the old brand name, so it is now `Theme.Heirloom`.
+- **The launcher icon's calyx has its 0.62 squash baked into its points,** and the monochrome layer is one path with the calyx notched out of the outline, because VectorDrawable has no scale-on-a-path or masks. The brand SVGs stay the masters in `docs/brand/heirloom/`.
+- **Later PRs:** use `core-splashscreen` for the splash and hold it to 700 ms; store the welcome flag in Preferences DataStore and set it on the yard's first load; use a clip reveal for the wordmark's write-on. Each is recorded when it ships.
+
 ## 2026-12-07: APK releases on request
 
 Justin wants a downloadable APK on GitHub, published when he says so.
