@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" width="432" height="432" role="img" aria-label="Heirloom launcher icon"><rect width="108" height="108" fill="#EAF3D9"/><svg x="27" y="29" width="54" height="50" viewBox="0 0 120 110">
+<path d="M60 32 C48 22 30 24 22 34 C10 38 4 52 8 66 C10 80 20 92 34 96 C44 100 52 97 60 100 C68 97 76 100 86 96 C100 92 110 80 112 66 C116 52 110 38 98 34 C90 24 72 22 60 32 Z" fill="#D63A22" stroke="#2A1A22" stroke-width="3" stroke-linejoin="round"></path>
+<path d="M60 34 C46 42 38 70 42 96 M60 34 C74 42 82 70 78 96 M58 34 C32 40 18 60 22 86 M62 34 C88 40 102 60 98 86" fill="none" stroke="#9E2614" stroke-width="2.4" stroke-linecap="round"></path>
+<path d="M24 52 C28 44 34 40 42 38" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"></path>
+<g transform="translate(60 30) scale(1 0.62)">
+<polygon points="0,-21 3.2,-4.4 20,-6.5 5.2,1.7 12.4,17 0,5.5 -12.4,17 -5.2,1.7 -20,-6.5 -3.2,-4.4" fill="#5E8F2A" stroke="#2A1A22" stroke-width="2.4" stroke-linejoin="round" vector-effect="non-scaling-stroke"></polygon>
+</g>
+<path d="M60 26 C60 19 62 15 67 12" fill="none" stroke="#3E6B1A" stroke-width="4" stroke-linecap="round"></path>
+</svg></svg>

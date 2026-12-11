@@ -1,4 +1,6 @@
-# Creates the key that signs Garden Patch releases and gives it to GitHub Actions. Run it once.
+# Creates the key that signs Heirloom releases and gives it to GitHub Actions. Run it once.
+# The key folder, alias (garden-patch) and GARDEN_PATCH_KEY_PASSWORD keep the old name on purpose: renaming them would
+# mean re-exporting the key into Actions secrets for no user benefit.
 # Running it again reuses the existing key and uploads it again. Needs a signed-in GitHub CLI (gh).
 $ErrorActionPreference = 'Stop'
 
