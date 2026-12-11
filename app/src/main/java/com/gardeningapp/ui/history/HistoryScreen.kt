@@ -23,7 +23,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.gardeningapp.R
-import com.gardeningapp.ui.components.DashedTomato
+import com.gardeningapp.ui.components.HeirloomMark
 import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.theme.Spacing
 
@@ -95,7 +95,7 @@ private fun ColumnScope.NothingGrown() {
         body = stringResource(R.string.history_empty_body),
         modifier = Modifier.weight(1f),
     ) {
-        DashedTomato()
+        HeirloomMark()
     }
 }
 

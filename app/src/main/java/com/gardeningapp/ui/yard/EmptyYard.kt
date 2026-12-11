@@ -15,7 +15,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import com.gardeningapp.R
-import com.gardeningapp.ui.components.DashedTomato
+import com.gardeningapp.ui.components.HeirloomMark
 import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.theme.Spacing
 
@@ -32,7 +32,7 @@ fun EmptyYard(onAddBedClick: () -> Unit, modifier: Modifier = Modifier) {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(Spacing.Medium),
         ) {
-            DashedTomato()
+            HeirloomMark()
             Text(text = stringResource(R.string.yard_empty_title), style = MaterialTheme.typography.titleLarge)
             Text(
                 text = stringResource(R.string.yard_empty_body),
