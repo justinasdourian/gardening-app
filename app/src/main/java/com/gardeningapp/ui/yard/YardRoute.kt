@@ -10,10 +10,14 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 
-/** The Garden tab, wired to its view model. [onEditingChange] says when a bed's edit tray is open. */
+/**
+ * The Garden tab, wired to its view model. [onEditingChange] says when a bed's edit tray is open, and [onLoad]
+ * that the yard has been read from the database.
+ */
 @Composable
 fun YardRoute(
     onEditingChange: (Boolean) -> Unit,
+    onLoad: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: YardViewModel = viewModel(factory = YardViewModel.Factory),
 ) {
@@ -21,6 +25,8 @@ fun YardRoute(
     val isEditing = state.editingBed != null
     val currentOnEditingChange by rememberUpdatedState(onEditingChange)
     LaunchedEffect(isEditing) { currentOnEditingChange(isEditing) }
+    val currentOnLoad by rememberUpdatedState(onLoad)
+    LaunchedEffect(state.isLoaded) { if (state.isLoaded) currentOnLoad() }
     LifecycleResumeEffect(viewModel) {
         viewModel.refreshToday()
         onPauseOrDispose {}
