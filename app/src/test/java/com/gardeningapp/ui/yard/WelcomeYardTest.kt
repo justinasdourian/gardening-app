@@ -1,6 +1,7 @@
 package com.gardeningapp.ui.yard
 
 import android.provider.Settings
+import androidx.compose.material3.Text
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.click
@@ -10,6 +11,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.test.core.app.ApplicationProvider
+import com.gardeningapp.ui.app.GardenApp
 import com.gardeningapp.ui.theme.GardenTheme
 import kotlin.test.assertEquals
 import org.junit.Rule
@@ -71,6 +73,47 @@ class WelcomeYardTest {
         composeRule.mainClock.autoAdvance = false
         showWelcome(WelcomeStart.Play)
         composeRule.mainClock.advanceTimeByFrame()
+
+        composeRule.onNodeWithText("Add your first bed").assertIsEnabled()
+    }
+
+    private fun showInApp() {
+        composeRule.mainClock.autoAdvance = false
+        composeRule.setContent {
+            GardenTheme {
+                GardenApp(
+                    garden = { WelcomeYard(WelcomeStart.Play, onAddBedClick = {}) },
+                    history = { Text("History screen") },
+                )
+            }
+        }
+        composeRule.mainClock.advanceTimeByFrame()
+    }
+
+    private fun switchAwayAndBack() {
+        composeRule.onNodeWithText("History").performClick()
+        composeRule.mainClock.advanceTimeByFrame()
+        composeRule.onNodeWithText("Garden").performClick()
+        composeRule.mainClock.advanceTimeByFrame()
+    }
+
+    @Test
+    fun `switching tabs after a skip shows the end at once, not a replay`() {
+        showInApp()
+        composeRule.onNodeWithContentDescription("Heirloom").performTouchInput { click() }
+        composeRule.mainClock.advanceTimeByFrame()
+
+        switchAwayAndBack()
+
+        composeRule.onNodeWithText("Add your first bed").assertIsEnabled()
+    }
+
+    @Test
+    fun `switching tabs mid-welcome shows the end on return`() {
+        showInApp()
+        composeRule.mainClock.advanceTimeBy(500)
+
+        switchAwayAndBack()
 
         composeRule.onNodeWithText("Add your first bed").assertIsEnabled()
     }

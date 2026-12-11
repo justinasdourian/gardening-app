@@ -15,11 +15,13 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Alignment
@@ -56,23 +58,26 @@ private val RiseLift = 12.dp
 fun WelcomeYard(start: WelcomeStart, onAddBedClick: () -> Unit, modifier: Modifier = Modifier) {
     val isReduced = rememberIsReducedMotion()
     var elapsedMillis by remember { mutableLongStateOf(0L) }
-    var isSkipped by remember { mutableStateOf(false) }
+    // Saved so that leaving the Garden tab and coming back shows the end instead of replaying the welcome.
+    var isEnded by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(start, isReduced) {
         if (isReduced || start == WelcomeStart.ShowEnd) {
-            isSkipped = true
+            isEnded = true
         } else if (start == WelcomeStart.Play) {
             val begin = withFrameMillis { it }
-            while (!isSkipped && elapsedMillis < WelcomeTimeline.END_MILLIS) {
+            while (!isEnded && elapsedMillis < WelcomeTimeline.END_MILLIS) {
                 elapsedMillis = withFrameMillis { it } - begin
             }
+            isEnded = true
         }
     }
-    val isEnded = isSkipped || elapsedMillis >= WelcomeTimeline.END_MILLIS
-    val frame = WelcomeTimeline.at(if (isSkipped) WelcomeTimeline.END_MILLIS else elapsedMillis)
+    // Leaving mid-welcome counts as seeing it: coming back shows the end.
+    DisposableEffect(Unit) { onDispose { isEnded = true } }
+    val frame = WelcomeTimeline.at(if (isEnded) WelcomeTimeline.END_MILLIS else elapsedMillis)
     Column(
         modifier = modifier
             .fillMaxSize()
-            .pointerInput(isEnded) { if (!isEnded) detectTapGestures { isSkipped = true } }
+            .pointerInput(isEnded) { if (!isEnded) detectTapGestures { isEnded = true } }
             .verticalScroll(rememberScrollState())
             .padding(horizontal = Spacing.ExtraLarge, vertical = Spacing.ExtraLarge),
         horizontalAlignment = Alignment.CenterHorizontally,

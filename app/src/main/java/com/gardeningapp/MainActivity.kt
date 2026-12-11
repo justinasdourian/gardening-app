@@ -36,11 +36,19 @@ class MainActivity : ComponentActivity() {
         val launchedAt = SystemClock.elapsedRealtime()
         val isReducedMotion =
             Settings.Global.getFloat(contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
+        var isFallbackScheduled = false
         splash.setKeepOnScreenCondition {
-            !isSplashDone(isRecreation, isYardLoaded, SystemClock.elapsedRealtime() - launchedAt, isReducedMotion)
+            val isHeld =
+                !isSplashDone(isRecreation, isYardLoaded, SystemClock.elapsedRealtime() - launchedAt, isReducedMotion)
+            if (!isHeld && !isFallbackScheduled) {
+                isFallbackScheduled = true
+                // If this launch never shows the system splash, its exit callback never fires and the welcome would stay blank.
+                window.decorView.postDelayed({ startWelcome() }, WELCOME_FALLBACK_MILLIS)
+            }
+            isHeld
         }
         splash.setOnExitAnimationListener { splashView ->
-            if (welcomeStart == WelcomeStart.WaitForSplash) welcomeStart = WelcomeStart.Play
+            startWelcome()
             ObjectAnimator.ofFloat(splashView.view, View.ALPHA, 1f, 0f).apply {
                 duration = SPLASH_FADE_MILLIS
                 addListener(
@@ -73,7 +81,12 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    private fun startWelcome() {
+        if (welcomeStart == WelcomeStart.WaitForSplash) welcomeStart = WelcomeStart.Play
+    }
+
     private companion object {
         const val SPLASH_FADE_MILLIS = 300L
+        const val WELCOME_FALLBACK_MILLIS = 500L
     }
 }
