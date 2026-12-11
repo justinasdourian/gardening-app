@@ -42,7 +42,8 @@ class MainActivity : ComponentActivity() {
                 !isSplashDone(isRecreation, isYardLoaded, SystemClock.elapsedRealtime() - launchedAt, isReducedMotion)
             if (!isHeld && !isFallbackScheduled) {
                 isFallbackScheduled = true
-                // If this launch never shows the system splash, its exit callback never fires and the welcome would stay blank.
+                // If this launch never shows the system splash, its exit callback never fires
+                // and the welcome would stay blank.
                 window.decorView.postDelayed({ startWelcome() }, WELCOME_FALLBACK_MILLIS)
             }
             isHeld
