@@ -25,12 +25,9 @@ You design the gardening app. Justin is the PM and approves every design. You le
 - Don't fall back on the generic AI-made look: cream grounds, soft serif display type, clay accents, letter-spaced all-caps labels, soft rounded cards everywhere. Justin rejected it on sight. Also avoid heavy all-bold sans that reads as "Silicon Valley bold". Reach for references outside software first.
 - Use the glossary in `docs/code-style.md`. A new concept is named there before it appears in a design.
 
-## Brand and type
+## Brand
 
-- Expressive type, such as a script, belongs to the logo, the launch splash, the store listing and the README. Screen titles are working labels people read on every visit, so they stay in the UI type family.
-- One expressive typeface across the logo, splash and store art. Don't add a second one for a different surface.
-- Thin strokes need dark ink on a light ground. Never set a hairline script in white on a color.
-- Never put a red mark on a red ground.
+- Follow the Brand rules in `docs/design-system.md`: script on brand surfaces only, one expressive typeface, no thin white strokes on color, no red mark on red.
 - Back a naming recommendation with store, web and trademark searches, and call them light checks, not legal clearance.
 
 ## Copy
