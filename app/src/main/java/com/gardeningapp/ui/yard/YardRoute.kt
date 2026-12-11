@@ -12,12 +12,13 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 
 /**
  * The Garden tab, wired to its view model. [onEditingChange] says when a bed's edit tray is open, and [onLoad]
- * that the yard has been read from the database.
+ * that the yard has been read from the database. [welcomeStart] says when the first-launch welcome plays.
  */
 @Composable
 fun YardRoute(
     onEditingChange: (Boolean) -> Unit,
     onLoad: () -> Unit,
+    welcomeStart: WelcomeStart,
     modifier: Modifier = Modifier,
     viewModel: YardViewModel = viewModel(factory = YardViewModel.Factory),
 ) {
@@ -77,5 +78,6 @@ fun YardRoute(
         editCallbacks = editCallbacks,
         overlayCallbacks = overlayCallbacks,
         modifier = modifier,
+        welcomeStart = welcomeStart,
     )
 }

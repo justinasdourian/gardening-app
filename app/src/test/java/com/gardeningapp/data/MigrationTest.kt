@@ -2,6 +2,7 @@ package com.gardeningapp.data
 
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
+import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import java.io.File
@@ -61,7 +62,10 @@ class MigrationTest {
             .allowMainThreadQueries()
             .build()
 
-        val repo = GardenRepository(db)
+        val preferences = PreferenceDataStoreFactory.create(scope = backgroundScope) {
+            File(context.cacheDir, "m.preferences_pb")
+        }
+        val repo = GardenRepository(db, preferences)
 
         assertTrue(repo.observeYard().first().isEmpty())
         assertTrue(repo.observeYardPlantings().first().isEmpty())

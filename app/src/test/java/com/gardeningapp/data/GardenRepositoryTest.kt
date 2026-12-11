@@ -22,7 +22,7 @@ class GardenRepositoryTest : DatabaseTestBase() {
 
     @Before
     fun createRepository() = runTest {
-        repo = GardenRepository(db)
+        repo = GardenRepository(db, preferences)
         val bedId = repo.addBed("Bed 1", 8, 4, BedPlacement(0, 0))
         bed = repo.observeYard().first().single { it.id == bedId }
     }

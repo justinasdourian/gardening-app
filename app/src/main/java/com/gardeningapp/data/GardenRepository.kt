@@ -1,5 +1,9 @@
 package com.gardeningapp.data
 
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.edit
 import androidx.room.withTransaction
 import com.gardeningapp.data.dao.PlantingWithBedName
 import com.gardeningapp.data.dao.PlantingWithCropName
@@ -18,10 +22,17 @@ import kotlinx.coroutines.flow.map
  * [SquareOccupiedException]. Every bed write runs in one transaction that re-reads the active beds, so the
  * size, 20-bed and overlap limits hold even when two edits race.
  */
-class GardenRepository(private val db: GardenDatabase) {
+class GardenRepository(private val db: GardenDatabase, private val preferences: DataStore<Preferences>) {
     private val beds = db.bedDao()
     private val crops = db.cropDao()
     private val plantings = db.plantingDao()
+
+    /** Whether the first-launch welcome has been decided for this install. Auto Backup restores it with the file. */
+    val hasSeenWelcome: Flow<Boolean> = preferences.data.map { it[HAS_SEEN_WELCOME] ?: false }
+
+    suspend fun markWelcomeSeen() {
+        preferences.edit { it[HAS_SEEN_WELCOME] = true }
+    }
 
     /** Active beds, updated live. Archived beds are not on the map. */
     fun observeYard(): Flow<List<Bed>> = beds.observeActive().map { rows -> rows.map { it.toModel() } }
@@ -292,6 +303,7 @@ class GardenRepository(private val db: GardenDatabase) {
         requireNotNull(plantings.getById(id)) { "No planting with id $id" }
 
     companion object {
+        private val HAS_SEEN_WELCOME = booleanPreferencesKey("has_seen_welcome")
         const val MAX_BEDS = 20
 
         /** Feet per side of a bed. */

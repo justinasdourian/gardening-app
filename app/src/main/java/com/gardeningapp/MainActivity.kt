@@ -12,18 +12,26 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import com.gardeningapp.ui.app.GardenApp
 import com.gardeningapp.ui.history.HistoryRoute
 import com.gardeningapp.ui.theme.GardenTheme
+import com.gardeningapp.ui.yard.WelcomeStart
 import com.gardeningapp.ui.yard.YardRoute
 
 class MainActivity : ComponentActivity() {
     private var isYardLoaded = false
 
+    // The welcome starts as the splash leaves. A recreated activity has already played it.
+    private var welcomeStart by mutableStateOf(WelcomeStart.WaitForSplash)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         val splash = installSplashScreen()
         val isRecreation = savedInstanceState != null
+        if (isRecreation) welcomeStart = WelcomeStart.ShowEnd
         super.onCreate(savedInstanceState)
         val launchedAt = SystemClock.elapsedRealtime()
         val isReducedMotion =
@@ -32,6 +40,7 @@ class MainActivity : ComponentActivity() {
             !isSplashDone(isRecreation, isYardLoaded, SystemClock.elapsedRealtime() - launchedAt, isReducedMotion)
         }
         splash.setOnExitAnimationListener { splashView ->
+            if (welcomeStart == WelcomeStart.WaitForSplash) welcomeStart = WelcomeStart.Play
             ObjectAnimator.ofFloat(splashView.view, View.ALPHA, 1f, 0f).apply {
                 duration = SPLASH_FADE_MILLIS
                 addListener(
@@ -52,7 +61,11 @@ class MainActivity : ComponentActivity() {
             GardenTheme {
                 GardenApp(
                     garden = { onTabBarHiddenChange ->
-                        YardRoute(onEditingChange = onTabBarHiddenChange, onLoad = { isYardLoaded = true })
+                        YardRoute(
+                            onEditingChange = onTabBarHiddenChange,
+                            onLoad = { isYardLoaded = true },
+                            welcomeStart = welcomeStart,
+                        )
                     },
                     history = { tabTaps -> HistoryRoute(tabTaps) },
                 )
