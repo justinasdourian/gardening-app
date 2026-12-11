@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Green Zebra tint behind the launcher icon's mark. -->
+    <color name="ic_launcher_background">#EAF3D9</color>
+    <!-- Blush, behind the launch splash. -->
+    <color name="splash_background">#FFF7F3</color>
+</resources>

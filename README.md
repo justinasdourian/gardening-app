@@ -1,4 +1,6 @@
-# Garden Patch
+<p align="center"><img src="docs/brand/heirloom/packet.svg" alt="Heirloom seed packet" width="240"></p>
+
+# Heirloom
 
 A personal Android app for tracking a home garden. Lay out your beds on a map of your yard, then plant, plan and keep notes on every square.
 
@@ -39,10 +41,10 @@ On macOS or Linux, run the same tasks with `./gradlew`. The debug APK lands in `
 - [Decisions](docs/decisions.md) and [design decisions](docs/design-decisions.md)
 - [Design system](docs/design-system.md)
 - [Backlog](docs/backlog.md)
-- Product and tech specs: [V1](docs/prd-v1.md), [multi-bed](docs/prd-multi-bed.md) ([spec](docs/tech-spec-multi-bed.md)), [history](docs/prd-history.md) ([spec](docs/tech-spec-history.md)), [restyle](docs/tech-spec-restyle.md)
+- Product and tech specs: [V1](docs/prd-v1.md), [multi-bed](docs/prd-multi-bed.md) ([spec](docs/tech-spec-multi-bed.md)), [history](docs/prd-history.md) ([spec](docs/tech-spec-history.md)), [restyle](docs/tech-spec-restyle.md), [Heirloom rebrand](docs/tech-spec-heirloom.md)
 
 ## License
 
-Copyright (c) 2026 Justin Asdourian. Garden Patch is source-available under the [PolyForm Noncommercial License 1.0.0](LICENSE.md). You're welcome to read the code, build it and use it for personal, noncommercial purposes. Commercial use needs written permission. The name and icon aren't licensed for other apps.
+Copyright (c) 2026 Justin Asdourian. Heirloom is source-available under the [PolyForm Noncommercial License 1.0.0](LICENSE.md). You're welcome to read the code, build it and use it for personal, noncommercial purposes. Commercial use needs written permission. The name, mark and icon aren't licensed for other apps.
 
 The bundled Gabarito font is under the SIL Open Font License 1.1. See [NOTICE](NOTICE) for third-party terms.

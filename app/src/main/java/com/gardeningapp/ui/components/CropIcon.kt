@@ -36,7 +36,7 @@ private val DetailMinSize = 28.dp
 fun CropIcon(cropName: String, isPlanned: Boolean, size: Dp, modifier: Modifier = Modifier) {
     val art = remember(cropName) { CropArt.forName(cropName) }
     val textMeasurer = rememberTextMeasurer()
-    val letterStyle = MaterialTheme.typography.headlineLarge.copy(fontWeight = FontWeight.ExtraBold)
+    val letterStyle = MaterialTheme.typography.headlineLarge.copy(fontWeight = FontWeight.Bold)
     val background = when {
         isPlanned -> GardenTheme.colors.soil
         else -> art?.wash ?: MaterialTheme.colorScheme.surfaceContainer

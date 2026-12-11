@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Brand moment on launch</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;700&amp;family=Sacramento&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#6B2D4A}a:hover{color:#2A1A22}
+@keyframes pop{0%{transform:scale(0)}70%{transform:scale(1.18)}100%{transform:scale(1)}}
+@keyframes fadeOut{from{opacity:1}to{opacity:0;visibility:hidden}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes write{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 -10% 0 0)}}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+</style>
+</helmet>
+<div style="width: 1240px; height: 1300px; box-sizing: border-box; padding: 56px; background: #FFFFFF; font-family: Gabarito, system-ui, sans-serif; color: #2A1A22; display: flex; flex-direction: column; gap: 32px">
+<svg width="0" height="0" style="position: absolute" aria-hidden="true">
+<defs>
+<symbol id="calyx" viewBox="-24 -24 48 48">
+<polygon points="0,-21 3.2,-4.4 20,-6.5 5.2,1.7 12.4,17 0,5.5 -12.4,17 -5.2,1.7 -20,-6.5 -3.2,-4.4" fill="#5E8F2A" stroke="#2A1A22" stroke-width="2.4" stroke-linejoin="round"></polygon>
+</symbol>
+<symbol id="tomA" viewBox="0 0 120 110">
+<path d="M60 32 C48 22 30 24 22 34 C10 38 4 52 8 66 C10 80 20 92 34 96 C44 100 52 97 60 100 C68 97 76 100 86 96 C100 92 110 80 112 66 C116 52 110 38 98 34 C90 24 72 22 60 32 Z" fill="#D63A22" stroke="#2A1A22" stroke-width="3" stroke-linejoin="round"></path>
+<path d="M60 34 C46 42 38 70 42 96 M60 34 C74 42 82 70 78 96 M58 34 C32 40 18 60 22 86 M62 34 C88 40 102 60 98 86" fill="none" stroke="#9E2614" stroke-width="2.4" stroke-linecap="round"></path>
+<path d="M24 52 C28 44 34 40 42 38" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"></path>
+<g transform="translate(60 30) scale(1 0.62)">
+<polygon points="0,-21 3.2,-4.4 20,-6.5 5.2,1.7 12.4,17 0,5.5 -12.4,17 -5.2,1.7 -20,-6.5 -3.2,-4.4" fill="#5E8F2A" stroke="#2A1A22" stroke-width="2.4" stroke-linejoin="round" vector-effect="non-scaling-stroke"></polygon>
+</g>
+<path d="M60 26 C60 19 62 15 67 12" fill="none" stroke="#3E6B1A" stroke-width="4" stroke-linecap="round"></path>
+</symbol>
+<symbol id="tomD" viewBox="0 0 120 140">
+<path d="M14 18 L19.75 10 L25.5 18 L31.25 10 L37 18 L42.75 10 L48.5 18 L54.25 10 L60 18 L65.75 10 L71.5 18 L77.25 10 L83 18 L88.75 10 L94.5 18 L100.25 10 L106 18 L106 130 L14 130 Z" fill="#FFFFFF" stroke="#2A1A22" stroke-width="3" stroke-linejoin="round"></path>
+<rect x="15.5" y="102" width="89" height="26.5" fill="#A8C66C"></rect>
+<line x1="14" y1="102" x2="106" y2="102" stroke="#2A1A22" stroke-width="3"></line>
+<use href="#tomA" x="22" y="26" width="76" height="70"></use>
+</symbol>
+<symbol id="tomBody" viewBox="0 0 120 110">
+<path d="M60 32 C48 22 30 24 22 34 C10 38 4 52 8 66 C10 80 20 92 34 96 C44 100 52 97 60 100 C68 97 76 100 86 96 C100 92 110 80 112 66 C116 52 110 38 98 34 C90 24 72 22 60 32 Z" fill="#D63A22" stroke="#2A1A22" stroke-width="3" stroke-linejoin="round"></path>
+<path d="M60 34 C46 42 38 70 42 96 M60 34 C74 42 82 70 78 96 M58 34 C32 40 18 60 22 86 M62 34 C88 40 102 60 98 86" fill="none" stroke="#9E2614" stroke-width="2.4" stroke-linecap="round"></path>
+<path d="M24 52 C28 44 34 40 42 38" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"></path>
+</symbol>
+</defs>
+</svg>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<h1 style="margin: 0; font-size: 40px; font-weight: 700; line-height: 1.1">A brand moment inside Google&#39;s rules</h1>
+<p style="margin: 0; font-size: 18px; color: #5E4D56; max-width: 1000px; line-height: 1.4">Every launch: the calyx pops onto the tomato in the system splash. First launch only: the word is written in, then the empty yard rises under it.</p>
+</div>
+<div style="display: flex; gap: 56px; align-items: flex-start">
+<div style="display: flex; flex-direction: column; align-items: center; gap: 16px">
+<sc-if value="{{ even }}" hint-placeholder-val="{{ true }}"><div style="position: relative; width: 390px; height: 844px; border-radius: 36px; overflow: hidden; background: #FFFFFF; box-shadow: 0 0 0 1px #E9DCD6"><div style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; padding-top: 210px; gap: 6px"><svg width="120" height="110" viewBox="0 0 120 110" role="img" aria-label="Heirloom tomato" style="animation: fadeIn 300ms 1300ms both"><use href="#tomA"></use></svg><div style="animation: write 1400ms 1500ms cubic-bezier(.45,.05,.35,1) both"><span style="font-family: Sacramento, cursive; font-size: 84px; color: #6B2D4A; -webkit-text-stroke: 0.5px #6B2D4A; line-height: 1.1; white-space: nowrap">heirloom</span></div><div style="display: flex; flex-direction: column; align-items: center; gap: 12px; margin-top: 56px; padding: 0 40px; text-align: center; animation: rise 450ms 3100ms both"><h2 style="margin: 0; font-size: 26px; font-weight: 700; color: #2A1A22">Start your yard</h2><p style="margin: 0; font-size: 16px; color: #5E4D56; line-height: 1.45">Add each bed in your garden, then drag it to where it sits in your yard.</p><span style="margin-top: 12px; background: #6B2D4A; color: #FFFFFF; font-size: 16px; font-weight: 700; border-radius: 999px; padding: 14px 24px">Add your first bed</span></div></div><div style="position: absolute; inset: 0; background: #FFF7F3; display: flex; align-items: center; justify-content: center; animation: fadeOut 300ms 1100ms both"><div style="width: 160px; height: 160px; border-radius: 50%; background: #EAF3D9; display: flex; align-items: center; justify-content: center"><svg width="116" height="106" viewBox="0 0 120 110" role="img" aria-label="Heirloom tomato mark"><use href="#tomBody"></use><g style="transform-box: fill-box; transform-origin: center; animation: pop 450ms 250ms cubic-bezier(.3,1.4,.5,1) both"><g transform="translate(60 30) scale(1 0.62)"><polygon points="0,-21 3.2,-4.4 20,-6.5 5.2,1.7 12.4,17 0,5.5 -12.4,17 -5.2,1.7 -20,-6.5 -3.2,-4.4" fill="#5E8F2A" stroke="#2A1A22" stroke-width="2.4" stroke-linejoin="round" vector-effect="non-scaling-stroke"></polygon></g><path d="M60 26 C60 19 62 15 67 12" fill="none" stroke="#3E6B1A" stroke-width="4" stroke-linecap="round"></path></g></svg></div></div></div></sc-if>
+<sc-if value="{{ odd }}" hint-placeholder-val="{{ false }}"><div style="position: relative; width: 390px; height: 844px; border-radius: 36px; overflow: hidden; background: #FFFFFF; box-shadow: 0 0 0 1px #E9DCD6"><div style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; padding-top: 210px; gap: 6px"><svg width="120" height="110" viewBox="0 0 120 110" role="img" aria-label="Heirloom tomato" style="animation: fadeIn 300ms 1300ms both"><use href="#tomA"></use></svg><div style="animation: write 1400ms 1500ms cubic-bezier(.45,.05,.35,1) both"><span style="font-family: Sacramento, cursive; font-size: 84px; color: #6B2D4A; -webkit-text-stroke: 0.5px #6B2D4A; line-height: 1.1; white-space: nowrap">heirloom</span></div><div style="display: flex; flex-direction: column; align-items: center; gap: 12px; margin-top: 56px; padding: 0 40px; text-align: center; animation: rise 450ms 3100ms both"><h2 style="margin: 0; font-size: 26px; font-weight: 700; color: #2A1A22">Start your yard</h2><p style="margin: 0; font-size: 16px; color: #5E4D56; line-height: 1.45">Add each bed in your garden, then drag it to where it sits in your yard.</p><span style="margin-top: 12px; background: #6B2D4A; color: #FFFFFF; font-size: 16px; font-weight: 700; border-radius: 999px; padding: 14px 24px">Add your first bed</span></div></div><div style="position: absolute; inset: 0; background: #FFF7F3; display: flex; align-items: center; justify-content: center; animation: fadeOut 300ms 1100ms both"><div style="width: 160px; height: 160px; border-radius: 50%; background: #EAF3D9; display: flex; align-items: center; justify-content: center"><svg width="116" height="106" viewBox="0 0 120 110" role="img" aria-label="Heirloom tomato mark"><use href="#tomBody"></use><g style="transform-box: fill-box; transform-origin: center; animation: pop 450ms 250ms cubic-bezier(.3,1.4,.5,1) both"><g transform="translate(60 30) scale(1 0.62)"><polygon points="0,-21 3.2,-4.4 20,-6.5 5.2,1.7 12.4,17 0,5.5 -12.4,17 -5.2,1.7 -20,-6.5 -3.2,-4.4" fill="#5E8F2A" stroke="#2A1A22" stroke-width="2.4" stroke-linejoin="round" vector-effect="non-scaling-stroke"></polygon></g><path d="M60 26 C60 19 62 15 67 12" fill="none" stroke="#3E6B1A" stroke-width="4" stroke-linecap="round"></path></g></svg></div></div></div></sc-if>
+<button type="button" onClick="{{ replay }}" style="font-family: Gabarito, system-ui, sans-serif; font-size: 16px; font-weight: 700; color: #6B2D4A; background: #FFFFFF; border: 2px solid #6B2D4A; border-radius: 999px; padding: 12px 22px; cursor: pointer">Replay</button>
+</div>
+<div style="display: flex; flex-direction: column; gap: 22px; width: 560px; padding-top: 8px">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<h2 style="margin: 0; font-size: 22px; font-weight: 700">Every launch: the system splash</h2>
+<p style="margin: 0; font-size: 15px; color: #5E4D56; line-height: 1.5">Blush background, mark A on a Green Zebra circle. The calyx pops on in 450 ms, the same motion as planting a square. It's an animated splash icon, which Android supports and Google caps at 1 second. No branding image, so it follows the guideline.</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<h2 style="margin: 0; font-size: 22px; font-weight: 700">First launch only: the welcome</h2>
+<p style="margin: 0; font-size: 15px; color: #5E4D56; line-height: 1.5">The splash hands off to the empty yard. "heirloom" is written in over 1.4 seconds, then "Start your yard" rises below it. It's the app's real first screen, not a second splash, so it adds no tap and no wait after that first time.</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<h2 style="margin: 0; font-size: 22px; font-weight: 700">After that</h2>
+<p style="margin: 0; font-size: 15px; color: #5E4D56; line-height: 1.5">Launches go straight from the splash to the garden. With reduced motion on, the calyx and the word simply appear.</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<h2 style="margin: 0; font-size: 22px; font-weight: 700">Prototype vs. build</h2>
+<p style="margin: 0; font-size: 15px; color: #5E4D56; line-height: 1.5">This prototype reveals the word left to right. The build would redraw "heirloom" as single pen strokes so it truly writes itself.</p>
+</div>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1240,"height":1300}}'>
+class Component extends DCLogic {
+constructor(props) { super(props); this.state = { run: 0 }; }
+renderVals() {
+const run = (this.state && this.state.run) || 0;
+return { even: run % 2 === 0, odd: run % 2 === 1, replay: () => this.setState({ run: run + 1 }) };
+}
+}
+</script>
+</body>
+</html>

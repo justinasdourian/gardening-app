@@ -10,6 +10,8 @@ import java.time.LocalDate
 data class YardUiState(
     /** False until the first read of the database finishes, so a full yard never flashes as empty. */
     val isLoaded: Boolean = false,
+    /** True on a new install until its first bed exists: the welcome shows in place of the header and empty card. */
+    val isWelcoming: Boolean = false,
     val beds: List<Bed> = emptyList(),
     /** Active plantings by bed, then by square. Squares with no entry are empty. */
     val plantings: Map<Long, Map<BedSquare, Planting>> = emptyMap(),

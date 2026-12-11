@@ -7,4 +7,11 @@
     <issue id="AndroidGradlePluginVersion" severity="ignore" />
     <!-- targetSdk moves with deliberate testing, not with each new SDK release. -->
     <issue id="OldTargetApi" severity="ignore" />
+    <!-- The wordmark is one long path at 240 dp, drawn once per install on the welcome, so neither check matters. -->
+    <issue id="VectorRaster">
+        <ignore path="src/main/res/drawable/heirloom_wordmark.xml" />
+    </issue>
+    <issue id="VectorPath">
+        <ignore path="src/main/res/drawable/heirloom_wordmark.xml" />
+    </issue>
 </lint>

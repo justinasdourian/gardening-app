@@ -18,8 +18,10 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 
 class YardViewModel(private val repository: GardenRepository, private val clock: Clock) : ViewModel() {
     private val today = MutableStateFlow(LocalDate.now(clock))
@@ -52,13 +54,50 @@ class YardViewModel(private val repository: GardenRepository, private val clock:
         }
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
 
+    /** Null until the first load has decided whether this launch is the first-run welcome. */
+    private val isWelcoming = MutableStateFlow<Boolean?>(null)
+
     private val yard = combine(repository.observeYard(), plantings, today) { beds, plantings, today ->
         YardUiState(isLoaded = true, beds = beds, plantings = plantings, today = today)
     }
 
-    val uiState: StateFlow<YardUiState> = combine(yard, overlay, mode, message) { yard, overlay, mode, message ->
-        yard.copy(overlay = overlay, mode = mode, message = message)
+    val uiState: StateFlow<YardUiState> = combine(yard, overlay, mode, message, isWelcoming) {
+            yard,
+            overlay,
+            mode,
+            message,
+            welcoming,
+        ->
+        yard.copy(
+            isLoaded = welcoming != null,
+            isWelcoming = welcoming == true,
+            overlay = overlay,
+            mode = mode,
+            message = message,
+        )
     }.stateIn(viewModelScope, SharingStarted.Eagerly, YardUiState(today = today.value))
+
+    init {
+        viewModelScope.launch { decideWelcome() }
+    }
+
+    /**
+     * Decides once, on the first load, whether to welcome a new install: no flag and no beds. The flag is set
+     * either way, so an upgrader with beds never sees the welcome, even after removing every bed. The welcome
+     * lasts until the first bed exists.
+     */
+    private suspend fun decideWelcome() {
+        val hasBeds = repository.observeYard().first().isNotEmpty()
+        val hasSeen = repository.hasSeenWelcome.first()
+        // The flag is written before the decision is shown, so a launch that dies mid-welcome never replays it.
+        if (!hasSeen) repository.markWelcomeSeen()
+        val isWelcome = !hasSeen && !hasBeds
+        isWelcoming.value = isWelcome
+        if (isWelcome) {
+            repository.observeYard().first { it.isNotEmpty() }
+            isWelcoming.value = false
+        }
+    }
 
     /** Re-reads the date, so day counts and planned squares stay right past midnight. */
     fun refreshToday() {

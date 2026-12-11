@@ -32,7 +32,7 @@ class HistoryDetailsViewModelTest : DatabaseTestBase() {
 
     @Test
     fun `notes saved elsewhere show up on the details`() = runTest {
-        val repo = GardenRepository(db)
+        val repo = GardenRepository(db, preferences)
         val bedId = repo.addBed("Back fence", rowCount = 4, columnCount = 4, placement = BedPlacement(0, 0))
         val id = repo.plant(bedId, 0, 0, "Kale", variety = null, plantedDate = LocalDate.of(2027, 5, 1))
         val viewModel = details(repo, id)
@@ -46,7 +46,7 @@ class HistoryDetailsViewModelTest : DatabaseTestBase() {
 
     @Test
     fun `a planting that doesn't exist loads as gone`() = runTest {
-        val viewModel = details(GardenRepository(db), plantingId = 99)
+        val viewModel = details(GardenRepository(db, preferences), plantingId = 99)
 
         assertNull(viewModel.uiState.first { it.isLoaded }.entry)
     }
