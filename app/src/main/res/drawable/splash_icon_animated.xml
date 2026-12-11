@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The launcher foreground with the calyx and stem popping in at 250 ms (docs/tech-spec-heirloom.md, "Splash").
+     The group starts at scale 0, so the first frame is a tomato with no calyx and the end state is the full mark. -->
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt">
+    <aapt:attr name="android:drawable">
+        <vector
+            android:width="108dp"
+            android:height="108dp"
+            android:viewportWidth="108"
+            android:viewportHeight="108">
+            <group
+                android:scaleX="0.45"
+                android:scaleY="0.45"
+                android:translateX="27"
+                android:translateY="29.25">
+                <path
+                    android:fillColor="#D63A22"
+                    android:pathData="M60,32C48,22 30,24 22,34C10,38 4,52 8,66C10,80 20,92 34,96C44,100 52,97 60,100C68,97 76,100 86,96C100,92 110,80 112,66C116,52 110,38 98,34C90,24 72,22 60,32Z"
+                    android:strokeColor="#2A1A22"
+                    android:strokeLineJoin="round"
+                    android:strokeWidth="3" />
+                <path
+                    android:pathData="M60,34C46,42 38,70 42,96M60,34C74,42 82,70 78,96M58,34C32,40 18,60 22,86M62,34C88,40 102,60 98,86"
+                    android:strokeColor="#9E2614"
+                    android:strokeLineCap="round"
+                    android:strokeWidth="2.4" />
+                <path
+                    android:pathData="M24,52C28,44 34,40 42,38"
+                    android:strokeColor="#FFFFFF"
+                    android:strokeLineCap="round"
+                    android:strokeWidth="4" />
+                <group
+                    android:name="calyx"
+                    android:pivotX="60"
+                    android:pivotY="29"
+                    android:scaleX="0"
+                    android:scaleY="0">
+                    <path
+                        android:fillColor="#5E8F2A"
+                        android:pathData="M60,16.98L63.2,27.27L80,25.97L65.2,31.05L72.4,40.54L60,33.41L47.6,40.54L54.8,31.05L40,25.97L56.8,27.27Z"
+                        android:strokeColor="#2A1A22"
+                        android:strokeLineJoin="round"
+                        android:strokeWidth="2.4" />
+                    <path
+                        android:pathData="M60,26C60,19 62,15 67,12"
+                        android:strokeColor="#3E6B1A"
+                        android:strokeLineCap="round"
+                        android:strokeWidth="4" />
+                </group>
+            </group>
+        </vector>
+    </aapt:attr>
+    <target
+        android:name="calyx"
+        android:animation="@animator/splash_calyx_pop" />
+</animated-vector>

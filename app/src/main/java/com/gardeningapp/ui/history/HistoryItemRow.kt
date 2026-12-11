@@ -85,14 +85,21 @@ private fun GrowingTag(modifier: Modifier = Modifier) {
     Tag(stringResource(R.string.history_growing), TagKind.Growing, modifier)
 }
 
-/** "Back fence · Since Aug 20 · 45 days", or "Back fence · May 3 – Sep 18 · 138 days" once cleared. */
+/**
+ * "Back fence · Since Aug 20 · 45 days", "Back fence · Planted today" on the day it went in, or
+ * "Back fence · May 3 – Sep 18 · 138 days" once cleared ("Back fence · Dec 11 · Same day" if cleared that day).
+ */
 @Composable
 private fun metaLine(item: HistoryItem): String {
+    if (item.removedDate == null && item.daysInGround == 0) {
+        return stringResource(R.string.history_meta_planted_today, item.bedName)
+    }
     val days = pluralStringResource(R.plurals.history_days, item.daysInGround, item.daysInGround)
     // The year header gives the planting year, so only a removal in another year needs one.
     val planted = item.plantedDate.toShortDate(withYear = false)
     val removed = item.removedDate
         ?: return stringResource(R.string.history_meta_growing, item.bedName, planted, days)
+    if (removed == item.plantedDate) return stringResource(R.string.history_meta_same_day, item.bedName, planted)
     val removedText = removed.toShortDate(withYear = removed.year != item.plantedDate.year)
     return stringResource(R.string.history_meta_cleared, item.bedName, planted, removedText, days)
 }

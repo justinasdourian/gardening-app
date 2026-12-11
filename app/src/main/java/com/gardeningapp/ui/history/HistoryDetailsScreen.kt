@@ -115,7 +115,11 @@ private fun Facts(entry: HistoryEntry, today: LocalDate) {
         )
         DetailRow(
             label = stringResource(if (removed == null) R.string.history_growing_for else R.string.history_grew_for),
-            value = pluralStringResource(R.plurals.history_days, days, days),
+            value = if (removed != null && days == 0) {
+                stringResource(R.string.history_same_day)
+            } else {
+                pluralStringResource(R.plurals.history_days, days, days)
+            },
         )
     }
 }

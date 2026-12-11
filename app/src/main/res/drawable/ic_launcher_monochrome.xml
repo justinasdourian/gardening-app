@@ -1,21 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Themed icons keep only the shape, so the calyx is cut out of the tomato to stay visible. -->
+<!-- The mark as one silhouette with the calyx cut out (docs/brand/heirloom/mark-monochrome.svg), placed like the
+     foreground. VectorDrawable has no masks, so the calyx notch is traced into the body's outline. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
     <group
-        android:scaleX="0.81818"
-        android:scaleY="0.81818"
-        android:translateX="18"
-        android:translateY="18">
+        android:scaleX="0.45"
+        android:scaleY="0.45"
+        android:translateX="27"
+        android:translateY="29.25">
         <path
             android:fillColor="#000000"
-            android:fillType="evenOdd"
-            android:pathData="M20,49a24,24 0,1 0,48 0a24,24 0,1 0,-48 0zM44,23l4,9 10,-2 -7,7 5,9 -10,-4 -2,10 -2,-10 -10,4 5,-9 -7,-7 10,2z" />
+            android:pathData="M38.19,25.62C31.69,26.38 25.75,29.31 22,34C10,38 4,52 8,66C10,80 20,92 34,96C44,100 52,97 60,100C68,97 76,100 86,96C100,92 110,80 112,66C116,52 110,38 98,34C94.25,29.31 88.31,26.38 81.81,25.62L65.98,31.06L74.26,41.97L60,33.77L45.74,41.97L54.02,31.06Z" />
         <path
-            android:pathData="M44,23v-8"
+            android:pathData="M60,26C60,19 62,15 67,12"
             android:strokeColor="#000000"
             android:strokeLineCap="round"
             android:strokeWidth="4" />

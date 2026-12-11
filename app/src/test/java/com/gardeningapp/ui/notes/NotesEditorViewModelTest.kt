@@ -35,7 +35,7 @@ class NotesEditorViewModelTest : DatabaseTestBase() {
 
     @Before
     fun createRepository() = runTest {
-        repo = GardenRepository(db)
+        repo = GardenRepository(db, preferences)
         val bedId = repo.addBed("Back fence", 4, 4, BedPlacement(0, 0))
         plantingId = repo.plant(bedId, 0, 0, "Tomato", "Sungold", plantedDate = today.minusDays(10), notes = "Sweet")
     }

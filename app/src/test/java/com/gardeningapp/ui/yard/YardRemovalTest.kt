@@ -40,7 +40,7 @@ class YardRemovalTest : DatabaseTestBase() {
 
     @Before
     fun createViewModel() = runTest {
-        repo = GardenRepository(db)
+        repo = GardenRepository(db, preferences)
         bedId = repo.addBed("Bed 1", rowCount = 4, columnCount = 4, placement = BedPlacement(0, 0))
         viewModel = YardViewModel(repo, clock)
         viewModels.put("yard", viewModel)

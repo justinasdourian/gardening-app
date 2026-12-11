@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Garden Patch</string>
+    <string name="app_name">Heirloom</string>
 
     <!-- Yard map -->
     <string name="yard_title">My garden</string>
@@ -176,11 +176,14 @@
     <string name="history_search">Search crops</string>
     <string name="history_growing">Growing</string>
     <string name="history_meta_growing">%1$s · Since %2$s · %3$s</string>
+    <string name="history_meta_planted_today">%1$s · Planted today</string>
+    <string name="history_meta_same_day">%1$s · %2$s · Same day</string>
     <string name="history_meta_cleared">%1$s · %2$s – %3$s · %4$s</string>
     <plurals name="history_days">
         <item quantity="one">%d day</item>
         <item quantity="other">%d days</item>
     </plurals>
+    <string name="history_same_day">Same day</string>
     <string name="history_no_notes">No notes yet</string>
     <string name="history_empty_title">Nothing grown yet</string>
     <string name="history_empty_body">Every crop you put in the ground shows up here, with your notes on how it did. Plant a square in Garden to start.</string>
