@@ -2,6 +2,25 @@
 
 Newest first. The designer records each approved design call here, with what was rejected and why, so later designs build on it instead of reopening it. Engineering decisions live in [decisions.md](decisions.md).
 
+## 2026-12-10: Heirloom name, brand and launch
+
+Approved [brand package](https://claude.ai/artifact/D7LM9gfysZDMhzQPehWSum), source in [design/heirloom](design/heirloom/FirstRun.dc.html), written up in [design-system.md](design-system.md). The app is renamed from Garden Patch to Heirloom, which was picked from the naming shortlist for its fit with the heirloom-tomato look.
+
+- **The mark is a ribbed heirloom tomato** (sketch A), on a Green Zebra tint icon, never on red.
+- **The wordmark is lowercase Sacramento in Cherokee Purple,** outlined to vector. It appears only on brand surfaces: the splash, the welcome, the packet, store art and the README.
+- **Gabarito tops out at 700.** Screen titles, the letter seal and History's year headings drop from 800, to match the lighter, hand-made feel of the brand.
+- **Launch follows Android's splash rules:** an animated icon under a second and no branding image. The calyx pop is the brand moment on every launch.
+- **A one-time welcome on first launch** writes the wordmark over the empty yard, which shows without its red header until the first bed is added.
+
+Rejected along the way:
+
+- **Brandywine as the name** (the research doc's pick) and Trowel, Furrow, Tilth and Seedling. Justin chose Heirloom.
+- **Sketch B (slice) and C (calyx from above).** B read as a biology slide and C as something else entirely.
+- **Yellowtail and the other scripts** for the wordmark. Sacramento was lighter and read as handwriting, not a logo font.
+- **Script on the "My garden" header,** in white on red or as a packet label. Thin strokes shimmer on red, and a white header breaks "red means home".
+- **A branding image under the splash icon.** Google advises against it.
+- **Writing the wordmark on every launch.** It doubled the splash and slowed every open.
+
 ## 2026-12-07: Restyle build calls
 
 Designer calls made while signing off the Garden Patch restyle builds. They fill gaps the design system left open; none changes scope, so none needed Justin.

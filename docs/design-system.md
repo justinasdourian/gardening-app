@@ -1,8 +1,8 @@
-# Garden Patch design system: Heirloom
+# Heirloom design system
 
-Approved by Justin on 2026-12-06. Canvas: [Heirloom system](https://claude.ai/artifact/TQJUvtwttARkcTs1wuWzKS). Source: [design/visual-identity](design/visual-identity/Foundations.dc.html). The decisions behind it are logged in [design-decisions.md](design-decisions.md). The build plan is in [tech-spec-restyle.md](tech-spec-restyle.md).
+Approved by Justin on 2026-12-06. Brand added 2026-12-10 ([brand package](https://claude.ai/artifact/D7LM9gfysZDMhzQPehWSum), source in [design/heirloom](design/heirloom/FirstRun.dc.html)). Canvas: [Heirloom system](https://claude.ai/artifact/TQJUvtwttARkcTs1wuWzKS). Source: [design/visual-identity](design/visual-identity/Foundations.dc.html). The decisions behind it are logged in [design-decisions.md](design-decisions.md). The build plans are in [tech-spec-restyle.md](tech-spec-restyle.md) and [tech-spec-heirloom.md](tech-spec-heirloom.md).
 
-The app is named **Garden Patch**. The look is a whole tomato patch of color on clean white paper, with friendly round type, said plainly. Personality comes from the crops and the colors, not from decoration.
+The app is named **Heirloom**. The look is a whole tomato patch of color on clean white paper, with friendly round type, said plainly. Personality comes from the crops and the colors, not from decoration.
 
 ## Principles
 
@@ -34,11 +34,11 @@ Ink and Plum Gray pass 4.5:1 on Paper and Blush, and white passes on Roma and Ch
 
 ## Type
 
-One family, **Gabarito** (open source, bundled in the app). No italics.
+One family, **Gabarito** (open source, bundled in the app). No italics. 700 is the heaviest weight.
 
 | Role | Size / weight |
 | --- | --- |
-| Screen title | 32 / 800 |
+| Screen title | 32 / 700 |
 | Crop name | 26 / 700 |
 | Variety | 17 / 500, Plum Gray |
 | Body | 16 / 400 |
@@ -75,7 +75,7 @@ Each crop is drawn like a seed-packet illustration: one dark outline, flat color
   | Strawberry | `#F6CFC4` | Corn | `#F7E7B0` |
   | Any other crop | `#F4EAE6` (Husk) | | |
 
-- Icon line is Ink `#2A1A22`, highlights are white, and the letter seal is Gabarito 800 on Blush.
+- Icon line is Ink `#2A1A22`, highlights are white, and the letter seal is Gabarito 700 on Blush.
 - A planned crop is the same drawing as a dashed outline with no color, on bare soil. It fills in when planted. This replaces the dashed square border.
 - Sizes: 24 (lists), 32 (bed square), 40 to 48 (History rows), 60 to 72 (sheets). Under 32, the highlight and inner lines drop out.
 - Zoomed out, by the square's size on screen:
@@ -83,12 +83,29 @@ Each crop is drawn like a seed-packet illustration: one dark outline, flat color
   - **20 to 28 dp:** the icon without its highlight and inner lines.
   - **Under 20 dp:** no icon. A planted square shows only its crop's wash. A planned square shows bare soil with a dashed inset outline: 1.5 dp, Plum Gray `#5E4D56`. This is the only place the dashed square survives. An empty square is plain soil.
 
+## Brand
+
+The brand lives on the launcher, the splash, the first-launch welcome, the README and store art. Masters are the SVGs in `docs/brand/heirloom/`.
+
+| Element | Spec |
+| --- | --- |
+| Name | **Heirloom**. Launcher label "Heirloom". Play title "Heirloom: Garden Planner". |
+| Mark | A wide, ribbed heirloom tomato with the calyx on top: Ink outline, Roma body, darker rib lines, one white highlight, Calyx green star, a short stem. |
+| Wordmark | Lowercase "heirloom" in Sacramento, Cherokee Purple, outlined to vector so the font isn't shipped. At least 28 dp tall. Light grounds only. |
+| Seed packet | White packet with a crimped top, the mark above, and a Green Zebra label holding the wordmark in Ink. README hero and Play feature graphic. |
+| Launcher icon | Adaptive icon: the mark on Green Zebra tint `#EAF3D9`. The monochrome layer is the mark as one silhouette with the calyx cut out. |
+
+- **Script lives on brand surfaces only.** Screen titles and all UI stay in Gabarito, including "My garden".
+- **One expressive typeface.** Sacramento is the only one. Nothing gets a second script or display face.
+- **No red mark on a red ground,** and no thin strokes in white on color.
+- **Crop icons don't change.** They stay simple round drawings. Only the brand mark gets the ribbed heirloom shape.
+
 ## Components
 
 - **Buttons.** One filled Cherokee Purple button per sheet, for the main action. Secondary actions are outlined or text. Roma red means "this ends something": Clear square and Cancel plan are red text, and the confirm button in the Clear sheet is the only filled red button.
 - **Tags.** Facts about a planting, in sentence case: Brandywine for planted dates, Green Zebra for Growing, Husk for counts, a dashed purple outline for plans.
 - **Fields.** Husk wells with the label above. While typing, a purple outline on white.
-- **Header.** Roma red with a white title on the Garden screen only. Other screens get a white header with an Ink title, so red always means home.
+- **Header.** Roma red with a white title on the Garden screen only. It's left off during the first-launch welcome, until the first bed is added. Other screens get a white header with an Ink title, so red always means home.
 - **Bottom tabs.** The selected tab gets a Brandywine pill. Utility icons are 2 px rounded line.
 - **Toast.** Ink background, white text, 16 px radius.
 - **Empty states** get the same care as full ones: a dashed tomato with the calyx, one line of what to do.
@@ -123,9 +140,11 @@ Errors that block saving use Roma text under the field, not the banner.
 - **Plant:** the calyx pops onto the square, then the crop fills in (300 ms).
 - **Clear:** the crop lifts and drifts toward the History tab (450 ms).
 - **Sheets:** slide up with Material's standard motion.
+- **Launch, every time:** the system splash, Blush background, the mark on a Green Zebra tint circle. The calyx pops on at 250 ms, scaling 0 to 118% to 100% over 450 ms, so it ends at 700 ms. Android 11 and older show the still icon.
+- **First launch only:** the welcome. The splash fades out over the empty yard, which has no red header yet. The mark fades in (300 ms), "heirloom" writes itself in left to right (1.4 s), then "Start your yard" and "Add your first bed" rise in (450 ms). A tap skips to the end. The header appears once the first bed is added.
 
-Nothing loops or bounces. With reduced motion on, plant and clear become a quick fade, and sheets follow the system setting.
+Nothing loops or bounces. With reduced motion on, plant and clear become a quick fade, the calyx and wordmark appear without animating, and sheets follow the system setting.
 
 ## Avoid
 
-The generic AI-made look: cream backgrounds, soft serif display type, clay or terracotta accents, letter-spaced all-caps labels and stock Material green. Also avoid all-bold blocky type, which was rejected as hard to read.
+The generic AI-made look: cream backgrounds, soft serif display type, clay or terracotta accents, letter-spaced all-caps labels and stock Material green. Also avoid all-bold blocky type, which was rejected as hard to read, any weight above 700, and script type anywhere in the app's UI.
