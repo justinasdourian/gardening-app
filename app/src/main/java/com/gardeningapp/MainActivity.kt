@@ -12,26 +12,44 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import com.gardeningapp.ui.app.GardenApp
 import com.gardeningapp.ui.history.HistoryRoute
 import com.gardeningapp.ui.theme.GardenTheme
+import com.gardeningapp.ui.yard.WelcomeStart
 import com.gardeningapp.ui.yard.YardRoute
 
 class MainActivity : ComponentActivity() {
     private var isYardLoaded = false
 
+    // The welcome starts as the splash leaves. A recreated activity has already played it.
+    private var welcomeStart by mutableStateOf(WelcomeStart.WaitForSplash)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         val splash = installSplashScreen()
         val isRecreation = savedInstanceState != null
+        if (isRecreation) welcomeStart = WelcomeStart.ShowEnd
         super.onCreate(savedInstanceState)
         val launchedAt = SystemClock.elapsedRealtime()
         val isReducedMotion =
             Settings.Global.getFloat(contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
+        var isFallbackScheduled = false
         splash.setKeepOnScreenCondition {
-            !isSplashDone(isRecreation, isYardLoaded, SystemClock.elapsedRealtime() - launchedAt, isReducedMotion)
+            val isHeld =
+                !isSplashDone(isRecreation, isYardLoaded, SystemClock.elapsedRealtime() - launchedAt, isReducedMotion)
+            if (!isHeld && !isFallbackScheduled) {
+                isFallbackScheduled = true
+                // If this launch never shows the system splash, its exit callback never fires
+                // and the welcome would stay blank.
+                window.decorView.postDelayed({ startWelcome() }, WELCOME_FALLBACK_MILLIS)
+            }
+            isHeld
         }
         splash.setOnExitAnimationListener { splashView ->
+            startWelcome()
             ObjectAnimator.ofFloat(splashView.view, View.ALPHA, 1f, 0f).apply {
                 duration = SPLASH_FADE_MILLIS
                 addListener(
@@ -52,7 +70,11 @@ class MainActivity : ComponentActivity() {
             GardenTheme {
                 GardenApp(
                     garden = { onTabBarHiddenChange ->
-                        YardRoute(onEditingChange = onTabBarHiddenChange, onLoad = { isYardLoaded = true })
+                        YardRoute(
+                            onEditingChange = onTabBarHiddenChange,
+                            onLoad = { isYardLoaded = true },
+                            welcomeStart = welcomeStart,
+                        )
                     },
                     history = { tabTaps -> HistoryRoute(tabTaps) },
                 )
@@ -60,7 +82,12 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    private fun startWelcome() {
+        if (welcomeStart == WelcomeStart.WaitForSplash) welcomeStart = WelcomeStart.Play
+    }
+
     private companion object {
         const val SPLASH_FADE_MILLIS = 300L
+        const val WELCOME_FALLBACK_MILLIS = 500L
     }
 }

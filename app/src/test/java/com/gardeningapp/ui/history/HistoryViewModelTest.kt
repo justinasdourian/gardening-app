@@ -43,7 +43,7 @@ class HistoryViewModelTest : DatabaseTestBase() {
 
     @Before
     fun createViewModel() = runTest {
-        repo = GardenRepository(db)
+        repo = GardenRepository(db, preferences)
         bedId = repo.addBed("Bed 1", rowCount = 4, columnCount = 4, placement = BedPlacement(0, 0))
         viewModel = HistoryViewModel(repo, clock)
         viewModels.put("history", viewModel)

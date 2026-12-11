@@ -19,7 +19,7 @@ class BedManagementTest : DatabaseTestBase() {
 
     @Before
     fun createRepository() {
-        repo = GardenRepository(db)
+        repo = GardenRepository(db, preferences)
     }
 
     private suspend fun addBed(x: Int = 0, y: Int = 0, rows: Int = 4, columns: Int = 4, turns: Int = 0): Long =

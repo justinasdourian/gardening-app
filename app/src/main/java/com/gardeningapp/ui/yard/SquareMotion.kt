@@ -1,6 +1,5 @@
 package com.gardeningapp.ui.yard
 
-import android.provider.Settings
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
@@ -9,7 +8,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.MotionDurationScale
-import androidx.compose.ui.platform.LocalContext
+import com.gardeningapp.ui.components.rememberIsReducedMotion
 import java.time.LocalDate
 import kotlinx.coroutines.withContext
 
@@ -40,10 +39,7 @@ internal class SquareMotion(
 /** Watches [yard] for crops going in and coming out, and animates each. */
 @Composable
 internal fun rememberSquareMotion(yard: YardSnapshot, today: LocalDate): SquareMotion {
-    val resolver = LocalContext.current.contentResolver
-    val isReduced = remember(resolver) {
-        Settings.Global.getFloat(resolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
-    }
+    val isReduced = rememberIsReducedMotion()
     val last = remember { LastYard(yard) }
     // Worked out during composition, so a newly planted crop is never drawn whole for a frame first.
     val changes = remember(yard) { changesBetween(last.yard, yard, today).also { last.yard = yard } }

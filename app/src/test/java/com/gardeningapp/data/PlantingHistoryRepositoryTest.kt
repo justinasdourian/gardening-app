@@ -23,7 +23,7 @@ class PlantingHistoryRepositoryTest : DatabaseTestBase() {
 
     @Before
     fun createRepository() = runTest {
-        repo = GardenRepository(db)
+        repo = GardenRepository(db, preferences)
         bedId = repo.addBed("Herbs", 4, 4, BedPlacement(0, 0))
     }
 
@@ -178,6 +178,6 @@ class PlantingHistoryRepositoryTest : DatabaseTestBase() {
 
     @Test
     fun `an empty garden has an empty history`() = runTest {
-        assertTrue(GardenRepository(db).observeHistory(today).first().isEmpty())
+        assertTrue(GardenRepository(db, preferences).observeHistory(today).first().isEmpty())
     }
 }

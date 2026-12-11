@@ -45,7 +45,8 @@ private val ZoomControlsBottomClearance = 88.dp
 private val EmptyYardSideMargin = 32.dp
 private val ZoomControlsWidth = 48.dp
 
-/** The home screen: the yard map, its controls, and whichever sheet or dialog [YardUiState.overlay] calls for. */
+/** The home screen: the yard map, its controls, and whichever sheet or dialog [YardUiState.overlay] calls for.
+ * While [YardUiState.isWelcoming] the header gives way to the first-launch welcome, which plays per [welcomeStart]. */
 @Composable
 fun YardScreen(
     state: YardUiState,
@@ -55,6 +56,7 @@ fun YardScreen(
     editCallbacks: BedEditCallbacks,
     overlayCallbacks: YardOverlayCallbacks,
     modifier: Modifier = Modifier,
+    welcomeStart: WelcomeStart = WelcomeStart.ShowEnd,
 ) {
     val viewport = rememberSaveable(saver = YardViewport.Saver) { YardViewport() }
     val snackbarHostState = remember { SnackbarHostState() }
@@ -76,7 +78,7 @@ fun YardScreen(
         },
     ) { padding ->
         Column(modifier = Modifier.fillMaxSize().padding(padding)) {
-            YardHeader(state, onDoneClick = editCallbacks.onFinishEditing)
+            if (!state.isWelcoming) YardHeader(state, onDoneClick = editCallbacks.onFinishEditing)
             Box(modifier = Modifier.weight(1f)) {
                 YardMap(
                     beds = state.beds,
@@ -88,7 +90,10 @@ fun YardScreen(
                     onSquareClick = onSquareClick,
                     editCallbacks = editCallbacks,
                 )
-                MapOverlays(state, viewport, onAddBedClick, editCallbacks, onTrayHeightChange = { trayHeight = it })
+                MapOverlays(state, viewport, onAddBedClick, editCallbacks, welcomeStart, onTrayHeightChange = {
+                    trayHeight =
+                        it
+                })
             }
         }
         // Sheets and dialogs open in their own windows, so where they sit in the tree doesn't matter.
@@ -103,6 +108,7 @@ private fun BoxScope.MapOverlays(
     viewport: YardViewport,
     onAddBedClick: () -> Unit,
     editCallbacks: BedEditCallbacks,
+    welcomeStart: WelcomeStart,
     onTrayHeightChange: (Dp) -> Unit,
 ) {
     val density = LocalDensity.current
@@ -112,6 +118,8 @@ private fun BoxScope.MapOverlays(
         HighlightOverlay(bed, remaining = state.cropCount(bed.id), viewport, editCallbacks)
     }
     when {
+        state.isWelcoming && state.beds.isEmpty() -> WelcomeYard(welcomeStart, onAddBedClick)
+
         state.isLoaded && state.beds.isEmpty() -> EmptyYard(
             onAddBedClick = onAddBedClick,
             modifier = Modifier
