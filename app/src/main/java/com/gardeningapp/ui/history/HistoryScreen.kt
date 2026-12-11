@@ -81,7 +81,7 @@ private fun YearHeading(year: Int) {
         Text(
             text = year.toString(),
             style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.ExtraBold,
+            fontWeight = FontWeight.Bold,
             color = GardenTheme.colors.roma,
         )
         HorizontalDivider(thickness = YearRuleThickness)

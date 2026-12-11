@@ -13,7 +13,6 @@ private val Gabarito = FontFamily(
     Font(R.font.gabarito_medium, FontWeight.Medium),
     Font(R.font.gabarito_semibold, FontWeight.SemiBold),
     Font(R.font.gabarito_bold, FontWeight.Bold),
-    Font(R.font.gabarito_extrabold, FontWeight.ExtraBold),
 )
 
 private val Material = Typography()
@@ -24,7 +23,7 @@ internal val GardenTypography = Typography(
     displayMedium = Material.displayMedium.inGabarito(),
     displaySmall = Material.displaySmall.inGabarito(),
     // Screen title.
-    headlineLarge = Material.headlineLarge.inGabarito().copy(fontSize = 32.sp, fontWeight = FontWeight.ExtraBold),
+    headlineLarge = Material.headlineLarge.inGabarito().copy(fontSize = 32.sp, fontWeight = FontWeight.Bold),
     headlineMedium = Material.headlineMedium.inGabarito(),
     // Crop name.
     headlineSmall = Material.headlineSmall.inGabarito().copy(fontSize = 26.sp, fontWeight = FontWeight.Bold),

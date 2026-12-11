@@ -51,7 +51,7 @@ internal fun YardBed(
     val sealWash = MaterialTheme.colorScheme.surfaceContainer
     val plannedMark = MaterialTheme.colorScheme.onSurfaceVariant
     val cropOutline = MaterialTheme.colorScheme.error
-    val sealStyle = MaterialTheme.typography.headlineLarge.copy(fontWeight = FontWeight.ExtraBold)
+    val sealStyle = MaterialTheme.typography.headlineLarge.copy(fontWeight = FontWeight.Bold)
     val paint = remember(colors, sealWash, plannedMark, cropOutline, textMeasurer, sealStyle) {
         BedPaint(colors, sealWash, plannedMark, cropOutline, textMeasurer, sealStyle)
     }
