@@ -10,9 +10,9 @@ The phone connects to the Lenovo over Wi-Fi adb. `adb` is in the Android SDK's `
 The app on the phone holds Justin's own garden. Before a step that changes data, force-stop the app and back it up with `adb exec-out run-as com.gardeningapp tar -cf - databases > backup.tar` (in Git Bash, not PowerShell). Afterwards force-stop again, restore with `adb exec-in run-as com.gardeningapp tar -xf - < backup.tar`, and check the files match.
 
 3. Clear old logs (`adb logcat -c`), launch the app, and walk the changed flow, including its empty state.
-4. Screenshot each step with `adb shell screencap -p /sdcard/shot.png` then `adb pull /sdcard/shot.png`. Don't pipe `exec-out` to a file in PowerShell: it re-encodes the bytes and corrupts the PNG. Look at every screenshot.
+4. Screenshot each step with `adb shell screencap -p /sdcard/shot.png` then `adb pull /sdcard/shot.png`. Don't pipe `exec-out` to a file in PowerShell: it re-encodes the bytes and corrupts the PNG. Downscale each screenshot to about 540 px wide before you read or send it (every turn re-reads images), then look at each one.
 5. Check `adb logcat -d *:E` for crashes and ANRs.
 6. Read the current font scale (`adb shell settings get system font_scale`), then repeat the changed screens at the largest one (`adb shell settings put system font_scale 2.0`, the top setting on Android 14 and later). Labels must not wrap or clip. Always put back the value you read, even if a step failed: this is Justin's own phone.
-7. Post what you checked and every screenshot in the thread, with any gap against the design. The designer signs off from these.
+7. Post what you checked and all screenshots at once, with any gap against the design. The designer reviews them in one pass per PR, so finish every screen before sending. Keep the report under 200 words.
 
 Don't screenshot Justin's home screen: it shows his photo and his apps. Before each scripted tap or screenshot, check that `dumpsys activity activities | grep topResumedActivity` names `com.gardeningapp`: one Back too many leaves the app, and the next taps land on his phone. To check the launcher icon and label, search the app drawer (`adb shell input keyevent KEYCODE_ALL_APPS`, then `input text Garden`). If another change is waiting on the phone, pull its APK first (`adb shell pm path com.gardeningapp`) and reinstall it when you finish.
