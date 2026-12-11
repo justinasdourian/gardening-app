@@ -1,19 +1,48 @@
 package com.gardeningapp
 
+import android.animation.Animator
+import android.animation.AnimatorListenerAdapter
+import android.animation.ObjectAnimator
 import android.graphics.Color
 import android.os.Bundle
+import android.os.SystemClock
+import android.provider.Settings
+import android.view.View
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import com.gardeningapp.ui.app.GardenApp
 import com.gardeningapp.ui.history.HistoryRoute
 import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.yard.YardRoute
 
 class MainActivity : ComponentActivity() {
+    private var isYardLoaded = false
+
     override fun onCreate(savedInstanceState: Bundle?) {
+        val splash = installSplashScreen()
+        val isRecreation = savedInstanceState != null
         super.onCreate(savedInstanceState)
+        val launchedAt = SystemClock.elapsedRealtime()
+        val isReducedMotion =
+            Settings.Global.getFloat(contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
+        splash.setKeepOnScreenCondition {
+            !isSplashDone(isRecreation, isYardLoaded, SystemClock.elapsedRealtime() - launchedAt, isReducedMotion)
+        }
+        splash.setOnExitAnimationListener { splashView ->
+            ObjectAnimator.ofFloat(splashView.view, View.ALPHA, 1f, 0f).apply {
+                duration = SPLASH_FADE_MILLIS
+                addListener(
+                    object : AnimatorListenerAdapter() {
+                        override fun onAnimationEnd(animation: Animator) = splashView.remove()
+                    },
+                )
+            }.start()
+        }
+        // The condition above is only re-read when a frame is drawn, so ask for one once the minimum has passed.
+        window.decorView.postDelayed({ window.decorView.invalidate() }, SPLASH_MIN_MILLIS)
         // The app is light-only, so system bar icons stay dark even when the phone is in dark mode.
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT),
@@ -22,10 +51,16 @@ class MainActivity : ComponentActivity() {
         setContent {
             GardenTheme {
                 GardenApp(
-                    garden = { onTabBarHiddenChange -> YardRoute(onEditingChange = onTabBarHiddenChange) },
+                    garden = { onTabBarHiddenChange ->
+                        YardRoute(onEditingChange = onTabBarHiddenChange, onLoad = { isYardLoaded = true })
+                    },
                     history = { tabTaps -> HistoryRoute(tabTaps) },
                 )
             }
         }
+    }
+
+    private companion object {
+        const val SPLASH_FADE_MILLIS = 300L
     }
 }
