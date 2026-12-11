@@ -59,6 +59,16 @@ class HistoryScreenTest {
     }
 
     @Test
+    fun `a crop planted and cleared on the same day reads Same day`() {
+        val day = LocalDate.of(2026, 12, 11)
+        val item = HistoryPreviewData.growing.copy(plantedDate = day, removedDate = day, daysInGround = 0)
+        show(HistoryUiState(isLoaded = true, hasHistory = true, years = listOf(HistoryYear(2026, listOf(item)))))
+
+        composeRule.onNodeWithText("Back fence · Dec 11 · Same day", substring = true).assertExists()
+        composeRule.onNodeWithText("0 days", substring = true).assertDoesNotExist()
+    }
+
+    @Test
     fun `tapping an item opens that planting`() {
         show(HistoryPreviewData.state)
 
