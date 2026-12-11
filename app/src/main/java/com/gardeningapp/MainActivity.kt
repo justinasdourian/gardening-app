@@ -23,12 +23,13 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         val splash = installSplashScreen()
+        val isRecreation = savedInstanceState != null
         super.onCreate(savedInstanceState)
         val launchedAt = SystemClock.elapsedRealtime()
         val isReducedMotion =
             Settings.Global.getFloat(contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
         splash.setKeepOnScreenCondition {
-            !isSplashDone(isYardLoaded, SystemClock.elapsedRealtime() - launchedAt, isReducedMotion)
+            !isSplashDone(isRecreation, isYardLoaded, SystemClock.elapsedRealtime() - launchedAt, isReducedMotion)
         }
         splash.setOnExitAnimationListener { splashView ->
             ObjectAnimator.ofFloat(splashView.view, View.ALPHA, 1f, 0f).apply {
