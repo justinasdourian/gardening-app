@@ -6,6 +6,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import com.gardeningapp.ui.theme.GardenTheme
+import java.time.LocalDate
 import kotlin.test.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -46,6 +47,15 @@ class HistoryScreenTest {
         composeRule.onNodeWithText("Growing", substring = true).assertExists()
         composeRule.onNodeWithText("Bed 1 · Dec 10 – Jul 2, 2027 · 204 days", substring = true).assertExists()
         composeRule.onNodeWithText("No notes yet", substring = true).assertExists()
+    }
+
+    @Test
+    fun `a crop planted today reads Planted today, not zero days`() {
+        val today = HistoryPreviewData.growing.copy(plantedDate = LocalDate.of(2026, 12, 11), daysInGround = 0)
+        show(HistoryUiState(isLoaded = true, hasHistory = true, years = listOf(HistoryYear(2026, listOf(today)))))
+
+        composeRule.onNodeWithText("Back fence · Planted today", substring = true).assertExists()
+        composeRule.onNodeWithText("0 days", substring = true).assertDoesNotExist()
     }
 
     @Test
