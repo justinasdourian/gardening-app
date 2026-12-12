@@ -2,6 +2,10 @@
 
 Newest first. The designer records each approved design call here, with what was rejected and why, so later designs build on it instead of reopening it. Engineering decisions live in the other files in this folder, listed in the [index](README.md).
 
+## 2026-12-11: Heirloom dev icon and label
+
+The debug build shows as "Heirloom dev" with the same mark on a Sungold (`#F6A623`) background instead of the Green Zebra tint, so it can't be mistaken for the release app in the app drawer. The splash icon background follows. Rejected: a "DEV" banner on the icon, which needs a second set of icon assets to maintain.
+
 ## 2026-12-10: Heirloom name, brand and launch
 
 Approved [brand package](https://claude.ai/artifact/D7LM9gfysZDMhzQPehWSum), source in [design/heirloom](../shipped/heirloom/design/FirstRun.dc.html), written up in [design-system.md](../design-system.md). The app is renamed from Garden Patch to Heirloom, which was picked from the naming shortlist for its fit with the heirloom-tomato look.
