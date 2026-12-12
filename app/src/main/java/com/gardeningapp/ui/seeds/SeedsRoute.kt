@@ -22,14 +22,14 @@ import kotlinx.coroutines.delay
 private const val TOAST_MILLIS = 3_600L
 
 /**
- * The Seeds tab: the list, or the Add or Edit packet form opened from it. [requestedPacketId], when set, opens that
- * packet's sheet, and [onRequestClear] says it is open and so clears the request. [onFormOpenChange] says whether the form is
- * open, so the shell can hide the tab bar under it.
+ * The Seeds tab: the list, or the Add or Edit packet form opened from it. [requestedEditId], when set, opens
+ * that packet in the Edit form, and [onRequestClear] says it is open and so clears the request.
+ * [onFormOpenChange] says whether the form is open, so the shell can hide the tab bar under it.
  */
 @Composable
 fun SeedsRoute(
     onFormOpenChange: (Boolean) -> Unit,
-    requestedPacketId: Long?,
+    requestedEditId: Long?,
     onRequestClear: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: SeedsViewModel = viewModel(factory = SeedsViewModel.Factory),
@@ -49,12 +49,14 @@ fun SeedsRoute(
     val currentOnFormOpenChange by rememberUpdatedState(onFormOpenChange)
     LaunchedEffect(isFormOpen) { currentOnFormOpenChange(isFormOpen) }
     val currentOnRequestClear by rememberUpdatedState(onRequestClear)
-    LaunchedEffect(requestedPacketId) {
-        if (requestedPacketId != null) {
-            isFormOpen = false
+    LaunchedEffect(requestedEditId) {
+        if (requestedEditId != null) {
             openPlantingId = null
             openCropId = null
-            openPacketId = requestedPacketId
+            openPacketId = null
+            packetToEdit = requestedEditId
+            formCount++
+            isFormOpen = true
             currentOnRequestClear()
         }
     }

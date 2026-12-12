@@ -20,7 +20,7 @@ private enum class Renaming { Crop, Variety }
 
 /**
  * One planting's details wired to its view model, with the notes editor or a rename over them when open.
- * [onOpenPacket] opens the sheet of the packet the planting came from.
+ * [onOpenPacket] opens the sheet of the packet a planting came from.
  */
 @Composable
 fun HistoryDetailsRoute(

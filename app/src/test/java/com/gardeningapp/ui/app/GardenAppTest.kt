@@ -28,8 +28,8 @@ class GardenAppTest {
         composeRule.setContent {
             GardenTheme {
                 GardenApp(
-                    seeds = { onTabBarHiddenChange, requestedPacketId, onRequestClear ->
-                        requestedPacketId?.let {
+                    seeds = { onTabBarHiddenChange, requestedEditId, onRequestClear ->
+                        requestedEditId?.let {
                             LaunchedEffect(it) {
                                 requests += it
                                 onRequestClear()
@@ -47,8 +47,8 @@ class GardenAppTest {
                             },
                         )
                     },
-                    history = { _, onOpenPacket ->
-                        Text("Past crops", modifier = Modifier.clickable { onOpenPacket(7) })
+                    history = { _, onEditPacket ->
+                        Text("Past crops", modifier = Modifier.clickable { onEditPacket(7) })
                     },
                 )
             }

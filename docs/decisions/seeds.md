@@ -10,9 +10,9 @@ Implements PR 4c of the [seed inventory spec](../in-progress/seed-inventory/tech
 
 **A variety opens something, in this order.** Its newest packet (newest year first, no year last), else its newest planting that isn't canceled, in History details. A variety whose only plantings were canceled has nothing History can show, so its row isn't tappable; it's renamed by editing a packet or planting it again.
 
-**Rename is where the data is.** A crop or variety that has packets is renamed from the Seeds tab (crop pencil, Edit packet's scope prompt). History details offers a pencil only for a crop or variety with no packets, so there is one way to rename each thing. Taken names are refused as you type, from the live list of crop or variety names, and the view models ignore the exception if a rename races another change.
+**Rename is where the data is.** A crop or variety that has packets is renamed from the Seeds tab. History details offers a pencil only for a crop or variety with no packets, so there is one way to rename each thing. Taken names are refused as you type, from the live list of crop or variety names, and the view models ignore the exception if a rename races another change.
 
-**The Seeds row in History details opens the packet on the Seeds tab.** The sheet and its Edit form live in the Seeds tab, so from the History tab the row switches tabs through the shell (`requestedPacketId`) instead of duplicating the sheet. Back from there goes to Garden, like any tab.
+**The Seeds row in History details opens the packet sheet over the planting.** The sheet is the same one the Seeds tab uses, so back returns to the details being read. Its planting rows open that planting, and its Edit button hands off to the Seeds tab, which opens the Edit form (`requestedEditId` through the shell), because the form lives there. Rejected: switching to the Seeds tab for the sheet, where back landed on Garden.
 
 ## 2026-12-12: Editing a packet's variety
 

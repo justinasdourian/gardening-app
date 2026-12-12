@@ -330,7 +330,7 @@
 
     <!-- Crop sheet and renames -->
     <string name="seeds_open_crop">Open %1$s</string>
-    <string name="crop_sheet_hint">Renaming the crop changes it everywhere: your seeds, your beds and History. To fix a variety, open it and edit the packet.</string>
+    <string name="crop_sheet_hint">Renaming the crop changes it everywhere: your seeds, your beds and History. To fix a variety, open it.</string>
     <string name="crop_sheet_varieties">Varieties</string>
     <string name="crop_sheet_usage_separator">" · "</string>
     <plurals name="crop_sheet_plantings">
