@@ -1,5 +1,6 @@
 package com.gardeningapp.ui.seeds
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -8,6 +9,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
@@ -26,6 +28,7 @@ import com.gardeningapp.ui.theme.Spacing
 
 private val MessageMargin = 32.dp
 private val ButtonHeight = 48.dp
+private val OutlineWidth = 1.5.dp
 private val ToastCorner = 16.dp
 
 /** Above the Add packet button, which sits 16 dp over the tab bar. */
@@ -55,7 +58,12 @@ internal fun NoSeedsMatch(query: String, onAdd: () -> Unit, modifier: Modifier =
         body = stringResource(R.string.seeds_no_match_body),
         modifier = modifier.padding(top = MessageMargin),
     ) {
-        OutlinedButton(onClick = onAdd, modifier = Modifier.heightIn(min = ButtonHeight)) {
+        OutlinedButton(
+            onClick = onAdd,
+            modifier = Modifier.heightIn(min = ButtonHeight),
+            border = BorderStroke(OutlineWidth, MaterialTheme.colorScheme.primary),
+            colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.primary),
+        ) {
             Text(
                 text = stringResource(R.string.seeds_no_match_action, typed.replaceFirstChar { it.uppercase() }),
                 fontWeight = FontWeight.SemiBold,

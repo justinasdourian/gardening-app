@@ -37,3 +37,4 @@ Feature work branches from the feature branch that holds its approved docs, and 
 - Room writes schema JSON to `app/schemas` during the build. Commit it, or CI fails.
 - `room-ktx` is merged into `room-runtime`. Don't add it.
 - In view model tests, wait for the state an action produces before asserting on it.
+- After any failed run, the next Gradle run can fail with KSP "Number of loaded files in snapshots differs". It is a stale incremental cache, not your code: run the same command again.

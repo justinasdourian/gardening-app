@@ -37,7 +37,7 @@ private const val STACK_FROM_FONT_SCALE = 1.5f
 internal fun PacketRow(packet: SeedPacket, currentYear: Int, modifier: Modifier = Modifier) {
     val isStacked = LocalDensity.current.fontScale >= STACK_FROM_FONT_SCALE
     val details: @Composable (Modifier) -> Unit = { PacketDetails(packet, currentYear, it) }
-    val amount: @Composable () -> Unit = { PacketAmount(packet) }
+    val amount: @Composable (Alignment.Horizontal) -> Unit = { PacketAmount(packet, it) }
     val padding = Modifier.fillMaxWidth().padding(
         start = RowStart,
         end = Spacing.Large,
@@ -47,7 +47,7 @@ internal fun PacketRow(packet: SeedPacket, currentYear: Int, modifier: Modifier 
     if (isStacked) {
         Column(modifier = modifier.then(padding), verticalArrangement = Arrangement.spacedBy(Spacing.Small)) {
             details(Modifier)
-            amount()
+            amount(Alignment.Start)
         }
     } else {
         Row(
@@ -55,8 +55,8 @@ internal fun PacketRow(packet: SeedPacket, currentYear: Int, modifier: Modifier 
             horizontalArrangement = Arrangement.spacedBy(Spacing.Medium),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            details(Modifier.weight(1f, fill = false))
-            amount()
+            details(Modifier.weight(1f))
+            amount(Alignment.End)
         }
     }
 }
@@ -121,9 +121,9 @@ private fun UsedUpTag() {
 
 /** The level word and seeds, and an estimate under them when the packet's count is known. Nothing when used up. */
 @Composable
-private fun PacketAmount(packet: SeedPacket) {
+private fun PacketAmount(packet: SeedPacket, alignment: Alignment.Horizontal) {
     if (packet.isUsedUp) return
-    Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(Spacing.ExtraSmall)) {
+    Column(horizontalAlignment = alignment, verticalArrangement = Arrangement.spacedBy(Spacing.ExtraSmall)) {
         Row(
             horizontalArrangement = Arrangement.spacedBy(Spacing.Small),
             verticalAlignment = Alignment.CenterVertically,
@@ -151,7 +151,7 @@ private fun PacketAmount(packet: SeedPacket) {
 private fun EstimateText(text: String) {
     Text(
         text = text,
-        style = MaterialTheme.typography.labelMedium,
+        style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         maxLines = 1,
     )

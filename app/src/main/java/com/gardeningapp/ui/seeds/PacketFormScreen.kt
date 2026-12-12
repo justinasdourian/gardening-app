@@ -2,8 +2,6 @@ package com.gardeningapp.ui.seeds
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -24,6 +22,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -103,7 +102,6 @@ fun PacketFormScreen(
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun PacketFields(
     state: PacketFormUiState,
@@ -134,40 +132,7 @@ private fun PacketFields(
             keyboardOptions = words,
             modifier = Modifier.fillMaxWidth(),
         )
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(Spacing.Medium),
-            verticalArrangement = Arrangement.spacedBy(Spacing.Large),
-        ) {
-            LabeledTextField(
-                value = state.yearText,
-                onValueChange = onYearChange,
-                label = stringResource(R.string.packet_form_year),
-                placeholder = stringResource(R.string.packet_form_year_hint),
-                hint = if (state.isYearInvalid) {
-                    stringResource(R.string.packet_form_year_error, state.yearRange.first, state.yearRange.last)
-                } else {
-                    stringResource(R.string.packet_form_year_helper)
-                },
-                isError = state.isYearInvalid,
-                keyboardOptions = numbers,
-                modifier = Modifier.weight(1f),
-            )
-            LabeledTextField(
-                value = state.countText,
-                onValueChange = onCountChange,
-                label = stringResource(R.string.packet_form_count),
-                placeholder = stringResource(R.string.packet_form_count_hint),
-                hint = if (state.isCountInvalid) {
-                    val max = NumberFormat.getIntegerInstance().format(SeedRepository.SEED_COUNT_RANGE.last)
-                    stringResource(R.string.packet_form_count_error, max)
-                } else {
-                    stringResource(R.string.packet_form_count_helper)
-                },
-                isError = state.isCountInvalid,
-                keyboardOptions = numbers,
-                modifier = Modifier.weight(1f),
-            )
-        }
+        YearAndCount(state, onYearChange, onCountChange, numbers)
         Column(verticalArrangement = Arrangement.spacedBy(Spacing.Small)) {
             Text(
                 text = stringResource(R.string.packet_form_amount),
@@ -198,6 +163,63 @@ private fun PacketFields(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.error,
             )
+        }
+    }
+}
+
+/** From this font scale up the two fields stack, so their labels and hints never wrap into each other. */
+private const val STACK_FROM_FONT_SCALE = 1.5f
+
+@Composable
+private fun YearAndCount(
+    state: PacketFormUiState,
+    onYearChange: (String) -> Unit,
+    onCountChange: (String) -> Unit,
+    numbers: KeyboardOptions,
+) {
+    val isStacked = LocalDensity.current.fontScale >= STACK_FROM_FONT_SCALE
+    val year: @Composable (Modifier) -> Unit = { modifier ->
+        LabeledTextField(
+            value = state.yearText,
+            onValueChange = onYearChange,
+            label = stringResource(R.string.packet_form_year),
+            placeholder = stringResource(R.string.packet_form_year_hint),
+            hint = if (state.isYearInvalid) {
+                stringResource(R.string.packet_form_year_error, state.yearRange.first, state.yearRange.last)
+            } else {
+                stringResource(R.string.packet_form_year_helper)
+            },
+            isError = state.isYearInvalid,
+            keyboardOptions = numbers,
+            modifier = modifier,
+        )
+    }
+    val count: @Composable (Modifier) -> Unit = { modifier ->
+        LabeledTextField(
+            value = state.countText,
+            onValueChange = onCountChange,
+            label = stringResource(R.string.packet_form_count),
+            placeholder = stringResource(R.string.packet_form_count_hint),
+            hint = if (state.isCountInvalid) {
+                val max = NumberFormat.getIntegerInstance().format(SeedRepository.SEED_COUNT_RANGE.last)
+                stringResource(R.string.packet_form_count_error, max)
+            } else {
+                stringResource(R.string.packet_form_count_helper)
+            },
+            isError = state.isCountInvalid,
+            keyboardOptions = numbers,
+            modifier = modifier,
+        )
+    }
+    if (isStacked) {
+        Column(verticalArrangement = Arrangement.spacedBy(Spacing.Large)) {
+            year(Modifier.fillMaxWidth())
+            count(Modifier.fillMaxWidth())
+        }
+    } else {
+        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.Medium)) {
+            year(Modifier.weight(1f))
+            count(Modifier.weight(1f))
         }
     }
 }
