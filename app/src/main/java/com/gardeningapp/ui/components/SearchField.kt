@@ -1,4 +1,4 @@
-package com.gardeningapp.ui.history
+package com.gardeningapp.ui.components
 
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.shape.CircleShape
@@ -17,18 +17,15 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.tooling.preview.Preview
-import com.gardeningapp.R
-import com.gardeningapp.ui.components.strokeIcon
 import com.gardeningapp.ui.theme.GardenTheme
 
 private val SearchIcon = strokeIcon("Search", "M4.5 11a6.5 6.5 0 1 0 13 0a6.5 6.5 0 1 0-13 0M16 16l4.5 4.5")
 
 /** The search pill. It owns its text, starting from [query], and reports every change. */
 @Composable
-fun HistorySearchField(query: String, onQueryChange: (String) -> Unit, modifier: Modifier = Modifier) {
+fun SearchField(query: String, onQueryChange: (String) -> Unit, placeholder: String, modifier: Modifier = Modifier) {
     val state = rememberTextFieldState(query)
     val currentOnQueryChange by rememberUpdatedState(onQueryChange)
     LaunchedEffect(state) {
@@ -37,7 +34,7 @@ fun HistorySearchField(query: String, onQueryChange: (String) -> Unit, modifier:
     TextField(
         state = state,
         modifier = modifier.fillMaxWidth(),
-        placeholder = { Text(stringResource(R.string.history_search)) },
+        placeholder = { Text(placeholder) },
         leadingIcon = { Icon(SearchIcon, contentDescription = null) },
         lineLimits = TextFieldLineLimits.SingleLine,
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
@@ -53,6 +50,6 @@ fun HistorySearchField(query: String, onQueryChange: (String) -> Unit, modifier:
 
 @Preview
 @Composable
-private fun HistorySearchFieldPreview() {
-    GardenTheme { HistorySearchField(query = "", onQueryChange = {}) }
+private fun SearchFieldPreview() {
+    GardenTheme { SearchField(query = "", onQueryChange = {}, placeholder = "Search crops") }
 }

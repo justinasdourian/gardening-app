@@ -35,12 +35,14 @@ import com.gardeningapp.ui.theme.GardenTheme
  */
 @Composable
 fun GardenApp(
+    seeds: @Composable (onTabBarHiddenChange: (Boolean) -> Unit) -> Unit,
     garden: @Composable (onTabBarHiddenChange: (Boolean) -> Unit) -> Unit,
     history: @Composable (tabTaps: Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var tab by rememberSaveable { mutableStateOf(GardenTab.Garden) }
     var isHiddenByGarden by rememberSaveable { mutableStateOf(false) }
+    var isHiddenBySeeds by rememberSaveable { mutableStateOf(false) }
     var historyTabTaps by rememberSaveable { mutableIntStateOf(0) }
     val stateHolder = rememberSaveableStateHolder()
     BackHandler(enabled = tab != GardenTab.Garden) { tab = GardenTab.Garden }
@@ -50,7 +52,8 @@ fun GardenApp(
         // Each screen handles the system bars itself; the shell only makes room for the tab bar.
         contentWindowInsets = WindowInsets(),
         bottomBar = {
-            if (tab != GardenTab.Garden || !isHiddenByGarden) {
+            val isHidden = (tab == GardenTab.Garden && isHiddenByGarden) || (tab == GardenTab.Seeds && isHiddenBySeeds)
+            if (!isHidden) {
                 GardenTabBar(
                     selected = tab,
                     onSelect = {
@@ -64,6 +67,7 @@ fun GardenApp(
         Box(modifier = Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding)) {
             stateHolder.SaveableStateProvider(tab.name) {
                 when (tab) {
+                    GardenTab.Seeds -> seeds { isHiddenBySeeds = it }
                     GardenTab.Garden -> garden { isHiddenByGarden = it }
                     GardenTab.History -> history(historyTabTaps)
                 }
@@ -107,6 +111,6 @@ private fun GardenTabBar(selected: GardenTab, onSelect: (GardenTab) -> Unit) {
 @Composable
 private fun GardenAppPreview() {
     GardenTheme {
-        GardenApp(garden = { Text("Map") }, history = { Text("History") })
+        GardenApp(seeds = { Text("Seeds") }, garden = { Text("Map") }, history = { Text("History") })
     }
 }

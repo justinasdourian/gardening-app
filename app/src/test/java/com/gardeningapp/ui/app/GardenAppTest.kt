@@ -10,6 +10,7 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.gardeningapp.ui.theme.GardenTheme
+import kotlin.test.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -24,6 +25,9 @@ class GardenAppTest {
         composeRule.setContent {
             GardenTheme {
                 GardenApp(
+                    seeds = { onTabBarHiddenChange ->
+                        Text("Packets", modifier = Modifier.clickable { onTabBarHiddenChange(true) })
+                    },
                     garden = { onTabBarHiddenChange ->
                         val taps = rememberSaveable { mutableIntStateOf(0) }
                         Text(
@@ -57,6 +61,25 @@ class GardenAppTest {
         show(isBarHidden = true)
 
         composeRule.onNodeWithText("Map 0").performClick()
+
+        composeRule.onNodeWithText("History").assertDoesNotExist()
+    }
+
+    @Test
+    fun `the app opens on the garden, with seeds first and history last`() {
+        show()
+
+        composeRule.onNodeWithText("Map 0").assertIsDisplayed()
+        val labels = GardenTab.entries.map { it.name }
+        assertEquals(listOf("Seeds", "Garden", "History"), labels)
+    }
+
+    @Test
+    fun `the tab bar hides while the seeds form is open`() {
+        show()
+        composeRule.onNodeWithText("Seeds").performClick()
+
+        composeRule.onNodeWithText("Packets").performClick()
 
         composeRule.onNodeWithText("History").assertDoesNotExist()
     }

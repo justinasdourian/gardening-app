@@ -1,0 +1,168 @@
+package com.gardeningapp.ui.seeds
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import com.gardeningapp.R
+import com.gardeningapp.data.SeedPacket
+import com.gardeningapp.ui.components.SeedAmountIcon
+import com.gardeningapp.ui.components.labelRes
+import com.gardeningapp.ui.theme.GardenTheme
+import com.gardeningapp.ui.theme.Spacing
+
+/** Left of a packet row lines up with the crop's name, past its icon. */
+private val RowStart = 72.dp
+
+/** From this font scale up the amount drops under the name instead of sitting beside it. */
+private const val STACK_FROM_FONT_SCALE = 1.5f
+
+/** One packet: its variety, age and source, and how much is left. */
+@Composable
+internal fun PacketRow(packet: SeedPacket, currentYear: Int, modifier: Modifier = Modifier) {
+    val isStacked = LocalDensity.current.fontScale >= STACK_FROM_FONT_SCALE
+    val details: @Composable (Modifier) -> Unit = { PacketDetails(packet, currentYear, it) }
+    val amount: @Composable (Alignment.Horizontal) -> Unit = { PacketAmount(packet, it) }
+    val padding = Modifier.fillMaxWidth().padding(
+        start = RowStart,
+        end = Spacing.Large,
+        top = Spacing.Small,
+        bottom = Spacing.Small,
+    )
+    if (isStacked) {
+        Column(modifier = modifier.then(padding), verticalArrangement = Arrangement.spacedBy(Spacing.Small)) {
+            details(Modifier)
+            amount(Alignment.Start)
+        }
+    } else {
+        Row(
+            modifier = modifier.then(padding),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.Medium),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            details(Modifier.weight(1f))
+            amount(Alignment.End)
+        }
+    }
+}
+
+@Composable
+private fun PacketDetails(packet: SeedPacket, currentYear: Int, modifier: Modifier = Modifier) {
+    Column(modifier = modifier) {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(Spacing.Small),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = packet.variety ?: stringResource(R.string.seeds_no_variety),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = if (packet.variety ==
+                    null
+                ) {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                } else {
+                    MaterialTheme.colorScheme.onSurface
+                },
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f, fill = false),
+            )
+            if (packet.isUsedUp) UsedUpTag()
+        }
+        Text(
+            text = packetMeta(packet, currentYear),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+@Composable
+private fun packetMeta(packet: SeedPacket, currentYear: Int): String {
+    val age = packetAge(packet.year, currentYear)
+    val ageText = when {
+        age == null -> stringResource(R.string.seeds_no_year)
+        age.isThisYear -> stringResource(R.string.seeds_age_this_year, age.year)
+        else -> pluralStringResource(R.plurals.seeds_age_years, age.yearsOld, age.year, age.yearsOld)
+    }
+    val source = packet.source ?: return ageText
+    return stringResource(R.string.seeds_meta, ageText, source)
+}
+
+@Composable
+private fun UsedUpTag() {
+    Surface(shape = CircleShape, color = MaterialTheme.colorScheme.surfaceContainer) {
+        Text(
+            text = stringResource(R.string.seeds_used_up),
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = FontWeight.SemiBold,
+            modifier = Modifier.padding(horizontal = Spacing.Medium, vertical = Spacing.ExtraSmall),
+        )
+    }
+}
+
+/** The level word and seeds, and an estimate under them when the packet's count is known. Nothing when used up. */
+@Composable
+private fun PacketAmount(packet: SeedPacket, alignment: Alignment.Horizontal) {
+    if (packet.isUsedUp) return
+    Column(horizontalAlignment = alignment, verticalArrangement = Arrangement.spacedBy(Spacing.ExtraSmall)) {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(Spacing.Small),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = stringResource(packet.amount.labelRes),
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.SemiBold,
+            )
+            SeedAmountIcon(packet.amount)
+        }
+        when (val estimate = seedEstimate(packet.amount, packet.seedCount)) {
+            is SeedEstimate.Total ->
+                EstimateText(pluralStringResource(R.plurals.seeds_estimate_total, estimate.count, estimate.count))
+
+            is SeedEstimate.About ->
+                EstimateText(pluralStringResource(R.plurals.seeds_estimate_about, estimate.count, estimate.count))
+
+            null -> Unit
+        }
+    }
+}
+
+@Composable
+private fun EstimateText(text: String) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        maxLines = 1,
+    )
+}
+
+@Preview
+@Composable
+private fun PacketRowPreview() {
+    GardenTheme {
+        Column {
+            SeedsPreviewData.packets.forEach { PacketRow(it, currentYear = SeedsPreviewData.YEAR) }
+        }
+    }
+}

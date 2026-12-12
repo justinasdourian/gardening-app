@@ -5,10 +5,14 @@ import android.content.Context
 import androidx.datastore.preferences.preferencesDataStore
 import com.gardeningapp.data.GardenDatabase
 import com.gardeningapp.data.GardenRepository
+import com.gardeningapp.data.SeedRepository
 
 private val Context.appPreferences by preferencesDataStore(name = "heirloom")
 
-/** Holds the app's single database and repository. Manual DI is enough for one screen. */
+/** Holds the app's single database and repositories. Manual DI is enough for one screen. */
 class GardenApplication : Application() {
-    val repository: GardenRepository by lazy { GardenRepository(GardenDatabase.build(this), appPreferences) }
+    private val database: GardenDatabase by lazy { GardenDatabase.build(this) }
+
+    val repository: GardenRepository by lazy { GardenRepository(database, appPreferences) }
+    val seeds: SeedRepository by lazy { SeedRepository(database, repository.crops) }
 }
