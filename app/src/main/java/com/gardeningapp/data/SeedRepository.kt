@@ -32,19 +32,49 @@ class SeedRepository(
     /** Adds a packet, creating its crop if it's new. Returns the packet's id. */
     suspend fun addPacket(draft: PacketDraft): Long = db.withTransaction {
         val crop = cropRepository.getOrCreate(draft.cropName)
-        packets.insert(draft.toEntity(id = 0, cropId = crop.id))
+        val variety = cropRepository.canonicalVariety(crop.id, draft.variety)
+        packets.insert(draft.toEntity(id = 0, cropId = crop.id, variety = variety))
     }
 
     /**
      * Saves edits to a packet.
      *
+     * With [renameVarietyEverywhere], the packet's old variety is renamed to the draft's across every planting and
+     * packet of the crop, in the same transaction; the crop must be unchanged and both varieties set. Without it,
+     * only this packet takes the new variety.
+     *
      * @throws PacketCropLockedException when the crop changed and plantings are linked to the packet.
+     * @throws VarietyNameTakenException when renaming everywhere onto another variety the crop has.
      */
-    suspend fun updatePacket(id: Long, draft: PacketDraft) = db.withTransaction {
-        val existing = requirePacket(id)
-        val crop = cropRepository.getOrCreate(draft.cropName)
-        if (crop.id != existing.cropId && packets.countLinked(id) > 0) throw PacketCropLockedException(id)
-        packets.update(draft.toEntity(id = id, cropId = crop.id).copy(amountPromptedOn = existing.amountPromptedOn))
+    suspend fun updatePacket(id: Long, draft: PacketDraft, renameVarietyEverywhere: Boolean = false) =
+        db.withTransaction {
+            val existing = requirePacket(id)
+            val crop = cropRepository.getOrCreate(draft.cropName)
+            if (crop.id != existing.cropId && packets.countLinked(id) > 0) throw PacketCropLockedException(id)
+            if (renameVarietyEverywhere) {
+                require(crop.id == existing.cropId) { "A variety can't be renamed everywhere while the crop changes" }
+                val from = requireNotNull(existing.variety) { "Packet $id has no variety to rename" }
+                cropRepository.renameVariety(crop.id, from, draft.variety.orEmpty())
+            }
+            val variety = cropRepository.canonicalVariety(crop.id, draft.variety, exceptPacketId = id)
+            packets.update(
+                draft.toEntity(id = id, cropId = crop.id, variety = variety)
+                    .copy(amountPromptedOn = existing.amountPromptedOn),
+            )
+        }
+
+    /** The packets other than [exceptPacketId], and the plantings, of [cropId] that use [variety]. */
+    suspend fun varietyUsage(cropId: Long, variety: String, exceptPacketId: Long): VarietyUsage {
+        val key = CropNames.key(variety)
+        return VarietyUsage(
+            packets = packets.getWithVariety(cropId).count {
+                it.id != exceptPacketId &&
+                    CropNames.key(checkNotNull(it.variety)) == key
+            },
+            plantings = db.plantingDao().getWithVariety(cropId).count {
+                CropNames.key(checkNotNull(it.variety)) == key
+            },
+        )
     }
 
     suspend fun setAmount(id: Long, amount: SeedAmount) = db.withTransaction {
@@ -83,7 +113,7 @@ class SeedRepository(
     private suspend fun requirePacket(id: Long): SeedPacketEntity =
         requireNotNull(packets.getById(id)) { "No packet with id $id" }
 
-    private fun PacketDraft.toEntity(id: Long, cropId: Long): SeedPacketEntity {
+    private fun PacketDraft.toEntity(id: Long, cropId: Long, variety: String?): SeedPacketEntity {
         val maxYear = LocalDate.now(clock).year + 1
         require(year == null || year in MIN_YEAR..maxYear) { "Year must be $MIN_YEAR to $maxYear" }
         require(seedCount == null || seedCount in SEED_COUNT_RANGE) { "Seed count must be in $SEED_COUNT_RANGE" }
@@ -94,7 +124,7 @@ class SeedRepository(
         return SeedPacketEntity(
             id = id,
             cropId = cropId,
-            variety = CropNames.cleanVariety(variety),
+            variety = variety,
             year = year,
             amount = amount,
             seedCount = seedCount,

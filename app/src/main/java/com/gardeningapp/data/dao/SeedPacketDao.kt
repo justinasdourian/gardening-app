@@ -76,6 +76,10 @@ interface SeedPacketDao {
     )
     suspend fun countPlantedFrom(packetId: Long, today: LocalDate): Int
 
+    /** Every packet of a crop that has a variety, oldest first. */
+    @Query("SELECT * FROM seed_packets WHERE cropId = :cropId AND variety IS NOT NULL ORDER BY id")
+    suspend fun getWithVariety(cropId: Long): List<SeedPacketEntity>
+
     @Query("SELECT COUNT(*) FROM plantings WHERE seedPacketId = :packetId")
     suspend fun countLinked(packetId: Long): Int
 

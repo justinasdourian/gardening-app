@@ -1,20 +1,68 @@
 package com.gardeningapp.data
 
-import com.gardeningapp.data.dao.CropDao
-import com.gardeningapp.data.dao.PlantingDao
+import androidx.room.withTransaction
 import com.gardeningapp.data.entity.CropEntity
 
-/** The crop catalog: creating crops and suggesting names. [GardenRepository] and [SeedRepository] call it. */
-class CropRepository internal constructor(private val crops: CropDao, private val plantings: PlantingDao) {
-    /** Crop names used before that start with [prefix], case-insensitively. */
-    suspend fun suggestCropNames(prefix: String, limit: Int = SUGGESTION_LIMIT): List<String> =
-        crops.suggestNames(CropNames.escapeLike(CropNames.key(prefix)), limit)
+/**
+ * The crop catalog: creating crops, type-ahead, and renaming crops and varieties. [GardenRepository] and
+ * [SeedRepository] call it, so crop and variety rules live once.
+ *
+ * Names are compared by [CropNames.key], so case and extra spaces never make two names different.
+ */
+class CropRepository internal constructor(private val db: GardenDatabase) {
+    private val crops = db.cropDao()
+    private val plantings = db.plantingDao()
+    private val packets = db.seedPacketDao()
 
-    /** Varieties used before with [cropName] that start with [prefix]. */
+    /** Crops used by a planting or a packet whose name starts with [prefix], with their packets on hand. */
+    suspend fun suggestCrops(prefix: String, limit: Int = SUGGESTION_LIMIT): List<CropSuggestion> =
+        crops.suggest(CropNames.escapeLike(CropNames.key(prefix)), limit).map {
+            CropSuggestion(it.name, it.packetsOnHand)
+        }
+
+    /** Varieties of [cropName] used by a planting or a packet that start with [prefix], one per spelling. */
     suspend fun suggestVarieties(cropName: String, prefix: String, limit: Int = SUGGESTION_LIMIT): List<String> {
         val crop = crops.findByNormalizedName(CropNames.key(cropName)) ?: return emptyList()
-        val escapedPrefix = CropNames.escapeLike(CropNames.clean(prefix))
-        return plantings.suggestVarieties(crop.id, escapedPrefix, limit)
+        val prefixKey = CropNames.key(prefix)
+        return varietiesOf(crop.id)
+            .filter { CropNames.key(it).startsWith(prefixKey) }
+            .distinctBy(CropNames::key)
+            .sortedBy(CropNames::key)
+            .take(limit)
+    }
+
+    /** Renames a crop; seeds, plantings and History show the new name. A case-only change is allowed. */
+    suspend fun renameCrop(cropId: Long, name: String) = db.withTransaction {
+        val crop = requireNotNull(crops.getById(cropId)) { "No crop with id $cropId" }
+        val cleanName = CropNames.clean(name)
+        require(cleanName.isNotEmpty()) { "Crop name can't be blank" }
+        val key = CropNames.key(cleanName)
+        if (crops.findByNormalizedName(key)?.let { it.id != cropId } == true) throw CropNameTakenException(cleanName)
+        crops.update(crop.copy(name = cleanName, normalizedName = key))
+    }
+
+    /**
+     * Renames a variety of one crop across every planting (cleared and canceled too) and packet of that crop.
+     * A case-only change is allowed.
+     *
+     * @throws VarietyNameTakenException when [to] is another variety the crop already has.
+     */
+    suspend fun renameVariety(cropId: Long, from: String, to: String) = db.withTransaction {
+        val target = requireNotNull(CropNames.cleanVariety(to)) { "Variety can't be blank" }
+        val fromKey = CropNames.key(from)
+        val toKey = CropNames.key(target)
+        val plantingRows = plantings.getWithVariety(cropId)
+        val packetRows = packets.getWithVariety(cropId)
+        val taken = toKey != fromKey &&
+            (
+                plantingRows.any { CropNames.key(checkNotNull(it.variety)) == toKey } ||
+                    packetRows.any { CropNames.key(checkNotNull(it.variety)) == toKey }
+                )
+        if (taken) throw VarietyNameTakenException(target)
+        plantingRows.filter { CropNames.key(checkNotNull(it.variety)) == fromKey }
+            .forEach { plantings.update(it.copy(variety = target)) }
+        packetRows.filter { CropNames.key(checkNotNull(it.variety)) == fromKey }
+            .forEach { packets.update(it.copy(variety = target)) }
     }
 
     /** The crop named [rawName], created as first spelled if it's new. Call inside the caller's transaction. */
@@ -26,6 +74,31 @@ class CropRepository internal constructor(private val crops: CropDao, private va
         val crop = CropEntity(name = name, normalizedName = key)
         return crop.copy(id = crops.insert(crop))
     }
+
+    /**
+     * [raw] cleaned, spelled as the crop's first planting or packet of that variety spelled it, so "sungold" saves
+     * as "Sungold". Null when blank. The row being saved ([exceptPlantingId] or [exceptPacketId]) is left out, so
+     * a case-only fix to the only row with a variety sticks.
+     */
+    internal suspend fun canonicalVariety(
+        cropId: Long,
+        raw: String?,
+        exceptPlantingId: Long? = null,
+        exceptPacketId: Long? = null,
+    ): String? {
+        val variety = CropNames.cleanVariety(raw) ?: return null
+        val key = CropNames.key(variety)
+        return varietiesOf(cropId, exceptPlantingId, exceptPacketId).firstOrNull { CropNames.key(it) == key }
+            ?: variety
+    }
+
+    /** Plantings' varieties first, then packets', each oldest first. */
+    private suspend fun varietiesOf(
+        cropId: Long,
+        exceptPlantingId: Long? = null,
+        exceptPacketId: Long? = null,
+    ): List<String> = plantings.getWithVariety(cropId).filter { it.id != exceptPlantingId }.mapNotNull { it.variety } +
+        packets.getWithVariety(cropId).filter { it.id != exceptPacketId }.mapNotNull { it.variety }
 
     companion object {
         const val SUGGESTION_LIMIT = 10

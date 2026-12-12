@@ -170,6 +170,7 @@ class PlantingEditor(
                 variety = form.variety,
                 plantCount = form.plantCount,
                 plantedDate = form.plantedDate,
+                seedPacketId = null,
             )
         } else {
             val existing = repository.getPlanting(form.editingPlantingId)
@@ -194,7 +195,7 @@ class PlantingEditor(
         suggestionJob = scope.launch {
             val cropName = form.cropName.trim()
             val variety = form.variety.trim()
-            val crops = repository.crops.suggestCropNames(cropName)
+            val crops = repository.crops.suggestCrops(cropName).map { it.name }
                 .filterNot { it.equals(cropName, ignoreCase = true) }
             val varieties = if (cropName.isEmpty()) {
                 emptyList()

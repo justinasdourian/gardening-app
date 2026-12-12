@@ -34,7 +34,15 @@ class HistoryDetailsViewModelTest : DatabaseTestBase() {
     fun `notes saved elsewhere show up on the details`() = runTest {
         val repo = GardenRepository(db, preferences)
         val bedId = repo.addBed("Back fence", rowCount = 4, columnCount = 4, placement = BedPlacement(0, 0))
-        val id = repo.plant(bedId, 0, 0, "Kale", variety = null, plantedDate = LocalDate.of(2027, 5, 1))
+        val id = repo.plant(
+            bedId,
+            0,
+            0,
+            "Kale",
+            variety = null,
+            plantedDate = LocalDate.of(2027, 5, 1),
+            seedPacketId = null,
+        )
         val viewModel = details(repo, id)
 
         repo.updateNotes(id, "Worms in September")

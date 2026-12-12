@@ -26,7 +26,7 @@ class BedManagementTest : DatabaseTestBase() {
         repo.addBed("Bed at $x,$y", rows, columns, BedPlacement(x, y, turns))
 
     private suspend fun plantIn(bedId: Long, row: Int = 0, column: Int = 0): Long =
-        repo.plant(bedId, row, column, "Kale", null, 1, today)
+        repo.plant(bedId, row, column, "Kale", null, 1, today, seedPacketId = null)
 
     private suspend fun yard(): List<Bed> = repo.observeYard().first()
 
@@ -165,7 +165,7 @@ class BedManagementTest : DatabaseTestBase() {
     fun `active and planned plantings block removal and name their squares`() = runTest {
         val id = addBed()
         plantIn(id, row = 1, column = 2)
-        repo.plant(id, 3, 0, "Peas", null, 1, today.plusDays(30))
+        repo.plant(id, 3, 0, "Peas", null, 1, today.plusDays(30), seedPacketId = null)
 
         val failure = assertFailsWith<BedNotEmptyException> { repo.removeBed(id, today) }
 

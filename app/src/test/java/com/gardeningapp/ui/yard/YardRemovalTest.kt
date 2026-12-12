@@ -60,7 +60,16 @@ class YardRemovalTest : DatabaseTestBase() {
     }
 
     private suspend fun plant(row: Int, column: Int, plantedDate: LocalDate = today.minusDays(10)): Long {
-        val id = repo.plant(bedId, row, column, "Garlic", variety = null, plantCount = 1, plantedDate = plantedDate)
+        val id = repo.plant(
+            bedId,
+            row,
+            column,
+            "Garlic",
+            variety = null,
+            plantCount = 1,
+            plantedDate = plantedDate,
+            seedPacketId = null,
+        )
         awaitState { it.plantingAt(Square(bedId, row, column)) != null }
         return id
     }
