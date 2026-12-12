@@ -8,7 +8,7 @@ import com.gardeningapp.data.PacketDraft
 import com.gardeningapp.data.SeedAmount
 import com.gardeningapp.data.SeedRepository
 import kotlin.test.assertEquals
-import kotlin.test.assertTrue
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -34,12 +34,12 @@ class CropSheetViewModelTest : DatabaseTestBase() {
         val packetId = seeds.addPacket(PacketDraft("Tomatoe", "Sungold", 2025, SeedAmount.Full, null, null, null))
         val cropId = seeds.observePackets().first().single { it.id == packetId }.cropId
         val viewModel = CropSheetViewModel(garden.crops, cropId).also { viewModels.put("crop", it) }
-        var renamed = false
+        val renamed = CompletableDeferred<Unit>()
 
-        viewModel.rename("Tomato") { renamed = true }
+        viewModel.rename("Tomato") { renamed.complete(Unit) }
 
+        renamed.await()
         val state = viewModel.uiState.first { it.details?.name == "Tomato" }
-        assertTrue(renamed)
         assertEquals(listOf("Sungold"), state.details?.varieties?.map { it.name })
     }
 
@@ -52,11 +52,15 @@ class CropSheetViewModelTest : DatabaseTestBase() {
         val cropId = seeds.observePackets().first().single { it.id == packetId }.cropId
         val viewModel = CropSheetViewModel(garden.crops, cropId).also { viewModels.put("crop", it) }
         val renamedTo = mutableListOf<String>()
+        val renamedToCapsicum = CompletableDeferred<Unit>()
 
         viewModel.rename("tomato") { renamedTo += "tomato" }
-        viewModel.rename("Capsicum") { renamedTo += "Capsicum" }
+        viewModel.rename("Capsicum") {
+            renamedTo += "Capsicum"
+            renamedToCapsicum.complete(Unit)
+        }
 
-        viewModel.uiState.first { it.details?.name == "Capsicum" }
+        renamedToCapsicum.await()
         assertEquals(listOf("Capsicum"), renamedTo)
     }
 }
