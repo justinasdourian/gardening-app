@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The launcher foreground with the calyx and stem popping in at 250 ms (docs/tech-spec-heirloom.md, "Splash").
-     The group starts at scale 0, so the first frame is a tomato with no calyx and the end state is the full mark. -->
+<!-- The launcher foreground with the calyx and stem popping in at 250 ms (docs/shipped/heirloom/tech-spec.md,
+     "Splash"). The group starts at scale 0, so the first frame is a tomato with no calyx and the end state is the
+     full mark. -->
 <animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:aapt="http://schemas.android.com/aapt">
     <aapt:attr name="android:drawable">

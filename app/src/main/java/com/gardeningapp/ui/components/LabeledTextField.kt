@@ -27,7 +27,7 @@ import com.gardeningapp.ui.theme.GardenTheme
 
 /**
  * The app's text field, one line unless [lineLimits] says otherwise: a Husk well with its label above, outlined
- * in purple on white while typing. See "Field labels" in docs/decisions.md. [hint] sits under the field;
+ * in purple on white while typing. See "Field labels" in docs/decisions/screens.md. [hint] sits under the field;
  * [placeholder] shows inside it while it is empty. Without [isLabelVisible] the label is only read aloud, for a
  * field whose screen title already says what it is.
  */

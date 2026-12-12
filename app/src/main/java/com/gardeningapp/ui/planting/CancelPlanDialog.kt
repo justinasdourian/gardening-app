@@ -19,7 +19,7 @@ import com.gardeningapp.ui.theme.Spacing
 
 /**
  * Clears a planned planting. It never went in the ground, so there is no removal date to ask for:
- * it ends on its planned date. See "Canceling a plan" in docs/decisions.md.
+ * it ends on its planned date. See "Canceling a plan" in docs/decisions/screens.md.
  */
 @Composable
 fun CancelPlanDialog(

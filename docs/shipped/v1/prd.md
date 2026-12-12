@@ -1,6 +1,6 @@
 # PRD: Garden bed v1
 
-Status: Approved · Owner: Justin · Last updated: 2026-12-05
+Status: Shipped · Owner: Justin · Last updated: 2026-12-05
 
 ## Problem
 

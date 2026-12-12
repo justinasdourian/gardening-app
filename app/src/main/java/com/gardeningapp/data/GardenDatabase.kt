@@ -15,7 +15,7 @@ import com.gardeningapp.data.entity.PlantingEntity
 
 /**
  * The app's local database. Every schema version bump needs a [Migration] in [MIGRATIONS]
- * and a migration test. Never add a destructive fallback; see docs/decisions.md.
+ * and a migration test. Never add a destructive fallback; see docs/decisions/data.md.
  */
 @Database(
     entities = [BedEntity::class, CropEntity::class, PlantingEntity::class],
