@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -48,8 +49,6 @@ private val FitTopInset = 44.dp
 /** Room kept clear at the bottom when framing beds, for the zoom controls and the add button. */
 private val FitBottomInset = 100.dp
 
-/** A bed's name tag, for touches: it reaches this far above the bed and is at least this wide. */
-private val TagTouchMinWidth = 60.dp
 private const val SLIDE_BACK_MILLIS = 280
 
 /** The smallest rectangle holding every bed, or null for an empty yard. */
@@ -159,11 +158,16 @@ private fun rememberGestureHandlers(
     val scope = rememberCoroutineScope()
     val density = LocalDensity.current
     val tagLineHeight = bedNameStyle().lineHeight
-    return remember(viewport, density, tagLineHeight) {
+    val tagWidthsOf = rememberTagWidths()
+    return remember(viewport, density, tagLineHeight, tagWidthsOf) {
         val iconZoom = with(density) { CropIconMinSquare.toPx() }
         val sizes =
-            with(density) { TouchSizes(tagReach(tagLineHeight), TagTouchMinWidth.toPx(), MinFramePadding.toPx()) }
-        fun touchAt(point: Offset) = findTouch(currentBeds, YardView(viewport.zoom, viewport.offset), point, sizes)
+            with(density) { TouchSizes(tagReach(tagLineHeight), MinFramePadding.toPx()) }
+        fun touchAt(point: Offset): YardTouch? {
+            val editedId = (currentMode as? YardMode.Editing)?.bedId
+            val widths = tagWidthsOf(currentBeds, viewport.zoom, editedId)
+            return findTouch(currentBeds, YardView(viewport.zoom, viewport.offset), point, sizes, widths, editedId)
+        }
         var lastSnap: BedPlacement? = null
         YardGestureHandlers(
             onTap = { point ->
@@ -229,6 +233,11 @@ private fun BedLayer(
 ) {
     val editing = mode as? YardMode.Editing
     val highlightedBedId = (mode as? YardMode.Highlight)?.bedId
+    val tagWidthsOf = rememberTagWidths()
+    // Read while drawing, so a zoom redraws the tags without recomposing the beds.
+    val tagWidths by remember(beds, editing?.bedId, tagWidthsOf) {
+        derivedStateOf { tagWidthsOf(beds, viewport.zoom, editing?.bedId) }
+    }
     val colors = GardenTheme.colors
     Layout(
         content = {
@@ -241,7 +250,7 @@ private fun BedLayer(
                     else -> BedEmphasis.Selected
                 }
                 val planted = motion.changes.planted?.takeIf { it.bed.id == bed.id }
-                YardBed(bed, plantings[bed.id].orEmpty(), today, selected, emphasis) {
+                YardBed(bed, plantings[bed.id].orEmpty(), today, selected, emphasis, { tagWidths.getValue(bed.id) }) {
                     planted?.let { Arrival(it.square, motion.plantProgress(), motion.isReduced) }
                 }
             }

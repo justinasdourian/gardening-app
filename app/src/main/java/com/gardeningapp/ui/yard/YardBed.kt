@@ -43,6 +43,7 @@ internal fun YardBed(
     today: LocalDate,
     selectedSquare: BedSquare?,
     emphasis: BedEmphasis,
+    tagWidth: () -> Float,
     modifier: Modifier = Modifier,
     arrival: () -> Arrival? = { null },
 ) {
@@ -89,7 +90,7 @@ internal fun YardBed(
                 drawBed(bed, crops, selectedSquare, paint, outlineCrops, arrival())
                 if (isSelected) drawBedOutline(outlineColor, frame)
                 translate(top = -frame) {
-                    drawBedNameTag(bed.name, size.width, textMeasurer, tagStyle, tagBackground, colors.calyx)
+                    drawBedNameTag(bed.name, tagWidth(), textMeasurer, tagStyle, tagBackground, colors.calyx)
                 }
             },
     )

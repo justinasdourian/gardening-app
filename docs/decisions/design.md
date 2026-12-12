@@ -2,6 +2,10 @@
 
 Newest first. The designer records each approved design call here, with what was rejected and why, so later designs build on it instead of reopening it. Engineering decisions live in the other files in this folder, listed in the [index](README.md).
 
+## 2026-12-11: Bed name tags fit short names at the largest font
+
+A tag grows past its bed's width to fit the whole name, up to 120 dp, then truncates with "...". It starts at its bed's left edge and grows right only, and stops 4 dp short of the next tag whose strip overlaps its own, so neighbor tags never overlap. A tag is never narrower than its bed, and the old 60 dp minimum is gone: it yields to a neighbor. If fewer than two letters fit, only the calyx is drawn (still tappable). The bed being edited (tray open, or being dragged) takes all the width it wants and draws on top; its neighbors fit around it, and keep their widths during a drag until drop. Widths depend on zoom and bed positions, never on pan, and touch handling uses the same widths. Before, a tag was at least 60 dp wide with 27 dp of calyx and padding, so at the largest font "Bed B" on a 2 ft bed read "Be..." and at the new zoom limit often "B..." or just "...". Rejected: shrinking the text, which breaks the user's font size; wrapping the name onto a second line, which doubles the strip's height over the neighbors; showing names only when selected, which leaves the map unlabelled.
+
 ## 2026-12-11: Zoom out past the beds
 
 You can always zoom the yard map out to see at least 40 ft of yard across its narrower side (about 10 dp per foot on a phone held upright), or further if fitting every bed needs it. Fit all still frames the beds plus 1 ft. Before, the smallest zoom was fit all, so one bed locked the map close in with no room to drag (issue #42). An empty yard keeps its fixed zoom. The zoom-out button greys out at the limit. Rejected: a fixed dp-per-foot floor, because it would change with screen size and rotation; a larger 100 ft view, which makes one bed a speck.

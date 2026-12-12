@@ -19,9 +19,12 @@ class YardHitTest {
     /** 10 pixels per foot, with the yard origin at the map's origin. */
     private val view = YardView(zoom = 10f, offset = Offset.Zero)
 
-    private val sizes = TouchSizes(tagReach = 20f, tagMinWidth = 60f, minFramePadding = 2f)
+    private val sizes = TouchSizes(tagReach = 20f, minFramePadding = 2f)
 
-    private fun touch(x: Float, y: Float) = findTouch(beds, view, Offset(x, y), sizes)
+    /** Each tag as wide as its bed, or 60 pixels if the bed is narrower. */
+    private fun tagWidths(bedsToTag: List<Bed>) = bedsToTag.associate { it.id to maxOf(it.footprint.width * 10f, 60f) }
+
+    private fun touch(x: Float, y: Float) = findTouch(beds, view, Offset(x, y), sizes, tagWidths(beds))
 
     @Test
     fun `a point in an upright bed hits the square drawn there`() {
@@ -32,7 +35,7 @@ class YardHitTest {
     fun `the squares of a tall bed meet on whole feet`() {
         val tall = Bed(4, "Tall", rowCount = 8, columnCount = 2, placement = BedPlacement(0, 0))
         val zoomedIn = YardView(zoom = 100f, offset = Offset.Zero)
-        fun at(x: Float, y: Float) = findTouch(listOf(tall), zoomedIn, Offset(x, y), sizes)
+        fun at(x: Float, y: Float) = findTouch(listOf(tall), zoomedIn, Offset(x, y), sizes, tagWidths(listOf(tall)))
 
         assertEquals(YardTouch.Square(tall, BedSquare(row = 0, column = 0)), at(99f, 99f))
         assertEquals(YardTouch.Square(tall, BedSquare(row = 1, column = 1)), at(101f, 101f))
@@ -51,7 +54,8 @@ class YardHitTest {
     fun `where beds touch, a square wins over the neighbor's frame`() {
         val neighbor = Bed(5, "Neighbor", rowCount = 8, columnCount = 4, placement = BedPlacement(4, 0))
 
-        val hit = findTouch(listOf(upright, neighbor), view, Offset(39f, 5f), sizes)
+        val hit =
+            findTouch(listOf(upright, neighbor), view, Offset(39f, 5f), sizes, tagWidths(listOf(upright, neighbor)))
 
         assertEquals(YardTouch.Square(upright, BedSquare(row = 0, column = 3)), hit)
     }
@@ -65,7 +69,7 @@ class YardHitTest {
     @Test
     fun `empty yard and the gap between beds hit nothing`() {
         assertNull(touch(50f, 10f))
-        assertNull(findTouch(emptyList(), view, Offset.Zero, sizes))
+        assertNull(findTouch(emptyList(), view, Offset.Zero, sizes, emptyMap()))
     }
 
     @Test
@@ -74,20 +78,38 @@ class YardHitTest {
     }
 
     @Test
-    fun `a narrow bed's tag is at least as wide as the minimum`() {
-        // The upright bed is 40 pixels wide, so its tag reaches 60.
+    fun `a tag is tappable only along its width`() {
+        // The upright bed is 40 pixels wide but its tag is 60.
         assertEquals(YardTouch.Tag(upright), touch(55f, -5f))
         assertNull(touch(65f, -5f))
+    }
+
+    @Test
+    fun `a tag grown past its bed is tappable along its whole width`() {
+        val widths = mapOf(1L to 100f, 2L to 60f)
+
+        assertEquals(YardTouch.Tag(upright), findTouch(beds, view, Offset(95f, -5f), sizes, widths))
+    }
+
+    @Test
+    fun `where two tags overlap, the edited bed's tag wins`() {
+        val left = Bed(6, "Left", rowCount = 4, columnCount = 2, placement = BedPlacement(0, 20))
+        val right = Bed(7, "Right", rowCount = 4, columnCount = 2, placement = BedPlacement(2, 20))
+        val widths = mapOf(6L to 80f, 7L to 80f)
+
+        val hit = findTouch(listOf(left, right), view, Offset(30f, 195f), sizes, widths, topBedId = 6)
+
+        assertEquals(YardTouch.Tag(left), hit)
     }
 
     @Test
     fun `points left of or above the origin round toward the cell they are in`() {
         val negative = Bed(3, "Negative", rowCount = 2, columnCount = 2, placement = BedPlacement(-2, -2))
 
-        val hit = findTouch(listOf(negative), view, Offset(-15f, -15f), sizes)
+        val hit = findTouch(listOf(negative), view, Offset(-15f, -15f), sizes, tagWidths(listOf(negative)))
 
         assertEquals(YardTouch.Square(negative, BedSquare(0, 0)), hit)
-        assertNull(findTouch(listOf(negative), view, Offset(3f, 3f), sizes))
+        assertNull(findTouch(listOf(negative), view, Offset(3f, 3f), sizes, tagWidths(listOf(negative))))
     }
 
     @Test

@@ -23,7 +23,8 @@ class BedNameTagTest {
     }
 
     @Test
-    fun `when almost nothing fits only the dots remain`() {
-        assertEquals("...", fit("Strawberries", maxWidth = 20f))
+    fun `when fewer than two letters fit nothing is drawn but the calyx`() {
+        assertEquals("", fit("Strawberries", maxWidth = 20f))
+        assertEquals("", fit("Strawberries", maxWidth = 40f))
     }
 }
