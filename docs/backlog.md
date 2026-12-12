@@ -27,3 +27,6 @@ Ideas that are out of scope for now. Nothing here is committed. Roughly ordered 
 - **Backfill past plantings.** Log plantings from before the app. Not in the planting history release (decided 2026-12-06).
 - **Edit past plantings.** Fix a cleared planting's crop, variety or dates, or delete one entered by mistake. The planting history release only lets notes change after clearing.
 - **Fancier icons for heirloom plants.** Heirloom plant types get a fancier animation or icon in the garden. A fun nice-to-have that shows the app's personality (added 2026-12-11).
+- **Merge duplicate crops.** Combine two crops or varieties that mean the same thing, such as "Tomatoe" and "Tomato". Seed inventory only renames, and blocks renaming onto an existing name (decided 2026-12-12).
+- **Seed shelf-life warnings.** Flag packets likely past their prime, by crop. Seed inventory shows age from the year only (decided 2026-12-12).
+- **Built-in crop and variety list.** Suggest common crops and varieties the user hasn't entered yet. Seed inventory suggests only from the user's own seeds and plantings (decided 2026-12-12).

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Adding packets and renaming</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 2206px; height: 1032px; box-sizing: border-box; padding: 48px; background: #FFFFFF; font-family: Gabarito, system-ui, sans-serif; color: #2A1A22; display: flex; gap: 40px; align-items: flex-start">
+<div style="width: 390px; display: flex; flex-direction: column; gap: 12px">
+<div style="height: 80px; display: flex; flex-direction: column; gap: 4px"><h2 style="margin: 0; font-size: 20px; line-height: 26px; font-weight: 700">Type-ahead</h2><p style="margin: 0; font-size: 15px; line-height: 21px; color: #5E4D56">Crop names come from your seeds and plantings.</p></div>
+<div style="width: 390px; height: 844px; border-radius: 28px; overflow: hidden; box-shadow: 0 0 0 1px #E3D3CC"><dc-import name="Main" start-at="form" hint-size="390px,844px"></dc-import></div>
+</div>
+<div style="width: 390px; display: flex; flex-direction: column; gap: 12px">
+<div style="height: 80px; display: flex; flex-direction: column; gap: 4px"><h2 style="margin: 0; font-size: 20px; line-height: 26px; font-weight: 700">After “Save and add another”</h2><p style="margin: 0; font-size: 15px; line-height: 21px; color: #5E4D56">Year and source stay for the next packet.</p></div>
+<div style="width: 390px; height: 844px; border-radius: 28px; overflow: hidden; box-shadow: 0 0 0 1px #E3D3CC"><dc-import name="Main" start-at="another" hint-size="390px,844px"></dc-import></div>
+</div>
+<div style="width: 390px; display: flex; flex-direction: column; gap: 12px">
+<div style="height: 80px; display: flex; flex-direction: column; gap: 4px"><h2 style="margin: 0; font-size: 20px; line-height: 26px; font-weight: 700">Fix a name</h2><p style="margin: 0; font-size: 15px; line-height: 21px; color: #5E4D56">Pencil renames the crop everywhere. Tap a variety to open its packet.</p></div>
+<div style="width: 390px; height: 844px; border-radius: 28px; overflow: hidden; box-shadow: 0 0 0 1px #E3D3CC"><dc-import name="Main" start-at="crop" hint-size="390px,844px"></dc-import></div>
+</div>
+<div style="width: 390px; display: flex; flex-direction: column; gap: 12px">
+<div style="height: 80px; display: flex; flex-direction: column; gap: 4px"><h2 style="margin: 0; font-size: 20px; line-height: 26px; font-weight: 700">Rename onto a name you have</h2><p style="margin: 0; font-size: 15px; line-height: 21px; color: #5E4D56">Renaming a crop onto one you have is blocked, since that would merge them.</p></div>
+<div style="width: 390px; height: 844px; border-radius: 28px; overflow: hidden; box-shadow: 0 0 0 1px #E3D3CC"><dc-import name="Main" start-at="rename" hint-size="390px,844px"></dc-import></div>
+</div>
+<div style="width: 390px; display: flex; flex-direction: column; gap: 12px">
+<div style="height: 80px; display: flex; flex-direction: column; gap: 4px"><h2 style="margin: 0; font-size: 20px; line-height: 26px; font-weight: 700">Edit a variety name on a packet</h2><p style="margin: 0; font-size: 15px; line-height: 21px; color: #5E4D56">If other packets or plantings use it, ask: everywhere, or just this packet.</p></div>
+<div style="width: 390px; height: 844px; border-radius: 28px; overflow: hidden; box-shadow: 0 0 0 1px #E3D3CC"><dc-import name="Main" start-at="scope" hint-size="390px,844px"></dc-import></div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":2206,"height":1032}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
