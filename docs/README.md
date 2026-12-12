@@ -17,7 +17,8 @@ One file per area, newest first. Log a decision in the file for the area it chan
 
 | File | Area |
 | --- | --- |
-| [decisions/data.md](decisions/data.md) | Room schema, migrations, repository rules (10 KB) |
+| [decisions/data.md](decisions/data.md) | Room schema, migrations, repository rules (7 KB) |
+| [decisions/seeds.md](decisions/seeds.md) | Seed packets, names and renames, the packet form (4 KB) |
 | [decisions/yard-map.md](decisions/yard-map.md) | Map rendering, gestures, editing and removing beds (8 KB) |
 | [decisions/screens.md](decisions/screens.md) | App shell, bed grid, forms, notes, History (8 KB) |
 | [decisions/theme.md](decisions/theme.md) | How the theme and brand are built (6 KB) |
