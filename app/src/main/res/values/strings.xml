@@ -326,4 +326,25 @@
     <string name="packet_delete_keep">Keep it</string>
     <string name="packet_delete_confirm">Delete</string>
     <string name="packet_deleted">%1$s deleted.</string>
+
+
+    <!-- Crop sheet and renames -->
+    <string name="seeds_open_crop">Open %1$s</string>
+    <string name="crop_sheet_hint">Renaming the crop changes it everywhere: your seeds, your beds and History. To fix a variety, open it.</string>
+    <string name="crop_sheet_varieties">Varieties</string>
+    <string name="crop_sheet_usage_separator">" · "</string>
+    <plurals name="crop_sheet_plantings">
+        <item quantity="one">%d planting</item>
+        <item quantity="other">%d plantings</item>
+    </plurals>
+    <string name="rename_name_title">Rename %1$s</string>
+    <string name="rename_name_body">Changes it on %1$s, History included.</string>
+    <string name="rename_and">" and "</string>
+    <string name="rename_new_name">New name</string>
+    <string name="rename_confirm">Rename</string>
+    <string name="rename_content_description">Rename %1$s</string>
+    <string name="rename_crop_taken">You already have a crop called %1$s. Pick another name.</string>
+    <string name="rename_variety_taken">You already have a variety called %1$s. Pick another name.</string>
+    <string name="details_seeds">Seeds</string>
+    <string name="details_seeds_value">%1$s · %2$d</string>
 </resources>

@@ -70,7 +70,13 @@ class MainActivity : ComponentActivity() {
         setContent {
             GardenTheme {
                 GardenApp(
-                    seeds = { onTabBarHiddenChange -> SeedsRoute(onFormOpenChange = onTabBarHiddenChange) },
+                    seeds = { onTabBarHiddenChange, requestedEditId, onRequestClear ->
+                        SeedsRoute(
+                            onFormOpenChange = onTabBarHiddenChange,
+                            requestedEditId = requestedEditId,
+                            onRequestClear = onRequestClear,
+                        )
+                    },
                     garden = { onTabBarHiddenChange ->
                         YardRoute(
                             onEditingChange = onTabBarHiddenChange,
@@ -78,7 +84,7 @@ class MainActivity : ComponentActivity() {
                             welcomeStart = welcomeStart,
                         )
                     },
-                    history = { tabTaps -> HistoryRoute(tabTaps) },
+                    history = { tabTaps, onEditPacket -> HistoryRoute(tabTaps, onEditPacket) },
                 )
             }
         }

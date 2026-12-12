@@ -23,6 +23,9 @@ class SeedRepository(
     /** Every packet, used-up ones included, grouped by crop name, updated live. */
     fun observePackets(): Flow<List<SeedPacket>> = packets.observeAll().map { rows -> rows.map { it.toModel() } }
 
+    /** One packet, or null once it is deleted. */
+    fun observePacket(id: Long): Flow<SeedPacket?> = packets.observeWithCropName(id).map { it?.toModel() }
+
     /** A packet and what was planted from it by [today], or null once the packet is deleted. */
     fun observePacketDetails(id: Long, today: LocalDate): Flow<PacketDetails?> =
         combine(packets.observeWithCropName(id), packets.observePlantedFrom(id, today)) { packet, planted ->

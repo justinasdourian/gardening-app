@@ -2,6 +2,10 @@ package com.gardeningapp.data
 
 import androidx.room.withTransaction
 import com.gardeningapp.data.entity.CropEntity
+import com.gardeningapp.data.entity.PlantingEntity
+import com.gardeningapp.data.entity.SeedPacketEntity
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 
 /**
  * The crop catalog: creating crops, type-ahead, and renaming crops and varieties. [GardenRepository] and
@@ -30,6 +34,19 @@ class CropRepository internal constructor(private val db: GardenDatabase) {
             .sortedBy(CropNames::key)
             .take(limit)
     }
+
+    /** Every crop's name, updated live, so a rename form can tell which names are taken. */
+    fun observeCropNames(): Flow<List<String>> = crops.observeNames()
+
+    /** The crop with its varieties and what uses them, updated live. Null if there is no such crop. */
+    fun observeCropDetails(cropId: Long): Flow<CropDetails?> =
+        combine(crops.observeById(cropId), packets.observeForCrop(cropId), plantings.observeForCrop(cropId)) {
+                crop,
+                cropPackets,
+                cropPlantings,
+            ->
+            crop?.let { cropDetails(it, cropPackets, cropPlantings) }
+        }
 
     /** Renames a crop; seeds, plantings and History show the new name. A case-only change is allowed. */
     suspend fun renameCrop(cropId: Long, name: String) = db.withTransaction {
@@ -100,7 +117,36 @@ class CropRepository internal constructor(private val db: GardenDatabase) {
     ): List<String> = plantings.getWithVariety(cropId).filter { it.id != exceptPlantingId }.mapNotNull { it.variety } +
         packets.getWithVariety(cropId).filter { it.id != exceptPacketId }.mapNotNull { it.variety }
 
+    private fun cropDetails(
+        crop: CropEntity,
+        cropPackets: List<SeedPacketEntity>,
+        cropPlantings: List<PlantingEntity>,
+    ): CropDetails {
+        val packetsByKey = cropPackets.filter { it.variety != null }.groupBy { CropNames.key(checkNotNull(it.variety)) }
+        val plantingsByKey = cropPlantings.filter { it.variety != null }
+            .groupBy { CropNames.key(checkNotNull(it.variety)) }
+        val varieties = (packetsByKey.keys + plantingsByKey.keys).sorted().map { key ->
+            val keyPackets = packetsByKey[key].orEmpty()
+            val keyPlantings = plantingsByKey[key].orEmpty()
+            CropVariety(
+                // Saving spells a variety as first spelled, so any row's spelling will do.
+                name = checkNotNull(keyPackets.firstOrNull()?.variety ?: keyPlantings.firstOrNull()?.variety),
+                packets = keyPackets.size,
+                plantings = keyPlantings.size,
+                newestPacketId = keyPackets.minWithOrNull(newestPacketFirst)?.id,
+                newestPlantingId = keyPlantings.filterNot { it.isCanceled }
+                    .maxWithOrNull(compareBy({ it.plantedDate }, { it.id }))?.id,
+            )
+        }
+        return CropDetails(crop.id, crop.name, cropPackets.size, cropPlantings.size, varieties)
+    }
+
     companion object {
         const val SUGGESTION_LIMIT = 10
     }
 }
+
+/** Newest year first, no year last, then the latest added. */
+private val newestPacketFirst = compareBy<SeedPacketEntity> { it.year == null }
+    .thenByDescending { it.year }
+    .thenByDescending { it.id }

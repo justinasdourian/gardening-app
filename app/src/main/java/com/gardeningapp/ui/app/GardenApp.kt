@@ -31,19 +31,25 @@ import com.gardeningapp.ui.theme.GardenTheme
 /**
  * The app shell: the selected tab's screen over the tab bar. A tab that is switched away from keeps its saved
  * state, such as the map's zoom. [garden] reports through its argument whether the bar should be out of its
- * way, and [history] is told how often its tab was pressed. See "App shell and tabs" in docs/decisions/screens.md.
+ * way, and [history] is told how often its tab was pressed and can ask to edit a packet on the Seeds tab.
+ * See "App shell and tabs" in docs/decisions/screens.md.
  */
 @Composable
 fun GardenApp(
-    seeds: @Composable (onTabBarHiddenChange: (Boolean) -> Unit) -> Unit,
+    seeds: @Composable (
+        onTabBarHiddenChange: (Boolean) -> Unit,
+        requestedEditId: Long?,
+        onRequestClear: () -> Unit,
+    ) -> Unit,
     garden: @Composable (onTabBarHiddenChange: (Boolean) -> Unit) -> Unit,
-    history: @Composable (tabTaps: Int) -> Unit,
+    history: @Composable (tabTaps: Int, onEditPacket: (packetId: Long) -> Unit) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var tab by rememberSaveable { mutableStateOf(GardenTab.Garden) }
     var isHiddenByGarden by rememberSaveable { mutableStateOf(false) }
     var isHiddenBySeeds by rememberSaveable { mutableStateOf(false) }
     var historyTabTaps by rememberSaveable { mutableIntStateOf(0) }
+    var requestedEditId by rememberSaveable { mutableStateOf<Long?>(null) }
     val stateHolder = rememberSaveableStateHolder()
     BackHandler(enabled = tab != GardenTab.Garden) { tab = GardenTab.Garden }
     Scaffold(
@@ -67,9 +73,14 @@ fun GardenApp(
         Box(modifier = Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding)) {
             stateHolder.SaveableStateProvider(tab.name) {
                 when (tab) {
-                    GardenTab.Seeds -> seeds { isHiddenBySeeds = it }
+                    GardenTab.Seeds -> seeds({ isHiddenBySeeds = it }, requestedEditId) { requestedEditId = null }
+
                     GardenTab.Garden -> garden { isHiddenByGarden = it }
-                    GardenTab.History -> history(historyTabTaps)
+
+                    GardenTab.History -> history(historyTabTaps) {
+                        requestedEditId = it
+                        tab = GardenTab.Seeds
+                    }
                 }
             }
         }
@@ -111,6 +122,6 @@ private fun GardenTabBar(selected: GardenTab, onSelect: (GardenTab) -> Unit) {
 @Composable
 private fun GardenAppPreview() {
     GardenTheme {
-        GardenApp(seeds = { Text("Seeds") }, garden = { Text("Map") }, history = { Text("History") })
+        GardenApp(seeds = { _, _, _ -> Text("Seeds") }, garden = { Text("Map") }, history = { _, _ -> Text("History") })
     }
 }

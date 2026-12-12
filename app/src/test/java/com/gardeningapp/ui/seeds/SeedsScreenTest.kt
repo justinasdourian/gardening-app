@@ -21,16 +21,21 @@ class SeedsScreenTest {
 
     private var added: String? = null
     private var opened: Long? = null
+    private var openedCrop: Long? = null
 
     private fun show(state: SeedsUiState) {
         added = null
         opened = null
+        openedCrop = null
         composeRule.setContent {
             GardenTheme {
-                SeedsScreen(state, onQueryChange = {}, onAddPacket = { added = it }, onOpenPacket = {
-                    opened =
-                        it
-                })
+                SeedsScreen(
+                    state,
+                    onQueryChange = {},
+                    onAddPacket = { added = it },
+                    onOpenCrop = { openedCrop = it },
+                    onOpenPacket = { opened = it },
+                )
             }
         }
     }
@@ -106,5 +111,14 @@ class SeedsScreenTest {
         composeRule.onNodeWithText("Sungold").performClick()
 
         assertEquals(1L, opened)
+    }
+
+    @Test
+    fun `tapping a crop heading opens the crop`() {
+        show(SeedsPreviewData.state)
+
+        composeRule.onNodeWithText("Tomato").performClick()
+
+        assertEquals(1L, openedCrop)
     }
 }

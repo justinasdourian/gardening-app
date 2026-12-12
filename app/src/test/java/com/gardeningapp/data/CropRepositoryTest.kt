@@ -204,4 +204,54 @@ class CropRepositoryTest : DatabaseTestBase() {
         )
         assertEquals(true, seeds.varietyUsage(cropId, "Unknown", mine).isUnused)
     }
+
+    @Test
+    fun `crop details count every packet and planting and merge a variety's spellings`() = runTest {
+        val cropId = checkNotNull(garden.getPlanting(plant(0, variety = "Sungold"))).cropId
+        val cleared = plant(1, variety = "Sungold", on = today.minusDays(30))
+        garden.clearSquare(cleared, today.minusDays(10), notes = null)
+        val canceled = plant(2, variety = "Sungold", on = today.plusDays(5))
+        garden.cancelPlan(canceled, today)
+        plant(3)
+        seeds.addPacket(draft(variety = "Sungold", amount = SeedAmount.Empty))
+        seeds.addPacket(draft(variety = "Cherokee Purple"))
+
+        val details = checkNotNull(crops.observeCropDetails(cropId).first())
+
+        assertEquals(listOf("Cherokee Purple", "Sungold"), details.varieties.map { it.name })
+        assertEquals(2, details.packets)
+        assertEquals(4, details.plantings)
+        val sungold = details.varieties.last()
+        assertEquals(1, sungold.packets)
+        assertEquals(3, sungold.plantings)
+    }
+
+    @Test
+    fun `a variety opens its newest packet, or its newest planting that isn't canceled when it has no packet`() =
+        runTest {
+            val cropId = checkNotNull(garden.getPlanting(plant(0, variety = "Roma", on = today.minusDays(20)))).cropId
+            val newerRoma = plant(1, variety = "Roma", on = today.minusDays(3))
+            val canceledRoma = plant(2, variety = "Roma", on = today.plusDays(9))
+            garden.cancelPlan(canceledRoma, today)
+            seeds.addPacket(draft(variety = "Sungold").copy(year = 2024))
+            val newer = seeds.addPacket(draft(variety = "Sungold").copy(year = 2025))
+            seeds.addPacket(draft(variety = "Sungold").copy(year = null))
+
+            val varieties = checkNotNull(crops.observeCropDetails(cropId).first()).varieties.associateBy { it.name }
+
+            assertEquals(newer, varieties.getValue("Sungold").newestPacketId)
+            assertNull(varieties.getValue("Roma").newestPacketId)
+            assertEquals(newerRoma, varieties.getValue("Roma").newestPlantingId)
+        }
+
+    @Test
+    fun `crop details follow a rename and are null for a crop that doesn't exist`() = runTest {
+        val cropId = checkNotNull(garden.getPlanting(plant(0))).cropId
+
+        crops.renameCrop(cropId, "Tomatoes")
+
+        assertEquals("Tomatoes", crops.observeCropDetails(cropId).first()?.name)
+        assertEquals(listOf("Tomatoes"), crops.observeCropNames().first())
+        assertNull(crops.observeCropDetails(cropId + 1).first())
+    }
 }

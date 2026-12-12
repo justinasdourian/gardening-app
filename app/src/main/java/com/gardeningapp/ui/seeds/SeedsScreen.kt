@@ -30,6 +30,7 @@ fun SeedsScreen(
     onQueryChange: (String) -> Unit,
     onAddPacket: (crop: String) -> Unit,
     onOpenPacket: (packetId: Long) -> Unit,
+    onOpenCrop: (cropId: Long) -> Unit,
     modifier: Modifier = Modifier,
     toast: String? = null,
 ) {
@@ -57,7 +58,7 @@ fun SeedsScreen(
                     state.list.crops.isEmpty() && state.query.isNotBlank() ->
                         NoSeedsMatch(state.query, onAdd = { onAddPacket(CropNames.clean(state.query)) })
 
-                    else -> SeedsList(state.list, state.currentYear, onOpenPacket)
+                    else -> SeedsList(state.list, state.currentYear, onOpenPacket, onOpenCrop)
                 }
             }
             if (state.hasPackets) {
@@ -77,7 +78,8 @@ fun SeedsScreen(
 @Composable
 private fun SeedsScreenPreview() {
     GardenTheme {
-        SeedsScreen(state = SeedsPreviewData.state, onQueryChange = {}, onAddPacket = {}, onOpenPacket = {})
+        SeedsScreen(state = SeedsPreviewData.state, onQueryChange = {
+        }, onAddPacket = {}, onOpenPacket = {}, onOpenCrop = {})
     }
 }
 
@@ -85,7 +87,8 @@ private fun SeedsScreenPreview() {
 @Composable
 private fun EmptySeedsScreenPreview() {
     GardenTheme {
-        SeedsScreen(state = SeedsUiState(isLoaded = true), onQueryChange = {}, onAddPacket = {}, onOpenPacket = {})
+        SeedsScreen(state = SeedsUiState(isLoaded = true), onQueryChange = {
+        }, onAddPacket = {}, onOpenPacket = {}, onOpenCrop = {})
     }
 }
 
@@ -98,6 +101,7 @@ private fun NoMatchSeedsScreenPreview() {
             onQueryChange = {},
             onAddPacket = {},
             onOpenPacket = {},
+            onOpenCrop = {},
             toast = "Sungold 2026 added.",
         )
     }

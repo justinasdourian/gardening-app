@@ -76,6 +76,9 @@ interface SeedPacketDao {
     )
     suspend fun countPlantedFrom(packetId: Long, today: LocalDate): Int
 
+    @Query("SELECT * FROM seed_packets WHERE cropId = :cropId")
+    fun observeForCrop(cropId: Long): Flow<List<SeedPacketEntity>>
+
     /** Every packet of a crop that has a variety, oldest first. */
     @Query("SELECT * FROM seed_packets WHERE cropId = :cropId AND variety IS NOT NULL ORDER BY id")
     suspend fun getWithVariety(cropId: Long): List<SeedPacketEntity>
