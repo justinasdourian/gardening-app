@@ -3,7 +3,7 @@ package com.gardeningapp.data
 import kotlin.math.abs
 
 /**
- * All yard coordinate math, in whole feet, with no floating point. See docs/tech-spec-multi-bed.md.
+ * All yard coordinate math, in whole feet, with no floating point. See docs/shipped/multi-bed/tech-spec.md.
  * A bed is [columnCount] wide and [rowCount] tall before turning; odd quarter turns swap the two.
  */
 object YardGeometry {

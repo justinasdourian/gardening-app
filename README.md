@@ -38,10 +38,10 @@ On macOS or Linux, run the same tasks with `./gradlew`. The debug APK lands in `
 
 - [CLAUDE.md](CLAUDE.md): how work is organized in this repo
 - [Code style](docs/code-style.md): conventions and CI checks
-- [Decisions](docs/decisions.md) and [design decisions](docs/design-decisions.md)
+- [Decisions](docs/decisions/README.md), including [design decisions](docs/decisions/design.md)
 - [Design system](docs/design-system.md)
 - [Backlog](docs/backlog.md)
-- Product and tech specs: [V1](docs/prd-v1.md), [multi-bed](docs/prd-multi-bed.md) ([spec](docs/tech-spec-multi-bed.md)), [history](docs/prd-history.md) ([spec](docs/tech-spec-history.md)), [restyle](docs/tech-spec-restyle.md), [Heirloom rebrand](docs/tech-spec-heirloom.md)
+- [Docs index](docs/README.md): every PRD, tech spec and design, current and shipped
 
 ## License
 

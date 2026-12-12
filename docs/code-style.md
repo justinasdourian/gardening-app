@@ -16,7 +16,7 @@ One name per concept, used the same way from the database to the UI. A new conce
 | Planned | An active planting whose `plantedDate` is after today. |
 | Yard | The one map of all active beds. It is an unbounded grid of one-foot cells; x grows right and y grows down, in feet, and may be negative. |
 | Footprint | The rectangle of yard cells a bed covers. Odd quarter turns swap its width and height. The bed's wood frame is drawn just outside it. |
-| Placement | A bed's yard position (`yardX`, `yardY`, its footprint's top-left corner) and `quarterTurns` (clockwise 90° turns, 0 to 3). |
+| Placement | A bed's yard position (`yardX`, `yardY`, its footprint's top-left corner) and `quarterTurns` (clockwise 90Â° turns, 0 to 3). |
 | Archived | A removed bed that had planting history. It has an `archivedDate`, is off the map and doesn't count toward the 20-bed limit. A bed is *active* while `archivedDate` is null. |
 | Clear | To end a planting by setting its `removedDate`. Rows are never deleted. |
 | Cancel a plan | Clearing a planned planting. The UI calls it this because a planned crop never went in the ground. Its `removedDate` is its `plantedDate` and it is flagged `isCanceled`. |
@@ -48,7 +48,7 @@ One name per concept, used the same way from the database to the UI. A new conce
 
 - Add KDoc to a public declaration when its name doesn't tell the whole story: units, ranges, nullability meaning, or what it throws. Skip KDoc that repeats the name.
 - Inline comments say *why*, never *what*. If code needs a comment to explain what it does, rename or restructure it.
-- Design decisions that had alternatives go in `docs/decisions.md`, newest first. Code links to the entry in one line and doesn't copy it.
+- Design decisions that had alternatives go in `docs/decisions/`, newest first. Code links to the entry in one line and doesn't copy it.
 - README, decisions and this file are updated in the same PR as the code they describe.
 
 ## Kotlin
@@ -89,5 +89,6 @@ CI fails the build on any of these:
 | Kotlin compiler warnings, as errors | Fix the warning |
 | Unit tests | `./gradlew testDebugUnitTest` |
 | Room schema JSON committed | Commit `app/schemas` |
+| Docs layout: every doc indexed, links resolve, size budgets (see `CLAUDE.md`) | `python3 scripts/check-docs.py` |
 
 Suppressing a check (`@Suppress`, a `lint.xml` entry, or a ktlint disable) needs a one-line comment saying why.

@@ -1,10 +1,10 @@
 # Design decisions
 
-Newest first. The designer records each approved design call here, with what was rejected and why, so later designs build on it instead of reopening it. Engineering decisions live in [decisions.md](decisions.md).
+Newest first. The designer records each approved design call here, with what was rejected and why, so later designs build on it instead of reopening it. Engineering decisions live in the other files in this folder, listed in the [index](README.md).
 
 ## 2026-12-10: Heirloom name, brand and launch
 
-Approved [brand package](https://claude.ai/artifact/D7LM9gfysZDMhzQPehWSum), source in [design/heirloom](design/heirloom/FirstRun.dc.html), written up in [design-system.md](design-system.md). The app is renamed from Garden Patch to Heirloom, which was picked from the naming shortlist for its fit with the heirloom-tomato look.
+Approved [brand package](https://claude.ai/artifact/D7LM9gfysZDMhzQPehWSum), source in [design/heirloom](../shipped/heirloom/design/FirstRun.dc.html), written up in [design-system.md](../design-system.md). The app is renamed from Garden Patch to Heirloom, which was picked from the naming shortlist for its fit with the heirloom-tomato look.
 
 - **The mark is a ribbed heirloom tomato** (sketch A), on a Green Zebra tint icon, never on red.
 - **The wordmark is lowercase Sacramento in Cherokee Purple,** outlined to vector. It appears only on brand surfaces: the splash, the welcome, the packet, store art and the README.
@@ -44,7 +44,7 @@ Justin: notes should always be saved when the field is left. This replaces the e
 
 ## 2026-12-06: Garden Patch name and Heirloom design system
 
-Approved [design system](https://claude.ai/artifact/TQJUvtwttARkcTs1wuWzKS), written up in [design-system.md](design-system.md), source in [design/visual-identity](design/visual-identity/Foundations.dc.html). The app is named Garden Patch. The Heirloom look uses white paper, colors named for heirloom tomatoes (Roma header, Cherokee Purple actions, Brandywine and Green Zebra accents), Gabarito for all type in sentence case, and the calyx as the one ornament. Crops are drawn icons on the bed squares, with the first letter only as a fallback. This replaces the first-letter squares from the bed grid look. A planned crop is its icon as a dashed outline on bare soil, which replaces the dashed square border.
+Approved [design system](https://claude.ai/artifact/TQJUvtwttARkcTs1wuWzKS), written up in [design-system.md](../design-system.md), source in [design/visual-identity](../shipped/restyle/design/Foundations.dc.html). The app is named Garden Patch. The Heirloom look uses white paper, colors named for heirloom tomatoes (Roma header, Cherokee Purple actions, Brandywine and Green Zebra accents), Gabarito for all type in sentence case, and the calyx as the one ornament. Crops are drawn icons on the bed squares, with the first letter only as a fallback. This replaces the first-letter squares from the bed grid look. A planned crop is its icon as a dashed outline on bare soil, which replaces the dashed square border.
 
 Rejected along the way:
 - Seed Packet (cream, soft serif, clay) read as generic AI-made design.
@@ -56,7 +56,7 @@ Product direction: the identity must not depend on a grid of squares, which the 
 
 ## 2026-12-06: Planting history tab
 
-Approved [design](https://claude.ai/artifact/GA67zhQtwR477yEXXagyja), source in [design/planting-history](design/planting-history/Main.dc.html). A bottom tab bar holds Garden and History, and hides while a bed is in edit mode. History lists plantings newest planted first under year headers, with search (crop and variety) above the list. A growing crop shows a "Growing" tag instead of an end date. A row opens full-screen details where only notes can change; clearing stays on the map (Justin: a Clear button in History details was rejected, since you rarely clear without seeing the bed). Notes use one full-screen editor with an explicit Save, reached from History details or a Notes card on the map's square sheet, and leaving with unsaved edits asks "Discard your changes?". Clear becomes a bottom sheet with the date and optional, prefilled notes; Cancel plan keeps its dialog with no notes. The square sheet's button stays "Edit", because it opens the planting form, not a save.
+Approved [design](https://claude.ai/artifact/GA67zhQtwR477yEXXagyja), source in [design/planting-history](../shipped/history/design/Main.dc.html). A bottom tab bar holds Garden and History, and hides while a bed is in edit mode. History lists plantings newest planted first under year headers, with search (crop and variety) above the list. A growing crop shows a "Growing" tag instead of an end date. A row opens full-screen details where only notes can change; clearing stays on the map (Justin: a Clear button in History details was rejected, since you rarely clear without seeing the bed). Notes use one full-screen editor with an explicit Save, reached from History details or a Notes card on the map's square sheet, and leaving with unsaved edits asks "Discard your changes?". Clear becomes a bottom sheet with the date and optional, prefilled notes; Cancel plan keeps its dialog with no notes. The square sheet's button stays "Edit", because it opens the planting form, not a save.
 
 ## 2026-12-06: Trays and copy polish
 
@@ -64,7 +64,7 @@ Approved [design](https://claude.ai/artifact/AqoURtMqdZkeYzMbYsaHa6). One field 
 
 ## 2026-12-05: Yard map
 
-Approved [design](https://claude.ai/artifact/1pNL5NboT1FY8zqX7oVaDE), source in [design/yard-map](design/yard-map/Main.dc.html). One map is the home screen. Tapping a square opens the v1 sheets; zoomed out, a tap zooms to the bed. Press-and-hold a bed or tap its name tag to open the edit tray (drag to move, Rotate, Rename, Remove). No separate Arrange mode or bed screen: rejected as an extra step for something the map already shows. A bed dropped on another turns red and slides back, and a rotate into another bed is refused. Long names truncate with "...". New beds are named with the lowest free "Bed N".
+Approved [design](https://claude.ai/artifact/1pNL5NboT1FY8zqX7oVaDE), source in [design/yard-map](../shipped/multi-bed/design/Main.dc.html). One map is the home screen. Tapping a square opens the v1 sheets; zoomed out, a tap zooms to the bed. Press-and-hold a bed or tap its name tag to open the edit tray (drag to move, Rotate, Rename, Remove). No separate Arrange mode or bed screen: rejected as an extra step for something the map already shows. A bed dropped on another turns red and slides back, and a rotate into another bed is refused. Long names truncate with "...". New beds are named with the lowest free "Bed N".
 
 ## 2026-12-05: Bed grid look
 

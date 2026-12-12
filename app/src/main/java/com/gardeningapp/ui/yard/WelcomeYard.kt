@@ -52,7 +52,7 @@ private val RiseLift = 12.dp
 /**
  * The first-launch welcome: the mark fades in, the wordmark writes on, then the invitation to add a bed rises in.
  * A tap anywhere skips to the end. With animations off it shows the end at once. See "Motion" in
- * docs/tech-spec-heirloom.md.
+ * docs/shipped/heirloom/tech-spec.md.
  */
 @Composable
 fun WelcomeYard(start: WelcomeStart, onAddBedClick: () -> Unit, modifier: Modifier = Modifier) {

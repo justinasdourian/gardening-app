@@ -2,7 +2,7 @@ package com.gardeningapp.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-/** The colors of the crop drawings, from docs/design/visual-identity/CropIcon.dc.html. */
+/** The colors of the crop drawings, from docs/shipped/restyle/design/CropIcon.dc.html. */
 object CropPalette {
     val Line = Color(0xFF2A1A22)
     val Highlight = Color(0xFFFFFFFF)

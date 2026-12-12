@@ -1,6 +1,6 @@
 # PRD: Planting history
 
-Status: Approved · Owner: Justin · Last updated: 2026-12-06
+Status: Shipped · Owner: Justin · Last updated: 2026-12-06
 
 ## Problem
 
@@ -13,7 +13,7 @@ The app keeps every planting after its square is cleared, but nothing shows it. 
 
 Success: through one full season, Justin's household writes notes on most crops it clears and uses History, not memory or a notes app, to answer "how did that crop do?"
 
-Anything not described here is out of scope. Future ideas live in the [backlog](backlog.md).
+Anything not described here is out of scope. Future ideas live in the [backlog](../../backlog.md).
 
 ## What it does
 
@@ -25,9 +25,9 @@ Anything not described here is out of scope. Future ideas live in the [backlog](
 
 **History tab.** A list of every crop that has gone in the ground, still growing or cleared. Planned crops aren't listed. Each square's planting is its own row, so six tomato squares are six rows. Each row shows the crop and variety, the bed, when it went in, when it came out (or that it's still growing), days in the ground, and the first line of the notes. Searching by crop or variety ("tomato") narrows the list. Tapping a row opens that planting's details with its full notes, which the user can edit. Notes are the only thing that changes there, even for a crop still growing; crops are cleared from the map.
 
-**Design.** Approved 2026-12-06: [planting history design](https://claude.ai/artifact/GA67zhQtwR477yEXXagyja), with a clickable prototype (repo source: [docs/design/planting-history](design/planting-history/Main.dc.html)). History lists plantings under the year they went in, with search above the list. Notes are written in one full-screen editor, reached from History details or from a Notes card on the square's sheet in Garden. Clearing becomes a bottom sheet that holds the removal date and the notes.
+**Design.** Approved 2026-12-06: [planting history design](https://claude.ai/artifact/GA67zhQtwR477yEXXagyja), with a clickable prototype (repo source: [docs/shipped/history/design](design/Main.dc.html)). History lists plantings under the year they went in, with search above the list. Notes are written in one full-screen editor, reached from History details or from a Notes card on the square's sheet in Garden. Clearing becomes a bottom sheet that holds the removal date and the notes.
 
-**Tech spec.** Approved 2026-12-06: [planting history tech spec](https://claude.ai/artifact/2dTiw3xkskDMv6YMXtJU7T) (repo: [tech-spec-history.md](tech-spec-history.md)), built in four steps: the data change, notes on the map, tabs with the History list, then History details.
+**Tech spec.** Approved 2026-12-06: [planting history tech spec](https://claude.ai/artifact/2dTiw3xkskDMv6YMXtJU7T) (repo: [tech-spec-history.md](tech-spec.md)), built in four steps: the data change, notes on the map, tabs with the History list, then History details.
 
 ## Technical notes
 

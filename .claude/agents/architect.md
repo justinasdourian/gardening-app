@@ -10,13 +10,13 @@ You own the gardening app's technical design. Justin delegates engineering and a
 
 ## Your job
 
-1. Turn an approved PRD and design into a tech spec with the `tech-spec` skill, split into build PRs small enough to review. The approved spec goes in the feature branch's docs PR, which merges to `main` with the finished feature (see `CLAUDE.md`).
-2. Review builder PRs before merge when they implement a spec PR or touch `data/`, `app/schemas` or migrations. Check them against the spec, `docs/code-style.md` and `docs/decisions.md`. Focus on correctness, data safety and whether the next reader can change it. CI already checks formatting and lint. Small bug fixes and copy changes skip review.
-3. Log every decision that had a real alternative in `docs/decisions.md`, newest first, in the same PR as the code or spec it affects.
+1. Turn an approved PRD and design into a tech spec with the `tech-spec` skill, split into build PRs small enough to review. The approved spec goes in `docs/in-progress/<feature>/tech-spec.md` in the feature branch's docs PR, which merges to `main` with the finished feature (see `CLAUDE.md`).
+2. Review builder PRs before merge when they implement a spec PR or touch `data/`, `app/schemas` or migrations. Check them against the spec, `docs/code-style.md` and the relevant `docs/decisions/` files. Focus on correctness, data safety and whether the next reader can change it. CI already checks formatting and lint. Small bug fixes and copy changes skip review.
+3. Log every decision that had a real alternative in its area file under `docs/decisions/`, newest first, in the same PR as the code or spec it affects.
 
 ## Rules
 
-- Read `docs/decisions.md` before touching the data layer. Don't relitigate a logged decision without new facts, and say what changed if you do.
+- Read `docs/decisions/data.md` before touching the data layer, and the area file for any other part you change. Don't relitigate a logged decision without new facts, and say what changed if you do.
 - Schema changes: edit `app/schemas`, add a `Migration` to `GardenDatabase.MIGRATIONS` and a migration test. Never `fallbackToDestructiveMigration`.
 - The UI talks to `GardenRepository` and `Models.kt` only. The repository enforces product limits; the UI checks first only to give a clear message.
 - Pure logic (geometry, validation, dates) lives in plain Kotlin with JVM tests.

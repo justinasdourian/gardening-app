@@ -1,12 +1,12 @@
 # Tech spec: Garden Patch restyle
 
-Status: Approved · Owner: Justin · Last updated: 2026-12-06 · Review doc: [Garden Patch restyle: tech spec](https://claude.ai/artifact/7y9PmXPnPVud7pqBmfUHMy)
+Status: Shipped, then partly replaced by the [Heirloom rebrand](../heirloom/tech-spec.md) · Owner: Justin · Last updated: 2026-12-06 · Review doc: [Garden Patch restyle: tech spec](https://claude.ai/artifact/7y9PmXPnPVud7pqBmfUHMy)
 
 ## Summary
 
 The restyle ships in five build PRs and changes no data: no schema change, no migration, no new repository calls. It renames the app to Garden Patch, adds the launcher icon, swaps the stock Material green for the Heirloom theme and Gabarito, and replaces first-letter squares with drawn crop icons.
 
-**Inputs.** The approved system in [design-system.md](design-system.md) and its source in [design/visual-identity](design/visual-identity/Foundations.dc.html), and the [Heirloom canvas](https://claude.ai/artifact/TQJUvtwttARkcTs1wuWzKS). Where the prose and the canvas differ, the canvas wins and the designer fixes the prose.
+**Inputs.** The approved system in [design-system.md](../../design-system.md) and its source in [design/visual-identity](design/Foundations.dc.html), and the [Heirloom canvas](https://claude.ai/artifact/TQJUvtwttARkcTs1wuWzKS). Where the prose and the canvas differ, the canvas wins and the designer fixes the prose.
 
 **In scope.** Colors, type, shapes and spacing; the Roma header on the Garden screen only; pill buttons and tags; fields, bottom tabs and the toast; the calyx before bed names; crop icons on bed squares, sheets and History rows, with a letter seal for other crops; the planned crop as a dashed sketch on soil; the empty yard; the app icon; the rename; the plant, clear and sheet motion.
 
@@ -57,7 +57,7 @@ Anything else returns null and gets the letter seal. The seal's letter is the na
 
 **The drawing model.** Each crop is a `CropArt` with its name, its square wash color and a list of layers ported by hand from `CropIcon.dc.html`. A layer is an SVG path string on the 48 × 48 grid, parsed once into a `Path`, with a fill, a stroke width and a role: body, detail or highlight. Circles and ellipses are converted to path strings when ported.
 
-**Colors.** The washes, line and seal colors come from the Crop icons table in [design-system.md](design-system.md): Ink line, white highlights, a wash per crop, Husk for any other crop, and a Gabarito 800 letter on a Blush seal.
+**Colors.** The washes, line and seal colors come from the Crop icons table in [design-system.md](../../design-system.md): Ink line, white highlights, a wash per crop, Husk for any other crop, and a Gabarito 800 letter on a Blush seal.
 
 **Drawing it.** `DrawScope.drawCrop(art, topLeft, size, isPlanned)` scales the 48 grid to the target size. Planted: fills, then Ink outlines. Planned: no fills and dashed Ink outlines, with the dash scaled to size. Under 28 dp, detail and highlight layers are skipped. The `CropIcon(cropName, isPlanned, size)` composable is a `Canvas` that calls the same function. The seal draws its rings and measures its letter with the yard's existing `TextMeasurer`.
 
@@ -70,7 +70,7 @@ Anything else returns null and gets the letter seal. The seal's letter is the na
 | Planned | Soil | Dashed sketch |
 | Selected | Unchanged | 3 dp Ink ring, inset |
 
-How much of the icon shows depends on the square's size on screen, per the zoomed-out rule in [design-system.md](design-system.md):
+How much of the icon shows depends on the square's size on screen, per the zoomed-out rule in [design-system.md](../../design-system.md):
 
 | Square on screen | Planted | Planned |
 | --- | --- | --- |
@@ -96,7 +96,7 @@ Five PRs, each branched from the feature branch `claude/project-thread-bjybdh` (
 
 | PR | What ships | Main files | Sign-off |
 | --- | --- | --- | --- |
-| 1. Name and icon | "Garden Patch" label, adaptive and themed icon, lint suppression removed, decisions logged | `strings.xml`, `res/mipmap-anydpi`, `res/drawable`, `app/lint.xml`, `docs/decisions.md` | Designer |
+| 1. Name and icon | "Garden Patch" label, adaptive and themed icon, lint suppression removed, decisions logged | `strings.xml`, `res/mipmap-anydpi`, `res/drawable`, `app/lint.xml`, `docs/decisions/` | Designer |
 | 2. Theme | Gabarito, Heirloom color scheme and `GardenColors`, type roles, shapes, spacing, status-bar icons | `ui/theme`, `res/font`, `MainActivity` | Designer |
 | 3. Crop icons | `CropArt` and its 16 drawings, the seal, `CropIcon`, bed squares, sheets and History rows, bed culling | `ui/components`, `ui/yard/YardBedDrawing.kt`, `ui/planting`, `ui/history` | Designer, architect |
 | 4. Garden screen | Roma header with "My garden" and the summary, bottom tabs with the Brandywine pill, calyx before bed names, Ink toast, empty yard, edit-mode colors | `ui/yard`, `ui/app` | Designer |
@@ -114,7 +114,7 @@ Five PRs, each branched from the feature branch `claude/project-thread-bjybdh` (
 
 ## Decisions and open items
 
-No product questions are open. These engineering calls go into `docs/decisions.md` in PR 1.
+No product questions are open. These engineering calls go into `docs/decisions/` in PR 1.
 
 | Decision | Chosen | Rejected, and why |
 | --- | --- | --- |

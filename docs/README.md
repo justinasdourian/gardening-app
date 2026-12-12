@@ -1,0 +1,56 @@
+# Docs index
+
+Load only what the task needs. Sizes are approximate, so you can judge the cost before you open a file. The code, `decisions/` and `design-system.md` describe the app as it is now; `shipped/` is history.
+
+## Current reference
+
+| File | What it holds | When to read it |
+| --- | --- | --- |
+| [code-style.md](code-style.md) | Glossary, naming, structure, CI checks (7 KB) | Always loaded through `CLAUDE.md` |
+| [design-system.md](design-system.md) | Heirloom colors, type, icons, components, brand rules (9 KB) | Any UI or brand work |
+| [backlog.md](backlog.md) | Ideas out of scope for now, synced from the backlog doc (4 KB) | Planning the next feature |
+| [brand/heirloom/](brand/heirloom/) | Master SVGs: mark, wordmark, packet, launcher preview | Brand surfaces, README, store art |
+
+## Decisions
+
+One file per area, newest first. Log a decision in the file for the area it changes. See the [decisions index](decisions/README.md).
+
+| File | Area |
+| --- | --- |
+| [decisions/data.md](decisions/data.md) | Room schema, migrations, repository rules (8 KB) |
+| [decisions/yard-map.md](decisions/yard-map.md) | Map rendering, gestures, editing and removing beds (8 KB) |
+| [decisions/screens.md](decisions/screens.md) | App shell, bed grid, forms, notes, History (8 KB) |
+| [decisions/theme.md](decisions/theme.md) | How the theme and brand are built (6 KB) |
+| [decisions/project.md](decisions/project.md) | Stack, conventions, CI, signing, releases, roles, docs layout (6 KB) |
+| [decisions/design.md](decisions/design.md) | Approved design calls, logged by the designer (9 KB) |
+
+## In progress
+
+An approved feature's docs live on its feature branch in `in-progress/<feature>/`: `prd.md`, `tech-spec.md` and `design/`. None are on `main` right now.
+
+## Shipped
+
+Specs as approved when each feature was built. Later features may have changed what they describe, so check the decisions files before relying on one.
+
+| Feature | Docs |
+| --- | --- |
+| V1 bed grid | [PRD](shipped/v1/prd.md) |
+| Multiple beds and the yard map | [PRD](shipped/multi-bed/prd.md), [tech spec](shipped/multi-bed/tech-spec.md), [design](shipped/multi-bed/design/) |
+| Planting history | [PRD](shipped/history/prd.md), [tech spec](shipped/history/tech-spec.md), [design](shipped/history/design/) |
+| Trays and copy polish | [design](shipped/copy-form-polish/design/) |
+| Garden Patch restyle | [tech spec](shipped/restyle/tech-spec.md), [design](shipped/restyle/design/) (crop icon source: `CropIcon.dc.html`) |
+| Heirloom rebrand | [tech spec](shipped/heirloom/tech-spec.md), [design](shipped/heirloom/design/) |
+
+Design sources (`*.dc.html`) run 5 to 50 KB each. Open one only to port a drawing or check a detail.
+
+## Outside docs/
+
+| Path | What it holds |
+| --- | --- |
+| `CLAUDE.md` | Rules for every session, and where things go |
+| `.claude/agents/` | Roles: designer, architect, builder, organizer |
+| `.claude/skills/` | Repeatable jobs: design-proposal, tech-spec, ship-pr, verify-on-phone |
+| `scripts/check.ps1` | The quiet local build check |
+| `scripts/merge-feature-pr.ps1` | Merges a PR into a feature branch, never `main` |
+| `scripts/create-release-key.ps1` | Creates the release signing key (Justin runs it) |
+| `scripts/check-docs.py` | The docs layout check that CI runs |

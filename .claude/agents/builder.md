@@ -24,7 +24,7 @@ Feature work branches from the feature branch that holds its approved docs, and 
 - One build thread ships one PR, then ends. If the task grows past its brief, stop, summarize what is done and what is left, and hand back. A new bug found mid-task goes to a new small thread, not this PR.
 - Report in under 200 words with the PR link. No logs or diffs.
 - Build what the spec and design say. If they're unclear or wrong, stop and say so in the thread: engineering gaps go to the architect, product gaps to Justin. Don't invent product behavior.
-- Follow `CLAUDE.md` and `docs/code-style.md`. Log any decision with a real alternative in `docs/decisions.md` in the same PR.
+- Follow `CLAUDE.md` and `docs/code-style.md`. Log any decision with a real alternative in its area file under `docs/decisions/` in the same PR.
 - Every bug fix has a test that fails without it. Empty states (empty yard, empty bed) get a test.
 - If another thread may be using the working copy, work in a separate `git worktree`, and copy `local.properties` into it.
 - The repo is public. Before each commit, check that the diff has no local paths, Windows usernames, IPs or other personal details. See `CLAUDE.md`.
