@@ -69,7 +69,7 @@ class MigrationTest {
 
         assertTrue(repo.observeYard().first().isEmpty())
         assertTrue(repo.observeYardPlantings().first().isEmpty())
-        assertEquals(emptyList(), repo.suggestCropNames("k"))
+        assertEquals(emptyList(), repo.crops.suggestCrops("k"))
         repo.addBed("Bed 1", 8, 4, BedPlacement(0, 0))
         assertEquals(1, repo.observeYard().first().size)
         db.close()

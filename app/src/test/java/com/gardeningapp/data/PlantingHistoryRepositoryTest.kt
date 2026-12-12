@@ -32,7 +32,7 @@ class PlantingHistoryRepositoryTest : DatabaseTestBase() {
         crop: String = "Kale",
         on: LocalDate = april,
         notes: String? = null,
-    ): Long = repo.plant(bedId, row, 0, crop, plantedDate = on, notes = notes)
+    ): Long = repo.plant(bedId, row, 0, crop, plantedDate = on, notes = notes, seedPacketId = null)
 
     private suspend fun history(): List<HistoryEntry> = repo.observeHistory(today).first()
 
@@ -71,7 +71,7 @@ class PlantingHistoryRepositoryTest : DatabaseTestBase() {
     fun `updating a planting saves its notes with the other fields`() = runTest {
         val id = plant()
 
-        repo.updatePlanting(id, "Kale", null, 1, april, notes = "Slow to start")
+        repo.updatePlanting(id, "Kale", null, 1, april, notes = "Slow to start", seedPacketId = null)
 
         assertEquals("Slow to start", repo.getPlanting(id)?.notes)
     }

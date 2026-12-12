@@ -6,10 +6,13 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.gardeningapp.GardenApplication
+import com.gardeningapp.R
 import com.gardeningapp.data.BedPlacement
 import com.gardeningapp.data.BedSquare
 import com.gardeningapp.data.GardenRepository
 import com.gardeningapp.data.Planting
+import com.gardeningapp.data.SeedAmount
+import com.gardeningapp.data.SeedRepository
 import com.gardeningapp.data.YardCell
 import com.gardeningapp.ui.planting.Square
 import java.time.Clock
@@ -23,13 +26,15 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-class YardViewModel(private val repository: GardenRepository, private val clock: Clock) : ViewModel() {
+class YardViewModel(private val repository: GardenRepository, seeds: SeedRepository, private val clock: Clock) :
+    ViewModel() {
     private val today = MutableStateFlow(LocalDate.now(clock))
     private val overlay = MutableStateFlow<Overlay>(Overlay.None)
     private val mode = MutableStateFlow<YardMode>(YardMode.Garden)
     private val message = MutableStateFlow<YardMessage?>(null)
     private val editor = PlantingEditor(
         repository = repository,
+        seeds = seeds,
         scope = viewModelScope,
         overlay = overlay,
         message = message,
@@ -79,6 +84,21 @@ class YardViewModel(private val repository: GardenRepository, private val clock:
 
     init {
         viewModelScope.launch { decideWelcome() }
+        viewModelScope.launch { showAddBedTipOnce() }
+    }
+
+    /**
+     * Tells the user once, when the yard has a bed and nothing else is going on, that beds are added by pressing
+     * and holding open ground. Upgraders lose the Add button, so they see it too.
+     */
+    private suspend fun showAddBedTipOnce() {
+        if (repository.hasSeenAddBedTip.first()) return
+        uiState.first {
+            it.isLoaded && !it.isWelcoming && it.beds.isNotEmpty() && it.mode == YardMode.Garden &&
+                it.overlay == Overlay.None && it.message == null
+        }
+        repository.markAddBedTipSeen()
+        message.value = YardMessage(R.string.message_add_bed_tip)
     }
 
     /**
@@ -125,6 +145,12 @@ class YardViewModel(private val repository: GardenRepository, private val clock:
 
     fun updatePlantedDate(date: LocalDate) = editor.updatePlantedDate(date)
 
+    fun pickPacket(packetId: Long) = editor.pickPacket(packetId)
+
+    fun updateAmountLeft(amount: SeedAmount) = editor.updateAmountLeft(amount)
+
+    fun saveAmountLeft() = editor.saveAmountLeft()
+
     fun save() = editor.save()
 
     fun startClearing() = editor.startClearing()
@@ -141,13 +167,17 @@ class YardViewModel(private val repository: GardenRepository, private val clock:
 
     fun confirmClear() = editor.confirmClear()
 
-    fun startAddingBed() = bedEditor.startAdding()
+    fun startAdding(at: YardCell) = bedEditor.startAdding(at)
 
-    fun updateNewBedName(name: String) = bedEditor.updateNewBedName(name)
+    fun startAddingInOpenGround(near: YardCell) = bedEditor.startAddingInOpenGround(near)
 
-    fun updateNewBedSize(width: Int, length: Int) = bedEditor.updateNewBedSize(width, length)
+    fun moveAdding(placement: BedPlacement) = bedEditor.moveAdding(placement)
 
-    fun addBed(near: YardCell) = bedEditor.addBed(near)
+    fun resizeAdding(width: Int, length: Int) = bedEditor.resizeAdding(width, length)
+
+    fun cancelAdding() = bedEditor.cancelAdding()
+
+    fun confirmAdding() = bedEditor.confirmAdding()
 
     fun editBed(bedId: Long) = bedEditor.edit(bedId)
 
@@ -171,8 +201,12 @@ class YardViewModel(private val repository: GardenRepository, private val clock:
     fun removeBed() {
         when (val current = mode.value) {
             is YardMode.Editing -> bedRemover.startRemoving(current.bedId)
+
             is YardMode.Highlight -> bedRemover.startRemoving(current.bedId)
-            YardMode.Garden -> Unit
+
+            is YardMode.Adding,
+            YardMode.Garden,
+            -> Unit
         }
     }
 
@@ -186,7 +220,8 @@ class YardViewModel(private val repository: GardenRepository, private val clock:
         val Factory: ViewModelProvider.Factory = viewModelFactory {
             initializer {
                 val app = checkNotNull(this[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY])
-                YardViewModel((app as GardenApplication).repository, Clock.systemDefaultZone())
+                val garden = app as GardenApplication
+                YardViewModel(garden.repository, garden.seeds, Clock.systemDefaultZone())
             }
         }
     }

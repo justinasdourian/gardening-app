@@ -53,7 +53,7 @@ class HistoryViewModelTest : DatabaseTestBase() {
     fun clearViewModels() = viewModels.clear()
 
     private suspend fun plant(column: Int, crop: String, planted: LocalDate = today.minusDays(3)) {
-        repo.plant(bedId, 0, column, crop, variety = null, plantCount = 1, plantedDate = planted)
+        repo.plant(bedId, 0, column, crop, variety = null, plantCount = 1, plantedDate = planted, seedPacketId = null)
     }
 
     private suspend fun awaitState(predicate: (HistoryUiState) -> Boolean) = viewModel.uiState.first(predicate)

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Seeds tab states</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 2206px; height: 1032px; box-sizing: border-box; padding: 48px; background: #FFFFFF; font-family: Gabarito, system-ui, sans-serif; color: #2A1A22; display: flex; gap: 40px; align-items: flex-start">
+<div style="width: 390px; display: flex; flex-direction: column; gap: 12px">
+<div style="height: 80px; display: flex; flex-direction: column; gap: 4px"><h2 style="margin: 0; font-size: 20px; line-height: 26px; font-weight: 700">No seeds yet</h2><p style="margin: 0; font-size: 15px; line-height: 21px; color: #5E4D56">First visit. One action: add a packet.</p></div>
+<div style="width: 390px; height: 844px; border-radius: 28px; overflow: hidden; box-shadow: 0 0 0 1px #E3D3CC"><dc-import name="Main" start-empty="{{ true }}" hint-size="390px,844px"></dc-import></div>
+</div>
+<div style="width: 390px; display: flex; flex-direction: column; gap: 12px">
+<div style="height: 80px; display: flex; flex-direction: column; gap: 4px"><h2 style="margin: 0; font-size: 20px; line-height: 26px; font-weight: 700">Search finds used-up packets</h2><p style="margin: 0; font-size: 15px; line-height: 21px; color: #5E4D56">“Used up” instead of an amount: you had it, buy more.</p></div>
+<div style="width: 390px; height: 844px; border-radius: 28px; overflow: hidden; box-shadow: 0 0 0 1px #E3D3CC"><dc-import name="Main" start-query="lettuce" hint-size="390px,844px"></dc-import></div>
+</div>
+<div style="width: 390px; display: flex; flex-direction: column; gap: 12px">
+<div style="height: 80px; display: flex; flex-direction: column; gap: 4px"><h2 style="margin: 0; font-size: 20px; line-height: 26px; font-weight: 700">No match</h2><p style="margin: 0; font-size: 15px; line-height: 21px; color: #5E4D56">Offers to add what you searched for.</p></div>
+<div style="width: 390px; height: 844px; border-radius: 28px; overflow: hidden; box-shadow: 0 0 0 1px #E3D3CC"><dc-import name="Main" start-query="okra" hint-size="390px,844px"></dc-import></div>
+</div>
+<div style="width: 390px; display: flex; flex-direction: column; gap: 12px">
+<div style="height: 80px; display: flex; flex-direction: column; gap: 4px"><h2 style="margin: 0; font-size: 20px; line-height: 26px; font-weight: 700">A packet nobody planted from</h2><p style="margin: 0; font-size: 15px; line-height: 21px; color: #5E4D56">Amount saves on tap. Delete is allowed.</p></div>
+<div style="width: 390px; height: 844px; border-radius: 28px; overflow: hidden; box-shadow: 0 0 0 1px #E3D3CC"><dc-import name="Main" start-at="packet" hint-size="390px,844px"></dc-import></div>
+</div>
+<div style="width: 390px; display: flex; flex-direction: column; gap: 12px">
+<div style="height: 80px; display: flex; flex-direction: column; gap: 4px"><h2 style="margin: 0; font-size: 20px; line-height: 26px; font-weight: 700">A packet you planted from</h2><p style="margin: 0; font-size: 15px; line-height: 21px; color: #5E4D56">Shows its plantings. No delete; set Empty instead.</p></div>
+<div style="width: 390px; height: 844px; border-radius: 28px; overflow: hidden; box-shadow: 0 0 0 1px #E3D3CC"><dc-import name="Main" start-at="linked" hint-size="390px,844px"></dc-import></div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":2206,"height":1032}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

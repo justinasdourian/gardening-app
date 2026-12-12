@@ -4,12 +4,15 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.gardeningapp.R
+import com.gardeningapp.data.BedPlacement
 import com.gardeningapp.ui.planting.PlantingForm
 import com.gardeningapp.ui.planting.Square
 import com.gardeningapp.ui.theme.GardenTheme
@@ -28,6 +31,8 @@ class YardScreenTest {
     val composeRule = createComposeRule()
 
     private var addBedClicks = 0
+    private var addConfirms = 0
+    private val resizes = mutableListOf<Pair<Int, Int>>()
 
     @Test
     fun `leaving the screen drops its message, so it doesn't show again`() {
@@ -43,7 +48,6 @@ class YardScreenTest {
                             message = YardMessage(R.string.message_crop_cleared, "Garlic"),
                         ),
                         onSquareClick = {},
-                        onAddBedClick = {},
                         onMessageDismiss = { dismissals++ },
                         editCallbacks = BedEditCallbacks.None,
                         overlayCallbacks = YardOverlayCallbacks.None,
@@ -75,7 +79,7 @@ class YardScreenTest {
     @Test
     // Real text widths; the default mode measures every character as one pixel.
     @GraphicsMode(GraphicsMode.Mode.NATIVE)
-    fun `a toast leaves the zoom controls uncovered`() {
+    fun `a toast leaves the fit all button uncovered`() {
         // Long enough to fill the toast's width, so the text's right edge stands for the toast's.
         val message = YardMessage(R.string.message_bed_archived, "The long bed along the back fence")
         showYard(YardPreviewData.state.copy(message = message))
@@ -96,9 +100,12 @@ class YardScreenTest {
                 YardScreen(
                     state = state,
                     onSquareClick = {},
-                    onAddBedClick = { addBedClicks++ },
                     onMessageDismiss = {},
-                    editCallbacks = BedEditCallbacks.None,
+                    editCallbacks = BedEditCallbacks.None.copy(
+                        onStartAdding = { addBedClicks++ },
+                        onConfirmAdding = { addConfirms++ },
+                        onResizeAdding = { width, length -> resizes += width to length },
+                    ),
                     overlayCallbacks = YardOverlayCallbacks.None,
                 )
             }
@@ -136,24 +143,6 @@ class YardScreenTest {
         composeRule.onNodeWithContentDescription("Garlic bed, 4 by 8 feet, 7 crops").assertExists()
         composeRule.onNodeWithContentDescription("Herbs, 2 by 6 feet, 2 crops").assertExists()
         composeRule.onNodeWithContentDescription("Bed 3, 3 by 3 feet, 0 crops").assertExists()
-    }
-
-    @Test
-    fun `the add bed button asks to add a bed`() {
-        showYard()
-
-        composeRule.onNodeWithText("Add bed", useUnmergedTree = true).performClick()
-
-        assertEquals(1, addBedClicks)
-    }
-
-    @Test
-    fun `the zoom controls are labeled`() {
-        showYard()
-
-        composeRule.onNodeWithContentDescription("Zoom in").assertIsDisplayed()
-        composeRule.onNodeWithContentDescription("Zoom out").assertIsDisplayed()
-        composeRule.onNodeWithContentDescription("Fit all beds").assertIsDisplayed()
     }
 
     @Test
@@ -256,18 +245,49 @@ class YardScreenTest {
         composeRule.onNodeWithText("Planned · in 21 days").assertIsDisplayed()
     }
 
-    @Test
-    fun `the add bed sheet shows the name and size`() {
-        val state = YardPreviewData.state.copy(overlay = Overlay.AddBed(AddBedForm(name = "Bed 4")))
+    private val adding = YardMode.Adding(BedPlacement(40, 40), rowCount = 8, columnCount = 4, name = "Bed 4")
 
-        showYard(state)
+    @Test
+    fun `adding a bed shows a panel with the sizes and an Add button that names the bed`() {
+        showYard(YardPreviewData.state.copy(mode = adding))
 
         composeRule.onNodeWithText("Add a bed").assertIsDisplayed()
-        composeRule.onNodeWithText("4 × 8 ft · 32 squares").assertIsDisplayed()
+        composeRule.onNodeWithText("Add Bed 4 here").assertIsEnabled()
+        composeRule.onNodeWithText("Beds can't overlap", substring = true).assertDoesNotExist()
+        composeRule.onNodeWithText("Add Bed 4 here").performClick()
+        assertEquals(1, addConfirms)
     }
 
     @Test
-    fun `editing a bed shows its tray, hides the add button and offers Done`() {
+    fun `an outline over another bed turns Add off and says why`() {
+        val over = adding.copy(placement = YardPreviewData.beds.first().placement)
+
+        showYard(YardPreviewData.state.copy(mode = over))
+
+        composeRule.onNodeWithText("Add Bed 4 here").assertIsNotEnabled()
+        composeRule.onNodeWithText("Beds can't overlap", substring = true).assertIsDisplayed()
+    }
+
+    @Test
+    fun `the size steppers resize the outline`() {
+        showYard(YardPreviewData.state.copy(mode = adding))
+
+        composeRule.onNodeWithContentDescription("Wider").performClick()
+
+        assertEquals(listOf(5 to 8), resizes)
+    }
+
+    @Test
+    fun `the garden has no add button, only fit all`() {
+        showYard()
+
+        composeRule.onNodeWithText("Add bed").assertDoesNotExist()
+        composeRule.onNodeWithContentDescription("Zoom in").assertDoesNotExist()
+        composeRule.onNodeWithContentDescription("Fit all beds").assertIsDisplayed()
+    }
+
+    @Test
+    fun `editing a bed shows its tray, and offers Done`() {
         showYard(YardPreviewData.state.copy(mode = YardMode.Editing(bedId = 1)))
 
         composeRule.onNodeWithText("Edit bed").assertIsDisplayed()
@@ -276,7 +296,6 @@ class YardScreenTest {
         composeRule.onNodeWithText("Rotate").assertIsDisplayed()
         composeRule.onNodeWithText("Rename").assertIsDisplayed()
         composeRule.onNodeWithText("Done").assertIsDisplayed()
-        composeRule.onNodeWithText("Add bed").assertDoesNotExist()
     }
 
     @Test

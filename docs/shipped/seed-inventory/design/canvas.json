@@ -1,0 +1,104 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-12T04:59:33Z"
+ },
+ "title": "Seed inventory design proposal",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Prototype: Seeds tab",
+   "is_interactive": true
+  },
+  "Planting.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Prototype: planting from seeds, adding a bed",
+   "is_interactive": true
+  },
+  "SeedsStates.dc.html": {
+   "x": 0,
+   "y": 1270,
+   "w": 2206,
+   "h": 1032,
+   "title": "Seeds tab states"
+  },
+  "FormStates.dc.html": {
+   "x": 0,
+   "y": 2650,
+   "w": 2206,
+   "h": 1032,
+   "title": "Adding packets and renaming"
+  },
+  "MapStates.dc.html": {
+   "x": 0,
+   "y": 4030,
+   "w": 2206,
+   "h": 1032,
+   "title": "Planting from seeds and adding beds"
+  },
+  "Large.dc.html": {
+   "x": 0,
+   "y": 5410,
+   "w": 1776,
+   "h": 1032,
+   "title": "Largest font size"
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "Planting.dc.html",
+  "SeedsStates.dc.html",
+  "FormStates.dc.html",
+  "MapStates.dc.html",
+  "Large.dc.html"
+ ],
+ "notes": {
+  "links": {
+   "x": 2440,
+   "y": 0,
+   "w": 400,
+   "fill": "green",
+   "text": "Approved 2026-12-12 with its PRD and tech spec\n\nPRD: https://claude.ai/artifact/5Eb6pau2JByknXoa1BbW55\n\nTech spec: https://claude.ai/artifact/AXY2U2GCdkdyoPGqYgK6z4"
+  },
+  "title": {
+   "x": 0,
+   "y": -300,
+   "text": "Seed inventory · design proposal",
+   "kind": "title1",
+   "maxW": 2200
+  },
+  "calls": {
+   "x": 940,
+   "y": 0,
+   "w": 460,
+   "fill": "orange",
+   "text": "Design calls\n\n1. Tabs run Seeds, Garden, History, in the order a season goes; Garden still opens first. History's clock becomes a garden journal, since History is the record of each planting and its notes. One row per packet under its crop heading: variety, year and age, source, and the amount on the right.\n2. Amount is one four-step picker (Full, Some, Low, Empty) in the form, the packet sheet and after planting. A tap saves it. Rows show the word plus three seeds, filled for how much is left, and \"about 15 left\" when the seed count is known (Some is half, Low a fifth).\n3. Used-up packets drop off the list. A line at the bottom says how many are hidden. Search still finds them, tagged \"Used up\".\n4. Tapping a packet opens a sheet: amount, the plantings it went into (bed and planted date, a Growing tag while in the ground, tap for History details), notes, Edit. Delete shows only when nothing was planted from it. Otherwise a line says to set it to Empty.\n5. \"Add packet\" floats at the bottom center, above the tabs, in thumb reach. It opens a full-screen form with Save and \"Save and add another\", which keeps year and source for the next packet.\n6. Names match what you already have as you type, so \"tomato\" saves as Tomato.\n7. A pencil on the crop sheet renames the crop everywhere. Variety rows open their packet; change the variety in Edit packet, and if other packets or plantings use that name, it asks: rename everywhere, or just this packet. A variety with no packet opens its History details, which has rename. Renaming onto a name you have is blocked, with the reason.\n8. The planting form shows \"From your seeds\" under Crop: that crop's packets, minus used-up ones. Picking one fills the variety and links it. After Save, \"How much is left?\" opens at the packet's current amount, with Skip. It asks once per packet per day, and not for planned plantings.\n9. The map's Add bed button is gone. Press and hold open ground: an outline appears there and Add a bed opens. Drag the outline to move it, and the size steppers resize it live. It turns red if it would overlap, and the sheet says to drag it or make it smaller. Hold a bed to edit it, hold ground to add one. After the first bed, a one-time tip says so.\n10. The map drops its + and − buttons. Zoom with pinch, or double-tap and drag with one finger. One Fit all beds button stays, for one-handed use and TalkBack."
+  },
+  "rejected": {
+   "x": 1480,
+   "y": 0,
+   "w": 400,
+   "fill": "gray",
+   "text": "Rejected\n\n- A slider or percent for amount: nobody knows it that precisely.\n- One row per variety with a packet count: hides the year, which is what tells you a packet is getting old.\n- A Rename button on every variety row: repetitive. Editing the packet gets there, and asks how far the rename reaches.\n- Asking how much is left inside the planting form: a second decision mid-planting. A short follow-up sheet is easier to skip.\n- Adding the bed somewhere else and making you drag it: the press already says where."
+  },
+  "questions": {
+   "x": 1960,
+   "y": 0,
+   "w": 400,
+   "fill": "blue",
+   "text": "Decided by Justin\n\n1. \"How much is left?\" asks once per packet per day, so planting eight carrot squares prompts once.\n2. No prompt for planned plantings. You update the amount from Seeds when you sow.\n3. \"Save and add another\" keeps year and source for the next packet."
+  }
+ },
+ "designSystems": []
+}

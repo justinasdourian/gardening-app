@@ -1,8 +1,12 @@
 package com.gardeningapp.ui.yard
 
 import com.gardeningapp.R
+import com.gardeningapp.data.CropNames
 import com.gardeningapp.data.GardenRepository
 import com.gardeningapp.data.Planting
+import com.gardeningapp.data.SeedAmount
+import com.gardeningapp.data.SeedPacket
+import com.gardeningapp.data.SeedRepository
 import com.gardeningapp.data.SquareOccupiedException
 import com.gardeningapp.data.limitNotes
 import com.gardeningapp.ui.planting.PlantingForm
@@ -14,6 +18,7 @@ import java.time.LocalDate
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -24,6 +29,7 @@ import kotlinx.coroutines.launch
  */
 class PlantingEditor(
     private val repository: GardenRepository,
+    private val seeds: SeedRepository,
     private val scope: CoroutineScope,
     private val overlay: MutableStateFlow<Overlay>,
     private val message: MutableStateFlow<YardMessage?>,
@@ -51,8 +57,10 @@ class PlantingEditor(
                 cropName = planting.cropName,
                 variety = planting.variety.orEmpty(),
                 plantCount = planting.plantCount,
+                seedPacketId = planting.seedPacketId,
             ),
         )
+        loadSuggestions()
     }
 
     /** Editing returns to the details sheet. Planting closes, since there is nothing to show. */
@@ -62,12 +70,18 @@ class PlantingEditor(
     }
 
     fun updateCropName(cropName: String) {
-        updateForm { it.copy(cropName = cropName, errorRes = null) }
+        updateForm { it.copy(cropName = cropName, errorRes = null).withPickChecked() }
         loadSuggestions()
     }
 
     fun updateVariety(variety: String) {
-        updateForm { it.copy(variety = variety) }
+        updateForm { it.copy(variety = variety).withPickChecked() }
+        loadSuggestions()
+    }
+
+    /** Picks a packet from "From your seeds", or unpicks it when it's already the pick. */
+    fun pickPacket(packetId: Long) {
+        updateForm { it.withPacketPicked(packetId) }
         loadSuggestions()
     }
 
@@ -81,7 +95,7 @@ class PlantingEditor(
         scope.launch {
             try {
                 savePlanting(form)
-                overlay.value = if (form.isEditing) Overlay.Details(form.square) else Overlay.None
+                overlay.value = if (form.isEditing) Overlay.Details(form.square) else amountFollowUp(form)
             } catch (e: SquareOccupiedException) {
                 failSave(R.string.error_square_occupied)
             } catch (e: IllegalArgumentException) {
@@ -170,16 +184,50 @@ class PlantingEditor(
                 variety = form.variety,
                 plantCount = form.plantCount,
                 plantedDate = form.plantedDate,
+                seedPacketId = form.seedPacketId,
             )
         } else {
+            val existing = repository.getPlanting(form.editingPlantingId)
             repository.updatePlanting(
                 plantingId = form.editingPlantingId,
                 cropName = form.cropName,
                 variety = form.variety,
                 plantCount = form.plantCount,
                 plantedDate = form.plantedDate,
-                notes = repository.getPlanting(form.editingPlantingId)?.notes,
+                notes = existing?.notes,
+                seedPacketId = form.seedPacketId,
             )
+        }
+    }
+
+    /**
+     * "How much is left?" for the packet just planted from, at most once per packet per day and never for a
+     * planned planting. Counts as asked once shown, so skipping it for one square skips it for the rest of the day.
+     */
+    private suspend fun amountFollowUp(form: PlantingForm): Overlay {
+        val packetId = form.seedPacketId
+        if (packetId == null || form.plantedDate > today() || !seeds.claimAmountPrompt(packetId, today())) {
+            return Overlay.None
+        }
+        val packet = seeds.observePacket(packetId).first() ?: return Overlay.None
+        return Overlay.AmountLeft(packet, packet.amount)
+    }
+
+    fun updateAmountLeft(amount: SeedAmount) {
+        overlay.update { if (it is Overlay.AmountLeft) it.copy(selected = amount) else it }
+    }
+
+    fun saveAmountLeft() {
+        val left = overlay.value as? Overlay.AmountLeft ?: return
+        overlay.value = Overlay.None
+        if (left.selected != left.packet.amount) {
+            scope.launch {
+                try {
+                    seeds.setAmount(left.packet.id, left.selected)
+                } catch (e: IllegalArgumentException) {
+                    // The packet was deleted from the Seeds tab meanwhile, so there is nothing to update.
+                }
+            }
         }
     }
 
@@ -192,20 +240,31 @@ class PlantingEditor(
         suggestionJob = scope.launch {
             val cropName = form.cropName.trim()
             val variety = form.variety.trim()
-            val crops = repository.suggestCropNames(cropName)
-                .filterNot { it.equals(cropName, ignoreCase = true) }
+            val crops = repository.crops.suggestCrops(cropName)
+                .filterNot { it.name.equals(cropName, ignoreCase = true) }
+            val packets = packetsFor(form, cropName)
             val varieties = if (cropName.isEmpty()) {
                 emptyList()
             } else {
-                repository.suggestVarieties(cropName, variety).filterNot { it.equals(variety, ignoreCase = true) }
+                repository.crops.suggestVarieties(cropName, variety).filterNot { it.equals(variety, ignoreCase = true) }
             }
             updateForm {
                 it.copy(
                     cropSuggestions = crops.take(MAX_SUGGESTIONS),
                     varietySuggestions = varieties.take(MAX_SUGGESTIONS),
+                    packets = packets,
                 )
             }
         }
+    }
+
+    /** The crop's usable packets, plus the one [form] is linked to even if it's used up, newest year first. */
+    private suspend fun packetsFor(form: PlantingForm, cropName: String): List<SeedPacket> {
+        val usable = seeds.packetsFor(cropName)
+        val linked = form.seedPacketId?.takeIf { id -> usable.none { it.id == id } }
+            ?.let { seeds.observePacket(it).first() }
+            ?.takeIf { CropNames.key(it.cropName) == CropNames.key(cropName) }
+        return usable + listOfNotNull(linked)
     }
 
     private fun detailsPlanting(): Planting? = (overlay.value as? Overlay.Details)?.let { plantingAt(it.square) }

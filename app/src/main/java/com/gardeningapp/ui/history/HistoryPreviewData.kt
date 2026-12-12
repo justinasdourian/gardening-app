@@ -42,6 +42,7 @@ internal object HistoryPreviewData {
             removedDate = LocalDate.of(2027, 9, 18),
             notes = "Huge crop until blight hit in late August.\n\nGrow again, but give it more air.",
             isCanceled = false,
+            seedPacketId = null,
         ),
         bedName = "Back fence",
     )

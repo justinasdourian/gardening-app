@@ -5,6 +5,7 @@ import com.gardeningapp.data.Bed
 import com.gardeningapp.data.BedSquare
 import com.gardeningapp.data.YardCell
 import com.gardeningapp.data.YardGeometry
+import com.gardeningapp.data.YardRect
 import kotlin.math.floor
 
 /** What a touch landed on: a bed's name tag, or one of its squares. */
@@ -64,10 +65,16 @@ private fun squareAt(bed: Bed, view: YardView, point: Offset, reach: Float): Yar
 
 /** True when [point], in map pixels, is anywhere over [bed], its frame included. */
 fun isOverBed(bed: Bed, view: YardView, point: Offset, minFramePadding: Float): Boolean =
-    isWithin(bed, view, point, framePadding(view.zoom, minFramePadding))
+    isOverFootprint(bed.footprint, view, point, minFramePadding)
 
-private fun isWithin(bed: Bed, view: YardView, point: Offset, reach: Float): Boolean {
-    val footprint = bed.footprint
+/** True when [point], in map pixels, is over [footprint], its frame included. */
+fun isOverFootprint(footprint: YardRect, view: YardView, point: Offset, minFramePadding: Float): Boolean =
+    isWithin(footprint, view, point, framePadding(view.zoom, minFramePadding))
+
+private fun isWithin(bed: Bed, view: YardView, point: Offset, reach: Float): Boolean =
+    isWithin(bed.footprint, view, point, reach)
+
+private fun isWithin(footprint: YardRect, view: YardView, point: Offset, reach: Float): Boolean {
     val local = point - view.offset
     return local.x >= footprint.left * view.zoom - reach &&
         local.x < footprint.right * view.zoom + reach &&

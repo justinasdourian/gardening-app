@@ -6,6 +6,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.gardeningapp.data.HistoryEntry
+import com.gardeningapp.ui.seeds.SeedsPreviewData
 import com.gardeningapp.ui.theme.GardenTheme
 import java.time.LocalDate
 import kotlin.test.assertEquals
@@ -66,5 +67,63 @@ class HistoryDetailsScreenTest {
         composeRule.onNodeWithText("154 days").assertIsDisplayed()
         composeRule.onNodeWithText("Add notes").assertExists()
         composeRule.onNodeWithText("Write how much it produced", substring = true).assertExists()
+    }
+
+    @Test
+    fun `a crop and variety that can be renamed show pencils that report their presses`() {
+        var renamed = emptyList<String>()
+        composeRule.setContent {
+            GardenTheme {
+                HistoryDetailsScreen(
+                    entry = HistoryPreviewData.entry,
+                    today = LocalDate.of(2027, 10, 4),
+                    onBack = {},
+                    onNotesClick = {},
+                    onRenameCrop = { renamed = renamed + "crop" },
+                    onRenameVariety = { renamed = renamed + "variety" },
+                )
+            }
+        }
+
+        composeRule.onNodeWithContentDescription("Rename Tomato").performClick()
+        composeRule.onNodeWithContentDescription("Rename Cherokee Purple").performClick()
+
+        assertEquals(listOf("crop", "variety"), renamed)
+    }
+
+    @Test
+    fun `without a rename there are no pencils`() {
+        show(HistoryPreviewData.entry)
+
+        composeRule.onNodeWithContentDescription("Rename Tomato").assertDoesNotExist()
+    }
+
+    @Test
+    fun `the packet a planting came from shows as a Seeds row that opens it`() {
+        var opened = 0
+        composeRule.setContent {
+            GardenTheme {
+                HistoryDetailsScreen(
+                    entry = HistoryPreviewData.entry,
+                    today = LocalDate.of(2027, 10, 4),
+                    onBack = {},
+                    onNotesClick = {},
+                    seedPacket = SeedsPreviewData.packets.first(),
+                    onOpenPacket = { opened++ },
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("Seeds").assertIsDisplayed()
+        composeRule.onNodeWithText("Sungold · 2025").performClick()
+
+        assertEquals(1, opened)
+    }
+
+    @Test
+    fun `a planting from no packet has no Seeds row`() {
+        show(HistoryPreviewData.entry)
+
+        composeRule.onNodeWithText("Seeds").assertDoesNotExist()
     }
 }

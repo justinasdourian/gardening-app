@@ -8,3 +8,12 @@ fun limitNotes(text: String): String {
     if (notesLength(text) <= GardenRepository.MAX_NOTES_LENGTH) return text
     return text.substring(0, text.offsetByCodePoints(0, GardenRepository.MAX_NOTES_LENGTH))
 }
+
+/** Trailing whitespace trimmed, blank as null, line breaks kept. */
+internal fun cleanNotes(raw: String?): String? {
+    val notes = raw?.trimEnd()?.takeIf { it.isNotBlank() } ?: return null
+    require(notesLength(notes) <= GardenRepository.MAX_NOTES_LENGTH) {
+        "Notes can't be longer than ${GardenRepository.MAX_NOTES_LENGTH} characters"
+    }
+    return notes
+}

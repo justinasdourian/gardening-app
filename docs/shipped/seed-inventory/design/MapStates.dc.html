@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Planting from seeds and adding beds</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 2206px; height: 1032px; box-sizing: border-box; padding: 48px; background: #FFFFFF; font-family: Gabarito, system-ui, sans-serif; color: #2A1A22; display: flex; gap: 40px; align-items: flex-start">
+<div style="width: 390px; display: flex; flex-direction: column; gap: 12px">
+<div style="height: 80px; display: flex; flex-direction: column; gap: 4px"><h2 style="margin: 0; font-size: 20px; line-height: 26px; font-weight: 700">Planting offers your packets</h2><p style="margin: 0; font-size: 15px; line-height: 21px; color: #5E4D56">Only packets for that crop, used-up ones left out.</p></div>
+<div style="width: 390px; height: 844px; border-radius: 28px; overflow: hidden; box-shadow: 0 0 0 1px #E3D3CC"><dc-import name="Planting" start-at="plant" hint-size="390px,844px"></dc-import></div>
+</div>
+<div style="width: 390px; display: flex; flex-direction: column; gap: 12px">
+<div style="height: 80px; display: flex; flex-direction: column; gap: 4px"><h2 style="margin: 0; font-size: 20px; line-height: 26px; font-weight: 700">Then: how much is left?</h2><p style="margin: 0; font-size: 15px; line-height: 21px; color: #5E4D56">Starts at the packet’s current amount. Skip is fine.</p></div>
+<div style="width: 390px; height: 844px; border-radius: 28px; overflow: hidden; box-shadow: 0 0 0 1px #E3D3CC"><dc-import name="Planting" start-at="left" hint-size="390px,844px"></dc-import></div>
+</div>
+<div style="width: 390px; display: flex; flex-direction: column; gap: 12px">
+<div style="height: 80px; display: flex; flex-direction: column; gap: 4px"><h2 style="margin: 0; font-size: 20px; line-height: 26px; font-weight: 700">Press and hold open ground</h2><p style="margin: 0; font-size: 15px; line-height: 21px; color: #5E4D56">An outline appears where you pressed. Drag to move it.</p></div>
+<div style="width: 390px; height: 844px; border-radius: 28px; overflow: hidden; box-shadow: 0 0 0 1px #E3D3CC"><dc-import name="Planting" start-at="add" hint-size="390px,844px"></dc-import></div>
+</div>
+<div style="width: 390px; display: flex; flex-direction: column; gap: 12px">
+<div style="height: 80px; display: flex; flex-direction: column; gap: 4px"><h2 style="margin: 0; font-size: 20px; line-height: 26px; font-weight: 700">Pressed too close to a bed</h2><p style="margin: 0; font-size: 15px; line-height: 21px; color: #5E4D56">Red outline, Add is off. Drag it or make it smaller.</p></div>
+<div style="width: 390px; height: 844px; border-radius: 28px; overflow: hidden; box-shadow: 0 0 0 1px #E3D3CC"><dc-import name="Planting" start-at="overlap" hint-size="390px,844px"></dc-import></div>
+</div>
+<div style="width: 390px; display: flex; flex-direction: column; gap: 12px">
+<div style="height: 80px; display: flex; flex-direction: column; gap: 4px"><h2 style="margin: 0; font-size: 20px; line-height: 26px; font-weight: 700">After the first bed</h2><p style="margin: 0; font-size: 15px; line-height: 21px; color: #5E4D56">One-time tip, since there is no Add button.</p></div>
+<div style="width: 390px; height: 844px; border-radius: 28px; overflow: hidden; box-shadow: 0 0 0 1px #E3D3CC"><dc-import name="Planting" start-at="hint" hint-size="390px,844px"></dc-import></div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":2206,"height":1032}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

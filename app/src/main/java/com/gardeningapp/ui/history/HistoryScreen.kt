@@ -24,6 +24,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.gardeningapp.R
 import com.gardeningapp.ui.components.HeirloomMark
+import com.gardeningapp.ui.components.SearchField
 import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.theme.Spacing
 
@@ -49,7 +50,7 @@ fun HistoryScreen(
                     style = MaterialTheme.typography.headlineLarge,
                     modifier = Modifier.padding(horizontal = Spacing.ExtraSmall),
                 )
-                if (state.hasHistory) HistorySearchField(state.query, onQueryChange)
+                if (state.hasHistory) SearchField(state.query, onQueryChange, stringResource(R.string.history_search))
             }
             when {
                 !state.isLoaded -> Unit
