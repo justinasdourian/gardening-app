@@ -70,7 +70,7 @@ class SeedsViewModelTest : DatabaseTestBase() {
     fun `searching narrows the list and shows used-up packets`() = runTest {
         addPacket("Tomato", "Sungold")
         addPacket("Lettuce", "Little Gem", SeedAmount.Empty)
-        awaitState { it.hasPackets }
+        seeds.observePackets().first { it.size == 2 }
 
         viewModel.updateQuery("gem")
         val state = awaitState { it.query == "gem" }
