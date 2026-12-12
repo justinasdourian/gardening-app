@@ -1,6 +1,6 @@
 # Heirloom design system
 
-Approved by Justin on 2026-12-06. Brand added 2026-12-10 ([brand package](https://claude.ai/artifact/D7LM9gfysZDMhzQPehWSum), source in [design/heirloom](design/heirloom/FirstRun.dc.html)). Canvas: [Heirloom system](https://claude.ai/artifact/TQJUvtwttARkcTs1wuWzKS). Source: [design/visual-identity](design/visual-identity/Foundations.dc.html). The decisions behind it are logged in [design-decisions.md](design-decisions.md). The build plans are in [tech-spec-restyle.md](tech-spec-restyle.md) and [tech-spec-heirloom.md](tech-spec-heirloom.md).
+Approved by Justin on 2026-12-06. Brand added 2026-12-10 ([brand package](https://claude.ai/artifact/D7LM9gfysZDMhzQPehWSum), source in [design/heirloom](shipped/heirloom/design/FirstRun.dc.html)). Canvas: [Heirloom system](https://claude.ai/artifact/TQJUvtwttARkcTs1wuWzKS). Source: [design/visual-identity](shipped/restyle/design/Foundations.dc.html). The decisions behind it are logged in [design-decisions.md](decisions/design.md). The build plans are in [tech-spec-restyle.md](shipped/restyle/tech-spec.md) and [tech-spec-heirloom.md](shipped/heirloom/tech-spec.md).
 
 The app is named **Heirloom**. The look is a whole tomato patch of color on clean white paper, with friendly round type, said plainly. Personality comes from the crops and the colors, not from decoration.
 

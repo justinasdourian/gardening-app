@@ -1,12 +1,12 @@
 # Tech spec: Planting history
 
-Status: Approved · Owner: Justin · Last updated: 2026-12-06
+Status: Shipped · Owner: Justin · Last updated: 2026-12-06
 
 ## Summary
 
 Planting history ships on schema v3, which adds three columns to `plantings`: notes, a canceled flag and the bed's name at clearing. The migration keeps all data. The app gets a two-tab shell (Garden, History) without a navigation library, and History is a new feature package that reads one repository query. Four build PRs; the first changes no UI.
 
-This spec implements the [planting history PRD](prd-history.md) and follows the approved [design](https://claude.ai/artifact/GA67zhQtwR477yEXXagyja) (repo source: [docs/design/planting-history](design/planting-history/Main.dc.html)). Engineering calls here go into `docs/decisions.md` in the first build PR.
+This spec implements the [planting history PRD](prd.md) and follows the approved [design](https://claude.ai/artifact/GA67zhQtwR477yEXXagyja) (repo source: [docs/shipped/history/design](design/Main.dc.html)). Engineering calls here go into `docs/decisions/` in the first build PR.
 
 ## Data model (schema v3)
 

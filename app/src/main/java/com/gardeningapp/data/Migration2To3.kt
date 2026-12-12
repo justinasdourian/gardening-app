@@ -6,7 +6,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 /**
  * Adds planting history: notes, a canceled flag and the bed's name at clearing. Every cleared planting gets
  * its bed's current name, the best name known. Plantings removed the day they were planted are marked canceled,
- * because before this version a canceled plan and a same-day pull looked the same; see docs/decisions.md.
+ * because before this version a canceled plan and a same-day pull looked the same; see docs/decisions/data.md.
  */
 internal val MIGRATION_2_3 = object : Migration(2, 3) {
     override fun migrate(db: SupportSQLiteDatabase) {

@@ -1,12 +1,12 @@
 # Multi-bed tech spec
 
-Status: Approved · Owner: Justin · Last updated: 2026-12-05
+Status: Shipped · Owner: Justin · Last updated: 2026-12-05
 
 ## Summary
 
 The yard map ships as one screen drawn over a schema v2 that adds a yard position, a rotation and an archived date to each bed. The repository enforces every PRD limit (size, 20 active beds, no overlap, removal only when empty) in a transaction, and a small pure-Kotlin geometry module does all coordinate math so it can be unit tested without Android.
 
-This spec implements the approved [Multi-bed PRD](prd-multi-bed.md) and the approved [yard map design](https://claude.ai/artifact/1pNL5NboT1FY8zqX7oVaDE) (repo source: [design/yard-map](design/yard-map/Main.dc.html)). Engineering decisions here go into `docs/decisions.md` in the first build PR.
+This spec implements the approved [Multi-bed PRD](prd.md) and the approved [yard map design](https://claude.ai/artifact/1pNL5NboT1FY8zqX7oVaDE) (repo source: [design/yard-map](design/Main.dc.html)). Engineering decisions here go into `docs/decisions/` in the first build PR.
 
 ## Data model
 

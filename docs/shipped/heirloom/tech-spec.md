@@ -1,10 +1,10 @@
 # Tech spec: Heirloom rebrand
 
-Status: Approved · Owner: Justin · Last updated: 2026-12-11 · Review doc: [Heirloom rebrand: tech spec](https://claude.ai/artifact/VYasRGi6YACyKCTA95Kt9r)
+Status: Shipped · Owner: Justin · Last updated: 2026-12-11 · Review doc: [Heirloom rebrand: tech spec](https://claude.ai/artifact/VYasRGi6YACyKCTA95Kt9r)
 
 ## Summary
 
-The app becomes Heirloom. This spec ships the approved [brand package](https://claude.ai/artifact/D7LM9gfysZDMhzQPehWSum): the name, a new adaptive launcher icon, an animated system splash, a one-time welcome on first launch, and a 700 weight cap. The motion follows the FirstRun and Splash artboards on the [logo canvas](https://claude.ai/artifact/NJ7nm8UPewEZVAGFJAhTGF), whose source is in [design/heirloom](design/heirloom/FirstRun.dc.html). The design system is [design-system.md](design-system.md).
+The app becomes Heirloom. This spec ships the approved [brand package](https://claude.ai/artifact/D7LM9gfysZDMhzQPehWSum): the name, a new adaptive launcher icon, an animated system splash, a one-time welcome on first launch, and a 700 weight cap. The motion follows the FirstRun and Splash artboards on the [logo canvas](https://claude.ai/artifact/NJ7nm8UPewEZVAGFJAhTGF), whose source is in [design/heirloom](design/FirstRun.dc.html). The design system is [design-system.md](../../design-system.md).
 
 There is no schema change. Four build PRs, each shippable on its own, on the feature branch `claude/project-thread-sq9wsp`.
 
@@ -152,17 +152,17 @@ Each PR branches from the feature branch and merges back into it. The designer s
 
 On approval, the docs PR to the feature branch holds:
 
-- This spec as `docs/tech-spec-heirloom.md`.
+- This spec as `docs/shipped/heirloom/tech-spec.md`.
 - The `design-system.md` edits.
 - The `design-decisions.md` entry.
-- The canvas source under `docs/design/heirloom/`.
+- The canvas source under `docs/shipped/heirloom/design/`.
 - The backlog sync.
 
 There's no PRD for this feature. The brand package stands in, and the spec links it.
 
 ## Decisions logged
 
-These go in `docs/decisions.md` in PR 1:
+These go in `docs/decisions/` in PR 1:
 
 - Keep the package id, key alias and the garden-named classes.
 - Rename the theme style.

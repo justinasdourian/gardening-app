@@ -3,7 +3,7 @@ package com.gardeningapp.ui.components
 import androidx.compose.ui.graphics.Color
 import com.gardeningapp.ui.theme.CropPalette
 
-// The 16 drawn crops, ported by hand from docs/design/visual-identity/CropIcon.dc.html in its drawing order.
+// The 16 drawn crops, ported by hand from docs/shipped/restyle/design/CropIcon.dc.html in its drawing order.
 // Circles and ellipses are written as paths. Widths are in crop grid units.
 
 internal val cropDrawings: List<CropArt> by lazy {
