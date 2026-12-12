@@ -54,4 +54,50 @@ class YardViewportTest {
         assertEquals(middle.x, viewport.toYard(Offset(200f, 500f)).x, absoluteTolerance = 0.01f)
         assertEquals(middle.y, viewport.toYard(Offset(200f, 500f)).y, absoluteTolerance = 0.01f)
     }
+
+    private fun portraitViewport(bounds: YardRect) = YardViewport().apply {
+        resizeTo(IntSize(400, 1000))
+        configure(bounds, maxZoom = 200f, insets = Rect.Zero)
+    }
+
+    @Test
+    fun `a lone bed can be zoomed out until the narrow side shows 40 feet of yard`() {
+        val viewport = portraitViewport(tall)
+
+        viewport.transformBy(Offset.Zero, Offset.Zero, zoomFactor = 0.001f)
+
+        assertEquals(400f / 40f, viewport.zoom, absoluteTolerance = 0.01f)
+        assertFalse(viewport.canZoomOut)
+    }
+
+    @Test
+    fun `a yard wider than 40 feet still zooms out only until every bed fits`() {
+        val wide = YardRect(left = 0, top = 0, right = 60, bottom = 4)
+        val viewport = portraitViewport(wide)
+
+        viewport.transformBy(Offset.Zero, Offset.Zero, zoomFactor = 0.001f)
+
+        assertEquals(400f / 62f, viewport.zoom, absoluteTolerance = 0.01f)
+    }
+
+    @Test
+    fun `fit all still frames the beds closer than the zoom out limit`() {
+        val viewport = portraitViewport(tall)
+
+        viewport.jumpToFitAll(tall)
+
+        assertEquals(1000f / 22f, viewport.zoom, absoluteTolerance = 0.01f)
+        assertTrue(viewport.canZoomOut)
+    }
+
+    @Test
+    fun `rotating a lone bed zoomed out to the limit keeps the same yard point at the middle`() {
+        val viewport = portraitViewport(tall)
+        viewport.transformBy(Offset.Zero, Offset.Zero, zoomFactor = 0.001f)
+        val middle = viewport.toYard(Offset(200f, 500f))
+
+        viewport.resizeTo(IntSize(1000, 400))
+
+        assertEquals(middle.x, viewport.toYard(Offset(500f, 200f)).x, absoluteTolerance = 0.01f)
+    }
 }

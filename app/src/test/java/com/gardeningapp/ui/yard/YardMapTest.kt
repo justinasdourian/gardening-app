@@ -97,7 +97,11 @@ class YardMapTest {
         showMap(YardPreviewData.beds)
 
         assertTrue(viewport.hasFitted)
-        assertEquals(viewport.minZoom, viewport.zoom, absoluteTolerance = 0.01f)
+        val bounds = requireNotNull(YardPreviewData.beds.bounds())
+        val topLeft = viewport.toYard(Offset.Zero)
+        val bottomRight = viewport.toYard(Offset(viewport.size.width.toFloat(), viewport.size.height.toFloat()))
+        assertTrue(topLeft.x <= bounds.left && topLeft.y <= bounds.top)
+        assertTrue(bottomRight.x >= bounds.right && bottomRight.y >= bounds.bottom)
     }
 
     @Test
