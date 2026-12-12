@@ -18,6 +18,7 @@ import androidx.compose.runtime.setValue
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import com.gardeningapp.ui.app.GardenApp
 import com.gardeningapp.ui.history.HistoryRoute
+import com.gardeningapp.ui.seeds.SeedsRoute
 import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.yard.WelcomeStart
 import com.gardeningapp.ui.yard.YardRoute
@@ -69,6 +70,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             GardenTheme {
                 GardenApp(
+                    seeds = { onTabBarHiddenChange -> SeedsRoute(onFormOpenChange = onTabBarHiddenChange) },
                     garden = { onTabBarHiddenChange ->
                         YardRoute(
                             onEditingChange = onTabBarHiddenChange,

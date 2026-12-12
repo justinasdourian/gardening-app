@@ -1,0 +1,76 @@
+package com.gardeningapp.ui.seeds
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.gardeningapp.R
+import kotlinx.coroutines.delay
+
+private const val TOAST_MILLIS = 3_600L
+
+/**
+ * The Seeds tab: the list, or the Add packet form opened from it. [onFormOpenChange] says whether the form is
+ * open, so the shell can hide the tab bar under it.
+ */
+@Composable
+fun SeedsRoute(
+    onFormOpenChange: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: SeedsViewModel = viewModel(factory = SeedsViewModel.Factory),
+) {
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    var isFormOpen by rememberSaveable { mutableStateOf(false) }
+    // Each open gets its own form view model, so a closed form never comes back half filled.
+    var formCount by rememberSaveable { mutableIntStateOf(0) }
+    var cropToAdd by rememberSaveable { mutableStateOf("") }
+    var toast by remember { mutableStateOf<SavedPacket?>(null) }
+    val currentOnFormOpenChange by rememberUpdatedState(onFormOpenChange)
+    LaunchedEffect(isFormOpen) { currentOnFormOpenChange(isFormOpen) }
+    BackHandler(enabled = isFormOpen) { isFormOpen = false }
+    val listState = rememberSaveableStateHolder()
+    if (isFormOpen) {
+        PacketFormRoute(
+            initialCrop = cropToAdd,
+            formKey = formCount,
+            onClose = { isFormOpen = false },
+            onSave = {
+                toast = it
+                isFormOpen = false
+            },
+            modifier = modifier,
+        )
+    } else {
+        listState.SaveableStateProvider("list") {
+            SeedsScreen(
+                state = state,
+                onQueryChange = viewModel::updateQuery,
+                onAddPacket = { crop ->
+                    cropToAdd = crop
+                    formCount++
+                    isFormOpen = true
+                },
+                toast = toast?.let { savedPacketMessage(it) },
+                modifier = modifier,
+            )
+        }
+    }
+    toast?.let { saved -> LaunchedEffect(saved) { delay(TOAST_MILLIS).also { toast = null } } }
+}
+
+@Composable
+private fun savedPacketMessage(saved: SavedPacket): String = when (saved.year) {
+    null -> stringResource(R.string.packet_added, saved.name)
+    else -> stringResource(R.string.packet_added_year, saved.name, saved.year.toString())
+}

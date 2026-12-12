@@ -169,6 +169,7 @@
     <string name="error_notes_save_failed">Couldn\'t save your notes. Try again.</string>
 
     <!-- Tabs -->
+    <string name="tab_seeds">Seeds</string>
     <string name="tab_garden">Garden</string>
     <string name="tab_history">History</string>
 
@@ -213,4 +214,68 @@
     <string name="error_bed_name_taken">Another bed already has that name. Pick a different one.</string>
     <string name="error_add_bed_failed">Couldn\'t add the bed. Check the name and try again.</string>
     <string name="error_clear_failed">Couldn\'t clear this square. Check the removal date.</string>
+
+    <!-- Seeds -->
+    <string name="seeds_search">Search seeds</string>
+    <string name="seeds_add_packet">Add packet</string>
+    <plurals name="seeds_packet_count">
+        <item quantity="one">%d packet</item>
+        <item quantity="other">%d packets</item>
+    </plurals>
+    <string name="seeds_no_variety">No variety</string>
+    <string name="seeds_no_year">No year</string>
+    <string name="seeds_used_up">Used up</string>
+    <string name="seeds_age_this_year">%1$d · this year</string>
+    <plurals name="seeds_age_years">
+        <item quantity="one">%1$d · %2$d year old</item>
+        <item quantity="other">%1$d · %2$d years old</item>
+    </plurals>
+    <string name="seeds_meta">%1$s · %2$s</string>
+    <string name="seeds_amount_full">Full</string>
+    <string name="seeds_amount_some">Some</string>
+    <string name="seeds_amount_low">Low</string>
+    <string name="seeds_amount_empty">Empty</string>
+    <plurals name="seeds_estimate_total">
+        <item quantity="one">%d seed</item>
+        <item quantity="other">%d seeds</item>
+    </plurals>
+    <plurals name="seeds_estimate_about">
+        <item quantity="one">about %d left</item>
+        <item quantity="other">about %d left</item>
+    </plurals>
+    <plurals name="seeds_hidden_used_up">
+        <item quantity="one">%d used-up packet is hidden. Search to find it.</item>
+        <item quantity="other">%d used-up packets are hidden. Search to find them.</item>
+    </plurals>
+    <string name="seeds_empty_title">No seeds yet</string>
+    <string name="seeds_empty_body">Add each packet in your seed box. At the seed rack, you’ll know what you already have.</string>
+    <string name="seeds_empty_action">Add your first packet</string>
+    <string name="seeds_no_match_title">No seeds match “%1$s”</string>
+    <string name="seeds_no_match_body">Search looks at crop and variety names. Check the spelling, or add it if it’s new.</string>
+    <string name="seeds_no_match_action">Add %1$s</string>
+
+    <!-- Packet form -->
+    <string name="packet_form_title_add">Add a packet</string>
+    <string name="packet_form_close">Close</string>
+    <string name="packet_form_crop">Crop</string>
+    <string name="packet_form_crop_hint">e.g. Tomato</string>
+    <string name="packet_form_variety">Variety (optional)</string>
+    <string name="packet_form_variety_hint">e.g. Sungold</string>
+    <string name="packet_form_year">Year</string>
+    <string name="packet_form_year_hint">2025</string>
+    <string name="packet_form_year_helper">Packed for, or year saved</string>
+    <string name="packet_form_year_error">Use a year from %1$d to %2$d.</string>
+    <string name="packet_form_count">Seeds in packet</string>
+    <string name="packet_form_count_hint">30</string>
+    <string name="packet_form_count_helper">If the packet says</string>
+    <string name="packet_form_count_error">Use a number from 1 to %1$s.</string>
+    <string name="packet_form_amount">How much is left?</string>
+    <string name="packet_form_source">Source (optional)</string>
+    <string name="packet_form_source_hint">e.g. Baker Creek, saved seed</string>
+    <string name="packet_form_notes">Notes (optional)</string>
+    <string name="packet_form_notes_hint">How it grew, when to start it</string>
+    <string name="packet_form_save">Save</string>
+    <string name="packet_form_save_failed">Couldn\'t save the packet. Check the details and try again.</string>
+    <string name="packet_added">%1$s added.</string>
+    <string name="packet_added_year">%1$s %2$s added.</string>
 </resources>

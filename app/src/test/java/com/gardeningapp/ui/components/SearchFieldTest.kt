@@ -1,4 +1,4 @@
-package com.gardeningapp.ui.history
+package com.gardeningapp.ui.components
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.graphics.Color
@@ -17,7 +17,7 @@ import org.robolectric.annotation.GraphicsMode
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-class HistorySearchFieldTest {
+class SearchFieldTest {
     @get:Rule
     val composeRule = createComposeRule()
 
@@ -27,7 +27,7 @@ class HistorySearchFieldTest {
         composeRule.setContent {
             GardenTheme {
                 husk = MaterialTheme.colorScheme.surfaceContainer
-                HistorySearchField(query = "", onQueryChange = {})
+                SearchField(query = "", onQueryChange = {}, placeholder = "Search")
             }
         }
 
