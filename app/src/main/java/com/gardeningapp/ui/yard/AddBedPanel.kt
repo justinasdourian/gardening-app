@@ -94,15 +94,20 @@ private fun OverlapWarning() {
     Surface(
         modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
         shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.errorContainer,
-        contentColor = MaterialTheme.colorScheme.onErrorContainer,
+        color = GardenTheme.colors.noticeContainer,
+        contentColor = GardenTheme.colors.noticeContent,
     ) {
         Row(
             modifier = Modifier.padding(Spacing.Medium),
             horizontalArrangement = Arrangement.spacedBy(Spacing.Small),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(YardIcons.Notice, contentDescription = null, modifier = Modifier.size(WarningIconSize))
+            Icon(
+                YardIcons.Notice,
+                contentDescription = null,
+                tint = GardenTheme.colors.noticeIcon,
+                modifier = Modifier.size(WarningIconSize),
+            )
             Text(text = stringResource(R.string.add_bed_overlap), style = MaterialTheme.typography.bodyMedium)
         }
     }
