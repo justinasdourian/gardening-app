@@ -10,12 +10,13 @@ Get the APK from the [latest release](https://github.com/justinasdourian/gardeni
 
 ## What it does
 
-- **Yard map.** The home screen is one pan-and-zoom map of all your beds. Add, move, rotate, rename and remove beds (up to 20 active, 1 to 10 ft per side). Removing a bed that has history archives it.
+- **Yard map.** The home screen is one pan-and-zoom map of all your beds. Press and hold open ground to add a bed, and double-tap and drag to zoom. Press and hold a bed, or tap its name, to move, rotate, rename or remove it (up to 20 active, 1 to 10 ft per side). Removing a bed that has history archives it.
 - **Planting.** Tap a square to plant a crop or plan one for later. Crops show as drawn icons on the bed, and planned crops appear as sketched outlines until they go in the ground.
+- **Seeds.** The Seeds tab keeps your seed packets: crop, variety, year, source and how much is left (Full, Some, Low or Empty). When you plant a square, you can link the planting to a packet. A packet with a crop in the ground can't be deleted.
 - **Notes.** Each planting has free-text notes that save as you type.
 - **History.** The Garden and History tabs switch between the map and every planting so far, newest first.
 
-Not built yet: seed inventory, harvest dates and yield tracking. See the [backlog](docs/backlog.md).
+Not built yet: harvest dates and yield tracking. See the [backlog](docs/backlog.md).
 
 ## Stack
 
