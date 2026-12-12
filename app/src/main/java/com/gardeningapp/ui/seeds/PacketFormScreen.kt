@@ -1,6 +1,7 @@
 package com.gardeningapp.ui.seeds
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -12,7 +13,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -25,13 +25,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.gardeningapp.R
+import com.gardeningapp.data.SeedAmount
 import com.gardeningapp.data.SeedRepository
 import com.gardeningapp.ui.components.LabeledTextField
+import com.gardeningapp.ui.components.NameField
 import com.gardeningapp.ui.components.SeedAmountPicker
 import com.gardeningapp.ui.components.strokeIcon
 import com.gardeningapp.ui.theme.GardenTheme
@@ -40,7 +43,6 @@ import java.text.NumberFormat
 
 private val CloseIcon = strokeIcon("Close", "M6 6l12 12M18 6L6 18")
 private val NotesMinHeight = 96.dp
-private val ButtonHeight = 48.dp
 
 /** The full-screen Add packet form. Everything but the crop is optional. */
 @Composable
@@ -50,53 +52,54 @@ fun PacketFormScreen(
     onVarietyChange: (String) -> Unit,
     onYearChange: (String) -> Unit,
     onCountChange: (String) -> Unit,
-    onAmountChange: (com.gardeningapp.data.SeedAmount) -> Unit,
+    onAmountChange: (SeedAmount) -> Unit,
     onSourceChange: (String) -> Unit,
     onNotesChange: (String) -> Unit,
     onSave: () -> Unit,
+    onSaveAndAddAnother: () -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
+    toast: String? = null,
 ) {
     Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-        Column(modifier = Modifier.safeDrawingPadding()) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.padding(horizontal = Spacing.Small),
-            ) {
-                IconButton(onClick = onClose) {
-                    Icon(CloseIcon, contentDescription = stringResource(R.string.packet_form_close))
+        Box(modifier = Modifier.safeDrawingPadding()) {
+            Column {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.padding(horizontal = Spacing.Small),
+                ) {
+                    IconButton(onClick = onClose) {
+                        Icon(CloseIcon, contentDescription = stringResource(R.string.packet_form_close))
+                    }
+                    Text(
+                        text = stringResource(R.string.packet_form_title_add),
+                        style = MaterialTheme.typography.headlineMedium,
+                        fontWeight = FontWeight.Bold,
+                    )
                 }
-                Text(
-                    text = stringResource(R.string.packet_form_title_add),
-                    style = MaterialTheme.typography.headlineMedium,
-                    fontWeight = FontWeight.Bold,
-                )
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .verticalScroll(rememberScrollState())
+                        .padding(horizontal = Spacing.Large, vertical = Spacing.ExtraSmall),
+                    verticalArrangement = Arrangement.spacedBy(Spacing.Large),
+                ) {
+                    PacketFields(
+                        state,
+                        onCropChange,
+                        onVarietyChange,
+                        onYearChange,
+                        onCountChange,
+                        onAmountChange,
+                        onSourceChange,
+                        onNotesChange,
+                    )
+                }
+                HorizontalDivider(color = MaterialTheme.colorScheme.surfaceContainer)
+                PacketFormButtons(state.canSave, onSave, onSaveAndAddAnother)
             }
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = Spacing.Large, vertical = Spacing.ExtraSmall),
-                verticalArrangement = Arrangement.spacedBy(Spacing.Large),
-            ) {
-                PacketFields(
-                    state,
-                    onCropChange,
-                    onVarietyChange,
-                    onYearChange,
-                    onCountChange,
-                    onAmountChange,
-                    onSourceChange,
-                    onNotesChange,
-                )
-            }
-            HorizontalDivider(color = MaterialTheme.colorScheme.surfaceContainer)
-            Button(
-                onClick = onSave,
-                enabled = state.canSave,
-                modifier = Modifier.fillMaxWidth().padding(Spacing.Medium).heightIn(min = ButtonHeight),
-            ) {
-                Text(stringResource(R.string.packet_form_save), fontWeight = FontWeight.SemiBold)
+            if (toast != null) {
+                SeedsToast(toast, Modifier.align(Alignment.BottomCenter).padding(bottom = SeedsToastBottom))
             }
         }
     }
@@ -109,33 +112,33 @@ private fun PacketFields(
     onVarietyChange: (String) -> Unit,
     onYearChange: (String) -> Unit,
     onCountChange: (String) -> Unit,
-    onAmountChange: (com.gardeningapp.data.SeedAmount) -> Unit,
+    onAmountChange: (SeedAmount) -> Unit,
     onSourceChange: (String) -> Unit,
     onNotesChange: (String) -> Unit,
 ) {
-    val words = KeyboardOptions(capitalization = KeyboardCapitalization.Words)
     val numbers = KeyboardOptions(keyboardType = KeyboardType.Number)
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.Large)) {
-        LabeledTextField(
+        NameField(
             value = state.cropName,
             onValueChange = onCropChange,
             label = stringResource(R.string.packet_form_crop),
             placeholder = stringResource(R.string.packet_form_crop_hint),
-            keyboardOptions = words,
-            modifier = Modifier.fillMaxWidth(),
+            suggestions = state.cropSuggestions,
+            imeAction = ImeAction.Next,
         )
-        LabeledTextField(
+        NameField(
             value = state.variety,
             onValueChange = onVarietyChange,
             label = stringResource(R.string.packet_form_variety),
             placeholder = stringResource(R.string.packet_form_variety_hint),
-            keyboardOptions = words,
-            modifier = Modifier.fillMaxWidth(),
+            suggestions = state.varietySuggestions,
+            imeAction = ImeAction.Next,
         )
         YearAndCount(state, onYearChange, onCountChange, numbers)
         Column(verticalArrangement = Arrangement.spacedBy(Spacing.Small)) {
             Text(
                 text = stringResource(R.string.packet_form_amount),
+                modifier = Modifier.padding(start = Spacing.ExtraSmall),
                 style = MaterialTheme.typography.labelMedium,
             )
             SeedAmountPicker(selected = state.amount, onSelect = onAmountChange)
@@ -237,7 +240,7 @@ private fun PacketFormScreenPreview() {
                     1900..2027,
             ),
             onCropChange = {}, onVarietyChange = {}, onYearChange = {}, onCountChange = {}, onAmountChange = {},
-            onSourceChange = {}, onNotesChange = {}, onSave = {}, onClose = {},
+            onSourceChange = {}, onNotesChange = {}, onSave = {}, onSaveAndAddAnother = {}, onClose = {},
         )
     }
 }

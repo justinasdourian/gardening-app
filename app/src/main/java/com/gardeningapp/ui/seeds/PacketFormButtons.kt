@@ -1,0 +1,80 @@
+package com.gardeningapp.ui.seeds
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import com.gardeningapp.R
+import com.gardeningapp.ui.theme.GardenTheme
+import com.gardeningapp.ui.theme.Spacing
+
+private val ButtonHeight = 48.dp
+private val OutlineWidth = 1.5.dp
+private const val ADD_ANOTHER_WEIGHT = 1.35f
+
+/** From this font scale up the two buttons stack, so neither label wraps. */
+private const val STACK_FROM_FONT_SCALE = 1.3f
+
+/** Save and Save and add another, side by side, or stacked at large font sizes. */
+@Composable
+internal fun PacketFormButtons(
+    canSave: Boolean,
+    onSave: () -> Unit,
+    onSaveAndAddAnother: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colors = MaterialTheme.colorScheme
+    val outlineColor = if (canSave) colors.primary else colors.surfaceContainerHigh
+    val addAnother: @Composable (Modifier) -> Unit = { buttonModifier ->
+        OutlinedButton(
+            onClick = onSaveAndAddAnother,
+            enabled = canSave,
+            modifier = buttonModifier.heightIn(min = ButtonHeight),
+            border = BorderStroke(OutlineWidth, outlineColor),
+        ) {
+            Text(stringResource(R.string.packet_form_save_another), fontWeight = FontWeight.SemiBold)
+        }
+    }
+    val save: @Composable (Modifier) -> Unit = { buttonModifier ->
+        Button(onClick = onSave, enabled = canSave, modifier = buttonModifier.heightIn(min = ButtonHeight)) {
+            Text(stringResource(R.string.packet_form_save), fontWeight = FontWeight.SemiBold)
+        }
+    }
+    if (LocalDensity.current.fontScale >= STACK_FROM_FONT_SCALE) {
+        Column(
+            modifier = modifier.fillMaxWidth().padding(Spacing.Medium),
+            verticalArrangement = Arrangement.spacedBy(Spacing.Small),
+        ) {
+            save(Modifier.fillMaxWidth())
+            addAnother(Modifier.fillMaxWidth())
+        }
+    } else {
+        Row(
+            modifier = modifier.fillMaxWidth().padding(Spacing.Medium),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.Medium),
+        ) {
+            addAnother(Modifier.weight(ADD_ANOTHER_WEIGHT))
+            save(Modifier.weight(1f))
+        }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun PacketFormButtonsPreview() {
+    GardenTheme { PacketFormButtons(canSave = true, onSave = {}, onSaveAndAddAnother = {}) }
+}

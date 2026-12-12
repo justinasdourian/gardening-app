@@ -2,24 +2,18 @@ package com.gardeningapp.ui.planting
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SheetValue
-import androidx.compose.material3.SuggestionChip
-import androidx.compose.material3.SuggestionChipDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberBottomSheetState
@@ -29,13 +23,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.gardeningapp.R
 import com.gardeningapp.ui.components.DateField
 import com.gardeningapp.ui.components.GardenSheetProperties
 import com.gardeningapp.ui.components.LabeledTextField
+import com.gardeningapp.ui.components.NameField
 import com.gardeningapp.ui.components.StepperField
 import com.gardeningapp.ui.components.relativeDay
 import com.gardeningapp.ui.theme.GardenTheme
@@ -147,44 +141,6 @@ private fun PlantingFormContent(
         ) {
             TextButton(onClick = onCancel) { Text(stringResource(R.string.cancel)) }
             Button(onClick = onSave, enabled = form.canSave) { Text(stringResource(R.string.form_save)) }
-        }
-    }
-}
-
-/** A text field with tappable suggestions from names used before. */
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun NameField(
-    value: String,
-    onValueChange: (String) -> Unit,
-    label: String,
-    placeholder: String,
-    suggestions: List<String>,
-    imeAction: ImeAction,
-) {
-    Column(verticalArrangement = Arrangement.spacedBy(Spacing.Small)) {
-        LabeledTextField(
-            value = value,
-            onValueChange = onValueChange,
-            label = label,
-            placeholder = placeholder,
-            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = imeAction),
-            modifier = Modifier.fillMaxWidth(),
-        )
-        if (suggestions.isNotEmpty()) {
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.Small)) {
-                suggestions.forEach { suggestion ->
-                    SuggestionChip(
-                        onClick = { onValueChange(suggestion) },
-                        label = { Text(suggestion) },
-                        shape = CircleShape,
-                        colors = SuggestionChipDefaults.suggestionChipColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                        ),
-                        border = null,
-                    )
-                }
-            }
         }
     }
 }

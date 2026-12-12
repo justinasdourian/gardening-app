@@ -1,6 +1,5 @@
 package com.gardeningapp.ui.seeds
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -38,13 +37,17 @@ fun SeedsRoute(
     var toast by remember { mutableStateOf<SavedPacket?>(null) }
     val currentOnFormOpenChange by rememberUpdatedState(onFormOpenChange)
     LaunchedEffect(isFormOpen) { currentOnFormOpenChange(isFormOpen) }
-    BackHandler(enabled = isFormOpen) { isFormOpen = false }
     val listState = rememberSaveableStateHolder()
     if (isFormOpen) {
         PacketFormRoute(
             initialCrop = cropToAdd,
             formKey = formCount,
-            onClose = { isFormOpen = false },
+            onClose = {
+                toast = null
+                isFormOpen = false
+            },
+            toast = toast?.takeIf { it.isAddingAnother }?.let { savedPacketMessage(it) },
+            onSaveAndAddAnother = { toast = it },
             onSave = {
                 toast = it
                 isFormOpen = false
@@ -61,7 +64,7 @@ fun SeedsRoute(
                     formCount++
                     isFormOpen = true
                 },
-                toast = toast?.let { savedPacketMessage(it) },
+                toast = toast?.takeUnless { it.isAddingAnother }?.let { savedPacketMessage(it) },
                 modifier = modifier,
             )
         }
@@ -70,7 +73,8 @@ fun SeedsRoute(
 }
 
 @Composable
-private fun savedPacketMessage(saved: SavedPacket): String = when (saved.year) {
-    null -> stringResource(R.string.packet_added, saved.name)
+private fun savedPacketMessage(saved: SavedPacket): String = when {
+    saved.isAddingAnother -> stringResource(R.string.packet_saved_add_next, saved.name)
+    saved.year == null -> stringResource(R.string.packet_added, saved.name)
     else -> stringResource(R.string.packet_added_year, saved.name, saved.year.toString())
 }
