@@ -31,6 +31,7 @@ class HistoryListTest {
             removedDate = removed,
             notes = notes,
             isCanceled = false,
+            seedPacketId = null,
         ),
         bedName = "Bed 1",
     )

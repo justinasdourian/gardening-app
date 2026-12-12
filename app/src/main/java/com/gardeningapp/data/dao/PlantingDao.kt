@@ -85,21 +85,12 @@ interface PlantingDao {
     )
     suspend fun getHistory(bedId: Long, row: Int, column: Int): List<PlantingWithCropName>
 
-    /**
-     * Varieties previously used with a crop, for autocomplete, deduplicated case-insensitively.
-     * [escapedPrefix] must have LIKE wildcards escaped.
-     */
-    @Query(
-        """
-        SELECT variety FROM plantings
-        WHERE cropId = :cropId AND variety IS NOT NULL
-          AND variety LIKE :escapedPrefix || '%' ESCAPE '\'
-        GROUP BY variety COLLATE NOCASE
-        ORDER BY variety COLLATE NOCASE
-        LIMIT :limit
-        """,
-    )
-    suspend fun suggestVarieties(cropId: Long, escapedPrefix: String, limit: Int): List<String>
+    @Query("SELECT * FROM plantings WHERE cropId = :cropId")
+    fun observeForCrop(cropId: Long): Flow<List<PlantingEntity>>
+
+    /** Every planting of a crop that has a variety, oldest first, cleared and canceled included. */
+    @Query("SELECT * FROM plantings WHERE cropId = :cropId AND variety IS NOT NULL ORDER BY id")
+    suspend fun getWithVariety(cropId: Long): List<PlantingEntity>
 
     /**
      * Every planting that was in the ground on [today] or earlier, canceled ones excluded, newest planted first.

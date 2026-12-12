@@ -34,7 +34,7 @@ class GardenRepositoryTest : DatabaseTestBase() {
         variety: String? = null,
         plantCount: Int = 1,
         on: LocalDate = april,
-    ): Long = repo.plant(bed.id, row, column, crop, variety, plantCount, on)
+    ): Long = repo.plant(bed.id, row, column, crop, variety, plantCount, on, seedPacketId = null)
 
     private suspend fun activePlantings(): List<Planting> = repo.observeActivePlantings(bed.id).first()
 
@@ -54,7 +54,7 @@ class GardenRepositoryTest : DatabaseTestBase() {
 
     @Test
     fun `plant count defaults to one and a blank variety is stored as null`() = runTest {
-        val id = repo.plant(bed.id, 0, 0, cropName = "Basil", variety = "  ", plantedDate = april)
+        val id = repo.plant(bed.id, 0, 0, cropName = "Basil", variety = "  ", plantedDate = april, seedPacketId = null)
 
         val planting = repo.getPlanting(id)!!
         assertEquals(1, planting.plantCount)
@@ -97,7 +97,7 @@ class GardenRepositoryTest : DatabaseTestBase() {
         plant(column = 2, crop = "TOMATO")
 
         assertEquals(setOf("Tomato"), activePlantings().map { it.cropName }.toSet())
-        assertEquals(listOf("Tomato"), repo.suggestCropNames("to"))
+        assertEquals(listOf("Tomato"), repo.crops.suggestCrops("to").map { it.name })
     }
 
     @Test
@@ -105,12 +105,20 @@ class GardenRepositoryTest : DatabaseTestBase() {
         val typo = plant(column = 0, crop = "Tomatillo")
         plant(column = 1, crop = "Tomato")
         plant(column = 2, crop = "Basil")
-        assertEquals(listOf("Tomatillo", "Tomato"), repo.suggestCropNames("TOM"))
+        assertEquals(listOf("Tomatillo", "Tomato"), repo.crops.suggestCrops("TOM").map { it.name })
 
-        repo.updatePlanting(typo, cropName = "Thyme", variety = null, plantCount = 1, plantedDate = april, notes = null)
+        repo.updatePlanting(
+            typo,
+            cropName = "Thyme",
+            variety = null,
+            plantCount = 1,
+            plantedDate = april,
+            notes = null,
+            seedPacketId = null,
+        )
 
-        assertEquals(listOf("Tomato"), repo.suggestCropNames("tom"))
-        assertTrue(repo.suggestCropNames("%").isEmpty())
+        assertEquals(listOf("Tomato"), repo.crops.suggestCrops("tom").map { it.name })
+        assertTrue(repo.crops.suggestCrops("%").isEmpty())
     }
 
     @Test
@@ -120,9 +128,9 @@ class GardenRepositoryTest : DatabaseTestBase() {
         plant(column = 2, crop = "Tomato", variety = "Sungold")
         plant(column = 3, crop = "Pepper", variety = "Carmen")
 
-        assertEquals(2, repo.suggestVarieties("TOMATO", prefix = "").size)
-        assertEquals(listOf("Sungold"), repo.suggestVarieties("Tomato", prefix = "sun"))
-        assertTrue(repo.suggestVarieties("Squash", prefix = "").isEmpty())
+        assertEquals(2, repo.crops.suggestVarieties("TOMATO", prefix = "").size)
+        assertEquals(listOf("Sungold"), repo.crops.suggestVarieties("Tomato", prefix = "sun"))
+        assertTrue(repo.crops.suggestVarieties("Squash", prefix = "").isEmpty())
     }
 
     @Test
@@ -136,6 +144,7 @@ class GardenRepositoryTest : DatabaseTestBase() {
             plantCount = 16,
             plantedDate = april,
             notes = null,
+            seedPacketId = null,
         )
 
         val planting = repo.getPlanting(id)!!
@@ -164,7 +173,7 @@ class GardenRepositoryTest : DatabaseTestBase() {
         assertFailsWith<IllegalArgumentException> { plant(crop = "   ") }
         assertFailsWith<IllegalArgumentException> { plant(plantCount = 0) }
         assertFailsWith<IllegalArgumentException> {
-            repo.plant(bedId = 999, row = 0, column = 0, cropName = "Kale", plantedDate = april)
+            repo.plant(bedId = 999, row = 0, column = 0, cropName = "Kale", plantedDate = april, seedPacketId = null)
         }
 
         assertTrue(activePlantings().isEmpty())

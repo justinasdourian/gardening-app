@@ -1,6 +1,7 @@
 package com.gardeningapp.ui.yard
 
 import androidx.compose.runtime.Immutable
+import com.gardeningapp.data.SeedAmount
 import com.gardeningapp.data.YardCell
 import java.time.LocalDate
 
@@ -15,6 +16,7 @@ data class YardOverlayCallbacks(
     val onVarietyChange: (String) -> Unit,
     val onPlantCountChange: (Int) -> Unit,
     val onPlantedDateChange: (LocalDate) -> Unit,
+    val onPacketPick: (packetId: Long) -> Unit,
     val onFormCancel: () -> Unit,
     val onSave: () -> Unit,
     val onRemovedDateChange: (LocalDate) -> Unit,
@@ -22,6 +24,8 @@ data class YardOverlayCallbacks(
     val onClearNotesLeave: () -> Unit,
     val onClearCancel: () -> Unit,
     val onClearConfirm: () -> Unit,
+    val onAmountLeftChange: (SeedAmount) -> Unit,
+    val onAmountLeftSave: () -> Unit,
     val onNewBedNameChange: (String) -> Unit,
     val onNewBedSizeChange: (width: Int, length: Int) -> Unit,
     val onNewBedConfirm: (near: YardCell) -> Unit,
@@ -32,9 +36,32 @@ data class YardOverlayCallbacks(
 ) {
     companion object {
         /** Does nothing. For previews and tests. */
-        val None =
-            YardOverlayCallbacks(
-                {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, { _, _ -> }, {}, {}, {}, {}, {},
-            )
+        val None = YardOverlayCallbacks(
+            onDismiss = {},
+            onEditClick = {},
+            onClearClick = {},
+            onNotesClick = {},
+            onCropNameChange = {},
+            onVarietyChange = {},
+            onPlantCountChange = {},
+            onPlantedDateChange = {},
+            onPacketPick = {},
+            onFormCancel = {},
+            onSave = {},
+            onRemovedDateChange = {},
+            onClearNotesChange = {},
+            onClearNotesLeave = {},
+            onClearCancel = {},
+            onClearConfirm = {},
+            onAmountLeftChange = {},
+            onAmountLeftSave = {},
+            onNewBedNameChange = {},
+            onNewBedSizeChange = { _, _ -> },
+            onNewBedConfirm = {},
+            onRenameChange = {},
+            onRenameConfirm = {},
+            onShowSquares = {},
+            onRemoveConfirm = {},
+        )
     }
 }

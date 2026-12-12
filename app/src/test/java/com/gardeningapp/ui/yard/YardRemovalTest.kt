@@ -6,6 +6,7 @@ import com.gardeningapp.R
 import com.gardeningapp.data.BedPlacement
 import com.gardeningapp.data.DatabaseTestBase
 import com.gardeningapp.data.GardenRepository
+import com.gardeningapp.data.SeedRepository
 import com.gardeningapp.ui.planting.Square
 import java.time.Clock
 import java.time.LocalDate
@@ -42,7 +43,7 @@ class YardRemovalTest : DatabaseTestBase() {
     fun createViewModel() = runTest {
         repo = GardenRepository(db, preferences)
         bedId = repo.addBed("Bed 1", rowCount = 4, columnCount = 4, placement = BedPlacement(0, 0))
-        viewModel = YardViewModel(repo, clock)
+        viewModel = YardViewModel(repo, SeedRepository(db, repo.crops, clock), clock)
         viewModels.put("yard", viewModel)
     }
 
@@ -56,11 +57,20 @@ class YardRemovalTest : DatabaseTestBase() {
         awaitState { it.beds.isNotEmpty() }
         viewModel.editBed(bedId)
         viewModel.removeBed()
-        return awaitState { it.overlay != Overlay.None }
+        return awaitState { it.overlay is Overlay.RemoveBed || it.overlay is Overlay.RemoveBlocked }
     }
 
     private suspend fun plant(row: Int, column: Int, plantedDate: LocalDate = today.minusDays(10)): Long {
-        val id = repo.plant(bedId, row, column, "Garlic", variety = null, plantCount = 1, plantedDate = plantedDate)
+        val id = repo.plant(
+            bedId,
+            row,
+            column,
+            "Garlic",
+            variety = null,
+            plantCount = 1,
+            plantedDate = plantedDate,
+            seedPacketId = null,
+        )
         awaitState { it.plantingAt(Square(bedId, row, column)) != null }
         return id
     }
@@ -145,7 +155,7 @@ class YardRemovalTest : DatabaseTestBase() {
         awaitState { it.cropCount(bedId) == 0 }
         viewModel.removeBed()
 
-        assertIs<Overlay.RemoveBed>(awaitState { it.overlay != Overlay.None }.overlay)
+        assertIs<Overlay.RemoveBed>(awaitState { it.overlay is Overlay.RemoveBed }.overlay)
     }
 
     @Test

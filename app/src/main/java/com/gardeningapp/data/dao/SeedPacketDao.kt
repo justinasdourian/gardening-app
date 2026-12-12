@@ -1,0 +1,91 @@
+package com.gardeningapp.data.dao
+
+import androidx.room.Dao
+import androidx.room.Embedded
+import androidx.room.Insert
+import androidx.room.Query
+import androidx.room.Update
+import com.gardeningapp.data.entity.SeedPacketEntity
+import java.time.LocalDate
+import kotlinx.coroutines.flow.Flow
+
+/** A packet joined with its crop's display name. */
+data class PacketWithCropName(@Embedded val packet: SeedPacketEntity, val cropName: String)
+
+@Dao
+interface SeedPacketDao {
+    @Insert
+    suspend fun insert(packet: SeedPacketEntity): Long
+
+    @Update
+    suspend fun update(packet: SeedPacketEntity)
+
+    @Query("DELETE FROM seed_packets WHERE id = :id")
+    suspend fun delete(id: Long)
+
+    @Query("SELECT * FROM seed_packets WHERE id = :id")
+    suspend fun getById(id: Long): SeedPacketEntity?
+
+    @Query(
+        """
+        SELECT seed_packets.*, crops.name AS cropName FROM seed_packets
+        JOIN crops ON crops.id = seed_packets.cropId
+        ORDER BY crops.normalizedName, seed_packets.id
+        """,
+    )
+    fun observeAll(): Flow<List<PacketWithCropName>>
+
+    @Query(
+        """
+        SELECT seed_packets.*, crops.name AS cropName FROM seed_packets
+        JOIN crops ON crops.id = seed_packets.cropId
+        WHERE seed_packets.id = :id
+        """,
+    )
+    fun observeWithCropName(id: Long): Flow<PacketWithCropName?>
+
+    /** A crop's packets that aren't used up, newest year first (no year last). */
+    @Query(
+        """
+        SELECT seed_packets.*, crops.name AS cropName FROM seed_packets
+        JOIN crops ON crops.id = seed_packets.cropId
+        WHERE seed_packets.cropId = :cropId AND seed_packets.amount != 'EMPTY'
+        ORDER BY seed_packets.year IS NULL, seed_packets.year DESC, seed_packets.id DESC
+        """,
+    )
+    suspend fun getUsableForCrop(cropId: Long): List<PacketWithCropName>
+
+    /** Plantings that came from the packet and went in the ground by [today]; canceled ones don't count. */
+    @Query(
+        """
+        SELECT plantings.*, crops.name AS cropName, COALESCE(plantings.clearedBedName, beds.name) AS bedName
+        FROM plantings
+        JOIN crops ON crops.id = plantings.cropId
+        JOIN beds ON beds.id = plantings.bedId
+        WHERE plantings.seedPacketId = :packetId AND plantings.isCanceled = 0 AND plantings.plantedDate <= :today
+        ORDER BY plantings.plantedDate DESC, plantings.id DESC
+        """,
+    )
+    fun observePlantedFrom(packetId: Long, today: LocalDate): Flow<List<PlantingWithBedName>>
+
+    @Query(
+        """
+        SELECT COUNT(*) FROM plantings
+        WHERE seedPacketId = :packetId AND isCanceled = 0 AND plantedDate <= :today
+        """,
+    )
+    suspend fun countPlantedFrom(packetId: Long, today: LocalDate): Int
+
+    @Query("SELECT * FROM seed_packets WHERE cropId = :cropId")
+    fun observeForCrop(cropId: Long): Flow<List<SeedPacketEntity>>
+
+    /** Every packet of a crop that has a variety, oldest first. */
+    @Query("SELECT * FROM seed_packets WHERE cropId = :cropId AND variety IS NOT NULL ORDER BY id")
+    suspend fun getWithVariety(cropId: Long): List<SeedPacketEntity>
+
+    @Query("SELECT COUNT(*) FROM plantings WHERE seedPacketId = :packetId")
+    suspend fun countLinked(packetId: Long): Int
+
+    @Query("UPDATE plantings SET seedPacketId = NULL WHERE seedPacketId = :packetId")
+    suspend fun unlinkPlantings(packetId: Long)
+}

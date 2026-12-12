@@ -1,0 +1,108 @@
+package com.gardeningapp.ui.seeds
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
+import com.gardeningapp.R
+import com.gardeningapp.data.CropNames
+import com.gardeningapp.ui.components.SearchField
+import com.gardeningapp.ui.theme.GardenTheme
+import com.gardeningapp.ui.theme.Spacing
+
+/**
+ * Every packet on hand, with search above the list. [onOpenPacket] opens a packet's sheet. [onAddPacket] opens the Add packet form with a crop already
+ * typed in, or an empty one. [toast] is a message that sits above the tab bar for a moment.
+ */
+@Composable
+fun SeedsScreen(
+    state: SeedsUiState,
+    onQueryChange: (String) -> Unit,
+    onAddPacket: (crop: String) -> Unit,
+    onOpenPacket: (packetId: Long) -> Unit,
+    onOpenCrop: (cropId: Long) -> Unit,
+    modifier: Modifier = Modifier,
+    toast: String? = null,
+) {
+    Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+        Box(modifier = Modifier.safeDrawingPadding()) {
+            Column {
+                Column(
+                    modifier = Modifier.padding(horizontal = Spacing.Large, vertical = Spacing.Medium),
+                    verticalArrangement = Arrangement.spacedBy(Spacing.Medium),
+                ) {
+                    Text(
+                        text = stringResource(R.string.tab_seeds),
+                        style = MaterialTheme.typography.headlineLarge,
+                        modifier = Modifier.padding(horizontal = Spacing.ExtraSmall),
+                    )
+                    if (state.hasPackets) {
+                        SearchField(state.query, onQueryChange, stringResource(R.string.seeds_search))
+                    }
+                }
+                when {
+                    !state.isLoaded -> Unit
+
+                    !state.hasPackets -> NoSeedsYet(onAdd = { onAddPacket("") })
+
+                    state.list.crops.isEmpty() && state.query.isNotBlank() ->
+                        NoSeedsMatch(state.query, onAdd = { onAddPacket(CropNames.clean(state.query)) })
+
+                    else -> SeedsList(state.list, state.currentYear, onOpenPacket, onOpenCrop)
+                }
+            }
+            if (state.hasPackets) {
+                AddPacketButton(
+                    onClick = { onAddPacket("") },
+                    modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = Spacing.Large),
+                )
+            }
+            if (toast != null) {
+                SeedsToast(toast, Modifier.align(Alignment.BottomCenter).padding(bottom = SeedsToastBottom))
+            }
+        }
+    }
+}
+
+@Preview
+@Composable
+private fun SeedsScreenPreview() {
+    GardenTheme {
+        SeedsScreen(state = SeedsPreviewData.state, onQueryChange = {
+        }, onAddPacket = {}, onOpenPacket = {}, onOpenCrop = {})
+    }
+}
+
+@Preview
+@Composable
+private fun EmptySeedsScreenPreview() {
+    GardenTheme {
+        SeedsScreen(state = SeedsUiState(isLoaded = true), onQueryChange = {
+        }, onAddPacket = {}, onOpenPacket = {}, onOpenCrop = {})
+    }
+}
+
+@Preview
+@Composable
+private fun NoMatchSeedsScreenPreview() {
+    GardenTheme {
+        SeedsScreen(
+            state = SeedsPreviewData.state.copy(query = "okra", list = SeedList(emptyList(), hiddenUsedUp = 0)),
+            onQueryChange = {},
+            onAddPacket = {},
+            onOpenPacket = {},
+            onOpenCrop = {},
+            toast = "Sungold 2026 added.",
+        )
+    }
+}

@@ -7,6 +7,7 @@ import com.gardeningapp.data.BedPlacement
 import com.gardeningapp.data.BedSquare
 import com.gardeningapp.data.DatabaseTestBase
 import com.gardeningapp.data.GardenRepository
+import com.gardeningapp.data.SeedRepository
 import com.gardeningapp.data.YardCell
 import com.gardeningapp.ui.planting.PlantingForm
 import com.gardeningapp.ui.planting.Square
@@ -48,7 +49,7 @@ class YardViewModelTest : DatabaseTestBase() {
     fun createViewModel() = runTest {
         repo = GardenRepository(db, preferences)
         bedId = repo.addBed("Bed 1", rowCount = 8, columnCount = 4, placement = BedPlacement(0, 0))
-        viewModel = YardViewModel(repo, clock)
+        viewModel = YardViewModel(repo, SeedRepository(db, repo.crops, clock), clock)
         viewModels.put("yard", viewModel)
     }
 
@@ -68,7 +69,16 @@ class YardViewModelTest : DatabaseTestBase() {
     private fun YardUiState.formOrNull(): PlantingForm? = (overlay as? Overlay.Form)?.form
 
     private suspend fun plant(row: Int, column: Int, crop: String, plantedDate: LocalDate = today.minusDays(10)) {
-        repo.plant(bedId, row, column, crop, variety = null, plantCount = 1, plantedDate = plantedDate)
+        repo.plant(
+            bedId,
+            row,
+            column,
+            crop,
+            variety = null,
+            plantCount = 1,
+            plantedDate = plantedDate,
+            seedPacketId = null,
+        )
         awaitState { it.plantingAt(square(row, column)) != null }
     }
 
@@ -194,10 +204,12 @@ class YardViewModelTest : DatabaseTestBase() {
         viewModel.selectSquare(square(3, 3))
         viewModel.startClearing()
         awaitState { it.overlay is Overlay.Clear }
+        viewModel.updateRemovedDate(today.minusDays(2))
+        awaitState { (it.overlay as? Overlay.Clear)?.removedDate == today.minusDays(2) }
 
         viewModel.updateRemovedDate(today.plusDays(5))
 
-        val clear = assertIs<Overlay.Clear>(awaitState { it.overlay is Overlay.Clear }.overlay)
+        val clear = assertIs<Overlay.Clear>(awaitState { (it.overlay as? Overlay.Clear)?.removedDate == today }.overlay)
         assertEquals(today, clear.removedDate)
     }
 
@@ -211,7 +223,7 @@ class YardViewModelTest : DatabaseTestBase() {
 
             override fun instant(): Instant = now
         }
-        viewModel = YardViewModel(repo, movingClock)
+        viewModel = YardViewModel(repo, SeedRepository(db, repo.crops, movingClock), movingClock)
         viewModels.put("yard", viewModel)
         plant(7, 0, "Peas", plantedDate = today.plusDays(1))
         viewModel.selectSquare(square(7, 0))
@@ -229,7 +241,7 @@ class YardViewModelTest : DatabaseTestBase() {
 
     @Test
     fun `the clear sheet starts with the notes so far and saves the edited notes`() = runTest {
-        repo.plant(bedId, 3, 3, "Lettuce", null, 1, today.minusDays(50), notes = "Bolted early")
+        repo.plant(bedId, 3, 3, "Lettuce", null, 1, today.minusDays(50), notes = "Bolted early", seedPacketId = null)
         awaitState { it.plantingAt(square(3, 3)) != null }
         viewModel.selectSquare(square(3, 3))
         viewModel.startClearing()
@@ -253,7 +265,7 @@ class YardViewModelTest : DatabaseTestBase() {
         viewModel.updateClearNotes("a".repeat(5_001))
 
         val clear =
-            assertIs<Overlay.Clear>(awaitState { (it.overlay as? Overlay.Clear)?.notes?.isNotEmpty() == true }.overlay)
+            assertIs<Overlay.Clear>(awaitState { (it.overlay as? Overlay.Clear)?.notes?.length == 5_000 }.overlay)
         assertEquals(5_000, clear.notes.length)
     }
 
@@ -281,14 +293,14 @@ class YardViewModelTest : DatabaseTestBase() {
 
     @Test
     fun `the form suggests crops and varieties used before`() = runTest {
-        repo.plant(bedId, 0, 0, "Tomato", "Sungold", 1, today)
-        repo.plant(bedId, 0, 1, "Tomato", "Cherokee Purple", 1, today)
-        repo.plant(bedId, 0, 2, "Turnip", null, 1, today)
+        repo.plant(bedId, 0, 0, "Tomato", "Sungold", 1, today, seedPacketId = null)
+        repo.plant(bedId, 0, 1, "Tomato", "Cherokee Purple", 1, today, seedPacketId = null)
+        repo.plant(bedId, 0, 2, "Turnip", null, 1, today, seedPacketId = null)
         viewModel.selectSquare(square(5, 3))
 
         viewModel.updateCropName("to")
         // Waits for exactly the expected chips, since the empty field first suggests every crop.
-        awaitForm { it.cropName == "to" && it.cropSuggestions == listOf("Tomato") }
+        awaitForm { it.cropName == "to" && it.cropSuggestions.map { crop -> crop.name } == listOf("Tomato") }
 
         viewModel.updateCropName("Tomato")
         val form = awaitForm { it.varietySuggestions.isNotEmpty() }
@@ -299,7 +311,7 @@ class YardViewModelTest : DatabaseTestBase() {
     @Test
     fun `planting a square that filled up meanwhile shows an error`() = runTest {
         viewModel.selectSquare(square(4, 0))
-        repo.plant(bedId, 4, 0, "Carrot", null, 1, today)
+        repo.plant(bedId, 4, 0, "Carrot", null, 1, today, seedPacketId = null)
         viewModel.updateCropName("Onion")
 
         viewModel.save()

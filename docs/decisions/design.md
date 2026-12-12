@@ -2,6 +2,19 @@
 
 Newest first. The designer records each approved design call here, with what was rejected and why, so later designs build on it instead of reopening it. Brand identity and the look of the design system live in [identity.md](identity.md). Engineering decisions live in the other files in this folder, listed in the [index](README.md).
 
+## 2026-12-12: Seed inventory
+
+Justin accepted the [seed inventory design](../in-progress/seed-inventory/design/Main.dc.html) on 2026-12-12.
+
+- **Tabs run Seeds, Garden, History**, the order a season runs; Garden still opens first. History's clock icon becomes a garden journal (book and leaf). Rejected: a harvest basket, since harvest isn't tracked yet.
+- **One row per packet** under its crop heading, with variety, year and age, source, and the amount. Rejected: one row per variety with a packet count, which hides the year that tells you a packet is old.
+- **Amount is a four-step picker** (Full, Some, Low, Empty) everywhere, shown as three Cedar seeds plus the word, with "about 15 left" when the seed count is known. Rejected: a slider or percent, since nobody knows it that precisely; signal bars.
+- **Used-up packets leave the list**, with a line counting them; search still finds them, tagged "Used up".
+- **Add packet floats at the bottom center** above the tabs and opens a full-screen form with Save and "Save and add another", which keeps year and source.
+- **Rename:** a pencil on the crop sheet renames a crop. A variety changes in Edit packet, which asks "everywhere, or just this packet?" when others use the name. Rejected: a Rename button on every variety row.
+- **Planting offers "From your seeds"** under Crop, then a skippable "How much is left?" sheet, once per packet per day, never for planned plantings. Rejected: asking inside the planting form, a second decision mid-planting.
+- **Press and hold open ground adds a bed**: an outline you drag, steppers that resize it live, red with Add off on overlap. A one-time tip follows the first bed. The +/- zoom buttons go; Fit all beds stays for one-handed use and TalkBack.
+
 ## 2026-12-11: Bed name tags fit short names at the largest font
 
 A tag grows past its bed's width to fit the whole name, up to 120 dp, then truncates with "...". It starts at its bed's left edge and grows right only, and stops 4 dp short of the next tag whose strip overlaps its own, so neighbor tags never overlap. A tag is never narrower than its bed, and the old 60 dp minimum is gone: it yields to a neighbor. If fewer than two letters fit, only the calyx is drawn (still tappable). The bed being edited (tray open, or being dragged) takes all the width it wants and draws on top; its neighbors fit around it, and keep their widths during a drag until drop. Widths depend on zoom and bed positions, never on pan, and touch handling uses the same widths. Before, a tag was at least 60 dp wide with 27 dp of calyx and padding, so at the largest font "Bed B" on a 2 ft bed read "Be..." and at the new zoom limit often "B..." or just "...". Rejected: shrinking the text, which breaks the user's font size; wrapping the name onto a second line, which doubles the strip's height over the neighbors; showing names only when selected, which leaves the map unlabelled.

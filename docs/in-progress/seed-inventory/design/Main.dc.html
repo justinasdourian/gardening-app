@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Seeds tab prototype</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #FFFFFF; font-family: Gabarito, system-ui, sans-serif; color: #2A1A22">
+<svg width="0" height="0" style="position: absolute" aria-hidden="true">
+<defs>
+<symbol id="ic-Tomato" viewBox="0 0 48 48"><circle cx="24" cy="28" r="14" fill="#D63A22" stroke="#2A1A22" stroke-width="2"></circle><path d="M24 13l3 5 6-1-4 4 1 5-6-3-6 3 1-5-4-4 6 1z" fill="#4E7A3A" stroke="#2A1A22" stroke-width="1.6" stroke-linejoin="round"></path><path d="M15 27c1-4 3-6 6-7" stroke="#FFFFFF" stroke-width="2.4" fill="none" stroke-linecap="round"></path></symbol>
+<symbol id="ic-Pepper" viewBox="0 0 48 48"><path d="M13 21c0-5 5-7 11-7s11 2 11 7c0 8-2 18-7 20-2 1-3-1-4-1s-2 2-4 1c-5-2-7-12-7-20z" fill="#D9A441" stroke="#2A1A22" stroke-width="2"></path><path d="M24 14V9c0-2 2-4 5-4" stroke="#4E7A3A" stroke-width="3" fill="none" stroke-linecap="round"></path><path d="M24 20v18" stroke="#2A1A22" stroke-width="1.4" fill="none"></path></symbol>
+<symbol id="ic-Carrot" viewBox="0 0 48 48"><path d="M24 15c-1-5-4-8-8-9M24 15c0-5 1-9 3-11M24 15c2-4 5-7 9-7" stroke="#4E7A3A" stroke-width="2.6" fill="none" stroke-linecap="round"></path><path d="M15 16c3-2 15-2 18 0 1 6-5 22-9 27-4-5-10-21-9-27z" fill="#E07B2E" stroke="#2A1A22" stroke-width="2" stroke-linejoin="round"></path><path d="M18 22h5M21 29h5M22 35h3" stroke="#2A1A22" stroke-width="1.4" fill="none" stroke-linecap="round"></path></symbol>
+<symbol id="ic-Garlic" viewBox="0 0 48 48"><path d="M24 7c3 6 13 10 13 21 0 8-6 13-13 13s-13-5-13-13c0-11 10-15 13-21z" fill="#EFE3CB" stroke="#2A1A22" stroke-width="2"></path><path d="M24 16c-6 6-6 18 0 25M24 16c6 6 6 18 0 25" stroke="#2A1A22" stroke-width="1.3" fill="none"></path></symbol>
+<symbol id="ic-Lettuce" viewBox="0 0 48 48"><path d="M24 9c5 0 7 3 8 5 4 0 8 4 7 9 3 3 2 9-2 11-1 4-6 6-9 4-2 2-6 2-8 0-3 2-8 0-9-4-4-2-5-8-2-11-1-5 3-9 7-9 1-2 3-5 8-5z" fill="#8DB36A" stroke="#2A1A22" stroke-width="2"></path><path d="M24 38V20M24 27l-6-6M24 27l6-6M24 33l-8-4M24 33l8-4" stroke="#2A1A22" stroke-width="1.4" fill="none" stroke-linecap="round"></path></symbol>
+<symbol id="ic-Kale" viewBox="0 0 48 48"><path d="M24 30c-9 0-14-8-13-18 3 1 4-2 7-1 1-3 4-4 6-3 2-1 5 0 6 3 3-1 4 2 7 1 1 10-4 18-13 18z" fill="#3F6B4A" stroke="#2A1A22" stroke-width="2"></path><path d="M24 44V12M24 22l-5-4M24 22l5-4" stroke="#2A1A22" stroke-width="1.6" fill="none" stroke-linecap="round"></path></symbol>
+<symbol id="ic-Basil" viewBox="0 0 48 48"><path d="M24 42V14" stroke="#2A1A22" stroke-width="2" fill="none"></path><path d="M24 25c-10 2-14-4-14-10 8-1 14 2 14 10zM24 32c10 2 14-4 14-10-8-1-14 2-14 10zM24 15c-3-3-3-6 0-9 3 3 3 6 0 9z" fill="#5E9A4A" stroke="#2A1A22" stroke-width="1.8" stroke-linejoin="round"></path></symbol>
+<symbol id="ic-Bean" viewBox="0 0 48 48"><path d="M12 9c4 0 6 6 9 14s8 13 15 14c-2 4-9 5-15 0S10 18 9 12c0-2 1-3 3-3z" fill="#6E9A3E" stroke="#2A1A22" stroke-width="2"></path><path d="M12 9c-1-2 0-4 2-5M15 17l2 1M19 25l2 1M24 32l2 1" stroke="#2A1A22" stroke-width="1.6" fill="none" stroke-linecap="round"></path></symbol>
+<symbol id="ic-Pea" viewBox="0 0 48 48"><path d="M7 31c6-11 20-17 33-15-2 11-14 21-29 19-3 0-5-2-4-4z" fill="#8DB36A" stroke="#2A1A22" stroke-width="2"></path><circle cx="16" cy="29" r="3.6" fill="#4E7A3A" stroke="#2A1A22" stroke-width="1.4"></circle><circle cx="23.5" cy="25.5" r="3.6" fill="#4E7A3A" stroke="#2A1A22" stroke-width="1.4"></circle><circle cx="31" cy="21.5" r="3.6" fill="#4E7A3A" stroke="#2A1A22" stroke-width="1.4"></circle></symbol>
+<symbol id="ic-Zucchini" viewBox="0 0 48 48"><path d="M10 37c-3-3-2-6 1-9L30 10c3-3 7-3 9 0s1 6-1 8L19 37c-3 3-7 3-9 0z" fill="#3F6B4A" stroke="#2A1A22" stroke-width="2"></path><path d="M37 11l4-5" stroke="#4E7A3A" stroke-width="3" fill="none" stroke-linecap="round"></path></symbol>
+<symbol id="ic-Okra" viewBox="0 0 48 48"><rect x="8" y="8" width="32" height="32" rx="16" fill="#FFF7F3" stroke="#2A1A22" stroke-width="2"></rect><text x="24" y="31" text-anchor="middle" font-family="Gabarito" font-weight="700" font-size="19" fill="#2A1A22">O</text></symbol>
+<symbol id="calyx" viewBox="-24 -24 48 48"><polygon points="0,-21 3.2,-4.4 20,-6.5 5.2,1.7 12.4,17 0,5.5 -12.4,17 -5.2,1.7 -20,-6.5 -3.2,-4.4" fill="#5E8F2A" stroke="#2A1A22" stroke-width="2.4" stroke-linejoin="round"></polygon></symbol>
+<symbol id="tab-garden" viewBox="0 0 24 24"><path d="M12 21V11M12 11c0-4 3-6 7-6 0 4-3 6-7 6zM12 14c0-3-2.5-5-6-5 0 3 2.5 5 6 5zM5 21h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></symbol>
+<symbol id="tab-history" viewBox="0 0 24 24"><path d="M7.5 5h11v16h-11a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM5.5 19a2 2 0 0 1 2-2h11M10 14c0-3 1.75-4.75 4.75-4.75 0 3-1.75 4.75-4.75 4.75zM10 14l2.25-2.25" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></symbol>
+<symbol id="tab-seeds" viewBox="0 0 24 24"><path d="M5 7l1.75-2 1.75 2 1.75-2 1.75 2 1.75-2 1.75 2 1.75-2 1.75 2V20a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"></path><path d="M9 14.5c0-2 1.5-3.5 3-4 1.5.5 3 2 3 4s-1.5 3-3 3-3-1-3-3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"></circle><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"></path></symbol>
+<symbol id="i-more" viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.7" fill="currentColor"></circle><circle cx="12" cy="12" r="1.7" fill="currentColor"></circle><circle cx="18.5" cy="12" r="1.7" fill="currentColor"></circle></symbol>
+<symbol id="i-pencil" viewBox="0 0 24 24"><path d="M5 19l1-4L16 5l3 3L9 18z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"></path></symbol>
+</defs>
+</svg>
+
+<sc-if value="{{showList}}" hint-placeholder-val="{{ true }}">
+<div style="position: absolute; left: 0; right: 0; top: 0; bottom: 80px; display: flex; flex-direction: column">
+<header style="flex: none; padding: 20px 20px 12px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
+<h1 style="margin: 0; font-size: 32px; line-height: 40px; font-weight: 700">Seeds</h1>
+</div>
+<sc-if value="{{hasSeeds}}" hint-placeholder-val="{{ true }}">
+<label style="height: 48px; border-radius: 14px; background: #F4EAE6; display: flex; align-items: center; gap: 10px; padding: 0 6px 0 14px; color: #5E4D56">
+<svg width="20" height="20" aria-hidden="true"><use href="#i-search"></use></svg>
+<input value="{{query}}" onChange="{{onQuery}}" placeholder="Search seeds" aria-label="Search seeds" style="font-family: inherit; flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font-size: 16px; color: #2A1A22">
+<sc-if value="{{hasQuery}}" hint-placeholder-val="{{ false }}"><button onClick="{{clearQuery}}" aria-label="Clear search" style="font-family: inherit; color: inherit; width: 40px; height: 40px; border: 0; background: transparent; color: #5E4D56; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" aria-hidden="true"><use href="#i-x"></use></svg></button></sc-if>
+</label>
+</sc-if>
+</header>
+
+<div style="flex: 1; overflow-y: auto; padding-bottom: 84px">
+<sc-for list="{{groups}}" as="g" hint-placeholder-count="3">
+<section>
+<button onClick="{{g.openCrop}}" aria-label="{{g.crop}}: rename" style="font-family: inherit; color: inherit; width: 100%; border: 0; background: transparent; display: flex; align-items: center; gap: 12px; padding: 14px 12px 6px 20px; text-align: left">
+<span style="flex: none; width: 40px; height: 40px; border-radius: 12px; background: {{g.wash}}; display: flex; align-items: center; justify-content: center"><svg width="32" height="32" aria-hidden="true"><use href="{{g.icon}}"></use></svg></span>
+<span style="flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 10px"><span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 20px; font-weight: 700">{{g.crop}}</span><span style="font-size: 14px; color: #5E4D56; white-space: nowrap">{{g.count}}</span></span>
+<span style="flex: none; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; color: #5E4D56"><svg width="22" height="22" aria-hidden="true"><use href="#i-more"></use></svg></span>
+</button>
+<sc-for list="{{g.rows}}" as="r" hint-placeholder-count="2">
+<button onClick="{{r.open}}" style="font-family: inherit; color: inherit; width: 100%; border: 0; background: transparent; display: flex; align-items: center; gap: 12px; padding: 10px 20px 10px 72px; text-align: left">
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+<span style="display: flex; align-items: center; gap: 8px; min-width: 0"><span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 17px; line-height: 24px; font-weight: 600; color: {{r.titleColor}}">{{r.title}}</span><sc-if value="{{r.usedUp}}" hint-placeholder-val="{{ false }}"><span style="flex: none; font-size: 13px; font-weight: 600; line-height: 22px; padding: 0 10px; border-radius: 11px; background: #F4EAE6; color: #2A1A22">Used up</span></sc-if></span>
+<span style="font-size: 14px; line-height: 20px; color: #5E4D56">{{r.meta}}</span>
+</span>
+<sc-if value="{{r.notUsedUp}}" hint-placeholder-val="{{ true }}">
+<span style="flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 4px">
+<span style="display: flex; align-items: center; gap: 8px"><span style="font-size: 15px; font-weight: 600">{{r.level}}</span><span style="display: flex; align-items: center; gap: 3px; height: 14px" aria-hidden="true"><sc-for list="{{r.bars}}" as="b" hint-placeholder-count="3"><span style="width: 6px; height: 10px; box-sizing: border-box; border-radius: 50%; border: 1.5px solid #8B5A2B; background: {{b.bg}}; transform: rotate(-25deg)"></span></sc-for></span></span>
+<span style="font-size: 13px; color: #5E4D56; white-space: nowrap">{{r.est}}</span>
+</span>
+</sc-if>
+</button>
+</sc-for>
+</section>
+</sc-for>
+<sc-if value="{{showHidden}}" hint-placeholder-val="{{ true }}">
+<p style="margin: 20px 20px 8px; padding-top: 16px; border-top: 1px solid #F4EAE6; font-size: 14px; line-height: 20px; color: #5E4D56">{{hiddenText}}</p>
+</sc-if>
+<sc-if value="{{noMatch}}" hint-placeholder-val="{{ false }}">
+<div style="padding: 48px 32px; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center">
+<h2 style="margin: 0; font-size: 20px; font-weight: 700">No seeds match “{{query}}”</h2>
+<p style="margin: 0; font-size: 15px; line-height: 22px; color: #5E4D56">Search looks at crop and variety names. Check the spelling, or add it if it’s new.</p>
+<button onClick="{{addFromQuery}}" style="font-family: inherit; color: inherit; margin-top: 8px; height: 44px; padding: 0 20px; border-radius: 22px; border: 1.5px solid #6B2D4A; background: #FFFFFF; color: #6B2D4A; font-size: 15px; font-weight: 600; white-space: nowrap">Add {{queryTitle}}</button>
+</div>
+</sc-if>
+<sc-if value="{{isEmpty}}" hint-placeholder-val="{{ false }}">
+<div style="padding: 72px 36px 0; display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center">
+<svg width="104" height="96" viewBox="0 0 120 110" aria-hidden="true"><path d="M60 32 C48 22 30 24 22 34 C10 38 4 52 8 66 C10 80 20 92 34 96 C44 100 52 97 60 100 C68 97 76 100 86 96 C100 92 110 80 112 66 C116 52 110 38 98 34 C90 24 72 22 60 32 Z" fill="#D63A22" stroke="#2A1A22" stroke-width="3" stroke-linejoin="round"></path>
+<path d="M60 34 C46 42 38 70 42 96 M60 34 C74 42 82 70 78 96 M58 34 C32 40 18 60 22 86 M62 34 C88 40 102 60 98 86" fill="none" stroke="#9E2614" stroke-width="2.4" stroke-linecap="round"></path>
+<path d="M24 52 C28 44 34 40 42 38" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"></path>
+<g transform="translate(60 30) scale(1 0.62)">
+<polygon points="0,-21 3.2,-4.4 20,-6.5 5.2,1.7 12.4,17 0,5.5 -12.4,17 -5.2,1.7 -20,-6.5 -3.2,-4.4" fill="#5E8F2A" stroke="#2A1A22" stroke-width="2.4" stroke-linejoin="round" vector-effect="non-scaling-stroke"></polygon>
+</g>
+<path d="M60 26 C60 19 62 15 67 12" fill="none" stroke="#3E6B1A" stroke-width="4" stroke-linecap="round"></path></svg>
+<h2 style="margin: 0; font-size: 24px; font-weight: 700">No seeds yet</h2>
+<p style="margin: 0; font-size: 16px; line-height: 24px; color: #5E4D56">Add each packet in your seed box. At the seed rack, you’ll know what you already have.</p>
+<button onClick="{{openForm}}" style="font-family: inherit; color: inherit; margin-top: 10px; height: 48px; padding: 0 24px; border: 0; border-radius: 24px; background: #6B2D4A; color: #FFFFFF; font-size: 16px; font-weight: 600; white-space: nowrap">Add your first packet</button>
+</div>
+</sc-if>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{showForm}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; z-index: 5; background: #FFFFFF; display: flex; flex-direction: column">
+<header style="flex: none; height: 64px; display: flex; align-items: center; gap: 4px; padding: 0 8px">
+<button onClick="{{closeForm}}" aria-label="Close" style="font-family: inherit; color: inherit; width: 48px; height: 48px; border: 0; border-radius: 24px; background: transparent; display: flex; align-items: center; justify-content: center"><svg width="24" height="24" aria-hidden="true"><use href="#i-x"></use></svg></button>
+<h1 style="margin: 0; font-size: 24px; font-weight: 700">{{formTitle}}</h1>
+</header>
+<div style="flex: 1; overflow-y: auto; padding: 4px 20px 20px; display: flex; flex-direction: column; gap: 18px">
+<div style="display: flex; flex-direction: column; gap: 6px; position: relative">
+<span style="font-size: 14px; font-weight: 600; line-height: 20px; white-space: nowrap">Crop</span>
+<input value="{{f.crop}}" onChange="{{f.onCrop}}" onFocus="{{f.focusCrop}}" onBlur="{{f.blur}}" placeholder="e.g. Tomato" aria-label="Crop" style="font-family: inherit; box-sizing: border-box; width: 100%; height: 52px; border: 0; border-radius: 14px; background: #F4EAE6; padding: 0 16px; font-size: 16px; outline: none; font-family: inherit; color: #2A1A22">
+<sc-if value="{{f.showCropSugg}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; left: 0; right: 0; top: 82px; z-index: 3; background: #FFFFFF; border-radius: 14px; box-shadow: 0 6px 24px rgba(42,26,34,0.18); padding: 6px 0">
+<sc-for list="{{f.cropSugg}}" as="s" hint-placeholder-count="2"><button onMouseDown="{{s.pick}}" style="font-family: inherit; color: inherit; width: 100%; height: 48px; border: 0; background: transparent; text-align: left; padding: 0 16px; font-size: 16px">{{s.name}}</button></sc-for>
+</div>
+</sc-if>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px; position: relative">
+<span style="font-size: 14px; font-weight: 600; line-height: 20px; white-space: nowrap">Variety (optional)</span>
+<input value="{{f.variety}}" onChange="{{f.onVariety}}" onFocus="{{f.focusVariety}}" onBlur="{{f.blur}}" placeholder="e.g. Sungold" aria-label="Variety (optional)" style="font-family: inherit; box-sizing: border-box; width: 100%; height: 52px; border: 0; border-radius: 14px; background: #F4EAE6; padding: 0 16px; font-size: 16px; outline: none; font-family: inherit; color: #2A1A22">
+<sc-if value="{{f.showVarSugg}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; left: 0; right: 0; top: 82px; z-index: 3; background: #FFFFFF; border-radius: 14px; box-shadow: 0 6px 24px rgba(42,26,34,0.18); padding: 6px 0">
+<sc-for list="{{f.varSugg}}" as="s" hint-placeholder-count="2"><button onMouseDown="{{s.pick}}" style="font-family: inherit; color: inherit; width: 100%; height: 48px; border: 0; background: transparent; text-align: left; padding: 0 16px; font-size: 16px">{{s.name}}</button></sc-for>
+</div>
+</sc-if>
+</div>
+<div style="display: flex; gap: 12px">
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 14px; font-weight: 600; line-height: 20px; white-space: nowrap">Year</span><input inputmode="numeric" value="{{f.year}}" onChange="{{f.onYear}}" placeholder="2025" aria-label="Year" style="font-family: inherit; box-sizing: border-box; width: 100%; height: 52px; border: 0; border-radius: 14px; background: #F4EAE6; padding: 0 16px; font-size: 16px; outline: none; font-family: inherit; color: #2A1A22"><span style="font-size: 13px; line-height: 18px; color: #5E4D56">Packed for, or year saved</span></div>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 14px; font-weight: 600; line-height: 20px; white-space: nowrap">Seeds in packet</span><input inputmode="numeric" value="{{f.count}}" onChange="{{f.onCount}}" placeholder="30" aria-label="Seeds in packet" style="font-family: inherit; box-sizing: border-box; width: 100%; height: 52px; border: 0; border-radius: 14px; background: #F4EAE6; padding: 0 16px; font-size: 16px; outline: none; font-family: inherit; color: #2A1A22"><span style="font-size: 13px; line-height: 18px; color: #5E4D56">If the packet says</span></div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 14px; font-weight: 600; line-height: 20px; white-space: nowrap">How much is left?</span>
+<div role="radiogroup" aria-label="How much is left?" style="display: flex; gap: 4px; padding: 4px; border-radius: 24px; background: #F4EAE6">
+<sc-for list="{{f.levels}}" as="l" hint-placeholder-count="4"><button role="radio" aria-checked="{{l.on}}" onClick="{{l.pick}}" style="font-family: inherit; color: inherit; flex: 1; min-width: 0; height: 40px; border: 0; border-radius: 20px; font-size: 15px; font-weight: 600; white-space: nowrap; font-family: inherit; background: {{l.bg}}; color: {{l.fg}}">{{l.label}}</button></sc-for>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 14px; font-weight: 600; line-height: 20px; white-space: nowrap">Source (optional)</span><input value="{{f.source}}" onChange="{{f.onSource}}" placeholder="e.g. Baker Creek, saved seed" aria-label="Source (optional)" style="font-family: inherit; box-sizing: border-box; width: 100%; height: 52px; border: 0; border-radius: 14px; background: #F4EAE6; padding: 0 16px; font-size: 16px; outline: none; font-family: inherit; color: #2A1A22"></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 14px; font-weight: 600; line-height: 20px; white-space: nowrap">Notes (optional)</span><textarea onChange="{{f.onNotes}}" value="{{f.notes}}" aria-label="Notes (optional)" placeholder="How it grew, when to start it" style="font-family: inherit; box-sizing: border-box; width: 100%; height: 52px; border: 0; border-radius: 14px; background: #F4EAE6; padding: 0 16px; font-size: 16px; outline: none; font-family: inherit; color: #2A1A22; height: 96px; padding: 14px 16px; resize: none"></textarea></div>
+</div>
+<div style="flex: none; display: flex; gap: 12px; padding: 12px 20px 20px; border-top: 1px solid #F4EAE6">
+<sc-if value="{{f.isNew}}" hint-placeholder-val="{{ true }}"><button onClick="{{f.saveAnother}}" disabled="{{f.cantSave}}" style="font-family: inherit; color: inherit; flex: 1.35; min-width: 0; height: 48px; border-radius: 24px; border: 1.5px solid #6B2D4A; background: #FFFFFF; color: #6B2D4A; font-size: 16px; font-weight: 600; white-space: nowrap; opacity: {{f.opacity}}">Save and add another</button></sc-if>
+<button onClick="{{f.save}}" disabled="{{f.cantSave}}" style="font-family: inherit; color: inherit; flex: 1; min-width: 0; height: 48px; border: 0; border-radius: 24px; background: #6B2D4A; color: #FFFFFF; font-size: 16px; font-weight: 600; opacity: {{f.opacity}}">Save</button>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{showFab}}" hint-placeholder-val="{{ true }}">
+<button onClick="{{openForm}}" style="font-family: inherit; color: inherit; position: absolute; left: 50%; bottom: 96px; transform: translateX(-50%); z-index: 4; height: 52px; border: 0; border-radius: 26px; box-shadow: 0 4px 14px rgba(42,26,34,0.28); background: #6B2D4A; color: #FFFFFF; padding: 0 22px 0 16px; display: flex; align-items: center; gap: 6px; font-size: 16px; font-weight: 600; white-space: nowrap"><svg width="20" height="20" aria-hidden="true"><use href="#i-plus"></use></svg>Add packet</button>
+</sc-if>
+<nav style="position: absolute; left: 0; right: 0; bottom: 0; height: 80px; background: #FFFFFF; border-top: 1px solid #F4EAE6; display: flex; justify-content: space-around; align-items: center">
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="3">
+<button aria-current="{{t.current}}" style="font-family: inherit; color: inherit; width: 100px; border: 0; background: transparent; display: flex; flex-direction: column; align-items: center; gap: 4px; color: #2A1A22">
+<span style="width: 60px; height: 32px; border-radius: 16px; background: {{t.pill}}; display: flex; align-items: center; justify-content: center"><svg width="24" height="24" aria-hidden="true"><use href="{{t.icon}}"></use></svg></span>
+<span style="font-size: 13px; font-weight: {{t.weight}}">{{t.label}}</span>
+</button>
+</sc-for>
+</nav>
+
+<sc-if value="{{sheetOpen}}" hint-placeholder-val="{{ false }}">
+<button onClick="{{closeSheet}}" aria-label="Close" style="font-family: inherit; color: inherit; position: absolute; inset: 0; z-index: 10; border: 0; background: rgba(42,26,34,0.42)"></button>
+</sc-if>
+
+<sc-if value="{{showPacket}}" hint-placeholder-val="{{ false }}">
+<div role="dialog" aria-label="{{sel.title}}" style="position: absolute; left: 0; right: 0; bottom: 0; z-index: 11; max-height: 780px; overflow-y: auto; background: #FFFFFF; border-radius: 26px 26px 0 0; box-shadow: 0 -8px 30px rgba(42,26,34,0.16); padding: 10px 24px 28px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px">
+<span style="align-self: center; width: 36px; height: 4px; border-radius: 2px; background: #E3D3CC"></span>
+<div style="display: flex; align-items: center; gap: 14px">
+<span style="flex: none; width: 64px; height: 64px; border-radius: 16px; background: {{sel.wash}}; display: flex; align-items: center; justify-content: center"><svg width="52" height="52" aria-hidden="true"><use href="{{sel.icon}}"></use></svg></span>
+<div style="min-width: 0; display: flex; flex-direction: column"><span style="font-size: 26px; line-height: 32px; font-weight: 700; color: {{sel.titleColor}}">{{sel.title}}</span><span style="font-size: 17px; font-weight: 500; color: #5E4D56">{{sel.crop}}</span></div>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{sel.facts}}" as="t" hint-placeholder-count="2"><span style="font-size: 14px; font-weight: 600; line-height: 28px; padding: 0 12px; border-radius: 14px; background: #F4EAE6; white-space: nowrap">{{t}}</span></sc-for>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 14px; font-weight: 600; line-height: 20px; white-space: nowrap">How much is left?</span>
+<div role="radiogroup" aria-label="How much is left?" style="display: flex; gap: 4px; padding: 4px; border-radius: 24px; background: #F4EAE6">
+<sc-for list="{{sel.levels}}" as="l" hint-placeholder-count="4"><button role="radio" aria-checked="{{l.on}}" onClick="{{l.pick}}" style="font-family: inherit; color: inherit; flex: 1; min-width: 0; height: 40px; border: 0; border-radius: 20px; font-size: 15px; font-weight: 600; white-space: nowrap; font-family: inherit; background: {{l.bg}}; color: {{l.fg}}">{{l.label}}</button></sc-for>
+</div>
+<span style="font-size: 13px; line-height: 18px; color: #5E4D56; font-size: 14px">{{sel.estLine}}</span>
+</div>
+<sc-if value="{{sel.hasLinks}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 14px; font-weight: 600; line-height: 20px; white-space: nowrap">Planted from this packet</span>
+<sc-for list="{{sel.links}}" as="k" hint-placeholder-count="2">
+<div style="display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid #F4EAE6"><span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="font-size: 16px; font-weight: 600">{{k.where}}</span><span style="font-size: 14px; color: #5E4D56">{{k.when}}</span></span><sc-if value="{{k.growing}}" hint-placeholder-val="{{ false }}"><span style="flex: none; font-size: 13px; font-weight: 600; line-height: 24px; padding: 0 10px; border-radius: 12px; background: #EAF3D9; color: #3D5A12; white-space: nowrap">Growing</span></sc-if><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style="flex: none"><path d="M9 6l6 6-6 6" fill="none" stroke="#5E4D56" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></div>
+</sc-for>
+</div>
+</sc-if>
+<sc-if value="{{sel.hasNotes}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 14px; font-weight: 600; line-height: 20px; white-space: nowrap">Notes</span><p style="margin: 0; font-size: 16px; line-height: 24px">{{sel.notes}}</p></div>
+</sc-if>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap">
+<button onClick="{{sel.edit}}" style="font-family: inherit; color: inherit; height: 44px; padding: 0 20px; border-radius: 22px; border: 1.5px solid #6B2D4A; background: #FFFFFF; color: #6B2D4A; font-size: 15px; font-weight: 600; display: flex; align-items: center; gap: 6px; white-space: nowrap"><svg width="18" height="18" aria-hidden="true"><use href="#i-pencil"></use></svg>Edit packet</button>
+<sc-if value="{{sel.canDelete}}" hint-placeholder-val="{{ true }}"><button onClick="{{sel.askDelete}}" style="font-family: inherit; color: inherit; height: 44px; padding: 0 8px; border: 0; background: transparent; color: #D63A22; font-size: 15px; font-weight: 600; white-space: nowrap">Delete packet</button></sc-if>
+</div>
+<sc-if value="{{sel.linked}}" hint-placeholder-val="{{ false }}"><p style="font-size: 13px; line-height: 18px; color: #5E4D56; margin: -8px 0 0; font-size: 14px; line-height: 20px">You’ve planted from this packet, so it stays with your history. Set it to Empty when it’s used up.</p></sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{showCrop}}" hint-placeholder-val="{{ false }}">
+<div role="dialog" aria-label="{{crop.name}}" style="position: absolute; left: 0; right: 0; bottom: 0; z-index: 11; max-height: 760px; overflow-y: auto; background: #FFFFFF; border-radius: 26px 26px 0 0; box-shadow: 0 -8px 30px rgba(42,26,34,0.16); padding: 10px 24px 28px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px">
+<span style="align-self: center; width: 36px; height: 4px; border-radius: 2px; background: #E3D3CC"></span>
+<div style="display: flex; align-items: center; gap: 14px">
+<span style="flex: none; width: 56px; height: 56px; border-radius: 14px; background: {{crop.wash}}; display: flex; align-items: center; justify-content: center"><svg width="44" height="44" aria-hidden="true"><use href="{{crop.icon}}"></use></svg></span>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 26px; line-height: 32px; font-weight: 700">{{crop.name}}</span><span style="font-size: 14px; color: #5E4D56">{{crop.usage}}</span></div>
+<button onClick="{{crop.renameCrop}}" aria-label="Rename {{crop.name}}" style="font-family: inherit; color: inherit; flex: none; width: 44px; height: 44px; border: 0; border-radius: 22px; background: #F4EAE6; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4" fill="none" stroke="#6B2D4A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
+</div>
+<p style="font-size: 13px; line-height: 18px; color: #5E4D56; margin: 0; font-size: 14px; line-height: 20px">Renaming the crop changes it everywhere: your seeds, your beds and History. To fix a variety, open it and edit the packet.</p>
+<div style="display: flex; flex-direction: column">
+<span style="font-size: 14px; font-weight: 600; line-height: 20px; white-space: nowrap; padding-bottom: 4px">Varieties</span>
+<sc-for list="{{crop.varieties}}" as="v" hint-placeholder-count="3">
+<button onClick="{{v.open}}" style="font-family: inherit; color: inherit; text-align: left; width: 100%; min-height: 56px; border: 0; background: transparent; display: flex; align-items: center; gap: 10px; padding: 6px 0; border-bottom: 1px solid #F4EAE6"><span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 17px; font-weight: 600">{{v.name}}</span><span style="font-size: 14px; color: #5E4D56">{{v.usage}}</span></span><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style="flex: none"><path d="M9 6l6 6-6 6" fill="none" stroke="#5E4D56" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
+</sc-for>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{showRename}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; z-index: 12; background: rgba(42,26,34,0.42); display: flex; align-items: center; justify-content: center; padding: 24px">
+<div role="dialog" aria-label="{{rn.title}}" style="width: 100%; background: #FFFFFF; border-radius: 26px; padding: 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px">
+<h2 style="margin: 0; font-size: 22px; line-height: 28px; font-weight: 700">{{rn.title}}</h2>
+<p style="margin: 0; font-size: 15px; line-height: 22px; color: #5E4D56">{{rn.body}}</p>
+<div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 14px; font-weight: 600; line-height: 20px; white-space: nowrap">New name</span><input value="{{rn.value}}" onChange="{{rn.onValue}}" aria-label="New name" style="font-family: inherit; box-sizing: border-box; width: 100%; height: 52px; border: 0; border-radius: 14px; background: #F4EAE6; padding: 0 16px; font-size: 16px; outline: none; font-family: inherit; color: #2A1A22; {{rn.errStyle}}">
+<sc-if value="{{rn.hasError}}" hint-placeholder-val="{{ false }}"><span style="font-size: 14px; line-height: 20px; color: #D63A22">{{rn.error}}</span></sc-if></div>
+<div style="display: flex; justify-content: flex-end; gap: 8px; padding-top: 4px">
+<button onClick="{{rn.cancel}}" style="font-family: inherit; color: inherit; height: 44px; padding: 0 16px; border: 0; background: transparent; color: #6B2D4A; font-size: 15px; font-weight: 600">Cancel</button>
+<button onClick="{{rn.apply}}" disabled="{{rn.blocked}}" style="font-family: inherit; color: inherit; height: 44px; padding: 0 22px; border: 0; border-radius: 22px; background: #6B2D4A; color: #FFFFFF; font-size: 15px; font-weight: 600; opacity: {{rn.opacity}}">Rename</button>
+</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{showScope}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; z-index: 12; background: rgba(42,26,34,0.42); display: flex; align-items: center; justify-content: center; padding: 24px">
+<div role="dialog" aria-label="{{sc.title}}" style="width: 100%; background: #FFFFFF; border-radius: 26px; padding: 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px">
+<h2 style="margin: 0; font-size: 22px; line-height: 28px; font-weight: 700">{{sc.title}}</h2>
+<p style="margin: 0; font-size: 15px; line-height: 22px; color: #5E4D56">{{sc.body}}</p>
+<div style="display: flex; flex-direction: column; align-items: stretch; gap: 8px; padding-top: 4px">
+<button onClick="{{sc.everywhere}}" style="font-family: inherit; color: inherit; height: 48px; border: 0; border-radius: 24px; background: #6B2D4A; color: #FFFFFF; font-size: 15px; font-weight: 600">Rename everywhere</button>
+<button onClick="{{sc.justThis}}" style="font-family: inherit; color: inherit; height: 48px; border: 0; border-radius: 24px; background: transparent; box-shadow: inset 0 0 0 1.5px #6B2D4A; color: #6B2D4A; font-size: 15px; font-weight: 600">Just this packet</button>
+</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{showDelete}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; z-index: 12; background: rgba(42,26,34,0.42); display: flex; align-items: center; justify-content: center; padding: 24px">
+<div role="dialog" aria-label="Delete this packet?" style="width: 100%; background: #FFFFFF; border-radius: 26px; padding: 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px">
+<h2 style="margin: 0; font-size: 22px; font-weight: 700">Delete this packet?</h2>
+<p style="margin: 0; font-size: 15px; line-height: 22px; color: #5E4D56">{{delBody}}</p>
+<div style="display: flex; justify-content: flex-end; gap: 8px">
+<button onClick="{{closeDelete}}" style="font-family: inherit; color: inherit; height: 44px; padding: 0 16px; border: 0; background: transparent; color: #6B2D4A; font-size: 15px; font-weight: 600">Keep it</button>
+<button onClick="{{doDelete}}" style="font-family: inherit; color: inherit; height: 44px; padding: 0 16px; border: 0; background: transparent; color: #D63A22; font-size: 15px; font-weight: 600">Delete</button>
+</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{hasToast}}" hint-placeholder-val="{{ false }}">
+<div role="status" style="position: absolute; left: 16px; right: 16px; bottom: 164px; z-index: 20; background: #2A1A22; color: #FFFFFF; border-radius: 16px; padding: 14px 16px; font-size: 15px; line-height: 21px">{{toast}}</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"startEmpty":{"editor":"boolean","default":false},"startQuery":{"editor":null},"startAt":{"editor":null},"$preview":{"width":390,"height":844}}'>
+const LEVELS = ['Full', 'Some', 'Low', 'Empty'];
+const WASH = { Tomato: '#F6CFC4', Pepper: '#F8E3B0', Carrot: '#F8DCC2', Garlic: '#EDE3CF', Lettuce: '#DDEBC9', Kale: '#C3D4C0', Basil: '#D3E6C6', Bean: '#D2DDB5', Pea: '#D8E8C2', Zucchini: '#C3D4C0' };
+const SEED_PACKETS = [
+  { id: 1, crop: 'Tomato', variety: 'Sungold', year: 2025, level: 'Some', count: 30, source: 'Baker Creek', notes: 'Best producer last year. Start indoors mid-March.', links: [{ where: 'Bed A', when: 'Planted Apr 28, 2026', tag: 'Cleared Oct 2' }, { where: 'Bed B', when: 'Planted May 3, 2026', tag: 'Cleared Sep 26' }] },
+  { id: 2, crop: 'Tomato', variety: 'Cherokee Purple', year: 2024, level: 'Low', count: 25, source: 'Seed swap', notes: '', links: [{ where: 'Bed A', when: 'Planted Apr 28, 2026', tag: 'Cleared Oct 2' }] },
+  { id: 3, crop: 'Tomato', variety: 'Brandywine', year: 2025, level: 'Full', count: 25, source: 'Baker Creek', notes: '', links: [] },
+  { id: 4, crop: 'Tomato', variety: 'Brandywine', year: 2023, level: 'Some', count: null, source: 'Saved from our garden', notes: 'From the biggest fruit on the north plant.', links: [] },
+  { id: 5, crop: 'Pepper', variety: 'Jimmy Nardello', year: 2025, level: 'Some', count: 20, source: 'Baker Creek', notes: '', links: [] },
+  { id: 6, crop: 'Carrot', variety: 'Scarlet Nantes', year: 2024, level: 'Some', count: 1200, source: "Johnny's", notes: '', links: [] },
+  { id: 7, crop: 'Carrot', variety: 'Danvers', year: 2022, level: 'Low', count: null, source: '', notes: 'Germinated poorly in cold soil.', links: [] },
+  { id: 8, crop: 'Garlic', variety: 'Music', year: 2026, level: 'Some', count: null, source: 'Farmers market', notes: '', links: [{ where: 'Bed C', when: 'Planted Oct 20, 2026', tag: 'Growing' }] },
+  { id: 9, crop: 'Lettuce', variety: 'Buttercrunch', year: 2023, level: 'Empty', count: 500, source: 'Botanical Interests', notes: '', links: [] },
+  { id: 10, crop: 'Basil', variety: 'Genovese', year: 2026, level: 'Full', count: 200, source: 'Baker Creek', notes: '', links: [] },
+  { id: 11, crop: 'Bean', variety: 'Provider', year: 2025, level: 'Some', count: 60, source: "Johnny's", notes: '', links: [] },
+  { id: 12, crop: 'Pea', variety: 'Sugar Snap', year: 2024, level: 'Empty', count: null, source: '', notes: '', links: [] },
+  { id: 13, crop: 'Kale', variety: 'Lacinato', year: null, level: 'Some', count: null, source: 'Seed swap', notes: '', links: [] },
+  { id: 14, crop: 'Zucchini', variety: '', year: 2025, level: 'Full', count: 15, source: '', notes: '', links: [] },
+];
+const PLANTING_NAMES = { Tomato: { Sungold: 3, 'Cherokee Purple': 2, 'Early Girl': 1 }, Pepper: { 'Jimmy Nardello': 2 }, Carrot: { 'Scarlet Nantes': 2 }, Garlic: { Music: 1 }, Lettuce: { Buttercrunch: 2 }, Basil: { Genovese: 1 }, Bean: { Provider: 2 }, Pea: { 'Sugar Snap': 1 }, Kale: { Lacinato: 1 }, Strawberry: { Seascape: 1 } };
+const THIS_YEAR = 2026;
+function ageText(year) { if (!year) return ''; const a = THIS_YEAR - year; return a <= 0 ? year + ' · this year' : year + ' · ' + a + (a === 1 ? ' year old' : ' years old'); }
+function roundSeeds(n) { if (n >= 200) return Math.round(n / 50) * 50; if (n >= 20) return Math.round(n / 5) * 5; return Math.max(1, Math.round(n)); }
+function estimate(p) { if (!p.count) return ''; if (p.level === 'Full') return p.count + ' seeds'; if (p.level === 'Some') return 'about ' + roundSeeds(p.count * 0.5) + ' left'; if (p.level === 'Low') return 'about ' + roundSeeds(p.count * 0.2) + ' left'; return ''; }
+function bars(level) { const n = { Full: 3, Some: 2, Low: 1, Empty: 0 }[level]; return [0, 1, 2].map((i) => ({ bg: i < n ? '#8B5A2B' : 'transparent' })); }
+function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
+function metaText(p) { return [ageText(p.year) || 'No year', p.source].filter(Boolean).join(' · '); }
+function rowOf(p, open) { return { id: p.id, title: p.variety || 'No variety', titleColor: p.variety ? '#2A1A22' : '#5E4D56', meta: metaText(p), bars: bars(p.level), level: p.level, est: estimate(p), usedUp: p.level === 'Empty', notUsedUp: p.level !== 'Empty', open: open }; }
+function groupRows(list, open) {
+  const crops = [...new Set(list.map((p) => p.crop))].sort();
+  return crops.map((c) => { const ps = list.filter((p) => p.crop === c).sort((a, b) => (a.variety || '~').localeCompare(b.variety || '~') || (b.year || 0) - (a.year || 0)); return { crop: c, icon: '#ic-' + (WASH[c] ? c : 'Okra'), wash: WASH[c] || '#F4EAE6', count: plural(ps.length, 'packet', 'packets'), rows: ps.map((p) => rowOf(p, open ? () => open(p.id) : null)) }; });
+}
+const BLANK_FORM = { crop: '', variety: '', year: '', count: '', level: 'Full', source: '', notes: '', focus: '', editId: null };
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { packets: SEED_PACKETS.map((p) => ({ ...p })), plantings: JSON.parse(JSON.stringify(PLANTING_NAMES)), query: props.startQuery || '', screen: 'list', sheet: null, rename: null, form: { ...BLANK_FORM }, toast: '', nextId: 100 };
+    const st = props.startAt;
+    if (st === 'packet') this.state.sheet = { type: 'packet', id: 4 };
+    if (st === 'linked') this.state.sheet = { type: 'packet', id: 1 };
+    if (st === 'crop') this.state.sheet = { type: 'crop', crop: 'Tomato' };
+    if (st === 'rename') { this.state.sheet = { type: 'crop', crop: 'Pepper' }; this.state.rename = { kind: 'crop', crop: 'Pepper', from: 'Pepper', value: 'Tomato' }; }
+    if (st === 'scope') { this.state.screen = 'form'; this.state.form = { ...BLANK_FORM, editId: 1, crop: 'Tomato', variety: 'Sun Gold', year: '2025', count: '30', level: 'Some', source: 'Baker Creek', notes: 'Best producer last year. Start indoors mid-March.' }; this.state.scope = { id: 1, data: { crop: 'Tomato', variety: 'Sun Gold', year: 2025, count: 30, level: 'Some', source: 'Baker Creek', notes: 'Best producer last year. Start indoors mid-March.' }, name: 'Sun Gold 2025', crop: 'Tomato', from: 'Sungold', to: 'Sun Gold', otherPk: 0, otherPl: 3 }; }
+    if (st === 'form') { this.state.screen = 'form'; this.state.form = { ...BLANK_FORM, crop: 'Tom', focus: 'crop' }; }
+    if (st === 'another') { this.state.screen = 'form'; this.state.form = { ...BLANK_FORM, year: '2025', source: 'Baker Creek' }; this.state.toast = 'Sungold 2025 saved. Add the next packet.'; }
+  }
+  say(msg) { clearTimeout(this.tt); this.setState({ toast: msg }); this.tt = setTimeout(() => this.setState({ toast: '' }), 3600); }
+  packets() { const ps = this.state.packets; return this.props.startEmpty ? ps.filter((p) => p.id >= 100) : ps; }
+  allCrops() { const s = new Set(this.packets().map((p) => p.crop)); Object.keys(this.state.plantings).forEach((c) => s.add(c)); return [...s].sort(); }
+  varietiesOf(crop) { const s = new Set(this.packets().filter((p) => p.crop === crop && p.variety).map((p) => p.variety)); Object.keys(this.state.plantings[crop] || {}).forEach((v) => s.add(v)); return [...s].sort(); }
+  setForm(patch) { this.setState({ form: { ...this.state.form, ...patch } }); }
+  setLevel(id, level) {
+    this.setState({ packets: this.state.packets.map((p) => (p.id === id ? { ...p, level: level } : p)) });
+    const p = this.state.packets.find((x) => x.id === id);
+    if (level === 'Empty') this.say((p.variety || p.crop) + ' is used up. It’s off your list, and search still finds it.');
+  }
+  savePacket(another) {
+    const f = this.state.form; const typed = f.crop.trim(); if (!typed) return;
+    const crop = this.allCrops().find((c) => c.toLowerCase() === typed.toLowerCase()) || typed.charAt(0).toUpperCase() + typed.slice(1);
+    const vt = f.variety.trim(); const variety = this.varietiesOf(crop).find((v) => v.toLowerCase() === vt.toLowerCase()) || vt;
+    const data = { crop: crop, variety: variety, year: parseInt(f.year, 10) || null, count: parseInt(f.count, 10) || null, level: f.level, source: f.source.trim(), notes: f.notes.trim() };
+    const name = (variety || crop) + (data.year ? ' ' + data.year : '');
+    if (f.editId) {
+      const before = this.state.packets.find((p) => p.id === f.editId);
+      const from = before.variety; const clash = this.varietiesOf(crop).some((v) => v !== from && v === variety);
+      const otherPk = this.packets().filter((p) => p.id !== f.editId && p.crop === before.crop && p.variety === from).length;
+      const otherPl = (this.state.plantings[before.crop] || {})[from] || 0;
+      if (from && variety && variety !== from && crop === before.crop && !clash && (otherPk || otherPl)) {
+        this.setState({ scope: { id: f.editId, data: data, name: name, crop: crop, from: from, to: variety, otherPk: otherPk, otherPl: otherPl } }); return;
+      }
+      this.setState({ packets: this.state.packets.map((p) => (p.id === f.editId ? { ...p, ...data } : p)), screen: 'list', form: { ...BLANK_FORM } });
+      this.say(name + ' saved.'); return;
+    }
+    const packet = { id: this.state.nextId, links: [], ...data };
+    const keep = another ? { ...BLANK_FORM, year: f.year, source: f.source } : { ...BLANK_FORM };
+    this.setState({ packets: [...this.state.packets, packet], nextId: this.state.nextId + 1, form: keep, screen: another ? 'form' : 'list' });
+    this.say(another ? name + ' saved. Add the next packet.' : name + ' added.');
+  }
+  scopeVals() {
+    const c = this.state.scope; if (!c) return null;
+    const parts = [c.otherPk ? plural(c.otherPk, 'other packet', 'other packets') : '', c.otherPl ? plural(c.otherPl, 'planting', 'plantings') : ''].filter(Boolean).join(' and ');
+    const finish = (everywhere) => {
+      let packets = this.state.packets.map((p) => (p.id === c.id ? { ...p, ...c.data } : p));
+      const pls = JSON.parse(JSON.stringify(this.state.plantings));
+      if (everywhere) { packets = packets.map((p) => (p.crop === c.crop && p.variety === c.from ? { ...p, variety: c.to } : p)); if (pls[c.crop] && pls[c.crop][c.from] != null) { pls[c.crop][c.to] = pls[c.crop][c.from]; delete pls[c.crop][c.from]; } }
+      this.setState({ packets: packets, plantings: pls, scope: null, screen: 'list', form: { ...BLANK_FORM } });
+      this.say(everywhere ? 'Renamed to ' + c.to + ' everywhere.' : c.name + ' saved.');
+    };
+    return { title: 'Rename ' + c.from + ' everywhere?', body: c.from + ' is also on ' + parts + ', History included. Rename them all to ' + c.to + ', or just this packet?', everywhere: () => finish(true), justThis: () => finish(false) };
+  }
+  renameVals() {
+    const r = this.state.rename; if (!r) return null;
+    const v = r.value.trim(); const pool = r.kind === 'crop' ? this.allCrops() : this.varietiesOf(r.crop);
+    const clash = pool.find((n) => n !== r.from && n.toLowerCase() === v.toLowerCase());
+    const pk = this.packets().filter((p) => p.crop === r.crop && (r.kind === 'crop' || p.variety === r.from)).length;
+    const pl = r.kind === 'crop' ? Object.values(this.state.plantings[r.crop] || {}).reduce((a, b) => a + b, 0) : (this.state.plantings[r.crop] || {})[r.from] || 0;
+    const parts = [pk ? plural(pk, 'packet', 'packets') : '', pl ? plural(pl, 'planting', 'plantings') : ''].filter(Boolean).join(' and ');
+    const error = clash ? (r.kind === 'crop' ? 'You already have a crop called ' + clash + '. Pick another name.' : 'You already have a ' + r.crop + ' called ' + clash + '. Pick another name.') : '';
+    const blocked = !!clash || !v || v === r.from;
+    return {
+      title: 'Rename ' + r.from, value: r.value, body: 'Changes it on ' + parts + ', History included.', hasError: !!error, error: error,
+      errStyle: error ? 'box-shadow: inset 0 0 0 2px #D63A22; background: #FFFFFF' : '', blocked: blocked, opacity: blocked ? 0.4 : 1,
+      onValue: (e) => this.setState({ rename: { ...r, value: e.target.value } }),
+      cancel: () => this.setState({ rename: null }),
+      apply: () => {
+        if (blocked) return;
+        const pls = JSON.parse(JSON.stringify(this.state.plantings));
+        let packets = this.state.packets;
+        if (r.kind === 'crop') { packets = packets.map((p) => (p.crop === r.from ? { ...p, crop: v } : p)); if (pls[r.from]) { pls[v] = pls[r.from]; delete pls[r.from]; } }
+        else { packets = packets.map((p) => (p.crop === r.crop && p.variety === r.from ? { ...p, variety: v } : p)); if (pls[r.crop] && pls[r.crop][r.from] != null) { pls[r.crop][v] = pls[r.crop][r.from]; delete pls[r.crop][r.from]; } }
+        const sheet = r.kind === 'crop' ? { type: 'crop', crop: v } : this.state.sheet;
+        this.setState({ packets: packets, plantings: pls, rename: null, sheet: sheet });
+        this.say('Renamed to ' + v + ' everywhere.');
+      },
+    };
+  }
+  renderVals() {
+    const s = this.state; const all = this.packets(); const q = s.query.trim().toLowerCase();
+    const openPacket = (id) => this.setState({ sheet: { type: 'packet', id: id } });
+    const visible = q ? all.filter((p) => (p.crop + ' ' + p.variety).toLowerCase().includes(q)) : all.filter((p) => p.level !== 'Empty');
+    const groups = groupRows(visible, openPacket).map((g) => ({ ...g, openCrop: () => this.setState({ sheet: { type: 'crop', crop: g.crop } }) }));
+    const hidden = all.filter((p) => p.level === 'Empty').length;
+    const f = s.form; const fq = f.crop.trim().toLowerCase(); const vq = f.variety.trim().toLowerCase();
+    const cropSugg = fq ? this.allCrops().filter((c) => c.toLowerCase().includes(fq) && c.toLowerCase() !== fq).slice(0, 4) : [];
+    const knownCrop = this.allCrops().find((c) => c.toLowerCase() === fq);
+    const varSugg = knownCrop ? this.varietiesOf(knownCrop).filter((v) => (!vq || v.toLowerCase().includes(vq)) && v.toLowerCase() !== vq).slice(0, 4) : [];
+    const segs = (cur, pick) => LEVELS.map((l) => ({ label: l, on: l === cur ? 'true' : 'false', bg: l === cur ? '#6B2D4A' : 'transparent', fg: l === cur ? '#FFFFFF' : '#2A1A22', pick: () => pick(l) }));
+    const sh = s.sheet; let sel = {}; let crop = {};
+    if (sh && sh.type === 'packet') {
+      const p = s.packets.find((x) => x.id === sh.id);
+      if (p) {
+        const est = estimate(p);
+        sel = {
+          title: p.variety || 'No variety', titleColor: p.variety ? '#2A1A22' : '#5E4D56', crop: p.crop, icon: '#ic-' + (WASH[p.crop] ? p.crop : 'Okra'), wash: WASH[p.crop] || '#F4EAE6',
+          facts: [ageText(p.year) || 'No year', p.source, p.count ? 'Packet of ' + p.count : ''].filter(Boolean),
+          levels: segs(p.level, (l) => this.setLevel(p.id, l)),
+          estLine: p.level === 'Empty' ? 'Used up. It’s off your list; search still finds it.' : est ? (p.level === 'Full' ? 'All ' + p.count + ' seeds left' : 'About ' + est.replace('about ', '').replace(' left', '') + ' of ' + p.count + ' seeds left') : 'Add a seed count to see about how many are left.',
+          links: p.links.map((k) => ({ ...k, growing: k.tag === 'Growing' })),
+          hasLinks: p.links.length > 0, linked: p.links.length > 0, canDelete: p.links.length === 0, hasNotes: !!p.notes, notes: p.notes,
+          edit: () => this.setState({ sheet: null, screen: 'form', form: { ...BLANK_FORM, editId: p.id, crop: p.crop, variety: p.variety, year: p.year ? String(p.year) : '', count: p.count ? String(p.count) : '', level: p.level, source: p.source, notes: p.notes } }),
+          askDelete: () => this.setState({ sheet: { type: 'delete', id: p.id } }),
+        };
+      }
+    }
+    if (sh && sh.type === 'crop') {
+      const c = sh.crop; const pls = s.plantings[c] || {};
+      const pk = all.filter((p) => p.crop === c).length; const pl = Object.values(pls).reduce((a, b) => a + b, 0);
+      crop = {
+        name: c, icon: '#ic-' + (WASH[c] ? c : 'Okra'), wash: WASH[c] || '#F4EAE6', usage: [plural(pk, 'packet', 'packets'), plural(pl, 'planting', 'plantings')].join(' · '),
+        renameCrop: () => this.setState({ rename: { kind: 'crop', crop: c, from: c, value: c } }),
+        varieties: this.varietiesOf(c).map((v) => { const a = all.filter((p) => p.crop === c && p.variety === v).length; const b = pls[v] || 0; return { name: v, usage: [a ? plural(a, 'packet', 'packets') : '', b ? plural(b, 'planting', 'plantings') : ''].filter(Boolean).join(' · '), open: () => { const mine = all.filter((p) => p.crop === c && p.variety === v).sort((x, y) => (y.year || 0) - (x.year || 0)); if (mine.length) this.setState({ sheet: { type: 'packet', id: mine[0].id } }); else this.say('Opens ' + v + ' in History. Rename it there.'); } }; }),
+      };
+    }
+    const delP = sh && sh.type === 'delete' ? s.packets.find((x) => x.id === sh.id) : null;
+    const rn = this.renameVals(); const sv = this.scopeVals();
+    return {
+      showList: s.screen === 'list', showForm: s.screen === 'form', showFab: s.screen === 'list' && all.length > 0, hasSeeds: all.length > 0, isEmpty: all.length === 0,
+      query: s.query, hasQuery: !!s.query, queryTitle: s.query.trim().charAt(0).toUpperCase() + s.query.trim().slice(1),
+      onQuery: (e) => this.setState({ query: e.target.value }), clearQuery: () => this.setState({ query: '' }),
+      groups: groups, noMatch: !!q && visible.length === 0,
+      showHidden: !q && hidden > 0, hiddenText: (hidden === 1 ? '1 used-up packet is hidden.' : hidden + ' used-up packets are hidden.') + ' Search to find them.',
+      openForm: () => this.setState({ screen: 'form', form: { ...BLANK_FORM } }),
+      addFromQuery: () => this.setState({ screen: 'form', form: { ...BLANK_FORM, crop: s.query.trim().charAt(0).toUpperCase() + s.query.trim().slice(1) }, query: '' }),
+      closeForm: () => this.setState({ screen: 'list', form: { ...BLANK_FORM } }),
+      formTitle: f.editId ? 'Edit packet' : 'Add a packet',
+      f: {
+        crop: f.crop, variety: f.variety, year: f.year, count: f.count, source: f.source, notes: f.notes, isNew: !f.editId,
+        onCrop: (e) => this.setForm({ crop: e.target.value }), onVariety: (e) => this.setForm({ variety: e.target.value }),
+        onYear: (e) => this.setForm({ year: e.target.value.replace(/\D/g, '').slice(0, 4) }), onCount: (e) => this.setForm({ count: e.target.value.replace(/\D/g, '').slice(0, 5) }),
+        onSource: (e) => this.setForm({ source: e.target.value }), onNotes: (e) => this.setForm({ notes: e.target.value }),
+        focusCrop: () => this.setForm({ focus: 'crop' }), focusVariety: () => this.setForm({ focus: 'variety' }), blur: () => this.setForm({ focus: '' }),
+        showCropSugg: f.focus === 'crop' && cropSugg.length > 0, cropSugg: cropSugg.map((c) => ({ name: c, pick: (e) => { e.preventDefault(); this.setForm({ crop: c, focus: '' }); } })),
+        showVarSugg: f.focus === 'variety' && varSugg.length > 0, varSugg: varSugg.map((v) => ({ name: v, pick: (e) => { e.preventDefault(); this.setForm({ variety: v, focus: '' }); } })),
+        levels: segs(f.level, (l) => this.setForm({ level: l })),
+        cantSave: !f.crop.trim(), opacity: f.crop.trim() ? 1 : 0.4,
+        save: () => this.savePacket(false), saveAnother: () => this.savePacket(true),
+      },
+      tabs: [['Seeds', '#tab-seeds'], ['Garden', '#tab-garden'], ['History', '#tab-history']].map(([label, icon]) => ({ label: label, icon: icon, current: label === 'Seeds' ? 'page' : 'false', pill: label === 'Seeds' ? '#FCE0E6' : 'transparent', weight: label === 'Seeds' ? 700 : 500 })),
+      sheetOpen: !!sh && (sh.type === 'packet' || sh.type === 'crop'), closeSheet: () => this.setState({ sheet: null }),
+      showPacket: !!sh && sh.type === 'packet', sel: sel, showCrop: !!sh && sh.type === 'crop', crop: crop,
+      showRename: !!rn, rn: rn || {},
+      showScope: !!sv, sc: sv || {},
+      showDelete: !!delP, delBody: delP ? (delP.variety || delP.crop) + (delP.year ? ' ' + delP.year : '') + ' is deleted for good. You can’t undo this.' : '',
+      closeDelete: () => this.setState({ sheet: { type: 'packet', id: sh.id } }),
+      doDelete: () => { this.setState({ packets: s.packets.filter((p) => p.id !== sh.id), sheet: null }); this.say('Packet deleted.'); },
+      hasToast: !!s.toast, toast: s.toast,
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -23,6 +23,10 @@ One name per concept, used the same way from the database to the UI. A new conce
 | Notes | The gardener's free text on a planting (`notes`), up to 5,000 characters, counted in Unicode code points. |
 | Canceled | A planned planting that was canceled before it went in the ground (`isCanceled`). It never appears in History, and its notes are read-only. |
 | History | The list of every planting that has gone in the ground by today, growing or cleared, in any bed, newest planted first. It is about the plant, not the bed. |
+| Packet | One packet of seed in the inventory: a crop, an optional variety, year, count and source, and how much is left. |
+| Amount | How much of a packet is left: Full, Some, Low or Empty. |
+| Used up | A packet whose amount is Empty. It stays in the inventory but isn't offered for planting. |
+| Planted from | A packet a planting in the ground came from: linked, not canceled, planted on or before today. Only these block deleting a packet. |
 
 ## Naming
 
@@ -33,7 +37,7 @@ One name per concept, used the same way from the database to the UI. A new conce
 
 ## Structure
 
-- `data/` holds Room entities, DAOs, the database and `GardenRepository`. The UI uses `GardenRepository`, the models in `Models.kt` and the package's pure helpers (such as `CropNames`) only, never entities or DAOs.
+- `data/` holds Room entities, DAOs, the database and the repositories (`GardenRepository`, `SeedRepository`, `CropRepository`). The UI uses the repositories, the models in `Models.kt` and the package's pure helpers (such as `CropNames`) only, never entities or DAOs.
 - `ui/app/` holds the app shell: the tab bar and which tab is showing.
 - `ui/<feature>/` has one package per feature. Each feature has:
   - `<Feature>Route`, the only composable that touches the view model.

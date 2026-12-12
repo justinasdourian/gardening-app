@@ -16,7 +16,8 @@ import java.time.LocalDate
  *
  * [notes] is the gardener's free text, null when empty. [isCanceled] marks a planned planting cleared before it
  * went in the ground. [clearedBedName] is the bed's name when the planting was cleared. The last two are only
- * ever set on a cleared row.
+ * ever set on a cleared row. [seedPacketId] is the packet it came from, if the gardener said; its crop is always
+ * this planting's crop.
  */
 @Entity(
     tableName = "plantings",
@@ -33,10 +34,17 @@ import java.time.LocalDate
             childColumns = ["cropId"],
             onDelete = ForeignKey.RESTRICT,
         ),
+        ForeignKey(
+            entity = SeedPacketEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["seedPacketId"],
+            onDelete = ForeignKey.RESTRICT,
+        ),
     ],
     indices = [
         Index(value = ["bedId", "rowIndex", "columnIndex", "activeMarker"], unique = true),
         Index(value = ["cropId"]),
+        Index(value = ["seedPacketId"]),
     ],
 )
 data class PlantingEntity(
@@ -53,6 +61,7 @@ data class PlantingEntity(
     val notes: String? = null,
     @ColumnInfo(defaultValue = "0") val isCanceled: Boolean = false,
     val clearedBedName: String? = null,
+    val seedPacketId: Long? = null,
 ) {
     init {
         require(activeMarker == activeMarkerFor(removedDate)) {

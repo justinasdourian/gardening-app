@@ -14,6 +14,8 @@ import androidx.compose.ui.test.performTextInput
 import androidx.test.core.app.ApplicationProvider
 import com.gardeningapp.GardenApplication
 import com.gardeningapp.data.BedPlacement
+import com.gardeningapp.data.PacketDraft
+import com.gardeningapp.data.SeedAmount
 import com.gardeningapp.ui.app.GardenApp
 import com.gardeningapp.ui.theme.GardenTheme
 import java.time.LocalDate
@@ -37,11 +39,21 @@ class HistoryRouteTest {
         val repository = ApplicationProvider.getApplicationContext<GardenApplication>().repository
         runBlocking {
             val bedId = repository.addBed("Back fence", 4, 4, BedPlacement(0, 0))
-            repository.plant(bedId, 0, 0, "Kale", "Lacinato", plantedDate = LocalDate.now().minusDays(5))
+            repository.plant(
+                bedId,
+                0,
+                0,
+                "Kale",
+                "Lacinato",
+                plantedDate = LocalDate.now().minusDays(5),
+                seedPacketId = null,
+            )
         }
         restoration.setContent {
             GardenTheme {
-                GardenApp(garden = { Text("Map") }, history = { tabTaps -> HistoryRoute(tabTaps) })
+                GardenApp(seeds = { _, _, _ ->
+                    Text("Seeds list")
+                }, garden = { Text("Map") }, history = { tabTaps, onEditPacket -> HistoryRoute(tabTaps, onEditPacket) })
             }
         }
         pressTab("History")
@@ -105,6 +117,35 @@ class HistoryRouteTest {
 
         await("Edit notes")
         composeRule.onNodeWithText("Worms in September").assertExists()
+    }
+
+    @Test
+    fun `the packet a planting came from opens over its details, on the History tab`() {
+        val app = ApplicationProvider.getApplicationContext<GardenApplication>()
+        runBlocking {
+            val packetId = app.seeds.addPacket(PacketDraft("Kale", "Dino", 2025, SeedAmount.Full, null, null, null))
+            val bedId = app.repository.addBed("Side", 4, 4, BedPlacement(10, 0))
+            app.repository.plant(
+                bedId,
+                0,
+                0,
+                "Kale",
+                "Dino",
+                plantedDate = LocalDate.now().minusDays(2),
+                seedPacketId = packetId,
+            )
+        }
+        pressTab("Garden")
+        pressTab("History")
+        await("Dino")
+        composeRule.onNodeWithText("Dino", substring = true).performClick()
+        await("Still growing")
+
+        composeRule.onNodeWithText("Dino · 2025").performScrollTo().performClick()
+        await("How much is left?")
+
+        // The sheet opens over the details, on the History tab, so closing it leaves the planting being read.
+        composeRule.onNodeWithContentDescription("Back to History").assertExists()
     }
 
     private companion object {

@@ -1,0 +1,266 @@
+package com.gardeningapp.ui.seeds
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import com.gardeningapp.R
+import com.gardeningapp.data.SeedAmount
+import com.gardeningapp.data.SeedRepository
+import com.gardeningapp.ui.components.LabeledTextField
+import com.gardeningapp.ui.components.NameField
+import com.gardeningapp.ui.components.SeedAmountPicker
+import com.gardeningapp.ui.components.strokeIcon
+import com.gardeningapp.ui.theme.GardenTheme
+import com.gardeningapp.ui.theme.Spacing
+import java.text.NumberFormat
+
+private val CloseIcon = strokeIcon("Close", "M6 6l12 12M18 6L6 18")
+private val NotesMinHeight = 96.dp
+
+/** The full-screen Add or Edit packet form. Everything but the crop is optional. */
+@Composable
+fun PacketFormScreen(
+    state: PacketFormUiState,
+    onCropChange: (String) -> Unit,
+    onVarietyChange: (String) -> Unit,
+    onYearChange: (String) -> Unit,
+    onCountChange: (String) -> Unit,
+    onAmountChange: (SeedAmount) -> Unit,
+    onSourceChange: (String) -> Unit,
+    onNotesChange: (String) -> Unit,
+    onSave: () -> Unit,
+    onSaveAndAddAnother: () -> Unit,
+    onClose: () -> Unit,
+    modifier: Modifier = Modifier,
+    toast: String? = null,
+) {
+    Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+        Box(modifier = Modifier.safeDrawingPadding()) {
+            Column {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.padding(horizontal = Spacing.Small),
+                ) {
+                    IconButton(onClick = onClose) {
+                        Icon(CloseIcon, contentDescription = stringResource(R.string.packet_form_close))
+                    }
+                    Text(
+                        text = stringResource(
+                            if (state.isEditing) R.string.packet_form_title_edit else R.string.packet_form_title_add,
+                        ),
+                        style = MaterialTheme.typography.headlineMedium,
+                        fontWeight = FontWeight.Bold,
+                    )
+                }
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .verticalScroll(rememberScrollState())
+                        .padding(horizontal = Spacing.Large, vertical = Spacing.ExtraSmall),
+                    verticalArrangement = Arrangement.spacedBy(Spacing.Large),
+                ) {
+                    PacketFields(
+                        state,
+                        onCropChange,
+                        onVarietyChange,
+                        onYearChange,
+                        onCountChange,
+                        onAmountChange,
+                        onSourceChange,
+                        onNotesChange,
+                    )
+                }
+                HorizontalDivider(color = MaterialTheme.colorScheme.surfaceContainer)
+                PacketFormButtons(state.canSave, onSave, onSaveAndAddAnother.takeUnless { state.isEditing })
+            }
+            if (toast != null) {
+                SeedsToast(toast, Modifier.align(Alignment.BottomCenter).padding(bottom = SeedsToastBottom))
+            }
+        }
+    }
+}
+
+@Composable
+private fun PacketFields(
+    state: PacketFormUiState,
+    onCropChange: (String) -> Unit,
+    onVarietyChange: (String) -> Unit,
+    onYearChange: (String) -> Unit,
+    onCountChange: (String) -> Unit,
+    onAmountChange: (SeedAmount) -> Unit,
+    onSourceChange: (String) -> Unit,
+    onNotesChange: (String) -> Unit,
+) {
+    val numbers = KeyboardOptions(keyboardType = KeyboardType.Number)
+    val cropFocus = remember { FocusRequester() }
+    LaunchedEffect(state.cropFocusTick) { if (state.cropFocusTick > 0) cropFocus.requestFocus() }
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing.Large)) {
+        if (state.isCropLocked) {
+            LabeledTextField(
+                value = state.cropName,
+                onValueChange = {},
+                label = stringResource(R.string.packet_form_crop),
+                hint = stringResource(R.string.packet_form_crop_locked),
+                readOnly = true,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        } else {
+            NameField(
+                value = state.cropName,
+                onValueChange = onCropChange,
+                label = stringResource(R.string.packet_form_crop),
+                placeholder = stringResource(R.string.packet_form_crop_hint),
+                suggestions = state.cropSuggestions,
+                imeAction = ImeAction.Next,
+                fieldModifier = Modifier.focusRequester(cropFocus),
+            )
+        }
+        NameField(
+            value = state.variety,
+            onValueChange = onVarietyChange,
+            label = stringResource(R.string.packet_form_variety),
+            placeholder = stringResource(R.string.packet_form_variety_hint),
+            suggestions = state.varietySuggestions,
+            imeAction = ImeAction.Next,
+        )
+        YearAndCount(state, onYearChange, onCountChange, numbers)
+        Column(verticalArrangement = Arrangement.spacedBy(Spacing.Small)) {
+            Text(
+                text = stringResource(R.string.packet_form_amount),
+                modifier = Modifier.padding(start = Spacing.ExtraSmall),
+                style = MaterialTheme.typography.labelMedium,
+            )
+            SeedAmountPicker(selected = state.amount, onSelect = onAmountChange)
+        }
+        LabeledTextField(
+            value = state.source,
+            onValueChange = onSourceChange,
+            label = stringResource(R.string.packet_form_source),
+            placeholder = stringResource(R.string.packet_form_source_hint),
+            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+            modifier = Modifier.fillMaxWidth(),
+        )
+        LabeledTextField(
+            value = state.notes,
+            onValueChange = onNotesChange,
+            label = stringResource(R.string.packet_form_notes),
+            placeholder = stringResource(R.string.packet_form_notes_hint),
+            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+            lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = 3),
+            modifier = Modifier.fillMaxWidth().heightIn(min = NotesMinHeight),
+        )
+        if (state.isSaveFailed) {
+            Text(
+                text = stringResource(R.string.packet_form_save_failed),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.error,
+            )
+        }
+    }
+}
+
+/** From this font scale up the two fields stack, so their labels and hints never wrap into each other. */
+private const val STACK_FROM_FONT_SCALE = 1.5f
+
+@Composable
+private fun YearAndCount(
+    state: PacketFormUiState,
+    onYearChange: (String) -> Unit,
+    onCountChange: (String) -> Unit,
+    numbers: KeyboardOptions,
+) {
+    val isStacked = LocalDensity.current.fontScale >= STACK_FROM_FONT_SCALE
+    val year: @Composable (Modifier) -> Unit = { modifier ->
+        LabeledTextField(
+            value = state.yearText,
+            onValueChange = onYearChange,
+            label = stringResource(R.string.packet_form_year),
+            placeholder = stringResource(R.string.packet_form_year_hint),
+            hint = if (state.isYearInvalid) {
+                stringResource(R.string.packet_form_year_error, state.yearRange.first, state.yearRange.last)
+            } else {
+                stringResource(R.string.packet_form_year_helper)
+            },
+            isError = state.isYearInvalid,
+            keyboardOptions = numbers,
+            modifier = modifier,
+        )
+    }
+    val count: @Composable (Modifier) -> Unit = { modifier ->
+        LabeledTextField(
+            value = state.countText,
+            onValueChange = onCountChange,
+            label = stringResource(R.string.packet_form_count),
+            placeholder = stringResource(R.string.packet_form_count_hint),
+            hint = if (state.isCountInvalid) {
+                val max = NumberFormat.getIntegerInstance().format(SeedRepository.SEED_COUNT_RANGE.last)
+                stringResource(R.string.packet_form_count_error, max)
+            } else {
+                stringResource(R.string.packet_form_count_helper)
+            },
+            isError = state.isCountInvalid,
+            keyboardOptions = numbers,
+            modifier = modifier,
+        )
+    }
+    if (isStacked) {
+        Column(verticalArrangement = Arrangement.spacedBy(Spacing.Large)) {
+            year(Modifier.fillMaxWidth())
+            count(Modifier.fillMaxWidth())
+        }
+    } else {
+        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.Medium)) {
+            year(Modifier.weight(1f))
+            count(Modifier.weight(1f))
+        }
+    }
+}
+
+@Preview
+@Composable
+private fun PacketFormScreenPreview() {
+    GardenTheme {
+        PacketFormScreen(
+            state = PacketFormUiState(
+                cropName = "Tomato",
+                variety = "Sungold",
+                yearText = "2025",
+                yearRange =
+                    1900..2027,
+            ),
+            onCropChange = {}, onVarietyChange = {}, onYearChange = {}, onCountChange = {}, onAmountChange = {},
+            onSourceChange = {}, onNotesChange = {}, onSave = {}, onSaveAndAddAnother = {}, onClose = {},
+        )
+    }
+}
