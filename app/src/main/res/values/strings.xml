@@ -22,10 +22,8 @@
         <item quantity="one">%1$s, %2$d by %3$d feet, %4$d crop</item>
         <item quantity="other">%1$s, %2$d by %3$d feet, %4$d crops</item>
     </plurals>
-    <string name="yard_zoom_in">Zoom in</string>
-    <string name="yard_zoom_out">Zoom out</string>
     <string name="yard_fit_all">Fit all beds</string>
-    <string name="yard_add_bed">Add bed</string>
+    <string name="yard_add_bed_action">Add a bed</string>
     <string name="yard_empty_title">Start your yard</string>
     <string name="yard_empty_body">Add each bed in your garden, then drag it to where it sits in your yard.</string>
     <string name="yard_empty_action">Add your first bed</string>
@@ -46,6 +44,7 @@
     <string name="rename_title">Rename bed</string>
     <string name="rename_body">Pick a name you\'ll recognize, like Back fence.</string>
     <string name="rename_save">Save</string>
+    <string name="message_add_bed_tip">To add a bed, press and hold open ground.</string>
     <string name="message_bed_added">%1$s added. Drag it into place.</string>
     <string name="message_bed_overlap">Beds can\'t overlap. Try a different location.</string>
     <string name="message_bed_removed">%1$s removed.</string>
@@ -88,13 +87,9 @@
     <string name="add_bed_wider">Wider</string>
     <string name="add_bed_shorter">Shorter</string>
     <string name="add_bed_longer">Longer</string>
-    <string name="add_bed_preset" translatable="false">%1$d × %2$d</string>
-    <plurals name="add_bed_summary">
-        <item quantity="one">%1$d × %2$d ft · %3$d square</item>
-        <item quantity="other">%1$d × %2$d ft · %3$d squares</item>
-    </plurals>
-    <string name="add_bed_size_note">1 to 10 ft per side. A bed\'s size can\'t be changed later.</string>
-    <string name="add_bed_confirm">Add bed</string>
+    <string name="add_bed_note">Drag the outline to move it. 1 to 10 ft per side. A bed\'s size can\'t be changed later.</string>
+    <string name="add_bed_overlap">Beds can\'t overlap. Drag the outline to open ground, or make it smaller.</string>
+    <string name="add_bed_confirm">Add %1$s here</string>
 
     <!-- Planting details -->
     <string name="details_no_variety">No variety</string>

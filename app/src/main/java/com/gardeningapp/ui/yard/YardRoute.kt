@@ -52,9 +52,6 @@ fun YardRoute(
             onClearConfirm = viewModel::confirmClear,
             onAmountLeftChange = viewModel::updateAmountLeft,
             onAmountLeftSave = viewModel::saveAmountLeft,
-            onNewBedNameChange = viewModel::updateNewBedName,
-            onNewBedSizeChange = viewModel::updateNewBedSize,
-            onNewBedConfirm = viewModel::addBed,
             onRenameChange = viewModel::updateRename,
             onRenameConfirm = viewModel::confirmRename,
             onShowSquares = viewModel::showSquares,
@@ -71,12 +68,17 @@ fun YardRoute(
             onRename = viewModel::startRenamingBed,
             onRemove = viewModel::removeBed,
             onStopHighlighting = viewModel::stopHighlighting,
+            onStartAdding = viewModel::startAdding,
+            onStartAddingInOpenGround = viewModel::startAddingInOpenGround,
+            onMoveAdding = viewModel::moveAdding,
+            onResizeAdding = viewModel::resizeAdding,
+            onCancelAdding = viewModel::cancelAdding,
+            onConfirmAdding = viewModel::confirmAdding,
         )
     }
     YardScreen(
         state = state,
         onSquareClick = viewModel::selectSquare,
-        onAddBedClick = viewModel::startAddingBed,
         onMessageDismiss = viewModel::dismissMessage,
         editCallbacks = editCallbacks,
         overlayCallbacks = overlayCallbacks,

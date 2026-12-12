@@ -24,6 +24,13 @@ data class YardUiState(
     val editingBed: Bed?
         get() = (mode as? YardMode.Editing)?.let { editing -> beds.firstOrNull { it.id == editing.bedId } }
 
+    /** The new bed being placed, if any. */
+    val adding: YardMode.Adding? get() = mode as? YardMode.Adding
+
+    /** False while the outline of the new bed overlaps a bed, so it can't be added there. */
+    val canAddBedHere: Boolean
+        get() = adding?.let { adding -> beds.none { it.footprint.overlaps(adding.footprint) } } ?: false
+
     /** The bed whose planted squares are outlined, if any. */
     val highlightedBed: Bed?
         get() = (mode as? YardMode.Highlight)?.let { highlight -> beds.firstOrNull { it.id == highlight.bedId } }
@@ -50,7 +57,6 @@ data class YardUiState(
 
             Overlay.None,
             is Overlay.AmountLeft,
-            is Overlay.AddBed,
             is Overlay.RenameBed,
             is Overlay.RemoveBed,
             is Overlay.RemoveBlocked,

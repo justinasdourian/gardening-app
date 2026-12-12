@@ -32,8 +32,6 @@ sealed interface Overlay {
     /** Asks how much of [packet] is left after planting from it. [selected] starts at the packet's amount. */
     data class AmountLeft(val packet: SeedPacket, val selected: SeedAmount) : Overlay
 
-    data class AddBed(val form: AddBedForm) : Overlay
-
     data class RenameBed(val bedId: Long, val name: String, @StringRes val errorRes: Int? = null) : Overlay
 
     /** Asks to remove an empty bed. [hasHistory] decides whether the bed is archived or deleted. */

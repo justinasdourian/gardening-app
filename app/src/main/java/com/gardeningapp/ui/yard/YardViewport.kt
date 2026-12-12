@@ -76,9 +76,6 @@ class YardViewport(
     /** The smallest zoom allowed: the one that shows [MIN_VISIBLE_YARD_FEET] of yard, or every bed if that's wider. */
     val minZoom: Float get() = limits.start
 
-    /** True while there is room to zoom out further. */
-    val canZoomOut: Boolean get() = zoom > minZoom * SHOWING_ALL_TOLERANCE
-
     /**
      * Sets the zoom range for a yard whose beds fill [bounds]. The smallest zoom shows at least
      * [MIN_VISIBLE_YARD_FEET] of yard across the map's narrower side, or every bed plus [FIT_ALL_MARGIN_FEET]
@@ -139,10 +136,24 @@ class YardViewport(
     /** True when framing [rect] would noticeably enlarge it, so false once it already fills the map. */
     fun canZoomIn(rect: YardRect): Boolean = fitFor(rect).first > zoom * ZOOM_IN_THRESHOLD
 
-    suspend fun animateZoomBy(factor: Float) {
-        val center = Offset(size.width / 2f, size.height / 2f)
-        val newZoom = (zoom * factor).coerceIn(limits)
-        animateTo(newZoom, center - (center - offset) * (newZoom / zoom))
+    /**
+     * Pans, without zooming, until [rect] is inside the map, [margin] pixels from its edges and clear of the
+     * [bottomInset] pixels something covers at the bottom. A [rect] too tall for that room keeps its top in view.
+     */
+    suspend fun animateIntoView(rect: YardRect, bottomInset: Float, margin: Float) {
+        val left = offset.x + rect.left * zoom
+        val right = offset.x + rect.right * zoom
+        val top = offset.y + rect.top * zoom
+        val bottom = offset.y + rect.bottom * zoom
+        val shiftX = when {
+            right > size.width - margin -> size.width - margin - right
+            else -> 0f
+        }.let { if (left + it < margin) margin - left else it }
+        val shiftY = when {
+            bottom > size.height - bottomInset - margin -> size.height - bottomInset - margin - bottom
+            else -> 0f
+        }.let { if (top + it < margin) margin - top else it }
+        if (shiftX != 0f || shiftY != 0f) animateTo(zoom, offset + Offset(shiftX, shiftY))
     }
 
     private suspend fun animateTo(targetZoom: Float, targetOffset: Offset) {

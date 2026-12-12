@@ -7,6 +7,7 @@ import com.gardeningapp.data.BedPlacement
 import com.gardeningapp.data.DatabaseTestBase
 import com.gardeningapp.data.GardenRepository
 import com.gardeningapp.data.SeedRepository
+import com.gardeningapp.data.YardCell
 import com.gardeningapp.ui.planting.Square
 import java.time.Clock
 import java.time.LocalDate
@@ -185,7 +186,7 @@ class YardRemovalTest : DatabaseTestBase() {
         repeat(GardenRepository.MAX_BEDS - 1) { repo.addBed("Filler ${it + 1}", 1, 1, BedPlacement(10 + it * 2, 0)) }
         awaitState { it.beds.size == GardenRepository.MAX_BEDS }
 
-        viewModel.startAddingBed()
+        viewModel.startAdding(YardCell(0, 0))
 
         awaitState { it.overlay == Overlay.YardFull }
     }
@@ -199,8 +200,8 @@ class YardRemovalTest : DatabaseTestBase() {
         // The note is the last thing the removal sets, so the dialog is closed by then.
         awaitState { it.beds.size == GardenRepository.MAX_BEDS - 1 && it.message != null }
 
-        viewModel.startAddingBed()
+        viewModel.startAdding(YardCell(0, 0))
 
-        awaitState { it.overlay is Overlay.AddBed }
+        awaitState { it.mode is YardMode.Adding }
     }
 }

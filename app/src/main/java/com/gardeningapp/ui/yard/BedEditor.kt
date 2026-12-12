@@ -15,7 +15,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /**
- * The bed half of [YardViewModel]: adding beds, selecting one to edit, dragging, rotating and renaming. It
+ * The bed half of [YardViewModel]: placing and adding beds, selecting one to edit, dragging, rotating and renaming. It
  * moves [mode] and [overlay], posts notes to [message], and reads the current beds through [beds].
  */
 class BedEditor(
@@ -26,42 +26,93 @@ class BedEditor(
     private val message: MutableStateFlow<YardMessage?>,
     private val beds: () -> List<Bed>,
 ) {
-    fun startAdding() {
+    /**
+     * Opens the add-a-bed outline centered on [at], or moves the one already open there. At the bed limit it says so
+     * instead. A bed being edited or emptied comes first, so this does nothing then.
+     */
+    fun startAdding(at: YardCell) {
+        val current = mode.value
+        if (current !is YardMode.Garden && current !is YardMode.Adding) return
+        if (beds().size >= GardenRepository.MAX_BEDS) {
+            overlay.value = Overlay.YardFull
+            return
+        }
+        val adding = current as? YardMode.Adding
+        val rows = adding?.rowCount ?: YardMode.Adding.DEFAULT_ROWS
+        val columns = adding?.columnCount ?: YardMode.Adding.DEFAULT_COLUMNS
+        mode.value = YardMode.Adding(
+            YardMode.Adding.centeredOn(at, rows, columns),
+            rows,
+            columns,
+            name = adding?.name.orEmpty(),
+        )
+        if (adding == null) loadDefaultName()
+    }
+
+    /** Opens the outline at the open spot nearest [near], for people who can't press and hold on the map. */
+    fun startAddingInOpenGround(near: YardCell) {
+        if (mode.value !is YardMode.Garden) return
         if (beds().size >= GardenRepository.MAX_BEDS) {
             overlay.value = Overlay.YardFull
             return
         }
         scope.launch {
-            overlay.value = Overlay.AddBed(AddBedForm(name = repository.nextDefaultBedName()))
+            val placement = repository.findOpenPlacement(
+                YardMode.Adding.DEFAULT_ROWS,
+                YardMode.Adding.DEFAULT_COLUMNS,
+                near,
+            )
+            if (mode.value is YardMode.Garden) {
+                mode.value = YardMode.Adding(placement, YardMode.Adding.DEFAULT_ROWS, YardMode.Adding.DEFAULT_COLUMNS)
+                loadDefaultName()
+            }
         }
     }
 
-    fun updateNewBedName(name: String) = updateAddForm {
-        it.copy(name = name.take(AddBedForm.MAX_NAME_LENGTH), errorRes = null)
+    /** A finger moved the outline so its top-left corner is at [placement]. */
+    fun moveAdding(placement: BedPlacement) = updateAdding {
+        it.copy(
+            placement = BedPlacement(
+                placement.yardX.coerceIn(-YardGeometry.MAX_COORDINATE, YardGeometry.MAX_COORDINATE),
+                placement.yardY.coerceIn(-YardGeometry.MAX_COORDINATE, YardGeometry.MAX_COORDINATE),
+            ),
+        )
     }
 
-    fun updateNewBedSize(width: Int, length: Int) = updateAddForm { it.withSize(width, length).copy(errorRes = null) }
+    /** Resizes the outline from its top-left corner. */
+    fun resizeAdding(width: Int, length: Int) = updateAdding {
+        it.copy(
+            columnCount = width.coerceIn(GardenRepository.BED_SIZE_RANGE),
+            rowCount = length.coerceIn(GardenRepository.BED_SIZE_RANGE),
+        )
+    }
 
-    /** Adds the bed at the free spot nearest [near], the yard cell at the middle of the map, and opens it for editing. */
-    fun addBed(near: YardCell) {
-        val form = (overlay.value as? Overlay.AddBed)?.form?.takeIf { it.canAdd } ?: return
-        updateAddForm { it.copy(isSaving = true, errorRes = null) }
+    fun cancelAdding() {
+        if (mode.value is YardMode.Adding) mode.value = YardMode.Garden
+    }
+
+    /** Adds the bed where the outline is, and opens it for editing. Does nothing while the outline overlaps a bed. */
+    fun confirmAdding() {
+        val adding = mode.value as? YardMode.Adding ?: return
+        if (adding.name.isBlank() || adding.isSaving || beds().any { it.footprint.overlaps(adding.footprint) }) return
+        updateAdding { it.copy(isSaving = true) }
         scope.launch {
             try {
-                val placement = repository.findOpenPlacement(rowCount = form.length, columnCount = form.width, near)
-                val id = repository.addBed(form.name, rowCount = form.length, columnCount = form.width, placement)
-                overlay.value = Overlay.None
+                val id = repository.addBed(adding.name, adding.rowCount, adding.columnCount, adding.placement)
                 mode.value = YardMode.Editing(id)
-                message.value = YardMessage(R.string.message_bed_added, form.name.trim())
+                message.value = YardMessage(R.string.message_bed_added, adding.name)
             } catch (e: BedLimitException) {
-                // Another change filled the yard while the sheet was open.
+                // Another change filled the yard while the panel was open.
+                mode.value = YardMode.Garden
                 overlay.value = Overlay.YardFull
             } catch (e: BedNameTakenException) {
-                failAdd(R.string.error_bed_name_taken)
+                // The default name was taken meanwhile, so take the next one and let them add again.
+                val name = repository.nextDefaultBedName()
+                updateAdding { it.copy(name = name, isSaving = false) }
             } catch (e: BedOverlapException) {
-                failAdd(R.string.error_add_bed_failed)
+                failAdd()
             } catch (e: IllegalArgumentException) {
-                failAdd(R.string.error_add_bed_failed)
+                failAdd()
             }
         }
     }
@@ -122,7 +173,7 @@ class BedEditor(
 
     fun updateRename(name: String) {
         overlay.update {
-            if (it is Overlay.RenameBed) it.copy(name = name.take(AddBedForm.MAX_NAME_LENGTH), errorRes = null) else it
+            if (it is Overlay.RenameBed) it.copy(name = name.take(MAX_NAME_LENGTH), errorRes = null) else it
         }
     }
 
@@ -148,9 +199,24 @@ class BedEditor(
         message.value = null
     }
 
-    private fun failAdd(errorRes: Int) = updateAddForm { it.copy(isSaving = false, errorRes = errorRes) }
+    private fun failAdd() {
+        updateAdding { it.copy(isSaving = false) }
+        message.value = YardMessage(R.string.error_add_bed_failed)
+    }
 
-    private fun updateAddForm(change: (AddBedForm) -> AddBedForm) {
-        overlay.update { if (it is Overlay.AddBed) Overlay.AddBed(change(it.form)) else it }
+    private fun loadDefaultName() {
+        scope.launch {
+            val name = repository.nextDefaultBedName()
+            updateAdding { if (it.name.isEmpty()) it.copy(name = name) else it }
+        }
+    }
+
+    private fun updateAdding(change: (YardMode.Adding) -> YardMode.Adding) {
+        mode.update { if (it is YardMode.Adding) change(it) else it }
+    }
+
+    companion object {
+        /** Longest bed name, so it still reads on a tag above a small bed. */
+        const val MAX_NAME_LENGTH = 30
     }
 }

@@ -3,7 +3,9 @@ package com.gardeningapp.ui.yard
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -20,24 +22,32 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.drawscope.inset
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import com.gardeningapp.R
 import com.gardeningapp.data.Bed
 import com.gardeningapp.data.BedPlacement
 import com.gardeningapp.data.BedSquare
 import com.gardeningapp.data.Planting
+import com.gardeningapp.data.YardCell
 import com.gardeningapp.data.YardRect
 import com.gardeningapp.ui.planting.Square
 import com.gardeningapp.ui.theme.GardenColors
 import com.gardeningapp.ui.theme.GardenTheme
 import java.time.LocalDate
+import kotlin.math.floor
 import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 
@@ -46,8 +56,8 @@ private val EmptyYardZoom = 36.dp
 private val FitSideInset = 24.dp
 private val FitTopInset = 44.dp
 
-/** Room kept clear at the bottom when framing beds, for the zoom controls and the add button. */
-private val FitBottomInset = 100.dp
+/** Room kept clear at the bottom when framing beds, for the fit button. */
+private val FitBottomInset = 72.dp
 
 private const val SLIDE_BACK_MILLIS = 280
 
@@ -59,8 +69,9 @@ private val CullMargin = 48.dp
 
 /**
  * The to-scale yard: a dot grid with every bed drawn on it. In garden mode a tap on a square reports it (or
- * zooms to its bed when squares are too small to hit), and holding a bed or tapping its name tag opens it for
- * editing. While a bed is being edited, dragging inside it moves it and any other drag pans.
+ * zooms to its bed when squares are too small to hit), holding a bed or tapping its name tag opens it for
+ * editing, and holding open ground starts a new bed's outline. While a bed or the outline is being placed,
+ * dragging inside it moves it and any other drag pans. Zoom is a pinch, or a double tap on open ground and drag.
  */
 @Composable
 fun YardMap(
@@ -80,6 +91,8 @@ fun YardMap(
     val motion = rememberSquareMotion(YardSnapshot(beds, plantings), today)
     val colors = GardenTheme.colors
     val isEditing = mode is YardMode.Editing
+    val addBedLabel = stringResource(R.string.yard_add_bed_action)
+    val currentEdit by rememberUpdatedState(editCallbacks)
     Box(
         modifier = modifier
             .fillMaxSize()
@@ -89,9 +102,18 @@ fun YardMap(
                 drawRect(if (isEditing) colors.editMapBackground else colors.mapBackground)
                 drawDotGrid(viewport.zoom, viewport.offset, if (isEditing) colors.editMapDot else colors.mapDot)
             }
+            .semantics {
+                customActions = listOf(
+                    CustomAccessibilityAction(addBedLabel) {
+                        currentEdit.onStartAddingInOpenGround(viewport.centerCell())
+                        true
+                    },
+                )
+            }
             .pointerInput(viewport) { detectYardGestures(handlers) },
     ) {
         BedLayer(beds, plantings, today, selectedSquare, mode, slideBack, motion, viewport)
+        (mode as? YardMode.Adding)?.let { AddingOutline(it, beds, viewport) }
         DepartingCrop(motion, viewport)
     }
 }
@@ -169,10 +191,37 @@ private fun rememberGestureHandlers(
             return findTouch(currentBeds, YardView(viewport.zoom, viewport.offset), point, sizes, widths, editedId)
         }
         var lastSnap: BedPlacement? = null
+        // Where a drag of the new bed's outline began, which is where it was when the finger went down.
+        var newBedOrigin: BedPlacement? = null
+        var pendingNewBedOrigin: BedPlacement? = null
+
+        fun view() = YardView(viewport.zoom, viewport.offset)
+
+        fun isOverOutline(point: Offset): Boolean = (currentMode as? YardMode.Adding)?.let {
+            isOverFootprint(it.footprint, view(), point, sizes.minFramePadding)
+        } == true
+
+        fun startAddingAt(point: Offset, adding: YardMode.Adding?): Long {
+            val feet = view().toYard(point)
+            val cell = YardCell(floor(feet.x).toInt(), floor(feet.y).toInt())
+            val rows = adding?.rowCount ?: YardMode.Adding.DEFAULT_ROWS
+            val columns = adding?.columnCount ?: YardMode.Adding.DEFAULT_COLUMNS
+            pendingNewBedOrigin = YardMode.Adding.centeredOn(cell, rows, columns)
+            currentEdit.onStartAdding(cell)
+            return NEW_BED_ID
+        }
+
+        fun dragOrigin(bedId: Long): BedPlacement? = when {
+            bedId != NEW_BED_ID -> currentBeds.firstOrNull { it.id == bedId }?.placement
+            else -> newBedOrigin
+        }
+
         YardGestureHandlers(
             onTap = { point ->
                 val touch = touchAt(point)
                 when {
+                    currentMode is YardMode.Adding -> if (!isOverOutline(point)) currentEdit.onCancelAdding()
+
                     touch == null -> if (currentMode is YardMode.Editing) currentEdit.onFinishEditing()
 
                     touch is YardTouch.Tag || currentMode is YardMode.Editing -> currentEdit.onEditBed(touch.bed.id)
@@ -187,34 +236,89 @@ private fun rememberGestureHandlers(
                 }
             },
             onTransform = viewport::transformBy,
+            isOpenGround = { point -> touchAt(point) == null && !isOverOutline(point) },
             bedToDragAt = { point ->
                 val editing = currentMode as? YardMode.Editing
                 val bed = currentBeds.firstOrNull { it.id == editing?.bedId }
-                val view = YardView(viewport.zoom, viewport.offset)
-                bed?.takeIf { isOverBed(it, view, point, sizes.minFramePadding) }?.id
+                when {
+                    isOverOutline(point) -> NEW_BED_ID
+                    else -> bed?.takeIf { isOverBed(it, view(), point, sizes.minFramePadding) }?.id
+                }
             },
             onLongPress = { point ->
-                touchAt(point)?.bed?.id?.also(currentEdit.onEditBed)
+                val touch = touchAt(point)
+                val adding = currentMode as? YardMode.Adding
+                when {
+                    touch != null -> touch.bed.id.also(currentEdit.onEditBed)
+                    currentMode is YardMode.Garden || adding != null -> startAddingAt(point, adding)
+                    else -> null
+                }
             },
             onBedDrag = { bedId, delta ->
-                val origin = currentBeds.firstOrNull { it.id == bedId }?.placement
+                if (delta == Offset.Zero && bedId == NEW_BED_ID) {
+                    newBedOrigin = pendingNewBedOrigin ?: (currentMode as? YardMode.Adding)?.placement
+                    pendingNewBedOrigin = null
+                }
+                val origin = dragOrigin(bedId)
                 if (origin != null) {
                     val snapped = origin.copy(
                         yardX = origin.yardX + (delta.x / viewport.zoom).roundToInt(),
                         yardY = origin.yardY + (delta.y / viewport.zoom).roundToInt(),
                     )
                     // Only a change of cell is worth telling the view model, which checks for overlaps.
-                    if (snapped != lastSnap || delta == Offset.Zero) currentEdit.onBedDrag(bedId, snapped)
+                    if (snapped != lastSnap || delta == Offset.Zero) {
+                        if (bedId ==
+                            NEW_BED_ID
+                        ) {
+                            currentEdit.onMoveAdding(snapped)
+                        } else {
+                            currentEdit.onBedDrag(bedId, snapped)
+                        }
+                    }
                     lastSnap = snapped
                 }
             },
-            onBedDrop = {
+            onBedDrop = { bedId ->
                 lastSnap = null
-                currentEdit.onBedDrop()
+                newBedOrigin = null
+                if (bedId != NEW_BED_ID) currentEdit.onBedDrop()
             },
         )
     }
 }
+
+/** Stands for the outline of the bed being added in the gesture handlers, which otherwise deal in bed ids. */
+private const val NEW_BED_ID = -1L
+
+/** The outline of a bed being added, drawn like a bed's edit outline: green, or red where it overlaps a bed. */
+@Composable
+private fun AddingOutline(adding: YardMode.Adding, beds: List<Bed>, viewport: YardViewport) {
+    val colors = GardenTheme.colors
+    val isBlocked = beds.any { it.footprint.overlaps(adding.footprint) }
+    val color = if (isBlocked) MaterialTheme.colorScheme.error else colors.selectedSquare
+    val footprint = adding.footprint
+    Spacer(
+        modifier = Modifier.fillMaxSize().drawBehind {
+            val zoom = viewport.zoom
+            val topLeft = viewport.offset + Offset(footprint.left * zoom, footprint.top * zoom)
+            val bedSize = Size(footprint.width * zoom, footprint.height * zoom)
+            val frame = framePadding(zoom, MinFramePadding.toPx())
+            drawBedFrame(topLeft, bedSize, zoom, colors, alpha = OUTLINE_FRAME_ALPHA)
+            drawRect(colors.soil, topLeft, bedSize, alpha = OUTLINE_SOIL_ALPHA)
+            inset(
+                topLeft.x,
+                topLeft.y,
+                size.width - topLeft.x - bedSize.width,
+                size.height - topLeft.y - bedSize.height,
+            ) {
+                drawBedOutline(color, frame)
+            }
+        },
+    )
+}
+
+private const val OUTLINE_FRAME_ALPHA = 0.5f
+private const val OUTLINE_SOIL_ALPHA = 0.45f
 
 /**
  * Places one [YardBed] per bed. Zoom changes remeasure the beds; panning only moves them in the placement

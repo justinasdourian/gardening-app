@@ -48,6 +48,7 @@ class YardViewModelTest : DatabaseTestBase() {
     @Before
     fun createViewModel() = runTest {
         repo = GardenRepository(db, preferences)
+        repo.markAddBedTipSeen()
         bedId = repo.addBed("Bed 1", rowCount = 8, columnCount = 4, placement = BedPlacement(0, 0))
         viewModel = YardViewModel(repo, SeedRepository(db, repo.crops, clock), clock)
         viewModels.put("yard", viewModel)
@@ -322,54 +323,102 @@ class YardViewModelTest : DatabaseTestBase() {
     }
 
     @Test
-    fun `adding a bed opens the sheet with the next default name and a 4 by 8 size`() = runTest {
-        viewModel.startAddingBed()
+    fun `holding open ground outlines a 4 by 8 bed centered there with the next default name`() = runTest {
+        viewModel.startAdding(YardCell(20, 30))
 
-        val form = assertIs<Overlay.AddBed>(awaitState { it.overlay is Overlay.AddBed }.overlay).form
-        assertEquals("Bed 2", form.name)
-        assertEquals(4, form.width)
-        assertEquals(8, form.length)
+        val adding = awaitState { (it.mode as? YardMode.Adding)?.name == "Bed 2" }.adding!!
+        assertEquals(4, adding.columnCount)
+        assertEquals(8, adding.rowCount)
+        assertEquals(BedPlacement(18, 26), adding.placement)
     }
 
     @Test
-    fun `new bed sizes stay between 1 and 10 feet`() = runTest {
-        viewModel.startAddingBed()
-        awaitState { it.overlay is Overlay.AddBed }
+    fun `the outline's size stays between 1 and 10 feet`() = runTest {
+        viewModel.startAdding(YardCell(20, 30))
+        awaitState { it.mode is YardMode.Adding }
 
-        viewModel.updateNewBedSize(width = 0, length = 11)
+        viewModel.resizeAdding(width = 0, length = 11)
 
-        val state = awaitState { (it.overlay as? Overlay.AddBed)?.form?.length == 10 }
-        val form = assertIs<Overlay.AddBed>(state.overlay).form
-        assertEquals(1, form.width)
-        assertEquals(10, form.length)
+        val adding = awaitState { it.adding?.rowCount == 10 }.adding!!
+        assertEquals(1, adding.columnCount)
+        assertEquals(10, adding.rowCount)
     }
 
     @Test
-    fun `confirming puts the bed in a free spot and closes the sheet`() = runTest {
-        viewModel.startAddingBed()
-        awaitState { it.overlay is Overlay.AddBed }
-        viewModel.updateNewBedName("Herbs")
-        viewModel.updateNewBedSize(width = 2, length = 6)
+    fun `moving the outline over a bed turns off adding until it is clear`() = runTest {
+        viewModel.startAdding(YardCell(20, 30))
+        awaitState { it.mode is YardMode.Adding }
+        val bed = awaitState { it.beds.isNotEmpty() }.beds.first()
 
-        viewModel.addBed(near = YardCell(2, 4))
+        viewModel.moveAdding(bed.placement)
 
-        val state = awaitState { it.overlay == Overlay.None && it.beds.size == 2 }
-        val herbs = state.beds.single { it.name == "Herbs" }
-        assertEquals(6, herbs.rowCount)
-        assertEquals(2, herbs.columnCount)
-        assertTrue(state.beds.none { it.id != herbs.id && it.footprint.overlaps(herbs.footprint) })
+        assertFalse(awaitState { it.adding?.placement == bed.placement }.canAddBedHere)
+        viewModel.moveAdding(BedPlacement(40, 40))
+        assertTrue(awaitState { it.adding?.placement == BedPlacement(40, 40) }.canAddBedHere)
     }
 
     @Test
-    fun `a blank name can't be added`() = runTest {
-        viewModel.startAddingBed()
-        awaitState { it.overlay is Overlay.AddBed }
-        viewModel.updateNewBedName("  ")
+    fun `adding puts the bed where the outline is and opens its tray`() = runTest {
+        viewModel.startAdding(YardCell(20, 30))
+        awaitState { it.adding?.name == "Bed 2" }
+        viewModel.resizeAdding(width = 2, length = 6)
+        viewModel.moveAdding(BedPlacement(12, 14))
 
-        viewModel.addBed(near = YardCell(0, 0))
+        viewModel.confirmAdding()
 
+        val state = awaitState { it.beds.size == 2 && it.mode is YardMode.Editing }
+        val added = state.beds.single { it.name == "Bed 2" }
+        assertEquals(6, added.rowCount)
+        assertEquals(2, added.columnCount)
+        assertEquals(BedPlacement(12, 14), added.placement)
+        assertEquals((state.mode as YardMode.Editing).bedId, added.id)
+        assertEquals(R.string.message_bed_added, state.message?.textRes)
+        assertEquals("Bed 2", state.message?.argument)
+    }
+
+    @Test
+    fun `an outline over a bed can't be added`() = runTest {
+        viewModel.startAdding(YardCell(20, 30))
+        awaitState { it.adding?.name == "Bed 2" }
+        viewModel.moveAdding(awaitState { it.beds.isNotEmpty() }.beds.first().placement)
+        awaitState { !it.canAddBedHere }
+
+        viewModel.confirmAdding()
+
+        // The failed add leaves the outline up, so the user can drag it clear.
         assertEquals(1, repo.observeYard().first().size)
-        awaitState { it.overlay is Overlay.AddBed }
+        assertTrue(viewModel.uiState.value.mode is YardMode.Adding)
+    }
+
+    @Test
+    fun `canceling goes back to the garden`() = runTest {
+        viewModel.startAdding(YardCell(20, 30))
+        awaitState { it.mode is YardMode.Adding }
+
+        viewModel.cancelAdding()
+
+        awaitState { it.mode == YardMode.Garden }
+    }
+
+    @Test
+    fun `holding ground while a bed is being edited doesn't start an outline`() = runTest {
+        val bed = awaitState { it.beds.isNotEmpty() }.beds.first()
+        viewModel.editBed(bed.id)
+        awaitState { it.mode is YardMode.Editing }
+
+        viewModel.startAdding(YardCell(20, 30))
+
+        assertTrue(viewModel.uiState.value.mode is YardMode.Editing)
+    }
+
+    @Test
+    fun `the TalkBack action places the outline in open ground near the middle`() = runTest {
+        val bed = awaitState { it.beds.isNotEmpty() }.beds.first()
+
+        viewModel.startAddingInOpenGround(near = bed.footprint.let { YardCell(it.left + 1, it.top + 1) })
+
+        val state = awaitState { it.mode is YardMode.Adding }
+        assertTrue(state.canAddBedHere)
     }
 
     @Test
@@ -540,23 +589,10 @@ class YardViewModelTest : DatabaseTestBase() {
     }
 
     @Test
-    fun `a new bed opens in the edit tray with a note to drag it into place`() = runTest {
-        viewModel.startAddingBed()
-        awaitState { it.overlay is Overlay.AddBed }
-
-        viewModel.addBed(near = YardCell(2, 4))
-
-        val state = awaitState { it.overlay == Overlay.None && it.beds.size == 2 && it.mode is YardMode.Editing }
-        assertEquals(state.beds.last().id, (state.mode as YardMode.Editing).bedId)
-        assertEquals(R.string.message_bed_added, state.message?.textRes)
-        assertEquals("Bed 2", state.message?.argument)
-    }
-
-    @Test
     fun `dismissing the note clears it`() = runTest {
-        viewModel.startAddingBed()
-        awaitState { it.overlay is Overlay.AddBed }
-        viewModel.addBed(near = YardCell(2, 4))
+        viewModel.startAdding(YardCell(20, 30))
+        awaitState { it.adding?.name == "Bed 2" }
+        viewModel.confirmAdding()
         awaitState { it.message != null }
 
         viewModel.dismissMessage()
