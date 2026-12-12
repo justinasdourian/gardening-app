@@ -30,6 +30,7 @@ fun NameField(
     suggestions: List<String>,
     imeAction: ImeAction,
     modifier: Modifier = Modifier,
+    fieldModifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(Spacing.Small)) {
         LabeledTextField(
@@ -38,7 +39,7 @@ fun NameField(
             label = label,
             placeholder = placeholder,
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = imeAction),
-            modifier = Modifier.fillMaxWidth(),
+            modifier = fieldModifier.fillMaxWidth(),
         )
         if (suggestions.isNotEmpty()) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.Small)) {

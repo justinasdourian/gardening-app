@@ -15,6 +15,8 @@ data class PacketFormUiState(
     val isYearInvalid: Boolean = false,
     val isCountInvalid: Boolean = false,
     val isSaveFailed: Boolean = false,
+    /** Counts saves that left the form open, so the screen can put the cursor back on Crop. */
+    val cropFocusTick: Int = 0,
     val cropSuggestions: List<String> = emptyList(),
     val varietySuggestions: List<String> = emptyList(),
     /** The oldest and newest year a packet may have. */

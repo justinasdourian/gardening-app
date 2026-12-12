@@ -74,7 +74,12 @@ fun SeedsRoute(
 
 @Composable
 private fun savedPacketMessage(saved: SavedPacket): String = when {
+    saved.isAddingAnother && saved.year != null ->
+        stringResource(R.string.packet_saved_year_add_next, saved.name, saved.year.toString())
+
     saved.isAddingAnother -> stringResource(R.string.packet_saved_add_next, saved.name)
+
     saved.year == null -> stringResource(R.string.packet_added, saved.name)
+
     else -> stringResource(R.string.packet_added_year, saved.name, saved.year.toString())
 }

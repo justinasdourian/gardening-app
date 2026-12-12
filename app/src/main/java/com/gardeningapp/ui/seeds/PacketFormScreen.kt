@@ -20,8 +20,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -117,6 +121,8 @@ private fun PacketFields(
     onNotesChange: (String) -> Unit,
 ) {
     val numbers = KeyboardOptions(keyboardType = KeyboardType.Number)
+    val cropFocus = remember { FocusRequester() }
+    LaunchedEffect(state.cropFocusTick) { if (state.cropFocusTick > 0) cropFocus.requestFocus() }
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.Large)) {
         NameField(
             value = state.cropName,
@@ -125,6 +131,7 @@ private fun PacketFields(
             placeholder = stringResource(R.string.packet_form_crop_hint),
             suggestions = state.cropSuggestions,
             imeAction = ImeAction.Next,
+            fieldModifier = Modifier.focusRequester(cropFocus),
         )
         NameField(
             value = state.variety,

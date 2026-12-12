@@ -70,7 +70,12 @@ class PacketFormViewModel(private val seeds: SeedRepository, private val crops: 
      */
     fun saveAndAddAnother(onSaved: (SavedPacket) -> Unit) = saveForm { saved ->
         state.update {
-            PacketFormUiState(yearText = it.yearText, source = it.source, yearRange = yearRange)
+            PacketFormUiState(
+                yearText = it.yearText,
+                source = it.source,
+                yearRange = yearRange,
+                cropFocusTick = it.cropFocusTick + 1,
+            )
         }
         untouched = state.value.fields()
         onSaved(saved.copy(isAddingAnother = true))

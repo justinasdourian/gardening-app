@@ -281,6 +281,7 @@
     <string name="packet_form_discard_confirm">Discard</string>
     <string name="packet_form_save_failed">Couldn\'t save the packet. Check the details and try again.</string>
     <string name="packet_saved_add_next">%1$s saved. Add the next packet.</string>
+    <string name="packet_saved_year_add_next">%1$s %2$s saved. Add the next packet.</string>
     <string name="packet_added">%1$s added.</string>
     <string name="packet_added_year">%1$s %2$s added.</string>
 </resources>
