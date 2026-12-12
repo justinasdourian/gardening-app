@@ -71,7 +71,7 @@ class PlantingHistoryRepositoryTest : DatabaseTestBase() {
     fun `updating a planting saves its notes with the other fields`() = runTest {
         val id = plant()
 
-        repo.updatePlanting(id, "Kale", null, 1, april, notes = "Slow to start")
+        repo.updatePlanting(id, "Kale", null, 1, april, notes = "Slow to start", seedPacketId = null)
 
         assertEquals("Slow to start", repo.getPlanting(id)?.notes)
     }

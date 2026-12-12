@@ -172,13 +172,15 @@ class PlantingEditor(
                 plantedDate = form.plantedDate,
             )
         } else {
+            val existing = repository.getPlanting(form.editingPlantingId)
             repository.updatePlanting(
                 plantingId = form.editingPlantingId,
                 cropName = form.cropName,
                 variety = form.variety,
                 plantCount = form.plantCount,
                 plantedDate = form.plantedDate,
-                notes = repository.getPlanting(form.editingPlantingId)?.notes,
+                notes = existing?.notes,
+                seedPacketId = existing?.seedPacketId,
             )
         }
     }
@@ -192,12 +194,12 @@ class PlantingEditor(
         suggestionJob = scope.launch {
             val cropName = form.cropName.trim()
             val variety = form.variety.trim()
-            val crops = repository.suggestCropNames(cropName)
+            val crops = repository.crops.suggestCropNames(cropName)
                 .filterNot { it.equals(cropName, ignoreCase = true) }
             val varieties = if (cropName.isEmpty()) {
                 emptyList()
             } else {
-                repository.suggestVarieties(cropName, variety).filterNot { it.equals(variety, ignoreCase = true) }
+                repository.crops.suggestVarieties(cropName, variety).filterNot { it.equals(variety, ignoreCase = true) }
             }
             updateForm {
                 it.copy(

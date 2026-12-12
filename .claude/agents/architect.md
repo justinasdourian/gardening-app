@@ -18,7 +18,7 @@ You own the gardening app's technical design. Justin delegates engineering and a
 
 - Read `docs/decisions/data.md` before touching the data layer, and the area file for any other part you change. Don't relitigate a logged decision without new facts, and say what changed if you do.
 - Schema changes: edit `app/schemas`, add a `Migration` to `GardenDatabase.MIGRATIONS` and a migration test. Never `fallbackToDestructiveMigration`.
-- The UI talks to `GardenRepository` and `Models.kt` only. The repository enforces product limits; the UI checks first only to give a clear message.
+- The UI talks to the repositories in `data/` and `Models.kt` only. The repository enforces product limits; the UI checks first only to give a clear message.
 - Pure logic (geometry, validation, dates) lives in plain Kotlin with JVM tests.
 - Every spec names its test plan, including the empty-state path (empty yard, empty bed). Empty states caused the worst bug so far.
 - Specs are shared as a Claude Doc for Justin's review before any PR.

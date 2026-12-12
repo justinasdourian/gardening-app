@@ -29,6 +29,8 @@ data class Planting(
     val notes: String?,
     /** A planned planting that was canceled before it went in. Always false for an active planting. */
     val isCanceled: Boolean,
+    /** The packet this was planted from, or null. Its crop is always [cropId]. */
+    val seedPacketId: Long?,
 ) {
     val isActive: Boolean get() = removedDate == null
 }
@@ -61,3 +63,49 @@ enum class BedRemoval {
     /** The bed has planting history, so it left the map but stays in the database. */
     Archived,
 }
+
+/** How much of a packet is left. [stored] is the name kept in the database, so reordering this enum is safe. */
+enum class SeedAmount(val stored: String) {
+    Full("FULL"),
+    Some("SOME"),
+    Low("LOW"),
+    Empty("EMPTY"),
+}
+
+/** A packet of seed. [year] is the year it was packed for or saved; [seedCount] is the count when it was full. */
+data class SeedPacket(
+    val id: Long,
+    val cropId: Long,
+    val cropName: String,
+    val variety: String?,
+    val year: Int?,
+    val amount: SeedAmount,
+    val seedCount: Int?,
+    val source: String?,
+    /** At most [GardenRepository.MAX_NOTES_LENGTH] characters, or null when there are none. */
+    val notes: String?,
+) {
+    val isUsedUp: Boolean get() = amount == SeedAmount.Empty
+}
+
+/** What the gardener enters for a packet. [cropName] may be new; the repository cleans every field. */
+data class PacketDraft(
+    val cropName: String,
+    val variety: String?,
+    val year: Int?,
+    val amount: SeedAmount,
+    val seedCount: Int?,
+    val source: String?,
+    val notes: String?,
+)
+
+/** A packet and the plantings that came from it, newest planted first. */
+data class PacketDetails(val packet: SeedPacket, val plantedFrom: List<HistoryEntry>)
+
+/** Thrown when changing the crop of a packet that plantings are linked to. */
+class PacketCropLockedException(val packetId: Long) :
+    IllegalStateException("Packet $packetId has plantings, so its crop can't change")
+
+/** Thrown when deleting a packet that something in the ground was planted from. */
+class PacketPlantedFromException(val packetId: Long) :
+    IllegalStateException("Packet $packetId was planted from, so it can't be deleted")

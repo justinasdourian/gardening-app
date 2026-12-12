@@ -23,6 +23,7 @@ class PlantingDisplayTest {
         removedDate = null,
         notes = null,
         isCanceled = false,
+        seedPacketId = null,
     )
 
     @Test

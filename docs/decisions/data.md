@@ -2,6 +2,20 @@
 
 Room schema, migrations, entities, repository rules and data limits. Newest first. Each entry records what we decided and why, so we don't relitigate it. Other areas: [decisions index](README.md).
 
+## 2026-12-12: Seed packets data layer (schema v4)
+
+Implements PR 1 of the [seed inventory tech spec](../in-progress/seed-inventory/tech-spec.md).
+
+**Migration by ALTER.** `seed_packets` is created and `plantings` gains a nullable `seedPacketId` foreign key with `ALTER TABLE ADD COLUMN`; Room's schema check accepts it, so no table rebuild. The migration test proves it and that the key is enforced.
+
+**Amount is stored as text.** `SeedAmount.stored` ("FULL", "SOME", "LOW", "EMPTY") is what the converter writes, so reordering the enum can't change data.
+
+**Limits live in `SeedRepository`, not the entity.** Year runs 1900 to next year, which needs a clock (injected, so tests can fix it). Seed count, source and notes are checked there too.
+
+**The crop is locked by any link.** A packet's crop can't change while any planting links to it, planned or canceled included, because a link must always match the crop. Deleting is blocked only by plantings in the ground, as History counts them; the rest are unlinked. `deletePacket` takes `today` for that rule.
+
+**`CropRepository` owns crop creation and suggestions.** `GardenRepository` exposes it as `crops`, and `SeedRepository` shares it, so crop rules live once. Alternative: extension files on one repository, rejected because it hides which transaction owns what.
+
 ## 2026-12-06: Planting history data layer (schema v3)
 
 Implements PR 1 of the [planting history tech spec](../shipped/history/tech-spec.md).

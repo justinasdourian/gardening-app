@@ -8,7 +8,6 @@ import androidx.room.withTransaction
 import com.gardeningapp.data.dao.PlantingWithBedName
 import com.gardeningapp.data.dao.PlantingWithCropName
 import com.gardeningapp.data.entity.BedEntity
-import com.gardeningapp.data.entity.CropEntity
 import com.gardeningapp.data.entity.PlantingEntity
 import java.time.LocalDate
 import kotlinx.coroutines.flow.Flow
@@ -22,9 +21,12 @@ import kotlinx.coroutines.flow.map
  * [SquareOccupiedException]. Every bed write runs in one transaction that re-reads the active beds, so the
  * size, 20-bed and overlap limits hold even when two edits race.
  */
-class GardenRepository(private val db: GardenDatabase, private val preferences: DataStore<Preferences>) {
+class GardenRepository(
+    private val db: GardenDatabase,
+    private val preferences: DataStore<Preferences>,
+    val crops: CropRepository = CropRepository(db.cropDao(), db.plantingDao()),
+) {
     private val beds = db.bedDao()
-    private val crops = db.cropDao()
     private val plantings = db.plantingDao()
 
     /** Whether the first-launch welcome has been decided for this install. Auto Backup restores it with the file. */
@@ -157,6 +159,7 @@ class GardenRepository(private val db: GardenDatabase, private val preferences: 
         plantCount: Int = 1,
         plantedDate: LocalDate,
         notes: String? = null,
+        seedPacketId: Long? = null,
     ): Long = db.withTransaction {
         val bed = requireActiveBed(bedId)
         require(row in 0 until bed.rowCount) { "Row $row is outside bed ${bed.id}" }
@@ -165,7 +168,8 @@ class GardenRepository(private val db: GardenDatabase, private val preferences: 
         if (plantings.getActiveAt(bedId, row, column) != null) {
             throw SquareOccupiedException(bedId, row, column)
         }
-        val crop = getOrCreateCrop(cropName)
+        val crop = crops.getOrCreate(cropName)
+        requirePacketMatches(seedPacketId, crop.id)
         plantings.insert(
             PlantingEntity(
                 bedId = bedId,
@@ -177,11 +181,15 @@ class GardenRepository(private val db: GardenDatabase, private val preferences: 
                 plantedDate = plantedDate,
                 removedDate = null,
                 notes = cleanNotes(notes),
+                seedPacketId = seedPacketId,
             ),
         )
     }
 
-    /** Fixes the details of an existing planting. Does not change its square or removal. */
+    /**
+     * Fixes the details of an existing planting. Does not change its square or removal. [seedPacketId] is required
+     * so a caller can't drop the link by leaving it out.
+     */
     suspend fun updatePlanting(
         plantingId: Long,
         cropName: String,
@@ -189,13 +197,15 @@ class GardenRepository(private val db: GardenDatabase, private val preferences: 
         plantCount: Int,
         plantedDate: LocalDate,
         notes: String?,
+        seedPacketId: Long?,
     ) = db.withTransaction {
         val existing = requirePlanting(plantingId)
         requireValidPlantCount(plantCount)
         existing.removedDate?.let { removed ->
             require(plantedDate <= removed) { "Planted date can't be after removed date" }
         }
-        val crop = getOrCreateCrop(cropName)
+        val crop = crops.getOrCreate(cropName)
+        requirePacketMatches(seedPacketId, crop.id)
         plantings.update(
             existing.copy(
                 cropId = crop.id,
@@ -203,6 +213,7 @@ class GardenRepository(private val db: GardenDatabase, private val preferences: 
                 plantCount = plantCount,
                 plantedDate = plantedDate,
                 notes = cleanNotes(notes),
+                seedPacketId = seedPacketId,
             ),
         )
     }
@@ -247,33 +258,10 @@ class GardenRepository(private val db: GardenDatabase, private val preferences: 
         plantings.update(existing.copy(notes = cleanNotes(notes)))
     }
 
-    /** Crop names used before that start with [prefix], case-insensitively. */
-    suspend fun suggestCropNames(prefix: String, limit: Int = SUGGESTION_LIMIT): List<String> =
-        crops.suggestNames(CropNames.escapeLike(CropNames.key(prefix)), limit)
-
-    /** Varieties used before with [cropName] that start with [prefix]. */
-    suspend fun suggestVarieties(cropName: String, prefix: String, limit: Int = SUGGESTION_LIMIT): List<String> {
-        val crop = crops.findByNormalizedName(CropNames.key(cropName)) ?: return emptyList()
-        val escapedPrefix = CropNames.escapeLike(CropNames.clean(prefix))
-        return plantings.suggestVarieties(crop.id, escapedPrefix, limit)
-    }
-
-    private suspend fun getOrCreateCrop(rawName: String): CropEntity {
-        val name = CropNames.clean(rawName)
-        require(name.isNotEmpty()) { "Crop name can't be blank" }
-        val key = CropNames.key(name)
-        crops.findByNormalizedName(key)?.let { return it }
-        val crop = CropEntity(name = name, normalizedName = key)
-        return crop.copy(id = crops.insert(crop))
-    }
-
-    /** Trailing whitespace trimmed, blank as null, line breaks kept. */
-    private fun cleanNotes(raw: String?): String? {
-        val notes = raw?.trimEnd()?.takeIf { it.isNotBlank() } ?: return null
-        require(notesLength(notes) <= MAX_NOTES_LENGTH) {
-            "Notes can't be longer than $MAX_NOTES_LENGTH characters"
-        }
-        return notes
+    private suspend fun requirePacketMatches(seedPacketId: Long?, cropId: Long) {
+        if (seedPacketId == null) return
+        val packet = requireNotNull(db.seedPacketDao().getById(seedPacketId)) { "No packet with id $seedPacketId" }
+        require(packet.cropId == cropId) { "Packet $seedPacketId is for another crop" }
     }
 
     private fun requireValidPlantCount(plantCount: Int) {
@@ -309,7 +297,6 @@ class GardenRepository(private val db: GardenDatabase, private val preferences: 
         /** Feet per side of a bed. */
         val BED_SIZE_RANGE: IntRange = BedEntity.SIZE_RANGE
         private const val BED_NAME_PREFIX = "Bed "
-        const val SUGGESTION_LIMIT = 10
 
         /** Longest notes, in Unicode code points, so an emoji counts as one. */
         const val MAX_NOTES_LENGTH = 5_000
@@ -324,7 +311,7 @@ private fun BedEntity.toModel() = Bed(
     placement = BedPlacement(yardX, yardY, quarterTurns),
 )
 
-private fun PlantingWithCropName.toModel() = Planting(
+internal fun PlantingWithCropName.toModel() = Planting(
     id = planting.id,
     bedId = planting.bedId,
     row = planting.rowIndex,
@@ -337,9 +324,10 @@ private fun PlantingWithCropName.toModel() = Planting(
     removedDate = planting.removedDate,
     notes = planting.notes,
     isCanceled = planting.isCanceled,
+    seedPacketId = planting.seedPacketId,
 )
 
-private fun PlantingWithBedName.toEntry() = HistoryEntry(
+internal fun PlantingWithBedName.toEntry() = HistoryEntry(
     planting = PlantingWithCropName(planting, cropName).toModel(),
     bedName = bedName,
 )
