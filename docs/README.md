@@ -22,7 +22,8 @@ One file per area, newest first. Log a decision in the file for the area it chan
 | [decisions/screens.md](decisions/screens.md) | App shell, bed grid, forms, notes, History (8 KB) |
 | [decisions/theme.md](decisions/theme.md) | How the theme and brand are built (6 KB) |
 | [decisions/project.md](decisions/project.md) | Stack, conventions, CI, signing, releases, roles, docs layout (6 KB) |
-| [decisions/design.md](decisions/design.md) | Approved design calls, logged by the designer (9 KB) |
+| [decisions/design.md](decisions/design.md) | Approved design calls for the map, screens and restyle (7 KB) |
+| [decisions/identity.md](decisions/identity.md) | Brand name, mark, palette and the design system's look (4 KB) |
 
 ## In progress
 
