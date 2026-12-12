@@ -10,6 +10,7 @@ import androidx.compose.ui.test.performScrollTo
 import com.gardeningapp.data.PacketDetails
 import com.gardeningapp.ui.theme.GardenTheme
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -21,9 +22,11 @@ class PacketSheetTest {
     val composeRule = createComposeRule()
 
     private var openedPlanting: Long? = null
+    private var isEditOpened = false
 
     private fun show(details: PacketDetails = SeedsPreviewData.details, canDelete: Boolean = false) {
         openedPlanting = null
+        isEditOpened = false
         composeRule.setContent {
             GardenTheme {
                 PacketSheet(
@@ -32,6 +35,7 @@ class PacketSheetTest {
                     canDelete = canDelete,
                     onAmountChange = {},
                     onOpenPlanting = { openedPlanting = it },
+                    onEdit = { isEditOpened = true },
                     onDelete = {},
                     onDismiss = {},
                 )
@@ -71,5 +75,15 @@ class PacketSheetTest {
 
         composeRule.onAllNodesWithText("Delete packet").assertCountEquals(0)
         composeRule.onNodeWithText("stays with your history", substring = true).performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun `Edit packet is offered whether or not the packet can be deleted`() {
+        show(canDelete = false)
+
+        composeRule.onNodeWithText("Edit packet").performScrollTo().performClick()
+
+        assertTrue(isEditOpened)
+        composeRule.onAllNodesWithText("Delete packet").assertCountEquals(0)
     }
 }

@@ -2,6 +2,14 @@
 
 Room schema, migrations, entities, repository rules and data limits. Newest first. Each entry records what we decided and why, so we don't relitigate it. Other areas: [decisions index](README.md).
 
+## 2026-12-12: Editing a packet's variety
+
+Implements PR 4b of the [seed inventory spec](../in-progress/seed-inventory/tech-spec.md).
+
+**The form decides the scope, the repository enforces it.** `PacketFormViewModel` asks "Rename X everywhere, or just this packet?" only when the crop is unchanged, other packets or plantings use the old variety, and the new name isn't a variety the crop already has (that just moves this packet). A change of spelling alone (same `CropNames.key`) calls `updatePacket(renameVarietyEverywhere = true)` without asking, because a "just this packet" save would snap back to the spelling other rows already use. Rejected: always asking, which nags for a typo fix.
+
+**The crop field locks on planted-from, the repository decides the rest.** The form shows the crop read-only when plantings in the ground link the packet, the same list the packet sheet shows. A packet linked only by a planned planting is also locked in the repository; the form learns that from `PacketCropLockedException`, restores the crop and shows the locked copy. Rejected: a new "any link" field on `SeedPacket` just to lock one case up front.
+
 ## 2026-12-12: Names, renames and variety spelling
 
 Implements PR 2 of the [seed inventory spec](../in-progress/seed-inventory/tech-spec.md).

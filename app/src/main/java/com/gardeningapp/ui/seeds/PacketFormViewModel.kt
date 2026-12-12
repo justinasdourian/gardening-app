@@ -8,8 +8,10 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.gardeningapp.GardenApplication
 import com.gardeningapp.data.CropNames
 import com.gardeningapp.data.CropRepository
+import com.gardeningapp.data.PacketCropLockedException
 import com.gardeningapp.data.PacketDraft
 import com.gardeningapp.data.SeedAmount
+import com.gardeningapp.data.SeedPacket
 import com.gardeningapp.data.SeedRepository
 import java.time.Clock
 import java.time.LocalDate
@@ -17,18 +19,53 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-class PacketFormViewModel(private val seeds: SeedRepository, private val crops: CropRepository, clock: Clock) :
-    ViewModel() {
-    private val yearRange = SeedRepository.MIN_YEAR..(LocalDate.now(clock).year + 1)
-    private val state = MutableStateFlow(PacketFormUiState(yearRange = yearRange))
+/** The Add packet form, or with a [packetId] the Edit packet form for that packet. */
+class PacketFormViewModel(
+    private val seeds: SeedRepository,
+    private val crops: CropRepository,
+    clock: Clock,
+    packetId: Long? = null,
+) : ViewModel() {
+    private val today = LocalDate.now(clock)
+    private val yearRange = SeedRepository.MIN_YEAR..(today.year + 1)
+    private val state = MutableStateFlow(PacketFormUiState(isEditing = packetId != null, yearRange = yearRange))
     val uiState: StateFlow<PacketFormUiState> = state.asStateFlow()
 
     /** What the form held when the gardener last started on it, so closing an untouched form asks nothing. */
     private var untouched = state.value.fields()
     private var suggestionJob: Job? = null
+
+    /** The packet being edited, once read. */
+    private var original: SeedPacket? = null
+
+    init {
+        if (packetId != null) loadPacket(packetId)
+    }
+
+    private fun loadPacket(id: Long) {
+        viewModelScope.launch {
+            val details = seeds.observePacketDetails(id, today).first() ?: return@launch
+            val packet = details.packet
+            original = packet
+            state.update {
+                it.copy(
+                    cropName = packet.cropName,
+                    variety = packet.variety.orEmpty(),
+                    yearText = packet.year?.toString().orEmpty(),
+                    countText = packet.seedCount?.toString().orEmpty(),
+                    amount = packet.amount,
+                    source = packet.source.orEmpty(),
+                    notes = packet.notes.orEmpty(),
+                    isCropLocked = details.plantedFrom.isNotEmpty(),
+                )
+            }
+            untouched = state.value.fields()
+        }
+    }
 
     /** Starts the form with a crop typed in, unless the gardener has already typed one. */
     fun prefillCrop(name: String) {
@@ -82,27 +119,86 @@ class PacketFormViewModel(private val seeds: SeedRepository, private val crops: 
     }
 
     private fun saveForm(onSaved: (SavedPacket) -> Unit) {
+        val draft = validDraft() ?: return
+        state.update { it.copy(isSaving = true, isSaveFailed = false) }
+        viewModelScope.launch {
+            val packet = original
+            if (packet != null) {
+                saveEdit(packet, draft, onSaved)
+                return@launch
+            }
+            try {
+                seeds.addPacket(draft)
+                state.update { it.copy(isSaving = false) }
+                onSaved(SavedPacket(CropNames.cleanVariety(draft.variety) ?: draft.cropName, draft.year))
+            } catch (_: IllegalArgumentException) {
+                state.update { it.copy(isSaving = false, isSaveFailed = true) }
+            }
+        }
+    }
+
+    /** The form as a draft, or null (flagging the year or count) when either is out of range. */
+    private fun validDraft(): PacketDraft? {
         val form = state.value
-        if (!form.canSave) return
+        if (!form.canSave) return null
         val year = form.yearText.toIntOrNull()
         val count = form.countText.toIntOrNull()
         val isYearInvalid = form.yearText.isNotEmpty() && year !in yearRange
         val isCountInvalid = form.countText.isNotEmpty() && count !in SeedRepository.SEED_COUNT_RANGE
         if (isYearInvalid || isCountInvalid) {
             state.update { it.copy(isYearInvalid = isYearInvalid, isCountInvalid = isCountInvalid) }
-            return
+            return null
         }
-        state.update { it.copy(isSaving = true, isSaveFailed = false) }
-        viewModelScope.launch {
-            val crop = CropNames.clean(form.cropName).replaceFirstChar { it.uppercase() }
-            val draft = PacketDraft(crop, form.variety, year, form.amount, count, form.source, form.notes)
-            try {
-                seeds.addPacket(draft)
-                state.update { it.copy(isSaving = false) }
-                onSaved(SavedPacket(CropNames.cleanVariety(form.variety) ?: crop, year))
-            } catch (_: IllegalArgumentException) {
-                state.update { it.copy(isSaving = false, isSaveFailed = true) }
-            }
+        val crop = CropNames.clean(form.cropName).replaceFirstChar { it.uppercase() }
+        return PacketDraft(crop, form.variety, year, form.amount, count, form.source, form.notes)
+    }
+
+    /**
+     * Saves edits, asking first whether a changed variety should change everywhere only when that matters: the
+     * crop is unchanged, the old variety is used elsewhere, and the new one isn't a variety the crop already has
+     * (that just moves this packet). A change of spelling alone renames everywhere without asking.
+     */
+    private suspend fun saveEdit(packet: SeedPacket, draft: PacketDraft, onSaved: (SavedPacket) -> Unit) {
+        val old = packet.variety
+        val new = CropNames.cleanVariety(draft.variety)
+        val isSameCrop = CropNames.key(draft.cropName) == CropNames.key(packet.cropName)
+        if (!isSameCrop || old == null || new == null || new == old) return persistEdit(packet, draft, false, onSaved)
+        if (CropNames.key(new) == CropNames.key(old)) return persistEdit(packet, draft, true, onSaved)
+        val usage = seeds.varietyUsage(packet.cropId, old, exceptPacketId = packet.id)
+        val isNewTaken = !seeds.varietyUsage(packet.cropId, new, exceptPacketId = packet.id).isUnused
+        if (usage.isUnused || isNewTaken) return persistEdit(packet, draft, false, onSaved)
+        state.update {
+            it.copy(isSaving = false, scopePrompt = VarietyScopePrompt(old, new, usage.packets, usage.plantings))
+        }
+    }
+
+    /** Answers the "everywhere, or just this packet?" question and saves. */
+    fun chooseScope(isEverywhere: Boolean, onSaved: (SavedPacket) -> Unit) {
+        val packet = original ?: return
+        val draft = validDraft() ?: return
+        state.update { it.copy(scopePrompt = null, isSaving = true) }
+        viewModelScope.launch { persistEdit(packet, draft, isEverywhere, onSaved) }
+    }
+
+    /** Closes the question without saving, leaving the form as it is. */
+    fun dismissScope() = state.update { it.copy(scopePrompt = null) }
+
+    private suspend fun persistEdit(
+        packet: SeedPacket,
+        draft: PacketDraft,
+        isEverywhere: Boolean,
+        onSaved: (SavedPacket) -> Unit,
+    ) {
+        try {
+            seeds.updatePacket(packet.id, draft, renameVarietyEverywhere = isEverywhere)
+            state.update { it.copy(isSaving = false) }
+            val name = CropNames.cleanVariety(draft.variety) ?: draft.cropName
+            val isRenamed = isEverywhere && CropNames.key(name) != CropNames.key(packet.variety.orEmpty())
+            onSaved(SavedPacket(name, draft.year, isEdit = true, isRenamedEverywhere = isRenamed))
+        } catch (_: PacketCropLockedException) {
+            state.update { it.copy(isSaving = false, isCropLocked = true, cropName = packet.cropName) }
+        } catch (_: IllegalArgumentException) {
+            state.update { it.copy(isSaving = false, isSaveFailed = true) }
         }
     }
 
@@ -140,11 +236,12 @@ class PacketFormViewModel(private val seeds: SeedRepository, private val crops: 
         /** Suggestion chips shown under a field. More would push the form off screen. */
         const val MAX_SUGGESTIONS = 5
 
-        val Factory: ViewModelProvider.Factory = viewModelFactory {
+        /** A factory for the Add form, or the Edit form when [packetId] is given. */
+        fun factory(packetId: Long? = null): ViewModelProvider.Factory = viewModelFactory {
             initializer {
                 val app = checkNotNull(this[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY])
                 val garden = app as GardenApplication
-                PacketFormViewModel(garden.seeds, garden.repository.crops, Clock.systemDefaultZone())
+                PacketFormViewModel(garden.seeds, garden.repository.crops, Clock.systemDefaultZone(), packetId)
             }
         }
     }

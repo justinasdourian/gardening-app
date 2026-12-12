@@ -48,7 +48,7 @@ import java.text.NumberFormat
 private val CloseIcon = strokeIcon("Close", "M6 6l12 12M18 6L6 18")
 private val NotesMinHeight = 96.dp
 
-/** The full-screen Add packet form. Everything but the crop is optional. */
+/** The full-screen Add or Edit packet form. Everything but the crop is optional. */
 @Composable
 fun PacketFormScreen(
     state: PacketFormUiState,
@@ -76,7 +76,9 @@ fun PacketFormScreen(
                         Icon(CloseIcon, contentDescription = stringResource(R.string.packet_form_close))
                     }
                     Text(
-                        text = stringResource(R.string.packet_form_title_add),
+                        text = stringResource(
+                            if (state.isEditing) R.string.packet_form_title_edit else R.string.packet_form_title_add,
+                        ),
                         style = MaterialTheme.typography.headlineMedium,
                         fontWeight = FontWeight.Bold,
                     )
@@ -100,7 +102,7 @@ fun PacketFormScreen(
                     )
                 }
                 HorizontalDivider(color = MaterialTheme.colorScheme.surfaceContainer)
-                PacketFormButtons(state.canSave, onSave, onSaveAndAddAnother)
+                PacketFormButtons(state.canSave, onSave, onSaveAndAddAnother.takeUnless { state.isEditing })
             }
             if (toast != null) {
                 SeedsToast(toast, Modifier.align(Alignment.BottomCenter).padding(bottom = SeedsToastBottom))
@@ -124,15 +126,26 @@ private fun PacketFields(
     val cropFocus = remember { FocusRequester() }
     LaunchedEffect(state.cropFocusTick) { if (state.cropFocusTick > 0) cropFocus.requestFocus() }
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.Large)) {
-        NameField(
-            value = state.cropName,
-            onValueChange = onCropChange,
-            label = stringResource(R.string.packet_form_crop),
-            placeholder = stringResource(R.string.packet_form_crop_hint),
-            suggestions = state.cropSuggestions,
-            imeAction = ImeAction.Next,
-            fieldModifier = Modifier.focusRequester(cropFocus),
-        )
+        if (state.isCropLocked) {
+            LabeledTextField(
+                value = state.cropName,
+                onValueChange = {},
+                label = stringResource(R.string.packet_form_crop),
+                hint = stringResource(R.string.packet_form_crop_locked),
+                readOnly = true,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        } else {
+            NameField(
+                value = state.cropName,
+                onValueChange = onCropChange,
+                label = stringResource(R.string.packet_form_crop),
+                placeholder = stringResource(R.string.packet_form_crop_hint),
+                suggestions = state.cropSuggestions,
+                imeAction = ImeAction.Next,
+                fieldModifier = Modifier.focusRequester(cropFocus),
+            )
+        }
         NameField(
             value = state.variety,
             onValueChange = onVarietyChange,

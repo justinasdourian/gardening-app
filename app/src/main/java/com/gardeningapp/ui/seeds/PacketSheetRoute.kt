@@ -19,7 +19,7 @@ import com.gardeningapp.R
 /**
  * The sheet for packet [packetId]. [onDelete] is called with the packet's name once it is deleted, after which
  * the sheet closes itself; a packet that disappears some other way just closes it. [onOpenPlanting] opens a
- * planting from its list in History details.
+ * planting from its list in History details; [onEdit] opens the Edit packet form.
  */
 @Composable
 fun PacketSheetRoute(
@@ -27,6 +27,7 @@ fun PacketSheetRoute(
     onDismiss: () -> Unit,
     onDelete: (name: String) -> Unit,
     onOpenPlanting: (plantingId: Long) -> Unit,
+    onEdit: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: PacketSheetViewModel = viewModel(
         key = "packet-sheet-$packetId",
@@ -44,6 +45,7 @@ fun PacketSheetRoute(
         canDelete = state.canDelete,
         onAmountChange = viewModel::setAmount,
         onOpenPlanting = onOpenPlanting,
+        onEdit = onEdit,
         onDelete = { isDeleteAsked = true },
         onDismiss = onDismiss,
         modifier = modifier,
