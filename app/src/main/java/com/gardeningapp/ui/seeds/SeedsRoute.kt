@@ -22,7 +22,7 @@ import kotlinx.coroutines.delay
 private const val TOAST_MILLIS = 3_600L
 
 /**
- * The Seeds tab: the list, or the Add packet form opened from it. [onFormOpenChange] says whether the form is
+ * The Seeds tab: the list, or the Add or Edit packet form opened from it. [onFormOpenChange] says whether the form is
  * open, so the shell can hide the tab bar under it.
  */
 @Composable
@@ -36,6 +36,7 @@ fun SeedsRoute(
     // Each open gets its own form view model, so a closed form never comes back half filled.
     var formCount by rememberSaveable { mutableIntStateOf(0) }
     var cropToAdd by rememberSaveable { mutableStateOf("") }
+    var packetToEdit by rememberSaveable { mutableStateOf<Long?>(null) }
     var toast by remember { mutableStateOf<SavedPacket?>(null) }
     var openPacketId by rememberSaveable { mutableStateOf<Long?>(null) }
     var openPlantingId by rememberSaveable { mutableStateOf<Long?>(null) }
@@ -50,6 +51,7 @@ fun SeedsRoute(
     } else if (isFormOpen) {
         PacketFormRoute(
             initialCrop = cropToAdd,
+            packetId = packetToEdit,
             formKey = formCount,
             onClose = {
                 toast = null
@@ -70,6 +72,7 @@ fun SeedsRoute(
                 onQueryChange = viewModel::updateQuery,
                 onAddPacket = { crop ->
                     cropToAdd = crop
+                    packetToEdit = null
                     formCount++
                     isFormOpen = true
                 },
@@ -87,6 +90,12 @@ fun SeedsRoute(
             onDismiss = { openPacketId = null },
             onDelete = { deletedName = it },
             onOpenPlanting = { openPlantingId = it },
+            onEdit = {
+                packetToEdit = id
+                openPacketId = null
+                formCount++
+                isFormOpen = true
+            },
         )
     }
     toast?.let { saved -> LaunchedEffect(saved) { delay(TOAST_MILLIS).also { toast = null } } }
@@ -95,6 +104,12 @@ fun SeedsRoute(
 
 @Composable
 private fun savedPacketMessage(saved: SavedPacket): String = when {
+    saved.isRenamedEverywhere -> stringResource(R.string.packet_renamed_everywhere, saved.name)
+
+    saved.isEdit && saved.year != null -> stringResource(R.string.packet_saved_year, saved.name, saved.year.toString())
+
+    saved.isEdit -> stringResource(R.string.packet_saved, saved.name)
+
     saved.isAddingAnother && saved.year != null ->
         stringResource(R.string.packet_saved_year_add_next, saved.name, saved.year.toString())
 

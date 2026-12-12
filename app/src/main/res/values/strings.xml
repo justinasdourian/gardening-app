@@ -282,6 +282,26 @@
     <string name="packet_form_save_failed">Couldn\'t save the packet. Check the details and try again.</string>
     <string name="packet_saved_add_next">%1$s saved. Add the next packet.</string>
     <string name="packet_saved_year_add_next">%1$s %2$s saved. Add the next packet.</string>
+    <string name="packet_saved">%1$s saved.</string>
+    <string name="packet_saved_year">%1$s %2$s saved.</string>
+    <string name="packet_renamed_everywhere">Renamed to %1$s everywhere.</string>
+    <string name="packet_form_title_edit">Edit packet</string>
+    <string name="packet_form_crop_locked">You\'ve planted from this packet, so its crop stays. To fix a typo, rename the crop from its sheet.</string>
+    <string name="packet_form_discard_edit_title">Discard your changes?</string>
+    <string name="packet_scope_title">Rename %1$s everywhere?</string>
+    <string name="packet_scope_body">%1$s is also on %2$s, History included. Rename them all to %3$s, or just this packet?</string>
+    <string name="packet_scope_and">" and "</string>
+    <string name="packet_scope_everywhere">Rename everywhere</string>
+    <string name="packet_scope_just_this">Just this packet</string>
+    <plurals name="packet_scope_other_packets">
+        <item quantity="one">%d other packet</item>
+        <item quantity="other">%d other packets</item>
+    </plurals>
+    <plurals name="packet_scope_plantings">
+        <item quantity="one">%d planting</item>
+        <item quantity="other">%d plantings</item>
+    </plurals>
+    <string name="packet_sheet_edit">Edit packet</string>
     <string name="packet_added">%1$s added.</string>
     <string name="packet_added_year">%1$s %2$s added.</string>
     <string name="packet_sheet_facts_count">Packet of %d</string>

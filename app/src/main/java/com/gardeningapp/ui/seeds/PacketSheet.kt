@@ -1,19 +1,26 @@
 package com.gardeningapp.ui.seeds
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -33,12 +40,17 @@ import com.gardeningapp.data.SeedPacket
 import com.gardeningapp.ui.components.CropIcon
 import com.gardeningapp.ui.components.GardenSheetProperties
 import com.gardeningapp.ui.components.SeedAmountPicker
+import com.gardeningapp.ui.components.strokeIcon
 import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.theme.Spacing
 
 private val CropIconSize = 40.dp
+private val ActionHeight = 44.dp
+private val OutlineWidth = 1.5.dp
+private val EditIconSize = 18.dp
+private val PencilIcon = strokeIcon("Edit", "M5 19l1-4L16 5l3 3L9 18z")
 
-/** A packet's sheet: how much is left, what was planted from it, and Delete while nothing has been. */
+/** A packet's sheet: how much is left, what was planted from it, Edit, and Delete while nothing has been planted. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PacketSheet(
@@ -47,6 +59,7 @@ fun PacketSheet(
     canDelete: Boolean,
     onAmountChange: (SeedAmount) -> Unit,
     onOpenPlanting: (plantingId: Long) -> Unit,
+    onEdit: () -> Unit,
     onDelete: () -> Unit,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
@@ -85,14 +98,30 @@ fun PacketSheet(
             }
             PlantedFrom(details, onOpenPlanting)
             details.packet.notes?.let { Notes(it) }
-            if (canDelete) {
-                TextButton(onClick = onDelete, modifier = Modifier.fillMaxWidth()) {
-                    Text(
-                        text = stringResource(R.string.packet_sheet_delete),
-                        color = MaterialTheme.colorScheme.error,
-                    )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                OutlinedButton(
+                    onClick = onEdit,
+                    modifier = Modifier.heightIn(min = ActionHeight),
+                    border = BorderStroke(OutlineWidth, MaterialTheme.colorScheme.primary),
+                ) {
+                    Icon(PencilIcon, contentDescription = null, modifier = Modifier.size(EditIconSize))
+                    Spacer(Modifier.width(Spacing.Small))
+                    Text(stringResource(R.string.packet_sheet_edit), fontWeight = FontWeight.SemiBold)
                 }
-            } else {
+                if (canDelete) {
+                    TextButton(onClick = onDelete) {
+                        Text(
+                            text = stringResource(R.string.packet_sheet_delete),
+                            color = MaterialTheme.colorScheme.error,
+                        )
+                    }
+                }
+            }
+            if (!canDelete) {
                 Text(
                     text = stringResource(R.string.packet_sheet_keeps_history),
                     style = MaterialTheme.typography.bodyMedium,
@@ -186,6 +215,7 @@ private fun PacketSheetPreview() {
             canDelete = false,
             onAmountChange = {},
             onOpenPlanting = {},
+            onEdit = {},
             onDelete = {},
             onDismiss = {},
         )

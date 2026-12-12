@@ -29,19 +29,22 @@ private const val ADD_ANOTHER_WEIGHT = 1.35f
 /** From this font scale up the two buttons stack, so neither label wraps. */
 private const val STACK_FROM_FONT_SCALE = 1.3f
 
-/** Save and Save and add another, side by side, or stacked at large font sizes. */
+/**
+ * Save and Save and add another, side by side, or stacked at large font sizes. A null [onSaveAndAddAnother]
+ * (editing a packet) leaves Save alone.
+ */
 @Composable
 internal fun PacketFormButtons(
     canSave: Boolean,
     onSave: () -> Unit,
-    onSaveAndAddAnother: () -> Unit,
+    onSaveAndAddAnother: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
     val outlineColor = if (canSave) colors.primary else colors.surfaceContainerHigh
     val addAnother: @Composable (Modifier) -> Unit = { buttonModifier ->
         OutlinedButton(
-            onClick = onSaveAndAddAnother,
+            onClick = { onSaveAndAddAnother?.invoke() },
             enabled = canSave,
             modifier = buttonModifier.heightIn(min = ButtonHeight),
             border = BorderStroke(OutlineWidth, outlineColor),
@@ -54,7 +57,9 @@ internal fun PacketFormButtons(
             Text(stringResource(R.string.packet_form_save), fontWeight = FontWeight.SemiBold)
         }
     }
-    if (LocalDensity.current.fontScale >= STACK_FROM_FONT_SCALE) {
+    if (onSaveAndAddAnother == null) {
+        Row(modifier = modifier.fillMaxWidth().padding(Spacing.Medium)) { save(Modifier.fillMaxWidth()) }
+    } else if (LocalDensity.current.fontScale >= STACK_FROM_FONT_SCALE) {
         Column(
             modifier = modifier.fillMaxWidth().padding(Spacing.Medium),
             verticalArrangement = Arrangement.spacedBy(Spacing.Small),

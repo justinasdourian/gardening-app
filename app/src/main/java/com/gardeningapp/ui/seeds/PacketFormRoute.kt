@@ -17,7 +17,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.gardeningapp.R
 
 /**
- * The Add packet form. [formKey] gives each opening its own view model, so a closed form never returns half
+ * The Add packet form, or with a [packetId] the Edit packet form. [formKey] gives each opening its own view model, so a closed form never returns half
  * filled. [initialCrop] starts the crop field, such as a search that found nothing. Closing a form with typed
  * input asks first. [onSave] is called after each save; the form stays open after Save and add another.
  */
@@ -30,11 +30,15 @@ fun PacketFormRoute(
     onSaveAndAddAnother: (SavedPacket) -> Unit,
     toast: String?,
     modifier: Modifier = Modifier,
-    viewModel: PacketFormViewModel = viewModel(key = "packet-form-$formKey", factory = PacketFormViewModel.Factory),
+    packetId: Long? = null,
+    viewModel: PacketFormViewModel = viewModel(
+        key = "packet-form-$formKey",
+        factory = PacketFormViewModel.factory(packetId),
+    ),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     var isDiscardAsked by rememberSaveable { mutableStateOf(false) }
-    LaunchedEffect(initialCrop) { viewModel.prefillCrop(initialCrop) }
+    LaunchedEffect(initialCrop) { if (packetId == null) viewModel.prefillCrop(initialCrop) }
     val requestClose = { if (viewModel.hasUnsavedInput) isDiscardAsked = true else onClose() }
     BackHandler(onBack = requestClose)
     PacketFormScreen(
@@ -52,10 +56,19 @@ fun PacketFormRoute(
         toast = toast,
         modifier = modifier,
     )
+    state.scopePrompt?.let { prompt ->
+        VarietyScopeDialog(
+            prompt = prompt,
+            onEverywhere = { viewModel.chooseScope(isEverywhere = true, onSaved = onSave) },
+            onJustThisPacket = { viewModel.chooseScope(isEverywhere = false, onSaved = onSave) },
+            onDismiss = viewModel::dismissScope,
+        )
+    }
     if (isDiscardAsked) {
+        val title = if (state.isEditing) R.string.packet_form_discard_edit_title else R.string.packet_form_discard_title
         AlertDialog(
             onDismissRequest = { isDiscardAsked = false },
-            title = { Text(stringResource(R.string.packet_form_discard_title)) },
+            title = { Text(stringResource(title)) },
             dismissButton = {
                 TextButton(onClick = { isDiscardAsked = false }) {
                     Text(stringResource(R.string.packet_form_discard_keep))
