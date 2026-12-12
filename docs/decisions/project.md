@@ -2,6 +2,10 @@
 
 Stack choice, code conventions, CI, signing, releases, license, roles and docs layout. Newest first. Each entry records what we decided and why, so we don't relitigate it. Other areas: [decisions index](README.md).
 
+## 2026-12-12: A PRD is final only after its tech spec
+
+A feature runs PRD, design, tech spec, then build. Justin approves the PRD tentatively, which starts design; the spec's tradeoffs can still change product behavior, so the PRD is final only when the spec is approved. The architect puts each such tradeoff to Justin as a question with options and a recommendation, writes the spec to the recommendation meanwhile, and updates the PRD doc once he decides. Build size and PR count live in the spec. Alternative: freeze the PRD before design, rejected because engineering limits found in the spec (such as a gesture that would delay every tap) then reach Justin as surprises after the PRD is "done".
+
 ## 2026-12-11: Heirloom dev build
 
 Debug builds are now a second app, so testing on the Pixel never touches the garden in the release app.

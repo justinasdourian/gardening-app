@@ -1,6 +1,6 @@
 ---
 name: design-proposal
-description: Draft a design proposal for Justin's review. Use when an approved PRD section needs screens, flows or copy.
+description: Draft a design proposal for Justin's review. Use when a tentatively approved PRD section needs screens, flows or copy.
 ---
 
 1. Read the PRD section, `docs/decisions/design.md`, and the closest existing design under `docs/shipped/*/design/`.
