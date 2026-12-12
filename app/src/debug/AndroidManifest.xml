@@ -2,9 +2,12 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- Test data must never be backed up to, or restored from, the cloud. -->
+    <!-- No cloud backup for test data. The label is set here, not via app_name, so the in-app brand name stays "Heirloom". -->
     <application
         android:allowBackup="false"
-        tools:replace="android:allowBackup" />
+        android:fullBackupContent="@xml/dev_backup_rules"
+        android:dataExtractionRules="@xml/dev_data_extraction_rules"
+        android:label="@string/dev_launcher_label"
+        tools:replace="android:allowBackup,android:label,android:dataExtractionRules,android:fullBackupContent" />
 
 </manifest>

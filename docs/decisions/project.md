@@ -7,7 +7,8 @@ Stack choice, code conventions, CI, signing, releases, license, roles and docs l
 Debug builds are now a second app, so testing on the Pixel never touches the garden in the release app.
 
 - **Debug gets `applicationIdSuffix = ".dev"` and `versionNameSuffix = "-dev"`.** Release is untouched. The namespace and source package stay `com.gardeningapp`. Alternative: a separate `dev` product flavor. Rejected, because it renames every build task and CI command for no extra isolation over a build-type suffix.
-- **Auto Backup is off for debug** (debug manifest, `tools:replace`), so test data can't be restored into a real install or leak to the cloud.
+- **The dev label is a debug-only `dev_launcher_label` set on the manifest, not an `app_name` override,** because the welcome screen and its tests read `app_name` as the brand name.
+- **Auto Backup is off for debug, and its backup rules (`dev_backup_rules`, `dev_data_extraction_rules`) exclude everything (lint requires them on Android 12+)** (debug manifest, `tools:replace`), so test data can't be restored into a real install or leak to the cloud.
 - **Test steps target `com.gardeningapp.dev`** (`am start`, `pm clear`, logcat). Nothing installs, clears or uninstalls `com.gardeningapp` on the phone.
 
 ## 2026-12-11: Docs layout and the organizer role
