@@ -1,6 +1,8 @@
 package com.gardeningapp.ui.yard
 
 import androidx.annotation.StringRes
+import com.gardeningapp.data.SeedAmount
+import com.gardeningapp.data.SeedPacket
 import com.gardeningapp.ui.planting.PlantingForm
 import com.gardeningapp.ui.planting.Square
 import java.time.LocalDate
@@ -26,6 +28,9 @@ sealed interface Overlay {
         val isCancelingPlan: Boolean = false,
         @StringRes val errorRes: Int? = null,
     ) : Overlay
+
+    /** Asks how much of [packet] is left after planting from it. [selected] starts at the packet's amount. */
+    data class AmountLeft(val packet: SeedPacket, val selected: SeedAmount) : Overlay
 
     data class AddBed(val form: AddBedForm) : Overlay
 

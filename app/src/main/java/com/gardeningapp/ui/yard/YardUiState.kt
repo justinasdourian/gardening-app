@@ -49,6 +49,7 @@ data class YardUiState(
             is Overlay.Clear -> overlay.square
 
             Overlay.None,
+            is Overlay.AmountLeft,
             is Overlay.AddBed,
             is Overlay.RenameBed,
             is Overlay.RemoveBed,

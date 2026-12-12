@@ -24,8 +24,28 @@ interface CropDao {
     @Query("SELECT * FROM crops WHERE id = :id")
     fun observeById(id: Long): Flow<CropEntity?>
 
-    @Query("SELECT name FROM crops ORDER BY normalizedName")
+    /** Names of crops a planting or packet uses. A crop nothing uses is an orphan and counts as free. */
+    @Query(
+        """
+        SELECT name FROM crops
+        WHERE EXISTS (SELECT 1 FROM plantings WHERE plantings.cropId = crops.id)
+           OR EXISTS (SELECT 1 FROM seed_packets WHERE seed_packets.cropId = crops.id)
+        ORDER BY normalizedName
+        """,
+    )
     fun observeNames(): Flow<List<String>>
+
+    /** Whether any planting or packet uses the crop. */
+    @Query(
+        """
+        SELECT EXISTS (SELECT 1 FROM plantings WHERE cropId = :cropId)
+            OR EXISTS (SELECT 1 FROM seed_packets WHERE cropId = :cropId)
+        """,
+    )
+    suspend fun isUsed(cropId: Long): Boolean
+
+    @Query("DELETE FROM crops WHERE id = :id")
+    suspend fun delete(id: Long)
 
     @Query("SELECT * FROM crops WHERE normalizedName = :normalizedName")
     suspend fun findByNormalizedName(normalizedName: String): CropEntity?

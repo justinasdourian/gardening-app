@@ -131,6 +131,27 @@ class CropRepositoryTest : DatabaseTestBase() {
     }
 
     @Test
+    fun `a crop nothing uses doesn't block a rename or show in the names list`() = runTest {
+        val typo = plant(0, "Tomatoe")
+        garden.updatePlanting(
+            typo,
+            "Tomato",
+            null,
+            plantCount = 1,
+            plantedDate = today,
+            notes = null,
+            seedPacketId = null,
+        )
+        val tomato = checkNotNull(garden.getPlanting(typo)).cropId
+
+        assertEquals(listOf("Tomato"), crops.observeCropNames().first())
+        crops.renameCrop(tomato, "Tomatoe")
+
+        assertEquals(listOf("Tomatoe"), crops.observeCropNames().first())
+        assertEquals("Tomatoe", garden.getPlanting(typo)?.cropName)
+    }
+
+    @Test
     fun `renaming a variety rewrites cleared and canceled plantings and packets of that crop only`() = runTest {
         val cropId = checkNotNull(garden.getPlanting(plant(0, variety = "Sungold"))).cropId
         val cleared = plant(1, variety = "sungold", on = today.minusDays(30))

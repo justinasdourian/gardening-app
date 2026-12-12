@@ -26,12 +26,14 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.gardeningapp.R
+import com.gardeningapp.data.CropSuggestion
 import com.gardeningapp.ui.components.DateField
 import com.gardeningapp.ui.components.GardenSheetProperties
 import com.gardeningapp.ui.components.LabeledTextField
 import com.gardeningapp.ui.components.NameField
 import com.gardeningapp.ui.components.StepperField
 import com.gardeningapp.ui.components.relativeDay
+import com.gardeningapp.ui.seeds.SeedsPreviewData
 import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.theme.Spacing
 import java.time.LocalDate
@@ -48,6 +50,7 @@ fun PlantingFormSheet(
     onVarietyChange: (String) -> Unit,
     onPlantCountChange: (Int) -> Unit,
     onPlantedDateChange: (LocalDate) -> Unit,
+    onPacketPick: (packetId: Long) -> Unit,
     onCancel: () -> Unit,
     onSave: () -> Unit,
     onDismiss: () -> Unit,
@@ -72,6 +75,7 @@ fun PlantingFormSheet(
             onVarietyChange = onVarietyChange,
             onPlantCountChange = onPlantCountChange,
             onPlantedDateChange = onPlantedDateChange,
+            onPacketPick = onPacketPick,
             onCancel = onCancel,
             onSave = onSave,
         )
@@ -86,6 +90,7 @@ private fun PlantingFormContent(
     onVarietyChange: (String) -> Unit,
     onPlantCountChange: (Int) -> Unit,
     onPlantedDateChange: (LocalDate) -> Unit,
+    onPacketPick: (packetId: Long) -> Unit,
     onCancel: () -> Unit,
     onSave: () -> Unit,
 ) {
@@ -99,14 +104,16 @@ private fun PlantingFormContent(
             text = stringResource(if (form.isEditing) R.string.form_title_edit else R.string.form_title_plant),
             style = MaterialTheme.typography.headlineSmall,
         )
-        NameField(
+        CropDropdownField(
             value = form.cropName,
             onValueChange = onCropNameChange,
             label = stringResource(R.string.form_crop),
             placeholder = stringResource(R.string.form_crop_placeholder),
             suggestions = form.cropSuggestions,
-            imeAction = ImeAction.Next,
         )
+        if (form.packets.isNotEmpty()) {
+            FromYourSeeds(packets = form.packets, pickedId = form.seedPacketId, onPick = onPacketPick)
+        }
         NameField(
             value = form.variety,
             onValueChange = onVarietyChange,
@@ -166,13 +173,16 @@ private fun PlantingFormPreview() {
                 editingPlantingId = null,
                 plantedDate = PlantingPreviewData.today.minusDays(4),
                 cropName = "To",
-                cropSuggestions = listOf("Tomato", "Tomatillo"),
+                cropSuggestions = listOf(CropSuggestion("Tomato", 2), CropSuggestion("Tomatillo", 0)),
+                packets = SeedsPreviewData.packets.take(2),
+                seedPacketId = 1,
             ),
             today = PlantingPreviewData.today,
             onCropNameChange = {},
             onVarietyChange = {},
             onPlantCountChange = {},
             onPlantedDateChange = {},
+            onPacketPick = {},
             onCancel = {},
             onSave = {},
         )

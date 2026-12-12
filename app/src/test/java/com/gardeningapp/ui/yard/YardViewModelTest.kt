@@ -7,6 +7,7 @@ import com.gardeningapp.data.BedPlacement
 import com.gardeningapp.data.BedSquare
 import com.gardeningapp.data.DatabaseTestBase
 import com.gardeningapp.data.GardenRepository
+import com.gardeningapp.data.SeedRepository
 import com.gardeningapp.data.YardCell
 import com.gardeningapp.ui.planting.PlantingForm
 import com.gardeningapp.ui.planting.Square
@@ -48,7 +49,7 @@ class YardViewModelTest : DatabaseTestBase() {
     fun createViewModel() = runTest {
         repo = GardenRepository(db, preferences)
         bedId = repo.addBed("Bed 1", rowCount = 8, columnCount = 4, placement = BedPlacement(0, 0))
-        viewModel = YardViewModel(repo, clock)
+        viewModel = YardViewModel(repo, SeedRepository(db, repo.crops, clock), clock)
         viewModels.put("yard", viewModel)
     }
 
@@ -220,7 +221,7 @@ class YardViewModelTest : DatabaseTestBase() {
 
             override fun instant(): Instant = now
         }
-        viewModel = YardViewModel(repo, movingClock)
+        viewModel = YardViewModel(repo, SeedRepository(db, repo.crops, movingClock), movingClock)
         viewModels.put("yard", viewModel)
         plant(7, 0, "Peas", plantedDate = today.plusDays(1))
         viewModel.selectSquare(square(7, 0))
@@ -297,7 +298,7 @@ class YardViewModelTest : DatabaseTestBase() {
 
         viewModel.updateCropName("to")
         // Waits for exactly the expected chips, since the empty field first suggests every crop.
-        awaitForm { it.cropName == "to" && it.cropSuggestions == listOf("Tomato") }
+        awaitForm { it.cropName == "to" && it.cropSuggestions.map { crop -> crop.name } == listOf("Tomato") }
 
         viewModel.updateCropName("Tomato")
         val form = awaitForm { it.varietySuggestions.isNotEmpty() }

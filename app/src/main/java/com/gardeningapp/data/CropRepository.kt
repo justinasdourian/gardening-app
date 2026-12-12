@@ -35,7 +35,7 @@ class CropRepository internal constructor(private val db: GardenDatabase) {
             .take(limit)
     }
 
-    /** Every crop's name, updated live, so a rename form can tell which names are taken. */
+    /** Names of crops in use, updated live, so a rename form can tell which names are taken. */
     fun observeCropNames(): Flow<List<String>> = crops.observeNames()
 
     /** The crop with its varieties and what uses them, updated live. Null if there is no such crop. */
@@ -54,7 +54,12 @@ class CropRepository internal constructor(private val db: GardenDatabase) {
         val cleanName = CropNames.clean(name)
         require(cleanName.isNotEmpty()) { "Crop name can't be blank" }
         val key = CropNames.key(cleanName)
-        if (crops.findByNormalizedName(key)?.let { it.id != cropId } == true) throw CropNameTakenException(cleanName)
+        val sameName = crops.findByNormalizedName(key)?.takeIf { it.id != cropId }
+        if (sameName != null) {
+            // An orphan (nothing uses it) only lingers from an earlier rename or typo, so it can't block the name.
+            if (crops.isUsed(sameName.id)) throw CropNameTakenException(cleanName)
+            crops.delete(sameName.id)
+        }
         crops.update(crop.copy(name = cleanName, normalizedName = key))
     }
 
