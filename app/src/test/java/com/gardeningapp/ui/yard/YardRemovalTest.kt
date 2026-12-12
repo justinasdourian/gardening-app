@@ -57,7 +57,7 @@ class YardRemovalTest : DatabaseTestBase() {
         awaitState { it.beds.isNotEmpty() }
         viewModel.editBed(bedId)
         viewModel.removeBed()
-        return awaitState { it.overlay != Overlay.None }
+        return awaitState { it.overlay is Overlay.RemoveBed || it.overlay is Overlay.RemoveBlocked }
     }
 
     private suspend fun plant(row: Int, column: Int, plantedDate: LocalDate = today.minusDays(10)): Long {
@@ -155,7 +155,7 @@ class YardRemovalTest : DatabaseTestBase() {
         awaitState { it.cropCount(bedId) == 0 }
         viewModel.removeBed()
 
-        assertIs<Overlay.RemoveBed>(awaitState { it.overlay != Overlay.None }.overlay)
+        assertIs<Overlay.RemoveBed>(awaitState { it.overlay is Overlay.RemoveBed }.overlay)
     }
 
     @Test

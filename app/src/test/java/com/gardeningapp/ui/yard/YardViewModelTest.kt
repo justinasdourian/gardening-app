@@ -204,10 +204,12 @@ class YardViewModelTest : DatabaseTestBase() {
         viewModel.selectSquare(square(3, 3))
         viewModel.startClearing()
         awaitState { it.overlay is Overlay.Clear }
+        viewModel.updateRemovedDate(today.minusDays(2))
+        awaitState { (it.overlay as? Overlay.Clear)?.removedDate == today.minusDays(2) }
 
         viewModel.updateRemovedDate(today.plusDays(5))
 
-        val clear = assertIs<Overlay.Clear>(awaitState { it.overlay is Overlay.Clear }.overlay)
+        val clear = assertIs<Overlay.Clear>(awaitState { (it.overlay as? Overlay.Clear)?.removedDate == today }.overlay)
         assertEquals(today, clear.removedDate)
     }
 
@@ -263,7 +265,7 @@ class YardViewModelTest : DatabaseTestBase() {
         viewModel.updateClearNotes("a".repeat(5_001))
 
         val clear =
-            assertIs<Overlay.Clear>(awaitState { (it.overlay as? Overlay.Clear)?.notes?.isNotEmpty() == true }.overlay)
+            assertIs<Overlay.Clear>(awaitState { (it.overlay as? Overlay.Clear)?.notes?.length == 5_000 }.overlay)
         assertEquals(5_000, clear.notes.length)
     }
 
