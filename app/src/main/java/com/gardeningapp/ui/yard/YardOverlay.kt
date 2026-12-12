@@ -5,6 +5,7 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.LifecycleStartEffect
 import com.gardeningapp.data.YardCell
 import com.gardeningapp.ui.notes.NotesEditorRoute
+import com.gardeningapp.ui.planting.AmountLeftSheet
 import com.gardeningapp.ui.planting.CancelPlanDialog
 import com.gardeningapp.ui.planting.ClearSquareSheet
 import com.gardeningapp.ui.planting.PlantingDetailsSheet
@@ -44,6 +45,7 @@ fun YardOverlay(
             onVarietyChange = callbacks.onVarietyChange,
             onPlantCountChange = callbacks.onPlantCountChange,
             onPlantedDateChange = callbacks.onPlantedDateChange,
+            onPacketPick = callbacks.onPacketPick,
             onCancel = callbacks.onFormCancel,
             onSave = callbacks.onSave,
             onDismiss = callbacks.onDismiss,
@@ -79,6 +81,16 @@ fun YardOverlay(
                 )
             }
         }
+
+        is Overlay.AmountLeft -> AmountLeftSheet(
+            packet = overlay.packet,
+            selected = overlay.selected,
+            currentYear = state.today.year,
+            onSelect = callbacks.onAmountLeftChange,
+            onSave = callbacks.onAmountLeftSave,
+            onSkip = callbacks.onDismiss,
+            modifier = modifier,
+        )
 
         is Overlay.AddBed -> AddBedSheet(
             form = overlay.form,

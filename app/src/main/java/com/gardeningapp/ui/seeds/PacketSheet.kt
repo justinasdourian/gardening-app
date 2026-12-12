@@ -177,8 +177,9 @@ private fun PacketFacts(packet: SeedPacket, currentYear: Int) {
     }
 }
 
+/** "Used up…", "About 15 of 30 left" or the like, for a packet's amount. */
 @Composable
-private fun estimateLine(packet: SeedPacket): String {
+internal fun estimateLine(packet: SeedPacket): String {
     val count = packet.seedCount
     val estimate = seedEstimate(packet.amount, count)
     return when {

@@ -6,6 +6,7 @@ import com.gardeningapp.R
 import com.gardeningapp.data.BedPlacement
 import com.gardeningapp.data.DatabaseTestBase
 import com.gardeningapp.data.GardenRepository
+import com.gardeningapp.data.SeedRepository
 import com.gardeningapp.ui.planting.Square
 import java.time.Clock
 import java.time.LocalDate
@@ -42,7 +43,7 @@ class YardRemovalTest : DatabaseTestBase() {
     fun createViewModel() = runTest {
         repo = GardenRepository(db, preferences)
         bedId = repo.addBed("Bed 1", rowCount = 4, columnCount = 4, placement = BedPlacement(0, 0))
-        viewModel = YardViewModel(repo, clock)
+        viewModel = YardViewModel(repo, SeedRepository(db, repo.crops, clock), clock)
         viewModels.put("yard", viewModel)
     }
 

@@ -10,6 +10,8 @@ import com.gardeningapp.data.BedPlacement
 import com.gardeningapp.data.BedSquare
 import com.gardeningapp.data.GardenRepository
 import com.gardeningapp.data.Planting
+import com.gardeningapp.data.SeedAmount
+import com.gardeningapp.data.SeedRepository
 import com.gardeningapp.data.YardCell
 import com.gardeningapp.ui.planting.Square
 import java.time.Clock
@@ -23,13 +25,15 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-class YardViewModel(private val repository: GardenRepository, private val clock: Clock) : ViewModel() {
+class YardViewModel(private val repository: GardenRepository, seeds: SeedRepository, private val clock: Clock) :
+    ViewModel() {
     private val today = MutableStateFlow(LocalDate.now(clock))
     private val overlay = MutableStateFlow<Overlay>(Overlay.None)
     private val mode = MutableStateFlow<YardMode>(YardMode.Garden)
     private val message = MutableStateFlow<YardMessage?>(null)
     private val editor = PlantingEditor(
         repository = repository,
+        seeds = seeds,
         scope = viewModelScope,
         overlay = overlay,
         message = message,
@@ -125,6 +129,12 @@ class YardViewModel(private val repository: GardenRepository, private val clock:
 
     fun updatePlantedDate(date: LocalDate) = editor.updatePlantedDate(date)
 
+    fun pickPacket(packetId: Long) = editor.pickPacket(packetId)
+
+    fun updateAmountLeft(amount: SeedAmount) = editor.updateAmountLeft(amount)
+
+    fun saveAmountLeft() = editor.saveAmountLeft()
+
     fun save() = editor.save()
 
     fun startClearing() = editor.startClearing()
@@ -186,7 +196,8 @@ class YardViewModel(private val repository: GardenRepository, private val clock:
         val Factory: ViewModelProvider.Factory = viewModelFactory {
             initializer {
                 val app = checkNotNull(this[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY])
-                YardViewModel((app as GardenApplication).repository, Clock.systemDefaultZone())
+                val garden = app as GardenApplication
+                YardViewModel(garden.repository, garden.seeds, Clock.systemDefaultZone())
             }
         }
     }

@@ -2,6 +2,18 @@
 
 Seed packets, names, renames and the packet form. Newest first. Each entry records what we decided and why, so we don't relitigate it. Other areas: [decisions index](README.md).
 
+## 2026-12-12: Planting from seeds
+
+Implements PR 5 of the [seed inventory spec](../in-progress/seed-inventory/tech-spec.md).
+
+**The pick follows the crop and variety.** `PlantingForm` holds the crop's offered packets and the picked id. Editing the crop or variety drops the pick once either stops matching its packet, so a planting never links a packet it no longer names. Picking fills the variety; tapping the pick again unpicks it and keeps the variety. Editing a planting also offers the packet it is already linked to, even once used up, so the link can be seen and removed.
+
+**"How much is left?" is claimed when shown.** After a new planting saves with a packet and a date of today or earlier, `claimAmountPrompt` records the day and the sheet opens. A skip or swipe-away counts as asked, so planting eight carrot squares asks once. Planned plantings and edits never ask. Rejected: asking again until answered, which nags during a sowing session.
+
+**The crop dropdown is a popup.** Crops used before appear in a non-focusable popup under the field while it has focus, each with its packets on hand, so tapping a row never drops the keyboard. The packet form keeps chips, where a packet count means little.
+
+**Orphan crops don't block renames.** A crop nothing uses lingers when a planting is edited to a new crop name. The rename list shows only crops in use, and renaming onto an orphan's name deletes the orphan first. Renaming onto a crop something uses is still blocked.
+
 ## 2026-12-12: Crop sheet and renaming from History details
 
 Implements PR 4c of the [seed inventory spec](../in-progress/seed-inventory/tech-spec.md).

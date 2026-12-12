@@ -52,7 +52,7 @@ class PacketFormViewModel(
             val packet = details.packet
             original = packet
             state.update {
-                it.copy(
+                val loaded = it.copy(
                     cropName = packet.cropName,
                     variety = packet.variety.orEmpty(),
                     yearText = packet.year?.toString().orEmpty(),
@@ -62,8 +62,10 @@ class PacketFormViewModel(
                     notes = packet.notes.orEmpty(),
                     isCropLocked = details.plantedFrom.isNotEmpty(),
                 )
+                // Set before the new state is published, so a collector that reacts at once sees no unsaved input.
+                untouched = loaded.fields()
+                loaded
             }
-            untouched = state.value.fields()
         }
     }
 
