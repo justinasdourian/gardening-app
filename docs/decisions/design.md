@@ -2,6 +2,10 @@
 
 Newest first. The designer records each approved design call here, with what was rejected and why, so later designs build on it instead of reopening it. Engineering decisions live in the other files in this folder, listed in the [index](README.md).
 
+## 2026-12-11: Zoom out past the beds
+
+You can always zoom the yard map out to see at least 40 ft of yard across its narrower side (about 10 dp per foot on a phone held upright), or further if fitting every bed needs it. Fit all still frames the beds plus 1 ft. Before, the smallest zoom was fit all, so one bed locked the map close in with no room to drag (issue #42). An empty yard keeps its fixed zoom. The zoom-out button greys out at the limit. Rejected: a fixed dp-per-foot floor, because it would change with screen size and rotation; a larger 100 ft view, which makes one bed a speck.
+
 ## 2026-12-11: Heirloom dev icon and label
 
 The debug build shows as "Heirloom dev" with the same mark on a Sungold (`#F6A623`) background instead of the Green Zebra tint, so it can't be mistaken for the release app in the app drawer. The splash icon background follows. Rejected: a "DEV" banner on the icon, which needs a second set of icon assets to maintain.

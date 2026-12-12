@@ -141,6 +141,7 @@ private fun BoxScope.MapOverlays(
         )
 
         state.beds.isNotEmpty() -> ZoomControls(
+            canZoomOut = viewport.canZoomOut,
             onZoomIn = { scope.launch { viewport.animateZoomBy(ZOOM_STEP) } },
             onZoomOut = { scope.launch { viewport.animateZoomBy(1 / ZOOM_STEP) } },
             onFitAll = {

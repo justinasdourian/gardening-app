@@ -23,7 +23,13 @@ import com.gardeningapp.ui.theme.GardenTheme
 
 /** Zoom in, zoom out and fit-all buttons, stacked in one rounded panel. */
 @Composable
-fun ZoomControls(onZoomIn: () -> Unit, onZoomOut: () -> Unit, onFitAll: () -> Unit, modifier: Modifier = Modifier) {
+fun ZoomControls(
+    canZoomOut: Boolean,
+    onZoomIn: () -> Unit,
+    onZoomOut: () -> Unit,
+    onFitAll: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     Surface(
         modifier = modifier,
         shape = MaterialTheme.shapes.medium,
@@ -34,7 +40,7 @@ fun ZoomControls(onZoomIn: () -> Unit, onZoomOut: () -> Unit, onFitAll: () -> Un
         Column(modifier = Modifier.width(IntrinsicSize.Min)) {
             ControlButton(YardIcons.Add, stringResource(R.string.yard_zoom_in), onZoomIn)
             HorizontalDivider()
-            ControlButton(YardIcons.Remove, stringResource(R.string.yard_zoom_out), onZoomOut)
+            ControlButton(YardIcons.Remove, stringResource(R.string.yard_zoom_out), onZoomOut, enabled = canZoomOut)
             HorizontalDivider()
             ControlButton(YardIcons.FitAll, stringResource(R.string.yard_fit_all), onFitAll)
         }
@@ -42,8 +48,8 @@ fun ZoomControls(onZoomIn: () -> Unit, onZoomOut: () -> Unit, onFitAll: () -> Un
 }
 
 @Composable
-private fun ControlButton(icon: ImageVector, description: String, onClick: () -> Unit) {
-    IconButton(onClick = onClick) { Icon(icon, contentDescription = description) }
+private fun ControlButton(icon: ImageVector, description: String, onClick: () -> Unit, enabled: Boolean = true) {
+    IconButton(onClick = onClick, enabled = enabled) { Icon(icon, contentDescription = description) }
 }
 
 /** The main way to add a bed. */
@@ -65,7 +71,7 @@ fun AddBedButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
 private fun YardControlsPreview() {
     GardenTheme {
         Column {
-            ZoomControls(onZoomIn = {}, onZoomOut = {}, onFitAll = {})
+            ZoomControls(canZoomOut = true, onZoomIn = {}, onZoomOut = {}, onFitAll = {})
             AddBedButton(onClick = {})
         }
     }

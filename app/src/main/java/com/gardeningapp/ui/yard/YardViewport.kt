@@ -49,6 +49,9 @@ class YardViewport(
     var hasFitted: Boolean by mutableStateOf(hasFitted)
 
     private var limits = 1f..1f
+
+    /** The zoom that frames every bed plus [FIT_ALL_MARGIN_FEET]. It's above [minZoom] for a small yard. */
+    private var fitAllZoom = 1f
     private var fitInsets = Rect.Zero
 
     /**
@@ -68,19 +71,25 @@ class YardViewport(
         }
     }
 
-    private fun isShowingAll() = zoom <= minZoom * SHOWING_ALL_TOLERANCE
+    private fun isShowingAll() = zoom in fitAllZoom / SHOWING_ALL_TOLERANCE..fitAllZoom * SHOWING_ALL_TOLERANCE
 
-    /** The smallest zoom allowed: the one that shows every bed. */
+    /** The smallest zoom allowed: the one that shows [MIN_VISIBLE_YARD_FEET] of yard, or every bed if that's wider. */
     val minZoom: Float get() = limits.start
 
+    /** True while there is room to zoom out further. */
+    val canZoomOut: Boolean get() = zoom > minZoom * SHOWING_ALL_TOLERANCE
+
     /**
-     * Sets the zoom range for a yard whose beds fill [bounds]. The smallest zoom shows every bed plus
-     * [FIT_ALL_MARGIN_FEET]; the largest is [maxZoom]. [insets] is the room the controls take, which
-     * fitting keeps clear.
+     * Sets the zoom range for a yard whose beds fill [bounds]. The smallest zoom shows at least
+     * [MIN_VISIBLE_YARD_FEET] of yard across the map's narrower side, or every bed plus [FIT_ALL_MARGIN_FEET]
+     * when that needs more; the largest is [maxZoom]. [insets] is the room the controls take, which fitting
+     * keeps clear.
      */
     fun configure(bounds: YardRect, maxZoom: Float, insets: Rect) {
         fitInsets = insets
-        limits = rawFitZoom(bounds.inflate(FIT_ALL_MARGIN_FEET)).coerceAtMost(maxZoom)..maxZoom
+        fitAllZoom = rawFitZoom(bounds.inflate(FIT_ALL_MARGIN_FEET)).coerceAtMost(maxZoom)
+        val roomZoom = minOf(room().width, room().height) / MIN_VISIBLE_YARD_FEET
+        limits = minOf(fitAllZoom, roomZoom).coerceAtMost(maxZoom)..maxZoom
         if (zoom !in limits) zoom = zoom.coerceIn(limits)
     }
 
@@ -90,6 +99,7 @@ class YardViewport(
      */
     fun showEmptyYard(zoom: Float) {
         limits = zoom..zoom
+        fitAllZoom = zoom
         this.zoom = zoom
         offset = Offset(size.width / 2f, size.height / 2f)
     }
@@ -164,10 +174,13 @@ class YardViewport(
         /** Free yard around the beds when framing all of them. */
         const val FIT_ALL_MARGIN_FEET = 1
 
+        /** Yard the map can always show across its narrower side, so a lone bed has room around it to pan in. */
+        const val MIN_VISIBLE_YARD_FEET = 40
+
         /** Framing a bed counts as zooming in only when it grows the bed by more than this factor. */
         private const val ZOOM_IN_THRESHOLD = 1.05f
 
-        /** A zoom this close to the smallest one still counts as showing every bed. */
+        /** A zoom this close to the fit-all one still counts as showing every bed. */
         private const val SHOWING_ALL_TOLERANCE = 1.01f
 
         private const val CENTER_LIMIT = YardGeometry.MAX_COORDINATE / 2

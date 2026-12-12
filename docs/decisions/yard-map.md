@@ -2,6 +2,10 @@
 
 Yard map rendering, gestures, geometry, and editing or removing beds. Newest first. Each entry records what we decided and why, so we don't relitigate it. Other areas: [decisions index](README.md).
 
+## 2026-12-11: Zoom out limit is separate from fit all
+
+`YardViewport` keeps two zooms: fit all (every bed plus 1 ft, capped at the maximum) and the lower limit, `min(fit all, room's narrower side / MIN_VISIBLE_YARD_FEET)` with `MIN_VISIBLE_YARD_FEET = 40`. Showing all, which re-frames on rotation, is judged against fit all, not the limit, so a view zoomed out to the limit keeps its center when the phone turns. The limit uses the room left by the controls' insets, as fitting does. Alternative: lower the single limit and let "showing all" follow it; rejected because rotating a fully zoomed out lone bed would then re-frame it instead of keeping its place. Supersedes "Zoom limits" in the 2026-12-05 entry. Auto-panning when a drag nears the screen edge is out of scope.
+
 ## 2026-12-07: A bed's frame sits outside its footprint
 
 - **Every square is one full foot on screen**, and the wood frame is drawn around the footprint. With the frame inside, each bed squeezed its squares by a different amount per axis, so a 2 × 8 bed's squares were taller than wide. Squeezing both axes equally was rejected: squares would differ between beds and long beds would stop short of their footprint.
