@@ -89,7 +89,7 @@ class Migration3To4Test {
     fun `after migrating the packet link is a foreign key and a packet can be added and linked`() = runTest {
         createV3Database(::createGardenWithPlantings)
         val db = openAsV4()
-        val seeds = SeedRepository(db, CropRepository(db.cropDao(), db.plantingDao()))
+        val seeds = SeedRepository(db, CropRepository(db))
 
         assertFailsWith<SQLiteConstraintException> {
             db.plantingDao().update(checkNotNull(db.plantingDao().getById(1)).copy(seedPacketId = 99))

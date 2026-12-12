@@ -46,7 +46,7 @@ class SeedRepositoryTest : DatabaseTestBase() {
 
     @Test
     fun `adding a packet creates a new crop and reuses an existing one`() = runTest {
-        garden.plant(bedId, 0, 0, "tomato", plantedDate = today)
+        garden.plant(bedId, 0, 0, "tomato", plantedDate = today, seedPacketId = null)
 
         val tomato = seeds.addPacket(draft(crop = "  TOMATO "))
         val basil = seeds.addPacket(draft(crop = "Basil", variety = null))
@@ -166,7 +166,7 @@ class SeedRepositoryTest : DatabaseTestBase() {
     @Test
     fun `a planting can't link to another crop's packet or a missing one`() = runTest {
         val packet = seeds.addPacket(draft(crop = "Tomato"))
-        val basil = garden.plant(bedId, 0, 0, "Basil", plantedDate = today)
+        val basil = garden.plant(bedId, 0, 0, "Basil", plantedDate = today, seedPacketId = null)
 
         assertFailsWith<IllegalArgumentException> { plantFrom(packet, row = 1, on = today, crop = "Basil") }
         assertFailsWith<IllegalArgumentException> { plantFrom(999, row = 1, on = today) }
@@ -178,7 +178,7 @@ class SeedRepositoryTest : DatabaseTestBase() {
     @Test
     fun `editing a planting can add and keep its packet link`() = runTest {
         val packet = seeds.addPacket(draft())
-        val id = garden.plant(bedId, 0, 0, "Tomato", plantedDate = today)
+        val id = garden.plant(bedId, 0, 0, "Tomato", plantedDate = today, seedPacketId = null)
 
         garden.updatePlanting(id, "Tomato", "Sungold", 1, today, notes = null, seedPacketId = packet)
 

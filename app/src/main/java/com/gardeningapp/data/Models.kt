@@ -109,3 +109,17 @@ class PacketCropLockedException(val packetId: Long) :
 /** Thrown when deleting a packet that something in the ground was planted from. */
 class PacketPlantedFromException(val packetId: Long) :
     IllegalStateException("Packet $packetId was planted from, so it can't be deleted")
+
+/** A crop name offered while typing, with how many of its packets aren't used up. */
+data class CropSuggestion(val name: String, val packetsOnHand: Int)
+
+/** Thrown when renaming a crop to the name of a different crop. A case-only change is allowed. */
+class CropNameTakenException(val name: String) : IllegalStateException("Another crop is already named $name")
+
+/** Thrown when renaming a variety to a different variety the crop already has. A case-only change is allowed. */
+class VarietyNameTakenException(val name: String) : IllegalStateException("The crop already has a variety named $name")
+
+/** How many other packets and plantings use a variety, for asking whether a rename should reach them. */
+data class VarietyUsage(val packets: Int, val plantings: Int) {
+    val isUnused: Boolean get() = packets == 0 && plantings == 0
+}

@@ -24,7 +24,7 @@ import kotlinx.coroutines.flow.map
 class GardenRepository(
     private val db: GardenDatabase,
     private val preferences: DataStore<Preferences>,
-    val crops: CropRepository = CropRepository(db.cropDao(), db.plantingDao()),
+    val crops: CropRepository = CropRepository(db),
 ) {
     private val beds = db.bedDao()
     private val plantings = db.plantingDao()
@@ -159,7 +159,7 @@ class GardenRepository(
         plantCount: Int = 1,
         plantedDate: LocalDate,
         notes: String? = null,
-        seedPacketId: Long? = null,
+        seedPacketId: Long?,
     ): Long = db.withTransaction {
         val bed = requireActiveBed(bedId)
         require(row in 0 until bed.rowCount) { "Row $row is outside bed ${bed.id}" }
@@ -176,7 +176,7 @@ class GardenRepository(
                 rowIndex = row,
                 columnIndex = column,
                 cropId = crop.id,
-                variety = CropNames.cleanVariety(variety),
+                variety = crops.canonicalVariety(crop.id, variety),
                 plantCount = plantCount,
                 plantedDate = plantedDate,
                 removedDate = null,
@@ -209,7 +209,7 @@ class GardenRepository(
         plantings.update(
             existing.copy(
                 cropId = crop.id,
-                variety = CropNames.cleanVariety(variety),
+                variety = crops.canonicalVariety(crop.id, variety),
                 plantCount = plantCount,
                 plantedDate = plantedDate,
                 notes = cleanNotes(notes),

@@ -37,7 +37,15 @@ class HistoryRouteTest {
         val repository = ApplicationProvider.getApplicationContext<GardenApplication>().repository
         runBlocking {
             val bedId = repository.addBed("Back fence", 4, 4, BedPlacement(0, 0))
-            repository.plant(bedId, 0, 0, "Kale", "Lacinato", plantedDate = LocalDate.now().minusDays(5))
+            repository.plant(
+                bedId,
+                0,
+                0,
+                "Kale",
+                "Lacinato",
+                plantedDate = LocalDate.now().minusDays(5),
+                seedPacketId = null,
+            )
         }
         restoration.setContent {
             GardenTheme {

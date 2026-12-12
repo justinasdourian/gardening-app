@@ -32,7 +32,7 @@ class PlantingHistoryRepositoryTest : DatabaseTestBase() {
         crop: String = "Kale",
         on: LocalDate = april,
         notes: String? = null,
-    ): Long = repo.plant(bedId, row, 0, crop, plantedDate = on, notes = notes)
+    ): Long = repo.plant(bedId, row, 0, crop, plantedDate = on, notes = notes, seedPacketId = null)
 
     private suspend fun history(): List<HistoryEntry> = repo.observeHistory(today).first()
 
