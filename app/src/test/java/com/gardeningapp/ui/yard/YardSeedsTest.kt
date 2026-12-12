@@ -141,7 +141,7 @@ class YardSeedsTest : DatabaseTestBase() {
 
         val left = assertIs<Overlay.AmountLeft>(viewModel.uiState.first { it.overlay is Overlay.AmountLeft }.overlay)
         assertEquals(sungold, left.packet.id)
-        val planted = viewModel.uiState.value.plantings.values.first().values.single()
+        val planted = viewModel.uiState.first { it.plantings.isNotEmpty() }.plantings.values.first().values.single()
         assertEquals(sungold, planted.seedPacketId)
 
         viewModel.updateAmountLeft(SeedAmount.Low)
