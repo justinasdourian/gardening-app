@@ -83,6 +83,7 @@ private fun PacketChoice(packet: SeedPacket, isPicked: Boolean, onClick: () -> U
                     text = packet.variety ?: stringResource(R.string.seeds_no_variety),
                     style = MaterialTheme.typography.bodyLarge,
                     fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
