@@ -115,7 +115,7 @@ class HistoryDetailsScreenTest {
         }
 
         composeRule.onNodeWithText("Seeds").assertIsDisplayed()
-        composeRule.onNodeWithText("Sungold · 2025").performClick()
+        composeRule.onNodeWithText("Sungold · 2025").performClick()
 
         assertEquals(1, opened)
     }

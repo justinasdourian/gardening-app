@@ -141,7 +141,7 @@ class HistoryRouteTest {
         composeRule.onNodeWithText("Dino", substring = true).performClick()
         await("Still growing")
 
-        composeRule.onNodeWithText("Dino · 2025").performScrollTo().performClick()
+        composeRule.onNodeWithText("Dino · 2025").performScrollTo().performClick()
         await("How much is left?")
 
         // The sheet opens over the details, on the History tab, so closing it leaves the planting being read.
