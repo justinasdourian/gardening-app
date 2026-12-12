@@ -1,0 +1,72 @@
+package com.gardeningapp.ui.seeds
+
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.gardeningapp.R
+
+/**
+ * The sheet for packet [packetId]. [onDelete] is called with the packet's name once it is deleted, after which
+ * the sheet closes itself; a packet that disappears some other way just closes it. [onOpenPlanting] opens a
+ * planting from its list in History details.
+ */
+@Composable
+fun PacketSheetRoute(
+    packetId: Long,
+    onDismiss: () -> Unit,
+    onDelete: (name: String) -> Unit,
+    onOpenPlanting: (plantingId: Long) -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: PacketSheetViewModel = viewModel(
+        key = "packet-sheet-$packetId",
+        factory = PacketSheetViewModel.factory(packetId),
+    ),
+) {
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    var isDeleteAsked by rememberSaveable { mutableStateOf(false) }
+    val currentOnDismiss by rememberUpdatedState(onDismiss)
+    LaunchedEffect(state.isGone) { if (state.isGone) currentOnDismiss() }
+    val details = state.details ?: return
+    PacketSheet(
+        details = details,
+        currentYear = state.currentYear,
+        canDelete = state.canDelete,
+        onAmountChange = viewModel::setAmount,
+        onOpenPlanting = onOpenPlanting,
+        onDelete = { isDeleteAsked = true },
+        onDismiss = onDismiss,
+        modifier = modifier,
+    )
+    if (isDeleteAsked) {
+        val packet = details.packet
+        val name = listOfNotNull(packet.variety ?: packet.cropName, packet.year).joinToString(" ")
+        AlertDialog(
+            onDismissRequest = { isDeleteAsked = false },
+            title = { Text(stringResource(R.string.packet_delete_title)) },
+            text = { Text(stringResource(R.string.packet_delete_body, name)) },
+            dismissButton = {
+                TextButton(onClick = { isDeleteAsked = false }) { Text(stringResource(R.string.packet_delete_keep)) }
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        isDeleteAsked = false
+                        onDelete(name)
+                        viewModel.delete()
+                    },
+                ) { Text(stringResource(R.string.packet_delete_confirm)) }
+            },
+        )
+    }
+}

@@ -1,7 +1,11 @@
 package com.gardeningapp.ui.seeds
 
+import com.gardeningapp.data.HistoryEntry
+import com.gardeningapp.data.PacketDetails
+import com.gardeningapp.data.Planting
 import com.gardeningapp.data.SeedAmount
 import com.gardeningapp.data.SeedPacket
+import java.time.LocalDate
 
 /** Realistic packets for previews. */
 internal object SeedsPreviewData {
@@ -31,4 +35,29 @@ internal object SeedsPreviewData {
         count: Int?,
         source: String?,
     ) = SeedPacket(id, cropId, crop, variety, year, amount, count, source, notes = null)
+
+    /** A packet that was planted from, with one planting still growing and one cleared. */
+    val details = PacketDetails(
+        packet = packets.first().copy(notes = "Best producer last year. Start indoors mid-March."),
+        plantedFrom = listOf(
+            HistoryEntry(planting(1, LocalDate.of(2026, 10, 20), removed = null), "Bed C"),
+            HistoryEntry(planting(2, LocalDate.of(2026, 4, 28), removed = LocalDate.of(2026, 10, 2)), "Bed A"),
+        ),
+    )
+
+    private fun planting(id: Long, planted: LocalDate, removed: LocalDate?) = Planting(
+        id = id,
+        bedId = 1,
+        row = 0,
+        column = 0,
+        cropId = 1,
+        cropName = "Tomato",
+        variety = "Sungold",
+        plantCount = 1,
+        plantedDate = planted,
+        removedDate = removed,
+        notes = null,
+        isCanceled = false,
+        seedPacketId = 1,
+    )
 }
