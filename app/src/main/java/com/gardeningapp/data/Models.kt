@@ -123,3 +123,23 @@ class VarietyNameTakenException(val name: String) : IllegalStateException("The c
 data class VarietyUsage(val packets: Int, val plantings: Int) {
     val isUnused: Boolean get() = packets == 0 && plantings == 0
 }
+
+/** One named variety of a crop, with what uses it. Counts include used-up packets and cleared or canceled plantings. */
+data class CropVariety(
+    val name: String,
+    val packets: Int,
+    val plantings: Int,
+    /** The variety's newest packet (newest year first, no year last), or null when it has none. */
+    val newestPacketId: Long?,
+    /** The variety's newest planting History can show (not canceled), or null when there is none. */
+    val newestPlantingId: Long?,
+)
+
+/** A crop with its named varieties, for the crop sheet. [plantings] counts every planting, whatever its variety. */
+data class CropDetails(
+    val id: Long,
+    val name: String,
+    val packets: Int,
+    val plantings: Int,
+    val varieties: List<CropVariety>,
+)

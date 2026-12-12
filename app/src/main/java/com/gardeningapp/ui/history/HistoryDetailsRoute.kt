@@ -8,16 +8,25 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.gardeningapp.R
+import com.gardeningapp.ui.components.RenameDialog
 import com.gardeningapp.ui.notes.NotesEditorRoute
 
-/** One planting's details wired to its view model, with the notes editor over them when it is open. */
+private enum class Renaming { Crop, Variety }
+
+/**
+ * One planting's details wired to its view model, with the notes editor or a rename over them when open.
+ * [onOpenPacket] opens the sheet of the packet the planting came from.
+ */
 @Composable
 fun HistoryDetailsRoute(
     plantingId: Long,
     onBack: () -> Unit,
+    onOpenPacket: (packetId: Long) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: HistoryDetailsViewModel = viewModel(
         key = "history-details-$plantingId",
@@ -30,6 +39,7 @@ fun HistoryDetailsRoute(
         onPauseOrDispose {}
     }
     var isEditingNotes by rememberSaveable { mutableStateOf(false) }
+    var renaming by rememberSaveable { mutableStateOf<Renaming?>(null) }
     val currentOnBack by rememberUpdatedState(onBack)
     val isGone = state.isLoaded && state.entry == null
     LaunchedEffect(isGone) {
@@ -41,8 +51,65 @@ fun HistoryDetailsRoute(
         onBack = onBack,
         onNotesClick = { isEditingNotes = true },
         modifier = modifier,
+        seedPacket = state.seedPacket,
+        onOpenPacket = { state.seedPacket?.let { onOpenPacket(it.id) } },
+        onRenameCrop = { renaming = Renaming.Crop }.takeIf { state.canRenameCrop },
+        onRenameVariety = { renaming = Renaming.Variety }.takeIf { state.canRenameVariety },
     )
     if (isEditingNotes) {
         NotesEditorRoute(plantingId = plantingId, onClose = { isEditingNotes = false })
+    }
+    RenameDialogs(
+        state = state,
+        renaming = renaming,
+        onRenameCrop = viewModel::renameCrop,
+        onRenameVariety = viewModel::renameVariety,
+        onClose = { renaming = null },
+    )
+}
+
+@Composable
+private fun RenameDialogs(
+    state: HistoryDetailsUiState,
+    renaming: Renaming?,
+    onRenameCrop: (name: String) -> Unit,
+    onRenameVariety: (name: String) -> Unit,
+    onClose: () -> Unit,
+) {
+    val crop = state.crop ?: return
+    val planting = state.entry?.planting ?: return
+    when (renaming) {
+        null -> Unit
+
+        Renaming.Crop -> RenameDialog(
+            title = stringResource(R.string.rename_name_title, crop.name),
+            packetCount = crop.packets,
+            plantingCount = crop.plantings,
+            currentName = crop.name,
+            takenNames = state.cropNames,
+            takenErrorRes = R.string.rename_crop_taken,
+            onRename = {
+                onClose()
+                onRenameCrop(it)
+            },
+            onDismiss = onClose,
+        )
+
+        Renaming.Variety -> {
+            val variety = state.variety ?: return
+            RenameDialog(
+                title = stringResource(R.string.rename_name_title, variety.name),
+                packetCount = variety.packets,
+                plantingCount = variety.plantings,
+                currentName = planting.variety.orEmpty(),
+                takenNames = crop.varieties.map { it.name },
+                takenErrorRes = R.string.rename_variety_taken,
+                onRename = {
+                    onClose()
+                    onRenameVariety(it)
+                },
+                onDismiss = onClose,
+            )
+        }
     }
 }

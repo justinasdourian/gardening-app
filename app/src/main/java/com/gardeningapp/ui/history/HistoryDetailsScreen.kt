@@ -1,5 +1,6 @@
 package com.gardeningapp.ui.history
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -20,13 +21,16 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.gardeningapp.R
 import com.gardeningapp.data.HistoryEntry
 import com.gardeningapp.data.Planting
+import com.gardeningapp.data.SeedPacket
 import com.gardeningapp.ui.components.CropIcon
 import com.gardeningapp.ui.components.DetailRow
 import com.gardeningapp.ui.components.strokeIcon
@@ -38,8 +42,15 @@ import java.time.LocalDate
 
 private val CropIconSize = 72.dp
 private val BackIcon = strokeIcon("Back", "M19 12H5M11 6l-6 6 6 6")
+private val PencilIcon = strokeIcon("Rename", "M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4")
+private val ChevronIcon = strokeIcon("Open", "M9 6l6 6-6 6")
+private val PencilSize = 20.dp
 
-/** How one planting went: where and when it grew, and its notes, which are all that can change here. */
+/**
+ * How one planting went: where and when it grew, the packet it came from ([seedPacket], opened by [onOpenPacket]),
+ * and its notes. A crop or variety with no packets has a pencil, since its sheet on the Seeds tab can't rename it:
+ * [onRenameCrop] and [onRenameVariety] are null where it isn't offered.
+ */
 @Composable
 fun HistoryDetailsScreen(
     entry: HistoryEntry?,
@@ -47,6 +58,10 @@ fun HistoryDetailsScreen(
     onBack: () -> Unit,
     onNotesClick: () -> Unit,
     modifier: Modifier = Modifier,
+    seedPacket: SeedPacket? = null,
+    onOpenPacket: () -> Unit = {},
+    onRenameCrop: (() -> Unit)? = null,
+    onRenameVariety: (() -> Unit)? = null,
 ) {
     Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(modifier = Modifier.safeDrawingPadding()) {
@@ -58,8 +73,8 @@ fun HistoryDetailsScreen(
                         .padding(horizontal = Spacing.ExtraLarge, vertical = Spacing.Small),
                     verticalArrangement = Arrangement.spacedBy(Spacing.ExtraLarge),
                 ) {
-                    CropHeading(entry.planting)
-                    Facts(entry, today)
+                    CropHeading(entry.planting, onRenameCrop, onRenameVariety)
+                    Facts(entry, today, seedPacket, onOpenPacket)
                     HorizontalDivider()
                     Notes(entry.planting.notes, onNotesClick)
                 }
@@ -83,22 +98,47 @@ private fun BackHeader(onBack: () -> Unit) {
 }
 
 @Composable
-private fun CropHeading(planting: Planting) {
+private fun CropHeading(planting: Planting, onRenameCrop: (() -> Unit)?, onRenameVariety: (() -> Unit)?) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.Large)) {
         CropIcon(planting.cropName, isPlanned = false, size = CropIconSize)
         Column {
-            Text(planting.cropName, style = MaterialTheme.typography.headlineSmall)
-            Text(
+            NameLine(planting.cropName, MaterialTheme.typography.headlineSmall, planting.cropName, onRenameCrop)
+            NameLine(
                 text = planting.variety ?: stringResource(R.string.details_no_variety),
                 style = MaterialTheme.typography.titleMedium,
+                name = planting.variety.orEmpty(),
+                onRename = onRenameVariety,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }
 }
 
+/** A name with a pencil after it when it can be renamed here. */
 @Composable
-private fun Facts(entry: HistoryEntry, today: LocalDate) {
+private fun NameLine(
+    text: String,
+    style: TextStyle,
+    name: String,
+    onRename: (() -> Unit)?,
+    color: Color = Color.Unspecified,
+) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(text, style = style, color = color, modifier = Modifier.weight(1f, fill = false))
+        if (onRename != null) {
+            IconButton(onClick = onRename) {
+                Icon(
+                    PencilIcon,
+                    contentDescription = stringResource(R.string.rename_content_description, name),
+                    modifier = Modifier.size(PencilSize),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun Facts(entry: HistoryEntry, today: LocalDate, seedPacket: SeedPacket?, onOpenPacket: () -> Unit) {
     val planting = entry.planting
     val removed = planting.removedDate
     val days = daysBetween(planting.plantedDate, removed ?: today)
@@ -121,6 +161,24 @@ private fun Facts(entry: HistoryEntry, today: LocalDate) {
                 pluralStringResource(R.plurals.history_days, days, days)
             },
         )
+        seedPacket?.let { SeedsRow(it, onOpenPacket) }
+    }
+}
+
+/** The packet the planting came from, such as "Sungold · 2025", which opens its sheet. */
+@Composable
+private fun SeedsRow(packet: SeedPacket, onClick: () -> Unit) {
+    val name = packet.variety ?: packet.cropName
+    Row(
+        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        DetailRow(
+            label = stringResource(R.string.details_seeds),
+            value = packet.year?.let { stringResource(R.string.details_seeds_value, name, it) } ?: name,
+            modifier = Modifier.weight(1f),
+        )
+        Icon(ChevronIcon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 

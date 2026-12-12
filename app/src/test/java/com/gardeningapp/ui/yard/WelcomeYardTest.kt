@@ -82,9 +82,9 @@ class WelcomeYardTest {
         composeRule.setContent {
             GardenTheme {
                 GardenApp(
-                    seeds = { Text("Seeds screen") },
+                    seeds = { _, _, _ -> Text("Seeds screen") },
                     garden = { WelcomeYard(WelcomeStart.Play, onAddBedClick = {}) },
-                    history = { Text("History screen") },
+                    history = { _, _ -> Text("History screen") },
                 )
             }
         }

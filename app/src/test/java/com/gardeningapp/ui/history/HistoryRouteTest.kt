@@ -49,9 +49,9 @@ class HistoryRouteTest {
         }
         restoration.setContent {
             GardenTheme {
-                GardenApp(seeds = {
+                GardenApp(seeds = { _, _, _ ->
                     Text("Seeds list")
-                }, garden = { Text("Map") }, history = { tabTaps -> HistoryRoute(tabTaps) })
+                }, garden = { Text("Map") }, history = { tabTaps, onOpenPacket -> HistoryRoute(tabTaps, onOpenPacket) })
             }
         }
         pressTab("History")

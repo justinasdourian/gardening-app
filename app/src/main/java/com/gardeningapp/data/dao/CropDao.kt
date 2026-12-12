@@ -5,6 +5,7 @@ import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Update
 import com.gardeningapp.data.entity.CropEntity
+import kotlinx.coroutines.flow.Flow
 
 /** A crop name for autocomplete, with how many of its packets aren't used up. */
 data class CropSuggestionRow(val name: String, val packetsOnHand: Int)
@@ -19,6 +20,12 @@ interface CropDao {
 
     @Query("SELECT * FROM crops WHERE id = :id")
     suspend fun getById(id: Long): CropEntity?
+
+    @Query("SELECT * FROM crops WHERE id = :id")
+    fun observeById(id: Long): Flow<CropEntity?>
+
+    @Query("SELECT name FROM crops ORDER BY normalizedName")
+    fun observeNames(): Flow<List<String>>
 
     @Query("SELECT * FROM crops WHERE normalizedName = :normalizedName")
     suspend fun findByNormalizedName(normalizedName: String): CropEntity?

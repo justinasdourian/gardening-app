@@ -5,10 +5,15 @@ import com.gardeningapp.MainDispatcherRule
 import com.gardeningapp.data.BedPlacement
 import com.gardeningapp.data.DatabaseTestBase
 import com.gardeningapp.data.GardenRepository
+import com.gardeningapp.data.PacketDraft
+import com.gardeningapp.data.SeedAmount
+import com.gardeningapp.data.SeedRepository
 import java.time.Clock
 import java.time.LocalDate
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -28,7 +33,9 @@ class HistoryDetailsViewModelTest : DatabaseTestBase() {
     fun clearViewModels() = viewModels.clear()
 
     private fun details(repo: GardenRepository, plantingId: Long) =
-        HistoryDetailsViewModel(repo, plantingId, Clock.systemUTC()).also { viewModels.put("details", it) }
+        HistoryDetailsViewModel(repo, SeedRepository(db, repo.crops), plantingId, Clock.systemUTC()).also {
+            viewModels.put("details", it)
+        }
 
     @Test
     fun `notes saved elsewhere show up on the details`() = runTest {
@@ -57,5 +64,59 @@ class HistoryDetailsViewModelTest : DatabaseTestBase() {
         val viewModel = details(GardenRepository(db, preferences), plantingId = 99)
 
         assertNull(viewModel.uiState.first { it.isLoaded }.entry)
+    }
+
+    private suspend fun plantSungold(repo: GardenRepository, packetId: Long? = null): Long {
+        val bedId = repo.addBed("Back fence", rowCount = 4, columnCount = 4, placement = BedPlacement(0, 0))
+        return repo.plant(
+            bedId,
+            0,
+            0,
+            "Tomato",
+            variety = "Sungold",
+            plantedDate = LocalDate.of(2027, 5, 1),
+            seedPacketId = packetId,
+        )
+    }
+
+    @Test
+    fun `a crop and variety with no packets can be renamed here, and the rename follows`() = runTest {
+        val repo = GardenRepository(db, preferences)
+        val viewModel = details(repo, plantSungold(repo))
+
+        val loaded = viewModel.uiState.first { it.crop != null }
+        assertTrue(loaded.canRenameCrop)
+        assertTrue(loaded.canRenameVariety)
+        viewModel.renameCrop("Tomatoes")
+        viewModel.renameVariety("Sun Gold")
+
+        val state = viewModel.uiState.first { it.entry?.planting?.variety == "Sun Gold" }
+        assertEquals("Tomatoes", state.entry?.planting?.cropName)
+    }
+
+    @Test
+    fun `a crop with packets is renamed from its sheet instead, and a variety too`() = runTest {
+        val repo = GardenRepository(db, preferences)
+        val packetId = SeedRepository(db, repo.crops)
+            .addPacket(PacketDraft("Tomato", "Sungold", 2025, SeedAmount.Full, null, null, null))
+        val viewModel = details(repo, plantSungold(repo, packetId))
+
+        val state = viewModel.uiState.first { it.crop != null && it.seedPacket != null }
+
+        assertFalse(state.canRenameCrop)
+        assertFalse(state.canRenameVariety)
+        assertEquals("Sungold", state.seedPacket?.variety)
+    }
+
+    @Test
+    fun `a variety with no packet can be renamed even when the crop has packets elsewhere`() = runTest {
+        val repo = GardenRepository(db, preferences)
+        SeedRepository(db, repo.crops).addPacket(PacketDraft("Tomato", "Roma", 2025, SeedAmount.Full, null, null, null))
+        val viewModel = details(repo, plantSungold(repo))
+
+        val state = viewModel.uiState.first { it.crop != null }
+
+        assertFalse(state.canRenameCrop)
+        assertTrue(state.canRenameVariety)
     }
 }

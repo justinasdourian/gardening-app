@@ -22,12 +22,15 @@ import kotlinx.coroutines.delay
 private const val TOAST_MILLIS = 3_600L
 
 /**
- * The Seeds tab: the list, or the Add or Edit packet form opened from it. [onFormOpenChange] says whether the form is
+ * The Seeds tab: the list, or the Add or Edit packet form opened from it. [requestedPacketId], when set, opens that
+ * packet's sheet, and [onRequestClear] says it is open and so clears the request. [onFormOpenChange] says whether the form is
  * open, so the shell can hide the tab bar under it.
  */
 @Composable
 fun SeedsRoute(
     onFormOpenChange: (Boolean) -> Unit,
+    requestedPacketId: Long?,
+    onRequestClear: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: SeedsViewModel = viewModel(factory = SeedsViewModel.Factory),
 ) {
@@ -39,15 +42,36 @@ fun SeedsRoute(
     var packetToEdit by rememberSaveable { mutableStateOf<Long?>(null) }
     var toast by remember { mutableStateOf<SavedPacket?>(null) }
     var openPacketId by rememberSaveable { mutableStateOf<Long?>(null) }
+    var openCropId by rememberSaveable { mutableStateOf<Long?>(null) }
     var openPlantingId by rememberSaveable { mutableStateOf<Long?>(null) }
     var deletedName by remember { mutableStateOf<String?>(null) }
+    var renamedTo by remember { mutableStateOf<String?>(null) }
     val currentOnFormOpenChange by rememberUpdatedState(onFormOpenChange)
     LaunchedEffect(isFormOpen) { currentOnFormOpenChange(isFormOpen) }
+    val currentOnRequestClear by rememberUpdatedState(onRequestClear)
+    LaunchedEffect(requestedPacketId) {
+        if (requestedPacketId != null) {
+            isFormOpen = false
+            openPlantingId = null
+            openCropId = null
+            openPacketId = requestedPacketId
+            currentOnRequestClear()
+        }
+    }
     val listState = rememberSaveableStateHolder()
     BackHandler(enabled = openPlantingId != null) { openPlantingId = null }
     val plantingId = openPlantingId
     if (plantingId != null) {
-        HistoryDetailsRoute(plantingId, onBack = { openPlantingId = null }, modifier = modifier)
+        HistoryDetailsRoute(
+            plantingId = plantingId,
+            onBack = { openPlantingId = null },
+            onOpenPacket = {
+                openPlantingId = null
+                openCropId = null
+                openPacketId = it
+            },
+            modifier = modifier,
+        )
     } else if (isFormOpen) {
         PacketFormRoute(
             initialCrop = cropToAdd,
@@ -77,13 +101,15 @@ fun SeedsRoute(
                     isFormOpen = true
                 },
                 onOpenPacket = { openPacketId = it },
-                toast = deletedName?.let { stringResource(R.string.packet_deleted, it) }
+                onOpenCrop = { openCropId = it },
+                toast = renamedTo?.let { stringResource(R.string.packet_renamed_everywhere, it) }
+                    ?: deletedName?.let { stringResource(R.string.packet_deleted, it) }
                     ?: toast?.takeUnless { it.isAddingAnother }?.let { savedPacketMessage(it) },
                 modifier = modifier,
             )
         }
     }
-    // The sheet stays closed while a planting's details are open, and is back when they close.
+    // A sheet stays closed while a planting's details are open, and is back when they close.
     openPacketId?.takeIf { plantingId == null }?.let { id ->
         PacketSheetRoute(
             packetId = id,
@@ -98,8 +124,21 @@ fun SeedsRoute(
             },
         )
     }
+    openCropId?.takeIf { plantingId == null }?.let { id ->
+        CropSheetRoute(
+            cropId = id,
+            onDismiss = { openCropId = null },
+            onCropRename = { renamedTo = it },
+            onOpenPacket = {
+                openCropId = null
+                openPacketId = it
+            },
+            onOpenPlanting = { openPlantingId = it },
+        )
+    }
     toast?.let { saved -> LaunchedEffect(saved) { delay(TOAST_MILLIS).also { toast = null } } }
     deletedName?.let { name -> LaunchedEffect(name) { delay(TOAST_MILLIS).also { deletedName = null } } }
+    renamedTo?.let { name -> LaunchedEffect(name) { delay(TOAST_MILLIS).also { renamedTo = null } } }
 }
 
 @Composable

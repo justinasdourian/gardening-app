@@ -15,11 +15,12 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 
 /**
  * The History tab: the list, or the details of the planting opened from it. [tabTaps] counts presses of the
- * History tab, each of which goes back to the list.
+ * History tab, each of which goes back to the list. [onOpenPacket] opens a packet's sheet on the Seeds tab.
  */
 @Composable
 fun HistoryRoute(
     tabTaps: Int,
+    onOpenPacket: (packetId: Long) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: HistoryViewModel = viewModel(factory = HistoryViewModel.Factory),
 ) {
@@ -48,6 +49,6 @@ fun HistoryRoute(
             )
         }
     } else {
-        HistoryDetailsRoute(plantingId, onBack = { openedId = null }, modifier = modifier)
+        HistoryDetailsRoute(plantingId, onBack = { openedId = null }, onOpenPacket = onOpenPacket, modifier = modifier)
     }
 }

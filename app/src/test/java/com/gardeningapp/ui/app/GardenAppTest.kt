@@ -2,6 +2,7 @@ package com.gardeningapp.ui.app
 
 import androidx.compose.foundation.clickable
 import androidx.compose.material3.Text
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
@@ -21,11 +22,19 @@ class GardenAppTest {
     @get:Rule
     val composeRule = createComposeRule()
 
+    private val requests = mutableListOf<Long>()
+
     private fun show(isBarHidden: Boolean = false) {
         composeRule.setContent {
             GardenTheme {
                 GardenApp(
-                    seeds = { onTabBarHiddenChange ->
+                    seeds = { onTabBarHiddenChange, requestedPacketId, onRequestClear ->
+                        requestedPacketId?.let {
+                            LaunchedEffect(it) {
+                                requests += it
+                                onRequestClear()
+                            }
+                        }
                         Text("Packets", modifier = Modifier.clickable { onTabBarHiddenChange(true) })
                     },
                     garden = { onTabBarHiddenChange ->
@@ -38,7 +47,9 @@ class GardenAppTest {
                             },
                         )
                     },
-                    history = { Text("Past crops") },
+                    history = { _, onOpenPacket ->
+                        Text("Past crops", modifier = Modifier.clickable { onOpenPacket(7) })
+                    },
                 )
             }
         }
@@ -82,5 +93,18 @@ class GardenAppTest {
         composeRule.onNodeWithText("Packets").performClick()
 
         composeRule.onNodeWithText("History").assertDoesNotExist()
+    }
+
+    @Test
+    fun `a packet asked for from History opens on the Seeds tab, once`() {
+        show()
+        composeRule.onNodeWithText("History").performClick()
+
+        composeRule.onNodeWithText("Past crops").performClick()
+
+        composeRule.onNodeWithText("Packets").assertIsDisplayed()
+        composeRule.onNodeWithText("Garden").performClick()
+        composeRule.onNodeWithText("Seeds").performClick()
+        assertEquals(listOf(7L), requests)
     }
 }

@@ -1,5 +1,7 @@
 package com.gardeningapp.ui.seeds
 
+import com.gardeningapp.data.CropDetails
+import com.gardeningapp.data.CropVariety
 import com.gardeningapp.data.HistoryEntry
 import com.gardeningapp.data.PacketDetails
 import com.gardeningapp.data.Planting
@@ -23,6 +25,19 @@ internal object SeedsPreviewData {
         hasPackets = true,
         list = seedList(packets, query = ""),
         currentYear = YEAR,
+    )
+
+    /** Tomato with two varieties that have packets and one that is only planted. */
+    val cropDetails = CropDetails(
+        id = 1,
+        name = "Tomato",
+        packets = 3,
+        plantings = 5,
+        varieties = listOf(
+            CropVariety("Cherokee Purple", packets = 1, plantings = 1, newestPacketId = 2, newestPlantingId = 4),
+            CropVariety("Roma", packets = 0, plantings = 2, newestPacketId = null, newestPlantingId = 5),
+            CropVariety("Sungold", packets = 1, plantings = 2, newestPacketId = 1, newestPlantingId = 2),
+        ),
     )
 
     private fun packet(
