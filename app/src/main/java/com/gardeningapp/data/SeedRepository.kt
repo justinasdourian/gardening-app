@@ -56,7 +56,7 @@ class SeedRepository(
                 val from = requireNotNull(existing.variety) { "Packet $id has no variety to rename" }
                 cropRepository.renameVariety(crop.id, from, draft.variety.orEmpty())
             }
-            val variety = cropRepository.canonicalVariety(crop.id, draft.variety)
+            val variety = cropRepository.canonicalVariety(crop.id, draft.variety, exceptPacketId = id)
             packets.update(
                 draft.toEntity(id = id, cropId = crop.id, variety = variety)
                     .copy(amountPromptedOn = existing.amountPromptedOn),

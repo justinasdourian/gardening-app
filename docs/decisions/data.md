@@ -14,7 +14,9 @@ Implements PR 2 of the [seed inventory spec](../in-progress/seed-inventory/tech-
 
 Implements PR 1 of the [seed inventory spec](../in-progress/seed-inventory/tech-spec.md).
 
-**Migration by ALTER.** `seed_packets` is created and `plantings` gains a nullable `seedPacketId` foreign key with `ALTER TABLE ADD COLUMN`; Room accepts it, so no rebuild.
+**Migration by ALTER.** `seed_packets` is created and `plantings` gains a nullable `seedPacketId` foreign key with `ALTER TABLE ADD COLUMN`; Room accepts it, so no rebuild. The migration test proves it and that the key is enforced.
+
+**Amount is stored as text.** `SeedAmount.stored` ("FULL", "SOME", "LOW", "EMPTY") is what the converter writes, so reordering the enum can't change data.
 
 **Limits live in `SeedRepository`, not the entity.** Year runs 1900 to next year, which needs a clock (injected, so tests can fix it). Seed count, source and notes are checked there too.
 
@@ -52,9 +54,9 @@ Implements the [multi-bed tech spec](../shipped/multi-bed/tech-spec.md). Decisio
 
 **Migration test builds v1 by hand.** The spec called for Room's `MigrationTestHelper`, but in Room 2.8.5 it can't create a database under Robolectric (its driver rejects the resolved file path). The test instead builds a v1 database from the committed `1.json` and opens it through `Room.databaseBuilder` with the real migrations, which makes Room validate the result against the v2 entities. Same coverage, no extra dependency.
 
-**Free-spot search has no flush fallback.** The spec's second pass (flush placement when no gapped spot exists) can't trigger, because the yard has no edge and at most 19 other beds exist, so a spot with a 1 ft gap always turns up. The search is one gapped pass over expanding rings. Alternative: keep the fallback as insurance; rejected as dead code.
+**Free-spot search has no flush fallback.** The yard has no edge and at most 19 other beds, so a spot with a 1 ft gap always turns up; the spec's flush second pass would be dead code.
 
-**Search centers the new bed on the target.** `findOpenPlacement` treats `near` as where the bed's center should land (the viewport center), so a new bed appears around the middle of the screen instead of hanging off it.
+**Search centers the new bed on the target.** `findOpenPlacement` treats `near` as where the bed's center should land, so it appears mid-screen, not hanging off it.
 
 **Exceptions for state, not input.** Too many beds, overlap and a non-empty bed throw `IllegalStateException` subclasses, like `SquareOccupiedException`, because they depend on what is in the yard. Bad sizes, blank names and out-of-range coordinates throw `IllegalArgumentException` from the repository and the `BedEntity` guards.
 

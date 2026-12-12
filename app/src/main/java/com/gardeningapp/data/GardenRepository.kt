@@ -209,7 +209,7 @@ class GardenRepository(
         plantings.update(
             existing.copy(
                 cropId = crop.id,
-                variety = crops.canonicalVariety(crop.id, variety),
+                variety = crops.canonicalVariety(crop.id, variety, exceptPlantingId = plantingId),
                 plantCount = plantCount,
                 plantedDate = plantedDate,
                 notes = cleanNotes(notes),

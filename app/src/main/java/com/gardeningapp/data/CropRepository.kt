@@ -77,18 +77,28 @@ class CropRepository internal constructor(private val db: GardenDatabase) {
 
     /**
      * [raw] cleaned, spelled as the crop's first planting or packet of that variety spelled it, so "sungold" saves
-     * as "Sungold". Null when blank.
+     * as "Sungold". Null when blank. The row being saved ([exceptPlantingId] or [exceptPacketId]) is left out, so
+     * a case-only fix to the only row with a variety sticks.
      */
-    internal suspend fun canonicalVariety(cropId: Long, raw: String?): String? {
+    internal suspend fun canonicalVariety(
+        cropId: Long,
+        raw: String?,
+        exceptPlantingId: Long? = null,
+        exceptPacketId: Long? = null,
+    ): String? {
         val variety = CropNames.cleanVariety(raw) ?: return null
         val key = CropNames.key(variety)
-        return varietiesOf(cropId).firstOrNull { CropNames.key(it) == key } ?: variety
+        return varietiesOf(cropId, exceptPlantingId, exceptPacketId).firstOrNull { CropNames.key(it) == key }
+            ?: variety
     }
 
     /** Plantings' varieties first, then packets', each oldest first. */
-    private suspend fun varietiesOf(cropId: Long): List<String> =
-        plantings.getWithVariety(cropId).mapNotNull { it.variety } +
-            packets.getWithVariety(cropId).mapNotNull { it.variety }
+    private suspend fun varietiesOf(
+        cropId: Long,
+        exceptPlantingId: Long? = null,
+        exceptPacketId: Long? = null,
+    ): List<String> = plantings.getWithVariety(cropId).filter { it.id != exceptPlantingId }.mapNotNull { it.variety } +
+        packets.getWithVariety(cropId).filter { it.id != exceptPacketId }.mapNotNull { it.variety }
 
     companion object {
         const val SUGGESTION_LIMIT = 10

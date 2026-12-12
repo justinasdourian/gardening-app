@@ -76,6 +76,18 @@ class CropRepositoryTest : DatabaseTestBase() {
     }
 
     @Test
+    fun `editing the only row with a variety can fix its case`() = runTest {
+        val planting = plant(0, variety = "sungold")
+        val packet = seeds.addPacket(draft("Pepper", variety = "habanero"))
+
+        garden.updatePlanting(planting, "Tomato", "Sungold", 1, today, notes = null, seedPacketId = null)
+        seeds.updatePacket(packet, draft("Pepper", variety = "Habanero"))
+
+        assertEquals("Sungold", garden.getPlanting(planting)?.variety)
+        assertEquals("Habanero", seeds.observePackets().first().single { it.id == packet }.variety)
+    }
+
+    @Test
     fun `the same variety name on another crop is not shared`() = runTest {
         plant(0, "Tomato", variety = "Early")
         val pepper = plant(1, "Pepper", variety = "early")
