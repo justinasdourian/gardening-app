@@ -21,7 +21,7 @@ import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.theme.Spacing
 
 /**
- * Every packet on hand, with search above the list. [onAddPacket] opens the Add packet form with a crop already
+ * Every packet on hand, with search above the list. [onOpenPacket] opens a packet's sheet. [onAddPacket] opens the Add packet form with a crop already
  * typed in, or an empty one. [toast] is a message that sits above the tab bar for a moment.
  */
 @Composable
@@ -29,6 +29,7 @@ fun SeedsScreen(
     state: SeedsUiState,
     onQueryChange: (String) -> Unit,
     onAddPacket: (crop: String) -> Unit,
+    onOpenPacket: (packetId: Long) -> Unit,
     modifier: Modifier = Modifier,
     toast: String? = null,
 ) {
@@ -56,7 +57,7 @@ fun SeedsScreen(
                     state.list.crops.isEmpty() && state.query.isNotBlank() ->
                         NoSeedsMatch(state.query, onAdd = { onAddPacket(CropNames.clean(state.query)) })
 
-                    else -> SeedsList(state.list, state.currentYear)
+                    else -> SeedsList(state.list, state.currentYear, onOpenPacket)
                 }
             }
             if (state.hasPackets) {
@@ -76,7 +77,7 @@ fun SeedsScreen(
 @Composable
 private fun SeedsScreenPreview() {
     GardenTheme {
-        SeedsScreen(state = SeedsPreviewData.state, onQueryChange = {}, onAddPacket = {})
+        SeedsScreen(state = SeedsPreviewData.state, onQueryChange = {}, onAddPacket = {}, onOpenPacket = {})
     }
 }
 
@@ -84,7 +85,7 @@ private fun SeedsScreenPreview() {
 @Composable
 private fun EmptySeedsScreenPreview() {
     GardenTheme {
-        SeedsScreen(state = SeedsUiState(isLoaded = true), onQueryChange = {}, onAddPacket = {})
+        SeedsScreen(state = SeedsUiState(isLoaded = true), onQueryChange = {}, onAddPacket = {}, onOpenPacket = {})
     }
 }
 
@@ -96,6 +97,7 @@ private fun NoMatchSeedsScreenPreview() {
             state = SeedsPreviewData.state.copy(query = "okra", list = SeedList(emptyList(), hiddenUsedUp = 0)),
             onQueryChange = {},
             onAddPacket = {},
+            onOpenPacket = {},
             toast = "Sungold 2026 added.",
         )
     }

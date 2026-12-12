@@ -30,7 +30,12 @@ private val ListBottomClearance = 84.dp
 
 /** Packets under their crop's heading, with a line at the end for hidden used-up packets. */
 @Composable
-internal fun SeedsList(list: SeedList, currentYear: Int, modifier: Modifier = Modifier) {
+internal fun SeedsList(
+    list: SeedList,
+    currentYear: Int,
+    onOpenPacket: (packetId: Long) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val fontScale = LocalDensity.current.fontScale.coerceAtLeast(1f)
     LazyColumn(
         modifier = modifier.fillMaxSize(),
@@ -41,7 +46,7 @@ internal fun SeedsList(list: SeedList, currentYear: Int, modifier: Modifier = Mo
     ) {
         list.crops.forEach { crop ->
             item(key = "crop-${crop.cropId}") { CropHeading(crop) }
-            items(crop.packets, key = { it.id }) { PacketRow(it, currentYear) }
+            items(crop.packets, key = { it.id }) { PacketRow(it, currentYear, onClick = { onOpenPacket(it.id) }) }
         }
         if (list.hiddenUsedUp > 0) item(key = "hidden") { HiddenUsedUp(list.hiddenUsedUp) }
     }

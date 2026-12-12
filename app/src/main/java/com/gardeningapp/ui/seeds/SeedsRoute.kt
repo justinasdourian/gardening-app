@@ -35,6 +35,8 @@ fun SeedsRoute(
     var formCount by rememberSaveable { mutableIntStateOf(0) }
     var cropToAdd by rememberSaveable { mutableStateOf("") }
     var toast by remember { mutableStateOf<SavedPacket?>(null) }
+    var openPacketId by rememberSaveable { mutableStateOf<Long?>(null) }
+    var deletedName by remember { mutableStateOf<String?>(null) }
     val currentOnFormOpenChange by rememberUpdatedState(onFormOpenChange)
     LaunchedEffect(isFormOpen) { currentOnFormOpenChange(isFormOpen) }
     val listState = rememberSaveableStateHolder()
@@ -64,12 +66,22 @@ fun SeedsRoute(
                     formCount++
                     isFormOpen = true
                 },
-                toast = toast?.takeUnless { it.isAddingAnother }?.let { savedPacketMessage(it) },
+                onOpenPacket = { openPacketId = it },
+                toast = deletedName?.let { stringResource(R.string.packet_deleted, it) }
+                    ?: toast?.takeUnless { it.isAddingAnother }?.let { savedPacketMessage(it) },
                 modifier = modifier,
             )
         }
     }
+    openPacketId?.let { id ->
+        PacketSheetRoute(
+            packetId = id,
+            onDismiss = { openPacketId = null },
+            onDelete = { deletedName = it },
+        )
+    }
     toast?.let { saved -> LaunchedEffect(saved) { delay(TOAST_MILLIS).also { toast = null } } }
+    deletedName?.let { name -> LaunchedEffect(name) { delay(TOAST_MILLIS).also { deletedName = null } } }
 }
 
 @Composable

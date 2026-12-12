@@ -284,4 +284,27 @@
     <string name="packet_saved_year_add_next">%1$s %2$s saved. Add the next packet.</string>
     <string name="packet_added">%1$s added.</string>
     <string name="packet_added_year">%1$s %2$s added.</string>
+    <string name="packet_sheet_facts_count">Packet of %d</string>
+    <string name="packet_sheet_amount">How much is left?</string>
+    <string name="packet_sheet_used_up">Used up. It\'s off your list; search still finds it.</string>
+    <string name="packet_sheet_estimate_none">Add a seed count to see about how many are left.</string>
+    <plurals name="packet_sheet_estimate_all">
+        <item quantity="one">All %d seed left</item>
+        <item quantity="other">All %d seeds left</item>
+    </plurals>
+    <plurals name="packet_sheet_estimate_about">
+        <item quantity="one">About %1$d of %2$d seed left</item>
+        <item quantity="other">About %1$d of %2$d seeds left</item>
+    </plurals>
+    <string name="packet_sheet_planted_from">Planted from this packet</string>
+    <string name="packet_sheet_planted">Planted %1$s</string>
+    <string name="packet_sheet_cleared">Cleared %1$s</string>
+    <string name="packet_sheet_notes">Notes</string>
+    <string name="packet_sheet_delete">Delete packet</string>
+    <string name="packet_sheet_keeps_history">You\'ve planted from this packet, so it stays with your history. Set it to Empty when it\'s used up.</string>
+    <string name="packet_delete_title">Delete this packet?</string>
+    <string name="packet_delete_body">%1$s is deleted for good. You can\'t undo this.</string>
+    <string name="packet_delete_keep">Keep it</string>
+    <string name="packet_delete_confirm">Delete</string>
+    <string name="packet_deleted">%1$s deleted.</string>
 </resources>

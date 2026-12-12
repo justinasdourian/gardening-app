@@ -20,11 +20,18 @@ class SeedsScreenTest {
     val composeRule = createComposeRule()
 
     private var added: String? = null
+    private var opened: Long? = null
 
     private fun show(state: SeedsUiState) {
         added = null
+        opened = null
         composeRule.setContent {
-            GardenTheme { SeedsScreen(state, onQueryChange = {}, onAddPacket = { added = it }) }
+            GardenTheme {
+                SeedsScreen(state, onQueryChange = {}, onAddPacket = { added = it }, onOpenPacket = {
+                    opened =
+                        it
+                })
+            }
         }
     }
 
@@ -90,5 +97,14 @@ class SeedsScreenTest {
 
         composeRule.onNodeWithText("No seeds yet").assertDoesNotExist()
         composeRule.onNodeWithText("Search seeds").assertIsDisplayed()
+    }
+
+    @Test
+    fun `tapping a packet opens it`() {
+        show(SeedsPreviewData.state)
+
+        composeRule.onNodeWithText("Sungold").performClick()
+
+        assertEquals(1L, opened)
     }
 }
