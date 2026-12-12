@@ -11,6 +11,10 @@ Debug builds are now a second app, so testing on the Pixel never touches the gar
 - **Auto Backup is off for debug, and its backup rules (`dev_backup_rules`, `dev_data_extraction_rules`) exclude everything (lint requires them on Android 12+)** (debug manifest, `tools:replace`), so test data can't be restored into a real install or leak to the cloud.
 - **Test steps target `com.gardeningapp.dev`** (`am start`, `pm clear`, logcat). Nothing installs, clears or uninstalls `com.gardeningapp` on the phone.
 
+## 2026-12-12: Brand design calls get their own log
+
+`design.md` passed the 10 KB budget after the Heirloom rebrand, and CI went red on main. The brand calls (name, mark, launch, the Heirloom look and the dev icon) are a separate subject from the map and screen calls, so they moved, whole and unedited, to `docs/decisions/identity.md`. `design.md` keeps the map, screens and restyle calls and is now 7 KB. Alternative: raise the budget, rejected because it would let the next file grow past the limit that exists to keep sessions from loading too much.
+
 ## 2026-12-11: Docs layout and the organizer role
 
 `docs/` had grown to 14 loose files plus design folders, and `decisions.md` had reached 35 KB, which every architect and builder session loaded whole before touching data. Shipped specs sat beside current reference with nothing marking them as history.

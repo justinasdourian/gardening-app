@@ -7,6 +7,7 @@ Each file is a log for one area, newest first. Every entry says what we decided,
 - [screens.md](screens.md): app shell, tabs, bed grid, planting forms, notes, clear and cancel, History
 - [theme.md](theme.md): how the theme and brand are built (fonts, icons, launcher, splash)
 - [project.md](project.md): stack, code conventions, CI, signing, releases, license, roles, docs layout
-- [design.md](design.md): approved design calls, logged by the designer
+- [design.md](design.md): approved design calls for the map, screens and restyle, logged by the designer
+- [identity.md](identity.md): brand name, mark, palette and the design system's look, logged by the designer
 
 A new entry goes at the top of its area's file as `## YYYY-MM-DD: Title`. If no area fits, or a file passes 10 KB, the organizer adds or splits a file.
