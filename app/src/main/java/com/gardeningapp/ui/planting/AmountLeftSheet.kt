@@ -1,5 +1,6 @@
 package com.gardeningapp.ui.planting
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -28,13 +29,16 @@ import com.gardeningapp.data.SeedPacket
 import com.gardeningapp.ui.components.CropIcon
 import com.gardeningapp.ui.components.GardenSheetProperties
 import com.gardeningapp.ui.components.SeedAmountPicker
+import com.gardeningapp.ui.components.labelRes
 import com.gardeningapp.ui.seeds.SeedsPreviewData
 import com.gardeningapp.ui.seeds.estimateLine
 import com.gardeningapp.ui.seeds.packetAgeText
 import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.theme.Spacing
 
-private val CropIconSize = 32.dp
+/** The icon's tinted tile is 48 dp; [CropIcon] sizes the drawing, and its tile is this much larger. */
+private val TileSize = 48.dp
+private const val TILE_PER_ICON = 1.25f
 
 /**
  * Asks "How much is left?" of the packet just planted from. The estimate under the picker follows [selected].
@@ -72,7 +76,12 @@ fun AmountLeftSheet(
             PacketSummary(packet, currentYear)
             SeedAmountPicker(selected = selected, onSelect = onSelect)
             Text(
-                text = estimateLine(packet.copy(amount = selected)),
+                text = if (packet.seedCount == null && selected != SeedAmount.Empty) {
+                    // A count can't be added from here, so say what the packet was instead.
+                    stringResource(R.string.amount_left_was_before, stringResource(packet.amount.labelRes))
+                } else {
+                    estimateLine(packet.copy(amount = selected))
+                },
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -90,8 +99,15 @@ fun AmountLeftSheet(
 
 @Composable
 private fun PacketSummary(packet: SeedPacket, currentYear: Int) {
-    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.Medium), verticalAlignment = Alignment.CenterVertically) {
-        CropIcon(packet.cropName, isPlanned = false, size = CropIconSize)
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(GardenTheme.colors.quietPanel, MaterialTheme.shapes.medium)
+            .padding(Spacing.Medium),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.Medium),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        CropIcon(packet.cropName, isPlanned = false, size = TileSize / TILE_PER_ICON)
         Column {
             Text(
                 text = stringResource(

@@ -107,7 +107,11 @@ private fun packetMeta(packet: SeedPacket): String {
     val amount = if (estimate == null) {
         level
     } else {
-        "$level, " + pluralStringResource(R.plurals.seeds_estimate_about, estimate.count, estimate.count)
+        stringResource(
+            R.string.form_packet_amount_estimate,
+            level,
+            pluralStringResource(R.plurals.seeds_estimate_about, estimate.count, estimate.count),
+        )
     }
     val year = packet.year ?: return amount
     return stringResource(R.string.form_packet_meta, year.toString(), amount)

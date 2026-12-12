@@ -36,29 +36,32 @@ data class YardOverlayCallbacks(
 ) {
     companion object {
         /** Does nothing. For previews and tests. */
-        val None =
-            YardOverlayCallbacks(
-                {
-                }, {
-                }, {
-                }, {
-                }, {
-                }, {
-                }, {
-                }, {
-                }, {
-                }, {
-                }, {
-                }, {
-                }, {
-                }, {
-                }, {
-                }, {
-                }, {
-                }, {
-                }, {
-                }, { _, _ ->
-                }, {}, {}, {}, {}, {},
-            )
+        val None = YardOverlayCallbacks(
+            onDismiss = {},
+            onEditClick = {},
+            onClearClick = {},
+            onNotesClick = {},
+            onCropNameChange = {},
+            onVarietyChange = {},
+            onPlantCountChange = {},
+            onPlantedDateChange = {},
+            onPacketPick = {},
+            onFormCancel = {},
+            onSave = {},
+            onRemovedDateChange = {},
+            onClearNotesChange = {},
+            onClearNotesLeave = {},
+            onClearCancel = {},
+            onClearConfirm = {},
+            onAmountLeftChange = {},
+            onAmountLeftSave = {},
+            onNewBedNameChange = {},
+            onNewBedSizeChange = { _, _ -> },
+            onNewBedConfirm = {},
+            onRenameChange = {},
+            onRenameConfirm = {},
+            onShowSquares = {},
+            onRemoveConfirm = {},
+        )
     }
 }

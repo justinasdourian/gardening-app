@@ -150,6 +150,8 @@
     <string name="form_from_seeds_hint">Pick the packet you’re sowing from, or skip it.</string>
     <string name="form_packet_meta">%1$s · %2$s</string>
     <string name="form_packet_title">%1$s · %2$s</string>
+    <string name="form_packet_amount_estimate">%1$s, %2$s</string>
+    <string name="amount_left_was_before">It was %1$s before you planted.</string>
     <string name="amount_left_title">How much is left?</string>
     <string name="amount_left_skip">Skip</string>
 
