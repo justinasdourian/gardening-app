@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- No cloud backup for test data. The label is set here, not via app_name, so the in-app brand name stays "Heirloom". -->
+    <application
+        android:allowBackup="false"
+        android:fullBackupContent="@xml/dev_backup_rules"
+        android:dataExtractionRules="@xml/dev_data_extraction_rules"
+        android:label="@string/dev_launcher_label"
+        tools:replace="android:allowBackup,android:label,android:dataExtractionRules,android:fullBackupContent" />
+
+</manifest>

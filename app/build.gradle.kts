@@ -50,6 +50,11 @@ android {
     }
 
     buildTypes {
+        // A second app on the phone, so testing never touches the garden in the release app.
+        debug {
+            applicationIdSuffix = ".dev"
+            versionNameSuffix = "-dev"
+        }
         release {
             isMinifyEnabled = false
             signingConfig = signingConfigs.findByName("release")
