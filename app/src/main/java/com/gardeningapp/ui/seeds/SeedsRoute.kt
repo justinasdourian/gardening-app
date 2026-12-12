@@ -1,5 +1,6 @@
 package com.gardeningapp.ui.seeds
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -15,6 +16,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.gardeningapp.R
+import com.gardeningapp.ui.history.HistoryDetailsRoute
 import kotlinx.coroutines.delay
 
 private const val TOAST_MILLIS = 3_600L
@@ -36,11 +38,16 @@ fun SeedsRoute(
     var cropToAdd by rememberSaveable { mutableStateOf("") }
     var toast by remember { mutableStateOf<SavedPacket?>(null) }
     var openPacketId by rememberSaveable { mutableStateOf<Long?>(null) }
+    var openPlantingId by rememberSaveable { mutableStateOf<Long?>(null) }
     var deletedName by remember { mutableStateOf<String?>(null) }
     val currentOnFormOpenChange by rememberUpdatedState(onFormOpenChange)
     LaunchedEffect(isFormOpen) { currentOnFormOpenChange(isFormOpen) }
     val listState = rememberSaveableStateHolder()
-    if (isFormOpen) {
+    BackHandler(enabled = openPlantingId != null) { openPlantingId = null }
+    val plantingId = openPlantingId
+    if (plantingId != null) {
+        HistoryDetailsRoute(plantingId, onBack = { openPlantingId = null }, modifier = modifier)
+    } else if (isFormOpen) {
         PacketFormRoute(
             initialCrop = cropToAdd,
             formKey = formCount,
@@ -73,11 +80,13 @@ fun SeedsRoute(
             )
         }
     }
-    openPacketId?.let { id ->
+    // The sheet stays closed while a planting's details are open, and is back when they close.
+    openPacketId?.takeIf { plantingId == null }?.let { id ->
         PacketSheetRoute(
             packetId = id,
             onDismiss = { openPacketId = null },
             onDelete = { deletedName = it },
+            onOpenPlanting = { openPlantingId = it },
         )
     }
     toast?.let { saved -> LaunchedEffect(saved) { delay(TOAST_MILLIS).also { toast = null } } }

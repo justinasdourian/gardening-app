@@ -1,12 +1,14 @@
 package com.gardeningapp.ui.seeds
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -17,29 +19,44 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.gardeningapp.R
 import com.gardeningapp.data.HistoryEntry
 import com.gardeningapp.data.PacketDetails
+import com.gardeningapp.ui.components.Tag
+import com.gardeningapp.ui.components.TagKind
+import com.gardeningapp.ui.components.strokeIcon
 import com.gardeningapp.ui.components.toDisplayString
 import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.theme.Spacing
 
-/** The plantings that went in the ground from a packet, each with its bed, planted date and whether it grows. */
+private val ChevronIcon = strokeIcon("Open", "M9 6l6 6-6 6")
+
+/**
+ * The plantings that went in the ground from a packet, each with its bed and planted date, a Growing tag while
+ * it still is, and a tap through to its History details.
+ */
 @Composable
-internal fun PlantedFrom(details: PacketDetails, modifier: Modifier = Modifier) {
+internal fun PlantedFrom(
+    details: PacketDetails,
+    onOpenPlanting: (plantingId: Long) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     if (details.plantedFrom.isEmpty()) return
-    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(Spacing.Medium)) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(Spacing.Small)) {
         Text(
             text = stringResource(R.string.packet_sheet_planted_from),
-            style = MaterialTheme.typography.titleMedium,
+            style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.SemiBold,
         )
-        details.plantedFrom.forEach { PlantedFromRow(it) }
+        details.plantedFrom.forEachIndexed { index, entry ->
+            if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.surfaceContainer)
+            PlantedFromRow(entry, onClick = { onOpenPlanting(entry.planting.id) })
+        }
     }
 }
 
 @Composable
-private fun PlantedFromRow(entry: HistoryEntry, modifier: Modifier = Modifier) {
+private fun PlantedFromRow(entry: HistoryEntry, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val planting = entry.planting
     Row(
-        modifier = modifier,
+        modifier = modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = Spacing.Small),
         horizontalArrangement = Arrangement.spacedBy(Spacing.Medium),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -51,33 +68,13 @@ private fun PlantedFromRow(entry: HistoryEntry, modifier: Modifier = Modifier) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        val removed = planting.removedDate
-        if (removed == null) {
-            GrowingTag()
-        } else {
-            Text(
-                text = stringResource(R.string.packet_sheet_cleared, removed.toDisplayString()),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-    }
-}
-
-@Composable
-private fun GrowingTag() {
-    Surface(shape = CircleShape, color = MaterialTheme.colorScheme.secondaryContainer) {
-        Text(
-            text = stringResource(R.string.history_growing),
-            style = MaterialTheme.typography.labelMedium,
-            fontWeight = FontWeight.SemiBold,
-            modifier = Modifier.padding(horizontal = Spacing.Medium, vertical = Spacing.ExtraSmall),
-        )
+        if (planting.isActive) Tag(stringResource(R.string.history_growing), TagKind.Growing)
+        Icon(ChevronIcon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
 @Preview(showBackground = true)
 @Composable
 private fun PlantedFromPreview() {
-    GardenTheme { PlantedFrom(SeedsPreviewData.details, Modifier.padding(Spacing.Large)) }
+    GardenTheme { PlantedFrom(SeedsPreviewData.details, onOpenPlanting = {}, Modifier.padding(Spacing.Large)) }
 }

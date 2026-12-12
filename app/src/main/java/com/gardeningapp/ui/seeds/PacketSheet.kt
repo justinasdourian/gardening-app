@@ -2,6 +2,8 @@ package com.gardeningapp.ui.seeds
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -44,6 +46,7 @@ fun PacketSheet(
     currentYear: Int,
     canDelete: Boolean,
     onAmountChange: (SeedAmount) -> Unit,
+    onOpenPlanting: (plantingId: Long) -> Unit,
     onDelete: () -> Unit,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
@@ -70,8 +73,8 @@ fun PacketSheet(
             Column(verticalArrangement = Arrangement.spacedBy(Spacing.Small)) {
                 Text(
                     text = stringResource(R.string.packet_sheet_amount),
-                    style = MaterialTheme.typography.labelMedium,
-                    modifier = Modifier.padding(start = Spacing.ExtraSmall),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
                 )
                 SeedAmountPicker(selected = details.packet.amount, onSelect = onAmountChange)
                 Text(
@@ -80,7 +83,7 @@ fun PacketSheet(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            PlantedFrom(details)
+            PlantedFrom(details, onOpenPlanting)
             details.packet.notes?.let { Notes(it) }
             if (canDelete) {
                 TextButton(onClick = onDelete, modifier = Modifier.fillMaxWidth()) {
@@ -121,23 +124,28 @@ private fun PacketHeader(packet: SeedPacket, currentYear: Int) {
                 )
             }
         }
-        Text(
-            text = packetFacts(packet, currentYear),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        PacketFacts(packet, currentYear)
     }
 }
 
-/** "2025 · 1 year old · Baker Creek · Packet of 30": whatever is known, in that order. */
+/** "2025 · 1 year old · Baker Creek · Packet of 30": whatever is known, in that order. Each fact stays on one line. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun packetFacts(packet: SeedPacket, currentYear: Int): String {
-    val parts = listOfNotNull(
+private fun PacketFacts(packet: SeedPacket, currentYear: Int) {
+    val facts = listOfNotNull(
         packetAgeText(packet.year, currentYear),
         packet.source,
         packet.seedCount?.let { stringResource(R.string.packet_sheet_facts_count, it) },
     )
-    return parts.joinToString(" · ")
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.Small)) {
+        facts.forEachIndexed { index, fact ->
+            Text(
+                text = if (index < facts.lastIndex) "$fact ·" else fact,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
 }
 
 @Composable
@@ -161,7 +169,7 @@ private fun Notes(notes: String) {
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.Small)) {
         Text(
             text = stringResource(R.string.packet_sheet_notes),
-            style = MaterialTheme.typography.titleMedium,
+            style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.SemiBold,
         )
         Text(text = notes, style = MaterialTheme.typography.bodyMedium)
@@ -177,6 +185,7 @@ private fun PacketSheetPreview() {
             currentYear = SeedsPreviewData.YEAR,
             canDelete = false,
             onAmountChange = {},
+            onOpenPlanting = {},
             onDelete = {},
             onDismiss = {},
         )

@@ -298,7 +298,6 @@
     </plurals>
     <string name="packet_sheet_planted_from">Planted from this packet</string>
     <string name="packet_sheet_planted">Planted %1$s</string>
-    <string name="packet_sheet_cleared">Cleared %1$s</string>
     <string name="packet_sheet_notes">Notes</string>
     <string name="packet_sheet_delete">Delete packet</string>
     <string name="packet_sheet_keeps_history">You\'ve planted from this packet, so it stays with your history. Set it to Empty when it\'s used up.</string>
