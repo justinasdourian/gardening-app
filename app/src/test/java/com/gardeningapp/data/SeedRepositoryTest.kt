@@ -129,7 +129,7 @@ class SeedRepositoryTest : DatabaseTestBase() {
     }
 
     @Test
-    fun `packet details list what was planted from it and null once deleted`() = runTest {
+    fun `packet details list what was planted from it, newest first`() = runTest {
         val id = seeds.addPacket(draft())
         val first = plantFrom(id, row = 0, on = today.minusDays(5))
         val second = plantFrom(id, row = 1, on = today)
@@ -138,9 +138,17 @@ class SeedRepositoryTest : DatabaseTestBase() {
         val details = checkNotNull(seeds.observePacketDetails(id, today).first())
 
         assertEquals(listOf(second, first), details.plantedFrom.map { it.planting.id })
+    }
 
-        seeds.deletePacket(seeds.addPacket(draft(crop = "Squash")), today)
-        assertNull(seeds.observePacketDetails(999, today).first())
+    @Test
+    fun `packet details become null once the packet is deleted`() = runTest {
+        val id = seeds.addPacket(draft())
+        plantFrom(id, row = 0, on = today.plusDays(3))
+        assertEquals(id, seeds.observePacketDetails(id, today).first()?.packet?.id)
+
+        seeds.deletePacket(id, today)
+
+        assertNull(seeds.observePacketDetails(id, today).first())
     }
 
     @Test
@@ -185,12 +193,5 @@ class SeedRepositoryTest : DatabaseTestBase() {
         assertFalse(seeds.claimAmountPrompt(id, today))
         assertTrue(seeds.claimAmountPrompt(id, today.plusDays(1)))
         assertFalse(seeds.claimAmountPrompt(999, today))
-    }
-
-    @Test
-    fun `renaming a variety everywhere isn't supported yet`() = runTest {
-        val id = seeds.addPacket(draft())
-
-        assertFailsWith<IllegalArgumentException> { seeds.updatePacket(id, draft(), renameVarietyEverywhere = true) }
     }
 }

@@ -40,14 +40,12 @@ class SeedRepository(
      *
      * @throws PacketCropLockedException when the crop changed and plantings are linked to the packet.
      */
-    suspend fun updatePacket(id: Long, draft: PacketDraft, renameVarietyEverywhere: Boolean = false) =
-        db.withTransaction {
-            require(!renameVarietyEverywhere) { "Renaming a variety everywhere isn't supported yet" }
-            val existing = requirePacket(id)
-            val crop = cropRepository.getOrCreate(draft.cropName)
-            if (crop.id != existing.cropId && packets.countLinked(id) > 0) throw PacketCropLockedException(id)
-            packets.update(draft.toEntity(id = id, cropId = crop.id).copy(amountPromptedOn = existing.amountPromptedOn))
-        }
+    suspend fun updatePacket(id: Long, draft: PacketDraft) = db.withTransaction {
+        val existing = requirePacket(id)
+        val crop = cropRepository.getOrCreate(draft.cropName)
+        if (crop.id != existing.cropId && packets.countLinked(id) > 0) throw PacketCropLockedException(id)
+        packets.update(draft.toEntity(id = id, cropId = crop.id).copy(amountPromptedOn = existing.amountPromptedOn))
+    }
 
     suspend fun setAmount(id: Long, amount: SeedAmount) = db.withTransaction {
         packets.update(requirePacket(id).copy(amount = amount))
