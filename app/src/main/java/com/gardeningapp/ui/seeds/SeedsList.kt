@@ -14,6 +14,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -23,12 +24,21 @@ import com.gardeningapp.ui.components.CropIcon
 import com.gardeningapp.ui.theme.Spacing
 
 private val CropIconSize = 32.dp
+
+/** The Add packet pill (button plus gap) at normal font size; it grows with the font scale. */
 private val ListBottomClearance = 84.dp
 
 /** Packets under their crop's heading, with a line at the end for hidden used-up packets. */
 @Composable
 internal fun SeedsList(list: SeedList, currentYear: Int, modifier: Modifier = Modifier) {
-    LazyColumn(modifier = modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = ListBottomClearance)) {
+    val fontScale = LocalDensity.current.fontScale.coerceAtLeast(1f)
+    LazyColumn(
+        modifier = modifier.fillMaxSize(),
+        contentPadding = PaddingValues(
+            bottom =
+                ListBottomClearance * fontScale,
+        ),
+    ) {
         list.crops.forEach { crop ->
             item(key = "crop-${crop.cropId}") { CropHeading(crop) }
             items(crop.packets, key = { it.id }) { PacketRow(it, currentYear) }

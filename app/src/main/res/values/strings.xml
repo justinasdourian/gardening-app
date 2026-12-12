@@ -262,13 +262,13 @@
     <string name="packet_form_variety">Variety (optional)</string>
     <string name="packet_form_variety_hint">e.g. Sungold</string>
     <string name="packet_form_year">Year</string>
-    <string name="packet_form_year_hint">2025</string>
+    <string name="packet_form_year_hint">e.g. 2025</string>
     <string name="packet_form_year_helper">Packed for, or year saved</string>
-    <string name="packet_form_year_error">Use a year from %1$d to %2$d.</string>
+    <string name="packet_form_year_error">Enter a year from %1$d to %2$d, or leave it blank.</string>
     <string name="packet_form_count">Seeds in packet</string>
-    <string name="packet_form_count_hint">30</string>
+    <string name="packet_form_count_hint">e.g. 30</string>
     <string name="packet_form_count_helper">If the packet says</string>
-    <string name="packet_form_count_error">Use a number from 1 to %1$s.</string>
+    <string name="packet_form_count_error">Enter a seed count from 1 to %1$s, or leave it blank.</string>
     <string name="packet_form_amount">How much is left?</string>
     <string name="packet_form_source">Source (optional)</string>
     <string name="packet_form_source_hint">e.g. Baker Creek, saved seed</string>
