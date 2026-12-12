@@ -67,7 +67,6 @@ class YardViewportTest {
         viewport.transformBy(Offset.Zero, Offset.Zero, zoomFactor = 0.001f)
 
         assertEquals(400f / 40f, viewport.zoom, absoluteTolerance = 0.01f)
-        assertFalse(viewport.canZoomOut)
     }
 
     @Test
@@ -87,7 +86,6 @@ class YardViewportTest {
         viewport.jumpToFitAll(tall)
 
         assertEquals(1000f / 22f, viewport.zoom, absoluteTolerance = 0.01f)
-        assertTrue(viewport.canZoomOut)
     }
 
     @Test

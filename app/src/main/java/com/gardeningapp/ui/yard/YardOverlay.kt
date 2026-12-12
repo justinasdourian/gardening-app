@@ -3,7 +3,6 @@ package com.gardeningapp.ui.yard
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.LifecycleStartEffect
-import com.gardeningapp.data.YardCell
 import com.gardeningapp.ui.notes.NotesEditorRoute
 import com.gardeningapp.ui.planting.AmountLeftSheet
 import com.gardeningapp.ui.planting.CancelPlanDialog
@@ -11,14 +10,9 @@ import com.gardeningapp.ui.planting.ClearSquareSheet
 import com.gardeningapp.ui.planting.PlantingDetailsSheet
 import com.gardeningapp.ui.planting.PlantingFormSheet
 
-/** Shows the sheet or dialog for [YardUiState.overlay], or nothing. [centerCell] is where a new bed appears. */
+/** Shows the sheet or dialog for [YardUiState.overlay], or nothing. */
 @Composable
-fun YardOverlay(
-    state: YardUiState,
-    callbacks: YardOverlayCallbacks,
-    centerCell: () -> YardCell,
-    modifier: Modifier = Modifier,
-) {
+fun YardOverlay(state: YardUiState, callbacks: YardOverlayCallbacks, modifier: Modifier = Modifier) {
     when (val overlay = state.overlay) {
         Overlay.None -> Unit
 
@@ -89,15 +83,6 @@ fun YardOverlay(
             onSelect = callbacks.onAmountLeftChange,
             onSave = callbacks.onAmountLeftSave,
             onSkip = callbacks.onDismiss,
-            modifier = modifier,
-        )
-
-        is Overlay.AddBed -> AddBedSheet(
-            form = overlay.form,
-            onNameChange = callbacks.onNewBedNameChange,
-            onSizeChange = callbacks.onNewBedSizeChange,
-            onCancel = callbacks.onDismiss,
-            onConfirm = { callbacks.onNewBedConfirm(centerCell()) },
             modifier = modifier,
         )
 

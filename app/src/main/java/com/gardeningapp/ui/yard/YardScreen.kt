@@ -1,5 +1,6 @@
 package com.gardeningapp.ui.yard
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
@@ -19,6 +20,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -40,10 +42,11 @@ import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.theme.Spacing
 import kotlinx.coroutines.launch
 
-/** Room under the zoom controls for the add button below them. */
-private val ZoomControlsBottomClearance = 88.dp
 private val EmptyYardSideMargin = 32.dp
-private val ZoomControlsWidth = 48.dp
+private val FitAllButtonWidth = 48.dp
+
+/** Room kept between the new bed's outline and the edge of the map or the panel when panning it into view. */
+private val OutlineMargin = 16.dp
 
 /** The home screen: the yard map, its controls, and whichever sheet or dialog [YardUiState.overlay] calls for.
  * While [YardUiState.isWelcoming] the header gives way to the first-launch welcome, which plays per [welcomeStart]. */
@@ -51,7 +54,6 @@ private val ZoomControlsWidth = 48.dp
 fun YardScreen(
     state: YardUiState,
     onSquareClick: (Square) -> Unit,
-    onAddBedClick: () -> Unit,
     onMessageDismiss: () -> Unit,
     editCallbacks: BedEditCallbacks,
     overlayCallbacks: YardOverlayCallbacks,
@@ -61,7 +63,6 @@ fun YardScreen(
     val viewport = rememberSaveable(saver = YardViewport.Saver) { YardViewport() }
     val snackbarHostState = remember { SnackbarHostState() }
     ShowMessage(state.message, snackbarHostState, onMessageDismiss)
-    val editingBed = state.editingBed
     var trayHeight by remember { mutableStateOf(0.dp) }
     Scaffold(
         modifier = modifier,
@@ -69,13 +70,6 @@ fun YardScreen(
         // The header runs under the status bar and keeps its own text clear of it.
         contentWindowInsets = ScaffoldDefaults.contentWindowInsets.exclude(WindowInsets.statusBars),
         snackbarHost = { YardSnackbarHost(snackbarHostState, state, trayHeight) },
-        floatingActionButton = {
-            if (state.beds.isNotEmpty() &&
-                editingBed == null
-            ) {
-                AddBedButton(onClick = onAddBedClick)
-            }
-        },
     ) { padding ->
         Column(modifier = Modifier.fillMaxSize().padding(padding)) {
             if (!state.isWelcoming) YardHeader(state, onDoneClick = editCallbacks.onFinishEditing)
@@ -90,23 +84,22 @@ fun YardScreen(
                     onSquareClick = onSquareClick,
                     editCallbacks = editCallbacks,
                 )
-                MapOverlays(state, viewport, onAddBedClick, editCallbacks, welcomeStart, onTrayHeightChange = {
+                MapOverlays(state, viewport, editCallbacks, welcomeStart, onTrayHeightChange = {
                     trayHeight =
                         it
                 })
             }
         }
         // Sheets and dialogs open in their own windows, so where they sit in the tree doesn't matter.
-        YardOverlay(state = state, callbacks = overlayCallbacks, centerCell = viewport::centerCell)
+        YardOverlay(state = state, callbacks = overlayCallbacks)
     }
 }
 
-/** What floats over the map: the empty-yard invitation, zoom controls, or the edit tray. */
+/** What floats over the map: the empty-yard invitation, the fit button, the edit tray or the add-a-bed panel. */
 @Composable
 private fun BoxScope.MapOverlays(
     state: YardUiState,
     viewport: YardViewport,
-    onAddBedClick: () -> Unit,
     editCallbacks: BedEditCallbacks,
     welcomeStart: WelcomeStart,
     onTrayHeightChange: (Dp) -> Unit,
@@ -117,11 +110,15 @@ private fun BoxScope.MapOverlays(
     state.highlightedBed?.let { bed ->
         HighlightOverlay(bed, remaining = state.cropCount(bed.id), viewport, editCallbacks)
     }
+    val addFromMiddle = { editCallbacks.onStartAdding(viewport.centerCell()) }
+    state.adding?.let { AddingPanel(state, it, viewport, editCallbacks, onTrayHeightChange) }
     when {
-        state.isWelcoming && state.beds.isEmpty() -> WelcomeYard(welcomeStart, onAddBedClick)
+        state.adding != null -> Unit
+
+        state.isWelcoming && state.beds.isEmpty() -> WelcomeYard(welcomeStart, addFromMiddle)
 
         state.isLoaded && state.beds.isEmpty() -> EmptyYard(
-            onAddBedClick = onAddBedClick,
+            onAddBedClick = addFromMiddle,
             modifier = Modifier
                 .align(Alignment.Center)
                 .padding(horizontal = EmptyYardSideMargin),
@@ -140,32 +137,65 @@ private fun BoxScope.MapOverlays(
                 .padding(horizontal = Spacing.Medium, vertical = Spacing.Large),
         )
 
-        state.beds.isNotEmpty() -> ZoomControls(
-            canZoomOut = viewport.canZoomOut,
-            onZoomIn = { scope.launch { viewport.animateZoomBy(ZOOM_STEP) } },
-            onZoomOut = { scope.launch { viewport.animateZoomBy(1 / ZOOM_STEP) } },
-            onFitAll = {
+        state.beds.isNotEmpty() -> FitAllButton(
+            onClick = {
                 state.beds.bounds()?.let {
                     scope.launch { viewport.animateToFit(it, YardViewport.FIT_ALL_MARGIN_FEET) }
                 }
             },
             modifier = Modifier
                 .align(Alignment.BottomEnd)
-                .padding(end = Spacing.Large, bottom = ZoomControlsBottomClearance),
+                .padding(end = Spacing.Large, bottom = Spacing.Large),
         )
     }
 }
 
-/** The toast, kept above the edit tray and beside the zoom controls so it covers neither. */
+/**
+ * The add-a-bed panel at the bottom of the map. It is part of the map, not a sheet, so drags above it still
+ * reach the map. Opening it and resizing the outline pan the outline above the panel if it would be hidden.
+ */
+@Composable
+private fun BoxScope.AddingPanel(
+    state: YardUiState,
+    adding: YardMode.Adding,
+    viewport: YardViewport,
+    editCallbacks: BedEditCallbacks,
+    onHeightChange: (Dp) -> Unit,
+) {
+    val density = LocalDensity.current
+    var panelHeight by remember { mutableIntStateOf(0) }
+    BackHandler(onBack = editCallbacks.onCancelAdding)
+    LaunchedEffect(adding.rowCount, adding.columnCount, panelHeight > 0) {
+        if (panelHeight > 0) {
+            val margin = with(density) { OutlineMargin.toPx() }
+            viewport.animateIntoView(adding.footprint, bottomInset = panelHeight + margin, margin = margin)
+        }
+    }
+    AddBedPanel(
+        adding = adding,
+        canAdd = state.canAddBedHere,
+        onSizeChange = editCallbacks.onResizeAdding,
+        onConfirm = editCallbacks.onConfirmAdding,
+        modifier = Modifier
+            .align(Alignment.BottomCenter)
+            .onSizeChanged {
+                panelHeight = it.height
+                onHeightChange(with(density) { it.height.toDp() })
+            }
+            .padding(horizontal = Spacing.Medium, vertical = Spacing.Large),
+    )
+}
+
+/** The toast, kept above the edit tray or add-a-bed panel and beside the fit button so it covers neither. */
 @Composable
 private fun YardSnackbarHost(hostState: SnackbarHostState, state: YardUiState, trayHeight: Dp) {
-    val isEditing = state.editingBed != null
-    val hasZoomControls = !isEditing && state.beds.isNotEmpty()
+    val hasPanel = state.editingBed != null || state.adding != null
+    val hasFitAllButton = !hasPanel && state.beds.isNotEmpty()
     SnackbarHost(
         hostState = hostState,
         modifier = Modifier.padding(
-            end = if (hasZoomControls) ZoomControlsWidth + Spacing.Large else 0.dp,
-            bottom = if (isEditing) trayHeight else 0.dp,
+            end = if (hasFitAllButton) FitAllButtonWidth + Spacing.Large else 0.dp,
+            bottom = if (hasPanel) trayHeight else 0.dp,
         ),
     ) { Snackbar(it, shape = MaterialTheme.shapes.medium) }
 }
@@ -208,8 +238,6 @@ private fun ShowMessage(message: YardMessage?, snackbarHostState: SnackbarHostSt
     }
 }
 
-private const val ZOOM_STEP = 1.5f
-
 @Preview
 @Composable
 private fun YardScreenPreview() {
@@ -217,7 +245,6 @@ private fun YardScreenPreview() {
         YardScreen(
             state = YardPreviewData.state,
             onSquareClick = {},
-            onAddBedClick = {},
             onMessageDismiss = {},
             editCallbacks = BedEditCallbacks.None,
             overlayCallbacks = YardOverlayCallbacks.None,
@@ -232,7 +259,6 @@ private fun EditingYardScreenPreview() {
         YardScreen(
             state = YardPreviewData.state.copy(mode = YardMode.Editing(bedId = 2)),
             onSquareClick = {},
-            onAddBedClick = {},
             onMessageDismiss = {},
             editCallbacks = BedEditCallbacks.None,
             overlayCallbacks = YardOverlayCallbacks.None,
@@ -247,7 +273,6 @@ private fun EmptyYardScreenPreview() {
         YardScreen(
             state = YardUiState(isLoaded = true, today = YardPreviewData.today),
             onSquareClick = {},
-            onAddBedClick = {},
             onMessageDismiss = {},
             editCallbacks = BedEditCallbacks.None,
             overlayCallbacks = YardOverlayCallbacks.None,

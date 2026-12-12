@@ -1,6 +1,8 @@
 package com.gardeningapp.ui.yard
 
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.longClick
@@ -9,9 +11,11 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipe
 import com.gardeningapp.data.Bed
 import com.gardeningapp.data.BedPlacement
+import com.gardeningapp.data.YardCell
 import com.gardeningapp.data.YardGeometry
 import com.gardeningapp.ui.planting.Square
 import com.gardeningapp.ui.theme.GardenTheme
+import kotlin.math.floor
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import org.junit.Rule
@@ -29,6 +33,10 @@ class YardMapTest {
     private val drags = mutableListOf<Pair<Long, BedPlacement>>()
     private var drops = 0
     private var finished = 0
+    private var canceled = 0
+    private val startedAt = mutableListOf<YardCell>()
+    private val startedInOpenGround = mutableListOf<YardCell>()
+    private val moves = mutableListOf<BedPlacement>()
     private val viewport = YardViewport()
     private val callbacks = BedEditCallbacks(
         onEditBed = { edited += it },
@@ -39,6 +47,12 @@ class YardMapTest {
         onRename = {},
         onRemove = {},
         onStopHighlighting = {},
+        onStartAdding = { startedAt += it },
+        onStartAddingInOpenGround = { startedInOpenGround += it },
+        onMoveAdding = { moves += it },
+        onResizeAdding = { _, _ -> },
+        onCancelAdding = { canceled++ },
+        onConfirmAdding = {},
     )
 
     private fun showMap(beds: List<Bed>, mode: YardMode = YardMode.Garden) {
@@ -212,4 +226,191 @@ class YardMapTest {
     }
 
     private fun center(bed: Bed) = centerOf(bed, row = 2, column = 2)
+
+    @Test
+    fun `tapping a bed acts at once, without waiting for a second tap`() {
+        val bed = YardPreviewData.beds.first()
+        showMap(listOf(bed))
+        composeRule.mainClock.autoAdvance = false
+
+        composeRule.onRoot().performTouchInput { click(centerOf(bed, row = 2, column = 2)) }
+
+        assertEquals(1, clicked.size)
+    }
+
+    @Test
+    fun `tapping open ground waits out the double tap window before it counts`() {
+        val bed = YardPreviewData.beds.first()
+        showMap(listOf(bed), YardMode.Editing(bed.id))
+        composeRule.mainClock.autoAdvance = false
+
+        composeRule.onRoot().performTouchInput { click(Offset(2f, 2f)) }
+        assertEquals(0, finished)
+        composeRule.mainClock.advanceTimeBy(1_000)
+
+        assertEquals(1, finished)
+    }
+
+    @Test
+    fun `double tapping open ground and dragging down zooms in about the first tap`() {
+        showMap(listOf(YardPreviewData.beds.first()))
+        val ground = Offset(2f, 2f)
+        val before = viewport.zoom
+        val yardPointBefore = viewport.toYard(ground)
+
+        composeRule.onRoot().performTouchInput {
+            click(ground)
+            advanceEventTime(100)
+            down(ground)
+            repeat(10) { moveBy(Offset(0f, 20f)) }
+            up()
+        }
+        composeRule.waitForIdle()
+
+        assertTrue(viewport.zoom > before)
+        val yardPointAfter = viewport.toYard(ground)
+        assertEquals(yardPointBefore.x, yardPointAfter.x, absoluteTolerance = 0.01f)
+        assertEquals(yardPointBefore.y, yardPointAfter.y, absoluteTolerance = 0.01f)
+    }
+
+    @Test
+    fun `double tapping open ground and dragging up zooms out`() {
+        showMap(listOf(YardPreviewData.beds.first()))
+        val ground = Offset(2f, 2f)
+        composeRule.runOnUiThread { viewport.transformBy(Offset.Zero, Offset.Zero, 2f) }
+        val before = viewport.zoom
+
+        composeRule.onRoot().performTouchInput {
+            click(ground)
+            advanceEventTime(100)
+            down(ground)
+            repeat(10) { moveBy(Offset(0f, -20f)) }
+            up()
+        }
+        composeRule.waitForIdle()
+
+        assertTrue(viewport.zoom < before)
+    }
+
+    @Test
+    fun `a still double tap on open ground does nothing`() {
+        showMap(listOf(YardPreviewData.beds.first()))
+        val before = viewport.zoom
+
+        composeRule.onRoot().performTouchInput {
+            click(Offset(2f, 2f))
+            advanceEventTime(100)
+            click(Offset(2f, 2f))
+        }
+        composeRule.waitForIdle()
+
+        assertEquals(before, viewport.zoom)
+        assertEquals(0, finished)
+    }
+
+    @Test
+    fun `a double tap that starts on a bed doesn't zoom`() {
+        val bed = YardPreviewData.beds.first()
+        showMap(listOf(bed))
+        val before = viewport.zoom
+        val onBed = centerOf(bed, row = 2, column = 2)
+
+        composeRule.onRoot().performTouchInput {
+            click(onBed)
+            advanceEventTime(100)
+            down(onBed)
+            repeat(10) { moveBy(Offset(0f, 20f)) }
+            up()
+        }
+        composeRule.waitForIdle()
+
+        assertEquals(before, viewport.zoom)
+    }
+
+    @Test
+    fun `holding open ground starts a new bed outline centered on that cell`() {
+        showMap(listOf(YardPreviewData.beds.first()))
+        val ground = Offset(2f, 2f)
+        val feet = viewport.toYard(ground)
+
+        composeRule.onRoot().performTouchInput { longClick(ground) }
+
+        assertEquals(listOf(YardCell(floor(feet.x).toInt(), floor(feet.y).toInt())), startedAt)
+        assertTrue(edited.isEmpty())
+        assertEquals(0, drops)
+    }
+
+    @Test
+    fun `holding open ground while a bed is being edited pans instead`() {
+        val bed = YardPreviewData.beds.first()
+        showMap(listOf(bed), YardMode.Editing(bed.id))
+
+        composeRule.onRoot().performTouchInput { longClick(Offset(2f, 2f)) }
+
+        assertTrue(startedAt.isEmpty())
+    }
+
+    private val outline = YardMode.Adding(
+        YardPreviewData.beds.first().placement,
+        rowCount = 4,
+        columnCount = 4,
+        name = "Bed 9",
+    )
+
+    private fun outlineCenter() = viewport.offset +
+        Offset(outline.placement.yardX + 2f, outline.placement.yardY + 2f) * viewport.zoom
+
+    @Test
+    fun `dragging the outline moves it by whole feet`() {
+        showMap(listOf(YardPreviewData.beds.first()), outline)
+        val start = outlineCenter()
+        val end = start + Offset(3 * viewport.zoom + viewport.zoom * 0.2f, -viewport.zoom * 2)
+
+        composeRule.onRoot().performTouchInput { swipe(start, end, durationMillis = 200) }
+        composeRule.waitForIdle()
+
+        assertEquals(
+            outline.placement.copy(yardX = outline.placement.yardX + 3, yardY = outline.placement.yardY - 2),
+            moves.last(),
+        )
+        assertTrue(drags.isEmpty())
+        assertEquals(0, drops)
+    }
+
+    @Test
+    fun `dragging outside the outline pans the map`() {
+        showMap(listOf(YardPreviewData.beds.first()), outline)
+        val before = viewport.offset
+
+        composeRule.onRoot().performTouchInput { swipe(Offset(300f, 300f), Offset(250f, 280f), durationMillis = 200) }
+        composeRule.waitForIdle()
+
+        assertTrue(moves.isEmpty())
+        assertTrue(viewport.offset != before)
+    }
+
+    @Test
+    fun `tapping outside the outline cancels it and tapping the outline doesn't`() {
+        showMap(listOf(YardPreviewData.beds.first()), outline)
+        composeRule.mainClock.autoAdvance = true
+
+        tap(outlineCenter())
+        assertEquals(0, canceled)
+        tap(Offset(2f, 2f))
+        composeRule.mainClock.advanceTimeBy(1_000)
+
+        assertEquals(1, canceled)
+    }
+
+    @Test
+    fun `the Add a bed accessibility action puts the outline in open ground`() {
+        showMap(listOf(YardPreviewData.beds.first()))
+        val node = composeRule.onNode(SemanticsMatcher.keyIsDefined(SemanticsActions.CustomActions))
+
+        val action = node.fetchSemanticsNode().config[SemanticsActions.CustomActions].single()
+        composeRule.runOnUiThread { action.action() }
+
+        assertEquals("Add a bed", action.label)
+        assertEquals(1, startedInOpenGround.size)
+    }
 }

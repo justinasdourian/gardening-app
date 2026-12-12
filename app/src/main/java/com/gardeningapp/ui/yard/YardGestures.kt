@@ -10,16 +10,23 @@ import androidx.compose.ui.input.pointer.AwaitPointerEventScope
 import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.PointerInputScope
 import androidx.compose.ui.input.pointer.positionChanged
+import androidx.compose.ui.unit.dp
 import kotlin.math.abs
+import kotlin.math.pow
 import kotlinx.coroutines.withTimeoutOrNull
 
 /** What a touch on the map can do. All positions and deltas are in map pixels. */
 class YardGestureHandlers(
     val onTap: (Offset) -> Unit,
     val onTransform: (centroid: Offset, pan: Offset, zoom: Float) -> Unit,
+    /** True when a tap here lands on open ground, where a second tap may start a one-finger zoom. */
+    val isOpenGround: (Offset) -> Boolean,
     /** The bed that a drag starting at this point moves at once, or null if a drag there pans. */
     val bedToDragAt: (Offset) -> Long?,
-    /** Called on a press-and-hold. Returns the bed it picked up, which then follows the finger, or null for none. */
+    /**
+     * Called on a press-and-hold. Returns what it picked up, which then follows the finger, or null for none:
+     * the bed under the finger, or on open ground the outline of a new bed.
+     */
     val onLongPress: (Offset) -> Long?,
     /** The finger moved [delta] from where it first touched while holding [bedId]. */
     val onBedDrag: (bedId: Long, delta: Offset) -> Unit,
@@ -29,34 +36,94 @@ class YardGestureHandlers(
 /** How far a pinch must change the spread before it counts, so a tap with two fingers still reads as a pinch. */
 private const val ZOOM_SLOP = 0.05f
 
+/** Dragging this far down after a double tap doubles the zoom. */
+private val DragZoomDistancePerDoubling = 120.dp
+
+/** How far the second tap of a double tap may land from the first, like the system's own limit. */
+private val DoubleTapSlop = 100.dp
+
 /**
- * One detector for every touch on the map, so tapping, panning, pinching, press-and-hold and bed dragging
- * can't fight over a gesture. A touch that stays within touch slop is a tap at its start, or a press-and-hold
- * once it has lasted long enough. Moving past slop drags the bed [YardGestureHandlers.bedToDragAt] names, or
- * else pans and zooms about the pinch's centroid.
+ * The zoom factor for a finger that moved [deltaY] pixels down after a double tap: down zooms in, up zooms out,
+ * and every [pixelsPerDoubling] pixels doubles or halves the zoom.
+ */
+fun dragZoomFactor(deltaY: Float, pixelsPerDoubling: Float): Float = 2f.pow(deltaY / pixelsPerDoubling)
+
+/**
+ * One detector for every touch on the map, so tapping, panning, pinching, press-and-hold, bed dragging and
+ * one-finger zoom can't fight over a gesture. A touch that stays within touch slop is a tap at its start, or a
+ * press-and-hold once it has lasted long enough. Moving past slop drags the bed [YardGestureHandlers.bedToDragAt]
+ * names, or else pans and zooms about the pinch's centroid. A tap on open ground waits for a second touch, which
+ * zooms as it moves up or down; a tap on a bed or its tag acts at once.
  */
 suspend fun PointerInputScope.detectYardGestures(handlers: YardGestureHandlers) {
     awaitEachGesture {
-        val down = awaitFirstDown(requireUnconsumed = false)
-        val bedToDrag = handlers.bedToDragAt(down.position)
-        val canLongPress = bedToDrag == null
-        val settle = if (canLongPress) {
-            withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) { awaitSlopOrRelease() }
-        } else {
-            awaitSlopOrRelease()
-        }
-        when (settle) {
-            null -> {
-                // Holding on empty yard picks nothing up, and the touch carries on as a pan.
-                val picked = handlers.onLongPress(down.position)
-                if (picked != null) dragBed(picked, down, handlers) else transform(handlers)
-            }
-
-            Settled.Released -> handlers.onTap(down.position)
-
-            Settled.Moved -> if (bedToDrag != null) dragBed(bedToDrag, down, handlers) else transform(handlers)
-        }
+        var down = awaitFirstDown(requireUnconsumed = false)
+        while (true) down = handleGesture(down, handlers) ?: break
     }
+}
+
+/** Handles the touch that began at [down]. Returns the next touch when one that came too soon turned out to be separate. */
+private suspend fun AwaitPointerEventScope.handleGesture(
+    down: PointerInputChange,
+    handlers: YardGestureHandlers,
+): PointerInputChange? {
+    val bedToDrag = handlers.bedToDragAt(down.position)
+    val canLongPress = bedToDrag == null
+    val settle = if (canLongPress) {
+        withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) { awaitSlopOrRelease() }
+    } else {
+        awaitSlopOrRelease()
+    }
+    when (settle) {
+        null -> {
+            // Holding on empty yard picks nothing up, and the touch carries on as a pan.
+            val picked = handlers.onLongPress(down.position)
+            if (picked != null) dragBed(picked, down, handlers) else transform(handlers)
+        }
+
+        Settled.Released -> {
+            if (handlers.isOpenGround(down.position)) return tapOrDragZoom(down.position, handlers)
+            handlers.onTap(down.position)
+        }
+
+        Settled.Moved -> if (bedToDrag != null) dragBed(bedToDrag, down, handlers) else transform(handlers)
+    }
+    return null
+}
+
+/**
+ * After a tap at [first] on open ground, waits for the double-tap window. A second touch near it that moves
+ * zooms about [first]; one that doesn't move does nothing. With no second touch the tap stands. A second touch
+ * far away is its own touch, which is returned.
+ */
+private suspend fun AwaitPointerEventScope.tapOrDragZoom(
+    first: Offset,
+    handlers: YardGestureHandlers,
+): PointerInputChange? {
+    val second = withTimeoutOrNull(viewConfiguration.doubleTapTimeoutMillis) {
+        awaitFirstDown(requireUnconsumed = false)
+    }
+    if (second == null) {
+        handlers.onTap(first)
+        return null
+    }
+    if ((second.position - first).getDistance() > DoubleTapSlop.toPx()) {
+        handlers.onTap(first)
+        return second
+    }
+    val pixelsPerDoubling = DragZoomDistancePerDoubling.toPx()
+    var isZooming = false
+    do {
+        val event = awaitPointerEvent()
+        val finger = event.changes.firstOrNull { it.id == second.id } ?: break
+        if (!isZooming && abs(finger.position.y - second.position.y) > viewConfiguration.touchSlop) isZooming = true
+        if (isZooming) {
+            val factor = dragZoomFactor(finger.position.y - finger.previousPosition.y, pixelsPerDoubling)
+            handlers.onTransform(first, Offset.Zero, factor)
+        }
+        event.changes.consumeMoves()
+    } while (event.changes.any { it.pressed })
+    return null
 }
 
 private enum class Settled { Released, Moved }

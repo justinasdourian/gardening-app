@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.gardeningapp.GardenApplication
+import com.gardeningapp.R
 import com.gardeningapp.data.BedPlacement
 import com.gardeningapp.data.BedSquare
 import com.gardeningapp.data.GardenRepository
@@ -83,6 +84,21 @@ class YardViewModel(private val repository: GardenRepository, seeds: SeedReposit
 
     init {
         viewModelScope.launch { decideWelcome() }
+        viewModelScope.launch { showAddBedTipOnce() }
+    }
+
+    /**
+     * Tells the user once, when the yard has a bed and nothing else is going on, that beds are added by pressing
+     * and holding open ground. Upgraders lose the Add button, so they see it too.
+     */
+    private suspend fun showAddBedTipOnce() {
+        if (repository.hasSeenAddBedTip.first()) return
+        uiState.first {
+            it.isLoaded && !it.isWelcoming && it.beds.isNotEmpty() && it.mode == YardMode.Garden &&
+                it.overlay == Overlay.None && it.message == null
+        }
+        repository.markAddBedTipSeen()
+        message.value = YardMessage(R.string.message_add_bed_tip)
     }
 
     /**
@@ -151,13 +167,17 @@ class YardViewModel(private val repository: GardenRepository, seeds: SeedReposit
 
     fun confirmClear() = editor.confirmClear()
 
-    fun startAddingBed() = bedEditor.startAdding()
+    fun startAdding(at: YardCell) = bedEditor.startAdding(at)
 
-    fun updateNewBedName(name: String) = bedEditor.updateNewBedName(name)
+    fun startAddingInOpenGround(near: YardCell) = bedEditor.startAddingInOpenGround(near)
 
-    fun updateNewBedSize(width: Int, length: Int) = bedEditor.updateNewBedSize(width, length)
+    fun moveAdding(placement: BedPlacement) = bedEditor.moveAdding(placement)
 
-    fun addBed(near: YardCell) = bedEditor.addBed(near)
+    fun resizeAdding(width: Int, length: Int) = bedEditor.resizeAdding(width, length)
+
+    fun cancelAdding() = bedEditor.cancelAdding()
+
+    fun confirmAdding() = bedEditor.confirmAdding()
 
     fun editBed(bedId: Long) = bedEditor.edit(bedId)
 
@@ -181,8 +201,12 @@ class YardViewModel(private val repository: GardenRepository, seeds: SeedReposit
     fun removeBed() {
         when (val current = mode.value) {
             is YardMode.Editing -> bedRemover.startRemoving(current.bedId)
+
             is YardMode.Highlight -> bedRemover.startRemoving(current.bedId)
-            YardMode.Garden -> Unit
+
+            is YardMode.Adding,
+            YardMode.Garden,
+            -> Unit
         }
     }
 

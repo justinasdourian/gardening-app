@@ -6,6 +6,7 @@ import com.gardeningapp.data.BedPlacement
 import com.gardeningapp.data.DatabaseTestBase
 import com.gardeningapp.data.GardenRepository
 import com.gardeningapp.data.SeedRepository
+import com.gardeningapp.data.YardCell
 import java.time.Clock
 import java.time.LocalDate
 import java.time.ZoneOffset
@@ -89,15 +90,15 @@ class YardWelcomeTest : DatabaseTestBase() {
     }
 
     @Test
-    fun `canceling the add-bed sheet keeps the welcome`() = runTest {
+    fun `canceling the new bed outline keeps the welcome`() = runTest {
         val viewModel = openYard()
         viewModel.awaitLoaded()
 
-        viewModel.startAddingBed()
-        viewModel.uiState.first { it.overlay != Overlay.None }
-        viewModel.dismiss()
+        viewModel.startAdding(YardCell(0, 0))
+        viewModel.uiState.first { it.mode is YardMode.Adding }
+        viewModel.cancelAdding()
 
-        assertTrue(viewModel.uiState.first { it.overlay == Overlay.None }.isWelcoming)
+        assertTrue(viewModel.uiState.first { it.mode == YardMode.Garden }.isWelcoming)
     }
 
     @Test

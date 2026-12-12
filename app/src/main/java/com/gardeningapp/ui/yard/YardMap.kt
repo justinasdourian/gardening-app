@@ -3,7 +3,9 @@ package com.gardeningapp.ui.yard
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -17,27 +19,40 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import com.gardeningapp.R
 import com.gardeningapp.data.Bed
 import com.gardeningapp.data.BedPlacement
 import com.gardeningapp.data.BedSquare
 import com.gardeningapp.data.Planting
+import com.gardeningapp.data.YardCell
 import com.gardeningapp.data.YardRect
 import com.gardeningapp.ui.planting.Square
 import com.gardeningapp.ui.theme.GardenColors
 import com.gardeningapp.ui.theme.GardenTheme
 import java.time.LocalDate
+import kotlin.math.floor
 import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 
@@ -46,8 +61,8 @@ private val EmptyYardZoom = 36.dp
 private val FitSideInset = 24.dp
 private val FitTopInset = 44.dp
 
-/** Room kept clear at the bottom when framing beds, for the zoom controls and the add button. */
-private val FitBottomInset = 100.dp
+/** Room kept clear at the bottom when framing beds, for the fit button. */
+private val FitBottomInset = 72.dp
 
 private const val SLIDE_BACK_MILLIS = 280
 
@@ -59,8 +74,9 @@ private val CullMargin = 48.dp
 
 /**
  * The to-scale yard: a dot grid with every bed drawn on it. In garden mode a tap on a square reports it (or
- * zooms to its bed when squares are too small to hit), and holding a bed or tapping its name tag opens it for
- * editing. While a bed is being edited, dragging inside it moves it and any other drag pans.
+ * zooms to its bed when squares are too small to hit), holding a bed or tapping its name tag opens it for
+ * editing, and holding open ground starts a new bed's outline. While a bed or the outline is being placed,
+ * dragging inside it moves it and any other drag pans. Zoom is a pinch, or a double tap on open ground and drag.
  */
 @Composable
 fun YardMap(
@@ -80,6 +96,8 @@ fun YardMap(
     val motion = rememberSquareMotion(YardSnapshot(beds, plantings), today)
     val colors = GardenTheme.colors
     val isEditing = mode is YardMode.Editing
+    val addBedLabel = stringResource(R.string.yard_add_bed_action)
+    val currentEdit by rememberUpdatedState(editCallbacks)
     Box(
         modifier = modifier
             .fillMaxSize()
@@ -89,9 +107,18 @@ fun YardMap(
                 drawRect(if (isEditing) colors.editMapBackground else colors.mapBackground)
                 drawDotGrid(viewport.zoom, viewport.offset, if (isEditing) colors.editMapDot else colors.mapDot)
             }
+            .semantics {
+                customActions = listOf(
+                    CustomAccessibilityAction(addBedLabel) {
+                        currentEdit.onStartAddingInOpenGround(viewport.centerCell())
+                        true
+                    },
+                )
+            }
             .pointerInput(viewport) { detectYardGestures(handlers) },
     ) {
         BedLayer(beds, plantings, today, selectedSquare, mode, slideBack, motion, viewport)
+        (mode as? YardMode.Adding)?.let { AddingOutline(it, beds, viewport) }
         DepartingCrop(motion, viewport)
     }
 }
@@ -141,79 +168,6 @@ private fun rememberSlideBack(mode: YardMode): SlideBack? {
         }
     }
     return slide
-}
-
-@Composable
-private fun rememberGestureHandlers(
-    beds: List<Bed>,
-    mode: YardMode,
-    viewport: YardViewport,
-    onSquareClick: (Square) -> Unit,
-    editCallbacks: BedEditCallbacks,
-): YardGestureHandlers {
-    val currentBeds by rememberUpdatedState(beds)
-    val currentMode by rememberUpdatedState(mode)
-    val currentClick by rememberUpdatedState(onSquareClick)
-    val currentEdit by rememberUpdatedState(editCallbacks)
-    val scope = rememberCoroutineScope()
-    val density = LocalDensity.current
-    val tagLineHeight = bedNameStyle().lineHeight
-    val tagWidthsOf = rememberTagWidths()
-    return remember(viewport, density, tagLineHeight, tagWidthsOf) {
-        val iconZoom = with(density) { CropIconMinSquare.toPx() }
-        val sizes =
-            with(density) { TouchSizes(tagReach(tagLineHeight), MinFramePadding.toPx()) }
-        fun touchAt(point: Offset): YardTouch? {
-            val editedId = (currentMode as? YardMode.Editing)?.bedId
-            val widths = tagWidthsOf(currentBeds, viewport.zoom, editedId)
-            return findTouch(currentBeds, YardView(viewport.zoom, viewport.offset), point, sizes, widths, editedId)
-        }
-        var lastSnap: BedPlacement? = null
-        YardGestureHandlers(
-            onTap = { point ->
-                val touch = touchAt(point)
-                when {
-                    touch == null -> if (currentMode is YardMode.Editing) currentEdit.onFinishEditing()
-
-                    touch is YardTouch.Tag || currentMode is YardMode.Editing -> currentEdit.onEditBed(touch.bed.id)
-
-                    // A bed that can't get any bigger on screen, such as a tall one in landscape, opens its square.
-                    viewport.zoom < iconZoom && viewport.canZoomIn(touch.bed.footprint) ->
-                        scope.launch { viewport.animateToFit(touch.bed.footprint) }
-
-                    else -> (touch as YardTouch.Square).let {
-                        currentClick(Square(it.bed.id, it.square.row, it.square.column))
-                    }
-                }
-            },
-            onTransform = viewport::transformBy,
-            bedToDragAt = { point ->
-                val editing = currentMode as? YardMode.Editing
-                val bed = currentBeds.firstOrNull { it.id == editing?.bedId }
-                val view = YardView(viewport.zoom, viewport.offset)
-                bed?.takeIf { isOverBed(it, view, point, sizes.minFramePadding) }?.id
-            },
-            onLongPress = { point ->
-                touchAt(point)?.bed?.id?.also(currentEdit.onEditBed)
-            },
-            onBedDrag = { bedId, delta ->
-                val origin = currentBeds.firstOrNull { it.id == bedId }?.placement
-                if (origin != null) {
-                    val snapped = origin.copy(
-                        yardX = origin.yardX + (delta.x / viewport.zoom).roundToInt(),
-                        yardY = origin.yardY + (delta.y / viewport.zoom).roundToInt(),
-                    )
-                    // Only a change of cell is worth telling the view model, which checks for overlaps.
-                    if (snapped != lastSnap || delta == Offset.Zero) currentEdit.onBedDrag(bedId, snapped)
-                    lastSnap = snapped
-                }
-            },
-            onBedDrop = {
-                lastSnap = null
-                currentEdit.onBedDrop()
-            },
-        )
-    }
 }
 
 /**

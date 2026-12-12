@@ -46,6 +46,7 @@ class YardSeedsTest : DatabaseTestBase() {
     @Before
     fun createViewModel() = runTest {
         repo = GardenRepository(db, preferences)
+        repo.markAddBedTipSeen()
         seeds = SeedRepository(db, repo.crops, clock)
         bedId = repo.addBed("Bed 1", rowCount = 8, columnCount = 4, placement = BedPlacement(0, 0))
         sungold = seeds.addPacket(draft("Sungold", seedCount = 30))

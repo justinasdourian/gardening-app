@@ -2,7 +2,6 @@ package com.gardeningapp.ui.yard
 
 import androidx.compose.runtime.Immutable
 import com.gardeningapp.data.SeedAmount
-import com.gardeningapp.data.YardCell
 import java.time.LocalDate
 
 /** Everything the yard's sheets and dialogs can ask for, grouped so screens don't take a dozen lambdas. */
@@ -26,9 +25,6 @@ data class YardOverlayCallbacks(
     val onClearConfirm: () -> Unit,
     val onAmountLeftChange: (SeedAmount) -> Unit,
     val onAmountLeftSave: () -> Unit,
-    val onNewBedNameChange: (String) -> Unit,
-    val onNewBedSizeChange: (width: Int, length: Int) -> Unit,
-    val onNewBedConfirm: (near: YardCell) -> Unit,
     val onRenameChange: (String) -> Unit,
     val onRenameConfirm: () -> Unit,
     val onShowSquares: () -> Unit,
@@ -55,9 +51,6 @@ data class YardOverlayCallbacks(
             onClearConfirm = {},
             onAmountLeftChange = {},
             onAmountLeftSave = {},
-            onNewBedNameChange = {},
-            onNewBedSizeChange = { _, _ -> },
-            onNewBedConfirm = {},
             onRenameChange = {},
             onRenameConfirm = {},
             onShowSquares = {},

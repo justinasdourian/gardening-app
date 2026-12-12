@@ -36,6 +36,13 @@ class GardenRepository(
         preferences.edit { it[HAS_SEEN_WELCOME] = true }
     }
 
+    /** Whether the one-time tip about pressing and holding open ground to add a bed has been shown. */
+    val hasSeenAddBedTip: Flow<Boolean> = preferences.data.map { it[HAS_SEEN_ADD_BED_TIP] ?: false }
+
+    suspend fun markAddBedTipSeen() {
+        preferences.edit { it[HAS_SEEN_ADD_BED_TIP] = true }
+    }
+
     /** Active beds, updated live. Archived beds are not on the map. */
     fun observeYard(): Flow<List<Bed>> = beds.observeActive().map { rows -> rows.map { it.toModel() } }
 
@@ -292,6 +299,7 @@ class GardenRepository(
 
     companion object {
         private val HAS_SEEN_WELCOME = booleanPreferencesKey("has_seen_welcome")
+        private val HAS_SEEN_ADD_BED_TIP = booleanPreferencesKey("has_seen_add_bed_tip")
         const val MAX_BEDS = 20
 
         /** Feet per side of a bed. */
