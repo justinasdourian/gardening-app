@@ -4,7 +4,7 @@ Newest first. The designer records each approved design call here, with what was
 
 ## 2026-12-12: Seed inventory
 
-Justin accepted the [seed inventory design](../in-progress/seed-inventory/design/Main.dc.html) on 2026-12-12.
+Justin accepted the [seed inventory design](../shipped/seed-inventory/design/Main.dc.html) on 2026-12-12.
 
 - **Tabs run Seeds, Garden, History**, the order a season runs; Garden still opens first. History's clock icon becomes a garden journal (book and leaf). Rejected: a harvest basket, since harvest isn't tracked yet.
 - **One row per packet** under its crop heading, with variety, year and age, source, and the amount. Rejected: one row per variety with a packet count, which hides the year that tells you a packet is old.

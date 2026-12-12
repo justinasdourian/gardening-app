@@ -1,6 +1,6 @@
 # PRD: Seed inventory
 
-Status: Approved 2026-12-12 with its design and tech spec · Owner: Justin
+Status: Shipped · Owner: Justin
 
 ## Problem
 

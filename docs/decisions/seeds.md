@@ -4,7 +4,7 @@ Seed packets, names, renames and the packet form. Newest first. Each entry recor
 
 ## 2026-12-12: Planting from seeds
 
-Implements PR 5 of the [seed inventory spec](../in-progress/seed-inventory/tech-spec.md).
+Implements PR 5 of the [seed inventory spec](../shipped/seed-inventory/tech-spec.md).
 
 **The pick follows the crop and variety.** `PlantingForm` holds the crop's offered packets and the picked id. Editing the crop or variety drops the pick once either stops matching its packet, so a planting never links a packet it no longer names. Picking fills the variety; tapping the pick again unpicks it and keeps the variety. Editing a planting also offers the packet it is already linked to, even once used up, so the link can be seen and removed.
 
@@ -16,7 +16,7 @@ Implements PR 5 of the [seed inventory spec](../in-progress/seed-inventory/tech-
 
 ## 2026-12-12: Crop sheet and renaming from History details
 
-Implements PR 4c of the [seed inventory spec](../in-progress/seed-inventory/tech-spec.md).
+Implements PR 4c of the [seed inventory spec](../shipped/seed-inventory/tech-spec.md).
 
 **One flow feeds the crop sheet and History details.** `CropRepository.observeCropDetails` returns a crop with its named varieties and what uses them, so the Seeds crop sheet and History details agree on which crops and varieties have packets. Counts include used-up packets and cleared or canceled plantings, the same scope a rename rewrites, so "Changes it on 2 packets and 3 plantings" is the whole truth. Rejected: counting only plantings in the ground, which would hide rows a rename still touches.
 
@@ -28,7 +28,7 @@ Implements PR 4c of the [seed inventory spec](../in-progress/seed-inventory/tech
 
 ## 2026-12-12: Editing a packet's variety
 
-Implements PR 4b of the [seed inventory spec](../in-progress/seed-inventory/tech-spec.md).
+Implements PR 4b of the [seed inventory spec](../shipped/seed-inventory/tech-spec.md).
 
 **The form decides the scope, the repository enforces it.** `PacketFormViewModel` asks "Rename X everywhere, or just this packet?" only when the crop is unchanged, other packets or plantings use the old variety, and the new name isn't a variety the crop already has (that just moves this packet). A change of spelling alone (same `CropNames.key`) calls `updatePacket(renameVarietyEverywhere = true)` without asking, because a "just this packet" save would snap back to the spelling other rows already use. Rejected: always asking, which nags for a typo fix.
 
@@ -36,7 +36,7 @@ Implements PR 4b of the [seed inventory spec](../in-progress/seed-inventory/tech
 
 ## 2026-12-12: Names, renames and variety spelling
 
-Implements PR 2 of the [seed inventory spec](../in-progress/seed-inventory/tech-spec.md).
+Implements PR 2 of the [seed inventory spec](../shipped/seed-inventory/tech-spec.md).
 
 **Names compare by key.** Type-ahead draws on plantings and packets, deduplicated by `CropNames.key`; varieties are filtered in Kotlin because SQLite folds only ASCII case. A variety saves as the crop first spelled it, so "sungold" becomes "Sungold"; fixing a spelling is a rename. Alternative: keep what was typed, rejected because type-ahead would list near-duplicates.
 
@@ -44,7 +44,7 @@ Implements PR 2 of the [seed inventory spec](../in-progress/seed-inventory/tech-
 
 ## 2026-12-12: Seed packets data layer (schema v4)
 
-Implements PR 1 of the [seed inventory spec](../in-progress/seed-inventory/tech-spec.md).
+Implements PR 1 of the [seed inventory spec](../shipped/seed-inventory/tech-spec.md).
 
 **Migration by ALTER.** `seed_packets` is created and `plantings` gains a nullable `seedPacketId` foreign key with `ALTER TABLE ADD COLUMN`; Room accepts it, so no rebuild. The migration test proves it and that the key is enforced.
 

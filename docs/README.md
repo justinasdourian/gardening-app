@@ -30,10 +30,6 @@ One file per area, newest first. Log a decision in the file for the area it chan
 
 An approved feature's docs live on its feature branch in `in-progress/<feature>/`: `prd.md`, `tech-spec.md` and `design/`. None are on `main` right now.
 
-| Feature | Docs |
-| --- | --- |
-| Seed inventory | [PRD](in-progress/seed-inventory/prd.md), [tech spec](in-progress/seed-inventory/tech-spec.md), [design](in-progress/seed-inventory/design/) |
-
 ## Shipped
 
 Specs as approved when each feature was built. Later features may have changed what they describe, so check the decisions files before relying on one.
@@ -43,6 +39,7 @@ Specs as approved when each feature was built. Later features may have changed w
 | V1 bed grid | [PRD](shipped/v1/prd.md) |
 | Multiple beds and the yard map | [PRD](shipped/multi-bed/prd.md), [tech spec](shipped/multi-bed/tech-spec.md), [design](shipped/multi-bed/design/) |
 | Planting history | [PRD](shipped/history/prd.md), [tech spec](shipped/history/tech-spec.md), [design](shipped/history/design/) |
+| Seed inventory | [PRD](shipped/seed-inventory/prd.md), [tech spec](shipped/seed-inventory/tech-spec.md), [design](shipped/seed-inventory/design/) |
 | Trays and copy polish | [design](shipped/copy-form-polish/design/) |
 | Garden Patch restyle | [tech spec](shipped/restyle/tech-spec.md), [design](shipped/restyle/design/) (crop icon source: `CropIcon.dc.html`) |
 | Heirloom rebrand | [tech spec](shipped/heirloom/tech-spec.md), [design](shipped/heirloom/design/) |

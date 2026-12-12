@@ -1,6 +1,6 @@
 # Tech spec: Seed inventory
 
-Status: Approved 2026-12-12 · Owner: Justin
+Status: Shipped · Owner: Justin
 
 ## Summary
 
