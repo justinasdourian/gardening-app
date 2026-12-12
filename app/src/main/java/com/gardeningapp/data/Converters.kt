@@ -10,4 +10,11 @@ class Converters {
 
     @TypeConverter
     fun textToLocalDate(text: String?): LocalDate? = text?.let(LocalDate::parse)
+
+    @TypeConverter
+    fun seedAmountToText(amount: SeedAmount?): String? = amount?.stored
+
+    @TypeConverter
+    fun textToSeedAmount(text: String?): SeedAmount? =
+        text?.let { stored -> SeedAmount.entries.first { it.stored == stored } }
 }

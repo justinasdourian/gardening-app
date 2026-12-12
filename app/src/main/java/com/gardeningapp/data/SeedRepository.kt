@@ -1,0 +1,125 @@
+package com.gardeningapp.data
+
+import androidx.room.withTransaction
+import com.gardeningapp.data.dao.PacketWithCropName
+import com.gardeningapp.data.entity.SeedPacketEntity
+import java.time.Clock
+import java.time.LocalDate
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
+
+/**
+ * Seed packets and the link from a planting to its packet. Invalid input throws [IllegalArgumentException].
+ * [clock] bounds a packet's year to 1900 through next year.
+ */
+class SeedRepository(
+    private val db: GardenDatabase,
+    private val cropRepository: CropRepository,
+    private val clock: Clock = Clock.systemDefaultZone(),
+) {
+    private val packets = db.seedPacketDao()
+
+    /** Every packet, used-up ones included, grouped by crop name, updated live. */
+    fun observePackets(): Flow<List<SeedPacket>> = packets.observeAll().map { rows -> rows.map { it.toModel() } }
+
+    /** A packet and what was planted from it by [today], or null once the packet is deleted. */
+    fun observePacketDetails(id: Long, today: LocalDate): Flow<PacketDetails?> =
+        combine(packets.observeWithCropName(id), packets.observePlantedFrom(id, today)) { packet, planted ->
+            packet?.let { PacketDetails(it.toModel(), planted.map { row -> row.toEntry() }) }
+        }
+
+    /** Adds a packet, creating its crop if it's new. Returns the packet's id. */
+    suspend fun addPacket(draft: PacketDraft): Long = db.withTransaction {
+        val crop = cropRepository.getOrCreate(draft.cropName)
+        packets.insert(draft.toEntity(id = 0, cropId = crop.id))
+    }
+
+    /**
+     * Saves edits to a packet.
+     *
+     * @throws PacketCropLockedException when the crop changed and plantings are linked to the packet.
+     */
+    suspend fun updatePacket(id: Long, draft: PacketDraft, renameVarietyEverywhere: Boolean = false) =
+        db.withTransaction {
+            require(!renameVarietyEverywhere) { "Renaming a variety everywhere isn't supported yet" }
+            val existing = requirePacket(id)
+            val crop = cropRepository.getOrCreate(draft.cropName)
+            if (crop.id != existing.cropId && packets.countLinked(id) > 0) throw PacketCropLockedException(id)
+            packets.update(draft.toEntity(id = id, cropId = crop.id).copy(amountPromptedOn = existing.amountPromptedOn))
+        }
+
+    suspend fun setAmount(id: Long, amount: SeedAmount) = db.withTransaction {
+        packets.update(requirePacket(id).copy(amount = amount))
+    }
+
+    /**
+     * Deletes a packet. Planned and canceled plantings that point to it are unlinked first.
+     *
+     * @throws PacketPlantedFromException when anything planted from it is in the ground by [today].
+     */
+    suspend fun deletePacket(id: Long, today: LocalDate) = db.withTransaction {
+        requirePacket(id)
+        if (packets.countPlantedFrom(id, today) > 0) throw PacketPlantedFromException(id)
+        packets.unlinkPlantings(id)
+        packets.delete(id)
+    }
+
+    /** [cropName]'s packets that aren't used up, newest year first. Empty for an unknown crop. */
+    suspend fun packetsFor(cropName: String): List<SeedPacket> {
+        val crop = db.cropDao().findByNormalizedName(CropNames.key(cropName)) ?: return emptyList()
+        return packets.getUsableForCrop(crop.id).map { it.toModel() }
+    }
+
+    /**
+     * Whether to ask "How much is left?" about a packet. Returns true and records [today] if it hasn't been
+     * asked today; false after that, and false for a packet that no longer exists.
+     */
+    suspend fun claimAmountPrompt(id: Long, today: LocalDate): Boolean = db.withTransaction {
+        val packet = packets.getById(id) ?: return@withTransaction false
+        if (packet.amountPromptedOn == today) return@withTransaction false
+        packets.update(packet.copy(amountPromptedOn = today))
+        true
+    }
+
+    private suspend fun requirePacket(id: Long): SeedPacketEntity =
+        requireNotNull(packets.getById(id)) { "No packet with id $id" }
+
+    private fun PacketDraft.toEntity(id: Long, cropId: Long): SeedPacketEntity {
+        val maxYear = LocalDate.now(clock).year + 1
+        require(year == null || year in MIN_YEAR..maxYear) { "Year must be $MIN_YEAR to $maxYear" }
+        require(seedCount == null || seedCount in SEED_COUNT_RANGE) { "Seed count must be in $SEED_COUNT_RANGE" }
+        val cleanSource = CropNames.cleanVariety(source)
+        require(cleanSource == null || cleanSource.length <= MAX_SOURCE_LENGTH) {
+            "Source can't be longer than $MAX_SOURCE_LENGTH characters"
+        }
+        return SeedPacketEntity(
+            id = id,
+            cropId = cropId,
+            variety = CropNames.cleanVariety(variety),
+            year = year,
+            amount = amount,
+            seedCount = seedCount,
+            source = cleanSource,
+            notes = cleanNotes(notes),
+        )
+    }
+
+    companion object {
+        const val MIN_YEAR = 1900
+        val SEED_COUNT_RANGE = 1..100_000
+        const val MAX_SOURCE_LENGTH = 100
+    }
+}
+
+private fun PacketWithCropName.toModel() = SeedPacket(
+    id = packet.id,
+    cropId = packet.cropId,
+    cropName = cropName,
+    variety = packet.variety,
+    year = packet.year,
+    amount = packet.amount,
+    seedCount = packet.seedCount,
+    source = packet.source,
+    notes = packet.notes,
+)

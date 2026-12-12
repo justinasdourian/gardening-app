@@ -9,17 +9,19 @@ import androidx.room.migration.Migration
 import com.gardeningapp.data.dao.BedDao
 import com.gardeningapp.data.dao.CropDao
 import com.gardeningapp.data.dao.PlantingDao
+import com.gardeningapp.data.dao.SeedPacketDao
 import com.gardeningapp.data.entity.BedEntity
 import com.gardeningapp.data.entity.CropEntity
 import com.gardeningapp.data.entity.PlantingEntity
+import com.gardeningapp.data.entity.SeedPacketEntity
 
 /**
  * The app's local database. Every schema version bump needs a [Migration] in [MIGRATIONS]
  * and a migration test. Never add a destructive fallback; see docs/decisions/data.md.
  */
 @Database(
-    entities = [BedEntity::class, CropEntity::class, PlantingEntity::class],
-    version = 3,
+    entities = [BedEntity::class, CropEntity::class, PlantingEntity::class, SeedPacketEntity::class],
+    version = 4,
     exportSchema = true,
 )
 @TypeConverters(Converters::class)
@@ -27,12 +29,13 @@ abstract class GardenDatabase : RoomDatabase() {
     abstract fun bedDao(): BedDao
     abstract fun cropDao(): CropDao
     abstract fun plantingDao(): PlantingDao
+    abstract fun seedPacketDao(): SeedPacketDao
 
     companion object {
         const val NAME = "garden.db"
 
         /** All schema migrations, oldest first. */
-        val MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3)
+        val MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
 
         fun build(context: Context): GardenDatabase =
             Room.databaseBuilder(context.applicationContext, GardenDatabase::class.java, NAME)

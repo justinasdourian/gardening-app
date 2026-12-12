@@ -97,7 +97,7 @@ class GardenRepositoryTest : DatabaseTestBase() {
         plant(column = 2, crop = "TOMATO")
 
         assertEquals(setOf("Tomato"), activePlantings().map { it.cropName }.toSet())
-        assertEquals(listOf("Tomato"), repo.suggestCropNames("to"))
+        assertEquals(listOf("Tomato"), repo.crops.suggestCropNames("to"))
     }
 
     @Test
@@ -105,12 +105,20 @@ class GardenRepositoryTest : DatabaseTestBase() {
         val typo = plant(column = 0, crop = "Tomatillo")
         plant(column = 1, crop = "Tomato")
         plant(column = 2, crop = "Basil")
-        assertEquals(listOf("Tomatillo", "Tomato"), repo.suggestCropNames("TOM"))
+        assertEquals(listOf("Tomatillo", "Tomato"), repo.crops.suggestCropNames("TOM"))
 
-        repo.updatePlanting(typo, cropName = "Thyme", variety = null, plantCount = 1, plantedDate = april, notes = null)
+        repo.updatePlanting(
+            typo,
+            cropName = "Thyme",
+            variety = null,
+            plantCount = 1,
+            plantedDate = april,
+            notes = null,
+            seedPacketId = null,
+        )
 
-        assertEquals(listOf("Tomato"), repo.suggestCropNames("tom"))
-        assertTrue(repo.suggestCropNames("%").isEmpty())
+        assertEquals(listOf("Tomato"), repo.crops.suggestCropNames("tom"))
+        assertTrue(repo.crops.suggestCropNames("%").isEmpty())
     }
 
     @Test
@@ -120,9 +128,9 @@ class GardenRepositoryTest : DatabaseTestBase() {
         plant(column = 2, crop = "Tomato", variety = "Sungold")
         plant(column = 3, crop = "Pepper", variety = "Carmen")
 
-        assertEquals(2, repo.suggestVarieties("TOMATO", prefix = "").size)
-        assertEquals(listOf("Sungold"), repo.suggestVarieties("Tomato", prefix = "sun"))
-        assertTrue(repo.suggestVarieties("Squash", prefix = "").isEmpty())
+        assertEquals(2, repo.crops.suggestVarieties("TOMATO", prefix = "").size)
+        assertEquals(listOf("Sungold"), repo.crops.suggestVarieties("Tomato", prefix = "sun"))
+        assertTrue(repo.crops.suggestVarieties("Squash", prefix = "").isEmpty())
     }
 
     @Test
@@ -136,6 +144,7 @@ class GardenRepositoryTest : DatabaseTestBase() {
             plantCount = 16,
             plantedDate = april,
             notes = null,
+            seedPacketId = null,
         )
 
         val planting = repo.getPlanting(id)!!
