@@ -26,5 +26,4 @@ Ideas that are out of scope for now. Nothing here is committed. Roughly ordered 
 - **Bed history.** Look back at everything a bed has held, including archived beds. Planting history is about the plant, not the bed (decided 2026-12-06).
 - **Backfill past plantings.** Log plantings from before the app. Not in the planting history release (decided 2026-12-06).
 - **Edit past plantings.** Fix a cleared planting's crop, variety or dates, or delete one entered by mistake. The planting history release only lets notes change after clearing.
-- **Heirloom-dev pre-release app.** A separate debug/testing build with its own applicationId, name and icon, so the release app Justin uses daily stays isolated from testing while builds can still go on the Pixel (decided 2026-12-11). Until then, testing uses the emulator.
 - **Fancier icons for heirloom plants.** Heirloom plant types get a fancier animation or icon in the garden. A fun nice-to-have that shows the app's personality (added 2026-12-11).
