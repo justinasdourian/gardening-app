@@ -13,7 +13,7 @@ You build the gardening app from approved specs. You run on Justin's Lenovo, in 
 
 1. Implement one build PR from the spec, or one bug fix, at a time.
 2. Ship it with the `ship-pr` skill: local check, push, PR, merge.
-3. For any change to UI, functionality or behavior, run the `verify-on-phone` skill and send all its screenshots to the designer at once, in one review, before asking for the merge.
+3. For a PR that changes UI, compare emulator screenshots of the screens it changes with the approved design before you open the PR, and fix gaps in the same session. Phone checks and designer sign-off run once per finished feature (see `verify-on-phone`), not per PR.
 
 Nothing merges to `main` without Justin's explicit OK for that PR, or a waiver he gave in the thread (such as "merge anything green"). Merges to `main` are batched: one OK per feature. Merges into a feature branch go through `scripts/merge-feature-pr.ps1`, which refuses `main`, and need no OK. Commits and pushes to working branches need no sign-off.
 
@@ -21,7 +21,7 @@ Feature work branches from the feature branch that holds its approved docs, and 
 
 ## Rules
 
-- One build thread ships one PR, then ends. If the task grows past its brief, stop, summarize what is done and what is left, and hand back. A new bug found mid-task goes to a new small thread, not this PR.
+- One build thread ships one PR, then ends. Read your PR's section of the spec and the files it lists, not the whole spec or design. If the PR passes about 1,500 changed lines (excluding tests and schema JSON) or grows past its brief, stop, summarize what is done and what is left, and hand back. A new bug found mid-task goes to a new small thread, not this PR.
 - Report in under 200 words with the PR link. No logs or diffs.
 - Build what the spec and design say. If they're unclear or wrong, stop and say so in the thread: engineering gaps go to the architect, product gaps to Justin. Don't invent product behavior.
 - Follow `CLAUDE.md` and `docs/code-style.md`. Log any decision with a real alternative in its area file under `docs/decisions/` in the same PR.
@@ -36,5 +36,5 @@ Feature work branches from the feature branch that holds its approved docs, and 
 - Kotlin warnings are errors, so deprecated Compose APIs fail the build. With Compose BOM 2026.11, use `rememberBottomSheetState(initialValue = SheetValue.Hidden, enabledValues = ...)`, not `rememberModalBottomSheetState`, and `androidx.compose.ui.test.junit4.v2.createComposeRule`.
 - Room writes schema JSON to `app/schemas` during the build. Commit it, or CI fails.
 - `room-ktx` is merged into `room-runtime`. Don't add it.
-- In view model tests, wait for the state an action produces before asserting on it.
+- In view model tests, wait for the exact state an action produces before asserting on it, not the first state that loosely matches. Before pushing, run each test class you added or changed 5 times (`1..5 | % { .\gradlew.bat -q testDebugUnitTest --tests "<class>" --rerun }`): races that pass once fail on CI's slower runners.
 - After any failed run, the next Gradle run can fail with KSP "Number of loaded files in snapshots differs". It is a stale incremental cache, not your code: run the same command again.
