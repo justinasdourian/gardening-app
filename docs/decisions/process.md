@@ -2,6 +2,15 @@
 
 How features are split, built, checked and reviewed. Newest first. Each entry records what we decided and why, so we don't relitigate it. Other areas: [decisions index](README.md).
 
+## 2026-12-14: Copywriter role
+
+A fifth role, `copywriter`, owns every word the gardener reads, working from `docs/voice.md` and `docs/personas/`. Justin approved it with two calls:
+
+- **It runs as a subagent** inside designer and architect threads: it rewrites a design proposal's copy and writes each tech spec's strings table. It gets its own thread only for copy audits and store or release copy. Alternative: its own thread every time, rejected as an extra brief and session for routine copy.
+- **Copy sign-off gates the merge to `main`**, in the designer's end-of-feature pass, from the same screenshots plus the `strings.xml` diff. Alternative: advisory only, rejected because that pass is the only point where real strings meet real screens.
+
+The designer no longer owns copy. Builders paste strings from the spec and send any missing string to the copywriter.
+
 ## 2026-12-12: Fewer build PRs, one phone and design pass per feature
 
 The seed inventory build used close to half a week's usage. It planned 6 build PRs and shipped 10, each in a fresh session that reloaded the rules, spec and code, ran the check, watched CI and merged. Most UI PRs also got their own phone screenshots and design review, some of screens the PR never touched. Flaky view model tests turned the feature branch red twice, and one PR merged before its CI finished. Justin approved these changes:

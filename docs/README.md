@@ -25,7 +25,7 @@ One file per area, newest first. Log a decision in the file for the area it chan
 | [decisions/yard-map.md](decisions/yard-map.md) | Map rendering, gestures, editing and removing beds (8 KB) |
 | [decisions/screens.md](decisions/screens.md) | App shell, bed grid, forms, notes, History (8 KB) |
 | [decisions/theme.md](decisions/theme.md) | How the theme and brand are built (6 KB) |
-| [decisions/process.md](decisions/process.md) | Build PR size, phone checks and review gates (2 KB) |
+| [decisions/process.md](decisions/process.md) | Build PR size, phone checks, review gates, the copywriter role (3 KB) |
 | [decisions/project.md](decisions/project.md) | Stack, conventions, CI, signing, releases, roles, docs layout (6 KB) |
 | [decisions/design.md](decisions/design.md) | Approved design calls for the map, screens and restyle (7 KB) |
 | [decisions/identity.md](decisions/identity.md) | Brand name, voice, mark, palette and the design system's look (5 KB) |
@@ -55,7 +55,7 @@ Design sources (`*.dc.html`) run 5 to 50 KB each. Open one only to port a drawin
 | Path | What it holds |
 | --- | --- |
 | `CLAUDE.md` | Rules for every session, and where things go |
-| `.claude/agents/` | Roles: designer, architect, builder, organizer |
+| `.claude/agents/` | Roles: designer, copywriter, architect, builder, organizer |
 | `.claude/skills/` | Repeatable jobs: design-proposal, tech-spec, ship-pr, verify-on-phone |
 | `scripts/check.ps1` | The quiet local build check |
 | `scripts/merge-feature-pr.ps1` | Merges a PR into a feature branch, never `main` |
