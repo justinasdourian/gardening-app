@@ -10,6 +10,6 @@ Each file is a log for one area, newest first. Every entry says what we decided,
 - [process.md](process.md): how features are split into build PRs, checked on the phone and reviewed
 - [project.md](project.md): stack, code conventions, CI, signing, releases, license, roles, docs layout
 - [design.md](design.md): approved design calls for the map, screens and restyle, logged by the designer
-- [identity.md](identity.md): brand name, mark, palette and the design system's look, logged by the designer
+- [identity.md](identity.md): brand name, voice, mark, palette and the design system's look, logged by the designer
 
 A new entry goes at the top of its area's file as `## YYYY-MM-DD: Title`. If no area fits, or a file passes 10 KB, the organizer adds or splits a file.

@@ -6,6 +6,8 @@ Load only what the task needs. Sizes are approximate, so you can judge the cost 
 
 | File | What it holds | When to read it |
 | --- | --- | --- |
+| [persona.md](persona.md) | Tess, the core user every role designs for (3 KB) | Any product, design, spec or copy work |
+| [voice.md](voice.md) | How the app's copy sounds: principles, words, mechanics, brand promise (5 KB) | Writing or reviewing any user-facing text |
 | [code-style.md](code-style.md) | Glossary, naming, structure, CI checks (7 KB) | Always loaded through `CLAUDE.md` |
 | [design-system.md](design-system.md) | Heirloom colors, type, icons, components, brand rules (9 KB) | Any UI or brand work |
 | [backlog.md](backlog.md) | Ideas out of scope for now, synced from the backlog doc (4 KB) | Planning the next feature |
@@ -25,7 +27,7 @@ One file per area, newest first. Log a decision in the file for the area it chan
 | [decisions/process.md](decisions/process.md) | Build PR size, phone checks and review gates (2 KB) |
 | [decisions/project.md](decisions/project.md) | Stack, conventions, CI, signing, releases, roles, docs layout (6 KB) |
 | [decisions/design.md](decisions/design.md) | Approved design calls for the map, screens and restyle (7 KB) |
-| [decisions/identity.md](decisions/identity.md) | Brand name, mark, palette and the design system's look (4 KB) |
+| [decisions/identity.md](decisions/identity.md) | Brand name, voice, mark, palette and the design system's look (5 KB) |
 
 ## In progress
 
