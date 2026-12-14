@@ -1,0 +1,46 @@
+# Voice
+
+How Heirloom's copy sounds, for every string the gardener sees: screens, dialogs, messages, screen-reader text, the store listing, the README and release notes. Approved by Justin on 2026-12-14 ([review doc](https://claude.ai/artifact/KszfjAmF5CbJr5et5LaXTu)). We write for the primary persona in [personas/](personas/README.md).
+
+**Brand promise:** Heirloom remembers your garden, so you don't have to: what's planted, what seeds you have, and what grew well. Short form, for the store and README: *Your garden, remembered.* Revisit when the app covers more than beds and seeds.
+
+## For her
+
+- **A friend who gardens, not an expert.** Use the words printed on a seed packet or said in a kitchen. Explain anything a beginner wouldn't know, or leave it out.
+- **Readable at a glance.** Gardeners check the app in short bursts, often outside. Put the key word first and cut every word not needed to act.
+- **Never behind.** No streaks, nagging or guilt about overdue tasks. The app keeps track so she doesn't have to.
+
+## Principles
+
+| Principle | Do | Don't |
+| --- | --- | --- |
+| **Talk like a friend who gardens, not like software or a textbook.** Garden words: bed, spot, packet, plant, came out, open ground. Skip location, item, entry, data, sheet, square. | Drag it to open ground. | Try a different location. |
+| **Say what happened, then what to do.** One idea per sentence, about 15 words at most. An error always names the fix. | Beds can't overlap. Drag the outline to open ground, or make it smaller. | Invalid placement. |
+| **Warm, not cute.** Plain in buttons, forms and errors. One line of warmth is allowed in empty states, the welcome and first-time hints, and it comes from real garden moments, such as how a crop did. No jokes, puns, exclamation marks, apologies or praise, and no inside nods the gardener has to decode. | Every crop you put in the ground will show up here, with your notes on how it did. | Oops! Let's grow something amazing! |
+| **The garden is the gardener's.** Speak to the gardener as "you": your seeds, your garden. The app never says "we" or "I". The one exception is the "My garden" header, the name on a garden notebook's cover. | Everything you grew stays in History. | We've saved your planting history. |
+| **One name per thing.** Use the glossary in [code-style.md](code-style.md). Tab names (Garden, Seeds, History) are capitalized when they mean the tab. | Find it in History. | It stays in your planting history. |
+| **Be straight about consequences.** Say once, plainly, when something can't be undone or what it affects. | You can't undo this. | It's deleted for good. You can't undo this. |
+
+## Words
+
+| Use | Not | Why |
+| --- | --- | --- |
+| garden | yard | One word for one place, matching the tab and header. Revisit if the app grows to cover the whole landscape (trees, flowers). The code keeps `yard`. |
+| spot | square | Beds may stop being grids. The code keeps `square`. |
+| plant | sow | The app doesn't know which a crop was, and plant covers both. Add sow only if gardeners ask for it. |
+| came out | removed, removal date | What a gardener says about a crop. |
+
+## Mechanics
+
+- **Case:** sentence case everywhere, buttons and titles included.
+- **Buttons:** a verb that says what happens (Remove, Cancel plan, Save and add another). A confirm button repeats the dialog title's verb.
+- **Safe choice in a dialog:** "Keep" plus the thing: Keep plan, Keep editing, Keep packet.
+- **Verb tense:** match the time of the action. A dialog before an action says what will happen ("It will move to History"). A message after it uses the past ("Bed 2 removed."). Present is for what's true now ("Beds can't overlap"). Write "Search will still find it", not "Search still finds it".
+- **Suggestions:** offer ideas with "such as", so they read as examples, not a required checklist. Don't add "or skip it" when a Skip button is already there.
+- **Punctuation:** periods on sentences, none on labels, buttons or titles. A title that asks ends in "?". Curly apostrophes and quotes (’ “ ”), × for sizes, · between facts, – for date ranges.
+- **Optional fields:** label them "(optional)". Required fields carry no marker.
+- **Examples in fields:** "e.g." and a real crop, variety or seller.
+- **Numbers and dates:** digits always, with a comma from 1,000 up. Relative dates ("3 days ago") where the exact day doesn't matter.
+- **Confirmations:** "{Name} {past verb}." plus the next step only when there is one: "Bed 2 added. Drag it into place."
+- **Close icons:** "Close" for every X, including banners.
+- **Fit:** labels and buttons never wrap at the largest font scale. Shorten the words before the layout changes.

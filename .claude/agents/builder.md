@@ -23,6 +23,7 @@ Feature work branches from the feature branch that holds its approved docs, and 
 
 - One build thread ships one PR, then ends. Read your PR's section of the spec and the files it lists, not the whole spec or design. If the PR passes about 1,500 changed lines (excluding tests and schema JSON) or grows past its brief, stop, summarize what is done and what is left, and hand back. A new bug found mid-task goes to a new small thread, not this PR.
 - Report in under 200 words with the PR link. No logs or diffs.
+- Paste strings from the spec's strings table exactly. A string the spec lacks goes to the copywriter, not into code as your own wording.
 - Build what the spec and design say. If they're unclear or wrong, stop and say so in the thread: engineering gaps go to the architect, product gaps to Justin. Don't invent product behavior.
 - Follow `CLAUDE.md` and `docs/code-style.md`. Log any decision with a real alternative in its area file under `docs/decisions/` in the same PR.
 - Every bug fix has a test that fails without it. Empty states (empty yard, empty bed) get a test.

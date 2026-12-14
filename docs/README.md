@@ -6,6 +6,9 @@ Load only what the task needs. Sizes are approximate, so you can judge the cost 
 
 | File | What it holds | When to read it |
 | --- | --- | --- |
+| [personas/](personas/README.md) | Who we build for, and which persona is primary (1 KB) | Start here for product, design, spec or copy work |
+| [personas/home-gardener.md](personas/home-gardener.md) | The primary persona: an amateur home gardener (3 KB) | After the personas index |
+| [voice.md](voice.md) | How the app's copy sounds: principles, words, mechanics, brand promise (5 KB) | Writing or reviewing any user-facing text |
 | [code-style.md](code-style.md) | Glossary, naming, structure, CI checks (7 KB) | Always loaded through `CLAUDE.md` |
 | [design-system.md](design-system.md) | Heirloom colors, type, icons, components, brand rules (9 KB) | Any UI or brand work |
 | [backlog.md](backlog.md) | Ideas out of scope for now, synced from the backlog doc (4 KB) | Planning the next feature |
@@ -22,10 +25,10 @@ One file per area, newest first. Log a decision in the file for the area it chan
 | [decisions/yard-map.md](decisions/yard-map.md) | Map rendering, gestures, editing and removing beds (8 KB) |
 | [decisions/screens.md](decisions/screens.md) | App shell, bed grid, forms, notes, History (8 KB) |
 | [decisions/theme.md](decisions/theme.md) | How the theme and brand are built (6 KB) |
-| [decisions/process.md](decisions/process.md) | Build PR size, phone checks and review gates (2 KB) |
+| [decisions/process.md](decisions/process.md) | Build PR size, phone checks, review gates, the copywriter role (3 KB) |
 | [decisions/project.md](decisions/project.md) | Stack, conventions, CI, signing, releases, roles, docs layout (6 KB) |
 | [decisions/design.md](decisions/design.md) | Approved design calls for the map, screens and restyle (7 KB) |
-| [decisions/identity.md](decisions/identity.md) | Brand name, mark, palette and the design system's look (4 KB) |
+| [decisions/identity.md](decisions/identity.md) | Brand name, voice, mark, palette and the design system's look (5 KB) |
 
 ## In progress
 
@@ -52,7 +55,7 @@ Design sources (`*.dc.html`) run 5 to 50 KB each. Open one only to port a drawin
 | Path | What it holds |
 | --- | --- |
 | `CLAUDE.md` | Rules for every session, and where things go |
-| `.claude/agents/` | Roles: designer, architect, builder, organizer |
+| `.claude/agents/` | Roles: designer, copywriter, architect, builder, organizer |
 | `.claude/skills/` | Repeatable jobs: design-proposal, tech-spec, ship-pr, verify-on-phone |
 | `scripts/check.ps1` | The quiet local build check |
 | `scripts/merge-feature-pr.ps1` | Merges a PR into a feature branch, never `main` |
