@@ -49,7 +49,7 @@ class RenameDialogTest {
     fun `the dialog says what it changes and starts with Rename off`() {
         show()
 
-        composeRule.onNodeWithText("Changes it on 2 packets, History included.").assertIsDisplayed()
+        composeRule.onNodeWithText("This will change it on 2 packets, History included.").assertIsDisplayed()
         composeRule.onNodeWithText("Rename").assertIsNotEnabled()
     }
 

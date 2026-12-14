@@ -11,12 +11,12 @@
         <item quantity="other">%d beds</item>
     </plurals>
     <plurals name="yard_planted_count">
-        <item quantity="one">%d planted</item>
-        <item quantity="other">%d planted</item>
+        <item quantity="one">%,d planted</item>
+        <item quantity="other">%,d planted</item>
     </plurals>
     <plurals name="yard_planned_count">
-        <item quantity="one">%d planned</item>
-        <item quantity="other">%d planned</item>
+        <item quantity="one">%,d planned</item>
+        <item quantity="other">%,d planned</item>
     </plurals>
     <plurals name="yard_bed_description">
         <item quantity="one">%1$s, %2$d by %3$d feet, %4$d crop</item>
@@ -24,13 +24,13 @@
     </plurals>
     <string name="yard_fit_all">Fit all beds</string>
     <string name="yard_add_bed_action">Add a bed</string>
-    <string name="yard_empty_title">Start your yard</string>
-    <string name="yard_empty_body">Add each bed in your garden, then drag it to where it sits in your yard.</string>
+    <string name="yard_empty_title">Start your garden</string>
+    <string name="yard_empty_body">Add each bed, then drag it to where it sits in your garden.</string>
     <string name="yard_empty_action">Add your first bed</string>
 
     <!-- Edit bed -->
     <string name="edit_title">Edit bed</string>
-    <string name="edit_hint">Drag the bed to where it sits in your yard.</string>
+    <string name="edit_hint">Drag the bed to where it sits in your garden.</string>
     <string name="done">Done</string>
     <string name="tray_rotate">Rotate</string>
     <string name="tray_rename">Rename</string>
@@ -38,44 +38,44 @@
     <string name="tray_remove">Remove</string>
     <string name="tray_empty">Nothing planted yet</string>
     <plurals name="tray_planted">
-        <item quantity="one">%d planted</item>
-        <item quantity="other">%d planted</item>
+        <item quantity="one">%,d planted</item>
+        <item quantity="other">%,d planted</item>
     </plurals>
     <string name="rename_title">Rename bed</string>
-    <string name="rename_body">Pick a name you\'ll recognize, like Back fence.</string>
+    <string name="rename_body">Pick a name you’ll recognize, such as Back fence.</string>
     <string name="rename_save">Save</string>
     <string name="message_add_bed_tip">To add a bed, press and hold open ground.</string>
     <string name="message_bed_added">%1$s added. Drag it into place.</string>
-    <string name="message_bed_overlap">Beds can\'t overlap. Try a different location.</string>
+    <string name="message_bed_overlap">Beds can’t overlap. Drag it to open ground.</string>
     <string name="message_bed_removed">%1$s removed.</string>
-    <string name="message_bed_archived">%1$s removed. Its planting history is kept.</string>
+    <string name="message_bed_archived">%1$s removed. What you grew there is still in History.</string>
     <string name="message_no_room_to_rotate">No room to rotate here. Try moving the bed first.</string>
 
     <!-- Remove bed -->
     <string name="remove_title">Remove %1$s?</string>
-    <string name="remove_body_delete">Nothing has grown here yet, so the bed will be deleted. You can\'t undo this.</string>
-    <string name="remove_body_archive">It comes off your yard map. Everything it grew stays in your planting history. You can\'t undo this.</string>
+    <string name="remove_body_delete">Nothing has grown in this bed yet, so it will be deleted. You can’t undo this.</string>
+    <string name="remove_body_archive">It will come off your map. Everything you grew in it will stay in History. You can’t undo this.</string>
     <string name="remove_confirm">Remove</string>
     <string name="blocked_title">Clear %1$s first</string>
     <plurals name="blocked_body">
-        <item quantity="one">%1$d square still has something growing. Clear it, then try again.</item>
-        <item quantity="other">%1$d squares still have something growing. Clear each one, then try again.</item>
+        <item quantity="one">%1$d spot still has something growing. Clear it, then try again.</item>
+        <item quantity="other">%1$d spots still have something growing. Clear each one, then try again.</item>
     </plurals>
     <plurals name="blocked_body_planned">
-        <item quantity="one">%1$d square still has something growing or planned. Clear it, then try again.</item>
-        <item quantity="other">%1$d squares still have something growing or planned. Clear each one, then try again.</item>
+        <item quantity="one">%1$d spot still has something growing or planned. Clear it, then try again.</item>
+        <item quantity="other">%1$d spots still have something growing or planned. Clear each one, then try again.</item>
     </plurals>
-    <string name="blocked_show_squares">Show squares</string>
+    <string name="blocked_show_squares">Show spots</string>
     <plurals name="highlight_remaining">
-        <item quantity="one">Clear %1$d more square in %2$s to remove it.</item>
-        <item quantity="other">Clear %1$d more squares in %2$s to remove it.</item>
+        <item quantity="one">Clear %1$d more spot in %2$s to remove it.</item>
+        <item quantity="other">Clear %1$d more spots in %2$s to remove it.</item>
     </plurals>
     <string name="highlight_empty">%1$s is empty. You can remove it now.</string>
-    <string name="dismiss">Dismiss</string>
-    <string name="full_title">Your yard is full</string>
+    <string name="dismiss">Close</string>
+    <string name="full_title">Your garden is full</string>
     <plurals name="full_body">
-        <item quantity="one">A yard holds up to %1$d bed. Remove a bed to add another.</item>
-        <item quantity="other">A yard holds up to %1$d beds. Remove a bed to add another.</item>
+        <item quantity="one">Your garden holds up to %1$d bed. Remove one to add another.</item>
+        <item quantity="other">Your garden holds up to %1$d beds. Remove one to add another.</item>
     </plurals>
 
     <!-- Add bed -->
@@ -87,8 +87,8 @@
     <string name="add_bed_wider">Wider</string>
     <string name="add_bed_shorter">Shorter</string>
     <string name="add_bed_longer">Longer</string>
-    <string name="add_bed_note">Drag the outline to move it. 1 to 10 ft per side. A bed\'s size can\'t be changed later.</string>
-    <string name="add_bed_overlap">Beds can\'t overlap. Drag the outline to open ground, or make it smaller.</string>
+    <string name="add_bed_note">Drag the outline to move it. 1 to 10 ft per side. A bed’s size can’t be changed later.</string>
+    <string name="add_bed_overlap">Beds can’t overlap. Drag the outline to open ground, or make it smaller.</string>
     <string name="add_bed_confirm">Add %1$s here</string>
 
     <!-- Planting details -->
@@ -97,12 +97,12 @@
     <string name="details_planted">Planted</string>
     <string name="details_planted_on">Planted %1$s</string>
     <string name="details_planned_for">Planned for %1$s</string>
-    <string name="details_clear">Clear square</string>
+    <string name="details_clear">Clear spot</string>
     <string name="details_cancel_plan">Cancel plan</string>
     <string name="details_edit">Edit</string>
     <plurals name="plant_count">
-        <item quantity="one">%d plant</item>
-        <item quantity="other">%d plants</item>
+        <item quantity="one">%,d plant</item>
+        <item quantity="other">%,d plants</item>
     </plurals>
 
     <!-- How far a date is from today -->
@@ -110,16 +110,16 @@
     <string name="date_yesterday">Yesterday</string>
     <string name="date_tomorrow">Tomorrow</string>
     <plurals name="date_days_ago">
-        <item quantity="one">%d day ago</item>
-        <item quantity="other">%d days ago</item>
+        <item quantity="one">%,d day ago</item>
+        <item quantity="other">%,d days ago</item>
     </plurals>
     <plurals name="date_in_days">
-        <item quantity="one">In %d day</item>
-        <item quantity="other">In %d days</item>
+        <item quantity="one">In %,d day</item>
+        <item quantity="other">In %,d days</item>
     </plurals>
 
     <!-- Planting form -->
-    <string name="form_title_plant">What\'s planted here?</string>
+    <string name="form_title_plant">What’s planted here?</string>
     <string name="form_title_edit">Edit planting</string>
     <string name="form_crop">Crop</string>
     <string name="form_crop_placeholder">e.g. Tomato</string>
@@ -133,16 +133,16 @@
     <string name="form_planting_date">Planting date</string>
     <string name="form_date_planned_tomorrow">Planned · tomorrow</string>
     <plurals name="form_date_planned">
-        <item quantity="one">Planned · in %d day</item>
-        <item quantity="other">Planned · in %d days</item>
+        <item quantity="one">Planned · in %,d day</item>
+        <item quantity="other">Planned · in %,d days</item>
     </plurals>
     <string name="form_save">Save</string>
     <plurals name="form_crop_packets">
-        <item quantity="one">%d packet</item>
-        <item quantity="other">%d packets</item>
+        <item quantity="one">%,d packet</item>
+        <item quantity="other">%,d packets</item>
     </plurals>
     <string name="form_from_seeds">From your seeds</string>
-    <string name="form_from_seeds_hint">Pick the packet you’re sowing from, or skip it.</string>
+    <string name="form_from_seeds_hint">Pick the packet you’re planting from.</string>
     <string name="form_packet_meta">%1$s · %2$s</string>
     <string name="form_packet_title">%1$s · %2$s</string>
     <string name="form_packet_amount_estimate">%1$s, %2$s</string>
@@ -151,12 +151,12 @@
     <string name="amount_left_skip">Skip</string>
 
     <!-- Clear square -->
-    <string name="clear_title">Clear this square?</string>
-    <string name="clear_body">When did the %1$s come out? It moves to History with your notes.</string>
-    <string name="clear_removal_date">Removal date</string>
+    <string name="clear_title">Clear this spot?</string>
+    <string name="clear_body">When did the %1$s come out? It will move to History with your notes.</string>
+    <string name="clear_removal_date">Came out</string>
     <plurals name="clear_date_hint">
-        <item quantity="one">%1$s · %2$d day in the ground</item>
-        <item quantity="other">%1$s · %2$d days in the ground</item>
+        <item quantity="one">%1$s · %2$,d day in the ground</item>
+        <item quantity="other">%1$s · %2$,d days in the ground</item>
     </plurals>
     <string name="clear_confirm">Clear</string>
 
@@ -164,16 +164,16 @@
     <string name="notes_title">Notes</string>
     <string name="notes_add">Add notes</string>
     <string name="notes_edit">Edit notes</string>
-    <string name="notes_card_empty">How much it produced, when it peaked, pests or problems.</string>
+    <string name="notes_card_empty">Add details such as how much it gave, when it peaked, any pests, or whether you’d grow it again.</string>
     <string name="notes_optional_label">Notes (optional)</string>
-    <string name="notes_hint">Write how much it produced, when it peaked, any pests or problems, and if you\'d grow it again.</string>
+    <string name="notes_hint">Add details such as how much it gave, when it peaked, any pests, or whether you’d grow it again.</string>
     <string name="notes_placeholder">How did it do?</string>
     <string name="notes_counter">%1$s / %2$s</string>
     <string name="notes_close">Close</string>
     <string name="notes_save">Save</string>
     <string name="notes_subtitle">%1$s · %2$s</string>
     <string name="notes_subtitle_with_variety">%1$s · %2$s · %3$s</string>
-    <string name="error_notes_save_failed">Couldn\'t save your notes. Try again.</string>
+    <string name="error_notes_save_failed">Couldn’t save your notes. Try again.</string>
 
     <!-- Tabs -->
     <string name="tab_seeds">Seeds</string>
@@ -188,13 +188,13 @@
     <string name="history_meta_same_day">%1$s · %2$s · Same day</string>
     <string name="history_meta_cleared">%1$s · %2$s – %3$s · %4$s</string>
     <plurals name="history_days">
-        <item quantity="one">%d day</item>
-        <item quantity="other">%d days</item>
+        <item quantity="one">%,d day</item>
+        <item quantity="other">%,d days</item>
     </plurals>
     <string name="history_same_day">Same day</string>
     <string name="history_no_notes">No notes yet</string>
     <string name="history_empty_title">Nothing grown yet</string>
-    <string name="history_empty_body">Every crop you put in the ground shows up here, with your notes on how it did. Plant a square in Garden to start.</string>
+    <string name="history_empty_body">Every crop you put in the ground will show up here, with your notes on how it did. Plant something in Garden to start.</string>
     <string name="history_no_match_title">No crops match “%1$s”</string>
     <string name="history_no_match_body">Search looks at crop and variety names. Check the spelling or try fewer letters.</string>
     <string name="history_back">Back to History</string>
@@ -207,7 +207,7 @@
 
     <!-- Cancel a planned planting -->
     <string name="cancel_plan_title">Cancel this plan?</string>
-    <string name="cancel_plan_body">The %1$s planned for %2$s comes off this square. The square is free to plant again.</string>
+    <string name="cancel_plan_body">The %1$s planned for %2$s will come off this spot, and the spot will be free to plant again.</string>
     <string name="cancel_plan_keep">Keep plan</string>
     <string name="cancel_plan_confirm">Cancel plan</string>
 
@@ -216,18 +216,18 @@
     <string name="ok">OK</string>
 
     <!-- Errors -->
-    <string name="error_square_occupied">Something is already planted here.</string>
-    <string name="error_save_failed">Couldn\'t save. Check the details and try again.</string>
-    <string name="error_bed_name_taken">Another bed already has that name. Pick a different one.</string>
-    <string name="error_add_bed_failed">Couldn\'t add the bed. Check the name and try again.</string>
-    <string name="error_clear_failed">Couldn\'t clear this square. Check the removal date.</string>
+    <string name="error_square_occupied">Something’s already planted here. Clear it first.</string>
+    <string name="error_save_failed">Couldn’t save. Check the details and try again.</string>
+    <string name="error_bed_name_taken">You already have a bed with that name. Pick another name.</string>
+    <string name="error_add_bed_failed">Couldn’t add the bed. Check the name and try again.</string>
+    <string name="error_clear_failed">Couldn’t clear this spot. Check the date it came out.</string>
 
     <!-- Seeds -->
     <string name="seeds_search">Search seeds</string>
-    <string name="seeds_add_packet">Add packet</string>
+    <string name="seeds_add_packet">Add a packet</string>
     <plurals name="seeds_packet_count">
-        <item quantity="one">%d packet</item>
-        <item quantity="other">%d packets</item>
+        <item quantity="one">%,d packet</item>
+        <item quantity="other">%,d packets</item>
     </plurals>
     <string name="seeds_no_variety">No variety</string>
     <string name="seeds_no_year">No year</string>
@@ -243,19 +243,19 @@
     <string name="seeds_amount_low">Low</string>
     <string name="seeds_amount_empty">Empty</string>
     <plurals name="seeds_estimate_total">
-        <item quantity="one">%d seed</item>
-        <item quantity="other">%d seeds</item>
+        <item quantity="one">%,d seed</item>
+        <item quantity="other">%,d seeds</item>
     </plurals>
     <plurals name="seeds_estimate_about">
-        <item quantity="one">about %d left</item>
-        <item quantity="other">about %d left</item>
+        <item quantity="one">about %,d left</item>
+        <item quantity="other">about %,d left</item>
     </plurals>
     <plurals name="seeds_hidden_used_up">
-        <item quantity="one">%d used-up packet is hidden. Search to find it.</item>
-        <item quantity="other">%d used-up packets are hidden. Search to find them.</item>
+        <item quantity="one">%,d used-up packet is hidden. Search to find it.</item>
+        <item quantity="other">%,d used-up packets are hidden. Search to find them.</item>
     </plurals>
     <string name="seeds_empty_title">No seeds yet</string>
-    <string name="seeds_empty_body">Add each packet in your seed box. At the seed rack, you’ll know what you already have.</string>
+    <string name="seeds_empty_body">Add the packets in your seed box, so you can check what you have before you buy more.</string>
     <string name="seeds_empty_action">Add your first packet</string>
     <string name="seeds_no_match_title">No seeds match “%1$s”</string>
     <string name="seeds_no_match_body">Search looks at crop and variety names. Check the spelling, or add it if it’s new.</string>
@@ -268,32 +268,32 @@
     <string name="packet_form_crop_hint">e.g. Tomato</string>
     <string name="packet_form_variety">Variety (optional)</string>
     <string name="packet_form_variety_hint">e.g. Sungold</string>
-    <string name="packet_form_year">Year</string>
+    <string name="packet_form_year">Year (optional)</string>
     <string name="packet_form_year_hint">e.g. 2025</string>
-    <string name="packet_form_year_helper">Packed for, or year saved</string>
+    <string name="packet_form_year_helper">The year on the packet, or when you saved it</string>
     <string name="packet_form_year_error">Enter a year from %1$d to %2$d, or leave it blank.</string>
-    <string name="packet_form_count">Seeds in packet</string>
+    <string name="packet_form_count">Seeds in packet (optional)</string>
     <string name="packet_form_count_hint">e.g. 30</string>
-    <string name="packet_form_count_helper">If the packet says</string>
+    <string name="packet_form_count_helper">Only if the packet says</string>
     <string name="packet_form_count_error">Enter a seed count from 1 to %1$s, or leave it blank.</string>
     <string name="packet_form_amount">How much is left?</string>
     <string name="packet_form_source">Source (optional)</string>
     <string name="packet_form_source_hint">e.g. Baker Creek, saved seed</string>
     <string name="packet_form_notes">Notes (optional)</string>
-    <string name="packet_form_notes_hint">How it grew, when to start it</string>
+    <string name="packet_form_notes_hint">Such as when to start it or how it grew</string>
     <string name="packet_form_save">Save</string>
     <string name="packet_form_save_another">Save and add another</string>
     <string name="packet_form_discard_title">Discard this packet?</string>
     <string name="packet_form_discard_keep">Keep editing</string>
     <string name="packet_form_discard_confirm">Discard</string>
-    <string name="packet_form_save_failed">Couldn\'t save the packet. Check the details and try again.</string>
+    <string name="packet_form_save_failed">Couldn’t save the packet. Check the details and try again.</string>
     <string name="packet_saved_add_next">%1$s saved. Add the next packet.</string>
     <string name="packet_saved_year_add_next">%1$s %2$s saved. Add the next packet.</string>
     <string name="packet_saved">%1$s saved.</string>
     <string name="packet_saved_year">%1$s %2$s saved.</string>
     <string name="packet_renamed_everywhere">Renamed to %1$s everywhere.</string>
     <string name="packet_form_title_edit">Edit packet</string>
-    <string name="packet_form_crop_locked">You\'ve planted from this packet, so its crop stays. To fix a typo, rename the crop from its sheet.</string>
+    <string name="packet_form_crop_locked">You’ve planted from this packet, so its crop stays. To fix a typo, open the crop and rename it there.</string>
     <string name="packet_form_discard_edit_title">Discard your changes?</string>
     <string name="packet_scope_title">Rename %1$s everywhere?</string>
     <string name="packet_scope_body">%1$s is also on %2$s, History included. Rename them all to %3$s, or just this packet?</string>
@@ -301,51 +301,51 @@
     <string name="packet_scope_everywhere">Rename everywhere</string>
     <string name="packet_scope_just_this">Just this packet</string>
     <plurals name="packet_scope_other_packets">
-        <item quantity="one">%d other packet</item>
-        <item quantity="other">%d other packets</item>
+        <item quantity="one">%,d other packet</item>
+        <item quantity="other">%,d other packets</item>
     </plurals>
     <plurals name="packet_scope_plantings">
-        <item quantity="one">%d planting</item>
-        <item quantity="other">%d plantings</item>
+        <item quantity="one">%,d planting</item>
+        <item quantity="other">%,d plantings</item>
     </plurals>
     <string name="packet_sheet_edit">Edit packet</string>
     <string name="packet_added">%1$s added.</string>
     <string name="packet_added_year">%1$s %2$s added.</string>
-    <string name="packet_sheet_facts_count">Packet of %d</string>
+    <string name="packet_sheet_facts_count">Packet of %,d</string>
     <string name="packet_sheet_amount">How much is left?</string>
-    <string name="packet_sheet_used_up">Used up. It\'s off your list; search still finds it.</string>
+    <string name="packet_sheet_used_up">Used up. It’s hidden from your list, but search will still find it.</string>
     <string name="packet_sheet_estimate_none">Add a seed count to see about how many are left.</string>
     <plurals name="packet_sheet_estimate_all">
-        <item quantity="one">All %d seed left</item>
-        <item quantity="other">All %d seeds left</item>
+        <item quantity="one">All %,d seed left</item>
+        <item quantity="other">All %,d seeds left</item>
     </plurals>
     <plurals name="packet_sheet_estimate_about">
-        <item quantity="one">About %1$d of %2$d seed left</item>
-        <item quantity="other">About %1$d of %2$d seeds left</item>
+        <item quantity="one">About %1$,d of %2$,d seed left</item>
+        <item quantity="other">About %1$,d of %2$,d seeds left</item>
     </plurals>
     <string name="packet_sheet_planted_from">Planted from this packet</string>
     <string name="packet_sheet_planted">Planted %1$s</string>
     <string name="packet_sheet_notes">Notes</string>
     <string name="packet_sheet_delete">Delete packet</string>
-    <string name="packet_sheet_keeps_history">You\'ve planted from this packet, so it stays with your history. Set it to Empty when it\'s used up.</string>
+    <string name="packet_sheet_keeps_history">You’ve planted from this packet, so it can’t be deleted. Set it to Empty when it’s used up.</string>
     <string name="packet_delete_title">Delete this packet?</string>
-    <string name="packet_delete_body">%1$s is deleted for good. You can\'t undo this.</string>
-    <string name="packet_delete_keep">Keep it</string>
+    <string name="packet_delete_body">%1$s will be deleted. You can’t undo this.</string>
+    <string name="packet_delete_keep">Keep packet</string>
     <string name="packet_delete_confirm">Delete</string>
     <string name="packet_deleted">%1$s deleted.</string>
 
 
     <!-- Crop sheet and renames -->
     <string name="seeds_open_crop">Open %1$s</string>
-    <string name="crop_sheet_hint">Renaming the crop changes it everywhere: your seeds, your beds and History. To fix a variety, open it.</string>
+    <string name="crop_sheet_hint">Renaming a crop will change it everywhere: your seeds, your beds and History. To rename a variety, open it.</string>
     <string name="crop_sheet_varieties">Varieties</string>
     <string name="crop_sheet_usage_separator">" · "</string>
     <plurals name="crop_sheet_plantings">
-        <item quantity="one">%d planting</item>
-        <item quantity="other">%d plantings</item>
+        <item quantity="one">%,d planting</item>
+        <item quantity="other">%,d plantings</item>
     </plurals>
     <string name="rename_name_title">Rename %1$s</string>
-    <string name="rename_name_body">Changes it on %1$s, History included.</string>
+    <string name="rename_name_body">This will change it on %1$s, History included.</string>
     <string name="rename_and">" and "</string>
     <string name="rename_new_name">New name</string>
     <string name="rename_confirm">Rename</string>

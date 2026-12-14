@@ -46,7 +46,7 @@ class SeedsScreenTest {
 
         composeRule.onNodeWithText("No seeds yet").assertIsDisplayed()
         composeRule.onNodeWithText("Search seeds").assertDoesNotExist()
-        composeRule.onNodeWithText("Add packet").assertDoesNotExist()
+        composeRule.onNodeWithText("Add a packet").assertDoesNotExist()
         composeRule.onNodeWithText("Add your first packet").performClick()
 
         assertEquals("", added)
@@ -66,7 +66,7 @@ class SeedsScreenTest {
             hasScrollToIndexAction(),
         ).performScrollToNode(hasText("1 used-up packet is hidden. Search to find it."))
         composeRule.onNodeWithText("1 used-up packet is hidden. Search to find it.").assertIsDisplayed()
-        composeRule.onNodeWithText("Add packet").performClick()
+        composeRule.onNodeWithText("Add a packet").performClick()
 
         assertEquals("", added)
     }

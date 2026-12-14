@@ -62,7 +62,7 @@ class WelcomeYardTest {
     fun `after a recreation the welcome shows its end without replaying`() {
         showWelcome(WelcomeStart.ShowEnd)
 
-        composeRule.onNodeWithText("Start your yard").assertIsDisplayed()
+        composeRule.onNodeWithText("Start your garden").assertIsDisplayed()
         composeRule.onNodeWithText("Add your first bed").assertIsEnabled()
     }
 
