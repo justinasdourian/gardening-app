@@ -84,7 +84,7 @@ class YardScreenTest {
         val message = YardMessage(R.string.message_bed_archived, "The long bed along the back fence")
         showYard(YardPreviewData.state.copy(message = message))
 
-        val toast = bounds("The long bed along the back fence removed. Its planting history is kept.")
+        val toast = bounds("The long bed along the back fence removed. What you grew there is still in History.")
         val fitAll = composeRule.onNodeWithContentDescription("Fit all beds").getUnclippedBoundsInRoot()
         assertTrue(toast.right <= fitAll.left || toast.top >= fitAll.bottom)
     }
@@ -116,7 +116,7 @@ class YardScreenTest {
     fun `an empty yard invites the first bed`() {
         showYard(YardUiState(isLoaded = true, today = YardPreviewData.today))
 
-        composeRule.onNodeWithText("Start your yard").assertIsDisplayed()
+        composeRule.onNodeWithText("Start your garden").assertIsDisplayed()
         composeRule.onNodeWithText("No beds yet").assertIsDisplayed()
         composeRule.onNodeWithText("Add your first bed").performClick()
         assertEquals(1, addBedClicks)
@@ -126,7 +126,7 @@ class YardScreenTest {
     fun `a yard that hasn't loaded yet doesn't claim to be empty`() {
         showYard(YardUiState(today = YardPreviewData.today))
 
-        composeRule.onNodeWithText("Start your yard").assertDoesNotExist()
+        composeRule.onNodeWithText("Start your garden").assertDoesNotExist()
     }
 
     @Test
@@ -180,7 +180,7 @@ class YardScreenTest {
 
         composeRule.onNodeWithText("Cancel this plan?").assertIsDisplayed()
         composeRule.onNodeWithText("The peas planned for Feb 15, 2027", substring = true).assertIsDisplayed()
-        composeRule.onNodeWithText("Removal date").assertDoesNotExist()
+        composeRule.onNodeWithText("Came out").assertDoesNotExist()
     }
 
     @Test
@@ -189,7 +189,7 @@ class YardScreenTest {
 
         composeRule.onNodeWithText("Planted ", substring = true).assertIsDisplayed()
         composeRule.onNodeWithText("46 days ago").assertIsDisplayed()
-        composeRule.onNodeWithText("Clear square").assertExists()
+        composeRule.onNodeWithText("Clear spot").assertExists()
     }
 
     @Test
@@ -227,7 +227,7 @@ class YardScreenTest {
     fun `the planting form says how long ago a past date was`() {
         showPlantingForm(plantedDate = YardPreviewData.today.minusDays(4))
 
-        composeRule.onNodeWithText("What's planted here?").assertIsDisplayed()
+        composeRule.onNodeWithText("What’s planted here?").assertIsDisplayed()
         composeRule.onNodeWithText("4 days ago").assertIsDisplayed()
     }
 
@@ -253,7 +253,7 @@ class YardScreenTest {
 
         composeRule.onNodeWithText("Add a bed").assertIsDisplayed()
         composeRule.onNodeWithText("Add Bed 4 here").assertIsEnabled()
-        composeRule.onNodeWithText("Beds can't overlap", substring = true).assertDoesNotExist()
+        composeRule.onNodeWithText("Beds can’t overlap", substring = true).assertDoesNotExist()
         composeRule.onNodeWithText("Add Bed 4 here").performClick()
         assertEquals(1, addConfirms)
     }
@@ -265,7 +265,7 @@ class YardScreenTest {
         showYard(YardPreviewData.state.copy(mode = over))
 
         composeRule.onNodeWithText("Add Bed 4 here").assertIsNotEnabled()
-        composeRule.onNodeWithText("Beds can't overlap", substring = true).assertIsDisplayed()
+        composeRule.onNodeWithText("Beds can’t overlap", substring = true).assertIsDisplayed()
     }
 
     @Test
@@ -318,7 +318,7 @@ class YardScreenTest {
 
         composeRule.onNodeWithText("Remove Bed 3?").assertIsDisplayed()
         composeRule.onNodeWithText(
-            "It comes off your yard map. Everything it grew stays in your planting history. You can't undo this.",
+            "It will come off your map. Everything you grew in it will stay in History. You can’t undo this.",
         ).assertIsDisplayed()
     }
 
@@ -327,7 +327,7 @@ class YardScreenTest {
         showYard(YardPreviewData.state.copy(overlay = Overlay.RemoveBed(bedId = 3, hasHistory = false)))
 
         composeRule.onNodeWithText(
-            "Nothing has grown here yet, so the bed will be deleted. You can't undo this.",
+            "Nothing has grown in this bed yet, so it will be deleted. You can’t undo this.",
         ).assertIsDisplayed()
     }
 
@@ -337,16 +337,16 @@ class YardScreenTest {
 
         composeRule.onNodeWithText("Clear Garlic bed first").assertIsDisplayed()
         composeRule.onNodeWithText(
-            "7 squares still have something growing or planned. Clear each one, then try again.",
+            "7 spots still have something growing or planned. Clear each one, then try again.",
         ).assertIsDisplayed()
-        composeRule.onNodeWithText("Show squares").assertIsDisplayed()
+        composeRule.onNodeWithText("Show spots").assertIsDisplayed()
     }
 
     @Test
     fun `the banner counts the squares left to clear`() {
         showYard(YardPreviewData.state.copy(mode = YardMode.Highlight(bedId = 1)))
 
-        composeRule.onNodeWithText("Clear 7 more squares in Garlic bed to remove it.").assertIsDisplayed()
+        composeRule.onNodeWithText("Clear 7 more spots in Garlic bed to remove it.").assertIsDisplayed()
         composeRule.onNodeWithText("Remove").assertDoesNotExist()
     }
 
@@ -362,8 +362,8 @@ class YardScreenTest {
     fun `a full yard dialog says how many beds fit`() {
         showYard(YardPreviewData.state.copy(overlay = Overlay.YardFull))
 
-        composeRule.onNodeWithText("Your yard is full").assertIsDisplayed()
-        composeRule.onNodeWithText("A yard holds up to 20 beds. Remove a bed to add another.").assertIsDisplayed()
+        composeRule.onNodeWithText("Your garden is full").assertIsDisplayed()
+        composeRule.onNodeWithText("Your garden holds up to 20 beds. Remove one to add another.").assertIsDisplayed()
     }
 
     @Test
@@ -376,7 +376,7 @@ class YardScreenTest {
         showYard(state)
 
         composeRule.onNodeWithText("Rename bed").assertIsDisplayed()
-        composeRule.onNodeWithText("Pick a name you'll recognize, like Back fence.").assertIsDisplayed()
+        composeRule.onNodeWithText("Pick a name you’ll recognize, such as Back fence.").assertIsDisplayed()
         composeRule.onNodeWithText("Save").assertIsDisplayed()
     }
 }

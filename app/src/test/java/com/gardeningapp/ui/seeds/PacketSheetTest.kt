@@ -74,7 +74,7 @@ class PacketSheetTest {
         show(canDelete = false)
 
         composeRule.onAllNodesWithText("Delete packet").assertCountEquals(0)
-        composeRule.onNodeWithText("stays with your history", substring = true).performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("so it can’t be deleted", substring = true).performScrollTo().assertIsDisplayed()
     }
 
     @Test

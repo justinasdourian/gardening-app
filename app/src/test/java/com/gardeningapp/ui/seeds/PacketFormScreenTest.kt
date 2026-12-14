@@ -82,7 +82,7 @@ class PacketFormScreenTest {
     fun `a locked crop is read only and says why`() {
         show(PacketFormUiState(cropName = "Tomato", isEditing = true, isCropLocked = true))
 
-        composeRule.onNodeWithText("You've planted from this packet", substring = true).assertExists()
+        composeRule.onNodeWithText("You’ve planted from this packet", substring = true).assertExists()
         composeRule.onNodeWithText("e.g. Tomato").assertDoesNotExist()
     }
 

@@ -31,7 +31,7 @@ private val ButtonHeight = 48.dp
 private val OutlineWidth = 1.5.dp
 private val ToastCorner = 16.dp
 
-/** Above the Add packet button, which sits 16 dp over the tab bar. */
+/** Above the Add a packet button, which sits 16 dp over the tab bar. */
 internal val SeedsToastBottom = 84.dp
 
 /** The first-visit state: what the tab is for, and the one thing to do. */

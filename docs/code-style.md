@@ -9,12 +9,12 @@ One name per concept, used the same way from the database to the UI. A new conce
 | Term | Meaning |
 | --- | --- |
 | Bed | A raised bed, laid out as a grid of one-foot squares. Its size is `rowCount` × `columnCount`. |
-| Square | One cell of a bed, identified by `row` and `column` (zero-based). The `plantings` table stores these as `rowIndex`/`columnIndex`, because `ROW` is an SQL keyword. |
+| Square | One cell of a bed, identified by `row` and `column` (zero-based). The `plantings` table stores these as `rowIndex`/`columnIndex`, because `ROW` is an SQL keyword. The app calls it a *spot*; code keeps `square`. |
 | Crop | A kind of plant in the user's catalog, such as "Tomato". |
 | Variety | An optional cultivar name for a planting, such as "Cherokee Purple". |
 | Planting | One crop in one square, from `plantedDate` until `removedDate`. It is *active* while `removedDate` is null. |
 | Planned | An active planting whose `plantedDate` is after today. |
-| Yard | The one map of all active beds. It is an unbounded grid of one-foot cells; x grows right and y grows down, in feet, and may be negative. |
+| Yard | The one map of all active beds. It is an unbounded grid of one-foot cells; x grows right and y grows down, in feet, and may be negative. The app calls it the *garden*. |
 | Footprint | The rectangle of yard cells a bed covers. Odd quarter turns swap its width and height. The bed's wood frame is drawn just outside it. |
 | Placement | A bed's yard position (`yardX`, `yardY`, its footprint's top-left corner) and `quarterTurns` (clockwise 90° turns, 0 to 3). |
 | Archived | A removed bed that had planting history. It has an `archivedDate`, is off the map and doesn't count toward the 20-bed limit. A bed is *active* while `archivedDate` is null. |

@@ -31,7 +31,7 @@ import com.gardeningapp.ui.theme.Spacing
 private val CropIconSize = 32.dp
 private val MoreIcon = strokeIcon("More", "M5.5 12h.01M12 12h.01M18.5 12h.01")
 
-/** The Add packet pill (button plus gap) at normal font size; it grows with the font scale. */
+/** The Add a packet pill (button plus gap) at normal font size; it grows with the font scale. */
 private val ListBottomClearance = 84.dp
 
 /** Packets under their crop's heading, with a line at the end for hidden used-up packets. */
