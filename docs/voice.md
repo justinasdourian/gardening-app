@@ -1,13 +1,13 @@
 # Voice
 
-How Heirloom's copy sounds, for every string the gardener sees: screens, dialogs, messages, screen-reader text, the store listing, the README and release notes. Approved by Justin on 2026-12-14 ([review doc](https://claude.ai/artifact/KszfjAmF5CbJr5et5LaXTu)). We write for [Tess](persona.md), a busy amateur home gardener.
+How Heirloom's copy sounds, for every string the gardener sees: screens, dialogs, messages, screen-reader text, the store listing, the README and release notes. Approved by Justin on 2026-12-14 ([review doc](https://claude.ai/artifact/KszfjAmF5CbJr5et5LaXTu)). We write for the primary persona in [personas/](personas/README.md).
 
 **Brand promise:** Heirloom remembers your garden, so you don't have to: what's planted, what seeds you have, and what grew well. Short form, for the store and README: *Your garden, remembered.* Revisit when the app covers more than beds and seeds.
 
 ## For her
 
 - **A friend who gardens, not an expert.** Use the words printed on a seed packet or said in a kitchen. Explain anything a beginner wouldn't know, or leave it out.
-- **Readable at a glance.** She checks the app in short bursts, often outside. Put the key word first and cut every word she doesn't need to act.
+- **Readable at a glance.** Gardeners check the app in short bursts, often outside. Put the key word first and cut every word not needed to act.
 - **Never behind.** No streaks, nagging or guilt about overdue tasks. The app keeps track so she doesn't have to.
 
 ## Principles
@@ -16,8 +16,8 @@ How Heirloom's copy sounds, for every string the gardener sees: screens, dialogs
 | --- | --- | --- |
 | **Talk like a friend who gardens, not like software or a textbook.** Garden words: bed, spot, packet, plant, came out, open ground. Skip location, item, entry, data, sheet, square. | Drag it to open ground. | Try a different location. |
 | **Say what happened, then what to do.** One idea per sentence, about 15 words at most. An error always names the fix. | Beds can't overlap. Drag the outline to open ground, or make it smaller. | Invalid placement. |
-| **Warm, not cute.** Plain in buttons, forms and errors. One line of warmth is allowed in empty states, the welcome and first-time hints, and it comes from real garden moments, such as how a crop did. No jokes, puns, exclamation marks, apologies or praise, and no inside nods she has to decode. | Every crop you put in the ground will show up here, with your notes on how it did. | Oops! Let's grow something amazing! |
-| **The garden is hers.** Speak to her as "you": your seeds, your garden. The app never says "we" or "I". The one exception is the "My garden" header, the name on her notebook's cover. | Everything you grew stays in History. | We've saved your planting history. |
+| **Warm, not cute.** Plain in buttons, forms and errors. One line of warmth is allowed in empty states, the welcome and first-time hints, and it comes from real garden moments, such as how a crop did. No jokes, puns, exclamation marks, apologies or praise, and no inside nods the gardener has to decode. | Every crop you put in the ground will show up here, with your notes on how it did. | Oops! Let's grow something amazing! |
+| **The garden is the gardener's.** Speak to the gardener as "you": your seeds, your garden. The app never says "we" or "I". The one exception is the "My garden" header, the name on a garden notebook's cover. | Everything you grew stays in History. | We've saved your planting history. |
 | **One name per thing.** Use the glossary in [code-style.md](code-style.md). Tab names (Garden, Seeds, History) are capitalized when they mean the tab. | Find it in History. | It stays in your planting history. |
 | **Be straight about consequences.** Say once, plainly, when something can't be undone or what it affects. | You can't undo this. | It's deleted for good. You can't undo this. |
 

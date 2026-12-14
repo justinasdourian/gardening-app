@@ -10,7 +10,7 @@ Follow these on every change. CI enforces most of them.
 
 ## Roles
 
-Work is split across four agents in `.claude/agents/`: `designer` (designs, copy, UX sign-off), `architect` (specs, data model, review), `builder` (implements and ships) and `organizer` (repo and docs layout). Repeatable jobs are skills in `.claude/skills/`. Every role designs for Tess, the core user in `docs/persona.md`; user-facing text follows `docs/voice.md`. When a role misses a rule or hits a new trap, fix its file in the same PR.
+Work is split across four agents in `.claude/agents/`: `designer` (designs, copy, UX sign-off), `architect` (specs, data model, review), `builder` (implements and ships) and `organizer` (repo and docs layout). Repeatable jobs are skills in `.claude/skills/`. Every role designs for the primary persona in `docs/personas/`; user-facing text follows `docs/voice.md`. When a role misses a rule or hits a new trap, fix its file in the same PR.
 
 ## Where things go
 

@@ -4,13 +4,14 @@ Brand name, voice, mark, palette and the look of the design system, plus how the
 
 ## 2026-12-14: App voice and core user
 
-Justin approved the [voice and copy review](https://claude.ai/artifact/KszfjAmF5CbJr5et5LaXTu) and the [core user persona](https://claude.ai/artifact/HZxCWKUt1sGyCjAtgRmtjW), written up in [voice.md](../voice.md) and [persona.md](../persona.md).
+Justin approved the [voice and copy review](https://claude.ai/artifact/KszfjAmF5CbJr5et5LaXTu) and the [core user persona](https://claude.ai/artifact/HZxCWKUt1sGyCjAtgRmtjW), written up in [voice.md](../voice.md) and [personas/](../personas/README.md).
 
 - **"Garden" everywhere in the app, not "yard".** Rejected: garden for the whole and yard for the ground beds sit on, which made two words for one place. Revisit if the app covers the whole landscape.
 - **"Spot", not "square".** Beds may stop being grids. Rejected: keeping "square" until the grid goes.
 - **Personality only in empty states, the welcome and first-time hints**, and never as an inside nod. "At the seed rack, you'll know what you already have" was cut as too cute. Rejected: plain everywhere; light wit throughout.
 - **"Plant", not "sow".** Rejected: sow for direct-seeded crops, which the app can't tell apart.
-- **"My garden" stays** as the one first-person line, the name on her notebook's cover.
+- **Personas live in `docs/personas/`**, and nothing outside that folder names one, so renaming or adding a persona touches one folder. Rejected: one `persona.md` named everywhere.
+- **"My garden" stays** as the one first-person line, the name on a garden notebook's cover.
 - **Verb tense matches the action's time**, and suggestions use "such as".
 
 ## 2026-12-11: Heirloom dev icon and label

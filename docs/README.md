@@ -6,7 +6,8 @@ Load only what the task needs. Sizes are approximate, so you can judge the cost 
 
 | File | What it holds | When to read it |
 | --- | --- | --- |
-| [persona.md](persona.md) | Tess, the core user every role designs for (3 KB) | Any product, design, spec or copy work |
+| [personas/](personas/README.md) | Who we build for, and which persona is primary (1 KB) | Start here for product, design, spec or copy work |
+| [personas/home-gardener.md](personas/home-gardener.md) | The primary persona: an amateur home gardener (3 KB) | After the personas index |
 | [voice.md](voice.md) | How the app's copy sounds: principles, words, mechanics, brand promise (5 KB) | Writing or reviewing any user-facing text |
 | [code-style.md](code-style.md) | Glossary, naming, structure, CI checks (7 KB) | Always loaded through `CLAUDE.md` |
 | [design-system.md](design-system.md) | Heirloom colors, type, icons, components, brand rules (9 KB) | Any UI or brand work |
