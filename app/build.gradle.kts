@@ -108,6 +108,10 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.tooling)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
 
+    // Seed packet scanning spike: debug builds only, see app/src/debug/.../scanspike.
+    debugImplementation(libs.mlkit.text.recognition)
+    debugImplementation(libs.mlkit.genai.prompt)
+
     implementation(libs.androidx.room.runtime)
     ksp(libs.androidx.room.compiler)
 
