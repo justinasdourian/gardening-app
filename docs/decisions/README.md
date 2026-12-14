@@ -9,7 +9,8 @@ Each file is a log for one area, newest first. Every entry says what we decided,
 - [theme.md](theme.md): how the theme and brand are built (fonts, icons, launcher, splash)
 - [process.md](process.md): how features are split into build PRs, checked on the phone and reviewed, and the copywriter role
 - [project.md](project.md): stack, code conventions, CI, signing, releases, license, roles, docs layout
-- [design.md](design.md): approved design calls for the map, screens and restyle, logged by the designer
+- [design.md](design.md): approved design calls for the seed features (inventory, scanning), logged by the designer
+- [design-garden.md](design-garden.md): earlier design calls for the map, screens and restyle
 - [identity.md](identity.md): brand name, voice, mark, palette and the design system's look, logged by the designer
 
 A new entry goes at the top of its area's file as `## YYYY-MM-DD: Title`. If no area fits, or a file passes 10 KB, the organizer adds or splits a file.

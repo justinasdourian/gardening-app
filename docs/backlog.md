@@ -30,3 +30,11 @@ Ideas that are out of scope for now. Nothing here is committed. Roughly ordered 
 - **Merge duplicate crops.** Combine two crops or varieties that mean the same thing, such as "Tomatoe" and "Tomato". Seed inventory only renames, and blocks renaming onto an existing name (decided 2026-12-12).
 - **Seed shelf-life warnings.** Flag packets likely past their prime, by crop. Seed inventory shows age from the year only (decided 2026-12-12).
 - **Built-in crop and variety list.** Suggest common crops and varieties the user hasn't entered yet. Seed inventory suggests only from the user's own seeds and plantings (decided 2026-12-12).
+- **Compare a scanned packet with the ones you have.** An on-device model highlights what differs (variety, year, USDA zone), building on seed packet scanning's "Do I have this already?" hint (decided 2026-12-14).
+- **Harvest reminders and logging.** Reminders when a crop should be ready, and logging actual harvests against the packet's days to maturity. Seed packet scanning only shows an estimated ready date (decided 2026-12-14).
+- **Barcode scanning and a shared packet database.** No public database knows seed packets; a shared one needs a backend (decided 2026-12-14).
+- **Cloud reading for scans.** Send packet text to a hosted model for better accuracy. Seed packet scanning stays on the phone (decided 2026-12-14).
+- **Keep packet photos.** Seed packet scanning discards photos once the form opens (decided 2026-12-14).
+- **Update a packet's amount from a scan.** Rescan a packet to mark how much is left (decided 2026-12-14).
+- **Scan accuracy across more brands.** The first test set was mostly Botanical Interests; add packets from other brands and tune the reader (decided 2026-12-14).
+- **Gemini Nano for scans on newer phones.** May read variety names better than text matching, but cost about 10 seconds a packet in the spike and runs only on recent flagships (decided 2026-12-14).

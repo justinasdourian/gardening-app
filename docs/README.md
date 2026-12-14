@@ -27,12 +27,17 @@ One file per area, newest first. Log a decision in the file for the area it chan
 | [decisions/theme.md](decisions/theme.md) | How the theme and brand are built (6 KB) |
 | [decisions/process.md](decisions/process.md) | Build PR size, phone checks, review gates, the copywriter role (3 KB) |
 | [decisions/project.md](decisions/project.md) | Stack, conventions, CI, signing, releases, roles, docs layout (6 KB) |
-| [decisions/design.md](decisions/design.md) | Approved design calls for the map, screens and restyle (7 KB) |
+| [decisions/design.md](decisions/design.md) | Approved design calls for the seed features (5 KB) |
+| [decisions/design-garden.md](decisions/design-garden.md) | Earlier design calls for the map, screens and restyle (7 KB) |
 | [decisions/identity.md](decisions/identity.md) | Brand name, voice, mark, palette and the design system's look (5 KB) |
 
 ## In progress
 
-An approved feature's docs live on its feature branch in `in-progress/<feature>/`: `prd.md`, `tech-spec.md` and `design/`. None are on `main` right now.
+An approved feature's docs live on its feature branch in `in-progress/<feature>/`: `prd.md`, `tech-spec.md` and `design/`.
+
+| Feature | Docs |
+| --- | --- |
+| Seed packet scanning | [PRD](in-progress/seed-scanning/prd.md), [tech spec](in-progress/seed-scanning/tech-spec.md), [design](in-progress/seed-scanning/design/) |
 
 ## Shipped
 

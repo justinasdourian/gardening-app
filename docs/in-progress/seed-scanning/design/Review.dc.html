@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hints, gaps and errors</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 2636px; height: 1032px; box-sizing: border-box; padding: 48px; background: #FFFFFF; font-family: Gabarito, system-ui, sans-serif; color: #2A1A22; display: flex; gap: 40px; align-items: flex-start">
+<div style="width: 390px; display: flex; flex-direction: column; gap: 12px">
+<div style="height: 80px; display: flex; flex-direction: column; gap: 4px"><h2 style="margin: 0; font-size: 20px; line-height: 26px; font-weight: 700">Growing info, scrolled down</h2><p style="margin: 0; font-size: 15px; line-height: 21px; color: #5E4D56">Optional fields, typed or scanned. Days can be a range. The rest of the back goes to Notes.</p></div>
+<div style="width: 390px; height: 844px; border-radius: 28px; overflow: hidden; box-shadow: 0 0 0 1px #E3D3CC"><dc-import name="Main" start-at="formGrow" hint-size="390px,844px"></dc-import></div>
+</div>
+<div style="width: 390px; display: flex; flex-direction: column; gap: 12px">
+<div style="height: 80px; display: flex; flex-direction: column; gap: 4px"><h2 style="margin: 0; font-size: 20px; line-height: 26px; font-weight: 700">Worn packet, partly read</h2><p style="margin: 0; font-size: 15px; line-height: 21px; color: #5E4D56">A sticker or tear hid two details. They stay blank, the line names them, and she types them or retakes a photo.</p></div>
+<div style="width: 390px; height: 844px; border-radius: 28px; overflow: hidden; box-shadow: 0 0 0 1px #E3D3CC"><dc-import name="Main" start-at="partial" hint-size="390px,844px"></dc-import></div>
+</div>
+<div style="width: 390px; display: flex; flex-direction: column; gap: 12px">
+<div style="height: 80px; display: flex; flex-direction: column; gap: 4px"><h2 style="margin: 0; font-size: 20px; line-height: 26px; font-weight: 700">Crop not found</h2><p style="margin: 0; font-size: 15px; line-height: 21px; color: #5E4D56">Everything else stays filled. The crop field is focused with one plain line above it.</p></div>
+<div style="width: 390px; height: 844px; border-radius: 28px; overflow: hidden; box-shadow: 0 0 0 1px #E3D3CC"><dc-import name="Main" start-at="cropMissing" hint-size="390px,844px"></dc-import></div>
+</div>
+<div style="width: 390px; display: flex; flex-direction: column; gap: 12px">
+<div style="height: 80px; display: flex; flex-direction: column; gap: 4px"><h2 style="margin: 0; font-size: 20px; line-height: 26px; font-weight: 700">Nothing read</h2><p style="margin: 0; font-size: 15px; line-height: 21px; color: #5E4D56">A blurry or dark photo. Try again goes back to the front; Type it in opens the empty form.</p></div>
+<div style="width: 390px; height: 844px; border-radius: 28px; overflow: hidden; box-shadow: 0 0 0 1px #E3D3CC"><dc-import name="Main" start-at="noRead" hint-size="390px,844px"></dc-import></div>
+</div>
+<div style="width: 390px; display: flex; flex-direction: column; gap: 12px">
+<div style="height: 80px; display: flex; flex-direction: column; gap: 4px"><h2 style="margin: 0; font-size: 20px; line-height: 26px; font-weight: 700">Camera turned off</h2><p style="margin: 0; font-size: 15px; line-height: 21px; color: #5E4D56">Only if she has denied the camera. Type it in keeps her moving.</p></div>
+<div style="width: 390px; height: 844px; border-radius: 28px; overflow: hidden; box-shadow: 0 0 0 1px #E3D3CC"><dc-import name="Main" start-at="perm" hint-size="390px,844px"></dc-import></div>
+</div>
+<div style="width: 390px; display: flex; flex-direction: column; gap: 12px">
+<div style="height: 80px; display: flex; flex-direction: column; gap: 4px"><h2 style="margin: 0; font-size: 20px; line-height: 26px; font-weight: 700">Save and scan another</h2><p style="margin: 0; font-size: 15px; line-height: 21px; color: #5E4D56">Straight back to the camera for the next packet, with a line saying what saved.</p></div>
+<div style="width: 390px; height: 844px; border-radius: 28px; overflow: hidden; box-shadow: 0 0 0 1px #E3D3CC"><dc-import name="Main" start-at="camNext" hint-size="390px,844px"></dc-import></div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":2636,"height":1032}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
