@@ -1,5 +1,5 @@
 {
- "expected": {"source": "Lake Valley Organics", "crop": "Beet", "variety": "Detroit Dark Red", "year": "2027", "daysToMaturity": "60", "daysToEmerge": "6-12", "plantingDepth": "1/2 in", "spacing": "4 in"},
+ "expected": {"source": "Lake Valley Organics", "crop": "Beet", "variety": "Detroit Dark Red", "year": "2027", "daysToMaturity": "60", "daysToEmerge": "6-12", "plantingDepth": "½ in", "spacing": "4 in"},
  "front": [
   ["VCgCLable", 35, -12, 1815, 250, -1.4],
   ["Beet", 69, 329, 437, 531, -0.6],

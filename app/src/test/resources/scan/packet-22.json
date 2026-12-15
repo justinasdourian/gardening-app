@@ -1,5 +1,5 @@
 {
- "expected": {"source": "American Seed", "crop": "Zinnia", "variety": "Semi-Dwarf Pumila MC", "year": "2025", "daysToMaturity": "60-70", "daysToEmerge": "5-10", "plantingDepth": "1/4 in", "spacing": "10 in"},
+ "expected": {"source": "American Seed", "crop": "Zinnia", "variety": "Semi-Dwarf Pumila MC", "year": "2025", "daysToMaturity": "60-70", "daysToEmerge": "5-10", "plantingDepth": "¼ in", "spacing": "10 in"},
  "front": [
   ["NET WT", 75, 28, 341, 88, -0.7],
   ["225 mg", 70, 110, 291, 190, 4.5],

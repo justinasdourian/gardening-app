@@ -82,7 +82,7 @@ class PacketSheetTest {
         show(SeedsPreviewData.details.copy(packet = packet), isReadOnly = true)
 
         composeRule.onNodeWithText("No growing info yet.").assertExists()
-        composeRule.onNodeWithText("No seed count yet, so no estimate of what’s left.").assertExists()
+        composeRule.onNodeWithText("No seed count, so no estimate of what’s left.").assertExists()
         composeRule.onNodeWithText("Edit", substring = true).assertDoesNotExist()
     }
 

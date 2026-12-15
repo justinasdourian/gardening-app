@@ -1,5 +1,5 @@
 {
- "expected": {"source": "Baker Creek Heirloom Seeds", "crop": "Pepper", "variety": "Aleppo", "year": "2026", "seedCount": "15", "daysToMaturity": "80", "daysToEmerge": "10-14", "plantingDepth": "1/4 in", "spacing": "14-18 in"},
+ "expected": {"source": "Baker Creek Heirloom Seeds", "crop": "Pepper", "variety": "Aleppo", "year": "2026", "seedCount": "15", "daysToMaturity": "80", "daysToEmerge": "10-14", "plantingDepth": "¼ in", "spacing": "14-18 in"},
  "front": [
   ["PEPPER", 543, 104, 1676, 386, 1.4],
   ["ALEPP0", 799, 421, 1435, 584, 2.4],

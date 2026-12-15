@@ -1,5 +1,6 @@
 package com.gardeningapp.data.scan
 
+import com.gardeningapp.data.CropNames
 import kotlin.math.abs
 
 /** Finds the crop and variety from the biggest known crop name and the text around it. */
@@ -22,26 +23,28 @@ internal class CropAndVariety(knownCrops: List<String>) {
 
     private data class Match(val line: OcrLine, val crop: String, val pattern: Regex)
 
-    fun find(front: List<OcrLine>, back: List<OcrLine>, knownVarieties: List<String>): Result {
+    fun find(front: List<OcrLine>, back: List<OcrLine>, knownVarieties: Map<String, List<String>>): Result {
         val onFront = biggestMatch(front)
-        val onBack = biggestMatch(back)
+        // The back is mostly description, so only a line set as a title names its crop.
+        val onBack = biggestMatch(back.filter(::isTitle))
         val match = onFront ?: onBack ?: return inProse(front, back, knownVarieties)
         val compound = compoundCrop(match)
-        val variety = known(front + back, knownVarieties)
-            ?: onFront?.let { beside(it, compound) ?: nearCrop(it, front) }
+        val crop = compound ?: match.crop
+        val guess = onFront?.let { beside(it, compound) ?: nearCrop(it, front) }
             ?: onBack?.takeIf { it.crop == match.crop }?.let { beside(it, compound) ?: nearCrop(it, back) }
-        return result(compound ?: match.crop, variety)
+        val variety = known(knownVarieties[CropNames.key(crop)].orEmpty(), guess, front, back) ?: guess
+        return result(crop, variety)
     }
 
     private fun result(crop: String, variety: String?) =
         Result(crop, variety?.let { displayForm(it.replace(strayPeriod, "")) })
 
     /**
-     * Arched or stylized lettering can leave the crop's name unreadable everywhere but the description. The crop
-     * it names most often, and at least twice, is taken. Its variety is the name on the front that starts the way
-     * the description calls it, as "Mammoth" does in "Mammoth Sunflower".
+     * Arched or stylized lettering can leave the crop's name unreadable everywhere but the description. A crop is
+     * taken from there only when it is named at least twice and a name on the front starts the way the description
+     * calls it, as "Mammoth" does in "Mammoth Sunflower". That keeps a companion plant from being taken.
      */
-    private fun inProse(front: List<OcrLine>, back: List<OcrLine>, knownVarieties: List<String>): Result {
+    private fun inProse(front: List<OcrLine>, back: List<OcrLine>, knownVarieties: Map<String, List<String>>): Result {
         val text = (front + back).joined()
         var rest = text
         val counts = mutableMapOf<String, Int>()
@@ -50,17 +53,23 @@ internal class CropAndVariety(knownCrops: List<String>) {
             // Taken out, so the "Pea" in "Snap Pea" isn't counted again.
             rest = rest.replace(pattern, " ")
         }
-        val most = counts.values.maxOrNull() ?: 0
-        val crop = counts.filterValues { it == most }.keys.singleOrNull()
-        if (crop == null || most < MIN_PROSE_MENTIONS) return Result(null, null)
+        val named = counts.filterValues { it >= MIN_PROSE_MENTIONS }
+            .mapNotNull { (crop, count) -> nameLine(crop, front, text)?.let { Triple(crop, it, count) } }
+        val most = named.maxOfOrNull { it.third }
+        val (crop, name) = named.singleOrNull { it.third == most } ?: return Result(null, null)
+        val variety = known(knownVarieties[CropNames.key(crop)].orEmpty(), name, front, back) ?: name
+        return result(crop, variety)
+    }
+
+    /** The biggest name on the front that starts with a word [text] puts before [crop]. */
+    private fun nameLine(crop: String, front: List<OcrLine>, text: String): String? {
         val qualifiers = aliases.filter { it.second == crop }
             .flatMap { it.first.findAll(text).toList() }
             .mapNotNull { text.take(it.range.first).trimEnd().substringAfterLast(' ').takeIf(::isName) }
-        val variety = known(front + back, knownVarieties) ?: front
+        return front
             .filter { line -> isName(line.text) && qualifiers.any { line.text.startsWith("$it ", ignoreCase = true) } }
             .maxByOrNull { it.upright().height }
             ?.text
-        return result(crop, variety)
     }
 
     /** "BEAN BUSHI" is "Bush Bean" with a misread word, not a variety called "Bushi". */
@@ -81,21 +90,47 @@ internal class CropAndVariety(knownCrops: List<String>) {
 
     private fun biggestMatch(lines: List<OcrLine>): Match? = lines
         // Headings are short. A crop named mid-sentence in the description shouldn't win.
-        .filter { it.text.split(' ').size <= MAX_HEADING_WORDS }
+        .filter(::isHeading)
         .mapNotNull { line ->
             aliases.firstOrNull { it.first.containsMatchIn(line.text) }?.let { Match(line, it.second, it.first) }
         }
         .maxByOrNull { it.line.upright().height }
 
-    private fun known(lines: List<OcrLine>, varieties: List<String>): String? = varieties
-        .sortedByDescending { it.length }
-        .firstOrNull { variety -> lines.joined().contains(normalizePacketText(variety), ignoreCase = true) }
+    /**
+     * The gardener's own variety of this crop, when the packet prints it in whole words. A common word such as
+     * "Red" turns up in descriptions, so it only wins over [guess], the name read beside the crop, when it says as
+     * much as the guess does or has a front line to itself.
+     */
+    private fun known(varieties: List<String>, guess: String?, front: List<OcrLine>, back: List<OcrLine>): String? {
+        val text = (front + back).joined()
+        val printed = varieties
+            .sortedByDescending { it.length }
+            .map { it to normalizePacketText(it) }
+            .filter { (_, name) -> wholeWords(name).containsMatchIn(text) }
+        val overGuess = printed.firstOrNull { (_, name) ->
+            front.any { it.text.trim(*EDGES).equals(name, ignoreCase = true) } ||
+                (guess != null && wholeWords(guess).containsMatchIn(name))
+        }
+        if (overGuess != null || guess != null) return overGuess?.first
+        return printed.firstOrNull { (_, name) ->
+            front.any { isHeading(it) && wholeWords(name).containsMatchIn(it.text) }
+        }?.first
+    }
+
+    /** "Cherokee Purple Tomato", not "plant near tomatoes to". */
+    private fun isTitle(line: OcrLine): Boolean =
+        line.text.split(' ').none { it.length >= MIN_TITLE_WORD_LENGTH && it.first().isLowerCase() }
+
+    private fun wholeWords(name: String) =
+        Regex("(?<![\\p{L}\\p{N}])${Regex.escape(name)}(?![\\p{L}\\p{N}])", RegexOption.IGNORE_CASE)
+
+    private fun isHeading(line: OcrLine): Boolean = line.text.split(' ').size <= MAX_HEADING_WORDS
 
     /** "BEET Detroit Dark Red" and "Renegade SPINACH": the rest of the crop's own line. */
     private fun besideCrop(match: Match): String? = aliases.filter { it.second == match.crop }
         // "MACHE | CORN SALAD" names the crop twice.
         .fold(match.line.text) { text, alias -> text.replace(alias.first, " ") }
-        .trim(' ', ',', '-', '.', ':', '(', ')', '|')
+        .trim(*EDGES)
         .takeIf(::isName)
 
     /** "Golden" set under "Beet": the closest name-like line in the same column. */
@@ -130,6 +165,10 @@ internal class CropAndVariety(knownCrops: List<String>) {
         const val MAX_VARIETY_WORDS = 4
         const val MAX_GAP_IN_HEADINGS = 2
         const val MIN_PROSE_MENTIONS = 2
+        const val MIN_TITLE_WORD_LENGTH = 4
+
+        /** Punctuation around a name. */
+        val EDGES = charArrayOf(' ', ',', '-', '.', ':', '(', ')', '|')
 
         // The bar between a crop's two names, which can be read as a capital I or a small L.
         val alsoNamed = Regex("\\|| [Il] ")

@@ -320,7 +320,7 @@
     <string name="matching_packets_title">Your %1$s packets</string>
     <string name="matching_packets_order">Newest first</string>
     <string name="packet_form_scan_to_fill">Scan to fill in</string>
-    <string name="packet_form_scan_to_fill_body">Fills in blank fields from photos of the packet. Anything you’ve typed stays.</string>
+    <string name="packet_form_scan_to_fill_body">Fills blank fields from photos. What you typed stays.</string>
     <plurals name="packet_form_scan_filled_blanks">
         <item quantity="one">Filled in %1$d blank field from your photos.</item>
         <item quantity="other">Filled in %1$d blank fields from your photos.</item>
@@ -365,7 +365,7 @@
     <string name="packet_sheet_growing_none_read_only">No growing info yet.</string>
     <string name="packet_sheet_used_up">Used up. It’s hidden from your list, but search will still find it.</string>
     <string name="packet_sheet_estimate_none">Add a seed count to see about how many are left.</string>
-    <string name="packet_sheet_estimate_none_read_only">No seed count yet, so no estimate of what’s left.</string>
+    <string name="packet_sheet_estimate_none_read_only">No seed count, so no estimate of what’s left.</string>
     <plurals name="packet_sheet_estimate_all">
         <item quantity="one">All %,d seed left</item>
         <item quantity="other">All %,d seeds left</item>
@@ -415,7 +415,7 @@
     <string name="scan_step">%1$d of %2$d</string>
     <string name="scan_step_description">Photo %1$d of %2$d</string>
     <string name="scan_front_hint">Lay the packet flat and fit the whole front in the frame.</string>
-    <string name="scan_back_hint">Now the back. It often has the year, seed count and growing info.</string>
+    <string name="scan_back_hint">Turn it over and fit the whole back in the frame.</string>
     <string name="scan_close">Close</string>
     <string name="scan_take_photo">Take photo</string>
     <string name="scan_hold_still">Hold still…</string>

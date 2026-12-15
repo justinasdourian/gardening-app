@@ -1,5 +1,5 @@
 {
- "expected": {"source": "Botanical Interests", "crop": "Carrot", "variety": "Carnival Blend", "year": "2027", "daysToMaturity": "65-75", "daysToEmerge": "10-25", "plantingDepth": "1/4 in", "spacing": "1 in"},
+ "expected": {"source": "Botanical Interests", "crop": "Carrot", "variety": "Carnival Blend", "year": "2027", "daysToMaturity": "65-75", "daysToEmerge": "10-25", "plantingDepth": "¼ in", "spacing": "1 in"},
  "front": [
   ["$3.49", 147, 626, 353, 702, 0],
   ["500 mg", 141, 722, 422, 810, 3.1],
