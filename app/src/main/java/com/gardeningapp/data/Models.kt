@@ -84,6 +84,7 @@ data class SeedPacket(
     val source: String?,
     /** At most [GardenRepository.MAX_NOTES_LENGTH] characters, or null when there are none. */
     val notes: String?,
+    val growing: GrowingInfo = GrowingInfo(),
 ) {
     val isUsedUp: Boolean get() = amount == SeedAmount.Empty
 }
@@ -97,6 +98,7 @@ data class PacketDraft(
     val seedCount: Int?,
     val source: String?,
     val notes: String?,
+    val growing: GrowingInfo = GrowingInfo(),
 )
 
 /** A packet and the plantings that came from it, newest planted first. */

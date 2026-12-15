@@ -2,6 +2,18 @@
 
 Seed packets, names, renames and the packet form. Newest first. Each entry records what we decided and why, so we don't relitigate it. Other areas: [decisions index](README.md).
 
+## 2026-12-14: Growing info and ready dates
+
+Implements PR 1 of the [seed scanning spec](../in-progress/seed-scanning/tech-spec.md).
+
+**Days are a low and a high integer.** The ready date needs numbers and packets print ranges; a single number stores both the same. Rejected: one text field.
+
+**Depth and spacing are text.** They are only shown, and packets mix units and phrasing. Rejected: normalized inches.
+
+**The ready date is computed when shown.** Editing a packet's days to maturity updates every linked planting. Rejected: storing it on the planting.
+
+**The yard state carries the packets.** `YardViewModel` reads `SeedRepository.observePackets` and the tray looks up the planting's packet by id, so edits reach an open sheet. Rejected: joining packets into `GardenRepository`'s planting query, which would put packet fields on `Planting` everywhere it is used.
+
 ## 2026-12-12: Planting from seeds
 
 Implements PR 5 of the [seed inventory spec](../shipped/seed-inventory/tech-spec.md).

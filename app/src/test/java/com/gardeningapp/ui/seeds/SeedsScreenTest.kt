@@ -59,7 +59,7 @@ class SeedsScreenTest {
         composeRule.onNodeWithText("Tomato").assertIsDisplayed()
         composeRule.onNodeWithText("3 packets").assertIsDisplayed()
         composeRule.onNodeWithText("Sungold").assertIsDisplayed()
-        composeRule.onNodeWithText("2025 · 1 year old · Baker Creek").assertIsDisplayed()
+        composeRule.onNodeWithText("2025 · Baker Creek").assertIsDisplayed()
         composeRule.onNodeWithText("about 15 left").assertIsDisplayed()
         composeRule.onNodeWithText("No variety").assertIsDisplayed()
         composeRule.onNode(

@@ -21,7 +21,7 @@ import com.gardeningapp.data.entity.SeedPacketEntity
  */
 @Database(
     entities = [BedEntity::class, CropEntity::class, PlantingEntity::class, SeedPacketEntity::class],
-    version = 4,
+    version = 5,
     exportSchema = true,
 )
 @TypeConverters(Converters::class)
@@ -35,7 +35,7 @@ abstract class GardenDatabase : RoomDatabase() {
         const val NAME = "garden.db"
 
         /** All schema migrations, oldest first. */
-        val MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
+        val MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
 
         fun build(context: Context): GardenDatabase =
             Room.databaseBuilder(context.applicationContext, GardenDatabase::class.java, NAME)

@@ -8,6 +8,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.gardeningapp.GardenApplication
 import com.gardeningapp.data.CropNames
 import com.gardeningapp.data.CropRepository
+import com.gardeningapp.data.DayRange
 import com.gardeningapp.data.PacketCropLockedException
 import com.gardeningapp.data.PacketDraft
 import com.gardeningapp.data.SeedAmount
@@ -60,6 +61,7 @@ class PacketFormViewModel(
                     amount = packet.amount,
                     source = packet.source.orEmpty(),
                     notes = packet.notes.orEmpty(),
+                    growing = packet.growing.toText(),
                     isCropLocked = details.plantedFrom.isNotEmpty(),
                 )
                 // Set before the new state is published, so a collector that reacts at once sees no unsaved input.
@@ -100,7 +102,21 @@ class PacketFormViewModel(
 
     fun updateNotes(text: String) = state.update { it.copy(notes = text) }
 
-    /** Saves the packet and calls [onSaved] with what was saved. A bad year or count is flagged instead. */
+    fun updateGrowing(field: GrowingField, text: String) = state.update {
+        val kept = when (field) {
+            GrowingField.DaysToMaturity, GrowingField.DaysToEmerge ->
+                text.filter { char -> char.isDigit() || char in DAY_RANGE_MARKS }.take(MAX_DAYS_LENGTH)
+
+            GrowingField.PlantingDepth, GrowingField.Spacing -> text.take(SeedRepository.MAX_GROWING_TEXT_LENGTH)
+        }
+        it.copy(
+            growing = it.growing.with(field, kept),
+            isMaturityInvalid = it.isMaturityInvalid && field != GrowingField.DaysToMaturity,
+            isEmergeInvalid = it.isEmergeInvalid && field != GrowingField.DaysToEmerge,
+        )
+    }
+
+    /** Saves the packet and calls [onSaved] with what was saved. A bad number is flagged instead. */
     fun save(onSaved: (SavedPacket) -> Unit) = saveForm(onSaved)
 
     /**
@@ -139,7 +155,7 @@ class PacketFormViewModel(
         }
     }
 
-    /** The form as a draft, or null (flagging the year or count) when either is out of range. */
+    /** The form as a draft, or null when a year, count or day field is out of range, which it flags. */
     private fun validDraft(): PacketDraft? {
         val form = state.value
         if (!form.canSave) return null
@@ -147,12 +163,22 @@ class PacketFormViewModel(
         val count = form.countText.toIntOrNull()
         val isYearInvalid = form.yearText.isNotEmpty() && year !in yearRange
         val isCountInvalid = form.countText.isNotEmpty() && count !in SeedRepository.SEED_COUNT_RANGE
-        if (isYearInvalid || isCountInvalid) {
-            state.update { it.copy(isYearInvalid = isYearInvalid, isCountInvalid = isCountInvalid) }
+        val isMaturityInvalid = isBadDays(form.growing.daysToMaturity)
+        val isEmergeInvalid = isBadDays(form.growing.daysToEmerge)
+        if (isYearInvalid || isCountInvalid || isMaturityInvalid || isEmergeInvalid) {
+            state.update {
+                it.copy(
+                    isYearInvalid = isYearInvalid,
+                    isCountInvalid = isCountInvalid,
+                    isMaturityInvalid = isMaturityInvalid,
+                    isEmergeInvalid = isEmergeInvalid,
+                )
+            }
             return null
         }
         val crop = CropNames.clean(form.cropName).replaceFirstChar { it.uppercase() }
-        return PacketDraft(crop, form.variety, year, form.amount, count, form.source, form.notes)
+        val growing = form.growing.toGrowingInfo()
+        return PacketDraft(crop, form.variety, year, form.amount, count, form.source, form.notes, growing)
     }
 
     /**
@@ -229,11 +255,17 @@ class PacketFormViewModel(
         }
     }
 
+    private fun isBadDays(text: String): Boolean = text.isNotBlank() && DayRange.parse(text) == null
+
     private fun digits(text: String, max: Int): String = text.filter(Char::isDigit).take(max)
 
     companion object {
         private const val MAX_YEAR_DIGITS = 4
         private const val MAX_COUNT_DIGITS = 6
+
+        /** Room for "365 - 365". */
+        private const val MAX_DAYS_LENGTH = 9
+        private const val DAY_RANGE_MARKS = "-– "
 
         /** Suggestion chips shown under a field. More would push the form off screen. */
         const val MAX_SUGGESTIONS = 5

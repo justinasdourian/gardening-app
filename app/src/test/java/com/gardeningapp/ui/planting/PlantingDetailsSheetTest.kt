@@ -23,6 +23,7 @@ class PlantingDetailsSheetTest {
             GardenTheme {
                 PlantingDetailsSheet(
                     planting = PlantingPreviewData.garlic,
+                    packet = PlantingPreviewData.garlicPacket,
                     today = PlantingPreviewData.today,
                     onEditClick = {},
                     onClearClick = {},

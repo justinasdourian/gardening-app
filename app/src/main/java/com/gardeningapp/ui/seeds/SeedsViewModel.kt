@@ -7,15 +7,13 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.gardeningapp.GardenApplication
 import com.gardeningapp.data.SeedRepository
-import java.time.Clock
-import java.time.LocalDate
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 
-class SeedsViewModel(seeds: SeedRepository, private val clock: Clock) : ViewModel() {
+class SeedsViewModel(seeds: SeedRepository) : ViewModel() {
     private val query = MutableStateFlow("")
 
     val uiState: StateFlow<SeedsUiState> = combine(seeds.observePackets(), query) { packets, query ->
@@ -24,7 +22,6 @@ class SeedsViewModel(seeds: SeedRepository, private val clock: Clock) : ViewMode
             query = query,
             hasPackets = packets.isNotEmpty(),
             list = seedList(packets, query),
-            currentYear = LocalDate.now(clock).year,
         )
     }.stateIn(viewModelScope, SharingStarted.Eagerly, SeedsUiState())
 
@@ -36,7 +33,7 @@ class SeedsViewModel(seeds: SeedRepository, private val clock: Clock) : ViewMode
         val Factory: ViewModelProvider.Factory = viewModelFactory {
             initializer {
                 val app = checkNotNull(this[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY])
-                SeedsViewModel((app as GardenApplication).seeds, Clock.systemDefaultZone())
+                SeedsViewModel((app as GardenApplication).seeds)
             }
         }
     }

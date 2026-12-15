@@ -9,6 +9,4 @@ data class SeedsUiState(
     val hasPackets: Boolean = false,
     /** What the list shows for [query]. */
     val list: SeedList = SeedList(emptyList(), hiddenUsedUp = 0),
-    /** This year, for the packets' ages. */
-    val currentYear: Int = 0,
 )

@@ -58,7 +58,7 @@ fun SeedsScreen(
                     state.list.crops.isEmpty() && state.query.isNotBlank() ->
                         NoSeedsMatch(state.query, onAdd = { onAddPacket(CropNames.clean(state.query)) })
 
-                    else -> SeedsList(state.list, state.currentYear, onOpenPacket, onOpenCrop)
+                    else -> SeedsList(state.list, onOpenPacket, onOpenCrop)
                 }
             }
             if (state.hasPackets) {

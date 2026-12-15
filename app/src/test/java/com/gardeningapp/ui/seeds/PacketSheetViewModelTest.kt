@@ -53,22 +53,21 @@ class PacketSheetViewModelTest : DatabaseTestBase() {
         uiState.first(predicate)
 
     @Test
-    fun `the sheet shows its packet and the year`() = runTest {
+    fun `the sheet shows its packet`() = runTest {
         val sheet = sheetFor()
 
         val state = sheet.await { it.isLoaded }
 
         assertEquals("Sungold", state.details?.packet?.variety)
-        assertEquals(2026, state.currentYear)
         assertTrue(state.canDelete)
     }
 
     @Test
-    fun `setting the amount updates the sheet`() = runTest {
+    fun `an amount changed elsewhere updates the sheet`() = runTest {
         val sheet = sheetFor()
         sheet.await { it.isLoaded }
 
-        sheet.setAmount(SeedAmount.Low)
+        seeds.setAmount(sheet.uiState.value.details!!.packet.id, SeedAmount.Low)
 
         assertEquals(
             SeedAmount.Low,

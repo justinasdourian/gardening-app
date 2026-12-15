@@ -62,8 +62,10 @@ class YardViewModel(private val repository: GardenRepository, seeds: SeedReposit
     /** Null until the first load has decided whether this launch is the first-run welcome. */
     private val isWelcoming = MutableStateFlow<Boolean?>(null)
 
-    private val yard = combine(repository.observeYard(), plantings, today) { beds, plantings, today ->
-        YardUiState(isLoaded = true, beds = beds, plantings = plantings, today = today)
+    private val packets = seeds.observePackets().map { list -> list.associateBy { it.id } }
+
+    private val yard = combine(repository.observeYard(), plantings, today, packets) { beds, plantings, today, packets ->
+        YardUiState(isLoaded = true, beds = beds, plantings = plantings, today = today, packets = packets)
     }
 
     val uiState: StateFlow<YardUiState> = combine(yard, overlay, mode, message, isWelcoming) {

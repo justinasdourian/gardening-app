@@ -27,6 +27,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.gardeningapp.R
 import com.gardeningapp.data.Planting
+import com.gardeningapp.data.SeedPacket
 import com.gardeningapp.ui.components.CropIcon
 import com.gardeningapp.ui.components.GardenSheetProperties
 import com.gardeningapp.ui.components.Tag
@@ -39,11 +40,12 @@ import java.time.LocalDate
 
 private val CropIconSize = 64.dp
 
-/** What's in a planted square, with Edit and Clear. */
+/** What's in a planted square, with Edit and Clear. [packet] is the one it was planted from, if any. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PlantingDetailsSheet(
     planting: Planting,
+    packet: SeedPacket?,
     today: LocalDate,
     onEditClick: () -> Unit,
     onClearClick: () -> Unit,
@@ -63,13 +65,14 @@ fun PlantingDetailsSheet(
         containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
         properties = GardenSheetProperties,
     ) {
-        PlantingDetails(planting, today, onEditClick, onClearClick, onNotesClick)
+        PlantingDetails(planting, packet, today, onEditClick, onClearClick, onNotesClick)
     }
 }
 
 @Composable
 private fun PlantingDetails(
     planting: Planting,
+    packet: SeedPacket?,
     today: LocalDate,
     onEditClick: () -> Unit,
     onClearClick: () -> Unit,
@@ -98,6 +101,7 @@ private fun PlantingDetails(
             }
         }
         PlantingTags(planting, today)
+        if (packet != null && !packet.growing.isEmpty) PacketEstimateCard(planting, packet, today)
         NotesCard(notes = planting.notes, onClick = onNotesClick)
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -138,6 +142,7 @@ private fun PlantingDetailsPreview() {
     GardenTheme {
         PlantingDetails(
             planting = PlantingPreviewData.garlic,
+            packet = PlantingPreviewData.garlicPacket,
             today = PlantingPreviewData.today,
             onEditClick = {},
             onClearClick = {},
@@ -152,6 +157,7 @@ private fun PlannedPlantingDetailsPreview() {
     GardenTheme {
         PlantingDetails(
             planting = PlantingPreviewData.peas,
+            packet = null,
             today = PlantingPreviewData.today,
             onEditClick = {},
             onClearClick = {},

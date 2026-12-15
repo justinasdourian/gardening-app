@@ -33,11 +33,11 @@ private val RowStart = 72.dp
 /** From this font scale up the amount drops under the name instead of sitting beside it. */
 private const val STACK_FROM_FONT_SCALE = 1.5f
 
-/** One packet: its variety, age and source, and how much is left. */
+/** One packet: its variety, year and source, and how much is left. */
 @Composable
-internal fun PacketRow(packet: SeedPacket, currentYear: Int, onClick: () -> Unit, modifier: Modifier = Modifier) {
+internal fun PacketRow(packet: SeedPacket, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val isStacked = LocalDensity.current.fontScale >= STACK_FROM_FONT_SCALE
-    val details: @Composable (Modifier) -> Unit = { PacketDetails(packet, currentYear, it) }
+    val details: @Composable (Modifier) -> Unit = { PacketDetails(packet, it) }
     val amount: @Composable (Alignment.Horizontal) -> Unit = { PacketAmount(packet, it) }
     val padding = Modifier.fillMaxWidth().clickable(onClick = onClick).padding(
         start = RowStart,
@@ -63,7 +63,7 @@ internal fun PacketRow(packet: SeedPacket, currentYear: Int, onClick: () -> Unit
 }
 
 @Composable
-private fun PacketDetails(packet: SeedPacket, currentYear: Int, modifier: Modifier = Modifier) {
+private fun PacketDetails(packet: SeedPacket, modifier: Modifier = Modifier) {
     Column(modifier = modifier) {
         Row(
             horizontalArrangement = Arrangement.spacedBy(Spacing.Small),
@@ -87,7 +87,7 @@ private fun PacketDetails(packet: SeedPacket, currentYear: Int, modifier: Modifi
             if (packet.isUsedUp) UsedUpTag()
         }
         Text(
-            text = packetMeta(packet, currentYear),
+            text = packetMeta(packet),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,
@@ -151,25 +151,18 @@ private fun EstimateText(text: String) {
 private fun PacketRowPreview() {
     GardenTheme {
         Column {
-            SeedsPreviewData.packets.forEach { PacketRow(it, currentYear = SeedsPreviewData.YEAR, onClick = {}) }
+            SeedsPreviewData.packets.forEach { PacketRow(it, onClick = {}) }
         }
     }
 }
 
 @Composable
-private fun packetMeta(packet: SeedPacket, currentYear: Int): String {
-    val ageText = packetAgeText(packet.year, currentYear)
-    val source = packet.source ?: return ageText
-    return stringResource(R.string.seeds_meta, ageText, source)
+private fun packetMeta(packet: SeedPacket): String {
+    val year = packetYearText(packet.year)
+    val source = packet.source ?: return year
+    return stringResource(R.string.seeds_meta, year, source)
 }
 
-/** "2024 · 2 years old", "2026 · this year", or "No year". */
+/** "2024", or "No year". */
 @Composable
-internal fun packetAgeText(year: Int?, currentYear: Int): String {
-    val age = packetAge(year, currentYear)
-    return when {
-        age == null -> stringResource(R.string.seeds_no_year)
-        age.isThisYear -> stringResource(R.string.seeds_age_this_year, age.year)
-        else -> pluralStringResource(R.plurals.seeds_age_years, age.yearsOld, age.year, age.yearsOld)
-    }
-}
+internal fun packetYearText(year: Int?): String = year?.toString() ?: stringResource(R.string.seeds_no_year)
