@@ -38,3 +38,4 @@ Ideas that are out of scope for now. Nothing here is committed. Roughly ordered 
 - **Update a packet's amount from a scan.** Rescan a packet to mark how much is left (decided 2026-12-14).
 - **Scan accuracy across more brands.** The first test set was mostly Botanical Interests; add packets from other brands and tune the reader (decided 2026-12-14).
 - **Gemini Nano for scans on newer phones.** May read variety names better than text matching, but cost about 10 seconds a packet in the spike and runs only on recent flagships (decided 2026-12-14).
+- **Capture more of a packet's back.** Scanning saves only row spacing and sun to Notes, so a packet with much more growing info (such as Royal Chantenay carrot) shows just "Full sun". Save more of what the back says (added 2026-12-14).

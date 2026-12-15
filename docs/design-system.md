@@ -21,6 +21,7 @@ Colors are named for heirloom tomatoes.
 | Husk | `#F4EAE6` | Fields, search, pressed states, neutral tags |
 | Ink | `#2A1A22` | Text |
 | Plum Gray | `#5E4D56` | Secondary text, hints |
+| Faded Plum | `#9A8B93` | Example text in an empty field only, so it can't pass for a typed value |
 | Roma | `#D63A22` | Garden header, brand, Clear |
 | Cherokee Purple | `#6B2D4A` | Main action, selection, focused field |
 | Brandywine | `#E8708A` | Accent fill. Tag: `#FCE0E6` with `#8A1F3C` text |

@@ -109,6 +109,9 @@ private fun fieldColors(readOnly: Boolean): TextFieldColors {
         unfocusedBorderColor = Color.Transparent,
         focusedLabelColor = colors.onSurface,
         unfocusedLabelColor = colors.onSurface,
+        focusedPlaceholderColor = GardenTheme.colors.placeholder,
+        unfocusedPlaceholderColor = GardenTheme.colors.placeholder,
+        errorPlaceholderColor = GardenTheme.colors.placeholder,
     )
 }
 

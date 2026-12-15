@@ -30,6 +30,8 @@ data class GardenColors(
     /** A notice laid over the map, such as the one counting squares left to clear. */
     val noticeContainer: Color,
     val noticeContent: Color,
+    /** The example text in an empty field, light enough not to pass for something typed. */
+    val placeholder: Color,
     /** The scanning camera's black surround, and the text on it. */
     val cameraBackground: Color,
     val onCamera: Color,

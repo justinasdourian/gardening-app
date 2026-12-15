@@ -25,12 +25,59 @@ internal class CropAndVariety(knownCrops: List<String>) {
     fun find(front: List<OcrLine>, back: List<OcrLine>, knownVarieties: List<String>): Result {
         val onFront = biggestMatch(front)
         val onBack = biggestMatch(back)
-        val match = onFront ?: onBack ?: return Result(null, null)
+        val match = onFront ?: onBack ?: return inProse(front, back, knownVarieties)
+        val compound = compoundCrop(match)
         val variety = known(front + back, knownVarieties)
-            ?: onFront?.let { besideCrop(it) ?: nearCrop(it, front) }
-            ?: onBack?.takeIf { it.crop == match.crop }?.let { besideCrop(it) ?: nearCrop(it, back) }
-        return Result(match.crop, variety?.let { displayForm(it.replace(strayPeriod, "")) })
+            ?: onFront?.let { beside(it, compound) ?: nearCrop(it, front) }
+            ?: onBack?.takeIf { it.crop == match.crop }?.let { beside(it, compound) ?: nearCrop(it, back) }
+        return result(compound ?: match.crop, variety)
     }
+
+    private fun result(crop: String, variety: String?) =
+        Result(crop, variety?.let { displayForm(it.replace(strayPeriod, "")) })
+
+    /**
+     * Arched or stylized lettering can leave the crop's name unreadable everywhere but the description. The crop
+     * it names most often, and at least twice, is taken. Its variety is the name on the front that starts the way
+     * the description calls it, as "Mammoth" does in "Mammoth Sunflower".
+     */
+    private fun inProse(front: List<OcrLine>, back: List<OcrLine>, knownVarieties: List<String>): Result {
+        val text = (front + back).joined()
+        var rest = text
+        val counts = mutableMapOf<String, Int>()
+        for ((pattern, crop) in aliases) {
+            counts.merge(crop, pattern.findAll(rest).count(), Int::plus)
+            // Taken out, so the "Pea" in "Snap Pea" isn't counted again.
+            rest = rest.replace(pattern, " ")
+        }
+        val most = counts.values.maxOrNull() ?: 0
+        val crop = counts.filterValues { it == most }.keys.singleOrNull()
+        if (crop == null || most < MIN_PROSE_MENTIONS) return Result(null, null)
+        val qualifiers = aliases.filter { it.second == crop }
+            .flatMap { it.first.findAll(text).toList() }
+            .mapNotNull { text.take(it.range.first).trimEnd().substringAfterLast(' ').takeIf(::isName) }
+        val variety = known(front + back, knownVarieties) ?: front
+            .filter { line -> isName(line.text) && qualifiers.any { line.text.startsWith("$it ", ignoreCase = true) } }
+            .maxByOrNull { it.upright().height }
+            ?.text
+        return result(crop, variety)
+    }
+
+    /** "BEAN BUSHI" is "Bush Bean" with a misread word, not a variety called "Bushi". */
+    private fun compoundCrop(match: Match): String? {
+        val rest = besideCrop(match)?.lowercase() ?: return null
+        return PacketNames.commonCrops.firstOrNull { name ->
+            val modifier = name.substringBefore(' ').lowercase()
+            name.endsWith(" ${match.crop}") && rest.startsWith(modifier) && rest.length <= modifier.length + 1
+        }
+    }
+
+    /**
+     * The rest of the crop's line, unless it is another name for the crop: in "Arugula | Rocket" the variety is
+     * on the line below.
+     */
+    private fun beside(match: Match, compound: String?): String? =
+        if (compound != null || alsoNamed.containsMatchIn(match.line.text)) null else besideCrop(match)
 
     private fun biggestMatch(lines: List<OcrLine>): Match? = lines
         // Headings are short. A crop named mid-sentence in the description shouldn't win.
@@ -82,6 +129,10 @@ internal class CropAndVariety(knownCrops: List<String>) {
         const val MAX_HEADING_WORDS = 6
         const val MAX_VARIETY_WORDS = 4
         const val MAX_GAP_IN_HEADINGS = 2
+        const val MIN_PROSE_MENTIONS = 2
+
+        // The bar between a crop's two names, which can be read as a capital I or a small L.
+        val alsoNamed = Regex("\\|| [Il] ")
 
         // "Mammoth. Russian": a speck read as a period. Short words keep theirs, as in "St. Valery".
         val strayPeriod = Regex("(?<=\\p{L}{4})\\.(?= )")

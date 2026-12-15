@@ -8,7 +8,10 @@ private val packedOn = Regex("packed\\s*on:?.{0,30}?\\d{1,2}/\\d{1,2}/(\\d{4}|\\
 private val sellBy = Regex("sell\\s*by:?.{0,30}?(?:\\d{1,2}/)?\\d{1,2}/(\\d{4}|\\d{2})\\b", RegexOption.IGNORE_CASE)
 private val seedCount = Regex("(?<![\\d./-])(\\d{2,5})\\s*seeds\\b(?!\\s*(?:every|per))", RegexOption.IGNORE_CASE)
 private val minimumCount = Regex("\\bmin\\.? (\\d{2,4})\\b", RegexOption.IGNORE_CASE)
-private val daysLine = Regex("^(\\d{2,3}(?:-\\d{2,3})?) DAYS$", RegexOption.IGNORE_CASE)
+private val daysLine = Regex("^(\\d{2,3}(?:-\\d{2,3})?) DAYS\\.?$", RegexOption.IGNORE_CASE)
+private val daysOpening = Regex("^(\\d{2,3}(?:-\\d{2,3})?) days\\. ", RegexOption.IGNORE_CASE)
+private val harvestCaption = Regex("^(?:days to )?harvest$", RegexOption.IGNORE_CASE)
+private val bareDays = Regex("^\\d{2,3}(?:-\\d{2,3})?$")
 private val readyIn = Regex(
     "(?:ready|matures?|harvest)[^.]{0,30}?(\\d{2,3}(?:-\\d{2,3})?) days|(\\d{2,3}(?:-\\d{2,3})?) days to (?:maturity|harvest)",
     RegexOption.IGNORE_CASE,
@@ -37,7 +40,7 @@ class PacketTextParser(
         val name = names.find(frontLines, backLines, knownVarieties)
         fun value(field: PrintedField): String? = backLines.valueFor(field) ?: frontLines.valueFor(field)
         val maturity = headline(frontLines) ?: value(PrintedField.MATURITY) ?: readyIn.find(text)?.groupValues?.drop(1)
-            ?.firstOrNull { it.isNotEmpty() }
+            ?.firstOrNull { it.isNotEmpty() } ?: opening(backLines + frontLines)
         return ScannedPacket(
             source = source(frontLines.joined()) ?: scattered(frontLines.joined()) ?: source(backLines.joined()),
             crop = name.crop,
@@ -72,9 +75,18 @@ class PacketTextParser(
             ?.value
     }
 
-    /** Some fronts print the days to maturity alone: "60 DAYS". */
+    /** Some fronts print the days to maturity alone: "60 DAYS", or a number over the word "Harvest". */
     private fun headline(front: List<OcrLine>): String? =
-        front.firstNotNullOfOrNull { daysLine.find(it.text)?.groupValues?.get(1) }
+        front.firstNotNullOfOrNull { daysLine.find(it.text)?.groupValues?.get(1) } ?: front
+            .filter { harvestCaption.matches(it.text) }
+            .firstNotNullOfOrNull { caption -> front.firstOrNull { it.isNumberOver(caption) }?.text }
+
+    private fun OcrLine.isNumberOver(caption: OcrLine): Boolean = bareDays.matches(text) &&
+        left < caption.right && right > caption.left && caption.top - bottom in -height / 2..height * 2
+
+    /** Some descriptions open with it: "80 days. A beloved spice pepper". */
+    private fun opening(lines: List<OcrLine>): String? =
+        lines.firstNotNullOfOrNull { daysOpening.find(it.text)?.groupValues?.get(1) }
 
     /** "Packed for" is the growing season. A sell-by date can fall a year earlier or later. */
     private fun year(text: String): Int? {

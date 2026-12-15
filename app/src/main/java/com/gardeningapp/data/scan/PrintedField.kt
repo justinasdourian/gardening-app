@@ -64,7 +64,20 @@ internal enum class PrintedField(val labels: Regex, val kind: ValueKind) {
     DEPTH(label("seed depth|planting depth|depth to seed|depth|plant seeds"), ValueKind.LENGTH),
     ROW(label("row spacing|row space"), ValueKind.LENGTH),
     SPACING(label("seed spacing|plant spacing|plant space|space seeds|spacing"), ValueKind.SPACING),
+    ;
+
+    /**
+     * Whether [value], in stored form, can be this field. No seed goes deeper than a few inches, so "loosen the
+     * soil to a depth of 8 in" is about digging.
+     */
+    fun accepts(value: String): Boolean = this != DEPTH ||
+        (value.endsWith(" in") && value.removeSuffix(" in").split('-').all { inches(it) <= MAX_SEED_DEPTH_IN })
+
+    private fun inches(number: String): Double =
+        number.split('/').map(String::toDouble).reduce { top, bottom -> top / bottom }
 }
+
+private const val MAX_SEED_DEPTH_IN = 3
 
 private fun label(alternatives: String) = Regex("(?<![a-z])(?:$alternatives)\\s*:?", RegexOption.IGNORE_CASE)
 
@@ -116,7 +129,9 @@ private class Panel(private val lines: List<OcrLine>, private val field: Printed
             // "1 seed every 4\"" is a spacing, never a depth or a row width.
             .filter { field.kind == ValueKind.SPACING || !it.text.contains("seed", ignoreCase = true) }
         val values = cells.flatMap { line ->
-            field.kind.findAll(line.text).map { (value, range) -> value to line.slice(range) }
+            field.kind.findAll(line.text)
+                .filter { field.accepts(it.first) }
+                .map { (value, range) -> value to line.slice(range) }
         }
         return values
             .map { (value, box) -> value to distance(label, box) }
@@ -137,11 +152,12 @@ private fun onSameLine(line: OcrLine, label: MatchResult, field: PrintedField): 
     // "Seed Depth Plant Space 1/2\"": with two labels and then the values, position decides instead.
     if (next != null && after.substring(0, next.range.first).isBlank()) return null
     val untilNext = next?.let { after.substring(0, it.range.first) } ?: after
-    field.kind.find(untilNext.take(MAX_VALUE_CHARS))?.let { return it }
+    fun find(text: String): String? = field.kind.findAll(text).map { it.first }.firstOrNull(field::accepts)
+    find(untilNext.take(MAX_VALUE_CHARS))?.let { return it }
     // "7-14 days Sprouts": the value leads and the label ends the line.
     val before = line.text.substring(0, label.range.first)
     val isTrailingLabel = untilNext.isBlank() && anyLabel.find(before) == null
-    return if (isTrailingLabel) field.kind.find(before.takeLast(MAX_VALUE_CHARS)) else null
+    return if (isTrailingLabel) find(before.takeLast(MAX_VALUE_CHARS)) else null
 }
 
 /** Gap between two boxes, weighted so a value right of or below its label beats one left of or above it. */
