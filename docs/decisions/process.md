@@ -2,6 +2,17 @@
 
 How features are split, built, checked and reviewed. Newest first. Each entry records what we decided and why, so we don't relitigate it. Other areas: [decisions index](README.md).
 
+## 2026-12-15: Lighter design sessions
+
+The seed scanning design was the costliest part of that feature. The thread took about 25 turns in under an hour: 9 were single canvas comments, each re-reading a 49 KB prototype file, and every turn carried a heavy start-up read (a whole shipped canvas plus reference docs). Packet photos and the architect's field counts arrived after the first draft and forced a second round. Justin approved these changes:
+
+- **Review comments come in one batch.** Justin leaves canvas comments untagged, then writes "comments are in"; the designer handles them in one pass. Alternative: one turn per tagged comment, rejected because each turn re-pays the whole context for a one-line change.
+- **Real material goes in the design brief on day one.** Design still comes before any spike; screens that depend on missing data wait while the designer settles direction. Alternative: spike before design, rejected as slower for features with no data question.
+- **Leaner reads and smaller files.** The designer opens only the shipped screens a feature extends, keeps one prototype file per screen group, and re-renders only changed screens at 1x.
+- **The copywriter works from a strings table,** and re-checks strings that changed in review, which it didn't before.
+
+Not adopted: moving design or copy off Opus, or wireframes first. Both would cost quality, and this feature's direction calls were settled early on decision cards.
+
 ## 2026-12-14: Copywriter role
 
 A fifth role, `copywriter`, owns every word the gardener reads, working from `docs/voice.md` and `docs/personas/`. Justin approved it with two calls:
