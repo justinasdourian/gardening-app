@@ -79,6 +79,10 @@ interface SeedPacketDao {
     @Query("SELECT * FROM seed_packets WHERE cropId = :cropId")
     fun observeForCrop(cropId: Long): Flow<List<SeedPacketEntity>>
 
+    /** Every variety any packet has, in no particular order. */
+    @Query("SELECT DISTINCT variety FROM seed_packets WHERE variety IS NOT NULL")
+    suspend fun getVarieties(): List<String>
+
     /** Every packet of a crop that has a variety, oldest first. */
     @Query("SELECT * FROM seed_packets WHERE cropId = :cropId AND variety IS NOT NULL ORDER BY id")
     suspend fun getWithVariety(cropId: Long): List<SeedPacketEntity>

@@ -14,6 +14,7 @@ import com.gardeningapp.data.PacketDraft
 import com.gardeningapp.data.SeedAmount
 import com.gardeningapp.data.SeedPacket
 import com.gardeningapp.data.SeedRepository
+import com.gardeningapp.data.scan.ScannedPacket
 import java.time.Clock
 import java.time.LocalDate
 import kotlinx.coroutines.Job
@@ -39,6 +40,10 @@ class PacketFormViewModel(
     /** What the form held when the gardener last started on it, so closing an untouched form asks nothing. */
     private var untouched = state.value.fields()
     private var suggestionJob: Job? = null
+
+    /** What the last scan put in the form, and which scan it was. */
+    private var scanned: PacketFormFields? = null
+    private var appliedScanId: Int? = null
 
     /** The packet being edited, once read. */
     private var original: SeedPacket? = null
@@ -77,6 +82,39 @@ class PacketFormViewModel(
         state.update { it.copy(cropName = name) }
         untouched = state.value.fields()
         loadSuggestions()
+    }
+
+    /**
+     * Fills the form from a scan, once per [scanId]. A field takes the scanned value when it is blank or still
+     * holds what an earlier scan put there, so scanning again keeps the gardener's edits.
+     */
+    fun applyScan(packet: ScannedPacket, scanId: Int) {
+        if (scanId == appliedScanId) return
+        appliedScanId = scanId
+        val wasUntouched = !hasUnsavedInput
+        val found = packet.toFields()
+        val filled = state.value.fields().filledFrom(found, earlier = scanned)
+        scanned = found
+        state.update {
+            it.copy(
+                cropName = filled.cropName,
+                variety = filled.variety,
+                yearText = filled.yearText,
+                countText = filled.countText,
+                source = filled.source,
+                notes = filled.notes,
+                growing = filled.growing,
+                isYearInvalid = false,
+                isCountInvalid = false,
+                isMaturityInvalid = false,
+                isEmergeInvalid = false,
+                cropSuggestions = emptyList(),
+                varietySuggestions = emptyList(),
+                scanReport = filled.report(),
+                cropFocusTick = if (filled.cropName.isBlank()) it.cropFocusTick + 1 else it.cropFocusTick,
+            )
+        }
+        if (wasUntouched) untouched = state.value.fields()
     }
 
     fun updateCrop(text: String) {

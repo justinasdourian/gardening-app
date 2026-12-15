@@ -12,11 +12,17 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.gardeningapp.R
 import com.gardeningapp.ui.history.HistoryDetailsRoute
+import com.gardeningapp.ui.scan.ScanRoute
+import com.gardeningapp.ui.scan.ScanStep
+import com.gardeningapp.ui.scan.ScanViewModel
+import com.gardeningapp.ui.scan.hasCamera
+import com.gardeningapp.ui.scan.isCameraAllowed
 import kotlinx.coroutines.delay
 
 private const val TOAST_MILLIS = 3_600L
@@ -33,8 +39,13 @@ fun SeedsRoute(
     onRequestClear: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: SeedsViewModel = viewModel(factory = SeedsViewModel.Factory),
+    scanViewModel: ScanViewModel = viewModel(factory = ScanViewModel.Factory),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val scan by scanViewModel.uiState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    val canScan = remember(context) { context.hasCamera() }
+    val isCameraOpen = scan.step != ScanStep.Closed
     var isFormOpen by rememberSaveable { mutableStateOf(false) }
     // Each open gets its own form view model, so a closed form never comes back half filled.
     var formCount by rememberSaveable { mutableIntStateOf(0) }
@@ -47,16 +58,22 @@ fun SeedsRoute(
     var deletedName by remember { mutableStateOf<String?>(null) }
     var renamedTo by remember { mutableStateOf<String?>(null) }
     val currentOnFormOpenChange by rememberUpdatedState(onFormOpenChange)
-    LaunchedEffect(isFormOpen) { currentOnFormOpenChange(isFormOpen) }
+    LaunchedEffect(isFormOpen, isCameraOpen) { currentOnFormOpenChange(isFormOpen || isCameraOpen) }
+    val openForm = { crop: String, packetId: Long? ->
+        cropToAdd = crop
+        packetToEdit = packetId
+        formCount++
+        isFormOpen = true
+    }
+    LaunchedEffect(scan.result?.id) { if (scan.result != null && !isFormOpen) openForm("", null) }
     val currentOnRequestClear by rememberUpdatedState(onRequestClear)
     LaunchedEffect(requestedEditId) {
         if (requestedEditId != null) {
             openPlantingId = null
             openCropId = null
             openPacketId = null
-            packetToEdit = requestedEditId
-            formCount++
-            isFormOpen = true
+            scanViewModel.discard()
+            openForm("", requestedEditId)
             currentOnRequestClear()
         }
     }
@@ -74,6 +91,14 @@ fun SeedsRoute(
             },
             modifier = modifier,
         )
+    } else if (isCameraOpen) {
+        ScanRoute(
+            onTypeIn = {
+                scanViewModel.discard()
+                if (!isFormOpen) openForm("", null)
+            },
+            modifier = modifier,
+        )
     } else if (isFormOpen) {
         PacketFormRoute(
             initialCrop = cropToAdd,
@@ -82,13 +107,21 @@ fun SeedsRoute(
             onClose = {
                 toast = null
                 isFormOpen = false
+                scanViewModel.discard()
             },
             toast = toast?.takeIf { it.isAddingAnother }?.let { savedPacketMessage(it) },
-            onSaveAndAddAnother = { toast = it },
+            onSaveAndAddAnother = {
+                toast = it
+                scanViewModel.discard()
+            },
             onSave = {
                 toast = it
                 isFormOpen = false
+                scanViewModel.discard()
             },
+            scan = scan.result,
+            onRetake = { scanViewModel.retake(it, context.isCameraAllowed()) },
+            onScanAgain = { scanViewModel.scanAgain(context.isCameraAllowed()) },
             modifier = modifier,
         )
     } else {
@@ -96,12 +129,9 @@ fun SeedsRoute(
             SeedsScreen(
                 state = state,
                 onQueryChange = viewModel::updateQuery,
-                onAddPacket = { crop ->
-                    cropToAdd = crop
-                    packetToEdit = null
-                    formCount++
-                    isFormOpen = true
-                },
+                onAddPacket = { openForm(it, null) },
+                canScan = canScan,
+                onScan = { scanViewModel.start(context.isCameraAllowed()) },
                 onOpenPacket = { openPacketId = it },
                 onOpenCrop = { openCropId = it },
                 toast = renamedTo?.let { stringResource(R.string.packet_renamed_everywhere, it) }
@@ -119,10 +149,8 @@ fun SeedsRoute(
             onDelete = { deletedName = it },
             onOpenPlanting = { openPlantingId = it },
             onEdit = {
-                packetToEdit = id
                 openPacketId = null
-                formCount++
-                isFormOpen = true
+                openForm("", id)
             },
         )
     }
