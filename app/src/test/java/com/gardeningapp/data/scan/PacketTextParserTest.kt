@@ -37,6 +37,95 @@ class PacketTextParserTest {
     }
 
     @Test
+    fun `takes the variety below a crop printed with a second name`() {
+        val front = listOf(
+            line("Arugula | Rocket", top = 100, height = 120),
+            line("Astro", top = 260, height = 70),
+        )
+
+        val scanned = parser.parse(front, emptyList())
+
+        assertEquals("Arugula", scanned.crop)
+        assertEquals("Astro", scanned.variety)
+    }
+
+    @Test
+    fun `does not take a misread second name for the variety`() {
+        val front = listOf(
+            line("MACHE | CORN SALAL", top = 100, height = 120),
+            line("Big Seeded", top = 260, height = 70),
+        )
+
+        val scanned = parser.parse(front, emptyList())
+
+        assertEquals("Big Seeded", scanned.variety)
+    }
+
+    @Test
+    fun `reads a misread compound crop as the crop`() {
+        val front = listOf(line("BEAN BUSHI", top = 100, height = 100), line("Provider", top = 210, height = 90))
+
+        val scanned = parser.parse(front, emptyList())
+
+        assertEquals("Bush Bean", scanned.crop)
+        assertEquals("Provider", scanned.variety)
+    }
+
+    @Test
+    fun `finds a crop only the description names`() {
+        val front = listOf(line("SUNE", top = 100, height = 200), line("Mammoth Russian", top = 320, height = 90))
+        val back = listOf(
+            line("Mammoth Sunflower is an easy to grow summer annual", top = 100),
+            line("and the state flower of Kansas. Stately sunflowers with", top = 150),
+        )
+
+        val scanned = parser.parse(front, back)
+
+        assertEquals("Sunflower", scanned.crop)
+        assertEquals("Mammoth Russian", scanned.variety)
+    }
+
+    @Test
+    fun `leaves the crop empty when the description only mentions one in passing`() {
+        val back = listOf(line("A good neighbor for your onion and leek beds this summer", top = 100))
+
+        val scanned = parser.parse(emptyList(), back)
+
+        assertNull(scanned.crop)
+    }
+
+    @Test
+    fun `does not take digging advice for the planting depth`() {
+        val back = listOf(
+            line("Loosen the soil to a depth of 8\" to help the roots grow", top = 100),
+            line("Seed Depth", top = 600),
+            line("1/4\"", top = 660),
+        )
+
+        val scanned = parser.parse(emptyList(), back)
+
+        assertEquals("1/4 in", scanned.plantingDepth)
+    }
+
+    @Test
+    fun `reads days to maturity printed over the word harvest`() {
+        val front = listOf(line("40", top = 1000), line("Harvest", top = 1060))
+
+        val scanned = parser.parse(front, emptyList())
+
+        assertEquals(DayRange(40), scanned.daysToMaturity)
+    }
+
+    @Test
+    fun `reads days to maturity that open a description`() {
+        val back = listOf(line("80 days. A beloved spice pepper with deep roots", top = 100))
+
+        val scanned = parser.parse(emptyList(), back)
+
+        assertEquals(DayRange(80), scanned.daysToMaturity)
+    }
+
+    @Test
     fun `reads labeled values on the same line and on the next`() {
         val back = listOf(
             line("Days to Emerge:", top = 100),

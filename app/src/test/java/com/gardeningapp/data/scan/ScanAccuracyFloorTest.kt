@@ -14,13 +14,13 @@ import org.robolectric.RobolectricTestRunner
 class ScanAccuracyFloorTest {
     private val floor = mapOf(
         "source" to 22,
-        "crop" to 21,
-        "variety" to 20,
+        "crop" to 23,
+        "variety" to 22,
         "year" to 16,
         "seedCount" to 2,
-        "daysToMaturity" to 17,
+        "daysToMaturity" to 20,
         "daysToEmerge" to 20,
-        "plantingDepth" to 19,
+        "plantingDepth" to 20,
         "spacing" to 20,
     )
 

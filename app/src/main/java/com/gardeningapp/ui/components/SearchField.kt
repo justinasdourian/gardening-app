@@ -44,6 +44,8 @@ fun SearchField(query: String, onQueryChange: (String) -> Unit, placeholder: Str
             unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
             focusedIndicatorColor = Color.Transparent,
             unfocusedIndicatorColor = Color.Transparent,
+            focusedPlaceholderColor = GardenTheme.colors.placeholder,
+            unfocusedPlaceholderColor = GardenTheme.colors.placeholder,
         ),
     )
 }
