@@ -2,6 +2,7 @@ package com.gardeningapp.ui.seeds
 
 import androidx.lifecycle.ViewModelStore
 import com.gardeningapp.MainDispatcherRule
+import com.gardeningapp.clearAndAwait
 import com.gardeningapp.data.BedPlacement
 import com.gardeningapp.data.DatabaseTestBase
 import com.gardeningapp.data.GardenRepository
@@ -47,7 +48,7 @@ class PacketFormEditViewModelTest : DatabaseTestBase() {
     }
 
     @After
-    fun clearViewModels() = viewModels.clear()
+    fun clearViewModels() = viewModels.clearAndAwait()
 
     private suspend fun addPacket(crop: String = "Tomato", variety: String? = "Sungold", year: Int? = 2025): Long =
         seeds.addPacket(PacketDraft(crop, variety, year, SeedAmount.Some, 30, "Baker Creek", "Slow"))

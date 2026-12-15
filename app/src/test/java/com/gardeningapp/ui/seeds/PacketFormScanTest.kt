@@ -2,6 +2,7 @@ package com.gardeningapp.ui.seeds
 
 import androidx.lifecycle.ViewModelStore
 import com.gardeningapp.MainDispatcherRule
+import com.gardeningapp.clearAndAwait
 import com.gardeningapp.data.DatabaseTestBase
 import com.gardeningapp.data.DayRange
 import com.gardeningapp.data.GardenRepository
@@ -48,7 +49,7 @@ class PacketFormScanTest : DatabaseTestBase() {
     }
 
     @After
-    fun clearViewModels() = viewModels.clear()
+    fun clearViewModels() = viewModels.clearAndAwait()
 
     @Test
     fun `a scan fills the fields as if typed`() {

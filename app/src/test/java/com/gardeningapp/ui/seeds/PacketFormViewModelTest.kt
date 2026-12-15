@@ -2,6 +2,7 @@ package com.gardeningapp.ui.seeds
 
 import androidx.lifecycle.ViewModelStore
 import com.gardeningapp.MainDispatcherRule
+import com.gardeningapp.clearAndAwait
 import com.gardeningapp.data.DatabaseTestBase
 import com.gardeningapp.data.DayRange
 import com.gardeningapp.data.GardenRepository
@@ -47,7 +48,7 @@ class PacketFormViewModelTest : DatabaseTestBase() {
     }
 
     @After
-    fun clearViewModels() = viewModels.clear()
+    fun clearViewModels() = viewModels.clearAndAwait()
 
     private suspend fun awaitSaved() = seeds.observePackets().first { it.isNotEmpty() }
 
