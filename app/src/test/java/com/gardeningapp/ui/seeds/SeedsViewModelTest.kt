@@ -69,10 +69,10 @@ class SeedsViewModelTest : DatabaseTestBase() {
     fun `searching narrows the list and shows used-up packets`() = runTest {
         addPacket("Tomato", "Sungold")
         addPacket("Lettuce", "Little Gem", SeedAmount.Empty)
-        seeds.observePackets().first { it.size == 2 }
 
         viewModel.updateQuery("gem")
-        val state = awaitState { it.query == "gem" }
+        // Wait for the match itself: the query can land before the second packet reaches this view model.
+        val state = awaitState { it.query == "gem" && it.list.crops.isNotEmpty() }
 
         assertEquals(listOf("Lettuce"), state.list.crops.map { it.name })
         assertTrue(state.hasPackets)

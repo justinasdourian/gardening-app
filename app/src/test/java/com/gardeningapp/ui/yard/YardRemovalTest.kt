@@ -43,6 +43,8 @@ class YardRemovalTest : DatabaseTestBase() {
     @Before
     fun createViewModel() = runTest {
         repo = GardenRepository(db, preferences)
+        // The first-bed tip posts a message at a random moment, which these tests would read as the removal note.
+        repo.markAddBedTipSeen()
         bedId = repo.addBed("Bed 1", rowCount = 4, columnCount = 4, placement = BedPlacement(0, 0))
         viewModel = YardViewModel(repo, SeedRepository(db, repo.crops, clock), clock)
         viewModels.put("yard", viewModel)
