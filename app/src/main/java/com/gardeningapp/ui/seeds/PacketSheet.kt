@@ -71,6 +71,7 @@ fun PacketSheet(
     onDelete: () -> Unit,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
+    isReadOnly: Boolean = false,
 ) {
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -92,38 +93,45 @@ fun PacketSheet(
         ) {
             PacketHeader(details.packet)
             PacketGrowingInfo(details.packet.growing)
-            PlantedFrom(details, onOpenPlanting)
+            PlantedFrom(details, onOpenPlanting.takeUnless { isReadOnly })
             details.packet.notes?.let { Notes(it) }
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
+            if (!isReadOnly) PacketActions(canDelete, onEdit, onDelete)
+        }
+    }
+}
+
+@Composable
+private fun PacketActions(canDelete: Boolean, onEdit: () -> Unit, onDelete: () -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing.Large)) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            OutlinedButton(
+                onClick = onEdit,
+                modifier = Modifier.heightIn(min = ActionHeight),
+                border = BorderStroke(OutlineWidth, MaterialTheme.colorScheme.primary),
             ) {
-                OutlinedButton(
-                    onClick = onEdit,
-                    modifier = Modifier.heightIn(min = ActionHeight),
-                    border = BorderStroke(OutlineWidth, MaterialTheme.colorScheme.primary),
-                ) {
-                    Icon(PencilIcon, contentDescription = null, modifier = Modifier.size(EditIconSize))
-                    Spacer(Modifier.width(Spacing.Small))
-                    Text(stringResource(R.string.packet_sheet_edit), fontWeight = FontWeight.SemiBold)
-                }
-                if (canDelete) {
-                    TextButton(onClick = onDelete) {
-                        Text(
-                            text = stringResource(R.string.packet_sheet_delete),
-                            color = MaterialTheme.colorScheme.error,
-                        )
-                    }
+                Icon(PencilIcon, contentDescription = null, modifier = Modifier.size(EditIconSize))
+                Spacer(Modifier.width(Spacing.Small))
+                Text(stringResource(R.string.packet_sheet_edit), fontWeight = FontWeight.SemiBold)
+            }
+            if (canDelete) {
+                TextButton(onClick = onDelete) {
+                    Text(
+                        text = stringResource(R.string.packet_sheet_delete),
+                        color = MaterialTheme.colorScheme.error,
+                    )
                 }
             }
-            if (!canDelete) {
-                Text(
-                    text = stringResource(R.string.packet_sheet_keeps_history),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
+        }
+        if (!canDelete) {
+            Text(
+                text = stringResource(R.string.packet_sheet_keeps_history),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }

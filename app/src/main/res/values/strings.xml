@@ -306,6 +306,28 @@
     <string name="packet_form_spacing_hint">e.g. 18 in</string>
     <string name="packet_form_save">Save</string>
     <string name="packet_form_save_another">Save and add another</string>
+    <string name="packet_form_save_scan_another">Save and scan another</string>
+    <string name="packet_saved_scan_next">%1$s saved. Scan the next packet.</string>
+    <string name="packet_saved_year_scan_next">%1$s %2$s saved. Scan the next packet.</string>
+    <string name="packet_form_duplicate">You already have a %1$s packet.</string>
+    <string name="packet_form_duplicate_year">You already have a %1$s %2$s packet.</string>
+    <plurals name="packet_form_duplicates">
+        <item quantity="one">You already have %1$d %2$s packet.</item>
+        <item quantity="other">You already have %1$d %2$s packets.</item>
+    </plurals>
+    <string name="packet_form_duplicate_description">%1$s See packet.</string>
+    <string name="packet_form_duplicates_description">%1$s See them.</string>
+    <string name="matching_packets_title">Your %1$s packets</string>
+    <string name="matching_packets_order">Newest first</string>
+    <string name="packet_form_scan_to_fill">Scan to fill in</string>
+    <string name="packet_form_scan_to_fill_body">Fills in blank fields from photos of the packet. Anything you’ve typed stays.</string>
+    <plurals name="packet_form_scan_filled_blanks">
+        <item quantity="one">Filled in %1$d blank field from your photos.</item>
+        <item quantity="other">Filled in %1$d blank fields from your photos.</item>
+    </plurals>
+    <string name="packet_form_scan_filled_none">Your photos didn’t fill in any blank fields.</string>
+    <string name="packet_form_added">Added</string>
+    <string name="packet_form_added_description">Added from your photos</string>
     <string name="packet_form_discard_title">Discard this packet?</string>
     <string name="packet_form_discard_keep">Keep editing</string>
     <string name="packet_form_discard_confirm">Discard</string>

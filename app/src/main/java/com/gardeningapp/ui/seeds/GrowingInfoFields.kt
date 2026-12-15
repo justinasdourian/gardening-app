@@ -32,6 +32,7 @@ fun GrowingInfoFields(
     isEmergeInvalid: Boolean,
     onChange: (GrowingField, String) -> Unit,
     modifier: Modifier = Modifier,
+    added: GrowingText? = null,
 ) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(Spacing.Large)) {
         Column(modifier = Modifier.padding(start = Spacing.ExtraSmall)) {
@@ -53,6 +54,7 @@ fun GrowingInfoFields(
                 placeholder = stringResource(R.string.packet_form_days_to_maturity_hint),
                 isError = isMaturityInvalid,
                 onValueChange = { typed -> onChange(GrowingField.DaysToMaturity, typed) },
+                trailingIcon = addedTag(text.daysToMaturity, added?.daysToMaturity),
                 modifier = it,
             )
         }
@@ -63,6 +65,7 @@ fun GrowingInfoFields(
                 placeholder = stringResource(R.string.packet_form_days_to_emerge_hint),
                 isError = isEmergeInvalid,
                 onValueChange = { typed -> onChange(GrowingField.DaysToEmerge, typed) },
+                trailingIcon = addedTag(text.daysToEmerge, added?.daysToEmerge),
                 modifier = it,
             )
         }
@@ -72,6 +75,7 @@ fun GrowingInfoFields(
                 onValueChange = { typed -> onChange(GrowingField.PlantingDepth, typed) },
                 label = stringResource(R.string.packet_form_depth),
                 placeholder = stringResource(R.string.packet_form_depth_hint),
+                trailingIcon = addedTag(text.plantingDepth, added?.plantingDepth),
                 modifier = it,
             )
         }
@@ -81,6 +85,7 @@ fun GrowingInfoFields(
                 onValueChange = { typed -> onChange(GrowingField.Spacing, typed) },
                 label = stringResource(R.string.packet_form_spacing),
                 placeholder = stringResource(R.string.packet_form_spacing_hint),
+                trailingIcon = addedTag(text.spacing, added?.spacing),
                 modifier = it,
             )
         }
@@ -110,6 +115,7 @@ private fun DaysField(
     isError: Boolean,
     onValueChange: (String) -> Unit,
     modifier: Modifier = Modifier,
+    trailingIcon: (@Composable () -> Unit)? = null,
 ) {
     LabeledTextField(
         value = value,
@@ -122,6 +128,7 @@ private fun DaysField(
             null
         },
         isError = isError,
+        trailingIcon = trailingIcon,
         // The phone pad has the dash a range needs; the number pad often doesn't.
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
         modifier = modifier,

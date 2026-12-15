@@ -30,7 +30,7 @@ Growing info shows on the packet sheet and on every planting linked to that pack
 
 **Estimated ready date.** A planting linked to a packet with days to maturity shows when it should be ready, worked out from the planted date plus days to maturity. It's display only: no reminders, nothing to tap. The packet's number is a promise, and cold weather or poor sun will slow growth, so the display reads as the packet's estimate, never as "ready to harvest". Design decides what it says once that date passes and the crop clearly isn't ready; the simple answer is to stop counting down and say the estimate has passed, without nagging. Anything smarter belongs to the harvest PRD.
 
-**On the phone only.** Scanning works offline on every Android phone the app supports, and sends nothing anywhere. It uses an in-app camera, so it asks for the camera permission once, the first time the gardener scans. Photos and the text read from them are discarded once the form opens; only the fields the gardener saves are kept.
+**On the phone only.** Scanning works offline on every Android phone the app supports, and sends nothing anywhere. It uses an in-app camera, so it asks for the camera permission once, the first time the gardener scans. Photos and the text read from them stay in memory only until the form closes, so a side can be retaken; only the fields the gardener saves are stored.
 
 **The same reading on every phone.** Every phone reads packets the same way: on-device text recognition, matched against the gardener's own crops and varieties. There's no AI model in this release.
 

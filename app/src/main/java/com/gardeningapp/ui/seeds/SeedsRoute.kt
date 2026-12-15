@@ -93,6 +93,7 @@ fun SeedsRoute(
         )
     } else if (isCameraOpen) {
         ScanRoute(
+            toast = toast?.takeIf { it.isScanningAnother }?.let { savedPacketMessage(it) },
             onTypeIn = {
                 scanViewModel.discard()
                 if (!isFormOpen) openForm("", null)
@@ -120,6 +121,12 @@ fun SeedsRoute(
                 scanViewModel.discard()
             },
             scan = scan.result,
+            onSaveAndScanAnother = {
+                toast = it
+                isFormOpen = false
+                scanViewModel.start(context.isCameraAllowed())
+            },
+            onScanToFill = { scanViewModel.start(context.isCameraAllowed()) }.takeIf { canScan },
             onRetake = { scanViewModel.retake(it, context.isCameraAllowed()) },
             onScanAgain = { scanViewModel.scanAgain(context.isCameraAllowed()) },
             modifier = modifier,
@@ -136,7 +143,8 @@ fun SeedsRoute(
                 onOpenCrop = { openCropId = it },
                 toast = renamedTo?.let { stringResource(R.string.packet_renamed_everywhere, it) }
                     ?: deletedName?.let { stringResource(R.string.packet_deleted, it) }
-                    ?: toast?.takeUnless { it.isAddingAnother }?.let { savedPacketMessage(it) },
+                    ?: toast?.takeUnless { it.isAddingAnother || it.isScanningAnother }
+                        ?.let { savedPacketMessage(it) },
                 modifier = modifier,
             )
         }
@@ -174,6 +182,11 @@ fun SeedsRoute(
 @Composable
 private fun savedPacketMessage(saved: SavedPacket): String = when {
     saved.isRenamedEverywhere -> stringResource(R.string.packet_renamed_everywhere, saved.name)
+
+    saved.isScanningAnother && saved.year != null ->
+        stringResource(R.string.packet_saved_year_scan_next, saved.name, saved.year.toString())
+
+    saved.isScanningAnother -> stringResource(R.string.packet_saved_scan_next, saved.name)
 
     saved.isEdit && saved.year != null -> stringResource(R.string.packet_saved_year, saved.name, saved.year.toString())
 

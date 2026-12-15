@@ -3,6 +3,7 @@ package com.gardeningapp.ui.seeds
 import androidx.annotation.StringRes
 import com.gardeningapp.R
 import com.gardeningapp.data.SeedAmount
+import com.gardeningapp.data.SeedPacket
 
 /**
  * The Add or Edit packet form. Year and count stay text while typed; they're checked on Save. [isCropLocked] is
@@ -33,8 +34,12 @@ data class PacketFormUiState(
     val varietySuggestions: List<String> = emptyList(),
     /** The oldest and newest year a packet may have. */
     val yearRange: IntRange = 0..0,
-    /** Set once a scan has filled the form. */
+    /** Set once a scan has filled the Add form. */
     val scanReport: ScanReport? = null,
+    /** What Scan to fill put in the Edit form's blank fields, or null before a scan. Other fields are blank. */
+    val added: PacketFormFields? = null,
+    /** Packets already had of this crop and variety, newest year first. */
+    val matches: List<SeedPacket> = emptyList(),
 ) {
     val canSave: Boolean get() = cropName.isNotBlank() && !isSaving
 }
@@ -59,7 +64,8 @@ data class VarietyScopePrompt(val from: String, val to: String, val otherPackets
 /**
  * A packet that was just saved, for the message that confirms it. [name] is its variety, or its crop.
  * [isAddingAnother] is true when the form stays open for the next one; [isEdit] when it was an edit, and
- * [isRenamedEverywhere] when the edit renamed its variety across the crop.
+ * [isRenamedEverywhere] when the edit renamed its variety across the crop, and [isScanningAnother] when the camera
+ * opens for the next one.
  */
 data class SavedPacket(
     val name: String,
@@ -67,10 +73,11 @@ data class SavedPacket(
     val isAddingAnother: Boolean = false,
     val isEdit: Boolean = false,
     val isRenamedEverywhere: Boolean = false,
+    val isScanningAnother: Boolean = false,
 )
 
 /** The parts of the form a gardener fills in, for telling whether anything would be lost on close. */
-internal data class PacketFormFields(
+data class PacketFormFields(
     val cropName: String,
     val variety: String,
     val yearText: String,

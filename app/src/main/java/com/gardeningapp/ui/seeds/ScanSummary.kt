@@ -34,7 +34,7 @@ import com.gardeningapp.ui.scan.ScanThumbnails
 import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.theme.Spacing
 
-private val InfoIcon = strokeIcon("Info", "M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 1 0 0-17zM12 11v5M12 8v.01")
+internal val InfoIcon = strokeIcon("Info", "M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 1 0 0-17zM12 11v5M12 8v.01")
 private val PhotoWidth = 44.dp
 private val PhotoHeight = 60.dp
 private val PhotoCorner = 4.dp

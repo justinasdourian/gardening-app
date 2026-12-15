@@ -2,6 +2,16 @@
 
 Seed packets, names, renames and the packet form. Newest first. Each entry records what we decided and why, so we don't relitigate it. Other areas: [decisions index](README.md).
 
+## 2026-12-14: Duplicate hint and Scan to fill
+
+Implements PR 3 of the [seed scanning spec](../in-progress/seed-scanning/tech-spec.md).
+
+**The hint shows on every packet form.** Typed, scanned and Edit, following crop and variety as they change, and leaving out the packet being edited. Rejected: only after a scan, which would hide it from a gardener typing a duplicate.
+
+**A packet opened from the hint is read-only.** Edit, Delete and planting links would leave the unsaved form and lose it. Rejected: asking to discard the form first, which gets in the way of a quick look.
+
+**Save and scan another opens a fresh form.** Unlike Save and add another, no year or source carries over, so a field the next scan can't read stays blank.
+
 ## 2026-12-14: Scanning a packet
 
 Implements PR 2 of the [seed scanning spec](../in-progress/seed-scanning/tech-spec.md), which records the camera, parser-only and capture choices.

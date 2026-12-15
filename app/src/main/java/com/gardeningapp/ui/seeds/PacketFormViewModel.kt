@@ -17,11 +17,16 @@ import com.gardeningapp.data.SeedRepository
 import com.gardeningapp.data.scan.ScannedPacket
 import java.time.Clock
 import java.time.LocalDate
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -41,15 +46,38 @@ class PacketFormViewModel(
     private var untouched = state.value.fields()
     private var suggestionJob: Job? = null
 
-    /** What the last scan put in the form, and which scan it was. */
+    /** What the last scan found, and which scan it was. */
     private var scanned: PacketFormFields? = null
     private var appliedScanId: Int? = null
+
+    /** What Scan to fill has put in an edited packet's blank fields, so far. */
+    private var added: PacketFormFields? = null
 
     /** The packet being edited, once read. */
     private var original: SeedPacket? = null
 
     init {
         if (packetId != null) loadPacket(packetId)
+        watchMatches(packetId)
+    }
+
+    /** Keeps the "you already have this" matches in step with the crop and variety as they change. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private fun watchMatches(exceptPacketId: Long?) {
+        viewModelScope.launch {
+            state.map { it.cropName to it.variety }
+                .distinctUntilChanged()
+                .flatMapLatest { (crop, variety) ->
+                    if (crop.isBlank()) {
+                        flowOf(
+                            emptyList(),
+                        )
+                    } else {
+                        seeds.observeMatchingPackets(crop, variety, exceptPacketId)
+                    }
+                }
+                .collect { matches -> state.update { it.copy(matches = matches) } }
+        }
     }
 
     private fun loadPacket(id: Long) {
@@ -86,15 +114,21 @@ class PacketFormViewModel(
 
     /**
      * Fills the form from a scan, once per [scanId]. A field takes the scanned value when it is blank or still
-     * holds what an earlier scan put there, so scanning again keeps the gardener's edits.
+     * holds what an earlier scan put there, so scanning again keeps the gardener's edits. With [onlyBlank], as
+     * in Edit packet's Scan to fill, a value the packet already had is never replaced, and the filled fields
+     * are tagged as added.
      */
-    fun applyScan(packet: ScannedPacket, scanId: Int) {
+    fun applyScan(packet: ScannedPacket, scanId: Int, onlyBlank: Boolean = false) {
         if (scanId == appliedScanId) return
+        if (onlyBlank && original == null) return
         appliedScanId = scanId
         val wasUntouched = !hasUnsavedInput
         val found = packet.toFields()
-        val filled = state.value.fields().filledFrom(found, earlier = scanned)
+        val before = state.value.fields()
+        val earlier = if (onlyBlank) added else scanned
+        val filled = before.filledFrom(found, earlier)
         scanned = found
+        if (onlyBlank) added = filled.addedSince(before, earlier)
         state.update {
             it.copy(
                 cropName = filled.cropName,
@@ -110,11 +144,12 @@ class PacketFormViewModel(
                 isEmergeInvalid = false,
                 cropSuggestions = emptyList(),
                 varietySuggestions = emptyList(),
-                scanReport = filled.report(),
+                scanReport = if (onlyBlank) null else filled.report(),
+                added = added,
                 cropFocusTick = if (filled.cropName.isBlank()) it.cropFocusTick + 1 else it.cropFocusTick,
             )
         }
-        if (wasUntouched) untouched = state.value.fields()
+        if (wasUntouched && !onlyBlank) untouched = state.value.fields()
     }
 
     fun updateCrop(text: String) {
