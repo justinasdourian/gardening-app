@@ -133,13 +133,30 @@ class SeedRepository(
             seedCount = seedCount,
             source = cleanSource,
             notes = cleanNotes(notes),
+            daysToMaturityMin = growing.daysToMaturity?.min,
+            daysToMaturityMax = growing.daysToMaturity?.max,
+            daysToEmergeMin = growing.daysToEmerge?.min,
+            daysToEmergeMax = growing.daysToEmerge?.max,
+            plantingDepth = cleanGrowingText(growing.plantingDepth),
+            spacing = cleanGrowingText(growing.spacing),
         )
+    }
+
+    private fun cleanGrowingText(text: String?): String? {
+        val clean = CropNames.cleanVariety(text)
+        require(clean == null || clean.length <= MAX_GROWING_TEXT_LENGTH) {
+            "Depth and spacing can't be longer than $MAX_GROWING_TEXT_LENGTH characters"
+        }
+        return clean
     }
 
     companion object {
         const val MIN_YEAR = 1900
         val SEED_COUNT_RANGE = 1..100_000
         const val MAX_SOURCE_LENGTH = 100
+
+        /** Longest planting depth or spacing. */
+        const val MAX_GROWING_TEXT_LENGTH = 40
     }
 }
 
@@ -153,4 +170,12 @@ private fun PacketWithCropName.toModel() = SeedPacket(
     seedCount = packet.seedCount,
     source = packet.source,
     notes = packet.notes,
+    growing = GrowingInfo(
+        daysToMaturity = dayRange(packet.daysToMaturityMin, packet.daysToMaturityMax),
+        daysToEmerge = dayRange(packet.daysToEmergeMin, packet.daysToEmergeMax),
+        plantingDepth = packet.plantingDepth,
+        spacing = packet.spacing,
+    ),
 )
+
+private fun dayRange(min: Int?, max: Int?): DayRange? = min?.let { DayRange(it, max ?: it) }

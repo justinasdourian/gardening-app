@@ -22,6 +22,7 @@ import com.gardeningapp.R
 import com.gardeningapp.ui.components.CropIcon
 import com.gardeningapp.ui.components.Tag
 import com.gardeningapp.ui.components.TagKind
+import com.gardeningapp.ui.components.toShortDate
 import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.theme.Spacing
 

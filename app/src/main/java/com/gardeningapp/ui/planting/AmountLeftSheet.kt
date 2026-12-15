@@ -32,7 +32,7 @@ import com.gardeningapp.ui.components.SeedAmountPicker
 import com.gardeningapp.ui.components.labelRes
 import com.gardeningapp.ui.seeds.SeedsPreviewData
 import com.gardeningapp.ui.seeds.estimateLine
-import com.gardeningapp.ui.seeds.packetAgeText
+import com.gardeningapp.ui.seeds.packetYearText
 import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.theme.Spacing
 
@@ -49,7 +49,6 @@ private const val TILE_PER_ICON = 1.25f
 fun AmountLeftSheet(
     packet: SeedPacket,
     selected: SeedAmount,
-    currentYear: Int,
     onSelect: (SeedAmount) -> Unit,
     onSave: () -> Unit,
     onSkip: () -> Unit,
@@ -73,7 +72,7 @@ fun AmountLeftSheet(
             verticalArrangement = Arrangement.spacedBy(Spacing.Large),
         ) {
             Text(text = stringResource(R.string.amount_left_title), style = MaterialTheme.typography.headlineSmall)
-            PacketSummary(packet, currentYear)
+            PacketSummary(packet)
             SeedAmountPicker(selected = selected, onSelect = onSelect)
             Text(
                 text = if (packet.seedCount == null && selected != SeedAmount.Empty) {
@@ -98,7 +97,7 @@ fun AmountLeftSheet(
 }
 
 @Composable
-private fun PacketSummary(packet: SeedPacket, currentYear: Int) {
+private fun PacketSummary(packet: SeedPacket) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -119,7 +118,7 @@ private fun PacketSummary(packet: SeedPacket, currentYear: Int) {
                 fontWeight = FontWeight.Bold,
             )
             Text(
-                text = listOfNotNull(packetAgeText(packet.year, currentYear), packet.source).joinToString(" · "),
+                text = listOfNotNull(packetYearText(packet.year), packet.source).joinToString(" · "),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -135,7 +134,7 @@ private fun AmountLeftSheetPreview() {
             modifier = Modifier.padding(Spacing.ExtraLarge),
             verticalArrangement = Arrangement.spacedBy(Spacing.Large),
         ) {
-            PacketSummary(SeedsPreviewData.packets.first(), SeedsPreviewData.YEAR)
+            PacketSummary(SeedsPreviewData.packets.first())
             SeedAmountPicker(selected = SeedAmount.Some, onSelect = {})
         }
     }

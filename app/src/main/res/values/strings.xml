@@ -100,6 +100,23 @@
     <string name="details_clear">Clear spot</string>
     <string name="details_cancel_plan">Cancel plan</string>
     <string name="details_edit">Edit</string>
+    <string name="details_from_packet">From your %1$s packet</string>
+    <string name="details_ready_around">Ready around %1$s</string>
+    <string name="details_ready_range">Ready %1$s – %2$s</string>
+    <string name="details_ready_past">Packet estimate: ready around %1$s</string>
+    <string name="details_ready_range_past">Packet estimate: ready %1$s – %2$s</string>
+    <string name="details_ready_planned">Ready around %1$s, if planted %2$s</string>
+    <string name="details_ready_range_planned">Ready %1$s – %2$s, if planted %3$s</string>
+    <plurals name="details_ready_basis">
+        <item quantity="one">Based on the packet’s %1$s day to maturity.</item>
+        <item quantity="other">Based on the packet’s %1$s days to maturity.</item>
+    </plurals>
+    <string name="details_spacing">%1$s apart</string>
+    <string name="details_depth">%1$s deep</string>
+    <plurals name="details_sprouts">
+        <item quantity="one">Sprouts in %1$s day</item>
+        <item quantity="other">Sprouts in %1$s days</item>
+    </plurals>
     <plurals name="plant_count">
         <item quantity="one">%,d plant</item>
         <item quantity="other">%,d plants</item>
@@ -232,11 +249,6 @@
     <string name="seeds_no_variety">No variety</string>
     <string name="seeds_no_year">No year</string>
     <string name="seeds_used_up">Used up</string>
-    <string name="seeds_age_this_year">%1$d · this year</string>
-    <plurals name="seeds_age_years">
-        <item quantity="one">%1$d · %2$d year old</item>
-        <item quantity="other">%1$d · %2$d years old</item>
-    </plurals>
     <string name="seeds_meta">%1$s · %2$s</string>
     <string name="seeds_amount_full">Full</string>
     <string name="seeds_amount_some">Some</string>
@@ -281,6 +293,17 @@
     <string name="packet_form_source_hint">e.g. Baker Creek, saved seed</string>
     <string name="packet_form_notes">Notes (optional)</string>
     <string name="packet_form_notes_hint">Such as when to start it or how it grew</string>
+    <string name="packet_form_growing_title">Growing info</string>
+    <string name="packet_form_growing_body">Optional. Usually on the back of the packet.</string>
+    <string name="packet_form_days_to_maturity">Days to maturity</string>
+    <string name="packet_form_days_to_maturity_hint">e.g. 65 or 60–90</string>
+    <string name="packet_form_days_to_emerge">Days to sprout</string>
+    <string name="packet_form_days_to_emerge_hint">e.g. 7–14</string>
+    <string name="packet_form_days_error">Enter days from %1$d to %2$d, such as 65 or 60–90, or leave it blank.</string>
+    <string name="packet_form_depth">Planting depth</string>
+    <string name="packet_form_depth_hint">e.g. ¼ in</string>
+    <string name="packet_form_spacing">Spacing</string>
+    <string name="packet_form_spacing_hint">e.g. 18 in</string>
     <string name="packet_form_save">Save</string>
     <string name="packet_form_save_another">Save and add another</string>
     <string name="packet_form_discard_title">Discard this packet?</string>
@@ -311,8 +334,12 @@
     <string name="packet_sheet_edit">Edit packet</string>
     <string name="packet_added">%1$s added.</string>
     <string name="packet_added_year">%1$s %2$s added.</string>
-    <string name="packet_sheet_facts_count">Packet of %,d</string>
-    <string name="packet_sheet_amount">How much is left?</string>
+    <plurals name="packet_sheet_facts_seeds">
+        <item quantity="one">%,d seed</item>
+        <item quantity="other">%,d seeds</item>
+    </plurals>
+    <string name="packet_sheet_amount_description">%1$s left</string>
+    <string name="packet_sheet_growing_none">No growing info yet. Edit the packet to scan it in or type it.</string>
     <string name="packet_sheet_used_up">Used up. It’s hidden from your list, but search will still find it.</string>
     <string name="packet_sheet_estimate_none">Add a seed count to see about how many are left.</string>
     <plurals name="packet_sheet_estimate_all">

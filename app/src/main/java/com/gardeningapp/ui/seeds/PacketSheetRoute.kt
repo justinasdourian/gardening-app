@@ -41,9 +41,7 @@ fun PacketSheetRoute(
     val details = state.details ?: return
     PacketSheet(
         details = details,
-        currentYear = state.currentYear,
         canDelete = state.canDelete,
-        onAmountChange = viewModel::setAmount,
         onOpenPlanting = onOpenPlanting,
         onEdit = onEdit,
         onDelete = { isDeleteAsked = true },

@@ -34,4 +34,10 @@ data class SeedPacketEntity(
     val source: String?,
     val notes: String?,
     val amountPromptedOn: LocalDate? = null,
+    val daysToMaturityMin: Int? = null,
+    val daysToMaturityMax: Int? = null,
+    val daysToEmergeMin: Int? = null,
+    val daysToEmergeMax: Int? = null,
+    val plantingDepth: String? = null,
+    val spacing: String? = null,
 )

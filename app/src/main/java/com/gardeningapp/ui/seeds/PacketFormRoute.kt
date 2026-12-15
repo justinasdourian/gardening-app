@@ -50,6 +50,7 @@ fun PacketFormRoute(
         onAmountChange = viewModel::updateAmount,
         onSourceChange = viewModel::updateSource,
         onNotesChange = viewModel::updateNotes,
+        onGrowingChange = viewModel::updateGrowing,
         onSave = { viewModel.save(onSave) },
         onSaveAndAddAnother = { viewModel.saveAndAddAnother(onSaveAndAddAnother) },
         onClose = requestClose,

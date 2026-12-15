@@ -14,6 +14,9 @@ data class PacketFormUiState(
     val amount: SeedAmount = SeedAmount.Full,
     val source: String = "",
     val notes: String = "",
+    val growing: GrowingText = GrowingText(),
+    val isMaturityInvalid: Boolean = false,
+    val isEmergeInvalid: Boolean = false,
     val isSaving: Boolean = false,
     val isYearInvalid: Boolean = false,
     val isCountInvalid: Boolean = false,
@@ -57,7 +60,8 @@ internal data class PacketFormFields(
     val amount: SeedAmount,
     val source: String,
     val notes: String,
+    val growing: GrowingText,
 )
 
 internal fun PacketFormUiState.fields() =
-    PacketFormFields(cropName, variety, yearText, countText, amount, source, notes)
+    PacketFormFields(cropName, variety, yearText, countText, amount, source, notes, growing)

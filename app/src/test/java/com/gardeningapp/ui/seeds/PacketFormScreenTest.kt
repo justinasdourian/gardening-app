@@ -35,6 +35,7 @@ class PacketFormScreenTest {
                     onAmountChange = { _: SeedAmount -> },
                     onSourceChange = {},
                     onNotesChange = {},
+                    onGrowingChange = { _, _ -> },
                     onSave = { calls += "save" },
                     onSaveAndAddAnother = { calls += "another" },
                     onClose = { calls += "close" },

@@ -36,7 +36,7 @@ class SeedsViewModelTest : DatabaseTestBase() {
     @Before
     fun createViewModel() {
         seeds = SeedRepository(db, GardenRepository(db, preferences).crops, clock)
-        viewModel = SeedsViewModel(seeds, clock)
+        viewModel = SeedsViewModel(seeds)
         viewModels.put("seeds", viewModel)
     }
 
@@ -54,7 +54,6 @@ class SeedsViewModelTest : DatabaseTestBase() {
 
         assertFalse(state.hasPackets)
         assertTrue(state.list.crops.isEmpty())
-        assertEquals(2026, state.currentYear)
     }
 
     @Test

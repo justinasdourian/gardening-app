@@ -3,7 +3,9 @@ package com.gardeningapp.ui.seeds
 import androidx.lifecycle.ViewModelStore
 import com.gardeningapp.MainDispatcherRule
 import com.gardeningapp.data.DatabaseTestBase
+import com.gardeningapp.data.DayRange
 import com.gardeningapp.data.GardenRepository
+import com.gardeningapp.data.GrowingInfo
 import com.gardeningapp.data.PacketDraft
 import com.gardeningapp.data.SeedAmount
 import com.gardeningapp.data.SeedRepository
@@ -48,6 +50,37 @@ class PacketFormViewModelTest : DatabaseTestBase() {
     fun clearViewModels() = viewModels.clear()
 
     private suspend fun awaitSaved() = seeds.observePackets().first { it.isNotEmpty() }
+
+    @Test
+    fun `typed growing info is saved with the packet`() = runTest {
+        viewModel.updateCrop("tomato")
+        viewModel.updateGrowing(GrowingField.DaysToMaturity, "60-90")
+        viewModel.updateGrowing(GrowingField.DaysToEmerge, "7")
+        viewModel.updateGrowing(GrowingField.PlantingDepth, "¼ in")
+        viewModel.updateGrowing(GrowingField.Spacing, "24 in")
+
+        viewModel.save(saved::complete)
+
+        val growing = awaitSaved().single().growing
+        assertEquals(GrowingInfo(DayRange(60, 90), DayRange(7), "¼ in", "24 in"), growing)
+    }
+
+    @Test
+    fun `a day field that isn't a number or a range is flagged and nothing is saved`() = runTest {
+        viewModel.updateCrop("tomato")
+        viewModel.updateGrowing(GrowingField.DaysToMaturity, "90-60")
+        viewModel.updateGrowing(GrowingField.DaysToEmerge, "0")
+
+        viewModel.save(saved::complete)
+
+        assertTrue(viewModel.uiState.value.isMaturityInvalid)
+        assertTrue(viewModel.uiState.value.isEmergeInvalid)
+        assertTrue(seeds.observePackets().first().isEmpty())
+
+        viewModel.updateGrowing(GrowingField.DaysToMaturity, "60")
+        assertFalse(viewModel.uiState.value.isMaturityInvalid)
+        assertTrue(viewModel.uiState.value.isEmergeInvalid)
+    }
 
     @Test
     fun `save needs a crop`() {

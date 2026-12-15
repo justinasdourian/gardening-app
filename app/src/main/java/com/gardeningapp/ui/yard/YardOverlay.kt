@@ -19,6 +19,7 @@ fun YardOverlay(state: YardUiState, callbacks: YardOverlayCallbacks, modifier: M
         is Overlay.Details -> state.plantingAt(overlay.square)?.let { planting ->
             PlantingDetailsSheet(
                 planting = planting,
+                packet = planting.seedPacketId?.let { state.packets[it] },
                 today = state.today,
                 onEditClick = callbacks.onEditClick,
                 onClearClick = callbacks.onClearClick,
@@ -79,7 +80,6 @@ fun YardOverlay(state: YardUiState, callbacks: YardOverlayCallbacks, modifier: M
         is Overlay.AmountLeft -> AmountLeftSheet(
             packet = overlay.packet,
             selected = overlay.selected,
-            currentYear = state.today.year,
             onSelect = callbacks.onAmountLeftChange,
             onSave = callbacks.onAmountLeftSave,
             onSkip = callbacks.onDismiss,

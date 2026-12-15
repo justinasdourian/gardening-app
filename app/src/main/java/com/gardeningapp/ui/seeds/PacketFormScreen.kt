@@ -59,6 +59,7 @@ fun PacketFormScreen(
     onAmountChange: (SeedAmount) -> Unit,
     onSourceChange: (String) -> Unit,
     onNotesChange: (String) -> Unit,
+    onGrowingChange: (GrowingField, String) -> Unit,
     onSave: () -> Unit,
     onSaveAndAddAnother: () -> Unit,
     onClose: () -> Unit,
@@ -99,6 +100,7 @@ fun PacketFormScreen(
                         onAmountChange,
                         onSourceChange,
                         onNotesChange,
+                        onGrowingChange,
                     )
                 }
                 HorizontalDivider(color = MaterialTheme.colorScheme.surfaceContainer)
@@ -121,6 +123,7 @@ private fun PacketFields(
     onAmountChange: (SeedAmount) -> Unit,
     onSourceChange: (String) -> Unit,
     onNotesChange: (String) -> Unit,
+    onGrowingChange: (GrowingField, String) -> Unit,
 ) {
     val numbers = KeyboardOptions(keyboardType = KeyboardType.Number)
     val cropFocus = remember { FocusRequester() }
@@ -171,6 +174,7 @@ private fun PacketFields(
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
             modifier = Modifier.fillMaxWidth(),
         )
+        GrowingInfoFields(state.growing, state.isMaturityInvalid, state.isEmergeInvalid, onGrowingChange)
         LabeledTextField(
             value = state.notes,
             onValueChange = onNotesChange,
@@ -260,7 +264,8 @@ private fun PacketFormScreenPreview() {
                     1900..2027,
             ),
             onCropChange = {}, onVarietyChange = {}, onYearChange = {}, onCountChange = {}, onAmountChange = {},
-            onSourceChange = {}, onNotesChange = {}, onSave = {}, onSaveAndAddAnother = {}, onClose = {},
+            onSourceChange = {}, onNotesChange = {}, onGrowingChange = { _, _ -> }, onSave = {},
+            onSaveAndAddAnother = {}, onClose = {},
         )
     }
 }
