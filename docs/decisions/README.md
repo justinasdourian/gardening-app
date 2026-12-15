@@ -4,6 +4,7 @@ Each file is a log for one area, newest first. Every entry says what we decided,
 
 - [data.md](data.md): Room schema, migrations, entities, repository rules and limits
 - [seeds.md](seeds.md): seed packets, names and renames, the packet form
+- [scanning.md](scanning.md): packet scanning, the text parser, growing info and ready dates
 - [yard-map.md](yard-map.md): map rendering, gestures, geometry, editing and removing beds
 - [screens.md](screens.md): app shell, tabs, bed grid, planting forms, notes, clear and cancel, History
 - [theme.md](theme.md): how the theme and brand are built (fonts, icons, launcher, splash)

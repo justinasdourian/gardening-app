@@ -4,9 +4,13 @@ import com.gardeningapp.data.CropNames
 import kotlin.math.abs
 
 /** Finds the crop and variety from the biggest known crop name and the text around it. */
-internal class CropAndVariety(knownCrops: List<String>) {
+internal class CropAndVariety(private val knownCrops: List<String>) {
+    private val builtIn: List<Pair<String, String>> =
+        PacketNames.commonCrops.map { it to it } + PacketNames.cropAliases.toList()
+
+    /** Each printed name to the crop it counts as. A saved "Tomatoes" counts as "Tomato" until [saved]. */
     private val aliases: List<Pair<Regex, String>> =
-        ((knownCrops + PacketNames.commonCrops).map { it to it } + PacketNames.cropAliases.toList())
+        (knownCrops.map { own -> own to (builtIn.firstOrNull { sameCrop(it.first, own) }?.second ?: own) } + builtIn)
             // Longest first, so "Snap Pea" wins over "Pea". The gardener's own spelling stays first among equals.
             .sortedByDescending { it.first.length }
             .map { (printed, crop) -> pattern(normalizePacketText(printed)) to crop }
@@ -26,18 +30,40 @@ internal class CropAndVariety(knownCrops: List<String>) {
     fun find(front: List<OcrLine>, back: List<OcrLine>, knownVarieties: Map<String, List<String>>): Result {
         val onFront = biggestMatch(front)
         // The back is mostly description, so only a line set as a title names its crop.
-        val onBack = biggestMatch(back.filter(::isTitle))
+        val bodyHeight = back.map { it.upright().height }.sorted().getOrElse(back.size / 2) { 0 }
+        val onBack = biggestMatch(back.filter { isTitle(it, bodyHeight) })
         val match = onFront ?: onBack ?: return inProse(front, back, knownVarieties)
         val compound = compoundCrop(match)
         val crop = compound ?: match.crop
         val guess = onFront?.let { beside(it, compound) ?: nearCrop(it, front) }
             ?: onBack?.takeIf { it.crop == match.crop }?.let { beside(it, compound) ?: nearCrop(it, back) }
-        val variety = known(knownVarieties[CropNames.key(crop)].orEmpty(), guess, front, back) ?: guess
+        val variety = known(varietiesOf(crop, knownVarieties), guess, front, back) ?: guess
         return result(crop, variety)
     }
 
     private fun result(crop: String, variety: String?) =
-        Result(crop, variety?.let { displayForm(it.replace(strayPeriod, "")) })
+        Result(saved(crop), variety?.let { displayForm(it.replace(strayPeriod, "")) })
+
+    /** The gardener's own name for [crop], so a scan doesn't file "Tomato" beside their "Tomatoes". */
+    private fun saved(crop: String): String = knownCrops.firstOrNull { CropNames.key(it) == CropNames.key(crop) }
+        ?: knownCrops.firstOrNull { sameCrop(it, crop) }
+        ?: crop
+
+    private fun varietiesOf(crop: String, knownVarieties: Map<String, List<String>>): List<String> =
+        knownVarieties.filterKeys { sameCrop(it, crop) }.values.flatten()
+
+    /** Whether two names differ only in case, spaces, hyphens or a plural ending. */
+    private fun sameCrop(first: String, second: String): Boolean = singular(first) == singular(second)
+
+    private fun singular(name: String): String {
+        val letters = CropNames.key(name).filter { it.isLetterOrDigit() }
+        return when {
+            letters.endsWith("ies") -> letters.dropLast(3) + "y"
+            pluralWithEs.containsMatchIn(letters) -> letters.dropLast(2)
+            letters.endsWith("ss") -> letters
+            else -> letters.removeSuffix("s")
+        }
+    }
 
     /**
      * Arched or stylized lettering can leave the crop's name unreadable everywhere but the description. A crop is
@@ -57,7 +83,7 @@ internal class CropAndVariety(knownCrops: List<String>) {
             .mapNotNull { (crop, count) -> nameLine(crop, front, text)?.let { Triple(crop, it, count) } }
         val most = named.maxOfOrNull { it.third }
         val (crop, name) = named.singleOrNull { it.third == most } ?: return Result(null, null)
-        val variety = known(knownVarieties[CropNames.key(crop)].orEmpty(), name, front, back) ?: name
+        val variety = known(varietiesOf(crop, knownVarieties), name, front, back) ?: name
         return result(crop, variety)
     }
 
@@ -117,9 +143,16 @@ internal class CropAndVariety(knownCrops: List<String>) {
         }?.first
     }
 
-    /** "Cherokee Purple Tomato", not "plant near tomatoes to". */
-    private fun isTitle(line: OcrLine): Boolean =
+    /**
+     * "Cherokee Purple Tomato" set larger than the description, or "ZINNIA" alone, which can measure short for
+     * lack of descenders. Not "plant near tomatoes to" or a labeled list such as "Companions: Tomatoes, Basil".
+     */
+    private fun isTitle(line: OcrLine, bodyHeight: Int): Boolean = ':' !in line.text &&
+        (line.upright().height >= bodyHeight * MIN_TITLE_HEIGHT || isShoutedName(line.text)) &&
         line.text.split(' ').none { it.length >= MIN_TITLE_WORD_LENGTH && it.first().isLowerCase() }
+
+    private fun isShoutedName(text: String): Boolean =
+        text.none { it.isLowerCase() } && aliases.any { it.first.matches(text.trim(*EDGES)) }
 
     private fun wholeWords(name: String) =
         Regex("(?<![\\p{L}\\p{N}])${Regex.escape(name)}(?![\\p{L}\\p{N}])", RegexOption.IGNORE_CASE)
@@ -167,8 +200,14 @@ internal class CropAndVariety(knownCrops: List<String>) {
         const val MIN_PROSE_MENTIONS = 2
         const val MIN_TITLE_WORD_LENGTH = 4
 
+        /** How much taller than the back's typical line a title is, beyond the jitter of measured text. */
+        const val MIN_TITLE_HEIGHT = 1.2
+
         /** Punctuation around a name. */
         val EDGES = charArrayOf(' ', ',', '-', '.', ':', '(', ')', '|')
+
+        // "Tomatoes", "Radishes", "Peaches".
+        val pluralWithEs = Regex("(?:o|ch|sh|x|ss)es$")
 
         // The bar between a crop's two names, which can be read as a capital I or a small L.
         val alsoNamed = Regex("\\|| [Il] ")
