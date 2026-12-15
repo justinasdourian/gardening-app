@@ -39,8 +39,8 @@ internal fun PacketGrowingInfo(growing: GrowingInfo, modifier: Modifier = Modifi
     val rows = listOf(
         R.string.packet_form_days_to_maturity to growing.daysToMaturity?.format(),
         R.string.packet_form_days_to_emerge to growing.daysToEmerge?.format(),
-        R.string.packet_form_spacing to growing.spacing?.let(::tidyMeasurement),
         R.string.packet_form_depth to growing.plantingDepth?.let(::tidyMeasurement),
+        R.string.packet_form_spacing to growing.spacing?.let(::tidyMeasurement),
     )
     Column(modifier = modifier) {
         Text(

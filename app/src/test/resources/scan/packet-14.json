@@ -1,5 +1,5 @@
 {
- "expected": {"source": "Botanical Interests", "crop": "Beet", "variety": "Touchstone Gold", "year": "2026", "daysToMaturity": "85-90", "daysToEmerge": "5-21", "plantingDepth": "1/2 in", "spacing": "4 in"},
+ "expected": {"source": "Botanical Interests", "crop": "Beet", "variety": "Touchstone Gold", "year": "2026", "daysToMaturity": "85-90", "daysToEmerge": "5-21", "plantingDepth": "½ in", "spacing": "4 in"},
  "front": [
   ["$4.99", 214, 649, 411, 728, 1.1],
   ["750 Mg", 207, 744, 476, 838, 4.0],

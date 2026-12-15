@@ -1,5 +1,5 @@
 {
- "expected": {"source": "Botanical Interests", "crop": "Beet", "variety": "Detroit Dark Red", "year": "2025", "daysToMaturity": "60", "daysToEmerge": "5-21", "plantingDepth": "1/2 in", "spacing": "4 in"},
+ "expected": {"source": "Botanical Interests", "crop": "Beet", "variety": "Detroit Dark Red", "year": "2025", "daysToMaturity": "60", "daysToEmerge": "5-21", "plantingDepth": "½ in", "spacing": "4 in"},
  "front": [
   ["$2.99", 144, 659, 364, 753, 0],
   ["2.5 grams", 153, 783, 557, 866, 0],

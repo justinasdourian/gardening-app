@@ -1,5 +1,5 @@
 {
- "expected": {"source": "Cornucopia", "crop": "Spinach", "variety": "Renegade", "year": "2024", "daysToMaturity": "44", "daysToEmerge": "8-10", "plantingDepth": "1/2 in", "spacing": "4-6 in"},
+ "expected": {"source": "Cornucopia", "crop": "Spinach", "variety": "Renegade", "year": "2024", "daysToMaturity": "44", "daysToEmerge": "8-10", "plantingDepth": "½ in", "spacing": "4-6 in"},
  "front": [
   ["Vet", 106, 10, 383, 144, -5.3],
   ["RENEGADE", 52, 137, 441, 271, -9.0],

@@ -1,5 +1,5 @@
 {
- "expected": {"source": "Botanical Interests", "crop": "Mache Corn Salad", "variety": "Big Seeded", "year": "2027", "daysToMaturity": "60", "daysToEmerge": "10-20", "plantingDepth": "1/4-1/2 in", "spacing": "3 seeds every 4 in"},
+ "expected": {"source": "Botanical Interests", "crop": "Mache Corn Salad", "variety": "Big Seeded", "year": "2027", "daysToMaturity": "60", "daysToEmerge": "10-20", "plantingDepth": "¼-½ in", "spacing": "3 seeds every 4 in"},
  "front": [
   ["MÂCHE| CORN SALAD", 350, 95, 1652, 225, 0],
   ["Big Seeded", 708, 226, 1246, 360, -2.3],

@@ -121,7 +121,7 @@ class ScanViewModel(private val reader: PacketReader, private val crops: CropRep
     }
 
     private suspend fun scan(): ScannedPacket = try {
-        val parser = PacketTextParser(years, crops.observeCropNames().first(), crops.allVarieties())
+        val parser = PacketTextParser(years, crops.observeCropNames().first(), crops.varietiesByCrop())
         val scanner = PacketScanner(reader, parser)
         val front = textOf(PacketSide.Front, scanner::readFront)
         val back = textOf(PacketSide.Back, scanner::readBack)

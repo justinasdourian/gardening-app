@@ -1,5 +1,5 @@
 {
- "expected": {"source": "Epic Gardening", "crop": "Radish", "variety": "German Giant", "year": "2026", "daysToMaturity": "29", "daysToEmerge": "5-10", "plantingDepth": "1/2 in", "spacing": "1 in"},
+ "expected": {"source": "Epic Gardening", "crop": "Radish", "variety": "German Giant", "year": "2026", "daysToMaturity": "29", "daysToEmerge": "5-10", "plantingDepth": "½ in", "spacing": "1 in"},
  "front": [
   ["GARDENING", 702, 413, 1363, 517, 0],
   ["Radish", 800, 651, 1293, 762, 0],

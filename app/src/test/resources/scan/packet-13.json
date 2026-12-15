@@ -1,5 +1,5 @@
 {
- "expected": {"source": "Botanical Interests", "crop": "Parsnip", "variety": "Javelin", "year": "2025", "daysToMaturity": "110", "daysToEmerge": "10-25", "plantingDepth": "1/2 in", "spacing": "3 seeds every 3 in"},
+ "expected": {"source": "Botanical Interests", "crop": "Parsnip", "variety": "Javelin", "year": "2025", "daysToMaturity": "110", "daysToEmerge": "10-25", "plantingDepth": "½ in", "spacing": "3 seeds every 3 in"},
  "front": [
   ["$3.49", 80, 659, 308, 746, 0],
   ["250 mg", 75, 764, 395, 864, 4.5],

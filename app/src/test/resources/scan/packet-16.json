@@ -1,5 +1,5 @@
 {
- "expected": {"source": "Botanical Interests", "crop": "Carrot", "variety": "Scarlet Nantes", "year": "2027", "daysToMaturity": "65", "daysToEmerge": "10-25", "plantingDepth": "1/4 in", "spacing": "1 in"},
+ "expected": {"source": "Botanical Interests", "crop": "Carrot", "variety": "Scarlet Nantes", "year": "2027", "daysToMaturity": "65", "daysToEmerge": "10-25", "plantingDepth": "¼ in", "spacing": "1 in"},
  "front": [
   ["$2.69", 148, 641, 339, 718, -0.6],
   ["800 mg", 146, 736, 401, 820, 3.1],

@@ -104,7 +104,7 @@ class PacketTextParserTest {
 
         val scanned = parser.parse(emptyList(), back)
 
-        assertEquals("1/4 in", scanned.plantingDepth)
+        assertEquals("¼ in", scanned.plantingDepth)
     }
 
     @Test
@@ -137,7 +137,7 @@ class PacketTextParserTest {
         val scanned = parser.parse(emptyList(), back)
 
         assertEquals(DayRange(6, 12), scanned.daysToEmerge)
-        assertEquals("1/2 in", scanned.plantingDepth)
+        assertEquals("½ in", scanned.plantingDepth)
         assertEquals("4 in", scanned.spacing)
         assertEquals("Row spacing: 8-12 ft", scanned.notes)
     }
@@ -196,12 +196,95 @@ class PacketTextParserTest {
     @Test
     fun `prefers the gardener's own crop and variety spellings`() {
         val own =
-            PacketTextParser(1900..2027, knownCrops = listOf("Tomatillo Verde"), knownVarieties = listOf("Sungold"))
+            PacketTextParser(
+                1900..2027,
+                knownCrops = listOf("Tomatillo Verde"),
+                knownVarieties = mapOf("tomatillo verde" to listOf("Sungold")),
+            )
 
         val scanned = own.parse(listOf(line("TOMATILLO VERDE", top = 0), line("SUNGOLD", top = 200)), emptyList())
 
         assertEquals("Tomatillo Verde", scanned.crop)
         assertEquals("Sungold", scanned.variety)
+    }
+
+    @Test
+    fun `does not take a short known variety from the description`() {
+        val parser = PacketTextParser(1900..2027, knownVarieties = mapOf("tomato" to listOf("Red")))
+        val front = listOf(line("Tomato", top = 100, height = 120), line("Brandywine", top = 260, height = 70))
+        val back = listOf(line("Deep red fruit with rich flavor.", top = 100))
+
+        val scanned = parser.parse(front, back)
+
+        assertEquals("Brandywine", scanned.variety)
+    }
+
+    @Test
+    fun `matches a known variety in whole words only`() {
+        val parser = PacketTextParser(1900..2027, knownVarieties = mapOf("tomato" to listOf("Red")))
+        val front = listOf(line("Tomato", top = 100, height = 120))
+        val back = listOf(line("Sun required", top = 100))
+
+        val scanned = parser.parse(front, back)
+
+        assertNull(scanned.variety)
+    }
+
+    @Test
+    fun `ignores a known variety of another crop`() {
+        val parser = PacketTextParser(1900..2027, knownVarieties = mapOf("pepper" to listOf("Early Girl")))
+        val front = listOf(line("Tomato", top = 100, height = 120), line("Early Girl Hybrid", top = 900))
+
+        val scanned = parser.parse(front, emptyList())
+
+        assertNull(scanned.variety)
+    }
+
+    @Test
+    fun `keeps a longer name over a known variety that is one word of it`() {
+        val parser = PacketTextParser(1900..2027, knownVarieties = mapOf("beet" to listOf("Gold")))
+        val front = listOf(line("Beet", top = 100, height = 120), line("Touchstone Gold", top = 260, height = 70))
+
+        val scanned = parser.parse(front, emptyList())
+
+        assertEquals("Touchstone Gold", scanned.variety)
+    }
+
+    @Test
+    fun `does not guess a companion plant named in the description`() {
+        val front = listOf(line("SPARKY", top = 100, height = 200), line("French Dwarf", top = 320, height = 90))
+        val back = listOf(
+            line("Plant near tomatoes to deter pests.", top = 100),
+            line("A friend to any tomato patch.", top = 150),
+        )
+
+        val scanned = parser.parse(front, back)
+
+        assertNull(scanned.crop)
+    }
+
+    @Test
+    fun `does not take germination days that open a line for days to maturity`() {
+        val back = listOf(
+            line("Seedlings germinate in", top = 100),
+            line("10-14 days. Keep soil moist.", top = 150),
+        )
+
+        val scanned = parser.parse(emptyList(), back)
+
+        assertNull(scanned.daysToMaturity)
+    }
+
+    @Test
+    fun `writes a scanned fraction as one character`() {
+        val depth = listOf(line("Seed Depth: 1/4-1/2\"", top = 100))
+        val spacing = listOf(line("Spacing: 1 1/2\"", top = 100))
+
+        val scannedDepth = parser.parse(emptyList(), depth).plantingDepth
+        val scannedSpacing = parser.parse(emptyList(), spacing).spacing
+
+        assertEquals("¼-½ in", scannedDepth)
+        assertEquals("1½ in", scannedSpacing)
     }
 
     private fun line(text: String, top: Int, left: Int = 0, height: Int = 40) =

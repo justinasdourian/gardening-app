@@ -1,5 +1,5 @@
 {
- "expected": {"source": "Botanical Interests", "crop": "Onion", "variety": "Monastrell", "year": "2025", "daysToMaturity": "106-110", "daysToEmerge": "7-15", "plantingDepth": "1/4 in", "spacing": "2 seeds every 4 in"},
+ "expected": {"source": "Botanical Interests", "crop": "Onion", "variety": "Monastrell", "year": "2025", "daysToMaturity": "106-110", "daysToEmerge": "7-15", "plantingDepth": "¼ in", "spacing": "2 seeds every 4 in"},
  "front": [
   ["$4.49", 94, 637, 336, 737, -0.8],
   ["250 mg", 95, 764, 425, 864, 2.9],

@@ -1,5 +1,6 @@
 package com.gardeningapp.data.scan
 
+import com.gardeningapp.data.CropNames
 import kotlin.test.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -26,8 +27,20 @@ class ScanAccuracyFloorTest {
 
     @Test
     fun `no field reads fewer spike packets than before`() {
-        val parser = PacketTextParser(years = 1900..2027)
+        assertFloor(PacketTextParser(years = 1900..2027))
+    }
 
+    @Test
+    fun `no field reads fewer spike packets with a gardener's own catalog`() {
+        val saved = scanFixtures().mapNotNull { fixture -> fixture.expected["crop"]?.let { it to fixture } }
+        // Each crop also has a few short names that turn up in descriptions.
+        val varieties = saved.groupBy({ CropNames.key(it.first) }, { it.second.expected["variety"] })
+            .mapValues { (_, names) -> names.filterNotNull() + listOf("Red", "Gold", "Early", "Bush") }
+
+        assertFloor(PacketTextParser(1900..2027, saved.map { it.first }.distinct(), varieties))
+    }
+
+    private fun assertFloor(parser: PacketTextParser) {
         val read = scanFixtures().map { it to parser.parse(it.front, it.back).asText() }
 
         val scores = floor.keys.associateWith { field ->

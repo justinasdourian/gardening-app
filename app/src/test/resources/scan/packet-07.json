@@ -1,5 +1,5 @@
 {
- "expected": {"source": "Botanical Interests", "crop": "Cilantro", "variety": "Microgreens", "year": "2025", "daysToMaturity": "14-21", "daysToEmerge": "10-15", "plantingDepth": "1/2 in", "spacing": "1/4-1/2 in"},
+ "expected": {"source": "Botanical Interests", "crop": "Cilantro", "variety": "Microgreens", "year": "2025", "daysToMaturity": "14-21", "daysToEmerge": "10-15", "plantingDepth": "½ in", "spacing": "¼-½ in"},
  "front": [
   ["6210 07820", 304, 32, 658, 87, -2.2],
   ["$5.99", 80, 813, 317, 916, -0.7],

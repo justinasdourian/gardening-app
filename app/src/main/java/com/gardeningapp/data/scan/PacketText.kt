@@ -23,6 +23,16 @@ internal fun normalizePacketText(raw: String): String {
     return text.replace(rangeWord, "-").replace(spacedDash, "-")
 }
 
+private val commonFractions = mapOf("1/4" to "¼", "1/2" to "½", "3/4" to "¾")
+private val plainFraction = Regex("(?<![\\d/])(?:1/4|1/2|3/4)(?![\\d/])")
+private val wholeBeforeFraction = Regex("(?<=\\d)[ -](?=[¼½¾])")
+
+/** A scanned depth or spacing with ¼, ½ and ¾ as one character each, as the form's examples write them. */
+internal fun withFractionSymbols(value: String): String = plainFraction
+    .replace(value) { commonFractions.getValue(it.value) }
+    // "1-1/4" is one and a quarter, not a range.
+    .replace(wholeBeforeFraction, "")
+
 /** The lines with their text normalized. */
 internal fun List<OcrLine>.normalized(): List<OcrLine> = map { it.copy(text = normalizePacketText(it.text)) }
 

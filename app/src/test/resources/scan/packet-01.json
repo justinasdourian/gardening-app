@@ -1,5 +1,5 @@
 {
- "expected": {"source": "Lake Valley Organics", "crop": "Beet", "variety": "Golden", "year": "2027", "daysToMaturity": "60", "daysToEmerge": "6-12", "plantingDepth": "1/2 in", "spacing": "4 in"},
+ "expected": {"source": "Lake Valley Organics", "crop": "Beet", "variety": "Golden", "year": "2027", "daysToMaturity": "60", "daysToEmerge": "6-12", "plantingDepth": "½ in", "spacing": "4 in"},
  "front": [
   ["VCCLable", 11, -8, 1950, 270, -1.2],
   ["Beet", 61, 365, 493, 578, 0.8],

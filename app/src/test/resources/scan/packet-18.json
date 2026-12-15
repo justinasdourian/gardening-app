@@ -1,5 +1,5 @@
 {
- "expected": {"source": "Baker Creek Heirloom Seeds", "crop": "Cucumber", "variety": "Armenian Yard-Long", "year": "2026", "seedCount": "25", "daysToEmerge": "7-14", "plantingDepth": "1/2 in", "spacing": "18-36 in"},
+ "expected": {"source": "Baker Creek Heirloom Seeds", "crop": "Cucumber", "variety": "Armenian Yard-Long", "year": "2026", "seedCount": "25", "daysToEmerge": "7-14", "plantingDepth": "½ in", "spacing": "18-36 in"},
  "front": [
   ["CUGUMBER", 269, 45, 1386, 262, 1.3],
   ["ARMENIAN YARD-LONG", 125, 276, 1515, 396, 0.8],

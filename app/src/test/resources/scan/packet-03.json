@@ -1,5 +1,5 @@
 {
- "expected": {"source": "Lake Valley Organics", "crop": "Carrot", "variety": "Royal Chantenay", "year": "2027", "daysToMaturity": "70", "daysToEmerge": "7-21", "plantingDepth": "1/4 in", "spacing": "3 in"},
+ "expected": {"source": "Lake Valley Organics", "crop": "Carrot", "variety": "Royal Chantenay", "year": "2027", "daysToMaturity": "70", "daysToEmerge": "7-21", "plantingDepth": "¼ in", "spacing": "3 in"},
  "front": [
   ["VCgCtable", 10, 19, 1747, 268, -1.0],
   ["Carrot", 70, 323, 696, 556, 2.5],
