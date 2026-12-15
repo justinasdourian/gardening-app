@@ -4,9 +4,9 @@ Seed packets, names, renames and the packet form. Newest first. Each entry recor
 
 ## 2026-12-14: Camera feedback after the phone check
 
-**The picture counts as taken when the sensor starts on it.** The shutter buzzes and says to hold still; CameraX’s capture-started callback then blinks the preview and shows the frame on screen as the thumbnail, until the photo arrives. Rejected: blinking on the tap, before focus and exposure, which would tell the gardener to move the packet too early.
+**The picture counts as taken when the sensor starts on it**, and only then does the preview blink and a thumbnail appear. Rejected: on the tap, which would say to move the packet before focus and exposure.
 
-**Depth and spacing are tidied where they are shown.** “1/4in” reads as “¼ in” on the packet sheet and planting tray; the stored text and the form keep what was typed or scanned. Rejected: rewriting on save, which would change what the gardener typed.
+**Depth and spacing are tidied only where shown** (“¼ in”). Rejected: on save, which would change what the gardener typed.
 
 ## 2026-12-14: Duplicate hint and Scan to fill
 
