@@ -320,7 +320,7 @@
     <string name="matching_packets_title">Your %1$s packets</string>
     <string name="matching_packets_order">Newest first</string>
     <string name="packet_form_scan_to_fill">Scan to fill in</string>
-    <string name="packet_form_scan_to_fill_body">Fills blank fields from photos. What you typed stays.</string>
+    <string name="packet_form_scan_to_fill_body">Fills blank fields from a photo.</string>
     <plurals name="packet_form_scan_filled_blanks">
         <item quantity="one">Filled in %1$d blank field from your photos.</item>
         <item quantity="other">Filled in %1$d blank fields from your photos.</item>

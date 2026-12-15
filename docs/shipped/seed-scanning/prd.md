@@ -1,6 +1,6 @@
 # PRD: Seed packet scanning
 
-Status: Approved 2026-12-14 · Owner: Justin
+Status: Shipped · Owner: Justin
 
 ## Problem
 

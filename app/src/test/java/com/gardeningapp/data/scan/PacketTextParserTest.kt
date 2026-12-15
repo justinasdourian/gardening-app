@@ -264,6 +264,69 @@ class PacketTextParserTest {
     }
 
     @Test
+    fun `takes the crop from a title on the back`() {
+        val back = bodyLines() + line("Cherokee Purple Tomato", top = 0, height = 80)
+
+        val scanned = parser.parse(emptyList(), back)
+
+        assertEquals("Tomato", scanned.crop)
+    }
+
+    @Test
+    fun `takes a crop name printed alone in capitals on the back at any size`() {
+        val back = bodyLines() + line("ZINNIA", top = 0, height = 36)
+
+        val scanned = parser.parse(emptyList(), back)
+
+        assertEquals("Zinnia", scanned.crop)
+    }
+
+    @Test
+    fun `does not take a labeled list on the back for the title`() {
+        val back = bodyLines() + line("Companions: Tomatoes, Basil", top = 0, height = 80) +
+            line("COMPANION PLANTS: TOMATOES", top = 90, height = 80)
+
+        val scanned = parser.parse(emptyList(), back)
+
+        assertNull(scanned.crop)
+    }
+
+    @Test
+    fun `does not take a back line set like the description for the title`() {
+        val back = bodyLines() + line("Good With Tomatoes", top = 0)
+
+        val scanned = parser.parse(emptyList(), back)
+
+        assertNull(scanned.crop)
+    }
+
+    @Test
+    fun `offers the varieties of a crop saved as a plural`() {
+        val own = PacketTextParser(
+            1900..2027,
+            knownCrops = listOf("Tomatoes"),
+            knownVarieties = mapOf("tomatoes" to listOf("Sungold")),
+        )
+        val front = listOf(line("TOMATO", top = 0, height = 120), line("Sungold", top = 900))
+
+        val scanned = own.parse(front, emptyList())
+
+        assertEquals("Tomatoes", scanned.crop)
+        assertEquals("Sungold", scanned.variety)
+    }
+
+    @Test
+    fun `files a crop under the gardener's singular or unspaced name`() {
+        val own = PacketTextParser(1900..2027, knownCrops = listOf("Strawberries", "Bokchoy"))
+
+        val strawberry = own.parse(listOf(line("Strawberry", top = 0)), emptyList())
+        val bokChoy = own.parse(listOf(line("Bok Choy", top = 0)), emptyList())
+
+        assertEquals("Strawberries", strawberry.crop)
+        assertEquals("Bokchoy", bokChoy.crop)
+    }
+
+    @Test
     fun `does not take germination days that open a line for days to maturity`() {
         val back = listOf(
             line("Seedlings germinate in", top = 100),
@@ -286,6 +349,12 @@ class PacketTextParserTest {
         assertEquals("¼-½ in", scannedDepth)
         assertEquals("1½ in", scannedSpacing)
     }
+
+    private fun bodyLines() = listOf(
+        line("A sweet and reliable choice for the home garden.", top = 200),
+        line("Sow after the last frost in rich soil.", top = 250),
+        line("Water deeply once a week through summer.", top = 300),
+    )
 
     private fun line(text: String, top: Int, left: Int = 0, height: Int = 40) =
         OcrLine(text, left, top, left + text.length * height / 2, top + height)

@@ -1,6 +1,6 @@
 # Tech spec: Seed packet scanning
 
-Status: Approved 2026-12-14 · Owner: Justin
+Status: Shipped · Owner: Justin
 
 ## Summary
 
@@ -107,7 +107,7 @@ The fixtures are the spike packets, so the floor guards against regressions but 
 
 ## Build PRs
 
-A docs PR opens the feature branch first (PRD, this spec, design source under `docs/in-progress/seed-scanning/`, the design decisions entry, and the PRD's backlog items in `docs/backlog.md`). Then three build PRs, each about 1,500 lines with tests, each branching from and merging back into the feature branch. Each ends with one design review from the builder's screenshots.
+A docs PR opens the feature branch first (PRD, this spec, design source under `docs/shipped/seed-scanning/`, the design decisions entry, and the PRD's backlog items in `docs/backlog.md`). Then three build PRs, each about 1,500 lines with tests, each branching from and merging back into the feature branch. Each ends with one design review from the builder's screenshots.
 
 | PR | Contents | Usable on its own |
 | --- | --- | --- |

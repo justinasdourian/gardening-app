@@ -4,7 +4,7 @@ Newest first. The designer records each approved design call here, with what was
 
 ## 2026-12-14: Seed packet scanning
 
-Justin approved the [seed packet scanning design](../in-progress/seed-scanning/design/Main.dc.html) on 2026-12-14.
+Justin approved the [seed packet scanning design](../shipped/seed-scanning/design/Main.dc.html) on 2026-12-14.
 
 - **"Scan a packet" is the main way in**: a pill with scan-frame corners around the Seeds tab's packet, with a round outlined + beside it for typing. An empty Seeds tab offers "Scan your first packet" and "Type it in". Rejected: an AI sparkle (names the tech, not the action; overpromises on a form she must check; untrue without an AI model), a barcode icon (collides with the backlog barcode feature), a plain camera (reads as attaching a photo).
 - **In-app camera, front then back** ("1 of 2"). The back is required, since it carries the year and growing info. Tap either thumbnail to retake that side. Camera permission is asked once, on the first scan.
