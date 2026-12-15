@@ -1,0 +1,96 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-14T19:08:56Z"
+ },
+ "title": "Seed packet scanning design proposal",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Prototype: scan a packet",
+   "is_interactive": true
+  },
+  "Entry.dc.html": {
+   "x": 0,
+   "y": 1270,
+   "w": 2206,
+   "h": 1120,
+   "title": "Entry point options"
+  },
+  "Flow.dc.html": {
+   "x": 0,
+   "y": 2810,
+   "w": 2206,
+   "h": 1032,
+   "title": "The scan flow"
+  },
+  "Review.dc.html": {
+   "x": 0,
+   "y": 3962,
+   "w": 2636,
+   "h": 1032,
+   "title": "Hints, gaps and errors"
+  },
+  "Existing.dc.html": {
+   "x": 0,
+   "y": 5114,
+   "w": 3496,
+   "h": 1032,
+   "title": "Packets you have, and plantings"
+  },
+  "Large.dc.html": {
+   "x": 0,
+   "y": 6266,
+   "w": 2206,
+   "h": 1032,
+   "title": "Largest font size"
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "Entry.dc.html",
+  "Flow.dc.html",
+  "Review.dc.html",
+  "Existing.dc.html",
+  "Large.dc.html"
+ ],
+ "notes": {
+  "title": {
+   "x": 0,
+   "y": -300,
+   "text": "Seed packet scanning · design proposal",
+   "kind": "title1",
+   "maxW": 2200
+  },
+  "calls": {
+   "x": 470,
+   "y": 0,
+   "w": 520,
+   "fill": "orange",
+   "text": "Design calls\n\n1. The button is a scan frame around the crimped seed packet, labeled “Scan a packet”. It says what happens and to what. (Options and why on the board below.)\n2. Scanning leads: the floating pill is Scan a packet, with a round + beside it to type one in. The empty Seeds tab offers “Scan your first packet”, then “Type it in”.\n3. An in-app camera names the side it wants (Front, then Back, 1 of 2) and frames the packet with corner marks as a guide. Both photos are required: on Justin’s packets the back holds the year and most growing info. Tap the front thumbnail to retake it.\n4. “Reading the packet…” shows over the photo for the second it takes. No screen of its own.\n5. The usual Add a packet form opens filled in, with the photos at the top, “Check the details, then save”, and Scan again. Tap either photo to retake just that side, such as a creased back. No per-field confidence marks: at a 90% bar they’d flag noise.\n6. “You already have a 2024 Cherokee Purple packet.” sits under Variety. The whole hint is one tap target with a chevron, no button, so it stays one line short of a button row; tapping shows that packet over the form (with 2 or more, “You already have 2 Cherokee Purple packets.” and a list of them, newest first), and closing it comes back to the scan.\n7. Closing a scanned form she hasn’t touched closes without asking, so a store check is scan, read, close. After any edit, the usual “Discard this packet?”.\n8. Growing info is a new optional section with the four fields nearly every packet prints: Days to maturity and Days to sprout (a number or a range, such as 60–90), Planting depth and Spacing. Sun and row spacing are left out (too few packets print them) pending Justin’s call. Everything else from the back goes to Notes.\n9. Edit packet gets a Scan to fill in row. It fills blanks only, then says how many and tags each Added until Save.\n10. The planting tray shows the linked packet: “Ready around Aug 8” with an “in 12 days” tag, the 80 days it’s based on, and spacing, depth and days to sprout. Once the date passes, the countdown goes and it reads “Packet estimate: ready around Aug 8”. No overdue state, no color change. A range reads “Ready Aug 8 – Sep 7”, counting down to the first date.\n11. Worn, torn or stickered packets are normal. Whatever can’t be read stays blank, one line names what’s missing (“Couldn’t read the year or days to maturity”), and she types it in or retakes a photo. The scan never guesses to fill a gap.\n12. The packet sheet shows how much is left as a read-only pill (seeds + word), first in the facts row. Changing it goes through Edit packet like every other field. This replaces the shipped sheet’s picker.\n13. Packets show the year only, not “2 years old”, to keep rows on one line. This changes the shipped Seeds list and packet sheet."
+  },
+  "rejected": {
+   "x": 1070,
+   "y": 0,
+   "w": 440,
+   "fill": "gray",
+   "text": "Rejected\n\n- AI sparkle: names the tech, not the action; promises magic on a form she must check; it’s the generic AI badge; and it’s untrue unless Nano ships. Keep it for a feature that reasons, such as comparing packets.\n- Barcode: tells her to aim at the barcode on the back, and takes the icon a real barcode feature would need.\n- Camera alone: reads as attaching a photo, and we keep none.\n- One Add pill that opens a Scan or Type choice: an extra tap per packet.\n- Scan only inside the form: two taps before the store check answers.\n- A separate reading screen, and per-field “check this” highlights."
+  },
+  "questions": {
+   "x": 1590,
+   "y": 0,
+   "w": 440,
+   "fill": "blue",
+   "text": "Decided by Justin\n\n1. In-app camera (Dec 14, 2026). Scanning asks for the camera permission once, the first time. The screen asks for the front, then the back, and loops straight to the next packet. The PRD’s “no new permissions” line changes to match.\n2. The back photo is required (Dec 14, 2026, after scanning his own packets).\n\nFor the tech spec, from Justin’s packets: years print as “Packed for 2025”, “Packed on 12/12/2024” or not at all (Baker Creek); side panels print sideways; price and lot stickers cover text; some packets give grams, not a seed count; only 3 of 23 print a seed count. ML Kit’s document scanner (no camera permission, flattens and crops like his Pixel scans) is still worth a look."
+  }
+ },
+ "designSystems": []
+}

@@ -7,7 +7,6 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.gardeningapp.GardenApplication
 import com.gardeningapp.data.PacketPlantedFromException
-import com.gardeningapp.data.SeedAmount
 import com.gardeningapp.data.SeedRepository
 import java.time.Clock
 import java.time.LocalDate
@@ -20,12 +19,8 @@ import kotlinx.coroutines.launch
 class PacketSheetViewModel(private val seeds: SeedRepository, private val packetId: Long, private val clock: Clock) :
     ViewModel() {
     val uiState: StateFlow<PacketSheetUiState> = seeds.observePacketDetails(packetId, LocalDate.now(clock))
-        .map { PacketSheetUiState(details = it, isLoaded = true, currentYear = LocalDate.now(clock).year) }
+        .map { PacketSheetUiState(details = it, isLoaded = true) }
         .stateIn(viewModelScope, SharingStarted.Eagerly, PacketSheetUiState())
-
-    fun setAmount(amount: SeedAmount) {
-        viewModelScope.launch { seeds.setAmount(packetId, amount) }
-    }
 
     /** Deletes the packet unless something went in the ground from it, in which case the sheet stays as it is. */
     fun delete() {

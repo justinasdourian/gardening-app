@@ -1,6 +1,6 @@
 # Heirloom design system
 
-Approved by Justin on 2026-12-06. Brand added 2026-12-10 ([brand package](https://claude.ai/artifact/D7LM9gfysZDMhzQPehWSum), source in [design/heirloom](shipped/heirloom/design/FirstRun.dc.html)). Canvas: [Heirloom system](https://claude.ai/artifact/TQJUvtwttARkcTs1wuWzKS). Source: [design/visual-identity](shipped/restyle/design/Foundations.dc.html). The decisions behind it are logged in [design-decisions.md](decisions/design.md). The build plans are in [tech-spec-restyle.md](shipped/restyle/tech-spec.md) and [tech-spec-heirloom.md](shipped/heirloom/tech-spec.md).
+Approved by Justin on 2026-12-06. Brand added 2026-12-10 ([brand package](https://claude.ai/artifact/D7LM9gfysZDMhzQPehWSum), source in [design/heirloom](shipped/heirloom/design/FirstRun.dc.html)). Canvas: [Heirloom system](https://claude.ai/artifact/TQJUvtwttARkcTs1wuWzKS). Source: [design/visual-identity](shipped/restyle/design/Foundations.dc.html). The decisions behind it are logged in [design-garden.md](decisions/design-garden.md). The build plans are in [tech-spec-restyle.md](shipped/restyle/tech-spec.md) and [tech-spec-heirloom.md](shipped/heirloom/tech-spec.md).
 
 The app is named **Heirloom**. The look is a whole tomato patch of color on clean white paper, with friendly round type, said plainly. Personality comes from the crops and the colors, not from decoration.
 
@@ -21,6 +21,7 @@ Colors are named for heirloom tomatoes.
 | Husk | `#F4EAE6` | Fields, search, pressed states, neutral tags |
 | Ink | `#2A1A22` | Text |
 | Plum Gray | `#5E4D56` | Secondary text, hints |
+| Faded Plum | `#9A8B93` | Example text in an empty field only, so it can't pass for a typed value |
 | Roma | `#D63A22` | Garden header, brand, Clear |
 | Cherokee Purple | `#6B2D4A` | Main action, selection, focused field |
 | Brandywine | `#E8708A` | Accent fill. Tag: `#FCE0E6` with `#8A1F3C` text |

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Packets you have, and what’s planted from them</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 3496px; height: 1032px; box-sizing: border-box; padding: 48px; background: #FFFFFF; font-family: Gabarito, system-ui, sans-serif; color: #2A1A22; display: flex; gap: 40px; align-items: flex-start">
+<div style="width: 390px; display: flex; flex-direction: column; gap: 12px">
+<div style="height: 80px; display: flex; flex-direction: column; gap: 4px"><h2 style="margin: 0; font-size: 20px; line-height: 26px; font-weight: 700">Tapping the hint</h2><p style="margin: 0; font-size: 15px; line-height: 21px; color: #5E4D56">With one match, it opens that packet over the scan. Closing it goes back to the form.</p></div>
+<div style="width: 390px; height: 844px; border-radius: 28px; overflow: hidden; box-shadow: 0 0 0 1px #E3D3CC"><dc-import name="Main" start-at="sheetOld" hint-size="390px,844px"></dc-import></div>
+</div>
+<div style="width: 390px; display: flex; flex-direction: column; gap: 12px">
+<div style="height: 80px; display: flex; flex-direction: column; gap: 4px"><h2 style="margin: 0; font-size: 20px; line-height: 26px; font-weight: 700">Two or more matches</h2><p style="margin: 0; font-size: 15px; line-height: 21px; color: #5E4D56">The hint counts them. Tapping it lists them, newest first; each opens its packet.</p></div>
+<div style="width: 390px; height: 844px; border-radius: 28px; overflow: hidden; box-shadow: 0 0 0 1px #E3D3CC"><dc-import name="Main" start-at="dupList" hint-size="390px,844px"></dc-import></div>
+</div>
+<div style="width: 390px; display: flex; flex-direction: column; gap: 12px">
+<div style="height: 80px; display: flex; flex-direction: column; gap: 4px"><h2 style="margin: 0; font-size: 20px; line-height: 26px; font-weight: 700">Scan to fill in</h2><p style="margin: 0; font-size: 15px; line-height: 21px; color: #5E4D56">On Edit packet only. It fills blank fields and never overwrites what she typed.</p></div>
+<div style="width: 390px; height: 844px; border-radius: 28px; overflow: hidden; box-shadow: 0 0 0 1px #E3D3CC"><dc-import name="Main" start-at="edit" hint-size="390px,844px"></dc-import></div>
+</div>
+<div style="width: 390px; display: flex; flex-direction: column; gap: 12px">
+<div style="height: 80px; display: flex; flex-direction: column; gap: 4px"><h2 style="margin: 0; font-size: 20px; line-height: 26px; font-weight: 700">After Scan to fill in</h2><p style="margin: 0; font-size: 15px; line-height: 21px; color: #5E4D56">A green line says how many fields filled in, and tags each one Added until she saves.</p></div>
+<div style="width: 390px; height: 844px; border-radius: 28px; overflow: hidden; box-shadow: 0 0 0 1px #E3D3CC"><dc-import name="Main" start-at="editFilled" hint-size="390px,844px"></dc-import></div>
+</div>
+<div style="width: 390px; display: flex; flex-direction: column; gap: 12px">
+<div style="height: 80px; display: flex; flex-direction: column; gap: 4px"><h2 style="margin: 0; font-size: 20px; line-height: 26px; font-weight: 700">Packet sheet</h2><p style="margin: 0; font-size: 15px; line-height: 21px; color: #5E4D56">Growing info sits under the facts, one row each. Missing rows are left out.</p></div>
+<div style="width: 390px; height: 844px; border-radius: 28px; overflow: hidden; box-shadow: 0 0 0 1px #E3D3CC"><dc-import name="Main" start-at="sheet" hint-size="390px,844px"></dc-import></div>
+</div>
+<div style="width: 390px; display: flex; flex-direction: column; gap: 12px">
+<div style="height: 80px; display: flex; flex-direction: column; gap: 4px"><h2 style="margin: 0; font-size: 20px; line-height: 26px; font-weight: 700">Planting tray</h2><p style="margin: 0; font-size: 15px; line-height: 21px; color: #5E4D56">Estimated ready date from the packet, with a countdown, plus spacing, depth and days to sprout.</p></div>
+<div style="width: 390px; height: 844px; border-radius: 28px; overflow: hidden; box-shadow: 0 0 0 1px #E3D3CC"><dc-import name="Main" start-at="tray" hint-size="390px,844px"></dc-import></div>
+</div>
+<div style="width: 390px; display: flex; flex-direction: column; gap: 12px">
+<div style="height: 80px; display: flex; flex-direction: column; gap: 4px"><h2 style="margin: 0; font-size: 20px; line-height: 26px; font-weight: 700">When the packet gives a range</h2><p style="margin: 0; font-size: 15px; line-height: 21px; color: #5E4D56">“Ready Aug 8 – Sep 7”. The countdown runs to the first date.</p></div>
+<div style="width: 390px; height: 844px; border-radius: 28px; overflow: hidden; box-shadow: 0 0 0 1px #E3D3CC"><dc-import name="Main" start-at="trayRange" hint-size="390px,844px"></dc-import></div>
+</div>
+<div style="width: 390px; display: flex; flex-direction: column; gap: 12px">
+<div style="height: 80px; display: flex; flex-direction: column; gap: 4px"><h2 style="margin: 0; font-size: 20px; line-height: 26px; font-weight: 700">After the date passes</h2><p style="margin: 0; font-size: 15px; line-height: 21px; color: #5E4D56">The countdown goes and the date stays, as the packet’s estimate. No overdue state.</p></div>
+<div style="width: 390px; height: 844px; border-radius: 28px; overflow: hidden; box-shadow: 0 0 0 1px #E3D3CC"><dc-import name="Main" start-at="trayPast" hint-size="390px,844px"></dc-import></div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":3066,"height":1032}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

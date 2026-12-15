@@ -3,6 +3,7 @@ package com.gardeningapp.ui.yard
 import com.gardeningapp.data.Bed
 import com.gardeningapp.data.BedSquare
 import com.gardeningapp.data.Planting
+import com.gardeningapp.data.SeedPacket
 import com.gardeningapp.ui.planting.Square
 import com.gardeningapp.ui.planting.isPlanned
 import java.time.LocalDate
@@ -16,6 +17,8 @@ data class YardUiState(
     /** Active plantings by bed, then by square. Squares with no entry are empty. */
     val plantings: Map<Long, Map<BedSquare, Planting>> = emptyMap(),
     val today: LocalDate,
+    /** Every seed packet by id, for what a planting's packet says about growing it. */
+    val packets: Map<Long, SeedPacket> = emptyMap(),
     val overlay: Overlay = Overlay.None,
     val mode: YardMode = YardMode.Garden,
     val message: YardMessage? = null,

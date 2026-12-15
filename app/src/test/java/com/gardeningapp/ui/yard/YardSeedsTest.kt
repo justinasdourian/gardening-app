@@ -4,7 +4,9 @@ import androidx.lifecycle.ViewModelStore
 import com.gardeningapp.MainDispatcherRule
 import com.gardeningapp.data.BedPlacement
 import com.gardeningapp.data.DatabaseTestBase
+import com.gardeningapp.data.DayRange
 import com.gardeningapp.data.GardenRepository
+import com.gardeningapp.data.GrowingInfo
 import com.gardeningapp.data.PacketDraft
 import com.gardeningapp.data.SeedAmount
 import com.gardeningapp.data.SeedRepository
@@ -83,6 +85,16 @@ class YardSeedsTest : DatabaseTestBase() {
         viewModel.pickPacket(packetId)
         viewModel.updatePlantedDate(on)
         viewModel.save()
+    }
+
+    @Test
+    fun `editing a packet's growing info reaches the yard`() = runTest {
+        val growing = GrowingInfo(daysToMaturity = DayRange(80))
+
+        seeds.updatePacket(sungold, draft("Sungold").copy(growing = growing))
+
+        val state = viewModel.uiState.first { it.packets[sungold]?.growing == growing }
+        assertEquals("Sungold", state.packets.getValue(sungold).variety)
     }
 
     @Test

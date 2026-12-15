@@ -6,6 +6,8 @@ import androidx.datastore.preferences.preferencesDataStore
 import com.gardeningapp.data.GardenDatabase
 import com.gardeningapp.data.GardenRepository
 import com.gardeningapp.data.SeedRepository
+import com.gardeningapp.data.scan.MlKitPacketReader
+import com.gardeningapp.data.scan.PacketReader
 
 private val Context.appPreferences by preferencesDataStore(name = "heirloom")
 
@@ -15,4 +17,5 @@ class GardenApplication : Application() {
 
     val repository: GardenRepository by lazy { GardenRepository(database, appPreferences) }
     val seeds: SeedRepository by lazy { SeedRepository(database, repository.crops) }
+    val packetReader: PacketReader by lazy { MlKitPacketReader() }
 }

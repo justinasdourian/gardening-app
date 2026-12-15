@@ -38,7 +38,6 @@ private val ListBottomClearance = 84.dp
 @Composable
 internal fun SeedsList(
     list: SeedList,
-    currentYear: Int,
     onOpenPacket: (packetId: Long) -> Unit,
     onOpenCrop: (cropId: Long) -> Unit,
     modifier: Modifier = Modifier,
@@ -53,7 +52,7 @@ internal fun SeedsList(
     ) {
         list.crops.forEach { crop ->
             item(key = "crop-${crop.cropId}") { CropHeading(crop, onClick = { onOpenCrop(crop.cropId) }) }
-            items(crop.packets, key = { it.id }) { PacketRow(it, currentYear, onClick = { onOpenPacket(it.id) }) }
+            items(crop.packets, key = { it.id }) { PacketRow(it, onClick = { onOpenPacket(it.id) }) }
         }
         if (list.hiddenUsedUp > 0) item(key = "hidden") { HiddenUsedUp(list.hiddenUsedUp) }
     }

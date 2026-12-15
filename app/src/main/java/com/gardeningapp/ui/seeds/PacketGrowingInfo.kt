@@ -1,0 +1,86 @@
+package com.gardeningapp.ui.seeds
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
+import com.gardeningapp.R
+import com.gardeningapp.data.DayRange
+import com.gardeningapp.data.GrowingInfo
+import com.gardeningapp.ui.components.tidyMeasurement
+import com.gardeningapp.ui.theme.GardenTheme
+import com.gardeningapp.ui.theme.Spacing
+
+/** A packet's growing info as rows, or a line saying how to add it. */
+@Composable
+internal fun PacketGrowingInfo(growing: GrowingInfo, modifier: Modifier = Modifier, isReadOnly: Boolean = false) {
+    if (growing.isEmpty) {
+        Text(
+            text = stringResource(
+                if (isReadOnly) R.string.packet_sheet_growing_none_read_only else R.string.packet_sheet_growing_none,
+            ),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = modifier,
+        )
+        return
+    }
+    val rows = listOf(
+        R.string.packet_form_days_to_maturity to growing.daysToMaturity?.format(),
+        R.string.packet_form_days_to_emerge to growing.daysToEmerge?.format(),
+        R.string.packet_form_depth to growing.plantingDepth?.let(::tidyMeasurement),
+        R.string.packet_form_spacing to growing.spacing?.let(::tidyMeasurement),
+    )
+    Column(modifier = modifier) {
+        Text(
+            text = stringResource(R.string.packet_form_growing_title),
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = FontWeight.SemiBold,
+        )
+        rows.forEach { (label, value) -> if (value != null) GrowingRow(stringResource(label), value) }
+    }
+}
+
+@Composable
+private fun GrowingRow(label: String, value: String) {
+    Column {
+        Row(
+            modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}.padding(vertical = Spacing.Small),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.Medium),
+        ) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.weight(1f),
+            )
+            Text(
+                text = value,
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.SemiBold,
+                textAlign = TextAlign.End,
+                modifier = Modifier.weight(1f),
+            )
+        }
+        HorizontalDivider(color = MaterialTheme.colorScheme.surfaceContainer)
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun PacketGrowingInfoPreview() {
+    GardenTheme {
+        PacketGrowingInfo(GrowingInfo(DayRange(80), DayRange(7, 14), "¼ in", "24–36 in"))
+    }
+}

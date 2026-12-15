@@ -27,6 +27,11 @@ One name per concept, used the same way from the database to the UI. A new conce
 | Amount | How much of a packet is left: Full, Some, Low or Empty. |
 | Used up | A packet whose amount is Empty. It stays in the inventory but isn't offered for planting. |
 | Planted from | A packet a planting in the ground came from: linked, not canceled, planted on or before today. Only these block deleting a packet. |
+| Scan | Reading a packet's two sides with the camera to fill in the packet form. |
+| Growing info | What a packet says about growing its seed: days to maturity, days to emerge, planting depth and spacing. |
+| Days to maturity | Days from planting until the packet expects a crop, one number or a range. |
+| Days to emerge | Days until the seed comes up, one number or a range. The app says *days to sprout*. |
+| Ready date | The packet's estimate of when a planting will be ready: its planted date plus days to maturity. |
 
 ## Naming
 

@@ -15,6 +15,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.gardeningapp.R
+import com.gardeningapp.ui.scan.PacketSide
+import com.gardeningapp.ui.scan.ScanResult
 
 /**
  * The Add packet form, or with a [packetId] the Edit packet form. [formKey] gives each opening its own view model, so a closed form never returns half
@@ -31,6 +33,11 @@ fun PacketFormRoute(
     toast: String?,
     modifier: Modifier = Modifier,
     packetId: Long? = null,
+    scan: ScanResult? = null,
+    onRetake: (PacketSide) -> Unit = {},
+    onScanAgain: () -> Unit = {},
+    onSaveAndScanAnother: (SavedPacket) -> Unit = {},
+    onScanToFill: (() -> Unit)? = null,
     viewModel: PacketFormViewModel = viewModel(
         key = "packet-form-$formKey",
         factory = PacketFormViewModel.factory(packetId),
@@ -38,7 +45,13 @@ fun PacketFormRoute(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     var isDiscardAsked by rememberSaveable { mutableStateOf(false) }
+    var isMatchListOpen by rememberSaveable { mutableStateOf(false) }
+    var openMatchId by rememberSaveable { mutableStateOf<Long?>(null) }
     LaunchedEffect(initialCrop) { if (packetId == null) viewModel.prefillCrop(initialCrop) }
+    // Scan to fill waits for the packet to be read, which decides what is blank.
+    LaunchedEffect(scan?.id, state.cropName.isNotEmpty()) {
+        scan?.let { viewModel.applyScan(it.scanned, it.id, onlyBlank = packetId != null) }
+    }
     val requestClose = { if (viewModel.hasUnsavedInput) isDiscardAsked = true else onClose() }
     BackHandler(onBack = requestClose)
     PacketFormScreen(
@@ -50,12 +63,52 @@ fun PacketFormRoute(
         onAmountChange = viewModel::updateAmount,
         onSourceChange = viewModel::updateSource,
         onNotesChange = viewModel::updateNotes,
+        onGrowingChange = viewModel::updateGrowing,
         onSave = { viewModel.save(onSave) },
-        onSaveAndAddAnother = { viewModel.saveAndAddAnother(onSaveAndAddAnother) },
+        onSaveAndAddAnother = {
+            // After a scan the next packet is scanned too, on a fresh form.
+            if (state.scanReport != null) {
+                viewModel.save { onSaveAndScanAnother(it.copy(isScanningAnother = true)) }
+            } else {
+                viewModel.saveAndAddAnother(onSaveAndAddAnother)
+            }
+        },
         onClose = requestClose,
         toast = toast,
         modifier = modifier,
+        scanHeader = {
+            val report = state.scanReport
+            val added = state.added
+            when {
+                scan != null && report != null -> ScanSummary(scan.thumbnails, report, onRetake, onScanAgain)
+                added != null -> ScanFilledLine(added.filledCount())
+                packetId != null && onScanToFill != null -> ScanToFillRow(onScanToFill)
+            }
+        },
+        onOpenMatches = {
+            val only = state.matches.singleOrNull()
+            if (only != null) openMatchId = only.id else isMatchListOpen = true
+        },
     )
+    // The list waits under an opened packet, and is back when that closes.
+    if (isMatchListOpen && openMatchId == null) {
+        MatchingPacketsSheet(
+            packets = state.matches,
+            onOpenPacket = { openMatchId = it },
+            onDismiss = { isMatchListOpen = false },
+        )
+    }
+    openMatchId?.let { id ->
+        // Read-only, so nothing in the sheet can leave the form and lose it.
+        PacketSheetRoute(
+            packetId = id,
+            onDismiss = { openMatchId = null },
+            onDelete = {},
+            onOpenPlanting = {},
+            onEdit = {},
+            isReadOnly = true,
+        )
+    }
     state.scopePrompt?.let { prompt ->
         VarietyScopeDialog(
             prompt = prompt,

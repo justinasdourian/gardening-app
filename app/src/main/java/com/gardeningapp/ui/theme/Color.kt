@@ -80,4 +80,8 @@ internal val DefaultGardenColors = GardenColors(
     editHeader = Color(0xFFF1E4EA),
     noticeContainer = Color(0xFFFFF0CC),
     noticeContent = Color(0xFF4A3000),
+    placeholder = Color(0xFF9A8B93),
+    cameraBackground = Color(0xFF15100F),
+    onCamera = Paper,
+    onCameraVariant = Color(0xFFD9CCD2),
 )

@@ -2,6 +2,14 @@
 
 Room schema, migrations, entities, repository rules and data limits. Newest first. Each entry records what we decided and why, so we don't relitigate it. Seed inventory decisions are in [seeds.md](seeds.md). Other areas: [decisions index](README.md).
 
+## 2026-12-14: The scan guesses less
+
+**A saved variety counts only for its own crop, in whole words.** A short one such as “Red” also needs to say as much as the name beside the crop, or have a front line to itself. Rejected: any saved variety found anywhere, which the description trips.
+
+**A crop read only from the description needs a matching name on the front** (“Mammoth” for “Mammoth Sunflower”), and a back line names the crop only when set as a title. Otherwise it stays blank. Rejected: the most-mentioned crop, which picks a companion plant.
+
+**Days that sit with germination words, or equal days to sprout, aren’t days to maturity.**
+
 ## 2026-12-06: Planting history data layer (schema v3)
 
 Implements PR 1 of the [planting history tech spec](../shipped/history/tech-spec.md).

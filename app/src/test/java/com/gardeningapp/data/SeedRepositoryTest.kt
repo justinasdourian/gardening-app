@@ -45,6 +45,28 @@ class SeedRepositoryTest : DatabaseTestBase() {
         garden.plant(bedId, row, 0, crop, plantedDate = on, seedPacketId = packetId)
 
     @Test
+    fun `growing info is saved and read back`() = runTest {
+        val growing = GrowingInfo(DayRange(60, 75), DayRange(7), " 1/4 in ", "18-36 in")
+
+        val id = seeds.addPacket(draft().copy(growing = growing))
+
+        val packet = seeds.observePackets().first().single { it.id == id }
+        assertEquals(growing.copy(plantingDepth = "1/4 in"), packet.growing)
+    }
+
+    @Test
+    fun `depth and spacing longer than 40 characters are refused`() = runTest {
+        val long = "x".repeat(41)
+
+        assertFailsWith<IllegalArgumentException> {
+            seeds.addPacket(draft().copy(growing = GrowingInfo(plantingDepth = long)))
+        }
+        assertFailsWith<IllegalArgumentException> {
+            seeds.addPacket(draft().copy(growing = GrowingInfo(spacing = long)))
+        }
+    }
+
+    @Test
     fun `adding a packet creates a new crop and reuses an existing one`() = runTest {
         garden.plant(bedId, 0, 0, "tomato", plantedDate = today, seedPacketId = null)
 

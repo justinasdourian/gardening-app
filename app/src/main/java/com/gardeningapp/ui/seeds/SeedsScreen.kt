@@ -33,6 +33,8 @@ fun SeedsScreen(
     onOpenCrop: (cropId: Long) -> Unit,
     modifier: Modifier = Modifier,
     toast: String? = null,
+    canScan: Boolean = false,
+    onScan: () -> Unit = {},
 ) {
     Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Box(modifier = Modifier.safeDrawingPadding()) {
@@ -53,17 +55,19 @@ fun SeedsScreen(
                 when {
                     !state.isLoaded -> Unit
 
-                    !state.hasPackets -> NoSeedsYet(onAdd = { onAddPacket("") })
+                    !state.hasPackets -> NoSeedsYet(canScan, onScan, onAdd = { onAddPacket("") })
 
                     state.list.crops.isEmpty() && state.query.isNotBlank() ->
                         NoSeedsMatch(state.query, onAdd = { onAddPacket(CropNames.clean(state.query)) })
 
-                    else -> SeedsList(state.list, state.currentYear, onOpenPacket, onOpenCrop)
+                    else -> SeedsList(state.list, onOpenPacket, onOpenCrop)
                 }
             }
             if (state.hasPackets) {
-                AddPacketButton(
-                    onClick = { onAddPacket("") },
+                PacketButtons(
+                    canScan = canScan,
+                    onScan = onScan,
+                    onType = { onAddPacket("") },
                     modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = Spacing.Large),
                 )
             }

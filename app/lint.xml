@@ -14,4 +14,6 @@
     <issue id="VectorPath">
         <ignore path="src/main/res/drawable/heirloom_wordmark.xml" />
     </issue>
+    <!-- The release APK ships phone processors only, which keeps ML Kit from doubling the download. -->
+    <issue id="ChromeOsAbiSupport" severity="ignore" />
 </lint>

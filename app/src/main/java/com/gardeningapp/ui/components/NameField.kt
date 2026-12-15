@@ -31,6 +31,7 @@ fun NameField(
     imeAction: ImeAction,
     modifier: Modifier = Modifier,
     fieldModifier: Modifier = Modifier,
+    trailingIcon: (@Composable () -> Unit)? = null,
 ) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(Spacing.Small)) {
         LabeledTextField(
@@ -38,6 +39,7 @@ fun NameField(
             onValueChange = onValueChange,
             label = label,
             placeholder = placeholder,
+            trailingIcon = trailingIcon,
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = imeAction),
             modifier = fieldModifier.fillMaxWidth(),
         )

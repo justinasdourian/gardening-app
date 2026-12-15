@@ -18,6 +18,11 @@ class CropRepository internal constructor(private val db: GardenDatabase) {
     private val plantings = db.plantingDao()
     private val packets = db.seedPacketDao()
 
+    /** The varieties the gardener has on a planting or a packet, listed under each crop's [CropNames.key]. */
+    suspend fun varietiesByCrop(): Map<String, List<String>> = (plantings.getVarieties() + packets.getVarieties())
+        .groupBy({ CropNames.key(it.cropName) }, { it.variety })
+        .mapValues { (_, varieties) -> varieties.distinctBy(CropNames::key) }
+
     /** Crops used by a planting or a packet whose name starts with [prefix], with their packets on hand. */
     suspend fun suggestCrops(prefix: String, limit: Int = SUGGESTION_LIMIT): List<CropSuggestion> =
         crops.suggest(CropNames.escapeLike(CropNames.key(prefix)), limit).map {

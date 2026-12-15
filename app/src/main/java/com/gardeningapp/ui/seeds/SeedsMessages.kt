@@ -14,6 +14,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -36,15 +37,21 @@ internal val SeedsToastBottom = 84.dp
 
 /** The first-visit state: what the tab is for, and the one thing to do. */
 @Composable
-internal fun NoSeedsYet(onAdd: () -> Unit, modifier: Modifier = Modifier) {
+internal fun NoSeedsYet(canScan: Boolean, onScan: () -> Unit, onAdd: () -> Unit, modifier: Modifier = Modifier) {
     CenteredMessage(
         title = stringResource(R.string.seeds_empty_title),
         icon = { HeirloomMark() },
         body = stringResource(R.string.seeds_empty_body),
         modifier = modifier.padding(top = Spacing.ExtraExtraLarge),
     ) {
-        Button(onClick = onAdd, modifier = Modifier.heightIn(min = ButtonHeight)) {
-            Text(stringResource(R.string.seeds_empty_action), fontWeight = FontWeight.SemiBold)
+        Button(onClick = if (canScan) onScan else onAdd, modifier = Modifier.heightIn(min = ButtonHeight)) {
+            val label = if (canScan) R.string.seeds_empty_scan else R.string.seeds_empty_action
+            Text(stringResource(label), fontWeight = FontWeight.SemiBold)
+        }
+        if (canScan) {
+            TextButton(onClick = onAdd, modifier = Modifier.heightIn(min = ButtonHeight)) {
+                Text(stringResource(R.string.seeds_empty_type), fontWeight = FontWeight.SemiBold)
+            }
         }
     }
 }

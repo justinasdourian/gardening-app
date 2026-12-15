@@ -23,6 +23,26 @@ class SeedRepository(
     /** Every packet, used-up ones included, grouped by crop name, updated live. */
     fun observePackets(): Flow<List<SeedPacket>> = packets.observeAll().map { rows -> rows.map { it.toModel() } }
 
+    /**
+     * The packets of [cropName] and [variety], matched by [CropNames.key] (a blank variety matches packets with
+     * none), used-up ones included. Newest year first, with no year last. [exceptPacketId] is left out.
+     */
+    fun observeMatchingPackets(
+        cropName: String,
+        variety: String,
+        exceptPacketId: Long? = null,
+    ): Flow<List<SeedPacket>> {
+        val cropKey = CropNames.key(cropName)
+        val varietyKey = CropNames.key(variety)
+        return observePackets().map { all ->
+            all.filter {
+                it.id != exceptPacketId &&
+                    CropNames.key(it.cropName) == cropKey &&
+                    CropNames.key(it.variety.orEmpty()) == varietyKey
+            }.sortedWith(compareByDescending<SeedPacket> { it.year ?: Int.MIN_VALUE }.thenByDescending { it.id })
+        }
+    }
+
     /** One packet, or null once it is deleted. */
     fun observePacket(id: Long): Flow<SeedPacket?> = packets.observeWithCropName(id).map { it?.toModel() }
 
@@ -133,13 +153,30 @@ class SeedRepository(
             seedCount = seedCount,
             source = cleanSource,
             notes = cleanNotes(notes),
+            daysToMaturityMin = growing.daysToMaturity?.min,
+            daysToMaturityMax = growing.daysToMaturity?.max,
+            daysToEmergeMin = growing.daysToEmerge?.min,
+            daysToEmergeMax = growing.daysToEmerge?.max,
+            plantingDepth = cleanGrowingText(growing.plantingDepth),
+            spacing = cleanGrowingText(growing.spacing),
         )
+    }
+
+    private fun cleanGrowingText(text: String?): String? {
+        val clean = CropNames.cleanVariety(text)
+        require(clean == null || clean.length <= MAX_GROWING_TEXT_LENGTH) {
+            "Depth and spacing can't be longer than $MAX_GROWING_TEXT_LENGTH characters"
+        }
+        return clean
     }
 
     companion object {
         const val MIN_YEAR = 1900
         val SEED_COUNT_RANGE = 1..100_000
         const val MAX_SOURCE_LENGTH = 100
+
+        /** Longest planting depth or spacing. */
+        const val MAX_GROWING_TEXT_LENGTH = 40
     }
 }
 
@@ -153,4 +190,12 @@ private fun PacketWithCropName.toModel() = SeedPacket(
     seedCount = packet.seedCount,
     source = packet.source,
     notes = packet.notes,
+    growing = GrowingInfo(
+        daysToMaturity = dayRange(packet.daysToMaturityMin, packet.daysToMaturityMax),
+        daysToEmerge = dayRange(packet.daysToEmergeMin, packet.daysToEmergeMax),
+        plantingDepth = packet.plantingDepth,
+        spacing = packet.spacing,
+    ),
 )
+
+private fun dayRange(min: Int?, max: Int?): DayRange? = min?.let { DayRange(it, max ?: it) }

@@ -1,6 +1,9 @@
 package com.gardeningapp.ui.seeds
 
+import androidx.annotation.StringRes
+import com.gardeningapp.R
 import com.gardeningapp.data.SeedAmount
+import com.gardeningapp.data.SeedPacket
 
 /**
  * The Add or Edit packet form. Year and count stay text while typed; they're checked on Save. [isCropLocked] is
@@ -14,6 +17,9 @@ data class PacketFormUiState(
     val amount: SeedAmount = SeedAmount.Full,
     val source: String = "",
     val notes: String = "",
+    val growing: GrowingText = GrowingText(),
+    val isMaturityInvalid: Boolean = false,
+    val isEmergeInvalid: Boolean = false,
     val isSaving: Boolean = false,
     val isYearInvalid: Boolean = false,
     val isCountInvalid: Boolean = false,
@@ -28,9 +34,29 @@ data class PacketFormUiState(
     val varietySuggestions: List<String> = emptyList(),
     /** The oldest and newest year a packet may have. */
     val yearRange: IntRange = 0..0,
+    /** Set once a scan has filled the Add form. */
+    val scanReport: ScanReport? = null,
+    /** What Scan to fill put in the Edit form's blank fields, or null before a scan. Other fields are blank. */
+    val added: PacketFormFields? = null,
+    /** Packets already had of this crop and variety, newest year first. */
+    val matches: List<SeedPacket> = emptyList(),
 ) {
     val canSave: Boolean get() = cropName.isNotBlank() && !isSaving
 }
+
+/** The fields a scan is expected to find, apart from the crop. Most packets print no seed count. */
+enum class ScanField(@param:StringRes val labelRes: Int) {
+    Variety(R.string.scan_field_variety),
+    Year(R.string.scan_field_year),
+    Source(R.string.scan_field_source),
+    DaysToMaturity(R.string.scan_field_days_to_maturity),
+    DaysToEmerge(R.string.scan_field_days_to_emerge),
+    PlantingDepth(R.string.scan_field_depth),
+    Spacing(R.string.scan_field_spacing),
+}
+
+/** What the last scan left blank, for the lines above the form. */
+data class ScanReport(val isCropMissing: Boolean, val unread: List<ScanField>)
 
 /** The question when a packet's variety changes: [from] to [to], also used by other packets and plantings. */
 data class VarietyScopePrompt(val from: String, val to: String, val otherPackets: Int, val plantings: Int)
@@ -38,7 +64,8 @@ data class VarietyScopePrompt(val from: String, val to: String, val otherPackets
 /**
  * A packet that was just saved, for the message that confirms it. [name] is its variety, or its crop.
  * [isAddingAnother] is true when the form stays open for the next one; [isEdit] when it was an edit, and
- * [isRenamedEverywhere] when the edit renamed its variety across the crop.
+ * [isRenamedEverywhere] when the edit renamed its variety across the crop, and [isScanningAnother] when the camera
+ * opens for the next one.
  */
 data class SavedPacket(
     val name: String,
@@ -46,10 +73,11 @@ data class SavedPacket(
     val isAddingAnother: Boolean = false,
     val isEdit: Boolean = false,
     val isRenamedEverywhere: Boolean = false,
+    val isScanningAnother: Boolean = false,
 )
 
 /** The parts of the form a gardener fills in, for telling whether anything would be lost on close. */
-internal data class PacketFormFields(
+data class PacketFormFields(
     val cropName: String,
     val variety: String,
     val yearText: String,
@@ -57,7 +85,8 @@ internal data class PacketFormFields(
     val amount: SeedAmount,
     val source: String,
     val notes: String,
+    val growing: GrowingText,
 )
 
 internal fun PacketFormUiState.fields() =
-    PacketFormFields(cropName, variety, yearText, countText, amount, source, notes)
+    PacketFormFields(cropName, variety, yearText, countText, amount, source, notes, growing)

@@ -8,18 +8,25 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.gardeningapp.GardenApplication
 import com.gardeningapp.data.CropNames
 import com.gardeningapp.data.CropRepository
+import com.gardeningapp.data.DayRange
 import com.gardeningapp.data.PacketCropLockedException
 import com.gardeningapp.data.PacketDraft
 import com.gardeningapp.data.SeedAmount
 import com.gardeningapp.data.SeedPacket
 import com.gardeningapp.data.SeedRepository
+import com.gardeningapp.data.scan.ScannedPacket
 import java.time.Clock
 import java.time.LocalDate
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -39,11 +46,38 @@ class PacketFormViewModel(
     private var untouched = state.value.fields()
     private var suggestionJob: Job? = null
 
+    /** What the last scan found, and which scan it was. */
+    private var scanned: PacketFormFields? = null
+    private var appliedScanId: Int? = null
+
+    /** What Scan to fill has put in an edited packet's blank fields, so far. */
+    private var added: PacketFormFields? = null
+
     /** The packet being edited, once read. */
     private var original: SeedPacket? = null
 
     init {
         if (packetId != null) loadPacket(packetId)
+        watchMatches(packetId)
+    }
+
+    /** Keeps the "you already have this" matches in step with the crop and variety as they change. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private fun watchMatches(exceptPacketId: Long?) {
+        viewModelScope.launch {
+            state.map { it.cropName to it.variety }
+                .distinctUntilChanged()
+                .flatMapLatest { (crop, variety) ->
+                    if (crop.isBlank()) {
+                        flowOf(
+                            emptyList(),
+                        )
+                    } else {
+                        seeds.observeMatchingPackets(crop, variety, exceptPacketId)
+                    }
+                }
+                .collect { matches -> state.update { it.copy(matches = matches) } }
+        }
     }
 
     private fun loadPacket(id: Long) {
@@ -60,6 +94,7 @@ class PacketFormViewModel(
                     amount = packet.amount,
                     source = packet.source.orEmpty(),
                     notes = packet.notes.orEmpty(),
+                    growing = packet.growing.toText(),
                     isCropLocked = details.plantedFrom.isNotEmpty(),
                 )
                 // Set before the new state is published, so a collector that reacts at once sees no unsaved input.
@@ -75,6 +110,46 @@ class PacketFormViewModel(
         state.update { it.copy(cropName = name) }
         untouched = state.value.fields()
         loadSuggestions()
+    }
+
+    /**
+     * Fills the form from a scan, once per [scanId]. A field takes the scanned value when it is blank or still
+     * holds what an earlier scan put there, so scanning again keeps the gardener's edits. With [onlyBlank], as
+     * in Edit packet's Scan to fill, a value the packet already had is never replaced, and the filled fields
+     * are tagged as added.
+     */
+    fun applyScan(packet: ScannedPacket, scanId: Int, onlyBlank: Boolean = false) {
+        if (scanId == appliedScanId) return
+        if (onlyBlank && original == null) return
+        appliedScanId = scanId
+        val wasUntouched = !hasUnsavedInput
+        val found = packet.toFields()
+        val before = state.value.fields()
+        val earlier = if (onlyBlank) added else scanned
+        val filled = before.filledFrom(found, earlier)
+        scanned = found
+        if (onlyBlank) added = filled.addedSince(before, earlier)
+        state.update {
+            it.copy(
+                cropName = filled.cropName,
+                variety = filled.variety,
+                yearText = filled.yearText,
+                countText = filled.countText,
+                source = filled.source,
+                notes = filled.notes,
+                growing = filled.growing,
+                isYearInvalid = false,
+                isCountInvalid = false,
+                isMaturityInvalid = false,
+                isEmergeInvalid = false,
+                cropSuggestions = emptyList(),
+                varietySuggestions = emptyList(),
+                scanReport = if (onlyBlank) null else filled.report(),
+                added = added,
+                cropFocusTick = if (filled.cropName.isBlank()) it.cropFocusTick + 1 else it.cropFocusTick,
+            )
+        }
+        if (wasUntouched && !onlyBlank) untouched = state.value.fields()
     }
 
     fun updateCrop(text: String) {
@@ -100,7 +175,21 @@ class PacketFormViewModel(
 
     fun updateNotes(text: String) = state.update { it.copy(notes = text) }
 
-    /** Saves the packet and calls [onSaved] with what was saved. A bad year or count is flagged instead. */
+    fun updateGrowing(field: GrowingField, text: String) = state.update {
+        val kept = when (field) {
+            GrowingField.DaysToMaturity, GrowingField.DaysToEmerge ->
+                text.filter { char -> char.isDigit() || char in DAY_RANGE_MARKS }.take(MAX_DAYS_LENGTH)
+
+            GrowingField.PlantingDepth, GrowingField.Spacing -> text.take(SeedRepository.MAX_GROWING_TEXT_LENGTH)
+        }
+        it.copy(
+            growing = it.growing.with(field, kept),
+            isMaturityInvalid = it.isMaturityInvalid && field != GrowingField.DaysToMaturity,
+            isEmergeInvalid = it.isEmergeInvalid && field != GrowingField.DaysToEmerge,
+        )
+    }
+
+    /** Saves the packet and calls [onSaved] with what was saved. A bad number is flagged instead. */
     fun save(onSaved: (SavedPacket) -> Unit) = saveForm(onSaved)
 
     /**
@@ -139,7 +228,7 @@ class PacketFormViewModel(
         }
     }
 
-    /** The form as a draft, or null (flagging the year or count) when either is out of range. */
+    /** The form as a draft, or null when a year, count or day field is out of range, which it flags. */
     private fun validDraft(): PacketDraft? {
         val form = state.value
         if (!form.canSave) return null
@@ -147,12 +236,22 @@ class PacketFormViewModel(
         val count = form.countText.toIntOrNull()
         val isYearInvalid = form.yearText.isNotEmpty() && year !in yearRange
         val isCountInvalid = form.countText.isNotEmpty() && count !in SeedRepository.SEED_COUNT_RANGE
-        if (isYearInvalid || isCountInvalid) {
-            state.update { it.copy(isYearInvalid = isYearInvalid, isCountInvalid = isCountInvalid) }
+        val isMaturityInvalid = isBadDays(form.growing.daysToMaturity)
+        val isEmergeInvalid = isBadDays(form.growing.daysToEmerge)
+        if (isYearInvalid || isCountInvalid || isMaturityInvalid || isEmergeInvalid) {
+            state.update {
+                it.copy(
+                    isYearInvalid = isYearInvalid,
+                    isCountInvalid = isCountInvalid,
+                    isMaturityInvalid = isMaturityInvalid,
+                    isEmergeInvalid = isEmergeInvalid,
+                )
+            }
             return null
         }
         val crop = CropNames.clean(form.cropName).replaceFirstChar { it.uppercase() }
-        return PacketDraft(crop, form.variety, year, form.amount, count, form.source, form.notes)
+        val growing = form.growing.toGrowingInfo()
+        return PacketDraft(crop, form.variety, year, form.amount, count, form.source, form.notes, growing)
     }
 
     /**
@@ -229,11 +328,17 @@ class PacketFormViewModel(
         }
     }
 
+    private fun isBadDays(text: String): Boolean = text.isNotBlank() && DayRange.parse(text) == null
+
     private fun digits(text: String, max: Int): String = text.filter(Char::isDigit).take(max)
 
     companion object {
         private const val MAX_YEAR_DIGITS = 4
         private const val MAX_COUNT_DIGITS = 6
+
+        /** Room for "365 - 365". */
+        private const val MAX_DAYS_LENGTH = 9
+        private const val DAY_RANGE_MARKS = "-– "
 
         /** Suggestion chips shown under a field. More would push the form off screen. */
         const val MAX_SUGGESTIONS = 5

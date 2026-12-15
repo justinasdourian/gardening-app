@@ -59,11 +59,14 @@ fun PacketFormScreen(
     onAmountChange: (SeedAmount) -> Unit,
     onSourceChange: (String) -> Unit,
     onNotesChange: (String) -> Unit,
+    onGrowingChange: (GrowingField, String) -> Unit,
     onSave: () -> Unit,
     onSaveAndAddAnother: () -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
     toast: String? = null,
+    scanHeader: @Composable () -> Unit = {},
+    onOpenMatches: () -> Unit = {},
 ) {
     Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Box(modifier = Modifier.safeDrawingPadding()) {
@@ -90,6 +93,7 @@ fun PacketFormScreen(
                         .padding(horizontal = Spacing.Large, vertical = Spacing.ExtraSmall),
                     verticalArrangement = Arrangement.spacedBy(Spacing.Large),
                 ) {
+                    scanHeader()
                     PacketFields(
                         state,
                         onCropChange,
@@ -99,10 +103,17 @@ fun PacketFormScreen(
                         onAmountChange,
                         onSourceChange,
                         onNotesChange,
+                        onGrowingChange,
+                        onOpenMatches,
                     )
                 }
                 HorizontalDivider(color = MaterialTheme.colorScheme.surfaceContainer)
-                PacketFormButtons(state.canSave, onSave, onSaveAndAddAnother.takeUnless { state.isEditing })
+                PacketFormButtons(
+                    state.canSave,
+                    onSave,
+                    onSaveAndAddAnother.takeUnless { state.isEditing },
+                    isScanned = state.scanReport != null,
+                )
             }
             if (toast != null) {
                 SeedsToast(toast, Modifier.align(Alignment.BottomCenter).padding(bottom = SeedsToastBottom))
@@ -121,6 +132,8 @@ private fun PacketFields(
     onAmountChange: (SeedAmount) -> Unit,
     onSourceChange: (String) -> Unit,
     onNotesChange: (String) -> Unit,
+    onGrowingChange: (GrowingField, String) -> Unit,
+    onOpenMatches: () -> Unit,
 ) {
     val numbers = KeyboardOptions(keyboardType = KeyboardType.Number)
     val cropFocus = remember { FocusRequester() }
@@ -146,14 +159,18 @@ private fun PacketFields(
                 fieldModifier = Modifier.focusRequester(cropFocus),
             )
         }
-        NameField(
-            value = state.variety,
-            onValueChange = onVarietyChange,
-            label = stringResource(R.string.packet_form_variety),
-            placeholder = stringResource(R.string.packet_form_variety_hint),
-            suggestions = state.varietySuggestions,
-            imeAction = ImeAction.Next,
-        )
+        Column(verticalArrangement = Arrangement.spacedBy(Spacing.Small)) {
+            NameField(
+                value = state.variety,
+                onValueChange = onVarietyChange,
+                label = stringResource(R.string.packet_form_variety),
+                placeholder = stringResource(R.string.packet_form_variety_hint),
+                suggestions = state.varietySuggestions,
+                imeAction = ImeAction.Next,
+                trailingIcon = addedTag(state.variety, state.added?.variety),
+            )
+            DuplicateHint(state.matches, onOpenMatches)
+        }
         YearAndCount(state, onYearChange, onCountChange, numbers)
         Column(verticalArrangement = Arrangement.spacedBy(Spacing.Small)) {
             Text(
@@ -169,7 +186,15 @@ private fun PacketFields(
             label = stringResource(R.string.packet_form_source),
             placeholder = stringResource(R.string.packet_form_source_hint),
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+            trailingIcon = addedTag(state.source, state.added?.source),
             modifier = Modifier.fillMaxWidth(),
+        )
+        GrowingInfoFields(
+            state.growing,
+            state.isMaturityInvalid,
+            state.isEmergeInvalid,
+            onGrowingChange,
+            added = state.added?.growing,
         )
         LabeledTextField(
             value = state.notes,
@@ -178,6 +203,7 @@ private fun PacketFields(
             placeholder = stringResource(R.string.packet_form_notes_hint),
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
             lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = 3),
+            trailingIcon = addedTag(state.notes, state.added?.notes),
             modifier = Modifier.fillMaxWidth().heightIn(min = NotesMinHeight),
         )
         if (state.isSaveFailed) {
@@ -213,6 +239,7 @@ private fun YearAndCount(
                 stringResource(R.string.packet_form_year_helper)
             },
             isError = state.isYearInvalid,
+            trailingIcon = addedTag(state.yearText, state.added?.yearText),
             keyboardOptions = numbers,
             modifier = modifier,
         )
@@ -230,6 +257,7 @@ private fun YearAndCount(
                 stringResource(R.string.packet_form_count_helper)
             },
             isError = state.isCountInvalid,
+            trailingIcon = addedTag(state.countText, state.added?.countText),
             keyboardOptions = numbers,
             modifier = modifier,
         )
@@ -260,7 +288,8 @@ private fun PacketFormScreenPreview() {
                     1900..2027,
             ),
             onCropChange = {}, onVarietyChange = {}, onYearChange = {}, onCountChange = {}, onAmountChange = {},
-            onSourceChange = {}, onNotesChange = {}, onSave = {}, onSaveAndAddAnother = {}, onClose = {},
+            onSourceChange = {}, onNotesChange = {}, onGrowingChange = { _, _ -> }, onSave = {},
+            onSaveAndAddAnother = {}, onClose = {},
         )
     }
 }

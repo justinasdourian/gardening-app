@@ -30,12 +30,12 @@ private val ChevronIcon = strokeIcon("Open", "M9 6l6 6-6 6")
 
 /**
  * The plantings that went in the ground from a packet, each with its bed and planted date, a Growing tag while
- * it still is, and a tap through to its History details.
+ * it still is, and a tap through to its History details unless [onOpenPlanting] is null.
  */
 @Composable
 internal fun PlantedFrom(
     details: PacketDetails,
-    onOpenPlanting: (plantingId: Long) -> Unit,
+    onOpenPlanting: ((plantingId: Long) -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
     if (details.plantedFrom.isEmpty()) return
@@ -47,16 +47,19 @@ internal fun PlantedFrom(
         )
         details.plantedFrom.forEachIndexed { index, entry ->
             if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.surfaceContainer)
-            PlantedFromRow(entry, onClick = { onOpenPlanting(entry.planting.id) })
+            PlantedFromRow(entry, onClick = onOpenPlanting?.let { open -> { open(entry.planting.id) } })
         }
     }
 }
 
 @Composable
-private fun PlantedFromRow(entry: HistoryEntry, onClick: () -> Unit, modifier: Modifier = Modifier) {
+private fun PlantedFromRow(entry: HistoryEntry, onClick: (() -> Unit)?, modifier: Modifier = Modifier) {
     val planting = entry.planting
     Row(
-        modifier = modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = Spacing.Small),
+        modifier = modifier
+            .fillMaxWidth()
+            .then(if (onClick == null) Modifier else Modifier.clickable(onClick = onClick))
+            .padding(vertical = Spacing.Small),
         horizontalArrangement = Arrangement.spacedBy(Spacing.Medium),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -69,7 +72,9 @@ private fun PlantedFromRow(entry: HistoryEntry, onClick: () -> Unit, modifier: M
             )
         }
         if (planting.isActive) Tag(stringResource(R.string.history_growing), TagKind.Growing)
-        Icon(ChevronIcon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (onClick != null) {
+            Icon(ChevronIcon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
     }
 }
 

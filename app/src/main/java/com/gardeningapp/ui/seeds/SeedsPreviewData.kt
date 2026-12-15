@@ -24,7 +24,6 @@ internal object SeedsPreviewData {
         isLoaded = true,
         hasPackets = true,
         list = seedList(packets, query = ""),
-        currentYear = YEAR,
     )
 
     /** Tomato with two varieties that have packets and one that is only planted. */

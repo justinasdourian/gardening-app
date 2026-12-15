@@ -100,6 +100,23 @@
     <string name="details_clear">Clear spot</string>
     <string name="details_cancel_plan">Cancel plan</string>
     <string name="details_edit">Edit</string>
+    <string name="details_from_packet">From your %1$s packet</string>
+    <string name="details_ready_around">Ready around %1$s</string>
+    <string name="details_ready_range">Ready %1$s – %2$s</string>
+    <string name="details_ready_past">Packet estimate: ready around %1$s</string>
+    <string name="details_ready_range_past">Packet estimate: ready %1$s – %2$s</string>
+    <string name="details_ready_planned">Ready around %1$s, if planted %2$s</string>
+    <string name="details_ready_range_planned">Ready %1$s – %2$s, if planted %3$s</string>
+    <plurals name="details_ready_basis">
+        <item quantity="one">Based on the packet’s %1$s day to maturity.</item>
+        <item quantity="other">Based on the packet’s %1$s days to maturity.</item>
+    </plurals>
+    <string name="details_spacing">%1$s apart</string>
+    <string name="details_depth">%1$s deep</string>
+    <plurals name="details_sprouts">
+        <item quantity="one">Sprouts in %1$s day</item>
+        <item quantity="other">Sprouts in %1$s days</item>
+    </plurals>
     <plurals name="plant_count">
         <item quantity="one">%,d plant</item>
         <item quantity="other">%,d plants</item>
@@ -232,11 +249,6 @@
     <string name="seeds_no_variety">No variety</string>
     <string name="seeds_no_year">No year</string>
     <string name="seeds_used_up">Used up</string>
-    <string name="seeds_age_this_year">%1$d · this year</string>
-    <plurals name="seeds_age_years">
-        <item quantity="one">%1$d · %2$d year old</item>
-        <item quantity="other">%1$d · %2$d years old</item>
-    </plurals>
     <string name="seeds_meta">%1$s · %2$s</string>
     <string name="seeds_amount_full">Full</string>
     <string name="seeds_amount_some">Some</string>
@@ -281,8 +293,41 @@
     <string name="packet_form_source_hint">e.g. Baker Creek, saved seed</string>
     <string name="packet_form_notes">Notes (optional)</string>
     <string name="packet_form_notes_hint">Such as when to start it or how it grew</string>
+    <string name="packet_form_growing_title">Growing info</string>
+    <string name="packet_form_growing_body">Optional. Usually on the back of the packet.</string>
+    <string name="packet_form_days_to_maturity">Days to maturity</string>
+    <string name="packet_form_days_to_maturity_hint">e.g. 65 or 60–90</string>
+    <string name="packet_form_days_to_emerge">Days to sprout</string>
+    <string name="packet_form_days_to_emerge_hint">e.g. 7–14</string>
+    <string name="packet_form_days_error">Enter days from %1$d to %2$d, such as 65 or 60–90, or leave it blank.</string>
+    <string name="packet_form_depth">Planting depth</string>
+    <string name="packet_form_depth_hint">e.g. ¼ in</string>
+    <string name="packet_form_spacing">Spacing</string>
+    <string name="packet_form_spacing_hint">e.g. 18 in</string>
     <string name="packet_form_save">Save</string>
     <string name="packet_form_save_another">Save and add another</string>
+    <string name="packet_form_save_scan_another">Save and scan another</string>
+    <string name="packet_saved_scan_next">%1$s saved. Scan the next packet.</string>
+    <string name="packet_saved_year_scan_next">%1$s %2$s saved. Scan the next packet.</string>
+    <string name="packet_form_duplicate">You already have a %1$s packet.</string>
+    <string name="packet_form_duplicate_year">You already have a %1$s %2$s packet.</string>
+    <plurals name="packet_form_duplicates">
+        <item quantity="one">You already have %1$d %2$s packet.</item>
+        <item quantity="other">You already have %1$d %2$s packets.</item>
+    </plurals>
+    <string name="packet_form_duplicate_description">%1$s See packet.</string>
+    <string name="packet_form_duplicates_description">%1$s See them.</string>
+    <string name="matching_packets_title">Your %1$s packets</string>
+    <string name="matching_packets_order">Newest first</string>
+    <string name="packet_form_scan_to_fill">Scan to fill in</string>
+    <string name="packet_form_scan_to_fill_body">Fills blank fields from a photo.</string>
+    <plurals name="packet_form_scan_filled_blanks">
+        <item quantity="one">Filled in %1$d blank field from your photos.</item>
+        <item quantity="other">Filled in %1$d blank fields from your photos.</item>
+    </plurals>
+    <string name="packet_form_scan_filled_none">Your photos didn’t fill in any blank fields.</string>
+    <string name="packet_form_added">Added</string>
+    <string name="packet_form_added_description">Added from your photos</string>
     <string name="packet_form_discard_title">Discard this packet?</string>
     <string name="packet_form_discard_keep">Keep editing</string>
     <string name="packet_form_discard_confirm">Discard</string>
@@ -311,10 +356,16 @@
     <string name="packet_sheet_edit">Edit packet</string>
     <string name="packet_added">%1$s added.</string>
     <string name="packet_added_year">%1$s %2$s added.</string>
-    <string name="packet_sheet_facts_count">Packet of %,d</string>
-    <string name="packet_sheet_amount">How much is left?</string>
+    <plurals name="packet_sheet_facts_seeds">
+        <item quantity="one">%,d seed</item>
+        <item quantity="other">%,d seeds</item>
+    </plurals>
+    <string name="packet_sheet_amount_description">%1$s left</string>
+    <string name="packet_sheet_growing_none">No growing info yet. Edit the packet to scan it in or type it.</string>
+    <string name="packet_sheet_growing_none_read_only">No growing info yet.</string>
     <string name="packet_sheet_used_up">Used up. It’s hidden from your list, but search will still find it.</string>
     <string name="packet_sheet_estimate_none">Add a seed count to see about how many are left.</string>
+    <string name="packet_sheet_estimate_none_read_only">No seed count, so no estimate of what’s left.</string>
     <plurals name="packet_sheet_estimate_all">
         <item quantity="one">All %,d seed left</item>
         <item quantity="other">All %,d seeds left</item>
@@ -354,4 +405,46 @@
     <string name="rename_variety_taken">You already have a variety called %1$s. Pick another name.</string>
     <string name="details_seeds">Seeds</string>
     <string name="details_seeds_value">%1$s · %2$d</string>
+    <string name="seeds_scan">Scan a packet</string>
+    <string name="seeds_add_by_typing">Add a packet by typing</string>
+    <string name="seeds_empty_scan">Scan your first packet</string>
+    <string name="seeds_empty_type">Type it in</string>
+
+    <string name="scan_front_title">Front of the packet</string>
+    <string name="scan_back_title">Back of the packet</string>
+    <string name="scan_step">%1$d of %2$d</string>
+    <string name="scan_step_description">Photo %1$d of %2$d</string>
+    <string name="scan_front_hint">Lay the packet flat and fit the whole front in the frame.</string>
+    <string name="scan_back_hint">Turn it over and fit the whole back in the frame.</string>
+    <string name="scan_close">Close</string>
+    <string name="scan_take_photo">Take photo</string>
+    <string name="scan_hold_still">Hold still…</string>
+    <string name="scan_flash">Flash</string>
+    <string name="scan_retake_front">Retake front photo</string>
+    <string name="scan_retake_back">Retake back photo</string>
+    <string name="scan_reading">Reading the packet…</string>
+    <string name="scan_no_read_title">Couldn’t read this packet</string>
+    <string name="scan_no_read_body">Try again in brighter light, with the packet flat and the words in focus.</string>
+    <string name="scan_no_read_retry">Try again</string>
+    <string name="scan_type_it_in">Type it in</string>
+    <string name="scan_permission_title">Turn on the camera to scan</string>
+    <string name="scan_permission_body">The camera is only used to read your packets. Photos never leave your phone and are deleted once the packet is read.</string>
+    <string name="scan_permission_settings">Open Settings</string>
+    <string name="packet_form_scan_filled">Filled in from your photos. Check the details, then save.</string>
+    <string name="packet_form_scan_retake">Tap a photo to retake it.</string>
+    <string name="packet_form_scan_again">Scan again</string>
+    <string name="packet_form_scan_no_crop">Couldn’t read the crop name. Type it in.</string>
+    <plurals name="packet_form_scan_unread">
+        <item quantity="one">Couldn’t read the %1$s. Type it in, or retake a photo.</item>
+        <item quantity="other">Couldn’t read the %1$s. Type them in, or retake a photo.</item>
+    </plurals>
+    <string name="packet_form_scan_list_two">%1$s or %2$s</string>
+    <string name="packet_form_scan_list_more">%1$s, %2$s</string>
+    <string name="scan_field_variety">variety</string>
+    <string name="scan_field_year">year</string>
+    <string name="scan_field_source">source</string>
+    <string name="scan_field_days_to_maturity">days to maturity</string>
+    <string name="scan_field_days_to_emerge">days to sprout</string>
+    <string name="scan_field_depth">planting depth</string>
+    <string name="scan_field_spacing">spacing</string>
 </resources>

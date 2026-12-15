@@ -1,6 +1,7 @@
 package com.gardeningapp.ui.seeds
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -15,6 +16,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -30,6 +32,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -39,7 +43,10 @@ import com.gardeningapp.data.SeedAmount
 import com.gardeningapp.data.SeedPacket
 import com.gardeningapp.ui.components.CropIcon
 import com.gardeningapp.ui.components.GardenSheetProperties
-import com.gardeningapp.ui.components.SeedAmountPicker
+import com.gardeningapp.ui.components.SeedAmountIcon
+import com.gardeningapp.ui.components.Tag
+import com.gardeningapp.ui.components.TagKind
+import com.gardeningapp.ui.components.labelRes
 import com.gardeningapp.ui.components.strokeIcon
 import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.theme.Spacing
@@ -50,19 +57,21 @@ private val OutlineWidth = 1.5.dp
 private val EditIconSize = 18.dp
 private val PencilIcon = strokeIcon("Edit", "M5 19l1-4L16 5l3 3L9 18z")
 
-/** A packet's sheet: how much is left, what was planted from it, Edit, and Delete while nothing has been planted. */
+/**
+ * A packet's sheet: how much is left, its growing info, what was planted from it, Edit, and Delete while nothing has
+ * been planted.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PacketSheet(
     details: PacketDetails,
-    currentYear: Int,
     canDelete: Boolean,
-    onAmountChange: (SeedAmount) -> Unit,
     onOpenPlanting: (plantingId: Long) -> Unit,
     onEdit: () -> Unit,
     onDelete: () -> Unit,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
+    isReadOnly: Boolean = false,
 ) {
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -82,58 +91,53 @@ fun PacketSheet(
                 .padding(bottom = Spacing.ExtraLarge),
             verticalArrangement = Arrangement.spacedBy(Spacing.Large),
         ) {
-            PacketHeader(details.packet, currentYear)
-            Column(verticalArrangement = Arrangement.spacedBy(Spacing.Small)) {
-                Text(
-                    text = stringResource(R.string.packet_sheet_amount),
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold,
-                )
-                SeedAmountPicker(selected = details.packet.amount, onSelect = onAmountChange)
-                Text(
-                    text = estimateLine(details.packet),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            PlantedFrom(details, onOpenPlanting)
+            PacketHeader(details.packet, isReadOnly)
+            PacketGrowingInfo(details.packet.growing, isReadOnly = isReadOnly)
+            PlantedFrom(details, onOpenPlanting.takeUnless { isReadOnly })
             details.packet.notes?.let { Notes(it) }
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                OutlinedButton(
-                    onClick = onEdit,
-                    modifier = Modifier.heightIn(min = ActionHeight),
-                    border = BorderStroke(OutlineWidth, MaterialTheme.colorScheme.primary),
-                ) {
-                    Icon(PencilIcon, contentDescription = null, modifier = Modifier.size(EditIconSize))
-                    Spacer(Modifier.width(Spacing.Small))
-                    Text(stringResource(R.string.packet_sheet_edit), fontWeight = FontWeight.SemiBold)
-                }
-                if (canDelete) {
-                    TextButton(onClick = onDelete) {
-                        Text(
-                            text = stringResource(R.string.packet_sheet_delete),
-                            color = MaterialTheme.colorScheme.error,
-                        )
-                    }
-                }
-            }
-            if (!canDelete) {
-                Text(
-                    text = stringResource(R.string.packet_sheet_keeps_history),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
+            if (!isReadOnly) PacketActions(canDelete, onEdit, onDelete)
         }
     }
 }
 
 @Composable
-private fun PacketHeader(packet: SeedPacket, currentYear: Int) {
+private fun PacketActions(canDelete: Boolean, onEdit: () -> Unit, onDelete: () -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing.Large)) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            OutlinedButton(
+                onClick = onEdit,
+                modifier = Modifier.heightIn(min = ActionHeight),
+                border = BorderStroke(OutlineWidth, MaterialTheme.colorScheme.primary),
+            ) {
+                Icon(PencilIcon, contentDescription = null, modifier = Modifier.size(EditIconSize))
+                Spacer(Modifier.width(Spacing.Small))
+                Text(stringResource(R.string.packet_sheet_edit), fontWeight = FontWeight.SemiBold)
+            }
+            if (canDelete) {
+                TextButton(onClick = onDelete) {
+                    Text(
+                        text = stringResource(R.string.packet_sheet_delete),
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
+            }
+        }
+        if (!canDelete) {
+            Text(
+                text = stringResource(R.string.packet_sheet_keeps_history),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+@Composable
+private fun PacketHeader(packet: SeedPacket, isReadOnly: Boolean) {
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.Small)) {
         Row(
             horizontalArrangement = Arrangement.spacedBy(Spacing.Medium),
@@ -153,39 +157,62 @@ private fun PacketHeader(packet: SeedPacket, currentYear: Int) {
                 )
             }
         }
-        PacketFacts(packet, currentYear)
+        PacketFacts(packet)
+        Text(
+            text = estimateLine(packet, isReadOnly),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 
-/** "2025 · 1 year old · Baker Creek · Packet of 30": whatever is known, in that order. Each fact stays on one line. */
+/** How much is left, then the year, seed count and source, each on its own pill. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun PacketFacts(packet: SeedPacket, currentYear: Int) {
-    val facts = listOfNotNull(
-        packetAgeText(packet.year, currentYear),
-        packet.source,
-        packet.seedCount?.let { stringResource(R.string.packet_sheet_facts_count, it) },
-    )
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.Small)) {
-        facts.forEachIndexed { index, fact ->
-            Text(
-                text = if (index < facts.lastIndex) "$fact ·" else fact,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+private fun PacketFacts(packet: SeedPacket) {
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(Spacing.Small),
+        verticalArrangement = Arrangement.spacedBy(Spacing.Small),
+    ) {
+        AmountPill(packet.amount)
+        Tag(packetYearText(packet.year), TagKind.Count)
+        packet.seedCount?.let {
+            Tag(pluralStringResource(R.plurals.packet_sheet_facts_seeds, it, it), TagKind.Count)
         }
+        packet.source?.let { Tag(it, TagKind.Count) }
+    }
+}
+
+/** Read-only: the gardener changes the amount in Edit packet. */
+@Composable
+private fun AmountPill(amount: SeedAmount) {
+    val word = stringResource(amount.labelRes)
+    val description = stringResource(R.string.packet_sheet_amount_description, word)
+    Row(
+        modifier = Modifier
+            .background(MaterialTheme.colorScheme.surfaceContainer, CircleShape)
+            .clearAndSetSemantics { contentDescription = description }
+            .padding(horizontal = Spacing.Medium, vertical = Spacing.ExtraSmall),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.Small),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        SeedAmountIcon(amount)
+        Text(word, style = MaterialTheme.typography.labelMedium)
     }
 }
 
 /** "Used up…", "About 15 of 30 left" or the like, for a packet's amount. */
 @Composable
-internal fun estimateLine(packet: SeedPacket): String {
+internal fun estimateLine(packet: SeedPacket, isReadOnly: Boolean = false): String {
     val count = packet.seedCount
     val estimate = seedEstimate(packet.amount, count)
     return when {
         packet.isUsedUp -> stringResource(R.string.packet_sheet_used_up)
 
-        count == null -> stringResource(R.string.packet_sheet_estimate_none)
+        count == null -> stringResource(
+            // A read-only sheet has no way to add one, so it doesn't ask.
+            if (isReadOnly) R.string.packet_sheet_estimate_none_read_only else R.string.packet_sheet_estimate_none,
+        )
 
         estimate is SeedEstimate.About ->
             pluralStringResource(R.plurals.packet_sheet_estimate_about, count, estimate.count, count)
@@ -212,9 +239,7 @@ private fun PacketSheetPreview() {
     GardenTheme {
         PacketSheet(
             details = SeedsPreviewData.details,
-            currentYear = SeedsPreviewData.YEAR,
             canDelete = false,
-            onAmountChange = {},
             onOpenPlanting = {},
             onEdit = {},
             onDelete = {},

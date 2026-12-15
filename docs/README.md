@@ -21,13 +21,15 @@ One file per area, newest first. Log a decision in the file for the area it chan
 | File | Area |
 | --- | --- |
 | [decisions/data.md](decisions/data.md) | Room schema, migrations, repository rules (7 KB) |
-| [decisions/seeds.md](decisions/seeds.md) | Seed packets, names and renames, the packet form (4 KB) |
+| [decisions/seeds.md](decisions/seeds.md) | Seed packets, names and renames, the packet form (6 KB) |
+| [decisions/scanning.md](decisions/scanning.md) | Packet scanning, the text parser, growing info and ready dates (4 KB) |
 | [decisions/yard-map.md](decisions/yard-map.md) | Map rendering, gestures, editing and removing beds (8 KB) |
 | [decisions/screens.md](decisions/screens.md) | App shell, bed grid, forms, notes, History (8 KB) |
 | [decisions/theme.md](decisions/theme.md) | How the theme and brand are built (6 KB) |
 | [decisions/process.md](decisions/process.md) | Build PR size, phone checks, review gates, the copywriter role (3 KB) |
 | [decisions/project.md](decisions/project.md) | Stack, conventions, CI, signing, releases, roles, docs layout (6 KB) |
-| [decisions/design.md](decisions/design.md) | Approved design calls for the map, screens and restyle (7 KB) |
+| [decisions/design.md](decisions/design.md) | Approved design calls for the seed features (5 KB) |
+| [decisions/design-garden.md](decisions/design-garden.md) | Earlier design calls for the map, screens and restyle (7 KB) |
 | [decisions/identity.md](decisions/identity.md) | Brand name, voice, mark, palette and the design system's look (5 KB) |
 
 ## In progress
@@ -44,6 +46,7 @@ Specs as approved when each feature was built. Later features may have changed w
 | Multiple beds and the yard map | [PRD](shipped/multi-bed/prd.md), [tech spec](shipped/multi-bed/tech-spec.md), [design](shipped/multi-bed/design/) |
 | Planting history | [PRD](shipped/history/prd.md), [tech spec](shipped/history/tech-spec.md), [design](shipped/history/design/) |
 | Seed inventory | [PRD](shipped/seed-inventory/prd.md), [tech spec](shipped/seed-inventory/tech-spec.md), [design](shipped/seed-inventory/design/) |
+| Seed packet scanning | [PRD](shipped/seed-scanning/prd.md), [tech spec](shipped/seed-scanning/tech-spec.md), [design](shipped/seed-scanning/design/) |
 | Trays and copy polish | [design](shipped/copy-form-polish/design/) |
 | Garden Patch restyle | [tech spec](shipped/restyle/tech-spec.md), [design](shipped/restyle/design/) (crop icon source: `CropIcon.dc.html`) |
 | Heirloom rebrand | [tech spec](shipped/heirloom/tech-spec.md), [design](shipped/heirloom/design/) |

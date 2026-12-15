@@ -1,6 +1,10 @@
 package com.gardeningapp.ui.planting
 
+import com.gardeningapp.data.DayRange
+import com.gardeningapp.data.GrowingInfo
 import com.gardeningapp.data.Planting
+import com.gardeningapp.data.SeedAmount
+import com.gardeningapp.data.SeedPacket
 import java.time.LocalDate
 
 /** Realistic sample data for the planting previews: garlic in the ground, peas planned. */
@@ -9,6 +13,20 @@ internal object PlantingPreviewData {
 
     val garlic: Planting = planting(0, 1, "Garlic", "Music", 9, "2026-10-20")
     val peas: Planting = planting(7, 6, "Peas", "Sugar Snap", 8, "2027-02-15")
+
+    /** The packet [garlic] came from. */
+    val garlicPacket = SeedPacket(
+        id = 1,
+        cropId = 1,
+        cropName = "Garlic",
+        variety = "Music",
+        year = 2026,
+        amount = SeedAmount.Some,
+        seedCount = null,
+        source = "Saved seed",
+        notes = null,
+        growing = GrowingInfo(DayRange(240, 270), DayRange(14, 21), "2 in", "6 in"),
+    )
 
     private fun planting(
         row: Int,
