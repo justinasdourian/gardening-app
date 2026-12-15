@@ -7,7 +7,12 @@ import com.gardeningapp.data.scan.ScannedPacket
 enum class PacketSide { Front, Back }
 
 /** Small copies of the two photos, for retaking a side. */
-data class ScanThumbnails(val front: Bitmap? = null, val back: Bitmap? = null)
+data class ScanThumbnails(val front: Bitmap? = null, val back: Bitmap? = null) {
+    fun with(side: PacketSide, photo: Bitmap?): ScanThumbnails = when (side) {
+        PacketSide.Front -> copy(front = photo)
+        PacketSide.Back -> copy(back = photo)
+    }
+}
 
 /** A finished scan. [id] is different for every read, so a form fills from each one only once. */
 data class ScanResult(val id: Int, val scanned: ScannedPacket, val thumbnails: ScanThumbnails)

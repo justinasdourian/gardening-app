@@ -27,7 +27,11 @@ class PacketSheetTest {
     private var openedPlanting: Long? = null
     private var isEditOpened = false
 
-    private fun show(details: PacketDetails = SeedsPreviewData.details, canDelete: Boolean = false) {
+    private fun show(
+        details: PacketDetails = SeedsPreviewData.details,
+        canDelete: Boolean = false,
+        isReadOnly: Boolean = false,
+    ) {
         openedPlanting = null
         isEditOpened = false
         composeRule.setContent {
@@ -39,6 +43,7 @@ class PacketSheetTest {
                     onEdit = { isEditOpened = true },
                     onDelete = {},
                     onDismiss = {},
+                    isReadOnly = isReadOnly,
                 )
             }
         }
@@ -69,6 +74,16 @@ class PacketSheetTest {
         composeRule.onNodeWithText("60–75").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText("24 in").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText("Planting depth").assertDoesNotExist()
+    }
+
+    @Test
+    fun `the read-only sheet never tells the gardener to edit`() {
+        val packet = SeedsPreviewData.details.packet.copy(seedCount = null)
+        show(SeedsPreviewData.details.copy(packet = packet), isReadOnly = true)
+
+        composeRule.onNodeWithText("No growing info yet.").assertExists()
+        composeRule.onNodeWithText("No seed count yet, so no estimate of what’s left.").assertExists()
+        composeRule.onNodeWithText("Edit", substring = true).assertDoesNotExist()
     }
 
     @Test

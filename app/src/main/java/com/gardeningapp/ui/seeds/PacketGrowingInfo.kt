@@ -18,15 +18,18 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.gardeningapp.R
 import com.gardeningapp.data.DayRange
 import com.gardeningapp.data.GrowingInfo
+import com.gardeningapp.ui.components.tidyMeasurement
 import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.theme.Spacing
 
 /** A packet's growing info as rows, or a line saying how to add it. */
 @Composable
-internal fun PacketGrowingInfo(growing: GrowingInfo, modifier: Modifier = Modifier) {
+internal fun PacketGrowingInfo(growing: GrowingInfo, modifier: Modifier = Modifier, isReadOnly: Boolean = false) {
     if (growing.isEmpty) {
         Text(
-            text = stringResource(R.string.packet_sheet_growing_none),
+            text = stringResource(
+                if (isReadOnly) R.string.packet_sheet_growing_none_read_only else R.string.packet_sheet_growing_none,
+            ),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = modifier,
@@ -36,8 +39,8 @@ internal fun PacketGrowingInfo(growing: GrowingInfo, modifier: Modifier = Modifi
     val rows = listOf(
         R.string.packet_form_days_to_maturity to growing.daysToMaturity?.format(),
         R.string.packet_form_days_to_emerge to growing.daysToEmerge?.format(),
-        R.string.packet_form_spacing to growing.spacing,
-        R.string.packet_form_depth to growing.plantingDepth,
+        R.string.packet_form_spacing to growing.spacing?.let(::tidyMeasurement),
+        R.string.packet_form_depth to growing.plantingDepth?.let(::tidyMeasurement),
     )
     Column(modifier = modifier) {
         Text(

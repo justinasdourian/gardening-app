@@ -28,6 +28,15 @@ class PacketTextParserTest {
     }
 
     @Test
+    fun `drops a speck read as a period in a variety name`() {
+        val front = listOf(line("Sunflower", top = 100, height = 120), line("Mammoth. Russian", top = 260, height = 70))
+
+        val scanned = parser.parse(front, emptyList())
+
+        assertEquals("Mammoth Russian", scanned.variety)
+    }
+
+    @Test
     fun `reads labeled values on the same line and on the next`() {
         val back = listOf(
             line("Days to Emerge:", top = 100),

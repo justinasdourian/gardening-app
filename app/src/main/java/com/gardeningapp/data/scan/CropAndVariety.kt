@@ -29,7 +29,7 @@ internal class CropAndVariety(knownCrops: List<String>) {
         val variety = known(front + back, knownVarieties)
             ?: onFront?.let { besideCrop(it) ?: nearCrop(it, front) }
             ?: onBack?.takeIf { it.crop == match.crop }?.let { besideCrop(it) ?: nearCrop(it, back) }
-        return Result(match.crop, variety?.let(::displayForm))
+        return Result(match.crop, variety?.let { displayForm(it.replace(strayPeriod, "")) })
     }
 
     private fun biggestMatch(lines: List<OcrLine>): Match? = lines
@@ -82,6 +82,9 @@ internal class CropAndVariety(knownCrops: List<String>) {
         const val MAX_HEADING_WORDS = 6
         const val MAX_VARIETY_WORDS = 4
         const val MAX_GAP_IN_HEADINGS = 2
+
+        // "Mammoth. Russian": a speck read as a period. Short words keep theirs, as in "St. Valery".
+        val strayPeriod = Regex("(?<=\\p{L}{4})\\.(?= )")
 
         val notNames = setOf(
             "seed", "seeds", "organic", "organics", "certified", "usda", "non-gmo", "non", "gmo", "untreated",

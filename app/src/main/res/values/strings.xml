@@ -362,8 +362,10 @@
     </plurals>
     <string name="packet_sheet_amount_description">%1$s left</string>
     <string name="packet_sheet_growing_none">No growing info yet. Edit the packet to scan it in or type it.</string>
+    <string name="packet_sheet_growing_none_read_only">No growing info yet.</string>
     <string name="packet_sheet_used_up">Used up. It’s hidden from your list, but search will still find it.</string>
     <string name="packet_sheet_estimate_none">Add a seed count to see about how many are left.</string>
+    <string name="packet_sheet_estimate_none_read_only">No seed count yet, so no estimate of what’s left.</string>
     <plurals name="packet_sheet_estimate_all">
         <item quantity="one">All %,d seed left</item>
         <item quantity="other">All %,d seeds left</item>
@@ -416,6 +418,7 @@
     <string name="scan_back_hint">Now the back. It often has the year, seed count and growing info.</string>
     <string name="scan_close">Close</string>
     <string name="scan_take_photo">Take photo</string>
+    <string name="scan_hold_still">Hold still…</string>
     <string name="scan_flash">Flash</string>
     <string name="scan_retake_front">Retake front photo</string>
     <string name="scan_retake_back">Retake back photo</string>

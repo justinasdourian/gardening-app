@@ -5,16 +5,23 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.height
+import androidx.compose.ui.unit.width
 import com.gardeningapp.ui.theme.GardenTheme
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
 class ScanScreenTest {
@@ -23,7 +30,7 @@ class ScanScreenTest {
 
     private val events = mutableListOf<String>()
 
-    private fun show(step: ScanStep, thumbnails: ScanThumbnails = ScanThumbnails()) {
+    private fun show(step: ScanStep, thumbnails: ScanThumbnails = ScanThumbnails(), isHoldingStill: Boolean = false) {
         composeRule.setContent {
             GardenTheme {
                 ScanScreen(
@@ -38,6 +45,7 @@ class ScanScreenTest {
                     onTypeIn = { events += "type" },
                     onClose = { events += "close" },
                     preview = { Box(it) },
+                    isHoldingStill = isHoldingStill,
                 )
             }
         }
@@ -65,6 +73,33 @@ class ScanScreenTest {
         composeRule.onNodeWithContentDescription("Retake front photo").performClick()
 
         assertEquals(listOf("retake Front"), events)
+    }
+
+    @Test
+    fun `while reading, both photos are shown`() {
+        val photo = Bitmap.createBitmap(48, 66, Bitmap.Config.ARGB_8888)
+        show(ScanStep.Reading, ScanThumbnails(front = photo, back = photo))
+
+        composeRule.onNodeWithContentDescription("Retake front photo").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Retake back photo").assertIsDisplayed()
+    }
+
+    @Test
+    fun `between the shutter and the picture the gardener is asked to hold still`() {
+        show(ScanStep.Capturing(PacketSide.Front), isHoldingStill = true)
+
+        composeRule.onNodeWithText("Hold still…").assertIsDisplayed()
+    }
+
+    @Test
+    @Config(qualifiers = "w448dp-h998dp")
+    fun `the frame fills most of the preview, shaped like a packet`() {
+        show(ScanStep.Capturing(PacketSide.Front))
+
+        val frame = composeRule.onNodeWithTag(FRAME_TAG).getUnclippedBoundsInRoot()
+
+        assertTrue(frame.width >= 448.dp * 0.8f, "Frame is only ${frame.width} wide")
+        assertEquals(0.72f, frame.width / frame.height, absoluteTolerance = 0.01f)
     }
 
     @Test

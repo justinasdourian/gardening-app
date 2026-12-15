@@ -148,11 +148,6 @@ class ScanViewModel(private val reader: PacketReader, private val crops: CropRep
         return photo.scale(width, height)
     }
 
-    private fun ScanThumbnails.with(side: PacketSide, photo: Bitmap?): ScanThumbnails = when (side) {
-        PacketSide.Front -> copy(front = photo)
-        PacketSide.Back -> copy(back = photo)
-    }
-
     companion object {
         val Factory: ViewModelProvider.Factory = viewModelFactory {
             initializer {

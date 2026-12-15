@@ -53,11 +53,14 @@ fun ScanSummary(
 ) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(Spacing.Medium)) {
         PhotoStrip(thumbnails, onRetake, onScanAgain)
-        if (report.isCropMissing) Notice(stringResource(R.string.packet_form_scan_no_crop))
-        if (report.unread.isNotEmpty()) {
-            val names = joined(report.unread.map { stringResource(it.labelRes) })
-            Notice(pluralStringResource(R.plurals.packet_form_scan_unread, report.unread.size, names))
+        val warnings = buildList {
+            if (report.isCropMissing) add(stringResource(R.string.packet_form_scan_no_crop))
+            if (report.unread.isNotEmpty()) {
+                val names = joined(report.unread.map { stringResource(it.labelRes) })
+                add(pluralStringResource(R.plurals.packet_form_scan_unread, report.unread.size, names))
+            }
         }
+        if (warnings.isNotEmpty()) Notice(warnings)
     }
 }
 
@@ -137,7 +140,7 @@ private fun Photo(bitmap: Bitmap, description: String, onClick: () -> Unit) {
 }
 
 @Composable
-private fun Notice(text: String) {
+private fun Notice(lines: List<String>) {
     val colors = GardenTheme.colors
     Surface(shape = MaterialTheme.shapes.large, color = colors.noticeContainer, contentColor = colors.noticeContent) {
         Row(
@@ -145,7 +148,9 @@ private fun Notice(text: String) {
             modifier = Modifier.fillMaxWidth().padding(Spacing.Medium),
         ) {
             Icon(InfoIcon, contentDescription = null, tint = colors.noticeIcon)
-            Text(text, style = MaterialTheme.typography.bodyMedium)
+            Column(verticalArrangement = Arrangement.spacedBy(Spacing.Small)) {
+                lines.forEach { Text(it, style = MaterialTheme.typography.bodyMedium) }
+            }
         }
     }
 }
