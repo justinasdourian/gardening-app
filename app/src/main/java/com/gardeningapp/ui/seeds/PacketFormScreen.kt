@@ -65,6 +65,7 @@ fun PacketFormScreen(
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
     toast: String? = null,
+    scanHeader: @Composable () -> Unit = {},
 ) {
     Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Box(modifier = Modifier.safeDrawingPadding()) {
@@ -91,6 +92,7 @@ fun PacketFormScreen(
                         .padding(horizontal = Spacing.Large, vertical = Spacing.ExtraSmall),
                     verticalArrangement = Arrangement.spacedBy(Spacing.Large),
                 ) {
+                    scanHeader()
                     PacketFields(
                         state,
                         onCropChange,

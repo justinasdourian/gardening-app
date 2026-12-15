@@ -1,5 +1,7 @@
 package com.gardeningapp.ui.seeds
 
+import androidx.annotation.StringRes
+import com.gardeningapp.R
 import com.gardeningapp.data.SeedAmount
 
 /**
@@ -31,9 +33,25 @@ data class PacketFormUiState(
     val varietySuggestions: List<String> = emptyList(),
     /** The oldest and newest year a packet may have. */
     val yearRange: IntRange = 0..0,
+    /** Set once a scan has filled the form. */
+    val scanReport: ScanReport? = null,
 ) {
     val canSave: Boolean get() = cropName.isNotBlank() && !isSaving
 }
+
+/** The fields a scan is expected to find, apart from the crop. Most packets print no seed count. */
+enum class ScanField(@param:StringRes val labelRes: Int) {
+    Variety(R.string.scan_field_variety),
+    Year(R.string.scan_field_year),
+    Source(R.string.scan_field_source),
+    DaysToMaturity(R.string.scan_field_days_to_maturity),
+    DaysToEmerge(R.string.scan_field_days_to_emerge),
+    PlantingDepth(R.string.scan_field_depth),
+    Spacing(R.string.scan_field_spacing),
+}
+
+/** What the last scan left blank, for the lines above the form. */
+data class ScanReport(val isCropMissing: Boolean, val unread: List<ScanField>)
 
 /** The question when a packet's variety changes: [from] to [to], also used by other packets and plantings. */
 data class VarietyScopePrompt(val from: String, val to: String, val otherPackets: Int, val plantings: Int)

@@ -88,6 +88,10 @@ interface PlantingDao {
     @Query("SELECT * FROM plantings WHERE cropId = :cropId")
     fun observeForCrop(cropId: Long): Flow<List<PlantingEntity>>
 
+    /** Every variety any planting has, in no particular order. */
+    @Query("SELECT DISTINCT variety FROM plantings WHERE variety IS NOT NULL")
+    suspend fun getVarieties(): List<String>
+
     /** Every planting of a crop that has a variety, oldest first, cleared and canceled included. */
     @Query("SELECT * FROM plantings WHERE cropId = :cropId AND variety IS NOT NULL ORDER BY id")
     suspend fun getWithVariety(cropId: Long): List<PlantingEntity>

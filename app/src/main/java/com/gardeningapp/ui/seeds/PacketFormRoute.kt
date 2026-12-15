@@ -15,6 +15,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.gardeningapp.R
+import com.gardeningapp.ui.scan.PacketSide
+import com.gardeningapp.ui.scan.ScanResult
 
 /**
  * The Add packet form, or with a [packetId] the Edit packet form. [formKey] gives each opening its own view model, so a closed form never returns half
@@ -31,6 +33,9 @@ fun PacketFormRoute(
     toast: String?,
     modifier: Modifier = Modifier,
     packetId: Long? = null,
+    scan: ScanResult? = null,
+    onRetake: (PacketSide) -> Unit = {},
+    onScanAgain: () -> Unit = {},
     viewModel: PacketFormViewModel = viewModel(
         key = "packet-form-$formKey",
         factory = PacketFormViewModel.factory(packetId),
@@ -39,6 +44,7 @@ fun PacketFormRoute(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     var isDiscardAsked by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(initialCrop) { if (packetId == null) viewModel.prefillCrop(initialCrop) }
+    LaunchedEffect(scan?.id) { scan?.let { viewModel.applyScan(it.scanned, it.id) } }
     val requestClose = { if (viewModel.hasUnsavedInput) isDiscardAsked = true else onClose() }
     BackHandler(onBack = requestClose)
     PacketFormScreen(
@@ -56,6 +62,10 @@ fun PacketFormRoute(
         onClose = requestClose,
         toast = toast,
         modifier = modifier,
+        scanHeader = {
+            val report = state.scanReport
+            if (scan != null && report != null) ScanSummary(scan.thumbnails, report, onRetake, onScanAgain)
+        },
     )
     state.scopePrompt?.let { prompt ->
         VarietyScopeDialog(

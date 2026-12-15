@@ -381,4 +381,45 @@
     <string name="rename_variety_taken">You already have a variety called %1$s. Pick another name.</string>
     <string name="details_seeds">Seeds</string>
     <string name="details_seeds_value">%1$s · %2$d</string>
+    <string name="seeds_scan">Scan a packet</string>
+    <string name="seeds_add_by_typing">Add a packet by typing</string>
+    <string name="seeds_empty_scan">Scan your first packet</string>
+    <string name="seeds_empty_type">Type it in</string>
+
+    <string name="scan_front_title">Front of the packet</string>
+    <string name="scan_back_title">Back of the packet</string>
+    <string name="scan_step">%1$d of %2$d</string>
+    <string name="scan_step_description">Photo %1$d of %2$d</string>
+    <string name="scan_front_hint">Lay the packet flat and fit the whole front in the frame.</string>
+    <string name="scan_back_hint">Now the back. It often has the year, seed count and growing info.</string>
+    <string name="scan_close">Close</string>
+    <string name="scan_take_photo">Take photo</string>
+    <string name="scan_flash">Flash</string>
+    <string name="scan_retake_front">Retake front photo</string>
+    <string name="scan_retake_back">Retake back photo</string>
+    <string name="scan_reading">Reading the packet…</string>
+    <string name="scan_no_read_title">Couldn’t read this packet</string>
+    <string name="scan_no_read_body">Try again in brighter light, with the packet flat and the words in focus.</string>
+    <string name="scan_no_read_retry">Try again</string>
+    <string name="scan_type_it_in">Type it in</string>
+    <string name="scan_permission_title">Turn on the camera to scan</string>
+    <string name="scan_permission_body">The camera is only used to read your packets. Photos never leave your phone and are deleted once the packet is read.</string>
+    <string name="scan_permission_settings">Open Settings</string>
+    <string name="packet_form_scan_filled">Filled in from your photos. Check the details, then save.</string>
+    <string name="packet_form_scan_retake">Tap a photo to retake it.</string>
+    <string name="packet_form_scan_again">Scan again</string>
+    <string name="packet_form_scan_no_crop">Couldn’t read the crop name. Type it in.</string>
+    <plurals name="packet_form_scan_unread">
+        <item quantity="one">Couldn’t read the %1$s. Type it in, or retake a photo.</item>
+        <item quantity="other">Couldn’t read the %1$s. Type them in, or retake a photo.</item>
+    </plurals>
+    <string name="packet_form_scan_list_two">%1$s or %2$s</string>
+    <string name="packet_form_scan_list_more">%1$s, %2$s</string>
+    <string name="scan_field_variety">variety</string>
+    <string name="scan_field_year">year</string>
+    <string name="scan_field_source">source</string>
+    <string name="scan_field_days_to_maturity">days to maturity</string>
+    <string name="scan_field_days_to_emerge">days to sprout</string>
+    <string name="scan_field_depth">planting depth</string>
+    <string name="scan_field_spacing">spacing</string>
 </resources>
