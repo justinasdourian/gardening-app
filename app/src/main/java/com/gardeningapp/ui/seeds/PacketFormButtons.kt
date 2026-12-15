@@ -30,7 +30,7 @@ private const val ADD_ANOTHER_WEIGHT = 1.35f
 private const val STACK_FROM_FONT_SCALE = 1.3f
 
 /**
- * Save and Save and add another, side by side, or stacked at large font sizes. A null [onSaveAndAddAnother]
+ * Save and Save and add another (Save and scan another after a scan), side by side, or stacked at large font sizes. A null [onSaveAndAddAnother]
  * (editing a packet) leaves Save alone.
  */
 @Composable
@@ -39,6 +39,7 @@ internal fun PacketFormButtons(
     onSave: () -> Unit,
     onSaveAndAddAnother: (() -> Unit)?,
     modifier: Modifier = Modifier,
+    isScanned: Boolean = false,
 ) {
     val colors = MaterialTheme.colorScheme
     val outlineColor = if (canSave) colors.primary else colors.surfaceContainerHigh
@@ -49,7 +50,8 @@ internal fun PacketFormButtons(
             modifier = buttonModifier.heightIn(min = ButtonHeight),
             border = BorderStroke(OutlineWidth, outlineColor),
         ) {
-            Text(stringResource(R.string.packet_form_save_another), fontWeight = FontWeight.SemiBold)
+            val label = if (isScanned) R.string.packet_form_save_scan_another else R.string.packet_form_save_another
+            Text(stringResource(label), fontWeight = FontWeight.SemiBold)
         }
     }
     val save: @Composable (Modifier) -> Unit = { buttonModifier ->

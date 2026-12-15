@@ -18,7 +18,7 @@ Everything runs on the phone, in the foreground, in about a second per packet on
 2. **Recognize** (`data/scan/PacketReader`). ML Kit Text Recognition v2 (bundled Latin model) reads each photo into lines with their bounding boxes and heights. If the back yields no year, it reads the back again turned 90° and 270°, since packets print stamps and side panels sideways.
 3. **Parse** (`data/scan/PacketTextParser`). A pure function turns the front and back lines, plus the gardener's own crop and variety names, into a `ScannedPacket`: crop, variety, year, seed count, source, the four growing fields, and leftover notes (row spacing, sun). A field it can't read is null; it never guesses.
 4. **Fill** (`PacketFormViewModel.applyScan`). The Add packet form takes every non-null field. In Edit packet's Scan to fill, it takes only fields that are blank. The form remembers which fields came from the scan for the Added tags and lists what it couldn't read.
-5. **Discard.** The bitmaps and recognized text are dropped when the form opens. Only what the gardener saves is stored.
+5. **Discard.** Full photos drop once read; text and thumbnails drop when the form closes. Only saved fields are stored.
 
 If the app is killed mid-scan, the photos are gone and the gardener lands back on the Seeds tab.
 

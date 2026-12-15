@@ -31,6 +31,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 fun ScanRoute(
     onTypeIn: () -> Unit,
     modifier: Modifier = Modifier,
+    toast: String? = null,
     viewModel: ScanViewModel = viewModel(factory = ScanViewModel.Factory),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -62,6 +63,7 @@ fun ScanRoute(
     } else {
         Camera(
             state = state,
+            toast = toast,
             onCapture = viewModel::capture,
             onRetake = { viewModel.retake(it, isCameraAllowed = true) },
             onRetry = { viewModel.scanAgain(isCameraAllowed = true) },
@@ -82,6 +84,7 @@ private fun Camera(
     onTypeIn: () -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
+    toast: String? = null,
 ) {
     val context = LocalContext.current
     val camera = rememberPacketCamera()
@@ -109,6 +112,7 @@ private fun Camera(
         onTypeIn = onTypeIn,
         onClose = onClose,
         preview = { CameraPreview(camera, it) },
+        toast = toast,
         modifier = modifier,
     )
 }

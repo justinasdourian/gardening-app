@@ -45,6 +45,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.gardeningapp.R
 import com.gardeningapp.ui.components.strokeIcon
+import com.gardeningapp.ui.seeds.SeedsToast
 import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.theme.Spacing
 
@@ -87,6 +88,7 @@ fun ScanScreen(
     onClose: () -> Unit,
     preview: @Composable (Modifier) -> Unit,
     modifier: Modifier = Modifier,
+    toast: String? = null,
 ) {
     val colors = GardenTheme.colors
     val side = (step as? ScanStep.Capturing)?.side ?: PacketSide.Back
@@ -98,6 +100,7 @@ fun ScanScreen(
                     preview(Modifier.fillMaxSize())
                     CornerMarks(Modifier.size(FrameWidth, FrameHeight))
                     Hint(side, Modifier.align(Alignment.BottomCenter))
+                    toast?.let { SeedsToast(it, Modifier.align(Alignment.TopCenter).padding(top = Spacing.Small)) }
                     if (step == ScanStep.Reading) ReadingOverlay()
                 }
                 CameraControls(

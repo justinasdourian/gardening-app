@@ -19,7 +19,8 @@ import com.gardeningapp.R
 /**
  * The sheet for packet [packetId]. [onDelete] is called with the packet's name once it is deleted, after which
  * the sheet closes itself; a packet that disappears some other way just closes it. [onOpenPlanting] opens a
- * planting from its list in History details; [onEdit] opens the Edit packet form.
+ * planting from its list in History details; [onEdit] opens the Edit packet form. [isReadOnly] shows the packet
+ * without any of those actions.
  */
 @Composable
 fun PacketSheetRoute(
@@ -29,6 +30,7 @@ fun PacketSheetRoute(
     onOpenPlanting: (plantingId: Long) -> Unit,
     onEdit: () -> Unit,
     modifier: Modifier = Modifier,
+    isReadOnly: Boolean = false,
     viewModel: PacketSheetViewModel = viewModel(
         key = "packet-sheet-$packetId",
         factory = PacketSheetViewModel.factory(packetId),
@@ -47,6 +49,7 @@ fun PacketSheetRoute(
         onDelete = { isDeleteAsked = true },
         onDismiss = onDismiss,
         modifier = modifier,
+        isReadOnly = isReadOnly,
     )
     if (isDeleteAsked) {
         val packet = details.packet

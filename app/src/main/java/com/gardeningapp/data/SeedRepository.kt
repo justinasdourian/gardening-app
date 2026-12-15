@@ -23,6 +23,26 @@ class SeedRepository(
     /** Every packet, used-up ones included, grouped by crop name, updated live. */
     fun observePackets(): Flow<List<SeedPacket>> = packets.observeAll().map { rows -> rows.map { it.toModel() } }
 
+    /**
+     * The packets of [cropName] and [variety], matched by [CropNames.key] (a blank variety matches packets with
+     * none), used-up ones included. Newest year first, with no year last. [exceptPacketId] is left out.
+     */
+    fun observeMatchingPackets(
+        cropName: String,
+        variety: String,
+        exceptPacketId: Long? = null,
+    ): Flow<List<SeedPacket>> {
+        val cropKey = CropNames.key(cropName)
+        val varietyKey = CropNames.key(variety)
+        return observePackets().map { all ->
+            all.filter {
+                it.id != exceptPacketId &&
+                    CropNames.key(it.cropName) == cropKey &&
+                    CropNames.key(it.variety.orEmpty()) == varietyKey
+            }.sortedWith(compareByDescending<SeedPacket> { it.year ?: Int.MIN_VALUE }.thenByDescending { it.id })
+        }
+    }
+
     /** One packet, or null once it is deleted. */
     fun observePacket(id: Long): Flow<SeedPacket?> = packets.observeWithCropName(id).map { it?.toModel() }
 

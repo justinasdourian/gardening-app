@@ -39,6 +39,36 @@ internal fun PacketFormFields.filledFrom(found: PacketFormFields, earlier: Packe
     )
 }
 
+/**
+ * The values a fill put in: those in these fields that differ from [before], or that [earlier] had already put
+ * in and are still there. Everything else is blank.
+ */
+internal fun PacketFormFields.addedSince(before: PacketFormFields, earlier: PacketFormFields?): PacketFormFields {
+    fun pick(now: String, old: String, was: String?): String = if (now != old || now == was) now else ""
+    val had = earlier?.growing
+    return PacketFormFields(
+        cropName = pick(cropName, before.cropName, earlier?.cropName),
+        variety = pick(variety, before.variety, earlier?.variety),
+        yearText = pick(yearText, before.yearText, earlier?.yearText),
+        countText = pick(countText, before.countText, earlier?.countText),
+        amount = amount,
+        source = pick(source, before.source, earlier?.source),
+        notes = pick(notes, before.notes, earlier?.notes),
+        growing = GrowingText(
+            daysToMaturity = pick(growing.daysToMaturity, before.growing.daysToMaturity, had?.daysToMaturity),
+            daysToEmerge = pick(growing.daysToEmerge, before.growing.daysToEmerge, had?.daysToEmerge),
+            plantingDepth = pick(growing.plantingDepth, before.growing.plantingDepth, had?.plantingDepth),
+            spacing = pick(growing.spacing, before.growing.spacing, had?.spacing),
+        ),
+    )
+}
+
+/** How many fields hold something a fill put there, for the line that says so. */
+internal fun PacketFormFields.filledCount(): Int = listOf(
+    cropName, variety, yearText, countText, source, notes,
+    growing.daysToMaturity, growing.daysToEmerge, growing.plantingDepth, growing.spacing,
+).count { it.isNotEmpty() }
+
 /** What is still blank after a scan. */
 internal fun PacketFormFields.report(): ScanReport = ScanReport(
     isCropMissing = cropName.isBlank(),
