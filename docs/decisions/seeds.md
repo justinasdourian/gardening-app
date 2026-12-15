@@ -2,6 +2,12 @@
 
 Seed packets, names, renames and the packet form. Newest first. Each entry records what we decided and why, so we don't relitigate it. Other areas: [decisions index](README.md).
 
+## 2026-12-14: Camera feedback after the phone check
+
+**The picture counts as taken when the sensor starts on it**, and only then does the preview blink and a thumbnail appear. Rejected: on the tap, which would say to move the packet before focus and exposure.
+
+**Depth and spacing are tidied only where shown** (“¼ in”). Rejected: on save, which would change what the gardener typed.
+
 ## 2026-12-14: Duplicate hint and Scan to fill
 
 Implements PR 3 of the [seed scanning spec](../in-progress/seed-scanning/tech-spec.md).

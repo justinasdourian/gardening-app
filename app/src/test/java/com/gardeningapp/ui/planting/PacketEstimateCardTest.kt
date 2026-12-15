@@ -38,7 +38,7 @@ class PacketEstimateCardTest {
         show(today = "2026-07-27")
 
         composeRule.onNodeWithText("From your 2026 Music packet").assertIsDisplayed()
-        composeRule.onNodeWithText("Ready around Aug 8").assertIsDisplayed()
+        composeRule.onNodeWithText("Ready around Aug\u00A08").assertIsDisplayed()
         composeRule.onNodeWithText("In 12 days").assertIsDisplayed()
         composeRule.onNodeWithText("Based on the packet’s 80 days to maturity.").assertIsDisplayed()
         composeRule.onNodeWithText("24–36 in apart · ¼ in deep · Sprouts in 7–14 days").assertIsDisplayed()
@@ -48,7 +48,7 @@ class PacketEstimateCardTest {
     fun `after the date it stays the packet's estimate, with no countdown`() {
         show(today = "2026-08-20")
 
-        composeRule.onNodeWithText("Packet estimate: ready around Aug 8").assertIsDisplayed()
+        composeRule.onNodeWithText("Packet estimate: ready around Aug\u00A08").assertIsDisplayed()
         composeRule.onNodeWithText("days ago", substring = true).assertDoesNotExist()
     }
 
@@ -56,7 +56,7 @@ class PacketEstimateCardTest {
     fun `a range counts down to its first date`() {
         show(today = "2026-07-27", maturity = DayRange(80, 110))
 
-        composeRule.onNodeWithText("Ready Aug 8 – Sep 7").assertIsDisplayed()
+        composeRule.onNodeWithText("Ready Aug\u00A08 – Sep\u00A07").assertIsDisplayed()
         composeRule.onNodeWithText("In 12 days").assertIsDisplayed()
     }
 
@@ -64,7 +64,7 @@ class PacketEstimateCardTest {
     fun `inside a range the countdown goes`() {
         show(today = "2026-08-20", maturity = DayRange(80, 110))
 
-        composeRule.onNodeWithText("Ready Aug 8 – Sep 7").assertIsDisplayed()
+        composeRule.onNodeWithText("Ready Aug\u00A08 – Sep\u00A07").assertIsDisplayed()
         composeRule.onNodeWithText("In ", substring = true).assertDoesNotExist()
     }
 
@@ -72,14 +72,21 @@ class PacketEstimateCardTest {
     fun `past a whole range it reads as the packet's estimate`() {
         show(today = "2026-10-01", maturity = DayRange(80, 110))
 
-        composeRule.onNodeWithText("Packet estimate: ready Aug 8 – Sep 7").assertIsDisplayed()
+        composeRule.onNodeWithText("Packet estimate: ready Aug\u00A08 – Sep\u00A07").assertIsDisplayed()
+    }
+
+    @Test
+    fun `a range in another year says the year once`() {
+        show(today = "2027-01-05", maturity = DayRange(80, 110))
+
+        composeRule.onNodeWithText("Packet estimate: ready Aug\u00A08 – Sep\u00A07,\u00A02026").assertIsDisplayed()
     }
 
     @Test
     fun `a planned planting says if planted`() {
         show(today = "2026-05-07")
 
-        composeRule.onNodeWithText("Ready around Aug 8, if planted May 20").assertIsDisplayed()
+        composeRule.onNodeWithText("Ready around Aug\u00A08, if planted May\u00A020").assertIsDisplayed()
     }
 
     @Test

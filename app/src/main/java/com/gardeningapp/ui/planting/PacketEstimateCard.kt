@@ -27,6 +27,7 @@ import com.gardeningapp.data.SeedPacket
 import com.gardeningapp.ui.components.Tag
 import com.gardeningapp.ui.components.TagKind
 import com.gardeningapp.ui.components.relativeDay
+import com.gardeningapp.ui.components.tidyMeasurement
 import com.gardeningapp.ui.components.toShortDate
 import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.theme.Spacing
@@ -91,9 +92,11 @@ private fun ReadyLine(ready: ReadyDate, planting: Planting, today: LocalDate) {
 
 @Composable
 private fun readyText(ready: ReadyDate, planted: LocalDate, isPlanned: Boolean, today: LocalDate): String {
-    // A year is only said when it isn't this one.
-    fun LocalDate.short() = toShortDate(withYear = year != today.year)
-    val first = ready.first.short()
+    // A year is only said when it isn't this one, and once for a range that ends in the same year. The spaces
+    // inside a date don't break, so large text wraps between dates rather than through one.
+    fun LocalDate.short(isYearSaid: Boolean = year != today.year) = toShortDate(isYearSaid).replace(' ', '\u00A0')
+    val isYearSharedWithLast = ready.isRange && ready.first.year == ready.last.year
+    val first = ready.first.short(isYearSaid = ready.first.year != today.year && !isYearSharedWithLast)
     val last = ready.last.short()
     val isPast = !isPlanned && today > ready.last
     return when {
@@ -118,8 +121,8 @@ private fun basisLine(days: DayRange): String =
 
 @Composable
 private fun growingFacts(growing: GrowingInfo): List<String> = listOfNotNull(
-    growing.spacing?.let { stringResource(R.string.details_spacing, it) },
-    growing.plantingDepth?.let { stringResource(R.string.details_depth, it) },
+    growing.spacing?.let { stringResource(R.string.details_spacing, tidyMeasurement(it)) },
+    growing.plantingDepth?.let { stringResource(R.string.details_depth, tidyMeasurement(it)) },
     growing.daysToEmerge?.let { pluralStringResource(R.plurals.details_sprouts, it.max, it.format()) },
 )
 

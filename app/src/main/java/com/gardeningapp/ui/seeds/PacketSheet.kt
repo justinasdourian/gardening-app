@@ -91,8 +91,8 @@ fun PacketSheet(
                 .padding(bottom = Spacing.ExtraLarge),
             verticalArrangement = Arrangement.spacedBy(Spacing.Large),
         ) {
-            PacketHeader(details.packet)
-            PacketGrowingInfo(details.packet.growing)
+            PacketHeader(details.packet, isReadOnly)
+            PacketGrowingInfo(details.packet.growing, isReadOnly = isReadOnly)
             PlantedFrom(details, onOpenPlanting.takeUnless { isReadOnly })
             details.packet.notes?.let { Notes(it) }
             if (!isReadOnly) PacketActions(canDelete, onEdit, onDelete)
@@ -137,7 +137,7 @@ private fun PacketActions(canDelete: Boolean, onEdit: () -> Unit, onDelete: () -
 }
 
 @Composable
-private fun PacketHeader(packet: SeedPacket) {
+private fun PacketHeader(packet: SeedPacket, isReadOnly: Boolean) {
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.Small)) {
         Row(
             horizontalArrangement = Arrangement.spacedBy(Spacing.Medium),
@@ -159,7 +159,7 @@ private fun PacketHeader(packet: SeedPacket) {
         }
         PacketFacts(packet)
         Text(
-            text = estimateLine(packet),
+            text = estimateLine(packet, isReadOnly),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -203,13 +203,16 @@ private fun AmountPill(amount: SeedAmount) {
 
 /** "Used up…", "About 15 of 30 left" or the like, for a packet's amount. */
 @Composable
-internal fun estimateLine(packet: SeedPacket): String {
+internal fun estimateLine(packet: SeedPacket, isReadOnly: Boolean = false): String {
     val count = packet.seedCount
     val estimate = seedEstimate(packet.amount, count)
     return when {
         packet.isUsedUp -> stringResource(R.string.packet_sheet_used_up)
 
-        count == null -> stringResource(R.string.packet_sheet_estimate_none)
+        count == null -> stringResource(
+            // A read-only sheet has no way to add one, so it doesn't ask.
+            if (isReadOnly) R.string.packet_sheet_estimate_none_read_only else R.string.packet_sheet_estimate_none,
+        )
 
         estimate is SeedEstimate.About ->
             pluralStringResource(R.plurals.packet_sheet_estimate_about, count, estimate.count, count)

@@ -7,20 +7,28 @@ import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.camera.core.ImageCapture
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.gardeningapp.ui.theme.GardenTheme
 
 /**
  * The full-screen camera that photographs a packet's two sides, asking for the camera the first time.
@@ -36,10 +44,13 @@ fun ScanRoute(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    var isAnswered by rememberSaveable { mutableStateOf(false) }
     val permission = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission(),
-        viewModel::updatePermission,
-    )
+    ) {
+        isAnswered = true
+        viewModel.updatePermission(it)
+    }
     var isAsked by rememberSaveable { mutableStateOf(false) }
     val step = state.step
     LaunchedEffect(step) {
@@ -52,8 +63,18 @@ fun ScanRoute(
         viewModel.updatePermission(context.isCameraAllowed())
         onPauseOrDispose { }
     }
+    // Opening over a form, such as Save and scan another, would otherwise leave its keyboard up.
+    val keyboard = LocalSoftwareKeyboardController.current
+    val focus = LocalFocusManager.current
+    LaunchedEffect(Unit) {
+        focus.clearFocus()
+        keyboard?.hide()
+    }
     BackHandler(onBack = viewModel::close)
-    if (step == ScanStep.NeedsPermission) {
+    if (step == ScanStep.NeedsPermission && !isAnswered) {
+        // Nothing behind the system's question: the explanation is for after a "no".
+        Surface(modifier = modifier.fillMaxSize(), color = GardenTheme.colors.cameraBackground) {}
+    } else if (step == ScanStep.NeedsPermission) {
         ScanPermissionScreen(
             onOpenSettings = { context.openAppSettings() },
             onTypeIn = onTypeIn,
@@ -88,7 +109,13 @@ private fun Camera(
 ) {
     val context = LocalContext.current
     val camera = rememberPacketCamera()
+    val previewView = rememberPreviewView(camera)
+    val haptics = LocalHapticFeedback.current
     var isShooting by remember { mutableStateOf(false) }
+    var isHoldingStill by remember { mutableStateOf(false) }
+    var exposures by remember { mutableIntStateOf(0) }
+    // The frame on screen as the picture was taken, shown as its thumbnail until the photo itself arrives.
+    var frame by remember { mutableStateOf<Pair<PacketSide, Bitmap>?>(null) }
     var isFlashOn by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(isFlashOn) {
         camera.imageCaptureFlashMode = if (isFlashOn) ImageCapture.FLASH_MODE_ON else ImageCapture.FLASH_MODE_OFF
@@ -96,22 +123,38 @@ private fun Camera(
     LightSystemBarIcons()
     ScanScreen(
         step = state.step,
-        thumbnails = state.thumbnails,
+        thumbnails = frame?.let { (side, bitmap) -> state.thumbnails.with(side, bitmap) } ?: state.thumbnails,
         isShutterEnabled = !isShooting,
         isFlashOn = isFlashOn,
         onShutter = {
+            val side = (state.step as? ScanStep.Capturing)?.side ?: return@ScanScreen
             isShooting = true
-            camera.takePacketPhoto(context) { photo ->
-                isShooting = false
-                photo?.let(onCapture)
-            }
+            isHoldingStill = true
+            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+            camera.takePacketPhoto(
+                context = context,
+                onExposed = {
+                    isHoldingStill = false
+                    exposures++
+                    frame = previewView.bitmap?.let { side to it }
+                },
+                onPhoto = { photo ->
+                    isShooting = false
+                    isHoldingStill = false
+                    frame = null
+                    photo?.let(onCapture)
+                },
+            )
         },
         onFlashToggle = { isFlashOn = !isFlashOn },
-        onRetake = onRetake,
+        // A retake while a photo is on its way would file that photo under the wrong side.
+        onRetake = { if (!isShooting) onRetake(it) },
         onRetry = onRetry,
         onTypeIn = onTypeIn,
         onClose = onClose,
-        preview = { CameraPreview(camera, it) },
+        preview = { CameraPreview(previewView, it) },
+        isHoldingStill = isHoldingStill,
+        exposures = exposures,
         toast = toast,
         modifier = modifier,
     )

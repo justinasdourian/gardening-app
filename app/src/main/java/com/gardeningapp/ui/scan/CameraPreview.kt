@@ -37,22 +37,33 @@ fun rememberPacketCamera(): LifecycleCameraController {
     return camera
 }
 
-/** The live view of [camera]. */
+/** The view that shows what [camera] sees. Its bitmap is the frame on screen at that moment. */
 @Composable
-fun CameraPreview(camera: LifecycleCameraController, modifier: Modifier = Modifier) {
-    AndroidView(
-        factory = { context -> PreviewView(context).apply { controller = camera } },
-        modifier = modifier,
-    )
+fun rememberPreviewView(camera: LifecycleCameraController): PreviewView {
+    val context = LocalContext.current
+    return remember(camera) { PreviewView(context).apply { controller = camera } }
 }
 
-/** Takes a photo and hands [onPhoto] the upright picture, or null if the camera couldn't take it. */
-fun LifecycleCameraController.takePacketPhoto(context: Context, onPhoto: (Bitmap?) -> Unit) {
+/** The live view held by [view]. */
+@Composable
+fun CameraPreview(view: PreviewView, modifier: Modifier = Modifier) {
+    AndroidView(factory = { view }, modifier = modifier)
+}
+
+/**
+ * Takes a photo and hands [onPhoto] the upright picture, or null if the camera couldn't take it. [onExposed] is
+ * called first, once the sensor has started on the picture, which comes well before [onPhoto].
+ */
+fun LifecycleCameraController.takePacketPhoto(context: Context, onExposed: () -> Unit, onPhoto: (Bitmap?) -> Unit) {
     val worker = Executors.newSingleThreadExecutor()
     val main = ContextCompat.getMainExecutor(context)
     takePicture(
         worker,
         object : ImageCapture.OnImageCapturedCallback() {
+            override fun onCaptureStarted() {
+                main.execute(onExposed)
+            }
+
             override fun onCaptureSuccess(image: ImageProxy) {
                 val photo = image.use { it.upright() }
                 main.execute { onPhoto(photo) }
