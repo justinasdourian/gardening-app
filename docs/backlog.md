@@ -5,8 +5,6 @@ Ideas that are out of scope for now. Nothing here is committed. Roughly ordered 
 ## Ideas
 
 - **Expected harvest dates and reminders.** Days-to-harvest per crop, plus a heads-up when a square is ready.
-- **Seed inventory.** What seeds you have, how many, and how old.
-- **Multiple beds.** More than one bed, and beds of sizes other than 4x8.
 - **Yield tracking.** Record what each planting produced.
 - **Crop rotation.** History of what grew in each square, and suggestions for what to plant next.
 - **Interplanting.** More than one crop type per square. V1 allows one.
