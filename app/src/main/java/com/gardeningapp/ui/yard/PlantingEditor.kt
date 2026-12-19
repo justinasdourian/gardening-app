@@ -1,13 +1,14 @@
 package com.gardeningapp.ui.yard
 
 import com.gardeningapp.R
+import com.gardeningapp.data.AreaOverlapException
 import com.gardeningapp.data.CropNames
 import com.gardeningapp.data.GardenRepository
 import com.gardeningapp.data.Planting
 import com.gardeningapp.data.SeedAmount
 import com.gardeningapp.data.SeedPacket
 import com.gardeningapp.data.SeedRepository
-import com.gardeningapp.data.SquareOccupiedException
+import com.gardeningapp.data.Sowing
 import com.gardeningapp.data.limitNotes
 import com.gardeningapp.ui.planting.PlantingForm
 import com.gardeningapp.ui.planting.Square
@@ -56,7 +57,7 @@ class PlantingEditor(
                 plantedDate = planting.plantedDate,
                 cropName = planting.cropName,
                 variety = planting.variety.orEmpty(),
-                plantCount = planting.plantCount,
+                plantCount = planting.plantCount ?: 1,
                 seedPacketId = planting.seedPacketId,
             ),
         )
@@ -96,7 +97,7 @@ class PlantingEditor(
             try {
                 savePlanting(form)
                 overlay.value = if (form.isEditing) Overlay.Details(form.square) else amountFollowUp(form)
-            } catch (e: SquareOccupiedException) {
+            } catch (e: AreaOverlapException) {
                 failSave(R.string.error_square_occupied)
             } catch (e: IllegalArgumentException) {
                 failSave(R.string.error_save_failed)
@@ -178,10 +179,10 @@ class PlantingEditor(
         if (form.editingPlantingId == null) {
             repository.plant(
                 bedId = form.square.bedId,
-                row = form.square.row,
-                column = form.square.column,
+                area = form.square.area,
                 cropName = form.cropName,
                 variety = form.variety,
+                sowing = Sowing.Planted,
                 plantCount = form.plantCount,
                 plantedDate = form.plantedDate,
                 seedPacketId = form.seedPacketId,
@@ -192,6 +193,7 @@ class PlantingEditor(
                 plantingId = form.editingPlantingId,
                 cropName = form.cropName,
                 variety = form.variety,
+                sowing = Sowing.Planted,
                 plantCount = form.plantCount,
                 plantedDate = form.plantedDate,
                 notes = existing?.notes,

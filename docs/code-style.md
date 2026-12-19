@@ -9,10 +9,15 @@ One name per concept, used the same way from the database to the UI. A new conce
 | Term | Meaning |
 | --- | --- |
 | Bed | A raised bed, laid out as a grid of one-foot squares. Its size is `rowCount` × `columnCount`. |
-| Square | One cell of a bed, identified by `row` and `column` (zero-based). The `plantings` table stores these as `rowIndex`/`columnIndex`, because `ROW` is an SQL keyword. The app calls it a *spot*; code keeps `square`. |
+| Square | One whole foot of a bed, by `row` and `column` (zero-based): what a tap on the map plants until the close-up replaces it. The app calls it a *spot*; code keeps `square`. A planting's area is not tied to squares. |
 | Crop | A kind of plant in the user's catalog, such as "Tomato". |
 | Variety | An optional cultivar name for a planting, such as "Cherokee Purple". |
-| Planting | One crop in one square, from `plantedDate` until `removedDate`. It is *active* while `removedDate` is null. |
+| Planting | One crop in one area, from `plantedDate` until `removedDate`. It is *active* while `removedDate` is null. |
+| Area | A planting's rectangle inside its bed: `left`, `top`, `width` and `height` in whole eighths of an inch (96 to the foot), in bed coordinates before rotation. Edges shared with a neighbor don't overlap. Sides are at least 16 units (2 in). |
+| Sowing | How a crop went in: *Sown* (scattered as seed) or *Planted* (set out as plants). The crop remembers the method last saved. |
+| Sown | A planting whose `sowing` is `SOWN`. It has no `plantCount`. |
+| Planted | A planting whose `sowing` is `PLANTED`. It has a `plantCount` of at least 1. |
+| Close-up | The full-screen view of one bed where areas are drawn, moved and resized. It arrives in a later PR. |
 | Planned | An active planting whose `plantedDate` is after today. |
 | Yard | The one map of all active beds. It is an unbounded grid of one-foot cells; x grows right and y grows down, in feet, and may be negative. The app calls it the *garden*. |
 | Footprint | The rectangle of yard cells a bed covers. Odd quarter turns swap its width and height. The bed's wood frame is drawn just outside it. |

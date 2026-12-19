@@ -1,7 +1,7 @@
 package com.gardeningapp.ui.yard
 
 import com.gardeningapp.data.Bed
-import com.gardeningapp.data.BedSquare
+import com.gardeningapp.data.BedArea
 import com.gardeningapp.data.Planting
 import com.gardeningapp.data.SeedPacket
 import com.gardeningapp.ui.planting.Square
@@ -15,7 +15,7 @@ data class YardUiState(
     val isWelcoming: Boolean = false,
     val beds: List<Bed> = emptyList(),
     /** Active plantings by bed, then by square. Squares with no entry are empty. */
-    val plantings: Map<Long, Map<BedSquare, Planting>> = emptyMap(),
+    val plantings: Map<Long, Map<BedArea, Planting>> = emptyMap(),
     val today: LocalDate,
     /** Every seed packet by id, for what a planting's packet says about growing it. */
     val packets: Map<Long, SeedPacket> = emptyMap(),
@@ -71,7 +71,7 @@ data class YardUiState(
 
     val plannedCount: Int get() = allPlantings().count { it.isPlanned(today) }
 
-    fun plantingAt(square: Square): Planting? = plantings[square.bedId]?.get(BedSquare(square.row, square.column))
+    fun plantingAt(square: Square): Planting? = plantings[square.bedId]?.get(square.area)
 
     private fun allPlantings(): List<Planting> = plantings.values.flatMap { it.values }
 }

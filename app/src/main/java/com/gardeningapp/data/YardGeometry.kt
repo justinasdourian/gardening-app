@@ -20,30 +20,28 @@ object YardGeometry {
         return YardRect(placement.yardX, placement.yardY, placement.yardX + width, placement.yardY + height)
     }
 
-    /** The yard cell where the square at [row], [column] is drawn. */
-    fun squareToYardCell(rowCount: Int, columnCount: Int, placement: BedPlacement, row: Int, column: Int): YardCell =
-        with(placement) {
-            when (quarterTurns) {
-                0 -> YardCell(yardX + column, yardY + row)
-                1 -> YardCell(yardX + rowCount - 1 - row, yardY + column)
-                2 -> YardCell(yardX + columnCount - 1 - column, yardY + rowCount - 1 - row)
-                3 -> YardCell(yardX + row, yardY + columnCount - 1 - column)
-                else -> error("quarterTurns must be 0 to 3, was $quarterTurns")
-            }
-        }
+    /** The yard cell where the whole-foot area [foot] of [bed] is drawn. */
+    fun footToYardCell(bed: Bed, foot: BedArea): YardCell {
+        val view = BedAreas.toView(foot, bed)
+        return YardCell(
+            bed.placement.yardX + view.left / BedArea.UNITS_PER_FOOT,
+            bed.placement.yardY + view.top / BedArea.UNITS_PER_FOOT,
+        )
+    }
 
-    /** The inverse of [squareToYardCell]: the square drawn at [cell], or null outside the bed. */
-    fun yardCellToSquare(rowCount: Int, columnCount: Int, placement: BedPlacement, cell: YardCell): BedSquare? {
-        val dx = cell.x - placement.yardX
-        val dy = cell.y - placement.yardY
-        val square = when (placement.quarterTurns) {
-            0 -> BedSquare(row = dy, column = dx)
-            1 -> BedSquare(row = rowCount - 1 - dx, column = dy)
-            2 -> BedSquare(row = rowCount - 1 - dy, column = columnCount - 1 - dx)
-            3 -> BedSquare(row = dx, column = columnCount - 1 - dy)
-            else -> error("quarterTurns must be 0 to 3, was ${placement.quarterTurns}")
+    /** The inverse of [footToYardCell]: the whole-foot area of [bed] drawn at [cell], or null outside the bed. */
+    fun yardCellToFoot(bed: Bed, cell: YardCell): BedArea? {
+        val footprint = bed.footprint
+        if (cell.x !in footprint.left until footprint.right || cell.y !in footprint.top until footprint.bottom) {
+            return null
         }
-        return square.takeIf { it.row in 0 until rowCount && it.column in 0 until columnCount }
+        val view = BedArea(
+            (cell.x - bed.placement.yardX) * BedArea.UNITS_PER_FOOT,
+            (cell.y - bed.placement.yardY) * BedArea.UNITS_PER_FOOT,
+            BedArea.UNITS_PER_FOOT,
+            BedArea.UNITS_PER_FOOT,
+        )
+        return BedAreas.toBed(view, bed)
     }
 
     /**

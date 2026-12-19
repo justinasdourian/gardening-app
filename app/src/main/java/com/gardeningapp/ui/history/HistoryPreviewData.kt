@@ -1,7 +1,9 @@
 package com.gardeningapp.ui.history
 
+import com.gardeningapp.data.BedArea
 import com.gardeningapp.data.HistoryEntry
 import com.gardeningapp.data.Planting
+import com.gardeningapp.data.Sowing
 import java.time.LocalDate
 
 /** Realistic History content for previews. */
@@ -32,11 +34,11 @@ internal object HistoryPreviewData {
         planting = Planting(
             id = 3,
             bedId = 1,
-            row = 0,
-            column = 0,
+            area = BedArea.foot(0, 0),
             cropId = 6,
             cropName = "Tomato",
             variety = "Cherokee Purple",
+            sowing = Sowing.Planted,
             plantCount = 1,
             plantedDate = LocalDate.of(2027, 5, 3),
             removedDate = LocalDate.of(2027, 9, 18),

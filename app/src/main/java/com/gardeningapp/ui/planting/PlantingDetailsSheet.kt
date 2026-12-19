@@ -132,7 +132,7 @@ private fun PlantingTags(planting: Planting, today: LocalDate) {
     ) {
         Tag(stringResource(if (isPlanned) R.string.details_planned_for else R.string.details_planted_on, date), kind)
         Tag(relativeDay(planting.plantedDate, today), kind)
-        Tag(pluralStringResource(R.plurals.plant_count, planting.plantCount, planting.plantCount), TagKind.Count)
+        planting.plantCount?.let { Tag(pluralStringResource(R.plurals.plant_count, it, it), TagKind.Count) }
     }
 }
 

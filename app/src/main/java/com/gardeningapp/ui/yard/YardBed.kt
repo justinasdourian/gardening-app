@@ -18,7 +18,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import com.gardeningapp.R
 import com.gardeningapp.data.Bed
-import com.gardeningapp.data.BedSquare
+import com.gardeningapp.data.BedArea
 import com.gardeningapp.data.Planting
 import com.gardeningapp.ui.components.CropArt
 import com.gardeningapp.ui.components.sealLetter
@@ -39,9 +39,9 @@ private const val BLOCKED_ALPHA = 0.7f
 @Composable
 internal fun YardBed(
     bed: Bed,
-    plantings: Map<BedSquare, Planting>,
+    plantings: Map<BedArea, Planting>,
     today: LocalDate,
-    selectedSquare: BedSquare?,
+    selectedSquare: BedArea?,
     emphasis: BedEmphasis,
     tagWidth: () -> Float,
     modifier: Modifier = Modifier,

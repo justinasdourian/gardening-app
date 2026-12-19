@@ -5,14 +5,17 @@ import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
+import com.gardeningapp.data.BedArea
+import com.gardeningapp.data.Sowing
 import java.time.LocalDate
 
 /**
- * One crop planted in one square of a bed, from [plantedDate] until [removedDate].
- * Rows are never deleted: clearing a square sets [removedDate], so this table is also the history.
+ * One crop in one area of a bed, from [plantedDate] until [removedDate]. Rows are never deleted: clearing a planting
+ * sets [removedDate], so this table is also the history. A cleared planting keeps its last area.
  *
- * [activeMarker] is `true` while the planting is in the ground and `null` once removed. It exists
- * only so a unique index can allow one active planting per square; see docs/decisions/data.md.
+ * The area is [areaLeft], [areaTop], [areaWidth] and [areaHeight], in whole eighths of an inch inside the bed (see
+ * [BedArea]). [sowing] says how it went in: [plantCount] is null for [Sowing.Sown] and at least 1 for
+ * [Sowing.Planted]. Overlap between active plantings is the repository's rule, not an index's.
  *
  * [notes] is the gardener's free text, null when empty. [isCanceled] marks a planned planting cleared before it
  * went in the ground. [clearedBedName] is the bed's name when the planting was cleared. The last two are only
@@ -42,7 +45,7 @@ import java.time.LocalDate
         ),
     ],
     indices = [
-        Index(value = ["bedId", "rowIndex", "columnIndex", "activeMarker"], unique = true),
+        Index(value = ["bedId"]),
         Index(value = ["cropId"]),
         Index(value = ["seedPacketId"]),
     ],
@@ -50,33 +53,33 @@ import java.time.LocalDate
 data class PlantingEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val bedId: Long,
-    val rowIndex: Int,
-    val columnIndex: Int,
+    val areaLeft: Int,
+    val areaTop: Int,
+    val areaWidth: Int,
+    val areaHeight: Int,
     val cropId: Long,
     val variety: String?,
-    val plantCount: Int,
+    val sowing: Sowing,
+    val plantCount: Int?,
     val plantedDate: LocalDate,
     val removedDate: LocalDate?,
-    val activeMarker: Boolean? = activeMarkerFor(removedDate),
     val notes: String? = null,
     @ColumnInfo(defaultValue = "0") val isCanceled: Boolean = false,
     val clearedBedName: String? = null,
     val seedPacketId: Long? = null,
 ) {
     init {
-        require(activeMarker == activeMarkerFor(removedDate)) {
-            "activeMarker must be true when removedDate is null and null otherwise"
-        }
+        require(
+            when (sowing) {
+                Sowing.Sown -> plantCount == null
+                Sowing.Planted -> plantCount != null && plantCount >= 1
+            },
+        ) { "A sown planting has no plant count, and a planted one has at least 1" }
         require(removedDate != null || (!isCanceled && clearedBedName == null)) {
             "isCanceled and clearedBedName are only valid on a cleared planting"
         }
     }
 
-    /** Copy with a new removal date, keeping [activeMarker] consistent. */
-    fun withRemovedDate(date: LocalDate?): PlantingEntity =
-        copy(removedDate = date, activeMarker = activeMarkerFor(date))
-
-    companion object {
-        fun activeMarkerFor(removedDate: LocalDate?): Boolean? = if (removedDate == null) true else null
-    }
+    /** The planting's rectangle in its bed. */
+    val area: BedArea get() = BedArea(areaLeft, areaTop, areaWidth, areaHeight)
 }

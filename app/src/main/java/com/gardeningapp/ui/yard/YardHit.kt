@@ -2,7 +2,7 @@ package com.gardeningapp.ui.yard
 
 import androidx.compose.ui.geometry.Offset
 import com.gardeningapp.data.Bed
-import com.gardeningapp.data.BedSquare
+import com.gardeningapp.data.BedArea
 import com.gardeningapp.data.YardCell
 import com.gardeningapp.data.YardGeometry
 import com.gardeningapp.data.YardRect
@@ -14,7 +14,7 @@ sealed interface YardTouch {
 
     data class Tag(override val bed: Bed) : YardTouch
 
-    data class Square(override val bed: Bed, val square: BedSquare) : YardTouch
+    data class Square(override val bed: Bed, val foot: BedArea) : YardTouch
 }
 
 /** The map's current zoom (pixels per foot) and where the yard's origin sits, for turning pixels into feet. */
@@ -59,7 +59,7 @@ private fun squareAt(bed: Bed, view: YardView, point: Offset, reach: Float): Yar
         floor(feet.x).toInt().coerceIn(footprint.left, footprint.right - 1),
         floor(feet.y).toInt().coerceIn(footprint.top, footprint.bottom - 1),
     )
-    return YardGeometry.yardCellToSquare(bed.rowCount, bed.columnCount, bed.placement, cell)
+    return YardGeometry.yardCellToFoot(bed, cell)
         ?.let { YardTouch.Square(bed, it) }
 }
 

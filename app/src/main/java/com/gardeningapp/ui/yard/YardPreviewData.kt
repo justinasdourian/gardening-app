@@ -1,9 +1,10 @@
 package com.gardeningapp.ui.yard
 
 import com.gardeningapp.data.Bed
+import com.gardeningapp.data.BedArea
 import com.gardeningapp.data.BedPlacement
-import com.gardeningapp.data.BedSquare
 import com.gardeningapp.data.Planting
+import com.gardeningapp.data.Sowing
 import java.time.LocalDate
 
 /** Realistic sample data for previews: a garlic bed, a turned herb bed and an empty one. */
@@ -16,17 +17,17 @@ internal object YardPreviewData {
         Bed(id = 3, name = "Bed 3", rowCount = 3, columnCount = 3, placement = BedPlacement(6, 4)),
     )
 
-    private val garlicBed: Map<BedSquare, Planting> = buildList {
+    private val garlicBed: Map<BedArea, Planting> = buildList {
         (0..3).forEach { column -> add(planting(1, 0, column, 1, "Garlic", "Music", "2026-10-20")) }
         add(planting(1, 2, 0, 2, "Kale", "Lacinato", "2026-09-01"))
         add(planting(1, 2, 2, 3, "Spinach", "Bloomsdale", "2026-10-05"))
         add(planting(1, 7, 0, 6, "Peas", "Sugar Snap", "2027-02-15"))
-    }.associateBy { BedSquare(it.row, it.column) }
+    }.associateBy { it.area }
 
-    private val herbBed: Map<BedSquare, Planting> = listOf(
+    private val herbBed: Map<BedArea, Planting> = listOf(
         planting(2, 0, 0, 4, "Parsley", "Italian", "2026-08-20"),
         planting(2, 1, 0, 5, "Thyme", null, "2026-05-01"),
-    ).associateBy { BedSquare(it.row, it.column) }
+    ).associateBy { it.area }
 
     val state = YardUiState(
         isLoaded = true,
@@ -46,11 +47,11 @@ internal object YardPreviewData {
     ) = Planting(
         id = bedId * 100 + row * 10L + column,
         bedId = bedId,
-        row = row,
-        column = column,
+        area = BedArea.foot(row, column),
         cropId = cropId,
         cropName = cropName,
         variety = variety,
+        sowing = Sowing.Planted,
         plantCount = 1,
         plantedDate = LocalDate.parse(plantedDate),
         removedDate = null,

@@ -8,6 +8,7 @@ import com.gardeningapp.data.DatabaseTestBase
 import com.gardeningapp.data.GardenRepository
 import com.gardeningapp.data.SeedRepository
 import com.gardeningapp.data.YardCell
+import com.gardeningapp.data.plantFoot
 import com.gardeningapp.ui.planting.Square
 import java.time.Clock
 import java.time.LocalDate
@@ -64,7 +65,7 @@ class YardRemovalTest : DatabaseTestBase() {
     }
 
     private suspend fun plant(row: Int, column: Int, plantedDate: LocalDate = today.minusDays(10)): Long {
-        val id = repo.plant(
+        val id = repo.plantFoot(
             bedId,
             row,
             column,

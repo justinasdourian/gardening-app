@@ -10,6 +10,7 @@ import com.gardeningapp.data.GrowingInfo
 import com.gardeningapp.data.PacketDraft
 import com.gardeningapp.data.SeedAmount
 import com.gardeningapp.data.SeedRepository
+import com.gardeningapp.data.plantFoot
 import com.gardeningapp.ui.planting.PlantingForm
 import com.gardeningapp.ui.planting.Square
 import java.time.Clock
@@ -109,7 +110,7 @@ class YardSeedsTest : DatabaseTestBase() {
 
     @Test
     fun `a crop with no packets offers none`() = runTest {
-        repo.plant(bedId, 5, 0, "Turnip", null, 1, today, seedPacketId = null)
+        repo.plantFoot(bedId, 5, 0, "Turnip", null, 1, today, seedPacketId = null)
         viewModel.selectSquare(square(0))
         viewModel.updateCropName("Turnip")
 
@@ -186,7 +187,7 @@ class YardSeedsTest : DatabaseTestBase() {
 
     @Test
     fun `editing a planting can link a packet without asking`() = runTest {
-        val id = repo.plant(bedId, 0, 0, "Tomato", "Sungold", 1, today.minusDays(3), seedPacketId = null)
+        val id = repo.plantFoot(bedId, 0, 0, "Tomato", "Sungold", 1, today.minusDays(3), seedPacketId = null)
         viewModel.uiState.first { it.plantings.isNotEmpty() }
         viewModel.selectSquare(square(0))
         viewModel.startEditing()

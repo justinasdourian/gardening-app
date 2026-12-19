@@ -7,8 +7,8 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.gardeningapp.GardenApplication
 import com.gardeningapp.R
+import com.gardeningapp.data.BedArea
 import com.gardeningapp.data.BedPlacement
-import com.gardeningapp.data.BedSquare
 import com.gardeningapp.data.GardenRepository
 import com.gardeningapp.data.Planting
 import com.gardeningapp.data.SeedAmount
@@ -53,9 +53,9 @@ class YardViewModel(private val repository: GardenRepository, seeds: SeedReposit
         today = { today.value },
     )
 
-    private val plantings: StateFlow<Map<Long, Map<BedSquare, Planting>>> = repository.observeYardPlantings()
+    private val plantings: StateFlow<Map<Long, Map<BedArea, Planting>>> = repository.observeYardPlantings()
         .map { list ->
-            list.groupBy { it.bedId }.mapValues { (_, inBed) -> inBed.associateBy { BedSquare(it.row, it.column) } }
+            list.groupBy { it.bedId }.mapValues { (_, inBed) -> inBed.associateBy { it.area } }
         }
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
 

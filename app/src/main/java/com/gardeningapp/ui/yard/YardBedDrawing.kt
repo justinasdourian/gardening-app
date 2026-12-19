@@ -13,7 +13,7 @@ import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import com.gardeningapp.data.Bed
-import com.gardeningapp.data.BedSquare
+import com.gardeningapp.data.BedArea
 import com.gardeningapp.data.YardGeometry
 import com.gardeningapp.data.YardRect
 import com.gardeningapp.ui.components.CropArt
@@ -59,15 +59,15 @@ private const val CALYX_PER_SQUARE = 0.6f
 internal fun framePadding(zoom: Float, minPadding: Float): Float = maxOf(minPadding, zoom * FRAME_PADDING_PER_FOOT)
 
 /** The one-foot cell [square] covers at [zoom] pixels per foot, in pixels from [bed]'s footprint's top-left. */
-internal fun squareBounds(bed: Bed, square: BedSquare, zoom: Float): Rect {
+internal fun squareBounds(bed: Bed, square: BedArea, zoom: Float): Rect {
     val footprint = bed.footprint
-    val cell = YardGeometry.squareToYardCell(bed.rowCount, bed.columnCount, bed.placement, square.row, square.column)
+    val cell = YardGeometry.footToYardCell(bed, square)
     val topLeft = Offset((cell.x - footprint.left) * zoom, (cell.y - footprint.top) * zoom)
     return Rect(topLeft, Size(zoom, zoom))
 }
 
 /** Where the middle of [square] is drawn, in pixels from the yard's origin. */
-internal fun squareCenter(bed: Bed, square: BedSquare, zoom: Float): Offset =
+internal fun squareCenter(bed: Bed, square: BedArea, zoom: Float): Offset =
     Offset(bed.footprint.left * zoom, bed.footprint.top * zoom) + squareBounds(bed, square, zoom).center
 
 /**
@@ -125,7 +125,7 @@ internal class BedPaint(
 internal class SquareCrop(val art: CropArt?, val letter: String, val isPlanned: Boolean)
 
 /** A crop part way into its square. [progress] runs from 0 to 1; with [isReduced] motion it only fades in. */
-internal class Arrival(val square: BedSquare, val progress: Float, val isReduced: Boolean)
+internal class Arrival(val square: BedArea, val progress: Float, val isReduced: Boolean)
 
 /**
  * Draws a bed's squares filling this scope, which is its footprint: wood between them and one tile per square. The
@@ -134,8 +134,8 @@ internal class Arrival(val square: BedSquare, val progress: Float, val isReduced
  */
 internal fun DrawScope.drawBed(
     bed: Bed,
-    crops: Map<BedSquare, SquareCrop>,
-    selected: BedSquare?,
+    crops: Map<BedArea, SquareCrop>,
+    selected: BedArea?,
     paint: BedPaint,
     outlineCrops: Boolean = false,
     arrival: Arrival? = null,
@@ -145,7 +145,7 @@ internal fun DrawScope.drawBed(
     drawRect(paint.colors.bedFrame)
     for (row in 0 until bed.rowCount) {
         for (column in 0 until bed.columnCount) {
-            val square = BedSquare(row, column)
+            val square = BedArea.foot(row, column)
             val bounds = squareBounds(bed, square, zoom).deflate(gap / 2)
             val topLeft = bounds.topLeft
             val squareSize = bounds.size

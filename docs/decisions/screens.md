@@ -2,6 +2,10 @@
 
 App shell, tabs, bed grid, planting forms, notes, clear and cancel flows, History. Newest first. Each entry records what we decided and why, so we don't relitigate it. Other areas: [decisions index](README.md).
 
+## 2026-12-18: The map still plants one-foot squares until the close-up
+
+Schema v6 gave plantings areas (see [data.md](data.md)), but the map's tap-an-empty-square flow is unchanged: it plants the whole-foot area under the tap and the squares still draw as one-foot rectangles. The UI keeps its `Square` (bed, row, column) as that tap target and finds a planting by its whole-foot area. The bed close-up of the [planting areas tech spec](../in-progress/planting-areas/tech-spec.md) replaces both in the next PR. Rejected: building the close-up here, which would make this PR twice its size and visible.
+
 ## 2026-12-06: Notes autosave
 
 Notes are written when they are left, not on each keystroke: the editor on close and when the app or screen stops, the clear sheet when its field loses focus, the sheet is dismissed or the app stops. Writing per keystroke was rejected as many writes for no gain. After a failed save the editor stays open, and closing it again leaves without saving.

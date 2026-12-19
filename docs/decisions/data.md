@@ -1,6 +1,6 @@
 # Data layer decisions
 
-Room schema, migrations, entities, repository rules and data limits. Newest first. Each entry records what we decided and why, so we don't relitigate it. Seed inventory decisions are in [seeds.md](seeds.md). Other areas: [decisions index](README.md).
+Room schema, migrations, entities, repository rules and data limits. Newest first. Each entry records what we decided and why, so we don't relitigate it. Seed inventory decisions are in [seeds.md](seeds.md), and planting area decisions in [planting-areas.md](planting-areas.md). Other areas: [decisions index](README.md).
 
 ## 2026-12-14: The scan guesses less
 

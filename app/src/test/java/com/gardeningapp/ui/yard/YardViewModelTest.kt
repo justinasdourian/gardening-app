@@ -3,12 +3,14 @@ package com.gardeningapp.ui.yard
 import androidx.lifecycle.ViewModelStore
 import com.gardeningapp.MainDispatcherRule
 import com.gardeningapp.R
+import com.gardeningapp.data.BedArea
 import com.gardeningapp.data.BedPlacement
-import com.gardeningapp.data.BedSquare
 import com.gardeningapp.data.DatabaseTestBase
 import com.gardeningapp.data.GardenRepository
 import com.gardeningapp.data.SeedRepository
 import com.gardeningapp.data.YardCell
+import com.gardeningapp.data.historyAt
+import com.gardeningapp.data.plantFoot
 import com.gardeningapp.ui.planting.PlantingForm
 import com.gardeningapp.ui.planting.Square
 import java.time.Clock
@@ -70,7 +72,7 @@ class YardViewModelTest : DatabaseTestBase() {
     private fun YardUiState.formOrNull(): PlantingForm? = (overlay as? Overlay.Form)?.form
 
     private suspend fun plant(row: Int, column: Int, crop: String, plantedDate: LocalDate = today.minusDays(10)) {
-        repo.plant(
+        repo.plantFoot(
             bedId,
             row,
             column,
@@ -196,7 +198,7 @@ class YardViewModelTest : DatabaseTestBase() {
         viewModel.confirmClear()
 
         awaitState { it.plantings.isEmpty() && it.overlay == Overlay.None }
-        assertEquals(today.minusDays(2), repo.getSquareHistory(bedId, 3, 3).single().removedDate)
+        assertEquals(today.minusDays(2), repo.historyAt(bedId, 3, 3).single().removedDate)
     }
 
     @Test
@@ -237,12 +239,18 @@ class YardViewModelTest : DatabaseTestBase() {
 
         val clear = assertIs<Overlay.Clear>(awaitState { (it.overlay as? Overlay.Clear)?.errorRes != null }.overlay)
         assertEquals(R.string.error_clear_failed, clear.errorRes)
-        assertNull(repo.getSquareHistory(bedId, 7, 0).single().removedDate)
+        assertNull(repo.historyAt(bedId, 7, 0).single().removedDate)
     }
 
     @Test
     fun `the clear sheet starts with the notes so far and saves the edited notes`() = runTest {
-        repo.plant(bedId, 3, 3, "Lettuce", null, 1, today.minusDays(50), notes = "Bolted early", seedPacketId = null)
+        repo.plantFoot(
+            bedId, 3, 3, "Lettuce", null, 1,
+            today.minusDays(
+                50,
+            ),
+            notes = "Bolted early", seedPacketId = null,
+        )
         awaitState { it.plantingAt(square(3, 3)) != null }
         viewModel.selectSquare(square(3, 3))
         viewModel.startClearing()
@@ -253,7 +261,7 @@ class YardViewModelTest : DatabaseTestBase() {
         viewModel.confirmClear()
 
         awaitState { it.overlay == Overlay.None }
-        assertEquals("Bolted early. Plant in fall.", repo.getSquareHistory(bedId, 3, 3).single().notes)
+        assertEquals("Bolted early. Plant in fall.", repo.historyAt(bedId, 3, 3).single().notes)
     }
 
     @Test
@@ -294,9 +302,9 @@ class YardViewModelTest : DatabaseTestBase() {
 
     @Test
     fun `the form suggests crops and varieties used before`() = runTest {
-        repo.plant(bedId, 0, 0, "Tomato", "Sungold", 1, today, seedPacketId = null)
-        repo.plant(bedId, 0, 1, "Tomato", "Cherokee Purple", 1, today, seedPacketId = null)
-        repo.plant(bedId, 0, 2, "Turnip", null, 1, today, seedPacketId = null)
+        repo.plantFoot(bedId, 0, 0, "Tomato", "Sungold", 1, today, seedPacketId = null)
+        repo.plantFoot(bedId, 0, 1, "Tomato", "Cherokee Purple", 1, today, seedPacketId = null)
+        repo.plantFoot(bedId, 0, 2, "Turnip", null, 1, today, seedPacketId = null)
         viewModel.selectSquare(square(5, 3))
 
         viewModel.updateCropName("to")
@@ -312,7 +320,7 @@ class YardViewModelTest : DatabaseTestBase() {
     @Test
     fun `planting a square that filled up meanwhile shows an error`() = runTest {
         viewModel.selectSquare(square(4, 0))
-        repo.plant(bedId, 4, 0, "Carrot", null, 1, today, seedPacketId = null)
+        repo.plantFoot(bedId, 4, 0, "Carrot", null, 1, today, seedPacketId = null)
         viewModel.updateCropName("Onion")
 
         viewModel.save()
@@ -427,7 +435,7 @@ class YardViewModelTest : DatabaseTestBase() {
 
         val state = awaitState { it.plantings.isNotEmpty() }
 
-        assertEquals(setOf(BedSquare(1, 1)), state.plantings.getValue(bedId).keys)
+        assertEquals(setOf(BedArea.foot(1, 1)), state.plantings.getValue(bedId).keys)
     }
 
     private suspend fun addSecondBed(x: Int = 10, rows: Int = 4, columns: Int = 4): Long =

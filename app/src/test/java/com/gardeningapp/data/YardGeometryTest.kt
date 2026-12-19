@@ -26,20 +26,21 @@ class YardGeometryTest {
         for ((rows, columns) in sizes) {
             for (turns in 0..3) {
                 val placement = BedPlacement(-2, 5, turns)
+                val bed = Bed(1, "Bed", rows, columns, placement)
                 val footprint = YardGeometry.footprint(rows, columns, placement)
                 val cells = mutableSetOf<YardCell>()
 
                 for (row in 0 until rows) {
                     for (column in 0 until columns) {
-                        val cell = YardGeometry.squareToYardCell(rows, columns, placement, row, column)
+                        val cell = YardGeometry.footToYardCell(bed, BedArea.foot(row, column))
                         cells += cell
                         assertTrue(
                             cell.x in footprint.left until footprint.right &&
                                 cell.y in footprint.top until footprint.bottom,
                         )
                         assertEquals(
-                            BedSquare(row, column),
-                            YardGeometry.yardCellToSquare(rows, columns, placement, cell),
+                            BedArea.foot(row, column),
+                            YardGeometry.yardCellToFoot(bed, cell),
                         )
                     }
                 }
@@ -51,15 +52,16 @@ class YardGeometryTest {
 
     @Test
     fun `a quarter turn clockwise moves the top left square to the top right`() {
-        val cell = YardGeometry.squareToYardCell(8, 4, BedPlacement(0, 0, 1), row = 0, column = 0)
+        val bed = Bed(1, "Bed", 8, 4, BedPlacement(0, 0, 1))
+        val cell = YardGeometry.footToYardCell(bed, BedArea.foot(row = 0, column = 0))
 
         assertEquals(YardCell(7, 0), cell)
     }
 
     @Test
     fun `cells outside the bed are not squares`() {
-        assertNull(YardGeometry.yardCellToSquare(8, 4, BedPlacement(0, 0, 0), YardCell(4, 0)))
-        assertNull(YardGeometry.yardCellToSquare(8, 4, BedPlacement(0, 0, 1), YardCell(0, 4)))
+        assertNull(YardGeometry.yardCellToFoot(Bed(1, "Bed", 8, 4, BedPlacement(0, 0, 0)), YardCell(4, 0)))
+        assertNull(YardGeometry.yardCellToFoot(Bed(1, "Bed", 8, 4, BedPlacement(0, 0, 1)), YardCell(0, 4)))
     }
 
     @Test

@@ -10,6 +10,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipe
 import com.gardeningapp.data.Bed
+import com.gardeningapp.data.BedArea
 import com.gardeningapp.data.BedPlacement
 import com.gardeningapp.data.YardCell
 import com.gardeningapp.data.YardGeometry
@@ -75,7 +76,7 @@ class YardMapTest {
 
     /** Where a square is drawn on screen, through the same geometry the map uses. */
     private fun centerOf(bed: Bed, row: Int, column: Int): Offset {
-        val cell = YardGeometry.squareToYardCell(bed.rowCount, bed.columnCount, bed.placement, row, column)
+        val cell = YardGeometry.footToYardCell(bed, BedArea.foot(row, column))
         return viewport.offset + Offset(cell.x + 0.5f, cell.y + 0.5f) * viewport.zoom
     }
 

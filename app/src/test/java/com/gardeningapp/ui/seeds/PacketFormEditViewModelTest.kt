@@ -9,6 +9,7 @@ import com.gardeningapp.data.GardenRepository
 import com.gardeningapp.data.PacketDraft
 import com.gardeningapp.data.SeedAmount
 import com.gardeningapp.data.SeedRepository
+import com.gardeningapp.data.plantFoot
 import java.time.Clock
 import java.time.Instant
 import java.time.LocalDate
@@ -95,7 +96,7 @@ class PacketFormEditViewModelTest : DatabaseTestBase() {
     @Test
     fun `a crop is locked once something is planted from the packet`() = runTest {
         val id = addPacket()
-        garden.plant(bedId, 0, 0, "Tomato", plantedDate = today, seedPacketId = id)
+        garden.plantFoot(bedId, 0, 0, "Tomato", plantedDate = today, seedPacketId = id)
 
         assertTrue(editing(id).uiState.value.isCropLocked)
     }
@@ -103,7 +104,7 @@ class PacketFormEditViewModelTest : DatabaseTestBase() {
     @Test
     fun `a crop change on a packet only a planned planting uses is refused and reverted`() = runTest {
         val id = addPacket()
-        garden.plant(bedId, 0, 0, "Tomato", plantedDate = today.plusDays(7), seedPacketId = id)
+        garden.plantFoot(bedId, 0, 0, "Tomato", plantedDate = today.plusDays(7), seedPacketId = id)
         val viewModel = editing(id)
         assertFalse(viewModel.uiState.value.isCropLocked)
 
@@ -119,7 +120,7 @@ class PacketFormEditViewModelTest : DatabaseTestBase() {
     fun `fixing only the case of a variety renames it everywhere without asking`() = runTest {
         val id = addPacket(variety = "sungold")
         val other = addPacket(variety = "sungold", year = 2024)
-        garden.plant(bedId, 0, 0, "Tomato", variety = "sungold", plantedDate = today, seedPacketId = null)
+        garden.plantFoot(bedId, 0, 0, "Tomato", variety = "sungold", plantedDate = today, seedPacketId = null)
         val viewModel = editing(id)
         val saved = CompletableDeferred<SavedPacket>()
 
@@ -138,7 +139,7 @@ class PacketFormEditViewModelTest : DatabaseTestBase() {
     fun `a new variety name used elsewhere asks whether to rename everywhere`() = runTest {
         val id = addPacket()
         addPacket(year = 2024)
-        garden.plant(bedId, 0, 0, "Tomato", variety = "Sungold", plantedDate = today, seedPacketId = null)
+        garden.plantFoot(bedId, 0, 0, "Tomato", variety = "Sungold", plantedDate = today, seedPacketId = null)
         val viewModel = editing(id)
 
         viewModel.updateVariety("Sun Gold")
@@ -154,7 +155,7 @@ class PacketFormEditViewModelTest : DatabaseTestBase() {
     fun `choosing everywhere renames the variety on every packet and planting`() = runTest {
         val id = addPacket()
         val other = addPacket(year = 2024)
-        garden.plant(bedId, 0, 0, "Tomato", variety = "Sungold", plantedDate = today, seedPacketId = null)
+        garden.plantFoot(bedId, 0, 0, "Tomato", variety = "Sungold", plantedDate = today, seedPacketId = null)
         val viewModel = editing(id)
         val saved = CompletableDeferred<SavedPacket>()
         viewModel.updateVariety("Sun Gold")
