@@ -36,6 +36,10 @@ One file per area, newest first. Log a decision in the file for the area it chan
 
 An approved feature's docs live on its feature branch in `in-progress/<feature>/`: `prd.md`, `tech-spec.md` and `design/`. None are on `main` right now.
 
+| Feature | Docs |
+| --- | --- |
+| Planting areas | [PRD](in-progress/planting-areas/prd.md), [tech spec](in-progress/planting-areas/tech-spec.md), [design](in-progress/planting-areas/design/) |
+
 ## Shipped
 
 Specs as approved when each feature was built. Later features may have changed what they describe, so check the decisions files before relying on one.
