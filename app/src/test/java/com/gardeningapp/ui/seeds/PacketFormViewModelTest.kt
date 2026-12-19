@@ -122,7 +122,7 @@ class PacketFormViewModelTest : DatabaseTestBase() {
         assertEquals(SeedAmount.Some, packet.amount)
         assertEquals("Baker Creek", packet.source)
         assertEquals("Slow in cold soil", packet.notes)
-        assertEquals(SavedPacket("Sungold", 2025), saved.await())
+        assertEquals(SavedPacket("Sungold", 2025), saved.await().copy(id = null))
     }
 
     @Test
@@ -134,7 +134,7 @@ class PacketFormViewModelTest : DatabaseTestBase() {
 
         assertNull(packet.year)
         assertEquals(SeedAmount.Full, packet.amount)
-        assertEquals(SavedPacket("Basil", null), saved.await())
+        assertEquals(SavedPacket("Basil", null), saved.await().copy(id = null))
     }
 
     @Test
@@ -189,7 +189,7 @@ class PacketFormViewModelTest : DatabaseTestBase() {
         awaitSaved()
         val form = viewModel.uiState.first { !it.isSaving && it.cropName.isEmpty() }
 
-        assertEquals(SavedPacket("Sungold", 2025, isAddingAnother = true), saved.await())
+        assertEquals(SavedPacket("Sungold", 2025, isAddingAnother = true), saved.await().copy(id = null))
         assertEquals("2025", form.yearText)
         assertEquals("Baker Creek", form.source)
         assertEquals("", form.variety)

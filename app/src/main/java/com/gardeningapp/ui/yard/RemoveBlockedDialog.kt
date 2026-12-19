@@ -26,7 +26,7 @@ fun RemoveBlockedDialog(
         title = { Text(stringResource(R.string.blocked_title, bedName)) },
         text = { Text(blockedBody(counts)) },
         confirmButton = {
-            TextButton(onClick = onShowPlantings) { Text(stringResource(R.string.blocked_show_squares)) }
+            TextButton(onClick = onShowPlantings) { Text(stringResource(R.string.blocked_show_plantings)) }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.ok)) } },
     )

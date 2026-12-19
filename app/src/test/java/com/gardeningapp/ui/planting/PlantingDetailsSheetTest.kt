@@ -1,9 +1,12 @@
 package com.gardeningapp.ui.planting
 
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollTo
+import com.gardeningapp.data.Sowing
 import com.gardeningapp.ui.theme.GardenTheme
 import org.junit.Rule
 import org.junit.Test
@@ -34,5 +37,25 @@ class PlantingDetailsSheetTest {
         }
 
         composeRule.onNodeWithText("Edit").performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun `a sown planting says sown and has no plant count`() {
+        composeRule.setContent {
+            GardenTheme {
+                PlantingDetailsSheet(
+                    planting = PlantingPreviewData.garlic.copy(sowing = Sowing.Sown, plantCount = null),
+                    packet = null,
+                    today = PlantingPreviewData.today,
+                    onEditClick = {},
+                    onClearClick = {},
+                    onNotesClick = {},
+                    onDismiss = {},
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("Sown").assertIsDisplayed()
+        composeRule.onAllNodesWithText("plants", substring = true).assertCountEquals(0)
     }
 }

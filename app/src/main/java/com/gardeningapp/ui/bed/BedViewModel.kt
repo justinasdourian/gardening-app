@@ -12,6 +12,7 @@ import com.gardeningapp.data.BedPoint
 import com.gardeningapp.data.GardenRepository
 import com.gardeningapp.data.SeedAmount
 import com.gardeningapp.data.SeedRepository
+import com.gardeningapp.data.Sowing
 import com.gardeningapp.ui.planting.PlantingEditor
 import com.gardeningapp.ui.planting.PlantingOverlay
 import com.gardeningapp.ui.yard.YardMessage
@@ -130,6 +131,15 @@ class BedViewModel(
 
     fun updateVariety(variety: String) = editor.updateVariety(variety)
 
+    fun updateSowing(sowing: Sowing) = editor.updateSowing(sowing)
+
+    fun startNewPacket() = editor.startNewPacket()
+
+    fun closeNewPacket() = editor.closeNewPacket()
+
+    /** Back from Add a packet with [packetId] added: the form returns with it picked. */
+    fun addNewPacket(packetId: Long) = editor.addNewPacket(packetId)
+
     fun updatePlantCount(plantCount: Int) = editor.updatePlantCount(plantCount)
 
     fun updatePlantedDate(date: LocalDate) = editor.updatePlantedDate(date)
@@ -157,7 +167,7 @@ class BedViewModel(
     private fun startPlanting(area: BedArea) {
         val bed = uiState.value.bed ?: return
         selectedId.value = null
-        editor.startPlanting(bed.id, area)
+        editor.startPlanting(bed.id, bed.name, area)
     }
 
     companion object {

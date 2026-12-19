@@ -19,8 +19,8 @@
         <item quantity="other">%,d planned</item>
     </plurals>
     <plurals name="yard_bed_description">
-        <item quantity="one">%1$s, %2$d by %3$d feet, %4$d crop</item>
-        <item quantity="other">%1$s, %2$d by %3$d feet, %4$d crops</item>
+        <item quantity="one">%1$s, %2$d by %3$d feet, %4$d planting</item>
+        <item quantity="other">%1$s, %2$d by %3$d feet, %4$d plantings</item>
     </plurals>
     <string name="yard_fit_all">Fit all beds</string>
     <string name="yard_add_bed_action">Add a bed</string>
@@ -58,14 +58,14 @@
     <string name="remove_confirm">Remove</string>
     <string name="blocked_title">Clear %1$s first</string>
     <plurals name="blocked_body">
-        <item quantity="one">%1$d planting still has something growing. Clear it, then try again.</item>
-        <item quantity="other">%1$d plantings still have something growing. Clear each one, then try again.</item>
+        <item quantity="one">%1$d planting is still growing. Clear it, then try again.</item>
+        <item quantity="other">%1$d plantings are still growing. Clear each one, then try again.</item>
     </plurals>
     <plurals name="blocked_body_planned">
-        <item quantity="one">%1$d planting still has something growing or planned. Clear it, then try again.</item>
-        <item quantity="other">%1$d plantings still have something growing or planned. Clear each one, then try again.</item>
+        <item quantity="one">%1$d planting is still growing or planned. Clear it, then try again.</item>
+        <item quantity="other">%1$d plantings are still growing or planned. Clear each one, then try again.</item>
     </plurals>
-    <string name="blocked_show_squares">Show plantings</string>
+    <string name="blocked_show_plantings">Show plantings</string>
     <plurals name="highlight_remaining">
         <item quantity="one">Clear %1$d more planting in %2$s to remove it.</item>
         <item quantity="other">Clear %1$d more plantings in %2$s to remove it.</item>
@@ -136,7 +136,8 @@
     </plurals>
 
     <!-- Planting form -->
-    <string name="form_title_plant">What’s planted here?</string>
+    <string name="form_title_plant">What’s going in here?</string>
+    <string name="form_subtitle" translatable="false">%1$s · %2$s</string>
     <string name="form_title_edit">Edit planting</string>
     <string name="form_crop">Crop</string>
     <string name="form_crop_placeholder">e.g. Tomato</string>
@@ -158,8 +159,14 @@
         <item quantity="one">%,d packet</item>
         <item quantity="other">%,d packets</item>
     </plurals>
-    <string name="form_from_seeds">From your seeds</string>
-    <string name="form_from_seeds_hint">Pick the packet you’re planting from.</string>
+    <string name="form_from_seeds">From your seeds (optional)</string>
+    <string name="form_new_packet">New packet</string>
+    <string name="form_packet_clear">Don’t use the %1$s packet</string>
+    <string name="form_method">Sown or planted</string>
+    <string name="form_method_sown">Sown</string>
+    <string name="form_method_planted">Planted</string>
+    <string name="details_sown">Sown</string>
+    <string name="packet_sheet_sown">Sown %1$s</string>
     <string name="form_packet_meta">%1$s · %2$s</string>
     <string name="form_packet_title">%1$s · %2$s</string>
     <string name="form_packet_amount_estimate">%1$s, %2$s</string>
@@ -225,7 +232,7 @@
 
     <!-- Cancel a planned planting -->
     <string name="cancel_plan_title">Cancel this plan?</string>
-    <string name="cancel_plan_body">The %1$s planned for %2$s will come off this bed, and the ground will be free to plant again.</string>
+    <string name="cancel_plan_body">The %1$s planned for %2$s will come off the bed. It won’t show up in History.</string>
     <string name="cancel_plan_keep">Keep plan</string>
     <string name="cancel_plan_confirm">Cancel plan</string>
 
@@ -449,21 +456,24 @@
     <string name="scan_field_depth">planting depth</string>
     <string name="scan_field_spacing">spacing</string>
     <!-- Bed close-up -->
-    <string name="bed_back">Back to the garden</string>
+    <string name="bed_back">Back to garden</string>
     <string name="planting_size_inches" translatable="false">%1$d × %2$d in</string>
+    <string name="a11y_size">%1$s by %2$s inches</string>
     <string name="bed_open_ground">Open ground</string>
     <string name="bed_add_planting">Add a 1-foot planting</string>
     <string name="bed_planting_description">%1$s, %2$s, %3$s, %4$s</string>
     <string name="bed_planting_description_no_variety">%1$s, %2$s, %3$s</string>
-    <string name="tray_sown">Sown %1$s</string>
-    <string name="tray_planted_on">Planted %1$s · %2$s</string>
-    <plurals name="tray_plant_count">
-        <item quantity="one">%,d plant</item>
-        <item quantity="other">%,d plants</item>
+    <string name="tray_sown_on">Sown %1$s</string>
+    <plurals name="tray_planted_on">
+        <item quantity="one">Planted %1$s · %2$,d plant</item>
+        <item quantity="other">Planted %1$s · %2$,d plants</item>
     </plurals>
-    <string name="tray_planned_for">Planned for %1$s</string>
+    <string name="tray_sow_planned">Planned to sow %1$s</string>
+    <plurals name="tray_plant_planned">
+        <item quantity="one">Planned to plant %1$s · %2$,d plant</item>
+        <item quantity="other">Planned to plant %1$s · %2$,d plants</item>
+    </plurals>
     <string name="tray_details">Details</string>
     <string name="tray_clear">Clear</string>
     <string name="tray_cancel_plan">Cancel plan</string>
-    <string name="tray_close">Close</string>
 </resources>

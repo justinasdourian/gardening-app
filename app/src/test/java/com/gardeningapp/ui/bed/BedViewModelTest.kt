@@ -140,6 +140,7 @@ class BedViewModelTest : DatabaseTestBase() {
         awaitForm()
         viewModel.updateCropName("Bean")
         viewModel.updateVariety("Provider")
+        viewModel.updateSowing(Sowing.Planted)
         viewModel.updatePlantCount(9)
 
         viewModel.save()
@@ -404,6 +405,7 @@ class BedViewModelTest : DatabaseTestBase() {
         awaitForm()
         repo.plantFoot(bedId, 4, 0, "Carrot", plantedDate = today)
         viewModel.updateCropName("Onion")
+        viewModel.updateSowing(Sowing.Planted)
 
         viewModel.save()
 
@@ -418,6 +420,7 @@ class BedViewModelTest : DatabaseTestBase() {
         tapGround(0, 0)
         awaitForm()
         viewModel.updateCropName("Bean")
+        viewModel.updateSowing(Sowing.Planted)
         viewModel.save()
         awaitState { it.message != null }
 

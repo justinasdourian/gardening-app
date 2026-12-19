@@ -35,10 +35,13 @@ class PlantingEditor(
     private val plantingAt: (Long) -> Planting?,
 ) {
     private var suggestionJob: Job? = null
+    private var newPacketCount = 0
 
-    /** Opens the form to plant [area] of [bedId]. */
-    fun startPlanting(bedId: Long, area: BedArea) {
-        overlay.value = PlantingOverlay.Form(PlantingForm(bedId, area, editingPlantingId = null, plantedDate = today()))
+    /** Opens the form to plant [area] of the bed [bedName]. */
+    fun startPlanting(bedId: Long, bedName: String, area: BedArea) {
+        overlay.value = PlantingOverlay.Form(
+            PlantingForm(bedId, bedName, area, editingPlantingId = null, plantedDate = today()),
+        )
         loadSuggestions()
     }
 
@@ -52,12 +55,15 @@ class PlantingEditor(
         overlay.value = PlantingOverlay.Form(
             PlantingForm(
                 bedId = planting.bedId,
+                bedName = "",
                 area = planting.area,
                 editingPlantingId = planting.id,
                 plantedDate = planting.plantedDate,
                 cropName = planting.cropName,
                 variety = planting.variety.orEmpty(),
                 plantCount = planting.plantCount ?: 1,
+                sowing = planting.sowing,
+                isSowingTouched = true,
                 seedPacketId = planting.seedPacketId,
             ),
         )
@@ -84,6 +90,44 @@ class PlantingEditor(
     fun pickPacket(packetId: Long) {
         updateForm { it.withPacketPicked(packetId) }
         loadSuggestions()
+    }
+
+    /** Sets how it went in, and keeps the crop's remembered way from replacing it. */
+    fun updateSowing(sowing: Sowing) = updateForm { it.withSowing(sowing) }
+
+    /** Opens Add a packet over the form, which waits as it is. */
+    fun startNewPacket() {
+        val form = currentForm() ?: return
+        overlay.value = PlantingOverlay.NewPacket(form, ++newPacketCount)
+    }
+
+    /** Back to the form unchanged, from Add a packet closed without saving. */
+    fun closeNewPacket() {
+        val form = (overlay.value as? PlantingOverlay.NewPacket)?.form ?: return
+        overlay.value = PlantingOverlay.Form(form)
+    }
+
+    /** Back to the form with the packet just added picked, and its crop and variety filled in. */
+    fun addNewPacket(packetId: Long) {
+        val form = (overlay.value as? PlantingOverlay.NewPacket)?.form ?: return
+        scope.launch {
+            val packet = seeds.observePacket(packetId).first()
+            val packets = packet?.let { seeds.packetsFor(it.cropName) }.orEmpty()
+            overlay.value = PlantingOverlay.Form(
+                if (packet == null) {
+                    form
+                } else {
+                    form.copy(
+                        cropName = packet.cropName,
+                        variety = packet.variety.orEmpty(),
+                        packets = packets,
+                        seedPacketId = packetId,
+                        errorRes = null,
+                    )
+                },
+            )
+            loadSuggestions()
+        }
     }
 
     fun updatePlantCount(plantCount: Int) = updateForm { it.copy(plantCount = plantCount.coerceAtLeast(1)) }
@@ -182,14 +226,16 @@ class PlantingEditor(
     }
 
     private suspend fun savePlanting(form: PlantingForm) {
+        val sowing = requireNotNull(form.sowing) { "Save is off until sowing is picked" }
+        val plantCount = form.plantCount.takeIf { sowing == Sowing.Planted }
         if (form.editingPlantingId == null) {
             repository.plant(
                 bedId = form.bedId,
                 area = form.area,
                 cropName = form.cropName,
                 variety = form.variety,
-                sowing = Sowing.Planted,
-                plantCount = form.plantCount,
+                sowing = sowing,
+                plantCount = plantCount,
                 plantedDate = form.plantedDate,
                 seedPacketId = form.seedPacketId,
             )
@@ -199,8 +245,8 @@ class PlantingEditor(
                 plantingId = form.editingPlantingId,
                 cropName = form.cropName,
                 variety = form.variety,
-                sowing = Sowing.Planted,
-                plantCount = form.plantCount,
+                sowing = sowing,
+                plantCount = plantCount,
                 plantedDate = form.plantedDate,
                 notes = existing?.notes,
                 seedPacketId = form.seedPacketId,
@@ -256,11 +302,13 @@ class PlantingEditor(
             } else {
                 repository.crops.suggestVarieties(cropName, variety).filterNot { it.equals(variety, ignoreCase = true) }
             }
+            val remembered = cropName.takeIf { it.isNotEmpty() }?.let { repository.crops.rememberedSowing(it) }
             updateForm {
                 it.copy(
                     cropSuggestions = crops.take(MAX_SUGGESTIONS),
                     varietySuggestions = varieties.take(MAX_SUGGESTIONS),
                     packets = packets,
+                    sowing = if (it.isSowingTouched) it.sowing else remembered,
                 )
             }
         }

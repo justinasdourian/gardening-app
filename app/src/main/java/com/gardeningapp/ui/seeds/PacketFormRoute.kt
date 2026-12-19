@@ -21,7 +21,8 @@ import com.gardeningapp.ui.scan.ScanResult
 /**
  * The Add packet form, or with a [packetId] the Edit packet form. [formKey] gives each opening its own view model, so a closed form never returns half
  * filled. [initialCrop] starts the crop field, such as a search that found nothing. Closing a form with typed
- * input asks first. [onSave] is called after each save; the form stays open after Save and add another.
+ * input asks first. [onSave] is called after each save; the form stays open after Save and add another, which
+ * [canAddAnother] can turn off.
  */
 @Composable
 fun PacketFormRoute(
@@ -38,6 +39,7 @@ fun PacketFormRoute(
     onScanAgain: () -> Unit = {},
     onSaveAndScanAnother: (SavedPacket) -> Unit = {},
     onScanToFill: (() -> Unit)? = null,
+    canAddAnother: Boolean = true,
     viewModel: PacketFormViewModel = viewModel(
         key = "packet-form-$formKey",
         factory = PacketFormViewModel.factory(packetId),
@@ -76,6 +78,7 @@ fun PacketFormRoute(
         onClose = requestClose,
         toast = toast,
         modifier = modifier,
+        canAddAnother = canAddAnother,
         scanHeader = {
             val report = state.scanReport
             val added = state.added
