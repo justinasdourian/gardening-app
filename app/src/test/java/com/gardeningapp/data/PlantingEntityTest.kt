@@ -11,27 +11,27 @@ class PlantingEntityTest {
     private val july = LocalDate.of(2026, 7, 1)
     private val active = PlantingEntity(
         bedId = 1,
-        rowIndex = 0,
-        columnIndex = 0,
+        areaLeft = 0,
+        areaTop = 0,
+        areaWidth = 96,
+        areaHeight = 96,
         cropId = 1,
         variety = null,
+        sowing = Sowing.Planted,
         plantCount = 1,
         plantedDate = LocalDate.of(2026, 4, 1),
         removedDate = null,
     )
 
     @Test
-    fun `active marker follows the removed date`() {
-        val removed = active.withRemovedDate(july)
+    fun `a sown planting has no count and a planted one has at least one`() {
+        val sown = active.copy(sowing = Sowing.Sown, plantCount = null)
 
-        assertEquals(true, active.activeMarker)
-        assertNull(removed.activeMarker)
-        assertEquals(true, removed.withRemovedDate(null).activeMarker)
-    }
-
-    @Test
-    fun `an inconsistent active marker is rejected`() {
-        assertFailsWith<IllegalArgumentException> { active.copy(removedDate = july) }
+        assertNull(sown.plantCount)
+        assertEquals(BedArea(0, 0, 96, 96), sown.area)
+        assertFailsWith<IllegalArgumentException> { active.copy(sowing = Sowing.Sown) }
+        assertFailsWith<IllegalArgumentException> { active.copy(plantCount = null) }
+        assertFailsWith<IllegalArgumentException> { active.copy(plantCount = 0) }
     }
 
     @Test
@@ -42,7 +42,7 @@ class PlantingEntityTest {
 
     @Test
     fun `a cleared planting can be canceled and carry a bed name`() {
-        val canceled = active.withRemovedDate(july).copy(isCanceled = true, clearedBedName = "Bed 1")
+        val canceled = active.copy(removedDate = july, isCanceled = true, clearedBedName = "Bed 1")
 
         assertEquals(true, canceled.isCanceled)
         assertEquals("Bed 1", canceled.clearedBedName)

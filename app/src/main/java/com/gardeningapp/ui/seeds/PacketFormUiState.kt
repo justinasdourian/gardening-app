@@ -62,7 +62,8 @@ data class ScanReport(val isCropMissing: Boolean, val unread: List<ScanField>)
 data class VarietyScopePrompt(val from: String, val to: String, val otherPackets: Int, val plantings: Int)
 
 /**
- * A packet that was just saved, for the message that confirms it. [name] is its variety, or its crop.
+ * A packet that was just saved, for the message that confirms it. [name] is its variety, or its crop. [id] is
+ * the new packet's, null after an edit.
  * [isAddingAnother] is true when the form stays open for the next one; [isEdit] when it was an edit, and
  * [isRenamedEverywhere] when the edit renamed its variety across the crop, and [isScanningAnother] when the camera
  * opens for the next one.
@@ -70,6 +71,7 @@ data class VarietyScopePrompt(val from: String, val to: String, val otherPackets
 data class SavedPacket(
     val name: String,
     val year: Int?,
+    val id: Long? = null,
     val isAddingAnother: Boolean = false,
     val isEdit: Boolean = false,
     val isRenamedEverywhere: Boolean = false,

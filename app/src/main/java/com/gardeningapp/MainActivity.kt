@@ -17,11 +17,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import com.gardeningapp.ui.app.GardenApp
+import com.gardeningapp.ui.app.GardenTabContent
 import com.gardeningapp.ui.history.HistoryRoute
 import com.gardeningapp.ui.seeds.SeedsRoute
 import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.yard.WelcomeStart
-import com.gardeningapp.ui.yard.YardRoute
 
 class MainActivity : ComponentActivity() {
     private var isYardLoaded = false
@@ -78,8 +78,8 @@ class MainActivity : ComponentActivity() {
                         )
                     },
                     garden = { onTabBarHiddenChange ->
-                        YardRoute(
-                            onEditingChange = onTabBarHiddenChange,
+                        GardenTabContent(
+                            onTabBarHiddenChange = onTabBarHiddenChange,
                             onLoad = { isYardLoaded = true },
                             welcomeStart = welcomeStart,
                         )

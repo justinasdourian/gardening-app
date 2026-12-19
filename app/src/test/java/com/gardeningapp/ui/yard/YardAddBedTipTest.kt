@@ -6,7 +6,6 @@ import com.gardeningapp.R
 import com.gardeningapp.data.BedPlacement
 import com.gardeningapp.data.DatabaseTestBase
 import com.gardeningapp.data.GardenRepository
-import com.gardeningapp.data.SeedRepository
 import com.gardeningapp.data.YardCell
 import java.time.Clock
 import java.time.LocalDate
@@ -36,7 +35,7 @@ class YardAddBedTipTest : DatabaseTestBase() {
     fun clearViewModels() = viewModels.clear()
 
     private fun openYard(repo: GardenRepository): YardViewModel {
-        val viewModel = YardViewModel(repo, SeedRepository(db, repo.crops, clock), clock)
+        val viewModel = YardViewModel(repo, clock)
         viewModels.put("yard-${viewModels.keys().size}", viewModel)
         return viewModel
     }

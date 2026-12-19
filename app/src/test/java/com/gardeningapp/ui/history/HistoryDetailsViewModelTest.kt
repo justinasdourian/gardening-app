@@ -8,6 +8,7 @@ import com.gardeningapp.data.GardenRepository
 import com.gardeningapp.data.PacketDraft
 import com.gardeningapp.data.SeedAmount
 import com.gardeningapp.data.SeedRepository
+import com.gardeningapp.data.plantFoot
 import java.time.Clock
 import java.time.LocalDate
 import kotlin.test.assertEquals
@@ -41,7 +42,7 @@ class HistoryDetailsViewModelTest : DatabaseTestBase() {
     fun `notes saved elsewhere show up on the details`() = runTest {
         val repo = GardenRepository(db, preferences)
         val bedId = repo.addBed("Back fence", rowCount = 4, columnCount = 4, placement = BedPlacement(0, 0))
-        val id = repo.plant(
+        val id = repo.plantFoot(
             bedId,
             0,
             0,
@@ -68,7 +69,7 @@ class HistoryDetailsViewModelTest : DatabaseTestBase() {
 
     private suspend fun plantSungold(repo: GardenRepository, packetId: Long? = null): Long {
         val bedId = repo.addBed("Back fence", rowCount = 4, columnCount = 4, placement = BedPlacement(0, 0))
-        return repo.plant(
+        return repo.plantFoot(
             bedId,
             0,
             0,

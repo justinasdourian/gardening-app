@@ -2,6 +2,10 @@
 
 App shell, tabs, bed grid, planting forms, notes, clear and cancel flows, History. Newest first. Each entry records what we decided and why, so we don't relitigate it. Other areas: [decisions index](README.md).
 
+## 2026-12-19: Tapping a bed opens its close-up; the map no longer plants
+
+Planting moved off the map into a full-screen bed close-up (see [planting-areas.md](planting-areas.md)). A tap on a bed opens it, press and hold still moves it, and the old `Square` tap target is gone. The Garden tab shows the map or the close-up from a saveable open-bed id, so going back returns to the map at its zoom, and the tab bar hides while a close-up is open. Rejected: Navigation Compose, for one extra screen in a tab.
+
 ## 2026-12-06: Notes autosave
 
 Notes are written when they are left, not on each keystroke: the editor on close and when the app or screen stops, the clear sheet when its field loses focus, the sheet is dismissed or the app stops. Writing per keystroke was rejected as many writes for no gain. After a failed save the editor stays open, and closing it again leaves without saving.

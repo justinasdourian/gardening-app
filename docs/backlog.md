@@ -7,11 +7,13 @@ Ideas that are out of scope for now. Nothing here is committed. Roughly ordered 
 - **Expected harvest dates and reminders.** Days-to-harvest per crop, plus a heads-up when a square is ready.
 - **Yield tracking.** Record what each planting produced.
 - **Crop rotation.** History of what grew in each square, and suggestions for what to plant next.
-- **Interplanting.** More than one crop type per square. V1 allows one.
+- **Interplanting.** More than one crop in the same part of a bed, such as radishes between carrots or lettuce under tomatoes, with planting areas that overlap. Important for the future. Planting areas launch without overlap (decided 2026-12-16).
 - **Household sharing.** Several phones editing the same garden, which needs sync and probably accounts. Not now (decided 2026-12-04): one phone holds the garden.
 - **iOS.** Not planned. Everyone using the app is on Android.
 - **Cloud database and sync.** A hosted database (e.g. Supabase) instead of phone-only storage. Needed for household sharing. V1 uses Android Auto Backup instead (decided 2026-12-04).
-- **Succession planning.** Plan the next crop for a square while the current one is still in the ground. V1's future-date approach can't do this.
+- **Succession planning.** Plan the next crop for part of a bed while the current one is still in the ground. Important for the planning theme. Planting areas keep the rule that a planned crop needs empty space (decided 2026-12-16).
+- **Describe a planting in words.** Type or say something like “two rows of Nantes carrots, sown thick, left side” and have Gemini Nano fill in the planting for review. Next step on top of planting areas, whose data model and form leave room for it (decided 2026-12-18).
+- **Rotated plantings.** Turn a planting to an angle inside its bed. Planting areas stay square to the bed’s sides and turn only with the bed (decided 2026-12-18).
 - **Crop detail card.** Tap a square to bring up a card with details about the crop. V1 shows only crop, variety, count and dates, and squares show just the crop's first letter.
 - **Transplant.** Move a planting to another square or bed and keep its history. For now, clear and replant.
 - **Restore archived beds.** Bring back a removed bed that had history. The multi-bed release archives but can't restore.
@@ -24,7 +26,7 @@ Ideas that are out of scope for now. Nothing here is committed. Roughly ordered 
 - **Bed history.** Look back at everything a bed has held, including archived beds. Planting history is about the plant, not the bed (decided 2026-12-06).
 - **Backfill past plantings.** Log plantings from before the app. Not in the planting history release (decided 2026-12-06).
 - **Edit past plantings.** Fix a cleared planting's crop, variety or dates, or delete one entered by mistake. The planting history release only lets notes change after clearing.
-- **Fancier icons for heirloom plants.** Heirloom plant types get a fancier animation or icon in the garden. A fun nice-to-have that shows the app's personality (added 2026-12-11).
+- **Fancier icons for heirloom plants.** Heirloom plant types get a fancier animation or icon in the garden. A fun nice-to-have that shows the app’s personality (added 2026-12-11).
 - **Merge duplicate crops.** Combine two crops or varieties that mean the same thing, such as "Tomatoe" and "Tomato". Seed inventory only renames, and blocks renaming onto an existing name (decided 2026-12-12).
 - **Seed shelf-life warnings.** Flag packets likely past their prime, by crop. Seed inventory shows age from the year only (decided 2026-12-12).
 - **Built-in crop and variety list.** Suggest common crops and varieties the user hasn't entered yet. Seed inventory suggests only from the user's own seeds and plantings (decided 2026-12-12).

@@ -1,10 +1,12 @@
 package com.gardeningapp.ui.planting
 
+import com.gardeningapp.data.BedArea
 import com.gardeningapp.data.DayRange
 import com.gardeningapp.data.GrowingInfo
 import com.gardeningapp.data.Planting
 import com.gardeningapp.data.SeedAmount
 import com.gardeningapp.data.SeedPacket
+import com.gardeningapp.data.Sowing
 import java.time.LocalDate
 
 /** Realistic sample data for the planting previews: garlic in the ground, peas planned. */
@@ -38,11 +40,11 @@ internal object PlantingPreviewData {
     ) = Planting(
         id = row + 1L,
         bedId = 1,
-        row = row,
-        column = 0,
+        area = BedArea.foot(row, 0),
         cropId = cropId,
         cropName = cropName,
         variety = variety,
+        sowing = Sowing.Planted,
         plantCount = plantCount,
         plantedDate = LocalDate.parse(plantedDate),
         removedDate = null,

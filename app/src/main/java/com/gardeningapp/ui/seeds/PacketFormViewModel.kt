@@ -219,9 +219,9 @@ class PacketFormViewModel(
                 return@launch
             }
             try {
-                seeds.addPacket(draft)
+                val id = seeds.addPacket(draft)
                 state.update { it.copy(isSaving = false) }
-                onSaved(SavedPacket(CropNames.cleanVariety(draft.variety) ?: draft.cropName, draft.year))
+                onSaved(SavedPacket(CropNames.cleanVariety(draft.variety) ?: draft.cropName, draft.year, id))
             } catch (_: IllegalArgumentException) {
                 state.update { it.copy(isSaving = false, isSaveFailed = true) }
             }

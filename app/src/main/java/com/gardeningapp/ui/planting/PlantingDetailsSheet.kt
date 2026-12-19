@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import com.gardeningapp.R
 import com.gardeningapp.data.Planting
 import com.gardeningapp.data.SeedPacket
+import com.gardeningapp.data.Sowing
 import com.gardeningapp.ui.components.CropIcon
 import com.gardeningapp.ui.components.GardenSheetProperties
 import com.gardeningapp.ui.components.Tag
@@ -40,7 +41,7 @@ import java.time.LocalDate
 
 private val CropIconSize = 64.dp
 
-/** What's in a planted square, with Edit and Clear. [packet] is the one it was planted from, if any. */
+/** What is in a planting, with Edit and Clear. [packet] is the one it was planted from, if any. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PlantingDetailsSheet(
@@ -119,7 +120,7 @@ private fun PlantingDetails(
     }
 }
 
-/** When it went in or will, and how many plants. */
+/** When it went in or will, and how many plants, or that it was sown. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun PlantingTags(planting: Planting, today: LocalDate) {
@@ -132,7 +133,11 @@ private fun PlantingTags(planting: Planting, today: LocalDate) {
     ) {
         Tag(stringResource(if (isPlanned) R.string.details_planned_for else R.string.details_planted_on, date), kind)
         Tag(relativeDay(planting.plantedDate, today), kind)
-        Tag(pluralStringResource(R.plurals.plant_count, planting.plantCount, planting.plantCount), TagKind.Count)
+        if (planting.sowing == Sowing.Sown) {
+            Tag(stringResource(R.string.details_sown), TagKind.Count)
+        } else {
+            planting.plantCount?.let { Tag(pluralStringResource(R.plurals.plant_count, it, it), TagKind.Count) }
+        }
     }
 }
 

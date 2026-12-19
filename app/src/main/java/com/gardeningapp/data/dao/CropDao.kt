@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Update
+import com.gardeningapp.data.Sowing
 import com.gardeningapp.data.entity.CropEntity
 import kotlinx.coroutines.flow.Flow
 
@@ -17,6 +18,9 @@ interface CropDao {
 
     @Update
     suspend fun update(crop: CropEntity)
+
+    @Query("UPDATE crops SET sowing = :sowing WHERE id = :id")
+    suspend fun setSowing(id: Long, sowing: Sowing)
 
     @Query("SELECT * FROM crops WHERE id = :id")
     suspend fun getById(id: Long): CropEntity?

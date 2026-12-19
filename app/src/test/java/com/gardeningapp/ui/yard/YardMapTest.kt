@@ -10,10 +10,10 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipe
 import com.gardeningapp.data.Bed
+import com.gardeningapp.data.BedArea
 import com.gardeningapp.data.BedPlacement
 import com.gardeningapp.data.YardCell
 import com.gardeningapp.data.YardGeometry
-import com.gardeningapp.ui.planting.Square
 import com.gardeningapp.ui.theme.GardenTheme
 import kotlin.math.floor
 import kotlin.test.assertEquals
@@ -28,7 +28,7 @@ class YardMapTest {
     @get:Rule
     val composeRule = createComposeRule()
 
-    private val clicked = mutableListOf<Square>()
+    private val clicked = mutableListOf<Long>()
     private val edited = mutableListOf<Long>()
     private val drags = mutableListOf<Pair<Long, BedPlacement>>()
     private var drops = 0
@@ -62,10 +62,9 @@ class YardMapTest {
                     beds = beds,
                     plantings = YardPreviewData.state.plantings,
                     today = YardPreviewData.today,
-                    selectedSquare = null,
                     mode = mode,
                     viewport = viewport,
-                    onSquareClick = { clicked += it },
+                    onBedClick = { clicked += it },
                     editCallbacks = callbacks,
                 )
             }
@@ -73,9 +72,9 @@ class YardMapTest {
         composeRule.waitForIdle()
     }
 
-    /** Where a square is drawn on screen, through the same geometry the map uses. */
+    /** Where a foot of a bed is drawn on screen, through the same geometry the map uses. */
     private fun centerOf(bed: Bed, row: Int, column: Int): Offset {
-        val cell = YardGeometry.squareToYardCell(bed.rowCount, bed.columnCount, bed.placement, row, column)
+        val cell = YardGeometry.footToYardCell(bed, BedArea.foot(row, column))
         return viewport.offset + Offset(cell.x + 0.5f, cell.y + 0.5f) * viewport.zoom
     }
 
@@ -119,36 +118,23 @@ class YardMapTest {
     }
 
     @Test
-    fun `tapping a square in an upright bed reports that square`() {
+    fun `tapping a bed reports it so its close-up opens`() {
         showMap(listOf(YardPreviewData.beds.first()))
         val bed = YardPreviewData.beds.first()
 
         tap(centerOf(bed, row = 5, column = 3))
 
-        assertEquals(listOf(Square(bed.id, 5, 3)), clicked)
+        assertEquals(listOf(bed.id), clicked)
     }
 
     @Test
-    fun `tapping a square in a turned bed reports the square drawn there`() {
+    fun `tapping a turned bed reports it`() {
         val turned = YardPreviewData.beds[1]
         showMap(listOf(turned))
 
         tap(centerOf(turned, row = 4, column = 1))
 
-        assertEquals(listOf(Square(turned.id, 4, 1)), clicked)
-    }
-
-    @Test
-    fun `tapping a tall bed that already fills the map opens a square instead of zooming again`() {
-        val tall = Bed(9, "Tall", rowCount = 20, columnCount = 2, placement = BedPlacement(0, 0))
-        showMap(listOf(tall))
-
-        tap(centerOf(tall, row = 10, column = 1))
-        val zoomedIn = viewport.zoom
-        tap(centerOf(tall, row = 10, column = 1))
-
-        assertTrue(zoomedIn < 28f * composeRule.density.density)
-        assertEquals(listOf(Square(tall.id, 10, 1)), clicked)
+        assertEquals(listOf(turned.id), clicked)
     }
 
     @Test

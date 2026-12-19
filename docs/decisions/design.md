@@ -2,6 +2,18 @@
 
 Newest first. The designer records each approved design call here, with what was rejected and why, so later designs build on it instead of reopening it. This file holds the seed features' calls; calls for the garden map, screens and restyle live in [design-garden.md](design-garden.md). Brand identity and the look of the design system live in [identity.md](identity.md). Engineering decisions live in the other files in this folder, listed in the [index](README.md).
 
+## 2026-12-18: Planting areas
+
+Justin approved the [planting areas design](../in-progress/planting-areas/design/Main.dc.html) ([canvas](https://claude.ai/artifact/U47AWkmAxq2MLTkK1iSaHN)) on 2026-12-18.
+
+- **Plantings are drawn in a bed close-up.** Tapping a bed on the garden map opens that bed full screen. In the close-up, one finger draws, selects, moves and resizes. Two fingers pinch-zoom (up to one foot across the screen width) and pan. Rejected: drawing on the garden map, where one-finger drag already pans.
+- **Drawing:** drag across open ground. The outline stops at neighbors and the bed edge, and the size shows while dragging. Edges snap flush to any edge within 3 in, on top of the hidden 1/8 in snap, so no slivers of bare soil are left between plantings. A quick tap adds a 1 ft spot. A planting is at least 2 in a side. Letting go opens the planting form.
+- **Editing:** tap a planting to select it. Drag it to move it within the same bed, or drag one of its four edge handles to resize it. Every planting gets a tap target of at least 48 dp, and the nearest planting wins where targets overlap.
+- **Look:** sown plantings get the crop's wash with a seed-dot texture. Planted ones get one circle of the crop's wash per plant. One plant scales up to fill its area, to a 72 dp maximum. When icons would be under 18 dp, one icon sits in the center and a dot marks each other plant. Icons sit in a dot-free circle of the crop's wash. Planned plantings stay dashed.
+- **Labels** appear whenever text fits: "Crop Variety" (crop in weight 500, variety in weight 400 Plum Gray), else the crop alone, else nothing. They sit on a dot-free strip of the crop's wash. Rejected: white pills and white icon circles (read as cartoonish and busy) and bold labels. Justin wants text, not icons alone, whenever it fits.
+- **Form:** "Sown or planted" is a segmented control, with a plant count stepper when planted. The app remembers the choice for each crop, and the first time a crop is planted she has to choose. "From your seeds (optional)" allows one packet at most. Once a packet is picked, it shows alone with a clear button. Clearing it brings back the other packets and "+ New packet", which opens Add packet. Rejected: more than one packet per planting (too complex), and helper hints.
+- Copy still needs a copywriter check: "From your seeds (optional)", "+ New packet", "Clear packet", "Drag it to move it within the bed, or drag an edge to resize it.", "Choose one. Next time it will be picked for you." and "Tap a planting to see it, move it or resize it." The voice.md Words table also needs its plant/sow row replaced with sown/planted.
+
 ## 2026-12-14: Seed packet scanning
 
 Justin approved the [seed packet scanning design](../shipped/seed-scanning/design/Main.dc.html) on 2026-12-14.

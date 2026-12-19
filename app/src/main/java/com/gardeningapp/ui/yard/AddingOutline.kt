@@ -43,12 +43,11 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.gardeningapp.R
 import com.gardeningapp.data.Bed
+import com.gardeningapp.data.BedArea
 import com.gardeningapp.data.BedPlacement
-import com.gardeningapp.data.BedSquare
 import com.gardeningapp.data.Planting
 import com.gardeningapp.data.YardCell
 import com.gardeningapp.data.YardRect
-import com.gardeningapp.ui.planting.Square
 import com.gardeningapp.ui.theme.GardenColors
 import com.gardeningapp.ui.theme.GardenTheme
 import java.time.LocalDate

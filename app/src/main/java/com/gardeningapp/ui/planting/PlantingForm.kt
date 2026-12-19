@@ -1,19 +1,28 @@
 package com.gardeningapp.ui.planting
 
 import androidx.annotation.StringRes
+import com.gardeningapp.data.BedArea
 import com.gardeningapp.data.CropNames
 import com.gardeningapp.data.CropSuggestion
 import com.gardeningapp.data.SeedPacket
+import com.gardeningapp.data.Sowing
 import java.time.LocalDate
 
 /** The plant and edit form. */
 data class PlantingForm(
-    val square: Square,
-    /** Null when planting an empty square, else the planting being edited. */
+    val bedId: Long,
+    /** The bed's name, for the line under the title. */
+    val bedName: String,
+    val area: BedArea,
+    /** Null when adding a planting to open ground, else the planting being edited. */
     val editingPlantingId: Long?,
     val plantedDate: LocalDate,
     val cropName: String = "",
     val variety: String = "",
+    /** Null until picked, and Save stays off until it is. A new crop starts with neither; a known one with its last. */
+    val sowing: Sowing? = null,
+    /** True once the gardener has picked one, so a later crop change no longer replaces it. */
+    val isSowingTouched: Boolean = false,
     val plantCount: Int = 1,
     val cropSuggestions: List<CropSuggestion> = emptyList(),
     val varietySuggestions: List<String> = emptyList(),
@@ -25,7 +34,16 @@ data class PlantingForm(
     @StringRes val errorRes: Int? = null,
 ) {
     val isEditing: Boolean get() = editingPlantingId != null
-    val canSave: Boolean get() = cropName.isNotBlank() && !isSaving
+    val canSave: Boolean get() = cropName.isNotBlank() && sowing != null && !isSaving
+
+    /** Plants are counted only for plantings that were planted, not sown. */
+    val hasPlantCount: Boolean get() = sowing == Sowing.Planted
+
+    /** The packet being planted from, if it is among [packets]. */
+    val pickedPacket: SeedPacket? get() = packets.firstOrNull { it.id == seedPacketId }
+
+    /** Sets how it went in, and keeps it from being replaced by the crop's remembered one. */
+    fun withSowing(sowing: Sowing): PlantingForm = copy(sowing = sowing, isSowingTouched = true)
 
     /** Picks [packetId] and takes its variety, or unpicks it when it was the pick. Unknown ids do nothing. */
     fun withPacketPicked(packetId: Long): PlantingForm {

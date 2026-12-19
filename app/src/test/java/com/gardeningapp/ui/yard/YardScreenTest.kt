@@ -13,10 +13,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.gardeningapp.R
 import com.gardeningapp.data.BedPlacement
-import com.gardeningapp.ui.planting.PlantingForm
-import com.gardeningapp.ui.planting.Square
 import com.gardeningapp.ui.theme.GardenTheme
-import java.time.LocalDate
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import org.junit.Rule
@@ -47,7 +44,7 @@ class YardScreenTest {
                         state = YardPreviewData.state.copy(
                             message = YardMessage(R.string.message_crop_cleared, "Garlic"),
                         ),
-                        onSquareClick = {},
+                        onBedClick = {},
                         onMessageDismiss = { dismissals++ },
                         editCallbacks = BedEditCallbacks.None,
                         overlayCallbacks = YardOverlayCallbacks.None,
@@ -89,17 +86,12 @@ class YardScreenTest {
         assertTrue(toast.right <= fitAll.left || toast.top >= fitAll.bottom)
     }
 
-    private fun showPlantingForm(plantedDate: LocalDate) {
-        val form = PlantingForm(Square(1, 1, 1), editingPlantingId = null, plantedDate = plantedDate)
-        showYard(YardPreviewData.state.copy(overlay = Overlay.Form(form)))
-    }
-
     private fun showYard(state: YardUiState = YardPreviewData.state) {
         composeRule.setContent {
             GardenTheme {
                 YardScreen(
                     state = state,
-                    onSquareClick = {},
+                    onBedClick = {},
                     onMessageDismiss = {},
                     editCallbacks = BedEditCallbacks.None.copy(
                         onStartAdding = { addBedClicks++ },
@@ -130,7 +122,7 @@ class YardScreenTest {
     }
 
     @Test
-    fun `the summary counts beds, planted squares and planned squares`() {
+    fun `the summary counts beds, planted and planned plantings`() {
         showYard()
 
         composeRule.onNodeWithText("3 beds · 8 planted · 1 planned").assertIsDisplayed()
@@ -140,109 +132,9 @@ class YardScreenTest {
     fun `every bed can be found by its name, size and crop count`() {
         showYard()
 
-        composeRule.onNodeWithContentDescription("Garlic bed, 4 by 8 feet, 7 crops").assertExists()
-        composeRule.onNodeWithContentDescription("Herbs, 2 by 6 feet, 2 crops").assertExists()
-        composeRule.onNodeWithContentDescription("Bed 3, 3 by 3 feet, 0 crops").assertExists()
-    }
-
-    @Test
-    fun `the clear sheet asks when the crop came out and for notes`() {
-        val state = YardPreviewData.state.copy(
-            overlay = Overlay.Clear(
-                Square(1, 0, 0),
-                YardPreviewData.today,
-                YardPreviewData.today,
-                notes = "Small bulbs",
-            ),
-        )
-
-        showYard(state)
-
-        composeRule.onNodeWithText("When did the garlic come out?", substring = true).assertIsDisplayed()
-        composeRule.onNodeWithText("Notes (optional)").assertIsDisplayed()
-        composeRule.onNodeWithText("Small bulbs").assertIsDisplayed()
-        composeRule.onNodeWithText("Dec 5, 2026").assertIsDisplayed()
-        composeRule.onNodeWithText("Today · 46 days in the ground").assertIsDisplayed()
-    }
-
-    @Test
-    fun `clearing a planned crop cancels the plan without asking for a date`() {
-        val state = YardPreviewData.state.copy(
-            overlay = Overlay.Clear(
-                Square(1, 7, 0),
-                LocalDate.of(2027, 2, 15),
-                LocalDate.of(2027, 2, 15),
-                isCancelingPlan = true,
-            ),
-        )
-
-        showYard(state)
-
-        composeRule.onNodeWithText("Cancel this plan?").assertIsDisplayed()
-        composeRule.onNodeWithText("The peas planned for Feb 15, 2027", substring = true).assertIsDisplayed()
-        composeRule.onNodeWithText("Came out").assertDoesNotExist()
-    }
-
-    @Test
-    fun `a planted square says how long ago it went in`() {
-        showYard(YardPreviewData.state.copy(overlay = Overlay.Details(Square(1, 0, 0))))
-
-        composeRule.onNodeWithText("Planted ", substring = true).assertIsDisplayed()
-        composeRule.onNodeWithText("46 days ago").assertIsDisplayed()
-        composeRule.onNodeWithText("Clear spot").assertExists()
-    }
-
-    @Test
-    fun `a square without notes offers to add them`() {
-        showYard(YardPreviewData.state.copy(overlay = Overlay.Details(Square(1, 0, 0))))
-
-        composeRule.onNodeWithText("Add notes").assertExists()
-    }
-
-    @Test
-    fun `a square with notes shows them and offers to edit`() {
-        val withNotes = YardPreviewData.state.copy(
-            plantings = YardPreviewData.state.plantings.mapValues { (_, squares) ->
-                squares.mapValues { (_, planting) -> planting.copy(notes = "Tiny bulbs, plant earlier") }
-            },
-            overlay = Overlay.Details(Square(1, 0, 0)),
-        )
-
-        showYard(withNotes)
-
-        composeRule.onNodeWithText("Tiny bulbs, plant earlier").assertExists()
-        composeRule.onNodeWithText("Edit notes").assertExists()
-    }
-
-    @Test
-    fun `a planned square says how soon it goes in and offers to cancel the plan`() {
-        showYard(YardPreviewData.state.copy(overlay = Overlay.Details(Square(1, 7, 0))))
-
-        composeRule.onNodeWithText("Planned for ", substring = true).assertIsDisplayed()
-        composeRule.onNodeWithText("In 72 days").assertIsDisplayed()
-        composeRule.onNodeWithText("Cancel plan").assertExists()
-    }
-
-    @Test
-    fun `the planting form says how long ago a past date was`() {
-        showPlantingForm(plantedDate = YardPreviewData.today.minusDays(4))
-
-        composeRule.onNodeWithText("What’s planted here?").assertIsDisplayed()
-        composeRule.onNodeWithText("4 days ago").assertIsDisplayed()
-    }
-
-    @Test
-    fun `the planting form calls the day before today yesterday`() {
-        showPlantingForm(plantedDate = YardPreviewData.today.minusDays(1))
-
-        composeRule.onNodeWithText("Yesterday").assertIsDisplayed()
-    }
-
-    @Test
-    fun `the planting form says how far off a planned date is`() {
-        showPlantingForm(plantedDate = YardPreviewData.today.plusDays(21))
-
-        composeRule.onNodeWithText("Planned · in 21 days").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Garlic bed, 4 by 8 feet, 7 plantings").assertExists()
+        composeRule.onNodeWithContentDescription("Herbs, 2 by 6 feet, 2 plantings").assertExists()
+        composeRule.onNodeWithContentDescription("Bed 3, 3 by 3 feet, 0 plantings").assertExists()
     }
 
     private val adding = YardMode.Adding(BedPlacement(40, 40), rowCount = 8, columnCount = 4, name = "Bed 4")
@@ -337,16 +229,16 @@ class YardScreenTest {
 
         composeRule.onNodeWithText("Clear Garlic bed first").assertIsDisplayed()
         composeRule.onNodeWithText(
-            "7 spots still have something growing or planned. Clear each one, then try again.",
+            "7 plantings are still growing or planned. Clear each one, then try again.",
         ).assertIsDisplayed()
-        composeRule.onNodeWithText("Show spots").assertIsDisplayed()
+        composeRule.onNodeWithText("Show plantings").assertIsDisplayed()
     }
 
     @Test
-    fun `the banner counts the squares left to clear`() {
+    fun `the banner counts the plantings left to clear`() {
         showYard(YardPreviewData.state.copy(mode = YardMode.Highlight(bedId = 1)))
 
-        composeRule.onNodeWithText("Clear 7 more spots in Garlic bed to remove it.").assertIsDisplayed()
+        composeRule.onNodeWithText("Clear 7 more plantings in Garlic bed to remove it.").assertIsDisplayed()
         composeRule.onNodeWithText("Remove").assertDoesNotExist()
     }
 

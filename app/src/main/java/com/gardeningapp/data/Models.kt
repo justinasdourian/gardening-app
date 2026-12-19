@@ -3,25 +3,26 @@ package com.gardeningapp.data
 import java.time.LocalDate
 
 /**
- * An active bed as the app sees it. Squares run from row 0 to [rowCount] - 1, and likewise for columns;
- * they keep those numbers wherever the bed sits or however it is turned.
+ * An active bed as the app sees it. Its plantings' areas are measured inside it, from its top-left corner before
+ * turning, so they keep those numbers wherever the bed sits or however it is turned.
  */
 data class Bed(val id: Long, val name: String, val rowCount: Int, val columnCount: Int, val placement: BedPlacement) {
     /** The yard cells the bed covers, which depends on its rotation. */
     val footprint: YardRect get() = YardGeometry.footprint(rowCount, columnCount, placement)
 }
 
-/** A crop in a square, active or historical. */
+/** A crop in an area of a bed, active or historical. */
 data class Planting(
     val id: Long,
     val bedId: Long,
-    val row: Int,
-    val column: Int,
+    val area: BedArea,
     /** Never changes for a crop. */
     val cropId: Long,
     val cropName: String,
     val variety: String?,
-    val plantCount: Int,
+    val sowing: Sowing,
+    /** Null when [sowing] is [Sowing.Sown], else at least 1. */
+    val plantCount: Int?,
     val plantedDate: LocalDate,
     /** Null while the crop is in the ground. */
     val removedDate: LocalDate?,
@@ -38,9 +39,9 @@ data class Planting(
 /** One planting as History lists it, with the bed's name as it was when the crop was cleared (current while growing). */
 data class HistoryEntry(val planting: Planting, val bedName: String)
 
-/** Thrown when planting into a square that already has an active planting. */
-class SquareOccupiedException(val bedId: Long, val row: Int, val column: Int) :
-    IllegalStateException("Square ($row, $column) in bed $bedId already has an active planting")
+/** Thrown when an area would overlap the active plantings [plantingIds] in its bed. */
+class AreaOverlapException(val plantingIds: List<Long>) :
+    IllegalStateException("Area overlaps plantings $plantingIds")
 
 /** Thrown when adding a bed to a yard that already has [limit] active beds. */
 class BedLimitException(val limit: Int) : IllegalStateException("A yard holds at most $limit beds")
@@ -51,9 +52,9 @@ class BedNameTakenException(val name: String) : IllegalStateException("Another b
 /** Thrown when a bed would sit on top of another active bed. Beds that share an edge don't overlap. */
 class BedOverlapException : IllegalStateException("Bed would overlap another bed")
 
-/** Thrown when removing a bed that still has active or planned plantings, in [squares]. */
-class BedNotEmptyException(val squares: List<BedSquare>) :
-    IllegalStateException("Bed still has crops in ${squares.size} squares")
+/** Thrown when removing a bed that still has the active or planned plantings [plantingIds]. */
+class BedNotEmptyException(val plantingIds: List<Long>) :
+    IllegalStateException("Bed still has ${plantingIds.size} plantings")
 
 /** What removing a bed did to it. */
 enum class BedRemoval {

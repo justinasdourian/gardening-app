@@ -26,7 +26,9 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.gardeningapp.R
+import com.gardeningapp.data.BedArea
 import com.gardeningapp.data.CropSuggestion
+import com.gardeningapp.data.Sowing
 import com.gardeningapp.ui.components.DateField
 import com.gardeningapp.ui.components.GardenSheetProperties
 import com.gardeningapp.ui.components.LabeledTextField
@@ -40,7 +42,7 @@ import java.time.LocalDate
 
 private val StepperWidth = 148.dp
 
-/** Plants an empty square, or edits a planting when [PlantingForm.isEditing]. */
+/** Plants open ground, or edits a planting when [PlantingForm.isEditing]. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PlantingFormSheet(
@@ -48,9 +50,11 @@ fun PlantingFormSheet(
     today: LocalDate,
     onCropNameChange: (String) -> Unit,
     onVarietyChange: (String) -> Unit,
+    onSowingChange: (Sowing) -> Unit,
     onPlantCountChange: (Int) -> Unit,
     onPlantedDateChange: (LocalDate) -> Unit,
     onPacketPick: (packetId: Long) -> Unit,
+    onNewPacketClick: () -> Unit,
     onCancel: () -> Unit,
     onSave: () -> Unit,
     onDismiss: () -> Unit,
@@ -73,9 +77,11 @@ fun PlantingFormSheet(
             today = today,
             onCropNameChange = onCropNameChange,
             onVarietyChange = onVarietyChange,
+            onSowingChange = onSowingChange,
             onPlantCountChange = onPlantCountChange,
             onPlantedDateChange = onPlantedDateChange,
             onPacketPick = onPacketPick,
+            onNewPacketClick = onNewPacketClick,
             onCancel = onCancel,
             onSave = onSave,
         )
@@ -88,9 +94,11 @@ private fun PlantingFormContent(
     today: LocalDate,
     onCropNameChange: (String) -> Unit,
     onVarietyChange: (String) -> Unit,
+    onSowingChange: (Sowing) -> Unit,
     onPlantCountChange: (Int) -> Unit,
     onPlantedDateChange: (LocalDate) -> Unit,
     onPacketPick: (packetId: Long) -> Unit,
+    onNewPacketClick: () -> Unit,
     onCancel: () -> Unit,
     onSave: () -> Unit,
 ) {
@@ -100,10 +108,7 @@ private fun PlantingFormContent(
             .padding(start = Spacing.ExtraLarge, end = Spacing.ExtraLarge, bottom = Spacing.ExtraLarge),
         verticalArrangement = Arrangement.spacedBy(Spacing.Medium),
     ) {
-        Text(
-            text = stringResource(if (form.isEditing) R.string.form_title_edit else R.string.form_title_plant),
-            style = MaterialTheme.typography.headlineSmall,
-        )
+        FormTitle(form)
         CropDropdownField(
             value = form.cropName,
             onValueChange = onCropNameChange,
@@ -111,8 +116,13 @@ private fun PlantingFormContent(
             placeholder = stringResource(R.string.form_crop_placeholder),
             suggestions = form.cropSuggestions,
         )
-        if (form.packets.isNotEmpty()) {
-            FromYourSeeds(packets = form.packets, pickedId = form.seedPacketId, onPick = onPacketPick)
+        if (form.cropName.isNotBlank()) {
+            FromYourSeeds(
+                packets = form.packets,
+                picked = form.pickedPacket,
+                onPick = onPacketPick,
+                onNewPacketClick = onNewPacketClick,
+            )
         }
         NameField(
             value = form.variety,
@@ -122,17 +132,20 @@ private fun PlantingFormContent(
             suggestions = form.varietySuggestions,
             imeAction = ImeAction.Done,
         )
+        SowingField(sowing = form.sowing, onSowingChange = onSowingChange)
         // Top-aligned so the hint under the date never pushes the two boxes out of line.
         Row(horizontalArrangement = Arrangement.spacedBy(Spacing.Large), verticalAlignment = Alignment.Top) {
-            StepperField(
-                label = stringResource(R.string.form_plants),
-                value = form.plantCount,
-                range = 1..Int.MAX_VALUE,
-                lessDescription = stringResource(R.string.form_fewer_plants),
-                moreDescription = stringResource(R.string.form_more_plants),
-                onValueChange = onPlantCountChange,
-                modifier = Modifier.width(StepperWidth),
-            )
+            if (form.hasPlantCount) {
+                StepperField(
+                    label = stringResource(R.string.form_plants),
+                    value = form.plantCount,
+                    range = 1..Int.MAX_VALUE,
+                    lessDescription = stringResource(R.string.form_fewer_plants),
+                    moreDescription = stringResource(R.string.form_more_plants),
+                    onValueChange = onPlantCountChange,
+                    modifier = Modifier.width(StepperWidth),
+                )
+            }
             DateField(
                 label = stringResource(R.string.form_planting_date),
                 date = form.plantedDate,
@@ -149,6 +162,23 @@ private fun PlantingFormContent(
             TextButton(onClick = onCancel) { Text(stringResource(R.string.cancel)) }
             Button(onClick = onSave, enabled = form.canSave) { Text(stringResource(R.string.form_save)) }
         }
+    }
+}
+
+/** "What's going in here?" over the bed and the area's size, or "Edit planting" alone. */
+@Composable
+private fun FormTitle(form: PlantingForm) {
+    if (form.isEditing) {
+        Text(text = stringResource(R.string.form_title_edit), style = MaterialTheme.typography.headlineSmall)
+        return
+    }
+    Column {
+        Text(text = stringResource(R.string.form_title_plant), style = MaterialTheme.typography.headlineSmall)
+        Text(
+            text = stringResource(R.string.form_subtitle, form.bedName, areaSizeText(form.area)),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 
@@ -169,20 +199,25 @@ private fun PlantingFormPreview() {
     GardenTheme {
         PlantingFormContent(
             form = PlantingForm(
-                square = Square(1, 5, 2),
+                bedId = 1,
+                bedName = "Bed 2",
+                area = BedArea.foot(5, 2),
                 editingPlantingId = null,
                 plantedDate = PlantingPreviewData.today.minusDays(4),
                 cropName = "To",
                 cropSuggestions = listOf(CropSuggestion("Tomato", 2), CropSuggestion("Tomatillo", 0)),
                 packets = SeedsPreviewData.packets.take(2),
                 seedPacketId = 1,
+                sowing = Sowing.Planted,
             ),
             today = PlantingPreviewData.today,
             onCropNameChange = {},
             onVarietyChange = {},
+            onSowingChange = {},
             onPlantCountChange = {},
             onPlantedDateChange = {},
             onPacketPick = {},
+            onNewPacketClick = {},
             onCancel = {},
             onSave = {},
         )
