@@ -26,6 +26,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.gardeningapp.R
+import com.gardeningapp.data.BedArea
 import com.gardeningapp.data.CropSuggestion
 import com.gardeningapp.ui.components.DateField
 import com.gardeningapp.ui.components.GardenSheetProperties
@@ -40,7 +41,7 @@ import java.time.LocalDate
 
 private val StepperWidth = 148.dp
 
-/** Plants an empty square, or edits a planting when [PlantingForm.isEditing]. */
+/** Plants open ground, or edits a planting when [PlantingForm.isEditing]. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PlantingFormSheet(
@@ -169,7 +170,8 @@ private fun PlantingFormPreview() {
     GardenTheme {
         PlantingFormContent(
             form = PlantingForm(
-                square = Square(1, 5, 2),
+                bedId = 1,
+                area = BedArea.foot(5, 2),
                 editingPlantingId = null,
                 plantedDate = PlantingPreviewData.today.minusDays(4),
                 cropName = "To",

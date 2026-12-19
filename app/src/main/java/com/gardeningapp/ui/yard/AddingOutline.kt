@@ -48,7 +48,6 @@ import com.gardeningapp.data.BedPlacement
 import com.gardeningapp.data.Planting
 import com.gardeningapp.data.YardCell
 import com.gardeningapp.data.YardRect
-import com.gardeningapp.ui.planting.Square
 import com.gardeningapp.ui.theme.GardenColors
 import com.gardeningapp.ui.theme.GardenTheme
 import java.time.LocalDate

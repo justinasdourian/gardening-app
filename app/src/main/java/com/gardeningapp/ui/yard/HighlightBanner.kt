@@ -25,8 +25,8 @@ import com.gardeningapp.ui.theme.Spacing
 private val BannerMinHeight = 48.dp
 
 /**
- * Counts the squares left to clear in [bedName] while they are outlined, and offers Remove once none are left.
- * [remaining] is live, so it drops as the user clears squares.
+ * Counts the plantings left to clear in [bedName] while they are outlined, and offers Remove once none are left.
+ * [remaining] is live, so it drops as the user clears plantings.
  */
 @Composable
 fun HighlightBanner(

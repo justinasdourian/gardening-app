@@ -7,7 +7,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
  * Gives each planting an area instead of a square. Every planting, cleared and canceled ones included, becomes a
  * one-foot area in the same place (`column * 96`, `row * 96`, 96 by 96 units) that was planted, with its count kept.
  * The table is rebuilt, since SQLite can't drop the old columns and unique index in place. Crops get a nullable
- * sowing. See docs/decisions/data.md.
+ * sowing. See docs/decisions/planting-areas.md.
  */
 internal val MIGRATION_5_6 = object : Migration(5, 6) {
     override fun migrate(db: SupportSQLiteDatabase) {
@@ -28,7 +28,7 @@ internal val MIGRATION_5_6 = object : Migration(5, 6) {
                 "`cropId`, `variety`, `sowing`, `plantCount`, `plantedDate`, `removedDate`, `notes`, " +
                 "`isCanceled`, `clearedBedName`, `seedPacketId`) " +
                 "SELECT `id`, `bedId`, `columnIndex` * 96, `rowIndex` * 96, 96, 96, `cropId`, `variety`, " +
-                "'PLANTED', `plantCount`, `plantedDate`, `removedDate`, `notes`, `isCanceled`, " +
+                "'PLANTED', MAX(`plantCount`, 1), `plantedDate`, `removedDate`, `notes`, `isCanceled`, " +
                 "`clearedBedName`, `seedPacketId` FROM `plantings`",
         )
         db.execSQL("DROP TABLE `plantings`")

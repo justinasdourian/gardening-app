@@ -4,8 +4,6 @@ import com.gardeningapp.data.Planting
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 
-val Planting.square: Square get() = Square.of(bedId, area)
-
 /** A planting dated after today is planned. See the glossary in docs/code-style.md. */
 fun Planting.isPlanned(today: LocalDate): Boolean = plantedDate > today
 

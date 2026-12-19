@@ -6,10 +6,8 @@ import com.gardeningapp.R
 import com.gardeningapp.data.BedPlacement
 import com.gardeningapp.data.DatabaseTestBase
 import com.gardeningapp.data.GardenRepository
-import com.gardeningapp.data.SeedRepository
 import com.gardeningapp.data.YardCell
 import com.gardeningapp.data.plantFoot
-import com.gardeningapp.ui.planting.Square
 import java.time.Clock
 import java.time.LocalDate
 import java.time.ZoneOffset
@@ -47,7 +45,7 @@ class YardRemovalTest : DatabaseTestBase() {
         // The first-bed tip posts a message at a random moment, which these tests would read as the removal note.
         repo.markAddBedTipSeen()
         bedId = repo.addBed("Bed 1", rowCount = 4, columnCount = 4, placement = BedPlacement(0, 0))
-        viewModel = YardViewModel(repo, SeedRepository(db, repo.crops, clock), clock)
+        viewModel = YardViewModel(repo, clock)
         viewModels.put("yard", viewModel)
     }
 
@@ -75,7 +73,7 @@ class YardRemovalTest : DatabaseTestBase() {
             plantedDate = plantedDate,
             seedPacketId = null,
         )
-        awaitState { it.plantingAt(Square(bedId, row, column)) != null }
+        awaitState { state -> state.plantings[bedId].orEmpty().any { it.id == id } }
         return id
     }
 
@@ -136,23 +134,22 @@ class YardRemovalTest : DatabaseTestBase() {
     }
 
     @Test
-    fun `showing the squares outlines the bed and keeps squares tappable`() = runTest {
+    fun `showing the plantings outlines the bed`() = runTest {
         plant(0, 0)
         startRemovingBed()
 
-        viewModel.showSquares()
-        viewModel.selectSquare(Square(bedId, 0, 0))
+        viewModel.showPlantings()
 
-        val state = awaitState { it.overlay is Overlay.Details }
+        val state = awaitState { it.mode is YardMode.Highlight }
         assertEquals(YardMode.Highlight(bedId), state.mode)
         assertEquals("Bed 1", state.highlightedBed?.name)
     }
 
     @Test
-    fun `clearing the last crop while squares are shown lets the bed be removed`() = runTest {
+    fun `clearing the last crop while plantings are shown lets the bed be removed`() = runTest {
         val plantingId = plant(0, 0)
         startRemovingBed()
-        viewModel.showSquares()
+        viewModel.showPlantings()
         assertEquals(1, awaitState { it.mode is YardMode.Highlight }.cropCount(bedId))
 
         repo.clearSquare(plantingId, today, notes = null)
@@ -166,7 +163,7 @@ class YardRemovalTest : DatabaseTestBase() {
     fun `dismissing the banner leaves the bed alone and returns to the garden`() = runTest {
         plant(0, 0)
         startRemovingBed()
-        viewModel.showSquares()
+        viewModel.showPlantings()
 
         viewModel.stopHighlighting()
 

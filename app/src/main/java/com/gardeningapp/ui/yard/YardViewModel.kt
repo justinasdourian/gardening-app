@@ -7,14 +7,10 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.gardeningapp.GardenApplication
 import com.gardeningapp.R
-import com.gardeningapp.data.BedArea
 import com.gardeningapp.data.BedPlacement
 import com.gardeningapp.data.GardenRepository
 import com.gardeningapp.data.Planting
-import com.gardeningapp.data.SeedAmount
-import com.gardeningapp.data.SeedRepository
 import com.gardeningapp.data.YardCell
-import com.gardeningapp.ui.planting.Square
 import java.time.Clock
 import java.time.LocalDate
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -26,21 +22,11 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-class YardViewModel(private val repository: GardenRepository, seeds: SeedRepository, private val clock: Clock) :
-    ViewModel() {
+class YardViewModel(private val repository: GardenRepository, private val clock: Clock) : ViewModel() {
     private val today = MutableStateFlow(LocalDate.now(clock))
     private val overlay = MutableStateFlow<Overlay>(Overlay.None)
     private val mode = MutableStateFlow<YardMode>(YardMode.Garden)
     private val message = MutableStateFlow<YardMessage?>(null)
-    private val editor = PlantingEditor(
-        repository = repository,
-        seeds = seeds,
-        scope = viewModelScope,
-        overlay = overlay,
-        message = message,
-        today = { today.value },
-        plantingAt = { uiState.value.plantingAt(it) },
-    )
     private val bedEditor = BedEditor(repository, viewModelScope, mode, overlay, message) { uiState.value.beds }
     private val bedRemover = BedRemover(
         repository = repository,
@@ -53,19 +39,15 @@ class YardViewModel(private val repository: GardenRepository, seeds: SeedReposit
         today = { today.value },
     )
 
-    private val plantings: StateFlow<Map<Long, Map<BedArea, Planting>>> = repository.observeYardPlantings()
-        .map { list ->
-            list.groupBy { it.bedId }.mapValues { (_, inBed) -> inBed.associateBy { it.area } }
-        }
+    private val plantings: StateFlow<Map<Long, List<Planting>>> = repository.observeYardPlantings()
+        .map { list -> list.groupBy { it.bedId } }
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
 
     /** Null until the first load has decided whether this launch is the first-run welcome. */
     private val isWelcoming = MutableStateFlow<Boolean?>(null)
 
-    private val packets = seeds.observePackets().map { list -> list.associateBy { it.id } }
-
-    private val yard = combine(repository.observeYard(), plantings, today, packets) { beds, plantings, today, packets ->
-        YardUiState(isLoaded = true, beds = beds, plantings = plantings, today = today, packets = packets)
+    private val yard = combine(repository.observeYard(), plantings, today) { beds, plantings, today ->
+        YardUiState(isLoaded = true, beds = beds, plantings = plantings, today = today)
     }
 
     val uiState: StateFlow<YardUiState> = combine(yard, overlay, mode, message, isWelcoming) {
@@ -121,7 +103,7 @@ class YardViewModel(private val repository: GardenRepository, seeds: SeedReposit
         }
     }
 
-    /** Re-reads the date, so day counts and planned squares stay right past midnight. */
+    /** Re-reads the date, so day counts and planned plantings stay right past midnight. */
     fun refreshToday() {
         today.value = LocalDate.now(clock)
     }
@@ -129,45 +111,6 @@ class YardViewModel(private val repository: GardenRepository, seeds: SeedReposit
     fun dismiss() {
         overlay.value = Overlay.None
     }
-
-    /** Squares can't be opened while a bed is being edited. */
-    fun selectSquare(square: Square) {
-        if (mode.value !is YardMode.Editing) editor.selectSquare(square)
-    }
-
-    fun startEditing() = editor.startEditing()
-
-    fun cancelForm() = editor.cancelForm()
-
-    fun updateCropName(cropName: String) = editor.updateCropName(cropName)
-
-    fun updateVariety(variety: String) = editor.updateVariety(variety)
-
-    fun updatePlantCount(plantCount: Int) = editor.updatePlantCount(plantCount)
-
-    fun updatePlantedDate(date: LocalDate) = editor.updatePlantedDate(date)
-
-    fun pickPacket(packetId: Long) = editor.pickPacket(packetId)
-
-    fun updateAmountLeft(amount: SeedAmount) = editor.updateAmountLeft(amount)
-
-    fun saveAmountLeft() = editor.saveAmountLeft()
-
-    fun save() = editor.save()
-
-    fun startClearing() = editor.startClearing()
-
-    fun cancelClearing() = editor.cancelClearing()
-
-    fun saveClearNotes() = editor.saveClearNotes()
-
-    fun startEditingNotes() = editor.startEditingNotes()
-
-    fun updateRemovedDate(date: LocalDate) = editor.updateRemovedDate(date)
-
-    fun updateClearNotes(notes: String) = editor.updateClearNotes(notes)
-
-    fun confirmClear() = editor.confirmClear()
 
     fun startAdding(at: YardCell) = bedEditor.startAdding(at)
 
@@ -212,7 +155,7 @@ class YardViewModel(private val repository: GardenRepository, seeds: SeedReposit
         }
     }
 
-    fun showSquares() = bedRemover.showSquares()
+    fun showPlantings() = bedRemover.showPlantings()
 
     fun stopHighlighting() = bedRemover.stopHighlighting()
 
@@ -223,7 +166,7 @@ class YardViewModel(private val repository: GardenRepository, seeds: SeedReposit
             initializer {
                 val app = checkNotNull(this[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY])
                 val garden = app as GardenApplication
-                YardViewModel(garden.repository, garden.seeds, Clock.systemDefaultZone())
+                YardViewModel(garden.repository, Clock.systemDefaultZone())
             }
         }
     }

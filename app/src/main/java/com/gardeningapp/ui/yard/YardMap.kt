@@ -43,12 +43,10 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.gardeningapp.R
 import com.gardeningapp.data.Bed
-import com.gardeningapp.data.BedArea
 import com.gardeningapp.data.BedPlacement
 import com.gardeningapp.data.Planting
 import com.gardeningapp.data.YardCell
 import com.gardeningapp.data.YardRect
-import com.gardeningapp.ui.planting.Square
 import com.gardeningapp.ui.theme.GardenColors
 import com.gardeningapp.ui.theme.GardenTheme
 import java.time.LocalDate
@@ -73,27 +71,24 @@ fun List<Bed>.bounds(): YardRect? = map { it.footprint }.reduceOrNull(YardRect::
 private val CullMargin = 48.dp
 
 /**
- * The to-scale yard: a dot grid with every bed drawn on it. In garden mode a tap on a square reports it (or
- * zooms to its bed when squares are too small to hit), holding a bed or tapping its name tag opens it for
- * editing, and holding open ground starts a new bed's outline. While a bed or the outline is being placed,
+ * The to-scale yard: a dot grid with every bed drawn on it. In garden mode a tap on a bed reports it so its
+ * close-up opens, holding a bed or tapping its name tag opens it for editing, and holding open ground starts a new bed's outline. While a bed or the outline is being placed,
  * dragging inside it moves it and any other drag pans. Zoom is a pinch, or a double tap on open ground and drag.
  */
 @Composable
 fun YardMap(
     beds: List<Bed>,
-    plantings: Map<Long, Map<BedArea, Planting>>,
+    plantings: Map<Long, List<Planting>>,
     today: LocalDate,
-    selectedSquare: Square?,
     mode: YardMode,
     viewport: YardViewport,
-    onSquareClick: (Square) -> Unit,
+    onBedClick: (bedId: Long) -> Unit,
     editCallbacks: BedEditCallbacks,
     modifier: Modifier = Modifier,
 ) {
     FrameBeds(beds.bounds(), viewport)
-    val handlers = rememberGestureHandlers(beds, mode, viewport, onSquareClick, editCallbacks)
+    val handlers = rememberGestureHandlers(beds, mode, viewport, onBedClick, editCallbacks)
     val slideBack = rememberSlideBack(mode)
-    val motion = rememberSquareMotion(YardSnapshot(beds, plantings), today)
     val colors = GardenTheme.colors
     val isEditing = mode is YardMode.Editing
     val addBedLabel = stringResource(R.string.yard_add_bed_action)
@@ -117,9 +112,8 @@ fun YardMap(
             }
             .pointerInput(viewport) { detectYardGestures(handlers) },
     ) {
-        BedLayer(beds, plantings, today, selectedSquare, mode, slideBack, motion, viewport)
+        BedLayer(beds, plantings, today, mode, slideBack, viewport)
         (mode as? YardMode.Adding)?.let { AddingOutline(it, beds, viewport) }
-        DepartingCrop(motion, viewport)
     }
 }
 
@@ -177,12 +171,10 @@ private fun rememberSlideBack(mode: YardMode): SlideBack? {
 @Composable
 private fun BedLayer(
     beds: List<Bed>,
-    plantings: Map<Long, Map<BedArea, Planting>>,
+    plantings: Map<Long, List<Planting>>,
     today: LocalDate,
-    selectedSquare: Square?,
     mode: YardMode,
     slideBack: SlideBack?,
-    motion: SquareMotion,
     viewport: YardViewport,
 ) {
     val editing = mode as? YardMode.Editing
@@ -196,17 +188,13 @@ private fun BedLayer(
     Layout(
         content = {
             for (bed in beds) {
-                val selected = selectedSquare?.takeIf { it.bedId == bed.id }?.area
                 val emphasis = when {
                     bed.id == highlightedBedId -> BedEmphasis.ClearCrops
                     editing?.bedId != bed.id -> BedEmphasis.None
                     editing.drag?.isValid == false -> BedEmphasis.Blocked
                     else -> BedEmphasis.Selected
                 }
-                val planted = motion.changes.planted?.takeIf { it.bed.id == bed.id }
-                YardBed(bed, plantings[bed.id].orEmpty(), today, selected, emphasis, { tagWidths.getValue(bed.id) }) {
-                    planted?.let { Arrival(it.square, motion.plantProgress(), motion.isReduced) }
-                }
+                YardBed(bed, plantings[bed.id].orEmpty(), today, emphasis, { tagWidths.getValue(bed.id) })
             }
         },
         modifier = Modifier.fillMaxSize().drawAroundBeds(beds, editing?.bedId, viewport, colors),

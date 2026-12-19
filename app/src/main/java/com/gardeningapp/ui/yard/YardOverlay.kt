@@ -2,89 +2,12 @@ package com.gardeningapp.ui.yard
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.lifecycle.compose.LifecycleStartEffect
-import com.gardeningapp.ui.notes.NotesEditorRoute
-import com.gardeningapp.ui.planting.AmountLeftSheet
-import com.gardeningapp.ui.planting.CancelPlanDialog
-import com.gardeningapp.ui.planting.ClearSquareSheet
-import com.gardeningapp.ui.planting.PlantingDetailsSheet
-import com.gardeningapp.ui.planting.PlantingFormSheet
 
-/** Shows the sheet or dialog for [YardUiState.overlay], or nothing. */
+/** Shows the dialog for [YardUiState.overlay], or nothing. */
 @Composable
 fun YardOverlay(state: YardUiState, callbacks: YardOverlayCallbacks, modifier: Modifier = Modifier) {
     when (val overlay = state.overlay) {
         Overlay.None -> Unit
-
-        is Overlay.Details -> state.plantingAt(overlay.square)?.let { planting ->
-            PlantingDetailsSheet(
-                planting = planting,
-                packet = planting.seedPacketId?.let { state.packets[it] },
-                today = state.today,
-                onEditClick = callbacks.onEditClick,
-                onClearClick = callbacks.onClearClick,
-                onNotesClick = callbacks.onNotesClick,
-                onDismiss = callbacks.onDismiss,
-                modifier = modifier,
-            )
-        }
-
-        is Overlay.Notes -> state.plantingAt(overlay.square)?.let { planting ->
-            NotesEditorRoute(plantingId = planting.id, onClose = callbacks.onDismiss, modifier = modifier)
-        }
-
-        is Overlay.Form -> PlantingFormSheet(
-            form = overlay.form,
-            today = state.today,
-            onCropNameChange = callbacks.onCropNameChange,
-            onVarietyChange = callbacks.onVarietyChange,
-            onPlantCountChange = callbacks.onPlantCountChange,
-            onPlantedDateChange = callbacks.onPlantedDateChange,
-            onPacketPick = callbacks.onPacketPick,
-            onCancel = callbacks.onFormCancel,
-            onSave = callbacks.onSave,
-            onDismiss = callbacks.onDismiss,
-            modifier = modifier,
-        )
-
-        is Overlay.Clear -> state.plantingAt(overlay.square)?.let { planting ->
-            if (overlay.isCancelingPlan) {
-                CancelPlanDialog(
-                    planting = planting,
-                    errorRes = overlay.errorRes,
-                    onConfirm = callbacks.onClearConfirm,
-                    onCancel = callbacks.onClearCancel,
-                    modifier = modifier,
-                )
-            } else {
-                LifecycleStartEffect(overlay.square) {
-                    onStopOrDispose { callbacks.onClearNotesLeave() }
-                }
-                ClearSquareSheet(
-                    planting = planting,
-                    removedDate = overlay.removedDate,
-                    latestDate = overlay.latestDate,
-                    notes = overlay.notes,
-                    today = state.today,
-                    errorRes = overlay.errorRes,
-                    onRemovedDateChange = callbacks.onRemovedDateChange,
-                    onNotesChange = callbacks.onClearNotesChange,
-                    onNotesLeave = callbacks.onClearNotesLeave,
-                    onConfirm = callbacks.onClearConfirm,
-                    onCancel = callbacks.onClearCancel,
-                    modifier = modifier,
-                )
-            }
-        }
-
-        is Overlay.AmountLeft -> AmountLeftSheet(
-            packet = overlay.packet,
-            selected = overlay.selected,
-            onSelect = callbacks.onAmountLeftChange,
-            onSave = callbacks.onAmountLeftSave,
-            onSkip = callbacks.onDismiss,
-            modifier = modifier,
-        )
 
         is Overlay.RemoveBed -> state.beds.firstOrNull { it.id == overlay.bedId }?.let { bed ->
             RemoveBedDialog(
@@ -100,7 +23,7 @@ fun YardOverlay(state: YardUiState, callbacks: YardOverlayCallbacks, modifier: M
             RemoveBlockedDialog(
                 bedName = bed.name,
                 counts = state.countsFor(bed),
-                onShowSquares = callbacks.onShowSquares,
+                onShowPlantings = callbacks.onShowPlantings,
                 onDismiss = callbacks.onDismiss,
                 modifier = modifier,
             )

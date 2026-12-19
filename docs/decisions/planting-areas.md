@@ -15,3 +15,15 @@ Implements PR 1 of the [planting areas tech spec](../in-progress/planting-areas/
 **Migration 5 to 6 rebuilds `plantings`.** SQLite can't drop columns or an index in place, so it copies every row (cleared, canceled and archived-bed ones too) into `plantings_new` as a one-foot area at `column * 96`, `row * 96` and marks it `PLANTED` with its count, then swaps and reindexes. Nothing is dropped on the way out, and `fallbackToDestructiveMigration` stays banned.
 
 **The edge math is pure, in `BedAreas`.** Snap is one unit and a hidden constant. The magnet's reach, a distance in bed units, comes from the UI so it can keep a screen distance at any zoom. The minimum side is 16 units (2 in), in the geometry and the repository.
+
+## 2026-12-19: The bed close-up and how plantings look
+
+Implements PR 2 of the [planting areas tech spec](../in-progress/planting-areas/tech-spec.md): tap a bed, zoom and pan it, tap a planting for its tray, tap open ground for a one-foot planting. Drawing, moving and resizing are PR 4.
+
+**One finger never pans; two fingers zoom and pan.** The close-up's one-finger gestures are reserved for drawing and moving plantings, so a pinch is the only way to move the view. It opens fitted, zooms to one foot across the screen width and never below the fit, and keeps the bed on screen. Rejected: double-tap zoom, which would delay every tap.
+
+**The magnet's reach keeps its screen distance.** It is 3 in at the fit and shrinks in bed units as the zoom grows, so it never reaches 100 dp at full zoom. Tuned at the phone check.
+
+**Planting art is drawn from pure layouts.** `PlantLayout` (an even grid of plant centers, the largest cell that fits) and `LabelFit` (crop and variety, crop alone, or nothing) are plain JVM code; `PlantingArt` only draws. Sown plantings get seed dots from a hash of the planting id, so they hold still between frames. The tray and the screen reader's node share one description of a planting.
+
+**Planting editing moved with the screen.** `PlantingEditor` and its overlay types live in `ui/planting/`, and the yard no longer holds any planting state; crop arrival and departure animate in the close-up, keyed by planting id.

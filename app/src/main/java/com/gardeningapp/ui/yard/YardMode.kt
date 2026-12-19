@@ -5,7 +5,7 @@ import com.gardeningapp.data.YardCell
 import com.gardeningapp.data.YardGeometry
 import com.gardeningapp.data.YardRect
 
-/** What the map is for right now: planting squares, placing a new bed, or arranging one bed. */
+/** What the map is for right now: looking at beds, placing a new bed, or arranging one bed. */
 sealed interface YardMode {
     data object Garden : YardMode
 
@@ -37,6 +37,6 @@ sealed interface YardMode {
     /** [bedId] is selected, with its edit tray open. [drag] is set while a finger is moving it. */
     data class Editing(val bedId: Long, val drag: BedDrag? = null) : YardMode
 
-    /** [bedId]'s planted squares are outlined, so the user can clear them before removing the bed. */
+    /** [bedId]'s plantings are outlined, so the user can clear them before removing the bed. */
     data class Highlight(val bedId: Long) : YardMode
 }
