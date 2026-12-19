@@ -86,7 +86,7 @@ class BedScreenTest {
 
         composeRule.onNodeWithText("Garlic bed").assertIsDisplayed()
         composeRule.onNodeWithText("4 × 8 ft").assertIsDisplayed()
-        composeRule.onNodeWithContentDescription("Back to the garden").performClick()
+        composeRule.onNodeWithContentDescription("Back to garden").performClick()
         assertEquals(1, backs)
     }
 
@@ -143,7 +143,9 @@ class BedScreenTest {
     fun `each planting can be found and selected by a screen reader`() {
         show(state())
 
-        composeRule.onNodeWithContentDescription("Peas, Sugar Snap, Planned for Feb 15, 2027, 12 × 12 in")
+        composeRule.onNodeWithContentDescription(
+            "Peas, Sugar Snap, Planned to plant Feb 15, 2027 · 1 plant, 12 by 12 inches",
+        )
             .performSemanticsAction(SemanticsActions.OnClick)
 
         assertEquals(listOf(peas.id), selections)
@@ -173,7 +175,7 @@ class BedScreenTest {
     fun `a planned planting offers to cancel the plan`() {
         show(state(selectedId = peas.id))
 
-        composeRule.onNodeWithText("Planned for Feb 15, 2027").assertIsDisplayed()
+        composeRule.onNodeWithText("Planned to plant Feb 15, 2027 · 1 plant").assertIsDisplayed()
         composeRule.onNodeWithText("Cancel plan").assertIsDisplayed()
     }
 
@@ -187,11 +189,17 @@ class BedScreenTest {
     @Test
     fun `the planting form asks what is going in`() {
         val form =
-            PlantingForm(bed.id, BedArea.foot(1, 1), editingPlantingId = null, plantedDate = YardPreviewData.today)
+            PlantingForm(
+                bed.id,
+                bed.name,
+                BedArea.foot(1, 1),
+                editingPlantingId = null,
+                plantedDate = YardPreviewData.today,
+            )
 
         show(state(overlay = PlantingOverlay.Form(form)))
 
-        composeRule.onNodeWithText("What’s planted here?").assertIsDisplayed()
+        composeRule.onNodeWithText("What’s going in here?").assertIsDisplayed()
     }
 
     @Test

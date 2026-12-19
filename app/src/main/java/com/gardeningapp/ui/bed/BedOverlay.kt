@@ -11,6 +11,10 @@ import com.gardeningapp.ui.planting.PlantingCallbacks
 import com.gardeningapp.ui.planting.PlantingDetailsSheet
 import com.gardeningapp.ui.planting.PlantingFormSheet
 import com.gardeningapp.ui.planting.PlantingOverlay
+import com.gardeningapp.ui.seeds.PacketFormRoute
+
+/** Keeps the packet form's view models apart from the Seeds tab's, which count up from zero. */
+private const val NEW_PACKET_KEY_BASE = 1_000_000
 
 /** Shows the sheet or dialog for [BedUiState.overlay], or nothing. */
 @Composable
@@ -40,12 +44,25 @@ fun BedOverlay(state: BedUiState, callbacks: PlantingCallbacks, modifier: Modifi
             today = state.today,
             onCropNameChange = callbacks.onCropNameChange,
             onVarietyChange = callbacks.onVarietyChange,
+            onSowingChange = callbacks.onSowingChange,
             onPlantCountChange = callbacks.onPlantCountChange,
             onPlantedDateChange = callbacks.onPlantedDateChange,
             onPacketPick = callbacks.onPacketPick,
+            onNewPacketClick = callbacks.onNewPacketClick,
             onCancel = callbacks.onFormCancel,
             onSave = callbacks.onSave,
             onDismiss = callbacks.onDismiss,
+            modifier = modifier,
+        )
+
+        is PlantingOverlay.NewPacket -> PacketFormRoute(
+            initialCrop = overlay.form.cropName,
+            formKey = NEW_PACKET_KEY_BASE + overlay.openCount,
+            onClose = callbacks.onNewPacketClose,
+            onSave = { saved -> saved.id?.let(callbacks.onNewPacketSaved) ?: callbacks.onNewPacketClose() },
+            onSaveAndAddAnother = {},
+            toast = null,
+            canAddAnother = false,
             modifier = modifier,
         )
 

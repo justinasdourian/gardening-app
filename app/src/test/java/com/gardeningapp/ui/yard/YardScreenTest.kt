@@ -132,9 +132,9 @@ class YardScreenTest {
     fun `every bed can be found by its name, size and crop count`() {
         showYard()
 
-        composeRule.onNodeWithContentDescription("Garlic bed, 4 by 8 feet, 7 crops").assertExists()
-        composeRule.onNodeWithContentDescription("Herbs, 2 by 6 feet, 2 crops").assertExists()
-        composeRule.onNodeWithContentDescription("Bed 3, 3 by 3 feet, 0 crops").assertExists()
+        composeRule.onNodeWithContentDescription("Garlic bed, 4 by 8 feet, 7 plantings").assertExists()
+        composeRule.onNodeWithContentDescription("Herbs, 2 by 6 feet, 2 plantings").assertExists()
+        composeRule.onNodeWithContentDescription("Bed 3, 3 by 3 feet, 0 plantings").assertExists()
     }
 
     private val adding = YardMode.Adding(BedPlacement(40, 40), rowCount = 8, columnCount = 4, name = "Bed 4")
@@ -229,7 +229,7 @@ class YardScreenTest {
 
         composeRule.onNodeWithText("Clear Garlic bed first").assertIsDisplayed()
         composeRule.onNodeWithText(
-            "7 plantings still have something growing or planned. Clear each one, then try again.",
+            "7 plantings are still growing or planned. Clear each one, then try again.",
         ).assertIsDisplayed()
         composeRule.onNodeWithText("Show plantings").assertIsDisplayed()
     }

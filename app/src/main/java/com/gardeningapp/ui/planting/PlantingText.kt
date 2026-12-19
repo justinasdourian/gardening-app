@@ -25,30 +25,24 @@ fun areaSizeText(area: BedArea): String {
     return stringResource(R.string.planting_size_inches, width, height)
 }
 
-/** "Sown May 3", "Planted May 3 · 6 plants", or "Planned for May 3". */
+/** "Sown May 3", "Planted May 3 · 6 plants", or the planned forms: "Planned to sow May 3". */
 @Composable
 fun plantingDateLine(planting: Planting, today: LocalDate): String {
     val date = planting.plantedDate.toShortDate(withYear = planting.plantedDate.year != today.year)
-    return when {
-        planting.isPlanned(today) -> stringResource(R.string.tray_planned_for, date)
-
-        planting.sowing == Sowing.Sown -> stringResource(R.string.tray_sown, date)
-
-        else -> {
-            val count = planting.plantCount ?: 1
-            stringResource(
-                R.string.tray_planted_on,
-                date,
-                pluralStringResource(R.plurals.tray_plant_count, count, count),
-            )
-        }
+    val isPlanned = planting.isPlanned(today)
+    if (planting.sowing == Sowing.Sown) {
+        return stringResource(if (isPlanned) R.string.tray_sow_planned else R.string.tray_sown_on, date)
     }
+    val count = planting.plantCount ?: 1
+    val plural = if (isPlanned) R.plurals.tray_plant_planned else R.plurals.tray_planted_on
+    return pluralStringResource(plural, count, date, count)
 }
 
-/** What a screen reader says for a planting: "Bean, Provider, Sown May 3, 28 × 44 in". */
+/** What a screen reader says for a planting: "Bean, Provider, Sown May 3, 28 by 44 inches". */
 @Composable
 fun plantingDescription(planting: Planting, today: LocalDate): String {
-    val size = areaSizeText(planting.area)
+    val (width, height) = planting.area.inches
+    val size = stringResource(R.string.a11y_size, width.toString(), height.toString())
     val dateLine = plantingDateLine(planting, today)
     val variety = planting.variety
     return if (variety == null) {

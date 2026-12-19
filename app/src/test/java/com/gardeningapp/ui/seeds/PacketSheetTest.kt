@@ -11,6 +11,7 @@ import androidx.compose.ui.test.performScrollTo
 import com.gardeningapp.data.DayRange
 import com.gardeningapp.data.GrowingInfo
 import com.gardeningapp.data.PacketDetails
+import com.gardeningapp.data.Sowing
 import com.gardeningapp.ui.theme.GardenTheme
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -111,6 +112,18 @@ class PacketSheetTest {
         composeRule.onAllNodesWithText("Growing").assertCountEquals(1)
         composeRule.onNodeWithText("Bed C").assertIsDisplayed()
         composeRule.onAllNodesWithText("Cleared", substring = true).assertCountEquals(0)
+    }
+
+    @Test
+    fun `a sown planting says it was sown, not planted`() {
+        val sown = SeedsPreviewData.details.plantedFrom.map {
+            it.copy(planting = it.planting.copy(sowing = Sowing.Sown, plantCount = null))
+        }
+
+        show(SeedsPreviewData.details.copy(plantedFrom = sown))
+
+        composeRule.onAllNodesWithText("Sown", substring = true).assertCountEquals(2)
+        composeRule.onAllNodesWithText("Planted Oct", substring = true).assertCountEquals(0)
     }
 
     @Test

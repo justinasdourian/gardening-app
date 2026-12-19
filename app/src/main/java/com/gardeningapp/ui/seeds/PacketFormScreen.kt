@@ -67,6 +67,7 @@ fun PacketFormScreen(
     toast: String? = null,
     scanHeader: @Composable () -> Unit = {},
     onOpenMatches: () -> Unit = {},
+    canAddAnother: Boolean = true,
 ) {
     Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Box(modifier = Modifier.safeDrawingPadding()) {
@@ -111,7 +112,7 @@ fun PacketFormScreen(
                 PacketFormButtons(
                     state.canSave,
                     onSave,
-                    onSaveAndAddAnother.takeUnless { state.isEditing },
+                    onSaveAndAddAnother.takeUnless { state.isEditing || !canAddAnother },
                     isScanned = state.scanReport != null,
                 )
             }

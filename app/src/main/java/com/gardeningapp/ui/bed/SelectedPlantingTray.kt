@@ -68,7 +68,7 @@ fun SelectedPlantingTray(
                     val label = if (planting.isPlanned(today)) R.string.tray_cancel_plan else R.string.tray_clear
                     Text(stringResource(label))
                 }
-                TextButton(onClick = onCloseClick) { Text(stringResource(R.string.tray_close)) }
+                TextButton(onClick = onCloseClick) { Text(stringResource(R.string.dismiss)) }
             }
         }
     }

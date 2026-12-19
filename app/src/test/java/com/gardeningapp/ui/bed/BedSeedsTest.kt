@@ -11,6 +11,7 @@ import com.gardeningapp.data.GrowingInfo
 import com.gardeningapp.data.PacketDraft
 import com.gardeningapp.data.SeedAmount
 import com.gardeningapp.data.SeedRepository
+import com.gardeningapp.data.Sowing
 import com.gardeningapp.data.plantFoot
 import com.gardeningapp.ui.planting.PlantingForm
 import com.gardeningapp.ui.planting.PlantingOverlay
@@ -89,6 +90,7 @@ class BedSeedsTest : DatabaseTestBase() {
         tapGround(row)
         viewModel.updateCropName("Tomato")
         awaitForm { it.packets.isNotEmpty() }
+        viewModel.updateSowing(Sowing.Planted)
         viewModel.pickPacket(packetId)
         viewModel.updatePlantedDate(on)
         viewModel.save()

@@ -5,6 +5,7 @@ import com.gardeningapp.data.BedArea
 import com.gardeningapp.data.Planting
 import com.gardeningapp.data.SeedPacket
 import com.gardeningapp.ui.planting.PlantingOverlay
+import com.gardeningapp.ui.planting.form
 import com.gardeningapp.ui.yard.YardMessage
 import java.time.LocalDate
 
@@ -27,7 +28,7 @@ data class BedUiState(
 
     /** The area a new planting's open form is about, drawn as an outline. */
     val draftArea: BedArea?
-        get() = (overlay as? PlantingOverlay.Form)?.form?.takeIf { !it.isEditing }?.area
+        get() = overlay.form?.takeIf { !it.isEditing }?.area
 
     fun plantingById(id: Long): Planting? = plantings.firstOrNull { it.id == id }
 }

@@ -16,6 +16,12 @@ sealed interface PlantingOverlay {
 
     data class Form(val form: PlantingForm) : PlantingOverlay
 
+    /**
+     * The full-screen Add a packet form, opened from [form]'s "From your seeds". [form] waits here so nothing
+     * typed is lost. [openCount] gives each opening its own, empty packet form.
+     */
+    data class NewPacket(val form: PlantingForm, val openCount: Int) : PlantingOverlay
+
     data class Clear(
         val plantingId: Long,
         val removedDate: LocalDate,
@@ -30,3 +36,11 @@ sealed interface PlantingOverlay {
     /** Asks how much of [packet] is left after planting from it. [selected] starts at the packet's amount. */
     data class AmountLeft(val packet: SeedPacket, val selected: SeedAmount) : PlantingOverlay
 }
+
+/** The plant or edit form this overlay shows or keeps waiting, if any. */
+val PlantingOverlay.form: PlantingForm?
+    get() = when (this) {
+        is PlantingOverlay.Form -> form
+        is PlantingOverlay.NewPacket -> form
+        else -> null
+    }
