@@ -1,7 +1,9 @@
 package com.gardeningapp.ui.history
 
+import com.gardeningapp.data.BedArea
 import com.gardeningapp.data.HistoryEntry
 import com.gardeningapp.data.Planting
+import com.gardeningapp.data.Sowing
 import java.time.LocalDate
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -21,11 +23,11 @@ class HistoryListTest {
         planting = Planting(
             id = id,
             bedId = 1,
-            row = 0,
-            column = 0,
+            area = BedArea.foot(0, 0),
             cropId = id,
             cropName = crop,
             variety = variety,
+            sowing = Sowing.Planted,
             plantCount = 1,
             plantedDate = planted,
             removedDate = removed,

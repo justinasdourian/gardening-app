@@ -8,6 +8,7 @@ import com.gardeningapp.data.GardenRepository
 import com.gardeningapp.data.PacketDraft
 import com.gardeningapp.data.SeedAmount
 import com.gardeningapp.data.SeedRepository
+import com.gardeningapp.data.plantFoot
 import java.time.Clock
 import java.time.Instant
 import java.time.LocalDate
@@ -93,7 +94,7 @@ class PacketSheetViewModelTest : DatabaseTestBase() {
         val sheet = sheetFor()
         val bedId = garden.addBed("Herbs", 4, 4, BedPlacement(0, 0))
         val packetId = seeds.observePackets().first().single().id
-        garden.plant(bedId, 0, 0, "Tomato", plantedDate = LocalDate.of(2026, 5, 1), seedPacketId = packetId)
+        garden.plantFoot(bedId, 0, 0, "Tomato", plantedDate = LocalDate.of(2026, 5, 1), seedPacketId = packetId)
         val state = sheet.await { it.details?.plantedFrom?.size == 1 }
 
         sheet.delete()

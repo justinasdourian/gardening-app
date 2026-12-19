@@ -5,6 +5,7 @@ import com.gardeningapp.MainDispatcherRule
 import com.gardeningapp.data.BedPlacement
 import com.gardeningapp.data.DatabaseTestBase
 import com.gardeningapp.data.GardenRepository
+import com.gardeningapp.data.plantFoot
 import java.time.Clock
 import java.time.Instant
 import java.time.LocalDate
@@ -53,7 +54,16 @@ class HistoryViewModelTest : DatabaseTestBase() {
     fun clearViewModels() = viewModels.clear()
 
     private suspend fun plant(column: Int, crop: String, planted: LocalDate = today.minusDays(3)) {
-        repo.plant(bedId, 0, column, crop, variety = null, plantCount = 1, plantedDate = planted, seedPacketId = null)
+        repo.plantFoot(
+            bedId,
+            0,
+            column,
+            crop,
+            variety = null,
+            plantCount = 1,
+            plantedDate = planted,
+            seedPacketId = null,
+        )
     }
 
     private suspend fun awaitState(predicate: (HistoryUiState) -> Boolean) = viewModel.uiState.first(predicate)

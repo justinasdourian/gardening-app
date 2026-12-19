@@ -40,6 +40,10 @@ class CropRepository internal constructor(private val db: GardenDatabase) {
             .take(limit)
     }
 
+    /** The method last saved for the crop named [cropName], or null for a new crop or one never saved with one. */
+    suspend fun rememberedSowing(cropName: String): Sowing? =
+        crops.findByNormalizedName(CropNames.key(cropName))?.sowing
+
     /** Names of crops in use, updated live, so a rename form can tell which names are taken. */
     fun observeCropNames(): Flow<List<String>> = crops.observeNames()
 
@@ -91,6 +95,9 @@ class CropRepository internal constructor(private val db: GardenDatabase) {
         packetRows.filter { CropNames.key(checkNotNull(it.variety)) == fromKey }
             .forEach { packets.update(it.copy(variety = target)) }
     }
+
+    /** Saves [sowing] as the crop's remembered method. Call inside the caller's transaction. */
+    internal suspend fun rememberSowing(cropId: Long, sowing: Sowing) = crops.setSowing(cropId, sowing)
 
     /** The crop named [rawName], created as first spelled if it's new. Call inside the caller's transaction. */
     internal suspend fun getOrCreate(rawName: String): CropEntity {

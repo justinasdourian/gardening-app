@@ -1,16 +1,16 @@
 package com.gardeningapp.ui.yard
 
 import com.gardeningapp.data.Bed
-import com.gardeningapp.data.BedSquare
+import com.gardeningapp.data.BedArea
 import com.gardeningapp.data.Planting
 import com.gardeningapp.ui.planting.isPlanned
 import java.time.LocalDate
 
 /** A crop that just went into, or came out of, a square of a bed. */
-internal data class SquareChange(val bed: Bed, val square: BedSquare, val planting: Planting)
+internal data class SquareChange(val bed: Bed, val square: BedArea, val planting: Planting)
 
 /** The yard's beds and what grows in them at one moment. */
-internal data class YardSnapshot(val beds: List<Bed>, val plantings: Map<Long, Map<BedSquare, Planting>>)
+internal data class YardSnapshot(val beds: List<Bed>, val plantings: Map<Long, Map<BedArea, Planting>>)
 
 /** What the map should animate: at most one crop going in and one coming out. */
 internal data class SquareChanges(val planted: SquareChange? = null, val cleared: SquareChange? = null)

@@ -2,8 +2,8 @@ package com.gardeningapp.ui.yard
 
 import androidx.compose.ui.geometry.Offset
 import com.gardeningapp.data.Bed
+import com.gardeningapp.data.BedArea
 import com.gardeningapp.data.BedPlacement
-import com.gardeningapp.data.BedSquare
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
@@ -28,7 +28,7 @@ class YardHitTest {
 
     @Test
     fun `a point in an upright bed hits the square drawn there`() {
-        assertEquals(YardTouch.Square(upright, BedSquare(row = 3, column = 2)), touch(25f, 32f))
+        assertEquals(YardTouch.Square(upright, BedArea.foot(row = 3, column = 2)), touch(25f, 32f))
     }
 
     @Test
@@ -37,16 +37,16 @@ class YardHitTest {
         val zoomedIn = YardView(zoom = 100f, offset = Offset.Zero)
         fun at(x: Float, y: Float) = findTouch(listOf(tall), zoomedIn, Offset(x, y), sizes, tagWidths(listOf(tall)))
 
-        assertEquals(YardTouch.Square(tall, BedSquare(row = 0, column = 0)), at(99f, 99f))
-        assertEquals(YardTouch.Square(tall, BedSquare(row = 1, column = 1)), at(101f, 101f))
-        assertEquals(YardTouch.Square(tall, BedSquare(row = 6, column = 0)), at(99f, 699f))
-        assertEquals(YardTouch.Square(tall, BedSquare(row = 7, column = 0)), at(99f, 701f))
+        assertEquals(YardTouch.Square(tall, BedArea.foot(row = 0, column = 0)), at(99f, 99f))
+        assertEquals(YardTouch.Square(tall, BedArea.foot(row = 1, column = 1)), at(101f, 101f))
+        assertEquals(YardTouch.Square(tall, BedArea.foot(row = 6, column = 0)), at(99f, 699f))
+        assertEquals(YardTouch.Square(tall, BedArea.foot(row = 7, column = 0)), at(99f, 701f))
     }
 
     @Test
     fun `a tap on a bed's frame counts for the nearest square`() {
-        assertEquals(YardTouch.Square(upright, BedSquare(row = 0, column = 0)), touch(-1.5f, 0.5f))
-        assertEquals(YardTouch.Square(upright, BedSquare(row = 7, column = 3)), touch(41.5f, 81.5f))
+        assertEquals(YardTouch.Square(upright, BedArea.foot(row = 0, column = 0)), touch(-1.5f, 0.5f))
+        assertEquals(YardTouch.Square(upright, BedArea.foot(row = 7, column = 3)), touch(41.5f, 81.5f))
         assertNull(touch(43f, 40f))
     }
 
@@ -57,13 +57,13 @@ class YardHitTest {
         val hit =
             findTouch(listOf(upright, neighbor), view, Offset(39f, 5f), sizes, tagWidths(listOf(upright, neighbor)))
 
-        assertEquals(YardTouch.Square(upright, BedSquare(row = 0, column = 3)), hit)
+        assertEquals(YardTouch.Square(upright, BedArea.foot(row = 0, column = 3)), hit)
     }
 
     @Test
     fun `a point in a turned bed hits the square drawn there`() {
         // A quarter turn clockwise puts the top left square (0, 0) at the top right of the footprint.
-        assertEquals(YardTouch.Square(turned, BedSquare(row = 0, column = 0)), touch(115f, 25f))
+        assertEquals(YardTouch.Square(turned, BedArea.foot(row = 0, column = 0)), touch(115f, 25f))
     }
 
     @Test
@@ -108,7 +108,7 @@ class YardHitTest {
 
         val hit = findTouch(listOf(negative), view, Offset(-15f, -15f), sizes, tagWidths(listOf(negative)))
 
-        assertEquals(YardTouch.Square(negative, BedSquare(0, 0)), hit)
+        assertEquals(YardTouch.Square(negative, BedArea.foot(0, 0)), hit)
         assertNull(findTouch(listOf(negative), view, Offset(3f, 3f), sizes, tagWidths(listOf(negative))))
     }
 

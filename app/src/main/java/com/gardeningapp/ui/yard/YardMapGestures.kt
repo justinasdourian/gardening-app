@@ -43,8 +43,8 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.gardeningapp.R
 import com.gardeningapp.data.Bed
+import com.gardeningapp.data.BedArea
 import com.gardeningapp.data.BedPlacement
-import com.gardeningapp.data.BedSquare
 import com.gardeningapp.data.GardenRepository
 import com.gardeningapp.data.Planting
 import com.gardeningapp.data.YardCell
@@ -128,7 +128,7 @@ internal fun rememberGestureHandlers(
                         scope.launch { viewport.animateToFit(touch.bed.footprint) }
 
                     else -> (touch as YardTouch.Square).let {
-                        currentClick(Square(it.bed.id, it.square.row, it.square.column))
+                        currentClick(Square.of(it.bed.id, it.foot))
                     }
                 }
             },

@@ -43,8 +43,8 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.gardeningapp.R
 import com.gardeningapp.data.Bed
+import com.gardeningapp.data.BedArea
 import com.gardeningapp.data.BedPlacement
-import com.gardeningapp.data.BedSquare
 import com.gardeningapp.data.Planting
 import com.gardeningapp.data.YardCell
 import com.gardeningapp.data.YardRect
@@ -81,7 +81,7 @@ private val CullMargin = 48.dp
 @Composable
 fun YardMap(
     beds: List<Bed>,
-    plantings: Map<Long, Map<BedSquare, Planting>>,
+    plantings: Map<Long, Map<BedArea, Planting>>,
     today: LocalDate,
     selectedSquare: Square?,
     mode: YardMode,
@@ -177,7 +177,7 @@ private fun rememberSlideBack(mode: YardMode): SlideBack? {
 @Composable
 private fun BedLayer(
     beds: List<Bed>,
-    plantings: Map<Long, Map<BedSquare, Planting>>,
+    plantings: Map<Long, Map<BedArea, Planting>>,
     today: LocalDate,
     selectedSquare: Square?,
     mode: YardMode,
@@ -196,7 +196,7 @@ private fun BedLayer(
     Layout(
         content = {
             for (bed in beds) {
-                val selected = selectedSquare?.takeIf { it.bedId == bed.id }?.let { BedSquare(it.row, it.column) }
+                val selected = selectedSquare?.takeIf { it.bedId == bed.id }?.area
                 val emphasis = when {
                     bed.id == highlightedBedId -> BedEmphasis.ClearCrops
                     editing?.bedId != bed.id -> BedEmphasis.None

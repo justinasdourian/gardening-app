@@ -21,6 +21,7 @@ One file per area, newest first. Log a decision in the file for the area it chan
 | File | Area |
 | --- | --- |
 | [decisions/data.md](decisions/data.md) | Room schema, migrations, repository rules (7 KB) |
+| [decisions/planting-areas.md](decisions/planting-areas.md) | Planting areas and sowing: units, overlap, the v6 migration (2 KB) |
 | [decisions/seeds.md](decisions/seeds.md) | Seed packets, names and renames, the packet form (6 KB) |
 | [decisions/scanning.md](decisions/scanning.md) | Packet scanning, the text parser, growing info and ready dates (4 KB) |
 | [decisions/yard-map.md](decisions/yard-map.md) | Map rendering, gestures, editing and removing beds (8 KB) |

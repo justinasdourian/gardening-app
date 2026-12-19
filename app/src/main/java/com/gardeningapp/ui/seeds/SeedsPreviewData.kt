@@ -1,5 +1,6 @@
 package com.gardeningapp.ui.seeds
 
+import com.gardeningapp.data.BedArea
 import com.gardeningapp.data.CropDetails
 import com.gardeningapp.data.CropVariety
 import com.gardeningapp.data.HistoryEntry
@@ -7,6 +8,7 @@ import com.gardeningapp.data.PacketDetails
 import com.gardeningapp.data.Planting
 import com.gardeningapp.data.SeedAmount
 import com.gardeningapp.data.SeedPacket
+import com.gardeningapp.data.Sowing
 import java.time.LocalDate
 
 /** Realistic packets for previews. */
@@ -62,11 +64,11 @@ internal object SeedsPreviewData {
     private fun planting(id: Long, planted: LocalDate, removed: LocalDate?) = Planting(
         id = id,
         bedId = 1,
-        row = 0,
-        column = 0,
+        area = BedArea.foot(0, 0),
         cropId = 1,
         cropName = "Tomato",
         variety = "Sungold",
+        sowing = Sowing.Planted,
         plantCount = 1,
         plantedDate = planted,
         removedDate = removed,

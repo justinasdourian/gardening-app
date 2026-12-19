@@ -144,10 +144,12 @@ private fun Facts(entry: HistoryEntry, today: LocalDate, seedPacket: SeedPacket?
     val days = daysBetween(planting.plantedDate, removed ?: today)
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.Medium)) {
         DetailRow(stringResource(R.string.history_bed), entry.bedName)
-        DetailRow(
-            label = stringResource(R.string.details_plants),
-            value = pluralStringResource(R.plurals.plant_count, planting.plantCount, planting.plantCount),
-        )
+        planting.plantCount?.let {
+            DetailRow(
+                label = stringResource(R.string.details_plants),
+                value = pluralStringResource(R.plurals.plant_count, it, it),
+            )
+        }
         DetailRow(stringResource(R.string.details_planted), planting.plantedDate.toDisplayString())
         DetailRow(
             label = stringResource(R.string.history_came_out),

@@ -1,6 +1,6 @@
 package com.gardeningapp.ui.yard
 
-import com.gardeningapp.data.BedSquare
+import com.gardeningapp.data.BedArea
 import com.gardeningapp.data.Planting
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -9,7 +9,7 @@ import org.junit.Test
 class SquareChangesTest {
     private val today = YardPreviewData.today
     private val bed = YardPreviewData.beds.first()
-    private val square = BedSquare(0, 0)
+    private val square = BedArea.foot(0, 0)
     private val planting = YardPreviewData.state.plantings.getValue(bed.id).values.first()
 
     private fun yard(planting: Planting? = null) = YardSnapshot(
