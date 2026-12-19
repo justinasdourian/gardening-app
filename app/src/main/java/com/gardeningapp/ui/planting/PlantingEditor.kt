@@ -1,7 +1,8 @@
-package com.gardeningapp.ui.yard
+package com.gardeningapp.ui.planting
 
 import com.gardeningapp.R
 import com.gardeningapp.data.AreaOverlapException
+import com.gardeningapp.data.BedArea
 import com.gardeningapp.data.CropNames
 import com.gardeningapp.data.GardenRepository
 import com.gardeningapp.data.Planting
@@ -10,11 +11,7 @@ import com.gardeningapp.data.SeedPacket
 import com.gardeningapp.data.SeedRepository
 import com.gardeningapp.data.Sowing
 import com.gardeningapp.data.limitNotes
-import com.gardeningapp.ui.planting.PlantingForm
-import com.gardeningapp.ui.planting.Square
-import com.gardeningapp.ui.planting.defaultRemovalDate
-import com.gardeningapp.ui.planting.isPlanned
-import com.gardeningapp.ui.planting.square
+import com.gardeningapp.ui.yard.YardMessage
 import java.time.LocalDate
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -24,7 +21,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /**
- * The planting half of [YardViewModel]: opening squares, the plant and edit form, and clearing. It moves
+ * The planting half of the bed close-up: opening plantings, the plant and edit form, and clearing. It moves
  * [overlay] between the planting sheets and dialogs,
  * posts snackbar text to [message], and reads the current plantings through [plantingAt].
  */
@@ -32,27 +29,30 @@ class PlantingEditor(
     private val repository: GardenRepository,
     private val seeds: SeedRepository,
     private val scope: CoroutineScope,
-    private val overlay: MutableStateFlow<Overlay>,
+    private val overlay: MutableStateFlow<PlantingOverlay>,
     private val message: MutableStateFlow<YardMessage?>,
     private val today: () -> LocalDate,
-    private val plantingAt: (Square) -> Planting?,
+    private val plantingAt: (Long) -> Planting?,
 ) {
     private var suggestionJob: Job? = null
 
-    fun selectSquare(square: Square) {
-        if (plantingAt(square) != null) {
-            overlay.value = Overlay.Details(square)
-        } else {
-            overlay.value = Overlay.Form(PlantingForm(square, editingPlantingId = null, plantedDate = today()))
-            loadSuggestions()
-        }
+    /** Opens the form to plant [area] of [bedId]. */
+    fun startPlanting(bedId: Long, area: BedArea) {
+        overlay.value = PlantingOverlay.Form(PlantingForm(bedId, area, editingPlantingId = null, plantedDate = today()))
+        loadSuggestions()
+    }
+
+    /** Opens the details of [plantingId]. */
+    fun showDetails(plantingId: Long) {
+        overlay.value = PlantingOverlay.Details(plantingId)
     }
 
     fun startEditing() {
         val planting = detailsPlanting() ?: return
-        overlay.value = Overlay.Form(
+        overlay.value = PlantingOverlay.Form(
             PlantingForm(
-                square = planting.square,
+                bedId = planting.bedId,
+                area = planting.area,
                 editingPlantingId = planting.id,
                 plantedDate = planting.plantedDate,
                 cropName = planting.cropName,
@@ -67,7 +67,7 @@ class PlantingEditor(
     /** Editing returns to the details sheet. Planting closes, since there is nothing to show. */
     fun cancelForm() {
         val form = currentForm() ?: return
-        overlay.value = if (form.isEditing) Overlay.Details(form.square) else Overlay.None
+        overlay.value = form.editingPlantingId?.let(PlantingOverlay::Details) ?: PlantingOverlay.None
     }
 
     fun updateCropName(cropName: String) {
@@ -96,9 +96,15 @@ class PlantingEditor(
         scope.launch {
             try {
                 savePlanting(form)
-                overlay.value = if (form.isEditing) Overlay.Details(form.square) else amountFollowUp(form)
+                val editing = form.editingPlantingId
+                if (editing ==
+                    null
+                ) {
+                    message.value = YardMessage(R.string.message_crop_added, CropNames.clean(form.cropName))
+                }
+                overlay.value = editing?.let(PlantingOverlay::Details) ?: amountFollowUp(form)
             } catch (e: AreaOverlapException) {
-                failSave(R.string.error_square_occupied)
+                failSave(R.string.error_areas_overlap)
             } catch (e: IllegalArgumentException) {
                 failSave(R.string.error_save_failed)
             }
@@ -110,8 +116,8 @@ class PlantingEditor(
         val today = today()
         val removalDate = defaultRemovalDate(planting, today)
         // Removal can't be future-dated, except a planned planting, which can only come out on its planned date.
-        overlay.value = Overlay.Clear(
-            planting.square,
+        overlay.value = PlantingOverlay.Clear(
+            planting.id,
             removalDate,
             latestDate = removalDate,
             notes = planting.notes.orEmpty(),
@@ -119,42 +125,42 @@ class PlantingEditor(
         )
     }
 
-    /** Opens the full-screen notes editor for the open square. */
+    /** Opens the full-screen notes editor for the open planting. */
     fun startEditingNotes() {
         val planting = detailsPlanting() ?: return
-        overlay.value = Overlay.Notes(planting.square)
+        overlay.value = PlantingOverlay.Notes(planting.id)
     }
 
     fun updateClearNotes(notes: String) {
-        overlay.update { if (it is Overlay.Clear) it.copy(notes = limitNotes(notes)) else it }
+        overlay.update { if (it is PlantingOverlay.Clear) it.copy(notes = limitNotes(notes)) else it }
     }
 
     /** Keeps what was typed in the clear sheet even when the square isn't cleared. */
     fun saveClearNotes() {
-        val clear = overlay.value as? Overlay.Clear ?: return
+        val clear = overlay.value as? PlantingOverlay.Clear ?: return
         // Canceling a plan has no notes field.
         if (clear.isCancelingPlan) return
-        val planting = plantingAt(clear.square) ?: return
+        val planting = plantingAt(clear.plantingId) ?: return
         if (clear.notes.trimEnd() == planting.notes.orEmpty().trimEnd()) return
         scope.launch { repository.updateNotes(planting.id, clear.notes) }
     }
 
     fun cancelClearing() {
-        val clear = overlay.value as? Overlay.Clear ?: return
+        val clear = overlay.value as? PlantingOverlay.Clear ?: return
         saveClearNotes()
-        overlay.value = Overlay.Details(clear.square)
+        overlay.value = PlantingOverlay.Details(clear.plantingId)
     }
 
     fun updateRemovedDate(date: LocalDate) {
         overlay.update {
-            if (it is Overlay.Clear) it.copy(removedDate = minOf(date, it.latestDate), errorRes = null) else it
+            if (it is PlantingOverlay.Clear) it.copy(removedDate = minOf(date, it.latestDate), errorRes = null) else it
         }
     }
 
     fun confirmClear() {
-        val clear = overlay.value as? Overlay.Clear ?: return
-        val planting = plantingAt(clear.square) ?: run {
-            overlay.value = Overlay.None
+        val clear = overlay.value as? PlantingOverlay.Clear ?: return
+        val planting = plantingAt(clear.plantingId) ?: run {
+            overlay.value = PlantingOverlay.None
             return
         }
         scope.launch {
@@ -165,7 +171,7 @@ class PlantingEditor(
                     repository.clearSquare(planting.id, clear.removedDate, clear.notes)
                     message.value = YardMessage(R.string.message_crop_cleared, planting.cropName)
                 }
-                overlay.value = Overlay.None
+                overlay.value = PlantingOverlay.None
             } catch (e: IllegalArgumentException) {
                 overlay.value = clear.copy(errorRes = R.string.error_clear_failed)
             } catch (e: IllegalStateException) {
@@ -178,8 +184,8 @@ class PlantingEditor(
     private suspend fun savePlanting(form: PlantingForm) {
         if (form.editingPlantingId == null) {
             repository.plant(
-                bedId = form.square.bedId,
-                area = form.square.area,
+                bedId = form.bedId,
+                area = form.area,
                 cropName = form.cropName,
                 variety = form.variety,
                 sowing = Sowing.Planted,
@@ -204,24 +210,24 @@ class PlantingEditor(
 
     /**
      * "How much is left?" for the packet just planted from, at most once per packet per day and never for a
-     * planned planting. Counts as asked once shown, so skipping it for one square skips it for the rest of the day.
+     * planned planting. Counts as asked once shown, so skipping it for one planting skips it for the rest of the day.
      */
-    private suspend fun amountFollowUp(form: PlantingForm): Overlay {
+    private suspend fun amountFollowUp(form: PlantingForm): PlantingOverlay {
         val packetId = form.seedPacketId
         if (packetId == null || form.plantedDate > today() || !seeds.claimAmountPrompt(packetId, today())) {
-            return Overlay.None
+            return PlantingOverlay.None
         }
-        val packet = seeds.observePacket(packetId).first() ?: return Overlay.None
-        return Overlay.AmountLeft(packet, packet.amount)
+        val packet = seeds.observePacket(packetId).first() ?: return PlantingOverlay.None
+        return PlantingOverlay.AmountLeft(packet, packet.amount)
     }
 
     fun updateAmountLeft(amount: SeedAmount) {
-        overlay.update { if (it is Overlay.AmountLeft) it.copy(selected = amount) else it }
+        overlay.update { if (it is PlantingOverlay.AmountLeft) it.copy(selected = amount) else it }
     }
 
     fun saveAmountLeft() {
-        val left = overlay.value as? Overlay.AmountLeft ?: return
-        overlay.value = Overlay.None
+        val left = overlay.value as? PlantingOverlay.AmountLeft ?: return
+        overlay.value = PlantingOverlay.None
         if (left.selected != left.packet.amount) {
             scope.launch {
                 try {
@@ -269,12 +275,14 @@ class PlantingEditor(
         return usable + listOfNotNull(linked)
     }
 
-    private fun detailsPlanting(): Planting? = (overlay.value as? Overlay.Details)?.let { plantingAt(it.square) }
+    private fun detailsPlanting(): Planting? = (overlay.value as? PlantingOverlay.Details)?.let {
+        plantingAt(it.plantingId)
+    }
 
-    private fun currentForm(): PlantingForm? = (overlay.value as? Overlay.Form)?.form
+    private fun currentForm(): PlantingForm? = (overlay.value as? PlantingOverlay.Form)?.form
 
     private fun updateForm(change: (PlantingForm) -> PlantingForm) {
-        overlay.update { if (it is Overlay.Form) Overlay.Form(change(it.form)) else it }
+        overlay.update { if (it is PlantingOverlay.Form) PlantingOverlay.Form(change(it.form)) else it }
     }
 
     private companion object {

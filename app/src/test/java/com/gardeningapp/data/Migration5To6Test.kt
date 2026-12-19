@@ -76,7 +76,9 @@ class Migration5To6Test {
                 // Canceled plan.
                 "(5, 1, 1, 1, 2, NULL, 2, '2027-04-01', '2027-04-01', NULL, NULL, 1, 'Herbs', NULL), " +
                 // In an archived bed.
-                "(6, 2, 1, 0, 1, NULL, 4, '2026-04-10', '2026-05-30', NULL, NULL, 0, 'Old bed', NULL)",
+                "(6, 2, 1, 0, 1, NULL, 4, '2026-04-10', '2026-05-30', NULL, NULL, 0, 'Old bed', NULL), " +
+                // A bad row with no plants, which the migration raises to one.
+                "(7, 2, 0, 1, 2, NULL, 0, '2026-04-10', '2026-05-30', NULL, NULL, 0, 'Old bed', NULL)",
         )
     }
 
@@ -117,9 +119,10 @@ class Migration5To6Test {
         assertNull(planned.seedPacketId)
         assertEquals(LocalDate.of(2026, 5, 1), cleared.removedDate)
         assertEquals("Bolted", cleared.notes)
+        assertEquals(1, plantings.getById(7)?.plantCount)
         assertEquals(true, canceled.isCanceled)
         assertEquals("Herbs", canceled.clearedBedName)
-        assertEquals(6, (1L..6L).count { plantings.getById(it)?.sowing == Sowing.Planted })
+        assertEquals(7, (1L..7L).count { plantings.getById(it)?.sowing == Sowing.Planted })
         db.close()
     }
 

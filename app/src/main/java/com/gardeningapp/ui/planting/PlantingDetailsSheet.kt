@@ -40,7 +40,7 @@ import java.time.LocalDate
 
 private val CropIconSize = 64.dp
 
-/** What's in a planted square, with Edit and Clear. [packet] is the one it was planted from, if any. */
+/** What is in a planting, with Edit and Clear. [packet] is the one it was planted from, if any. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PlantingDetailsSheet(

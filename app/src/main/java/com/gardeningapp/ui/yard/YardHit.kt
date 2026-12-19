@@ -2,19 +2,15 @@ package com.gardeningapp.ui.yard
 
 import androidx.compose.ui.geometry.Offset
 import com.gardeningapp.data.Bed
-import com.gardeningapp.data.BedArea
-import com.gardeningapp.data.YardCell
-import com.gardeningapp.data.YardGeometry
 import com.gardeningapp.data.YardRect
-import kotlin.math.floor
 
-/** What a touch landed on: a bed's name tag, or one of its squares. */
+/** What a touch landed on: a bed's name tag, or the bed itself. */
 sealed interface YardTouch {
     val bed: Bed
 
     data class Tag(override val bed: Bed) : YardTouch
 
-    data class Square(override val bed: Bed, val foot: BedArea) : YardTouch
+    data class Body(override val bed: Bed) : YardTouch
 }
 
 /** The map's current zoom (pixels per foot) and where the yard's origin sits, for turning pixels into feet. */
@@ -29,9 +25,8 @@ data class TouchSizes(val tagReach: Float, val minFramePadding: Float)
  * What is under [point], in map pixels, or null for empty yard. A bed's name tag is [TouchSizes.tagReach] pixels
  * tall above the bed's frame and [tagWidths] wide (the widths the tags are drawn at), so tags of narrow beds stay
  * tappable. The tag of [topBedId], the bed being edited, is on top of its neighbors'. Tags
- * win over squares so a tag tap never lands on the bed beside it. Squares use the same geometry as drawing, so a
- * tap lands on the square it was drawn on, whatever the bed's rotation. A tap on the frame counts for the nearest
- * square, unless it is on a neighbor's square.
+ * win over beds so a tag tap never lands on the bed beside it. A tap on a frame counts for its bed, unless it is
+ * on a neighbor's ground.
  */
 fun findTouch(
     beds: List<Bed>,
@@ -46,21 +41,8 @@ fun findTouch(
         ?.let { return YardTouch.Tag(it) }
     val frame = framePadding(view.zoom, sizes.minFramePadding)
     val topDown = beds.asReversed()
-    return topDown.firstNotNullOfOrNull { squareAt(it, view, point, reach = 0f) }
-        ?: topDown.firstNotNullOfOrNull { squareAt(it, view, point, reach = frame) }
-}
-
-/** The square of [bed] under [point], counting [reach] pixels around the footprint as its outermost squares. */
-private fun squareAt(bed: Bed, view: YardView, point: Offset, reach: Float): YardTouch.Square? {
-    if (!isWithin(bed, view, point, reach)) return null
-    val footprint = bed.footprint
-    val feet = view.toYard(point)
-    val cell = YardCell(
-        floor(feet.x).toInt().coerceIn(footprint.left, footprint.right - 1),
-        floor(feet.y).toInt().coerceIn(footprint.top, footprint.bottom - 1),
-    )
-    return YardGeometry.yardCellToFoot(bed, cell)
-        ?.let { YardTouch.Square(bed, it) }
+    return topDown.firstOrNull { isWithin(it, view, point, reach = 0f) }?.let { YardTouch.Body(it) }
+        ?: topDown.firstOrNull { isWithin(it, view, point, reach = frame) }?.let { YardTouch.Body(it) }
 }
 
 /** True when [point], in map pixels, is anywhere over [bed], its frame included. */

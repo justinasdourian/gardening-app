@@ -2,9 +2,9 @@
 
 App shell, tabs, bed grid, planting forms, notes, clear and cancel flows, History. Newest first. Each entry records what we decided and why, so we don't relitigate it. Other areas: [decisions index](README.md).
 
-## 2026-12-18: The map still plants one-foot squares until the close-up
+## 2026-12-19: Tapping a bed opens its close-up; the map no longer plants
 
-Schema v6 gave plantings areas (see [data.md](data.md)), but the map's tap-an-empty-square flow is unchanged: it plants the whole-foot area under the tap and the squares still draw as one-foot rectangles. The UI keeps its `Square` (bed, row, column) as that tap target and finds a planting by its whole-foot area. The bed close-up of the [planting areas tech spec](../in-progress/planting-areas/tech-spec.md) replaces both in the next PR. Rejected: building the close-up here, which would make this PR twice its size and visible.
+Planting moved off the map into a full-screen bed close-up (see [planting-areas.md](planting-areas.md)). A tap on a bed opens it, press and hold still moves it, and the old `Square` tap target is gone. The Garden tab shows the map or the close-up from a saveable open-bed id, so going back returns to the map at its zoom, and the tab bar hides while a close-up is open. Rejected: Navigation Compose, for one extra screen in a tab.
 
 ## 2026-12-06: Notes autosave
 

@@ -17,17 +17,17 @@ internal object YardPreviewData {
         Bed(id = 3, name = "Bed 3", rowCount = 3, columnCount = 3, placement = BedPlacement(6, 4)),
     )
 
-    private val garlicBed: Map<BedArea, Planting> = buildList {
+    private val garlicBed: List<Planting> = buildList {
         (0..3).forEach { column -> add(planting(1, 0, column, 1, "Garlic", "Music", "2026-10-20")) }
         add(planting(1, 2, 0, 2, "Kale", "Lacinato", "2026-09-01"))
         add(planting(1, 2, 2, 3, "Spinach", "Bloomsdale", "2026-10-05"))
         add(planting(1, 7, 0, 6, "Peas", "Sugar Snap", "2027-02-15"))
-    }.associateBy { it.area }
+    }
 
-    private val herbBed: Map<BedArea, Planting> = listOf(
+    private val herbBed: List<Planting> = listOf(
         planting(2, 0, 0, 4, "Parsley", "Italian", "2026-08-20"),
         planting(2, 1, 0, 5, "Thyme", null, "2026-05-01"),
-    ).associateBy { it.area }
+    )
 
     val state = YardUiState(
         isLoaded = true,

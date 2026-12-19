@@ -58,17 +58,17 @@
     <string name="remove_confirm">Remove</string>
     <string name="blocked_title">Clear %1$s first</string>
     <plurals name="blocked_body">
-        <item quantity="one">%1$d spot still has something growing. Clear it, then try again.</item>
-        <item quantity="other">%1$d spots still have something growing. Clear each one, then try again.</item>
+        <item quantity="one">%1$d planting still has something growing. Clear it, then try again.</item>
+        <item quantity="other">%1$d plantings still have something growing. Clear each one, then try again.</item>
     </plurals>
     <plurals name="blocked_body_planned">
-        <item quantity="one">%1$d spot still has something growing or planned. Clear it, then try again.</item>
-        <item quantity="other">%1$d spots still have something growing or planned. Clear each one, then try again.</item>
+        <item quantity="one">%1$d planting still has something growing or planned. Clear it, then try again.</item>
+        <item quantity="other">%1$d plantings still have something growing or planned. Clear each one, then try again.</item>
     </plurals>
-    <string name="blocked_show_squares">Show spots</string>
+    <string name="blocked_show_squares">Show plantings</string>
     <plurals name="highlight_remaining">
-        <item quantity="one">Clear %1$d more spot in %2$s to remove it.</item>
-        <item quantity="other">Clear %1$d more spots in %2$s to remove it.</item>
+        <item quantity="one">Clear %1$d more planting in %2$s to remove it.</item>
+        <item quantity="other">Clear %1$d more plantings in %2$s to remove it.</item>
     </plurals>
     <string name="highlight_empty">%1$s is empty. You can remove it now.</string>
     <string name="dismiss">Close</string>
@@ -97,7 +97,7 @@
     <string name="details_planted">Planted</string>
     <string name="details_planted_on">Planted %1$s</string>
     <string name="details_planned_for">Planned for %1$s</string>
-    <string name="details_clear">Clear spot</string>
+    <string name="details_clear">Clear planting</string>
     <string name="details_cancel_plan">Cancel plan</string>
     <string name="details_edit">Edit</string>
     <string name="details_from_packet">From your %1$s packet</string>
@@ -168,7 +168,7 @@
     <string name="amount_left_skip">Skip</string>
 
     <!-- Clear square -->
-    <string name="clear_title">Clear this spot?</string>
+    <string name="clear_title">Clear this planting?</string>
     <string name="clear_body">When did the %1$s come out? It will move to History with your notes.</string>
     <string name="clear_removal_date">Came out</string>
     <plurals name="clear_date_hint">
@@ -221,10 +221,11 @@
     <string name="history_growing_for">Growing for</string>
     <string name="history_grew_for">Grew for</string>
     <string name="message_crop_cleared">%1$s cleared. Find it in History.</string>
+    <string name="message_crop_added">%1$s added.</string>
 
     <!-- Cancel a planned planting -->
     <string name="cancel_plan_title">Cancel this plan?</string>
-    <string name="cancel_plan_body">The %1$s planned for %2$s will come off this spot, and the spot will be free to plant again.</string>
+    <string name="cancel_plan_body">The %1$s planned for %2$s will come off this bed, and the ground will be free to plant again.</string>
     <string name="cancel_plan_keep">Keep plan</string>
     <string name="cancel_plan_confirm">Cancel plan</string>
 
@@ -233,11 +234,11 @@
     <string name="ok">OK</string>
 
     <!-- Errors -->
-    <string name="error_square_occupied">Something’s already planted here. Clear it first.</string>
+    <string name="error_areas_overlap">Plantings can’t overlap. Move it to open ground, or make it smaller.</string>
     <string name="error_save_failed">Couldn’t save. Check the details and try again.</string>
     <string name="error_bed_name_taken">You already have a bed with that name. Pick another name.</string>
     <string name="error_add_bed_failed">Couldn’t add the bed. Check the name and try again.</string>
-    <string name="error_clear_failed">Couldn’t clear this spot. Check the date it came out.</string>
+    <string name="error_clear_failed">Couldn’t clear this planting. Check the date it came out.</string>
 
     <!-- Seeds -->
     <string name="seeds_search">Search seeds</string>
@@ -447,4 +448,22 @@
     <string name="scan_field_days_to_emerge">days to sprout</string>
     <string name="scan_field_depth">planting depth</string>
     <string name="scan_field_spacing">spacing</string>
+    <!-- Bed close-up -->
+    <string name="bed_back">Back to the garden</string>
+    <string name="planting_size_inches" translatable="false">%1$d × %2$d in</string>
+    <string name="bed_open_ground">Open ground</string>
+    <string name="bed_add_planting">Add a 1-foot planting</string>
+    <string name="bed_planting_description">%1$s, %2$s, %3$s, %4$s</string>
+    <string name="bed_planting_description_no_variety">%1$s, %2$s, %3$s</string>
+    <string name="tray_sown">Sown %1$s</string>
+    <string name="tray_planted_on">Planted %1$s · %2$s</string>
+    <plurals name="tray_plant_count">
+        <item quantity="one">%,d plant</item>
+        <item quantity="other">%,d plants</item>
+    </plurals>
+    <string name="tray_planned_for">Planned for %1$s</string>
+    <string name="tray_details">Details</string>
+    <string name="tray_clear">Clear</string>
+    <string name="tray_cancel_plan">Cancel plan</string>
+    <string name="tray_close">Close</string>
 </resources>

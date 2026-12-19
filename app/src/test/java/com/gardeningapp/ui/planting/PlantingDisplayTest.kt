@@ -52,9 +52,4 @@ class PlantingDisplayTest {
 
         assertEquals(planned, defaultRemovalDate(planting(planned), today))
     }
-
-    @Test
-    fun `a planting's square is its bed, row and column`() {
-        assertEquals(Square(bedId = 1, row = 2, column = 3), planting(today).square)
-    }
 }

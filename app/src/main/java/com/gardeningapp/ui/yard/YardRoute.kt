@@ -11,12 +11,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 
 /**
- * The Garden tab, wired to its view model. [onEditingChange] says when a bed's edit tray is open, and [onLoad]
- * that the yard has been read from the database. [welcomeStart] says when the first-launch welcome plays.
+ * The Garden tab's map, wired to its view model. [onEditingChange] says when a bed's edit tray is open, [onBedOpen] that
+ * a bed was tapped and its close-up should open, and [onLoad] that the yard has been read from the database. [welcomeStart] says when the first-launch welcome plays.
  */
 @Composable
 fun YardRoute(
     onEditingChange: (Boolean) -> Unit,
+    onBedOpen: (bedId: Long) -> Unit,
     onLoad: () -> Unit,
     welcomeStart: WelcomeStart,
     modifier: Modifier = Modifier,
@@ -35,26 +36,9 @@ fun YardRoute(
     val overlayCallbacks = remember(viewModel) {
         YardOverlayCallbacks(
             onDismiss = viewModel::dismiss,
-            onEditClick = viewModel::startEditing,
-            onClearClick = viewModel::startClearing,
-            onNotesClick = viewModel::startEditingNotes,
-            onCropNameChange = viewModel::updateCropName,
-            onVarietyChange = viewModel::updateVariety,
-            onPlantCountChange = viewModel::updatePlantCount,
-            onPlantedDateChange = viewModel::updatePlantedDate,
-            onPacketPick = viewModel::pickPacket,
-            onFormCancel = viewModel::cancelForm,
-            onSave = viewModel::save,
-            onRemovedDateChange = viewModel::updateRemovedDate,
-            onClearNotesChange = viewModel::updateClearNotes,
-            onClearNotesLeave = viewModel::saveClearNotes,
-            onClearCancel = viewModel::cancelClearing,
-            onClearConfirm = viewModel::confirmClear,
-            onAmountLeftChange = viewModel::updateAmountLeft,
-            onAmountLeftSave = viewModel::saveAmountLeft,
             onRenameChange = viewModel::updateRename,
             onRenameConfirm = viewModel::confirmRename,
-            onShowSquares = viewModel::showSquares,
+            onShowPlantings = viewModel::showPlantings,
             onRemoveConfirm = viewModel::confirmRemoving,
         )
     }
@@ -78,7 +62,7 @@ fun YardRoute(
     }
     YardScreen(
         state = state,
-        onSquareClick = viewModel::selectSquare,
+        onBedClick = onBedOpen,
         onMessageDismiss = viewModel::dismissMessage,
         editCallbacks = editCallbacks,
         overlayCallbacks = overlayCallbacks,

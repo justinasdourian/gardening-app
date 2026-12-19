@@ -1,6 +1,7 @@
 package com.gardeningapp.ui.planting
 
 import androidx.annotation.StringRes
+import com.gardeningapp.data.BedArea
 import com.gardeningapp.data.CropNames
 import com.gardeningapp.data.CropSuggestion
 import com.gardeningapp.data.SeedPacket
@@ -8,8 +9,9 @@ import java.time.LocalDate
 
 /** The plant and edit form. */
 data class PlantingForm(
-    val square: Square,
-    /** Null when planting an empty square, else the planting being edited. */
+    val bedId: Long,
+    val area: BedArea,
+    /** Null when adding a planting to open ground, else the planting being edited. */
     val editingPlantingId: Long?,
     val plantedDate: LocalDate,
     val cropName: String = "",

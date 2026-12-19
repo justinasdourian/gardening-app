@@ -37,7 +37,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.gardeningapp.R
 import com.gardeningapp.data.Bed
-import com.gardeningapp.ui.planting.Square
 import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.theme.Spacing
 import kotlinx.coroutines.launch
@@ -53,7 +52,7 @@ private val OutlineMargin = 16.dp
 @Composable
 fun YardScreen(
     state: YardUiState,
-    onSquareClick: (Square) -> Unit,
+    onBedClick: (bedId: Long) -> Unit,
     onMessageDismiss: () -> Unit,
     editCallbacks: BedEditCallbacks,
     overlayCallbacks: YardOverlayCallbacks,
@@ -78,10 +77,9 @@ fun YardScreen(
                     beds = state.beds,
                     plantings = state.plantings,
                     today = state.today,
-                    selectedSquare = state.selectedSquare,
                     mode = state.mode,
                     viewport = viewport,
-                    onSquareClick = onSquareClick,
+                    onBedClick = onBedClick,
                     editCallbacks = editCallbacks,
                 )
                 MapOverlays(state, viewport, editCallbacks, welcomeStart, onTrayHeightChange = {
@@ -244,7 +242,7 @@ private fun YardScreenPreview() {
     GardenTheme {
         YardScreen(
             state = YardPreviewData.state,
-            onSquareClick = {},
+            onBedClick = {},
             onMessageDismiss = {},
             editCallbacks = BedEditCallbacks.None,
             overlayCallbacks = YardOverlayCallbacks.None,
@@ -258,7 +256,7 @@ private fun EditingYardScreenPreview() {
     GardenTheme {
         YardScreen(
             state = YardPreviewData.state.copy(mode = YardMode.Editing(bedId = 2)),
-            onSquareClick = {},
+            onBedClick = {},
             onMessageDismiss = {},
             editCallbacks = BedEditCallbacks.None,
             overlayCallbacks = YardOverlayCallbacks.None,
@@ -272,7 +270,7 @@ private fun EmptyYardScreenPreview() {
     GardenTheme {
         YardScreen(
             state = YardUiState(isLoaded = true, today = YardPreviewData.today),
-            onSquareClick = {},
+            onBedClick = {},
             onMessageDismiss = {},
             editCallbacks = BedEditCallbacks.None,
             overlayCallbacks = YardOverlayCallbacks.None,

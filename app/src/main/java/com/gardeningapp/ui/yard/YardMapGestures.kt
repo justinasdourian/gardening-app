@@ -12,7 +12,6 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -49,13 +48,11 @@ import com.gardeningapp.data.GardenRepository
 import com.gardeningapp.data.Planting
 import com.gardeningapp.data.YardCell
 import com.gardeningapp.data.YardRect
-import com.gardeningapp.ui.planting.Square
 import com.gardeningapp.ui.theme.GardenColors
 import com.gardeningapp.ui.theme.GardenTheme
 import java.time.LocalDate
 import kotlin.math.floor
 import kotlin.math.roundToInt
-import kotlinx.coroutines.launch
 
 /** Stands for the outline of the bed being added in the gesture handlers, which otherwise deal in bed ids. */
 private const val NEW_BED_ID = -1L
@@ -65,19 +62,17 @@ internal fun rememberGestureHandlers(
     beds: List<Bed>,
     mode: YardMode,
     viewport: YardViewport,
-    onSquareClick: (Square) -> Unit,
+    onBedClick: (bedId: Long) -> Unit,
     editCallbacks: BedEditCallbacks,
 ): YardGestureHandlers {
     val currentBeds by rememberUpdatedState(beds)
     val currentMode by rememberUpdatedState(mode)
-    val currentClick by rememberUpdatedState(onSquareClick)
+    val currentClick by rememberUpdatedState(onBedClick)
     val currentEdit by rememberUpdatedState(editCallbacks)
-    val scope = rememberCoroutineScope()
     val density = LocalDensity.current
     val tagLineHeight = bedNameStyle().lineHeight
     val tagWidthsOf = rememberTagWidths()
     return remember(viewport, density, tagLineHeight, tagWidthsOf) {
-        val iconZoom = with(density) { CropIconMinSquare.toPx() }
         val sizes =
             with(density) { TouchSizes(tagReach(tagLineHeight), MinFramePadding.toPx()) }
         fun touchAt(point: Offset): YardTouch? {
@@ -118,18 +113,9 @@ internal fun rememberGestureHandlers(
                 val touch = touchAt(point)
                 when {
                     currentMode is YardMode.Adding -> if (!isOverOutline(point)) currentEdit.onCancelAdding()
-
                     touch == null -> if (currentMode is YardMode.Editing) currentEdit.onFinishEditing()
-
                     touch is YardTouch.Tag || currentMode is YardMode.Editing -> currentEdit.onEditBed(touch.bed.id)
-
-                    // A bed that can't get any bigger on screen, such as a tall one in landscape, opens its square.
-                    viewport.zoom < iconZoom && viewport.canZoomIn(touch.bed.footprint) ->
-                        scope.launch { viewport.animateToFit(touch.bed.footprint) }
-
-                    else -> (touch as YardTouch.Square).let {
-                        currentClick(Square.of(it.bed.id, it.foot))
-                    }
+                    else -> currentClick(touch.bed.id)
                 }
             },
             onTransform = viewport::transformBy,
