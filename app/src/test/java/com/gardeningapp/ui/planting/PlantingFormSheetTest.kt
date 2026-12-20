@@ -59,6 +59,7 @@ class PlantingFormSheetTest {
                     onSowingChange = { sowings += it },
                     onPlantCountChange = {},
                     onPlantedDateChange = {},
+                    onNotesChange = {},
                     onPacketPick = { picks += it },
                     onNewPacketClick = { newPackets++ },
                     onCancel = {},
@@ -76,6 +77,14 @@ class PlantingFormSheetTest {
 
         composeRule.onNodeWithText("What’s going in here?").assertIsDisplayed()
         composeRule.onNodeWithText("Bed 2 · 28 × 44 in").assertIsDisplayed()
+    }
+
+    @Test
+    fun `the form has a notes field, labeled plainly and showing what was written`() {
+        show(form(sowing = Sowing.Sown).copy(notes = "Second sowing"))
+
+        composeRule.onNodeWithText("Notes").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Second sowing").assertIsDisplayed()
     }
 
     @Test

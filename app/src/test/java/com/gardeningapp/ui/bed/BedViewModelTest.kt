@@ -437,4 +437,148 @@ class BedViewModelTest : DatabaseTestBase() {
 
         assertNull(awaitState { it.bed == null }.bed)
     }
+
+    private suspend fun awaitSavedArea(plantingId: Long, area: BedArea) {
+        repo.observeActivePlantings(bedId).first { list -> list.firstOrNull { it.id == plantingId }?.area == area }
+        // The close-up holds a pending area on screen and the test clock can end that early, so wait for the screen too.
+        awaitState { it.plantingById(plantingId)?.area == area }
+    }
+
+    @Test
+    fun `drawing a rectangle opens the form for that size`() = runTest {
+        awaitState { it.bed != null }
+
+        viewModel.drawn(BedArea(10, 20, 200, 100))
+
+        assertEquals(BedArea(10, 20, 200, 100), awaitForm().area)
+    }
+
+    @Test
+    fun `moving a planting saves its new area and keeps the rest`() = runTest {
+        val id = plant(0, 0, "Kale")
+        val before = requireNotNull(repo.getPlanting(id))
+
+        viewModel.changeArea(id, BedArea.foot(2, 1), isResize = false)
+
+        awaitSavedArea(id, BedArea.foot(2, 1))
+        assertEquals(before.copy(area = BedArea.foot(2, 1)), repo.getPlanting(id))
+    }
+
+    @Test
+    fun `a moved planting shows where it is going before the save lands`() = runTest {
+        val id = plant(0, 0, "Kale")
+
+        viewModel.changeArea(id, BedArea.foot(2, 1), isResize = false)
+
+        assertEquals(BedArea.foot(2, 1), viewModel.uiState.value.plantingById(id)?.area)
+    }
+
+    @Test
+    fun `a move onto another planting snaps back with a message`() = runTest {
+        val id = plant(0, 0, "Kale")
+        plant(0, 1, "Bean")
+
+        viewModel.changeArea(id, BedArea(48, 0, 96, 96), isResize = false)
+
+        val state = awaitState { it.message != null && it.plantingById(id)?.area == BedArea.foot(0, 0) }
+        assertEquals(YardMessage(R.string.error_areas_overlap), state.message)
+    }
+
+    @Test
+    fun `a move the data refuses says so by crop`() = runTest {
+        val id = plant(0, 0, "Kale")
+
+        viewModel.changeArea(id, BedArea(0, 0, 4 * 96 + 96, 96), isResize = false)
+
+        val state = awaitState { it.message != null && it.plantingById(id)?.area == BedArea.foot(0, 0) }
+        assertEquals(YardMessage(R.string.error_move_failed, "Kale"), state.message)
+    }
+
+    @Test
+    fun `a resize the data refuses says so by crop`() = runTest {
+        val id = plant(0, 0, "Kale")
+
+        viewModel.changeArea(id, BedArea(0, 0, 4 * 96 + 96, 96), isResize = true)
+
+        val state = awaitState { it.message != null }
+        assertEquals(YardMessage(R.string.error_resize_failed, "Kale"), state.message)
+    }
+
+    @Test
+    fun `a screen reader nudges the selected planting an inch`() = runTest {
+        val id = plant(1, 1, "Kale")
+        viewModel.select(id)
+        awaitState { it.selectedId == id }
+
+        viewModel.nudgeSelected(PlantingNudge.MoveRight)
+        awaitSavedArea(id, BedArea(104, 96, 96, 96))
+        viewModel.nudgeSelected(PlantingNudge.Longer)
+
+        awaitSavedArea(id, BedArea(104, 96, 96, 104))
+    }
+
+    @Test
+    fun `nudging with nothing selected does nothing`() = runTest {
+        val id = plant(1, 1, "Kale")
+
+        viewModel.nudgeSelected(PlantingNudge.MoveRight)
+
+        assertEquals(BedArea.foot(1, 1), repo.getPlanting(id)?.area)
+    }
+
+    @Test
+    fun `notes typed in the form are saved with a new planting`() = runTest {
+        awaitState { it.bed != null }
+        tapGround(0, 0)
+        awaitForm()
+        viewModel.updateCropName("Bean")
+        viewModel.updateSowing(Sowing.Sown)
+
+        viewModel.updateFormNotes("Second sowing, inoculated")
+        viewModel.save()
+
+        val state = awaitState { it.overlay == PlantingOverlay.None && it.plantings.isNotEmpty() }
+        assertEquals("Second sowing, inoculated", state.plantings.single().notes)
+    }
+
+    @Test
+    fun `the form for an existing planting starts with its notes and saves changes to them`() = runTest {
+        val id = plant(2, 1, "Kale")
+        repo.updateNotes(id, "Bolted early")
+        awaitState { it.plantingById(id)?.notes == "Bolted early" }
+        showDetailsOf(id)
+        viewModel.startEditing()
+        assertEquals("Bolted early", awaitForm().notes)
+
+        viewModel.updateFormNotes("Bolted early. Pull in July.")
+        viewModel.save()
+
+        awaitState { it.plantingById(id)?.notes == "Bolted early. Pull in July." }
+    }
+
+    @Test
+    fun `emptying the notes in the form clears them`() = runTest {
+        val id = plant(2, 1, "Kale")
+        repo.updateNotes(id, "Bolted early")
+        awaitState { it.plantingById(id)?.notes == "Bolted early" }
+        showDetailsOf(id)
+        viewModel.startEditing()
+        awaitForm()
+
+        viewModel.updateFormNotes("")
+        viewModel.save()
+
+        awaitState { it.overlay is PlantingOverlay.Details && it.plantingById(id)?.notes == null }
+    }
+
+    @Test
+    fun `notes in the form stop at the limit`() = runTest {
+        awaitState { it.bed != null }
+        tapGround(0, 0)
+        awaitForm()
+
+        viewModel.updateFormNotes("a".repeat(GardenRepository.MAX_NOTES_LENGTH + 50))
+
+        assertEquals(GardenRepository.MAX_NOTES_LENGTH, awaitForm().notes.length)
+    }
 }

@@ -39,6 +39,7 @@ fun BedRoute(
             onSowingChange = viewModel::updateSowing,
             onPlantCountChange = viewModel::updatePlantCount,
             onPlantedDateChange = viewModel::updatePlantedDate,
+            onNotesChange = viewModel::updateFormNotes,
             onPacketPick = viewModel::pickPacket,
             onNewPacketClick = viewModel::startNewPacket,
             onNewPacketClose = viewModel::closeNewPacket,
@@ -58,10 +59,13 @@ fun BedRoute(
         BedCallbacks(
             onBack = onBack,
             onTap = viewModel::tap,
+            onDrawn = viewModel::drawn,
+            onChangeArea = viewModel::changeArea,
             onSelect = viewModel::select,
             onDeselect = viewModel::deselect,
             onDetailsClick = viewModel::showDetails,
             onClearClick = viewModel::startClearingSelected,
+            onNudge = viewModel::nudgeSelected,
             onAddFirstOpen = viewModel::addFirstOpenPlanting,
             onMessageDismiss = viewModel::dismissMessage,
         )

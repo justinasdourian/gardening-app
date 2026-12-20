@@ -233,4 +233,81 @@ class BedAreasTest {
 
         assertEquals(BedArea(672, 0, 96, 96), BedAreas.toView(BedArea.foot(0, 0), turned))
     }
+
+    @Test
+    fun `a handle holds a touch near the middle of its side, even outside the area`() {
+        val area = BedArea(0, 0, 384, 384)
+
+        assertEquals(AreaEdge.Left, BedAreas.handleAt(BedPoint(0, 192), area, target = 96))
+        assertEquals(AreaEdge.Left, BedAreas.handleAt(BedPoint(-40, 200), area, target = 96))
+        assertEquals(AreaEdge.Right, BedAreas.handleAt(BedPoint(384, 192), area, target = 96))
+        assertEquals(AreaEdge.Top, BedAreas.handleAt(BedPoint(192, 0), area, target = 96))
+        assertEquals(AreaEdge.Bottom, BedAreas.handleAt(BedPoint(192, 400), area, target = 96))
+        assertNull(BedAreas.handleAt(BedPoint(192, 192), area, target = 96))
+        assertNull(BedAreas.handleAt(BedPoint(20, 20), area, target = 96))
+    }
+
+    @Test
+    fun `the middle and corners of a small planting still move it`() {
+        val small = BedArea(96, 96, 96, 96)
+
+        assertNull(BedAreas.handleAt(BedPoint(144, 144), small, target = 150))
+        assertNull(BedAreas.handleAt(BedPoint(100, 100), small, target = 150))
+        assertEquals(AreaEdge.Right, BedAreas.handleAt(BedPoint(192, 144), small, target = 150))
+    }
+
+    @Test
+    fun `the nearer handle wins where two reach the same touch`() {
+        val thin = BedArea(0, 0, 60, 60)
+
+        assertEquals(AreaEdge.Top, BedAreas.handleAt(BedPoint(30, 4), thin, target = 96))
+        assertEquals(AreaEdge.Left, BedAreas.handleAt(BedPoint(4, 30), thin, target = 96))
+    }
+
+    @Test
+    fun `a side as drawn is the matching side of the area in every turn`() {
+        val area = BedArea(24, 48, 120, 72)
+        for (turns in 0..3) {
+            val turned = Bed(1, "Bed", rowCount = 8, columnCount = 4, placement = BedPlacement(0, 0, turns))
+            val before = BedAreas.toView(area, turned)
+            for (viewEdge in AreaEdge.entries) {
+                val edge = BedAreas.toBedEdge(viewEdge, turned)
+                val inward = when (edge) {
+                    AreaEdge.Left -> area.copy(left = area.left + 16, width = area.width - 16)
+                    AreaEdge.Top -> area.copy(top = area.top + 16, height = area.height - 16)
+                    AreaEdge.Right -> area.copy(width = area.width - 16)
+                    AreaEdge.Bottom -> area.copy(height = area.height - 16)
+                }
+
+                val after = BedAreas.toView(inward, turned)
+
+                val moved = AreaEdge.entries.filter { sideOf(before, it) != sideOf(after, it) }
+                assertEquals(listOf(viewEdge), moved, "$viewEdge with $turns turns")
+            }
+        }
+    }
+
+    @Test
+    fun `a step on the bed as drawn is the same step as seen in every turn`() {
+        val area = BedArea(24, 48, 120, 72)
+        for (turns in 0..3) {
+            val turned = Bed(1, "Bed", rowCount = 8, columnCount = 4, placement = BedPlacement(0, 0, turns))
+            val step = BedAreas.toBedStep(8, 0, turned)
+            val down = BedAreas.toBedStep(0, 8, turned)
+
+            val right = BedAreas.toView(area.copy(left = area.left + step.x, top = area.top + step.y), turned)
+            val below = BedAreas.toView(area.copy(left = area.left + down.x, top = area.top + down.y), turned)
+
+            val origin = BedAreas.toView(area, turned)
+            assertEquals(origin.copy(left = origin.left + 8), right, "right, $turns turns")
+            assertEquals(origin.copy(top = origin.top + 8), below, "down, $turns turns")
+        }
+    }
+
+    private fun sideOf(area: BedArea, edge: AreaEdge) = when (edge) {
+        AreaEdge.Left -> area.left
+        AreaEdge.Top -> area.top
+        AreaEdge.Right -> area.right
+        AreaEdge.Bottom -> area.bottom
+    }
 }

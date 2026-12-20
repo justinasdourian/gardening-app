@@ -14,7 +14,7 @@ How Heirloom's copy sounds, for every string the gardener sees: screens, dialogs
 
 | Principle | Do | Don't |
 | --- | --- | --- |
-| **Talk like a friend who gardens, not like software or a textbook.** Garden words: bed, spot, packet, plant, came out, open ground. Skip location, item, entry, data, sheet, square. | Drag it to open ground. | Try a different location. |
+| **Talk like a friend who gardens, not like software or a textbook.** Garden words: bed, planting, packet, plant, came out, open ground. Skip location, item, entry, data, sheet, spot, square, area. | Drag it to open ground. | Try a different location. |
 | **Say what happened, then what to do.** One idea per sentence, about 15 words at most. An error always names the fix. | Beds can't overlap. Drag the outline to open ground, or make it smaller. | Invalid placement. |
 | **Warm, not cute.** Plain in buttons, forms and errors. One line of warmth is allowed in empty states, the welcome and first-time hints, and it comes from real garden moments, such as how a crop did. No jokes, puns, exclamation marks, apologies or praise, and no inside nods the gardener has to decode. | Every crop you put in the ground will show up here, with your notes on how it did. | Oops! Let's grow something amazing! |
 | **The garden is the gardener's.** Speak to the gardener as "you": your seeds, your garden. The app never says "we" or "I". The one exception is the "My garden" header, the name on a garden notebook's cover. | Everything you grew stays in History. | We've saved your planting history. |
@@ -26,8 +26,8 @@ How Heirloom's copy sounds, for every string the gardener sees: screens, dialogs
 | Use | Not | Why |
 | --- | --- | --- |
 | garden | yard | One word for one place, matching the tab and header. Revisit if the app grows to cover the whole landscape (trees, flowers). The code keeps `yard`. |
-| spot | square | Beds may stop being grids. The code keeps `square`. |
-| plant | sow | The app doesn't know which a crop was, and plant covers both. Add sow only if gardeners ask for it. |
+| planting | spot, square, area | A planting is one crop in one patch of a bed, of any size. Beds are no longer grids of squares. The code says `planting` and `area`. |
+| sown, planted | sow alone, transplanted, started | Sown means seed went straight into the bed. Planted means starts went in, with a count. Plant stays the everyday verb for both. |
 | came out | removed, removal date | What a gardener says about a crop. |
 
 ## Mechanics

@@ -24,6 +24,8 @@ data class PlantingForm(
     /** True once the gardener has picked one, so a later crop change no longer replaces it. */
     val isSowingTouched: Boolean = false,
     val plantCount: Int = 1,
+    /** The gardener's notes on this planting, at most [com.gardeningapp.data.GardenRepository.MAX_NOTES_LENGTH] characters. */
+    val notes: String = "",
     val cropSuggestions: List<CropSuggestion> = emptyList(),
     val varietySuggestions: List<String> = emptyList(),
     /** The crop's packets that can be planted from, plus the one this planting is already linked to. */

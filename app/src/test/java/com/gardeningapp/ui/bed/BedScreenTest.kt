@@ -2,6 +2,7 @@ package com.gardeningapp.ui.bed
 
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsActions.CustomActions
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasContentDescription
@@ -13,6 +14,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pinch
+import androidx.compose.ui.test.swipe
 import com.gardeningapp.data.BedArea
 import com.gardeningapp.data.BedPoint
 import com.gardeningapp.ui.planting.PlantingCallbacks
@@ -36,9 +38,13 @@ class BedScreenTest {
     private val plantings = YardPreviewData.state.plantings.getValue(bed.id)
     private val garlic = plantings.first { it.cropName == "Garlic" }
     private val peas = plantings.first { it.cropName == "Peas" }
+    private val kale = plantings.first { it.cropName == "Kale" }
     private val viewport = BedViewport()
     private val taps = mutableListOf<BedPoint>()
     private val selections = mutableListOf<Long>()
+    private val drawn = mutableListOf<BedArea>()
+    private val changes = mutableListOf<Triple<Long, BedArea, Boolean>>()
+    private val nudges = mutableListOf<PlantingNudge>()
     private var backs = 0
     private var closes = 0
     private var adds = 0
@@ -61,10 +67,13 @@ class BedScreenTest {
                     callbacks = BedCallbacks(
                         onBack = { backs++ },
                         onTap = { point, _, _ -> taps += point },
+                        onDrawn = { drawn += it },
+                        onChangeArea = { id, area, isResize -> changes += Triple(id, area, isResize) },
                         onSelect = { selections += it },
                         onDeselect = { closes++ },
                         onDetailsClick = {},
                         onClearClick = {},
+                        onNudge = { nudges += it },
                         onAddFirstOpen = { adds++ },
                         onMessageDismiss = {},
                     ),
@@ -239,5 +248,100 @@ class BedScreenTest {
 
         composeRule.onNodeWithText("Cancel this plan?").assertIsDisplayed()
         composeRule.onNodeWithText("Came out").assertDoesNotExist()
+    }
+
+    private fun swipeOnCanvas(from: Offset, to: Offset) {
+        composeRule.onNodeWithTag(BED_CANVAS_TAG).performTouchInput { swipe(from, to, durationMillis = 300) }
+        composeRule.waitForIdle()
+    }
+
+    @Test
+    fun `dragging across open ground draws a planting and reports it`() {
+        show(state())
+        val start = viewport.pixelsOf(BedArea.foot(4, 1)).topLeft + Offset(10f, 10f)
+
+        swipeOnCanvas(start, start + Offset(viewport.zoom * 1.5f, viewport.zoom))
+
+        val area = drawn.single()
+        assertTrue(area.width in 130..150 && area.height in 85..100, "was $area")
+        assertTrue(taps.isEmpty())
+    }
+
+    @Test
+    fun `dragging the selected planting moves it into open ground`() {
+        show(state(selectedId = kale.id))
+
+        val center = viewport.pixelsOf(kale.area).center
+
+        swipeOnCanvas(center, center + Offset(0f, viewport.zoom))
+
+        val (id, area, isResize) = changes.single()
+        assertEquals(kale.id, id)
+        assertEquals(false, isResize)
+        assertEquals(kale.area.width, area.width)
+        assertTrue(area.top in 286..290 && area.left == 0, "was $area")
+    }
+
+    @Test
+    fun `dragging a handle of the selected planting resizes it`() {
+        show(state(selectedId = kale.id))
+        val bottom = viewport.pixelsOf(kale.area).bottomCenter
+
+        swipeOnCanvas(bottom, bottom + Offset(0f, viewport.zoom / 2))
+
+        val (id, area, isResize) = changes.single()
+        assertEquals(kale.id, id)
+        assertTrue(isResize)
+        assertTrue(area.height in 140..146 && area.width == kale.area.width, "was $area")
+    }
+
+    @Test
+    fun `dragging an unselected planting does nothing`() {
+        show(state())
+        val center = viewport.pixelsOf(garlic.area).center
+
+        swipeOnCanvas(center, center + Offset(0f, viewport.zoom))
+
+        assertTrue(changes.isEmpty() && drawn.isEmpty() && taps.isEmpty())
+    }
+
+    @Test
+    fun `the selected planting offers moves and resizes to a screen reader`() {
+        show(state(selectedId = kale.id))
+
+        val node = composeRule.onNode(hasContentDescription("Kale", substring = true)).fetchSemanticsNode()
+
+        assertEquals(
+            listOf(
+                "Move up",
+                "Move down",
+                "Move left",
+                "Move right",
+                "Narrower",
+                "Wider",
+                "Shorter",
+                "Longer",
+            ),
+            node.config[CustomActions].map { it.label },
+        )
+    }
+
+    @Test
+    fun `a planting that is not selected offers no moves`() {
+        show(state())
+
+        val node = composeRule.onNode(hasContentDescription("Kale", substring = true)).fetchSemanticsNode()
+
+        assertTrue(CustomActions !in node.config)
+    }
+
+    @Test
+    fun `a screen reader action nudges the selected planting`() {
+        show(state(selectedId = kale.id))
+        val node = composeRule.onNode(hasContentDescription("Kale", substring = true)).fetchSemanticsNode()
+
+        node.config[CustomActions].first { it.label == "Wider" }.action()
+
+        assertEquals(listOf(PlantingNudge.Wider), nudges)
     }
 }

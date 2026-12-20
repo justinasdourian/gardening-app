@@ -2,6 +2,14 @@
 
 Brand name, voice, mark, palette and the look of the design system, plus how the dev build is told apart. Newest first. The engineering for the same brand is in [theme.md](theme.md). Design calls for screens are in [design.md](design.md). Other areas: [decisions index](README.md).
 
+## 2026-12-19: "Planting" and "open ground", "sown" and "planted"
+
+Planting areas replaced the grid of squares, so the words changed with it. Justin approved the strings in the [tech spec review](https://claude.ai/artifact/BKPteMohUC3ZTV3hKNxq1B).
+
+- **"Planting", not "spot".** A planting is one crop in one patch of a bed, any size. Rejected: keeping "spot", which meant a one-foot square; "area", which reads as the bed.
+- **"Sown" and "planted" name how a crop went in.** Sown means seed went straight into the bed. Planted means starts went in, with a count. "Plant" stays the everyday verb for both. This replaces the 2026-12-14 call that "plant" covers both, now that the app records the difference. Rejected: "sow" as a verb in buttons.
+- **No helper lines in the close-up or the form.** The design source's instructional lines are not built.
+
 ## 2026-12-14: App voice and core user
 
 Justin approved the [voice and copy review](https://claude.ai/artifact/KszfjAmF5CbJr5et5LaXTu) and the [core user persona](https://claude.ai/artifact/HZxCWKUt1sGyCjAtgRmtjW), written up in [voice.md](../voice.md) and [personas/](../personas/README.md).
