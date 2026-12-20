@@ -37,6 +37,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.gardeningapp.R
 import com.gardeningapp.data.Bed
+import com.gardeningapp.data.BedArea
 import com.gardeningapp.data.BedAreas
 import com.gardeningapp.data.BedPoint
 import com.gardeningapp.ui.planting.PlantingCallbacks
@@ -53,16 +54,19 @@ private const val FORM_SHARE = 0.55f
 class BedCallbacks(
     val onBack: () -> Unit,
     val onTap: (point: BedPoint, reach: Int, target: Int) -> Unit,
+    val onDrawn: (area: BedArea) -> Unit,
+    val onChangeArea: (plantingId: Long, area: BedArea, isResize: Boolean) -> Unit,
     val onSelect: (plantingId: Long) -> Unit,
     val onDeselect: () -> Unit,
     val onDetailsClick: () -> Unit,
     val onClearClick: () -> Unit,
+    val onNudge: (PlantingNudge) -> Unit,
     val onAddFirstOpen: () -> Unit,
     val onMessageDismiss: () -> Unit,
 ) {
     companion object {
         /** Does nothing. For previews and tests. */
-        val None = BedCallbacks({}, { _, _, _ -> }, {}, {}, {}, {}, {}, {})
+        val None = BedCallbacks({}, { _, _, _ -> }, {}, { _, _, _ -> }, {}, {}, {}, {}, {}, {}, {})
     }
 }
 
@@ -142,9 +146,7 @@ private fun BoxScope.BedBody(state: BedUiState, bed: Bed, viewport: BedViewport,
         selectedId = state.selectedId,
         draftArea = draft,
         viewport = viewport,
-        onTap = callbacks.onTap,
-        onSelect = callbacks.onSelect,
-        onAddFirstOpen = callbacks.onAddFirstOpen,
+        callbacks = callbacks,
     )
     if (selected != null) {
         SelectedPlantingTray(

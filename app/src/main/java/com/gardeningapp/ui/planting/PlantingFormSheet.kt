@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -23,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.gardeningapp.R
@@ -42,6 +45,9 @@ import java.time.LocalDate
 
 private val StepperWidth = 148.dp
 
+/** The notes field opens this many lines tall, so it reads as a place to write. */
+private const val NOTES_MIN_LINES = 3
+
 /** Plants open ground, or edits a planting when [PlantingForm.isEditing]. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -53,6 +59,7 @@ fun PlantingFormSheet(
     onSowingChange: (Sowing) -> Unit,
     onPlantCountChange: (Int) -> Unit,
     onPlantedDateChange: (LocalDate) -> Unit,
+    onNotesChange: (String) -> Unit,
     onPacketPick: (packetId: Long) -> Unit,
     onNewPacketClick: () -> Unit,
     onCancel: () -> Unit,
@@ -80,6 +87,7 @@ fun PlantingFormSheet(
             onSowingChange = onSowingChange,
             onPlantCountChange = onPlantCountChange,
             onPlantedDateChange = onPlantedDateChange,
+            onNotesChange = onNotesChange,
             onPacketPick = onPacketPick,
             onNewPacketClick = onNewPacketClick,
             onCancel = onCancel,
@@ -97,6 +105,7 @@ private fun PlantingFormContent(
     onSowingChange: (Sowing) -> Unit,
     onPlantCountChange: (Int) -> Unit,
     onPlantedDateChange: (LocalDate) -> Unit,
+    onNotesChange: (String) -> Unit,
     onPacketPick: (packetId: Long) -> Unit,
     onNewPacketClick: () -> Unit,
     onCancel: () -> Unit,
@@ -154,6 +163,14 @@ private fun PlantingFormContent(
                 modifier = Modifier.weight(1f),
             )
         }
+        LabeledTextField(
+            value = form.notes,
+            onValueChange = onNotesChange,
+            label = stringResource(R.string.notes_title),
+            modifier = Modifier.fillMaxWidth(),
+            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+            lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = NOTES_MIN_LINES),
+        )
         form.errorRes?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.error) }
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -216,6 +233,7 @@ private fun PlantingFormPreview() {
             onSowingChange = {},
             onPlantCountChange = {},
             onPlantedDateChange = {},
+            onNotesChange = {},
             onPacketPick = {},
             onNewPacketClick = {},
             onCancel = {},

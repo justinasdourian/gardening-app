@@ -2,6 +2,7 @@ package com.gardeningapp.ui.bed
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -14,18 +15,14 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
-import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import com.gardeningapp.R
 import com.gardeningapp.data.Bed
@@ -37,27 +34,20 @@ import com.gardeningapp.ui.components.PlantingLook
 import com.gardeningapp.ui.components.drawArrivingPlanting
 import com.gardeningapp.ui.components.drawPlanting
 import com.gardeningapp.ui.components.rememberPlantingPaint
-import com.gardeningapp.ui.planting.plantingDescription
 import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.yard.DrawnPlanting
 import com.gardeningapp.ui.yard.drawAreaOutline
 import com.gardeningapp.ui.yard.drawBedFrame
 import java.time.LocalDate
-import kotlin.math.roundToInt
 
 private val FitSideInset = 24.dp
 private val FitVerticalInset = 16.dp
 
-/** How close to a planting a touch must be to count for it: a comfortable fingertip. */
-private val TouchTarget = 48.dp
-
-/** The magnet's reach: 3 inches, in bed units, at the zoom the close-up opens with. */
-private const val MAGNET_REACH_UNITS = 24
-
 /**
- * The bed drawn big: its frame, its ground and every planting's area, with the selected one outlined and the one
- * being added shown as an outline. A tap reports [onTap] with the point in the bed, the magnet's reach and the touch
- * target, both in bed units at the current zoom. Each planting is also a node for screen readers.
+ * The bed drawn big: its frame, its ground and every planting's area, with the selected one outlined and handled and
+ * the one being added shown as an outline. A tap reports `onTap` with the point in the bed, the magnet's reach and
+ * the touch target, both in bed units at the current zoom. One finger drawing, moving or resizing reports where it
+ * ended. Each planting is also a node for screen readers, with actions for the selected one.
  */
 @Composable
 internal fun BedCanvas(
@@ -68,9 +58,7 @@ internal fun BedCanvas(
     selectedId: Long?,
     draftArea: BedArea?,
     viewport: BedViewport,
-    onTap: (point: BedPoint, reach: Int, target: Int) -> Unit,
-    onSelect: (plantingId: Long) -> Unit,
-    onAddFirstOpen: () -> Unit,
+    callbacks: BedCallbacks,
     modifier: Modifier = Modifier,
 ) {
     val density = LocalDensity.current
@@ -82,15 +70,25 @@ internal fun BedCanvas(
         }
     }
     val colors = GardenTheme.colors
+    val handleFill = MaterialTheme.colorScheme.surface
     val paint = rememberPlantingPaint()
     val motion = rememberPlantingMotion(plantings, isLoaded, today)
     val drawn = remember(plantings, today, bed) {
         plantings.map { it.id to DrawnPlanting(PlantingLook(it, today), BedAreas.toView(it.area, bed)) }
     }
-    val currentTap by rememberUpdatedState(onTap)
+    val currentCallbacks by rememberUpdatedState(callbacks)
+    val touchTargetPx = with(density) { TouchTarget.toPx() }
+    val dragContext by rememberUpdatedState(DragContext(bed, plantings, selectedId, touchTargetPx))
+    val session = remember(viewport) {
+        AreaDragSession(
+            viewport = viewport,
+            context = { dragContext },
+            onDrawn = { currentCallbacks.onDrawn(it) },
+            onChange = { id, area, isResize -> currentCallbacks.onChangeArea(id, area, isResize) },
+        )
+    }
     val openGround = stringResource(R.string.bed_open_ground)
     val addPlanting = stringResource(R.string.bed_add_planting)
-    val currentAdd by rememberUpdatedState(onAddFirstOpen)
     Box(
         modifier = modifier
             .fillMaxSize()
@@ -101,20 +99,22 @@ internal fun BedCanvas(
                 contentDescription = openGround
                 customActions = listOf(
                     CustomAccessibilityAction(addPlanting) {
-                        currentAdd()
+                        currentCallbacks.onAddFirstOpen()
                         true
                     },
                 )
             }
-            .pointerInput(viewport, bed) {
+            .pointerInput(viewport, session) {
                 detectBedGestures(
                     onTap = { pixel ->
-                        viewport.bedPointAt(pixel, bed)?.let { point ->
-                            val reach = (MAGNET_REACH_UNITS * viewport.fitZoom / viewport.zoom).roundToInt()
-                            val target = (TouchTarget.toPx() / viewport.perUnit).roundToInt()
-                            currentTap(point, reach, target)
+                        viewport.bedPointAt(pixel, dragContext.bed)?.let { point ->
+                            currentCallbacks.onTap(point, viewport.magnetReach(), viewport.unitsOf(touchTargetPx))
                         }
                     },
+                    onDragStart = session::start,
+                    onDrag = session::update,
+                    onDragEnd = session::finish,
+                    onDragCancel = session::cancel,
                     onTransform = viewport::transformBy,
                 )
             }
@@ -124,8 +124,10 @@ internal fun BedCanvas(
                 drawBedFrame(topLeft, bedSize, viewport.zoom, colors)
                 drawRect(colors.soil, topLeft, bedSize)
                 val perUnit = viewport.perUnit
+                val drag = session.drag
                 for ((id, planting) in drawn) {
-                    val view = planting.view
+                    val view = drag?.takeIf { it.plantingId == id }?.area?.let { BedAreas.toView(it, bed) }
+                        ?: planting.view
                     val at = topLeft + Offset(view.left * perUnit, view.top * perUnit)
                     val size = Size(view.width * perUnit, view.height * perUnit)
                     val arriving = motion.changes.planted?.takeIf { it.id == id }
@@ -134,44 +136,41 @@ internal fun BedCanvas(
                     } else {
                         drawPlanting(planting.look, at, size, paint)
                     }
-                    if (id == selectedId) drawAreaOutline(at, size, colors.selectedSquare)
+                    if (id == selectedId) {
+                        drawAreaOutline(at, size, colors.selectedSquare)
+                        drawSelectionHandles(Rect(at, size), handleFill, colors.selectedSquare)
+                    }
                 }
-                draftArea?.let {
+                val draft = (drag as? AreaDrag.Drawing)?.area ?: draftArea
+                draft?.let {
                     val view = BedAreas.toView(it, bed)
                     val at = topLeft + Offset(view.left * perUnit, view.top * perUnit)
-                    drawAreaOutline(at, Size(view.width * perUnit, view.height * perUnit), colors.selectedSquare)
+                    drawDraftOutline(at, Size(view.width * perUnit, view.height * perUnit), colors.selectedSquare)
                 }
             },
     ) {
         for (planting in plantings) {
-            PlantingNode(planting, bed, today, viewport) { onSelect(planting.id) }
+            PlantingNode(
+                planting = planting,
+                bed = bed,
+                today = today,
+                viewport = viewport,
+                isSelected = planting.id == selectedId,
+                onSelect = { callbacks.onSelect(planting.id) },
+                onNudge = callbacks.onNudge,
+            )
         }
+        SizeReadout(area = { session.drag?.area }, bed = bed, viewport = viewport)
         DepartingCrop(motion, viewport, viewport.size, bed)
     }
 }
 
-/** A planting's invisible node: read aloud with its size, and activated to select it. */
-@Composable
-private fun PlantingNode(planting: Planting, bed: Bed, today: LocalDate, viewport: BedViewport, onSelect: () -> Unit) {
-    val description = plantingDescription(planting, today)
-    val view = remember(planting, bed) { BedAreas.toView(planting.area, bed) }
-    Box(
-        modifier = Modifier
-            .layout { measurable, _ ->
-                val box = viewport.pixelsOf(view)
-                val width = box.width.roundToInt().coerceAtLeast(1)
-                val height = box.height.roundToInt().coerceAtLeast(1)
-                val placeable = measurable.measure(Constraints.fixed(width, height))
-                layout(width, height) { placeable.place(box.left.roundToInt(), box.top.roundToInt()) }
-            }
-            .clearAndSetSemantics {
-                contentDescription = description
-                onClick {
-                    onSelect()
-                    true
-                }
-            },
-    )
-}
+/** The planting a drag is moving or resizing, or null for one that is drawing. */
+private val AreaDrag.plantingId: Long?
+    get() = when (this) {
+        is AreaDrag.Moving -> plantingId
+        is AreaDrag.Resizing -> plantingId
+        is AreaDrag.Drawing -> null
+    }
 
 internal const val BED_CANVAS_TAG = "bedCanvas"

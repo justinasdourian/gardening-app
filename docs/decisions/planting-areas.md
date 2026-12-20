@@ -2,6 +2,18 @@
 
 The data layer behind planting areas and sowing (schema v6). Newest first. Each entry records what we decided and why, so we don't relitigate it. Other data decisions are in [data.md](data.md). Other areas: [decisions index](README.md).
 
+## 2026-12-19: Drawing, moving and resizing
+
+Implements PR 4 of the [planting areas tech spec](../in-progress/planting-areas/tech-spec.md).
+
+**The live rectangle is UI state; the repository hears only the result.** A drag shows its rectangle from `BedAreas` on every move and saves once, on lift, with `changeArea`. A failed save snaps the planting back with a message. The view model holds the new area on screen until the plantings list catches up, so a saved move never jumps back first.
+
+**A planting's handles never take its middle.** A handle reaches a 48 dp target around the middle of a side, but never further in or along than a third of the planting, so a small planting can still be moved by its middle and corners. Rejected: handles that always win, which made a one-foot planting at the fit zoom impossible to move.
+
+**A drag from an unselected planting does nothing,** and a second finger drops any drag. Rejected: dragging a planting to select and move it in one go, which made panning near plantings a gamble.
+
+**Screen-reader moves are one inch and use the same rules.** Move up, down, left and right follow the bed as drawn; Narrower, Wider, Shorter and Longer follow the size the planting reads out, in bed coordinates. Both go through `BedAreas` and `changeArea` with no magnet.
+
 ## 2026-12-18: Planting areas data layer (schema v6)
 
 Implements PR 1 of the [planting areas tech spec](../in-progress/planting-areas/tech-spec.md).

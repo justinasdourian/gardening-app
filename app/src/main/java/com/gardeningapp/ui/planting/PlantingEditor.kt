@@ -62,6 +62,7 @@ class PlantingEditor(
                 cropName = planting.cropName,
                 variety = planting.variety.orEmpty(),
                 plantCount = planting.plantCount ?: 1,
+                notes = planting.notes.orEmpty(),
                 sowing = planting.sowing,
                 isSowingTouched = true,
                 seedPacketId = planting.seedPacketId,
@@ -133,6 +134,8 @@ class PlantingEditor(
     fun updatePlantCount(plantCount: Int) = updateForm { it.copy(plantCount = plantCount.coerceAtLeast(1)) }
 
     fun updatePlantedDate(date: LocalDate) = updateForm { it.copy(plantedDate = date, errorRes = null) }
+
+    fun updateFormNotes(notes: String) = updateForm { it.copy(notes = limitNotes(notes)) }
 
     fun save() {
         val form = currentForm()?.takeIf { it.canSave } ?: return
@@ -237,10 +240,10 @@ class PlantingEditor(
                 sowing = sowing,
                 plantCount = plantCount,
                 plantedDate = form.plantedDate,
+                notes = form.notes,
                 seedPacketId = form.seedPacketId,
             )
         } else {
-            val existing = repository.getPlanting(form.editingPlantingId)
             repository.updatePlanting(
                 plantingId = form.editingPlantingId,
                 cropName = form.cropName,
@@ -248,7 +251,7 @@ class PlantingEditor(
                 sowing = sowing,
                 plantCount = plantCount,
                 plantedDate = form.plantedDate,
-                notes = existing?.notes,
+                notes = form.notes,
                 seedPacketId = form.seedPacketId,
             )
         }

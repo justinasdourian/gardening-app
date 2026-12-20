@@ -125,14 +125,22 @@ class BedViewport {
     /** The point of [bed] under [pixel] (in bed coordinates, before turning), or null off the bed. */
     fun bedPointAt(pixel: Offset, bed: Bed): BedPoint? {
         if (perUnit == 0f) return null
+        val view = viewPointAt(pixel)
+        val turned = BedAreas.toView(BedArea.bed(bed.rowCount, bed.columnCount), bed)
+        if (view.x !in turned.left until turned.right || view.y !in turned.top until turned.bottom) return null
+        return bedPointNear(pixel, bed)
+    }
+
+    /** The unit under [pixel] on the bed as drawn (turned like the map), even off the bed. */
+    fun viewPointAt(pixel: Offset): BedPoint {
         val unit = (pixel - offset) / perUnit
-        val x = floor(unit.x).toInt()
-        val y = floor(unit.y).toInt()
-        val view = BedArea(x, y, 1, 1)
-        val bedArea = BedArea.bed(bed.rowCount, bed.columnCount)
-        val turned = BedAreas.toView(bedArea, bed)
-        if (x !in turned.left until turned.right || y !in turned.top until turned.bottom) return null
-        return BedAreas.toBed(view, bed).let { BedPoint(it.left, it.top) }
+        return BedPoint(floor(unit.x).toInt(), floor(unit.y).toInt())
+    }
+
+    /** Like [bedPointAt] but also for a pixel off the bed, where the point lies outside it. For dragging. */
+    fun bedPointNear(pixel: Offset, bed: Bed): BedPoint {
+        val view = viewPointAt(pixel)
+        return BedAreas.toBed(BedArea(view.x, view.y, 1, 1), bed).let { BedPoint(it.left, it.top) }
     }
 
     private fun clamp(candidate: Offset, atZoom: Float): Offset {

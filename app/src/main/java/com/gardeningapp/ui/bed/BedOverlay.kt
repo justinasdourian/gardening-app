@@ -47,6 +47,7 @@ fun BedOverlay(state: BedUiState, callbacks: PlantingCallbacks, modifier: Modifi
             onSowingChange = callbacks.onSowingChange,
             onPlantCountChange = callbacks.onPlantCountChange,
             onPlantedDateChange = callbacks.onPlantedDateChange,
+            onNotesChange = callbacks.onNotesChange,
             onPacketPick = callbacks.onPacketPick,
             onNewPacketClick = callbacks.onNewPacketClick,
             onCancel = callbacks.onFormCancel,

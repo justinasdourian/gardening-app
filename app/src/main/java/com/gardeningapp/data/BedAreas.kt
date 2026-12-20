@@ -143,6 +143,79 @@ object BedAreas {
             ?.index
     }
 
+    /**
+     * The side of the selected [area] whose handle holds [point], or null. A handle sits at the middle of a side and
+     * reaches [target] units around it, but never further in or along than a third of the area, so the middle of a
+     * small planting still moves it. [area] and [point] are in the same space, normally the bed as drawn.
+     */
+    fun handleAt(point: BedPoint, area: BedArea, target: Int): AreaEdge? {
+        val half = target / 2
+        val acrossX = min(half, area.width / 3)
+        val acrossY = min(half, area.height / 3)
+        val midX = area.left + area.width / 2
+        val midY = area.top + area.height / 2
+        return AreaEdge.entries.filter { edge ->
+            when (edge) {
+                AreaEdge.Left -> point.x in (area.left - half)..(area.left + acrossX) && abs(point.y - midY) <= acrossY
+
+                AreaEdge.Right ->
+                    point.x in (area.right - acrossX)..(area.right + half) && abs(point.y - midY) <= acrossY
+
+                AreaEdge.Top -> point.y in (area.top - half)..(area.top + acrossY) && abs(point.x - midX) <= acrossX
+
+                AreaEdge.Bottom ->
+                    point.y in (area.bottom - acrossY)..(area.bottom + half) && abs(point.x - midX) <= acrossX
+            }
+        }.minByOrNull { edge ->
+            when (edge) {
+                AreaEdge.Left -> abs(point.x - area.left) + abs(point.y - midY)
+                AreaEdge.Right -> abs(point.x - area.right) + abs(point.y - midY)
+                AreaEdge.Top -> abs(point.x - midX) + abs(point.y - area.top)
+                AreaEdge.Bottom -> abs(point.x - midX) + abs(point.y - area.bottom)
+            }
+        }
+    }
+
+    /** Whether [point] is inside [area]. Its left and top sides count, its right and bottom don't. */
+    fun holds(area: BedArea, point: BedPoint): Boolean = area.contains(point)
+
+    /** The side of an area, in bed coordinates, that is drawn as [viewEdge] in a bed turned like [bed]. */
+    fun toBedEdge(viewEdge: AreaEdge, bed: Bed): AreaEdge = when (bed.placement.quarterTurns) {
+        0 -> viewEdge
+
+        1 -> when (viewEdge) {
+            AreaEdge.Left -> AreaEdge.Bottom
+            AreaEdge.Top -> AreaEdge.Left
+            AreaEdge.Right -> AreaEdge.Top
+            AreaEdge.Bottom -> AreaEdge.Right
+        }
+
+        2 -> when (viewEdge) {
+            AreaEdge.Left -> AreaEdge.Right
+            AreaEdge.Top -> AreaEdge.Bottom
+            AreaEdge.Right -> AreaEdge.Left
+            AreaEdge.Bottom -> AreaEdge.Top
+        }
+
+        3 -> when (viewEdge) {
+            AreaEdge.Left -> AreaEdge.Top
+            AreaEdge.Top -> AreaEdge.Right
+            AreaEdge.Right -> AreaEdge.Bottom
+            AreaEdge.Bottom -> AreaEdge.Left
+        }
+
+        else -> error("quarterTurns must be 0 to 3, was ${bed.placement.quarterTurns}")
+    }
+
+    /** A step of ([viewDx], [viewDy]) on the bed as drawn, as a step in bed coordinates. */
+    fun toBedStep(viewDx: Int, viewDy: Int, bed: Bed): BedPoint = when (bed.placement.quarterTurns) {
+        0 -> BedPoint(viewDx, viewDy)
+        1 -> BedPoint(viewDy, -viewDx)
+        2 -> BedPoint(-viewDx, -viewDy)
+        3 -> BedPoint(-viewDy, viewDx)
+        else -> error("quarterTurns must be 0 to 3, was ${bed.placement.quarterTurns}")
+    }
+
     /** [area], in bed coordinates, as it is drawn in a bed turned [bed]'s quarter turns clockwise like the map. */
     fun toView(area: BedArea, bed: Bed): BedArea {
         val width = bed.columnCount * BedArea.UNITS_PER_FOOT

@@ -6,10 +6,13 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.gardeningapp.GardenApplication
+import com.gardeningapp.R
+import com.gardeningapp.data.AreaOverlapException
 import com.gardeningapp.data.BedArea
 import com.gardeningapp.data.BedAreas
 import com.gardeningapp.data.BedPoint
 import com.gardeningapp.data.GardenRepository
+import com.gardeningapp.data.Planting
 import com.gardeningapp.data.SeedAmount
 import com.gardeningapp.data.SeedRepository
 import com.gardeningapp.data.Sowing
@@ -22,13 +25,17 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 
 /** The close-up of bed [bedId]: its plantings, the selected one, and the planting sheets over it. */
 class BedViewModel(
     private val bedId: Long,
-    repository: GardenRepository,
+    private val repository: GardenRepository,
     seeds: SeedRepository,
     private val clock: Clock,
 ) : ViewModel() {
@@ -36,6 +43,7 @@ class BedViewModel(
     private val overlay = MutableStateFlow<PlantingOverlay>(PlantingOverlay.None)
     private val selectedId = MutableStateFlow<Long?>(null)
     private val message = MutableStateFlow<YardMessage?>(null)
+    private val pendingAreas = MutableStateFlow<Map<Long, BedArea>>(emptyMap())
     private val editor = PlantingEditor(
         repository = repository,
         seeds = seeds,
@@ -56,15 +64,23 @@ class BedViewModel(
             today,
         ->
         BedUiState(isLoaded = true, bed = bed, plantings = plantings, packets = packets, today = today)
-    }
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, BedUiState(today = today.value))
 
-    val uiState: StateFlow<BedUiState> = combine(bedData, selectedId, overlay, message) {
+    val uiState: StateFlow<BedUiState> = combine(bedData, selectedId, overlay, message, pendingAreas) {
             data,
             selectedId,
             overlay,
             message,
+            pending,
         ->
-        data.copy(selectedId = selectedId, overlay = overlay, message = message)
+        data.copy(
+            plantings = data.plantings.map { planting ->
+                pending[planting.id]?.let { planting.copy(area = it) } ?: planting
+            },
+            selectedId = selectedId,
+            overlay = overlay,
+            message = message,
+        )
     }.stateIn(viewModelScope, SharingStarted.Eagerly, BedUiState(today = today.value))
 
     /** Re-reads the date, so day counts and planned plantings stay right past midnight. */
@@ -95,6 +111,47 @@ class BedViewModel(
         val bed = uiState.value.bed ?: return
         val areas = uiState.value.plantings.map { it.area }
         BedAreas.firstOpenSpot(BedArea.bed(bed.rowCount, bed.columnCount), areas)?.let(::startPlanting)
+    }
+
+    /** A finger drew [area] in open ground: the form opens to plant it. */
+    fun drawn(area: BedArea) {
+        if (overlay.value == PlantingOverlay.None) startPlanting(area)
+    }
+
+    /**
+     * Moves or resizes the planting to [area] and keeps it there on screen while it saves. If that fails the
+     * planting stays where it was, and a message says why.
+     */
+    fun changeArea(plantingId: Long, area: BedArea, isResize: Boolean) {
+        val planting = uiState.value.plantingById(plantingId) ?: return
+        pendingAreas.update { it + (plantingId to area) }
+        viewModelScope.launch {
+            try {
+                repository.changeArea(plantingId, area)
+                // The write is done; hold the new area until the list the screen shows has it, so it doesn't jump back.
+                withTimeoutOrNull(SETTLE_MILLIS) {
+                    bedData.first { data -> data.plantingById(plantingId)?.area == area }
+                }
+            } catch (e: AreaOverlapException) {
+                message.value = YardMessage(R.string.error_areas_overlap)
+            } catch (e: IllegalArgumentException) {
+                message.value = failure(isResize, planting)
+            } catch (e: IllegalStateException) {
+                message.value = failure(isResize, planting)
+            } finally {
+                pendingAreas.update { it - plantingId }
+            }
+        }
+    }
+
+    /** Does [nudge] to the selected planting, one inch at a time, for screen readers. */
+    fun nudgeSelected(nudge: PlantingNudge) {
+        val state = uiState.value
+        val bed = state.bed ?: return
+        val selected = state.selected ?: return
+        val others = state.plantings.filter { it.id != selected.id }.map { it.area }
+        val area = nudge.applyTo(selected.area, bed, others)
+        if (area != selected.area) changeArea(selected.id, area, nudge.isResize)
     }
 
     fun select(plantingId: Long) {
@@ -144,6 +201,8 @@ class BedViewModel(
 
     fun updatePlantedDate(date: LocalDate) = editor.updatePlantedDate(date)
 
+    fun updateFormNotes(notes: String) = editor.updateFormNotes(notes)
+
     fun pickPacket(packetId: Long) = editor.pickPacket(packetId)
 
     fun updateAmountLeft(amount: SeedAmount) = editor.updateAmountLeft(amount)
@@ -170,7 +229,15 @@ class BedViewModel(
         editor.startPlanting(bed.id, bed.name, area)
     }
 
+    private fun failure(isResize: Boolean, planting: Planting) = YardMessage(
+        if (isResize) R.string.error_resize_failed else R.string.error_move_failed,
+        planting.cropName,
+    )
+
     companion object {
+        /** How long a saved area is held on screen while the plantings list catches up with it. */
+        private const val SETTLE_MILLIS = 500L
+
         fun factory(bedId: Long): ViewModelProvider.Factory = viewModelFactory {
             initializer {
                 val app = checkNotNull(this[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY])
