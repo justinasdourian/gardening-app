@@ -1,6 +1,7 @@
 name: Release
 
-# Publishes a signed APK to GitHub Releases. It runs only when someone asks for it: the "Run workflow"
+# Publishes a signed APK to GitHub Releases and attaches the same release as a signed Android App Bundle
+# (heirloom-X.Y.Z.aab) for upload to Google Play. It runs only when someone asks for it: the "Run workflow"
 # button on the Actions tab, or `gh workflow run release.yml -f version=1.0.0`.
 on:
   workflow_dispatch:
@@ -46,19 +47,22 @@ jobs:
           distribution: temurin
           java-version: 21
       - uses: gradle/actions/setup-gradle@v4
-      - name: Build the signed APK
+      - name: Build the signed APK and bundle
         env:
           KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
           RELEASE_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
           RELEASE_KEYSTORE_FILE: ${{ runner.temp }}/release.keystore
         run: |
           echo "$KEYSTORE_BASE64" | base64 --decode > "$RELEASE_KEYSTORE_FILE"
-          ./gradlew assembleRelease -PappVersion="$VERSION"
+          ./gradlew assembleRelease bundleRelease -PappVersion="$VERSION"
           rm "$RELEASE_KEYSTORE_FILE"
       - name: Publish the release
         run: |
           apk="heirloom-$VERSION.apk"
           cp app/build/outputs/apk/release/app-release.apk "$apk"
           "$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)/apksigner" verify --print-certs "$apk"
-          gh release create "v$VERSION" "$apk" --target "$GITHUB_SHA" --title "Heirloom $VERSION" \
+          bundle="heirloom-$VERSION.aab"
+          cp app/build/outputs/bundle/release/app-release.aab "$bundle"
+          jarsigner -verify "$bundle"
+          gh release create "v$VERSION" "$apk" "$bundle" --target "$GITHUB_SHA" --title "Heirloom $VERSION" \
             --generate-notes --notes "Download the APK below on an Android phone (Android 8 or later) and open it to install."
