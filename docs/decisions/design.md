@@ -2,7 +2,20 @@
 
 Newest first. The designer records each approved design call here, with what was rejected and why, so later designs build on it instead of reopening it. This file holds the seed features' calls; calls for the garden map, screens and restyle live in [design-garden.md](design-garden.md). Brand identity and the look of the design system live in [identity.md](identity.md). Engineering decisions live in the other files in this folder, listed in the [index](README.md).
 
+## 2026-12-21: Planting areas, after the phone check
+
+Justin approved the revised [planting areas design](../in-progress/planting-areas/design/Main.dc.html) ([canvas](https://claude.ai/artifact/U47AWkmAxq2MLTkK1iSaHN)) on 2026-12-21. It replaces the close-up and the parts of the 2026-12-18 entry that conflict with it.
+
+- **One zoomable map, no close-up.** The garden map zooms from the whole garden to one foot across the screen. One finger pans, two fingers pinch. Zoomed out until a foot is under about 28 dp, a tap on a bed zooms to it. Tapping a bed's name zooms to the bed, and holding the name opens bed editing. Rejected: the close-up screen, which hid planting behind a step she had to discover.
+- **The area comes before the form.** A tap on open ground drops a 1-foot planting with its four handles showing and a "New planting" tray (Cancel, Next). Next opens the form, and Cancel in the form goes back to the area. Rejected: drag to draw, because one finger now pans.
+- **Moving lifts.** Tap a planting to select it, or hold it to pick it up. A lifted planting follows the finger over other plantings and into any bed, the map scrolls near the screen edge, and it drops only where it fits. Otherwise it slides back to a dashed outline of where it started. Resizing still stops at neighbors. Rejected: moves that needed a clear path.
+- **The label beats the icon.** Plants shrink to dots before the label is dropped. Labels run across only: crop and variety on one line, else variety on a second line, a long variety ends in "…", and the crop is never cut. Too narrow for the crop's name, a planting shows its icon until she zooms in. Rejected: vertical labels (busy) and labels fitted one planting at a time.
+- **Plants and seed dots.** Plant cells stretch to fill the area, so plants spread to its ends. Seed dots sit at fixed spots in the bed at one density, so resizing never stretches them, and fewer show when zoomed out.
+- **Crop list.** The crop field lists all her crops, scrolls (five and a half rows show), and filters on the start of any word.
+
 ## 2026-12-18: Planting areas
+
+Superseded in part by the 2026-12-21 entry above.
 
 Justin approved the [planting areas design](../in-progress/planting-areas/design/Main.dc.html) ([canvas](https://claude.ai/artifact/U47AWkmAxq2MLTkK1iSaHN)) on 2026-12-18.
 
