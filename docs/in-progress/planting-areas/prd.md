@@ -34,7 +34,7 @@ Tess has 5 beds, about 100 square feet, in zone 7, with a spring and a fall plan
 
 **Changing an area.** Tess can change an area after planting it, because gardens change mid-season: a patch gets thinned, half the radishes come out, a squash spreads. She drags an edge to make an area smaller or bigger. It stays one planting with its original planted date, and History shows it once, when it is finally cleared.
 
-**Design.** Approved by Justin on 2026-12-18: [Planting areas design](https://claude.ai/artifact/U47AWkmAxq2MLTkK1iSaHN). Tapping a bed opens it in a close-up view where she draws plantings and moves or resizes them within the bed. Each planting links to at most one seed packet.
+**Design.** Approved by Justin on 2026-12-18 and revised after the phone check on 2026-12-21: [Planting areas design](https://claude.ai/artifact/U47AWkmAxq2MLTkK1iSaHN). She plants on the garden map itself, zooming in as far as she likes: a tap drops a 1-foot planting she sizes with its handles before the form, and a planting she picks up can move anywhere it fits, in any bed. Each planting links to at most one seed packet.
 
 ## Existing plantings and History
 
