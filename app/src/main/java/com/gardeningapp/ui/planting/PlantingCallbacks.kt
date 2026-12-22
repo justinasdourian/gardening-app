@@ -34,6 +34,33 @@ data class PlantingCallbacks(
     val onAmountLeftSave: () -> Unit,
 ) {
     companion object {
+        /** What the planting sheets ask of [editor]. Clearing differs between screens, so [onClearClick] is theirs. */
+        fun of(editor: PlantingEditor, onClearClick: () -> Unit) = PlantingCallbacks(
+            onDismiss = editor::dismiss,
+            onEditClick = editor::startEditing,
+            onClearClick = onClearClick,
+            onNotesClick = editor::startEditingNotes,
+            onCropNameChange = editor::updateCropName,
+            onVarietyChange = editor::updateVariety,
+            onSowingChange = editor::updateSowing,
+            onPlantCountChange = editor::updatePlantCount,
+            onPlantedDateChange = editor::updatePlantedDate,
+            onNotesChange = editor::updateFormNotes,
+            onPacketPick = editor::pickPacket,
+            onNewPacketClick = editor::startNewPacket,
+            onNewPacketClose = editor::closeNewPacket,
+            onNewPacketSaved = editor::addNewPacket,
+            onFormCancel = editor::cancelForm,
+            onSave = editor::save,
+            onRemovedDateChange = editor::updateRemovedDate,
+            onClearNotesChange = editor::updateClearNotes,
+            onClearNotesLeave = editor::saveClearNotes,
+            onClearCancel = editor::cancelClearing,
+            onClearConfirm = editor::confirmClear,
+            onAmountLeftChange = editor::updateAmountLeft,
+            onAmountLeftSave = editor::saveAmountLeft,
+        )
+
         /** Does nothing. For previews and tests. */
         val None = PlantingCallbacks(
             onDismiss = {},

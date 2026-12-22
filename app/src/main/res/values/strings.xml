@@ -547,6 +547,14 @@
         <item quantity="one">Every week</item>
         <item quantity="other">Every %1$d weeks</item>
     </plurals>
+    <plurals name="reminder_every_n_days_inline">
+        <item quantity="one">every day</item>
+        <item quantity="other">every %1$d days</item>
+    </plurals>
+    <plurals name="reminder_every_n_weeks_inline">
+        <item quantity="one">every week</item>
+        <item quantity="other">every %1$d weeks</item>
+    </plurals>
     <string name="reminder_last_done">Last done</string>
     <string name="reminder_skip">Skip this one</string>
     <string name="reminder_mark_done">Mark done</string>
@@ -602,4 +610,100 @@
         <item quantity="other">The plan for %1$s in %2$s will be canceled, along with %3$d reminders.</item>
     </plurals>
     <string name="cancel_plan_body_none">The plan for %1$s in %2$s will be canceled.</string>
+    <string name="tab_todo">To do</string>
+
+    <!-- Garden bar -->
+    <plurals name="todo_bar_this_week">
+        <item quantity="one">%1$d this week</item>
+        <item quantity="other">%1$d this week</item>
+    </plurals>
+    <string name="todo_bar_next">Next</string>
+    <string name="todo_bar_line">%1$s · %2$s</string>
+    <string name="todo_bar_may_be_ready">%1$s may be ready</string>
+    <string name="todo_bar_action">%1$s %2$s</string>
+    <string name="todo_bar_action_custom">%1$s · %2$s</string>
+    <plurals name="a11y_todo_bar_this_week">
+        <item quantity="one">%1$d reminder this week. Next: %2$s.</item>
+        <item quantity="other">%1$d reminders this week. Next: %2$s.</item>
+    </plurals>
+    <string name="a11y_todo_bar_next">Next reminder: %1$s.</string>
+    <string name="a11y_todo_bar_line">%1$s, %2$s</string>
+    <string name="a11y_todo_bar_open">Open To do</string>
+
+    <!-- To do -->
+    <string name="todo_list">List</string>
+    <string name="todo_calendar">Calendar</string>
+    <string name="todo_section_earlier">Earlier</string>
+    <string name="todo_section_this_week">This week</string>
+    <string name="todo_section_next_week">Next week</string>
+    <string name="todo_section_later_in">Later in %1$s</string>
+    <string name="todo_clear_reminders">Clear reminders</string>
+    <string name="todo_row_may_be_ready">May be ready · %1$s</string>
+    <string name="todo_row_repeats">%1$s · Repeats %2$s</string>
+    <plurals name="todo_group_title">
+        <item quantity="one">%1$s %2$d planting</item>
+        <item quantity="other">%1$s %2$d plantings</item>
+    </plurals>
+    <plurals name="todo_group_title_plant">
+        <item quantity="one">Plant %1$d crop</item>
+        <item quantity="other">Plant %1$d crops</item>
+    </plurals>
+    <plurals name="todo_group_title_custom">
+        <item quantity="one">%1$s · %2$d planting</item>
+        <item quantity="other">%1$s · %2$d plantings</item>
+    </plurals>
+    <string name="todo_group_two">%1$s and %2$s</string>
+    <plurals name="todo_group_more">
+        <item quantity="one">%1$s and %2$d more</item>
+        <item quantity="other">%1$s and %2$d more</item>
+    </plurals>
+    <plurals name="todo_mark_n_done">
+        <item quantity="one">Mark %1$d done</item>
+        <item quantity="other">Mark %1$d done</item>
+    </plurals>
+    <plurals name="todo_mark_n_planted">
+        <item quantity="one">Mark %1$d planted</item>
+        <item quantity="other">Mark %1$d planted</item>
+    </plurals>
+    <plurals name="todo_start_n_harvests">
+        <item quantity="one">Start %1$d harvest</item>
+        <item quantity="other">Start %1$d harvests</item>
+    </plurals>
+    <string name="todo_see_planting">See planting</string>
+    <string name="a11y_todo_see">See %1$s</string>
+    <string name="todo_no_harvest_date">Add a harvest date for %1$s</string>
+    <string name="todo_empty">Reminders to plant, thin and harvest will appear here after you add a planting.</string>
+    <string name="todo_empty_action">Go to garden</string>
+    <string name="todo_empty_no_reminders">No reminders right now. To add one, open a planting.</string>
+    <string name="todo_calendar_empty_day">No reminders this day.</string>
+    <plurals name="a11y_todo_day_reminders">
+        <item quantity="one">%1$s, %2$d reminder</item>
+        <item quantity="other">%1$s, %2$d reminders</item>
+    </plurals>
+    <string name="a11y_todo_day_none">%1$s, no reminders</string>
+    <string name="a11y_todo_group_planting">%1$s in %2$s</string>
+    <string name="a11y_todo_group_show">Show plantings</string>
+    <string name="a11y_todo_group_hide">Hide plantings</string>
+    <string name="a11y_todo_row_button">%1$s: %2$s</string>
+    <string name="reminder_message_cleared">Earlier reminders cleared.</string>
+    <plurals name="reminder_message_n_planted">
+        <item quantity="one">%1$d crop planted.</item>
+        <item quantity="other">%1$d crops planted.</item>
+    </plurals>
+    <plurals name="reminder_message_n_harvests">
+        <item quantity="one">%1$d harvest started.</item>
+        <item quantity="other">%1$d harvests started.</item>
+    </plurals>
+    <plurals name="reminder_message_n_thinned">
+        <item quantity="one">%1$d planting thinned.</item>
+        <item quantity="other">%1$d plantings thinned.</item>
+    </plurals>
+    <plurals name="reminder_message_n_fertilized">
+        <item quantity="one">%1$d planting fertilized.</item>
+        <item quantity="other">%1$d plantings fertilized.</item>
+    </plurals>
+    <plurals name="reminder_message_n_custom_done">
+        <item quantity="one">%1$s marked done for %2$d planting.</item>
+        <item quantity="other">%1$s marked done for %2$d plantings.</item>
+    </plurals>
 </resources>

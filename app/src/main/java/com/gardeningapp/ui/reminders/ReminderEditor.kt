@@ -45,11 +45,14 @@ class ReminderEditor(
         message.compareAndSet(shown, null)
     }
 
-    /** A tap on a reminder in a planting's list: a finished one asks which day, the rest open the edit sheet. */
-    fun open(reminderId: Long) {
+    /**
+     * A tap on a reminder: a finished one asks which day, the rest open the edit sheet. [offersFinish] is false from To
+     * do, where the line has its own button for that.
+     */
+    fun open(reminderId: Long, offersFinish: Boolean = true) {
         val reminder = book().byId(reminderId) ?: return
         val done = reminder.lastDoneDate
-        if (reminder.isFinished && done != null) pickDoneDay(reminder, done) else edit(reminder)
+        if (reminder.isFinished && done != null) pickDoneDay(reminder, done) else edit(reminder, offersFinish)
     }
 
     fun add(plantingId: Long) {
@@ -115,6 +118,38 @@ class ReminderEditor(
         if (due != null && due < today()) askDay(reminderId, isCalendarShown = false) else finishOn(reminderId, today())
     }
 
+    /** Marks a group line's reminders done together: today, or asking which day when their date has passed. */
+    fun finishAll(reminderIds: List<Long>) {
+        if (reminderIds.size == 1) return finish(reminderIds.single())
+        val reminder = reminderIds.firstOrNull()?.let { book().byId(it) } ?: return
+        val planting = plantingAt(reminder.plantingId) ?: return
+        val due = ReminderSchedule.dueOn(reminder, planting, today())
+        if (due == null || due >= today()) return finishAllOn(reminderIds, today())
+        sheet.value = ReminderSheet.PickDay(
+            plantingId = reminder.plantingId,
+            reminderId = reminder.id,
+            kind = DayKind.Finish,
+            month = YearMonth.from(today()),
+            isCalendarShown = false,
+            groupIds = reminderIds,
+        )
+    }
+
+    private fun finishAllOn(reminderIds: List<Long>, day: LocalDate) {
+        val first = reminderIds.firstOrNull()?.let { book().byId(it) } ?: return
+        attempt {
+            val undo = reminders.markDone(reminderIds, day, today())
+            dismiss()
+            message.value = groupDoneMessage(first, reminderIds.size, undo)
+        }
+    }
+
+    /** Empties Earlier in To do. Nothing is marked done. */
+    fun clearEarlier() = attempt {
+        val undo = reminders.clearEarlier(today())
+        message.value = Message(R.string.reminder_message_cleared, undo = undo)
+    }
+
     fun askDay(reminderId: Long, isCalendarShown: Boolean) {
         val reminder = book().byId(reminderId) ?: return
         val month = YearMonth.from(today())
@@ -153,8 +188,14 @@ class ReminderEditor(
         val picker = sheet.value as? ReminderSheet.PickDay ?: return
         val reminderId = picker.reminderId
         when (picker.kind) {
-            DayKind.Finish -> finishOn(reminderId ?: return, day)
+            DayKind.Finish -> if (picker.groupIds.isEmpty()) {
+                finishOn(reminderId ?: return, day)
+            } else {
+                finishAllOn(picker.groupIds, day)
+            }
+
             DayKind.Correct -> correctDoneDay(reminderId ?: return, day)
+
             DayKind.HarvestStart -> setHarvestStart(picker.plantingId, day)
         }
     }
@@ -188,7 +229,11 @@ class ReminderEditor(
     }
 
     fun askDelete() {
-        val reminder = currentForm()?.original ?: return
+        askDelete(currentForm()?.original?.id ?: return)
+    }
+
+    fun askDelete(reminderId: Long) {
+        val reminder = book().byId(reminderId) ?: return
         sheet.value = ReminderSheet.ConfirmDelete(reminder.plantingId, reminder.id)
     }
 
@@ -220,9 +265,11 @@ class ReminderEditor(
         }
     }
 
-    private fun edit(reminder: Reminder) {
+    private fun edit(reminder: Reminder, offersFinish: Boolean = true) {
         val planting = plantingAt(reminder.plantingId) ?: return
-        openForm(planting, reminder.type) { EditReminderForm.editing(reminder, planting, today(), it) }
+        openForm(planting, reminder.type) {
+            EditReminderForm.editing(reminder, planting, today(), it).copy(offersFinish = offersFinish)
+        }
     }
 
     /** Looks up how long it took last time before showing the sheet. */

@@ -61,7 +61,11 @@ fun MessageHost(
 @Composable
 private fun messageText(message: Message, today: LocalDate): String {
     val args = message.args.map { argText(it, today) }
-    return stringResource(message.textRes, *args.toTypedArray())
+    return if (message.pluralsRes != 0) {
+        pluralStringResource(message.pluralsRes, message.quantity, *args.toTypedArray())
+    } else {
+        stringResource(message.textRes, *args.toTypedArray())
+    }
 }
 
 @Composable

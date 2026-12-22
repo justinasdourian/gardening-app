@@ -15,13 +15,14 @@ import com.gardeningapp.ui.reminders.ReminderCallbacks
 /**
  * The Garden tab's map, wired to its view model. [onTabBarHiddenChange] says when a tray for a bed or a planting is
  * open, and [onLoad] that the yard has been read from the database. [welcomeStart] says when the first-launch welcome
- * plays.
+ * plays, and [onOpenTodo] is a tap on the next reminder's bar.
  */
 @Composable
 fun YardRoute(
     onTabBarHiddenChange: (Boolean) -> Unit,
     onLoad: () -> Unit,
     welcomeStart: WelcomeStart,
+    onOpenTodo: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: YardViewModel = viewModel(factory = YardViewModel.Factory),
 ) {
@@ -63,8 +64,12 @@ fun YardRoute(
         )
     }
     val plantingCallbacks = remember(viewModel) { plantingMapCallbacks(viewModel) }
-    val sheetCallbacks = remember(viewModel) { plantingSheetCallbacks(viewModel) }
-    val reminderCallbacks = remember(viewModel) { reminderCallbacks(viewModel) }
+    val sheetCallbacks = remember(viewModel) {
+        PlantingCallbacks.of(viewModel.editor, onClearClick = viewModel.selection::startClearing)
+    }
+    val reminderCallbacks = remember(viewModel) {
+        ReminderCallbacks.of(viewModel.reminders, onCancelPlan = viewModel.editor::startCancelingPlan)
+    }
     YardScreen(
         state = state,
         onMessageDismiss = viewModel.reminders::dismissMessage,
@@ -76,6 +81,7 @@ fun YardRoute(
         reminderCallbacks = reminderCallbacks,
         modifier = modifier,
         welcomeStart = welcomeStart,
+        onOpenTodo = onOpenTodo,
     )
 }
 
@@ -95,62 +101,3 @@ private fun plantingMapCallbacks(viewModel: YardViewModel) = PlantingMapCallback
     onDetailsClick = viewModel.selection::showDetails,
     onClearClick = viewModel.selection::startClearing,
 )
-
-private fun plantingSheetCallbacks(viewModel: YardViewModel): PlantingCallbacks {
-    val editor = viewModel.editor
-    return PlantingCallbacks(
-        onDismiss = editor::dismiss,
-        onEditClick = editor::startEditing,
-        onClearClick = viewModel.selection::startClearing,
-        onNotesClick = editor::startEditingNotes,
-        onCropNameChange = editor::updateCropName,
-        onVarietyChange = editor::updateVariety,
-        onSowingChange = editor::updateSowing,
-        onPlantCountChange = editor::updatePlantCount,
-        onPlantedDateChange = editor::updatePlantedDate,
-        onNotesChange = editor::updateFormNotes,
-        onPacketPick = editor::pickPacket,
-        onNewPacketClick = editor::startNewPacket,
-        onNewPacketClose = editor::closeNewPacket,
-        onNewPacketSaved = editor::addNewPacket,
-        onFormCancel = editor::cancelForm,
-        onSave = editor::save,
-        onRemovedDateChange = editor::updateRemovedDate,
-        onClearNotesChange = editor::updateClearNotes,
-        onClearNotesLeave = editor::saveClearNotes,
-        onClearCancel = editor::cancelClearing,
-        onClearConfirm = editor::confirmClear,
-        onAmountLeftChange = editor::updateAmountLeft,
-        onAmountLeftSave = editor::saveAmountLeft,
-    )
-}
-
-private fun reminderCallbacks(viewModel: YardViewModel): ReminderCallbacks {
-    val reminders = viewModel.reminders
-    return ReminderCallbacks(
-        onDismiss = reminders::dismiss,
-        onOpen = reminders::open,
-        onFinish = reminders::finish,
-        onPlantedOnPlan = reminders::finishOn,
-        onAnotherDay = { reminders.askDay(it, isCalendarShown = true) },
-        onHarvestStartClick = reminders::showHarvestStart,
-        onAdd = reminders::add,
-        onAddType = reminders::addType,
-        onAddCustom = reminders::addCustom,
-        onFormChange = reminders::change,
-        onSave = reminders::save,
-        onLastDoneClick = reminders::showLastDone,
-        onSkip = reminders::skip,
-        onDeleteClick = reminders::askDelete,
-        onDeleteConfirm = reminders::confirmDelete,
-        onCancelPlanClick = {
-            reminders.dismiss()
-            viewModel.editor.startCancelingPlan(it)
-        },
-        onPickDay = reminders::pickDay,
-        onShowCalendar = reminders::showCalendar,
-        onMonthChange = reminders::changeMonth,
-        onMarkNotDone = reminders::markNotDone,
-        onNotifyChange = reminders::setNotifying,
-    )
-}

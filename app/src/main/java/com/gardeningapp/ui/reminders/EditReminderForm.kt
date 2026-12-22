@@ -50,6 +50,8 @@ data class EditReminderForm(
     val isRepeatOpen: Boolean = false,
     /** Days after planting she took last time, or null. */
     val lastTime: Int? = null,
+    /** False when opened from To do, whose row already has the button to finish it. */
+    val offersFinish: Boolean = true,
     val isSaving: Boolean = false,
 ) {
     /** A planned crop's dates aren't known, so everything but Plant is timing after planting. */
@@ -85,7 +87,7 @@ data class EditReminderForm(
 
     val canSkip: Boolean get() = !isRelative && original?.everyDays != null
 
-    val canFinish: Boolean get() = !isRelative && originalDate != null
+    val canFinish: Boolean get() = offersFinish && !isRelative && originalDate != null
 
     val canDelete: Boolean get() = original != null && type != ReminderType.Harvest
 

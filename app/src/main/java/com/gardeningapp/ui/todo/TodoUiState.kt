@@ -1,0 +1,47 @@
+package com.gardeningapp.ui.todo
+
+import com.gardeningapp.data.Bed
+import com.gardeningapp.data.Planting
+import com.gardeningapp.data.SeedPacket
+import com.gardeningapp.ui.components.CalendarMark
+import com.gardeningapp.ui.components.Message
+import com.gardeningapp.ui.planting.PlantingOverlay
+import com.gardeningapp.ui.reminders.ReminderBook
+import com.gardeningapp.ui.reminders.ReminderSheet
+import java.time.LocalDate
+import java.time.YearMonth
+
+enum class TodoView { List, Calendar }
+
+/** A growing planting with no harvest date yet. */
+data class UndatedHarvest(val reminderId: Long, val name: String)
+
+data class TodoUiState(
+    /** False until the first read of the database finishes, so a full To do never flashes as empty. */
+    val isLoaded: Boolean = false,
+    val today: LocalDate,
+    val view: TodoView = TodoView.List,
+    val hasPlantings: Boolean = false,
+    val sections: List<TodoSection> = emptyList(),
+    val undated: List<UndatedHarvest> = emptyList(),
+    /** The month and day the calendar shows. */
+    val month: YearMonth = YearMonth.from(today),
+    val day: LocalDate = today,
+    val marks: Map<LocalDate, List<CalendarMark>> = emptyMap(),
+    val dayLines: List<TodoLine> = emptyList(),
+    /** The line whose actions are showing, by [TodoLine.key]. */
+    val openKey: String? = null,
+    /** Reminders unticked on the open group line. */
+    val unticked: Set<Long> = emptySet(),
+    val message: Message? = null,
+    val plantings: List<Planting> = emptyList(),
+    val beds: List<Bed> = emptyList(),
+    val packets: Map<Long, SeedPacket> = emptyMap(),
+    val reminderBook: ReminderBook = ReminderBook(),
+    val plantingOverlay: PlantingOverlay = PlantingOverlay.None,
+    val reminderSheet: ReminderSheet = ReminderSheet.None,
+) {
+    fun plantingById(id: Long): Planting? = plantings.firstOrNull { it.id == id }
+
+    fun bedById(id: Long): Bed? = beds.firstOrNull { it.id == id }
+}

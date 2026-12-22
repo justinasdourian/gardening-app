@@ -79,9 +79,12 @@ class PlantingEditor(
     }
 
     /** Asks to cancel the plan of [plantingId], wherever she asked from. */
-    fun startCancelingPlan(plantingId: Long) {
+    fun startCancelingPlan(plantingId: Long, returnsToDetails: Boolean = true) {
         showDetails(plantingId)
         startClearing()
+        overlay.update {
+            if (it is PlantingOverlay.Clear) it.copy(returnsToDetails = returnsToDetails) else it
+        }
     }
 
     /** Opens the details of [plantingId]. */
@@ -235,7 +238,11 @@ class PlantingEditor(
     fun cancelClearing() {
         val clear = overlay.value as? PlantingOverlay.Clear ?: return
         saveClearNotes()
-        overlay.value = PlantingOverlay.Details(clear.plantingId)
+        overlay.value = if (clear.returnsToDetails) {
+            PlantingOverlay.Details(clear.plantingId)
+        } else {
+            PlantingOverlay.None
+        }
     }
 
     fun updateRemovedDate(date: LocalDate) {

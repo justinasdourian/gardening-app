@@ -31,6 +31,34 @@ data class ReminderCallbacks(
     val onNotifyChange: (plantingId: Long, isNotifying: Boolean) -> Unit,
 ) {
     companion object {
+        /** What the reminder sheets ask of [reminders]. [onCancelPlan] opens the dialog over the planting. */
+        fun of(reminders: ReminderEditor, onCancelPlan: (plantingId: Long) -> Unit) = ReminderCallbacks(
+            onDismiss = reminders::dismiss,
+            onOpen = { reminders.open(it) },
+            onFinish = reminders::finish,
+            onPlantedOnPlan = reminders::finishOn,
+            onAnotherDay = { reminders.askDay(it, isCalendarShown = true) },
+            onHarvestStartClick = reminders::showHarvestStart,
+            onAdd = reminders::add,
+            onAddType = reminders::addType,
+            onAddCustom = reminders::addCustom,
+            onFormChange = reminders::change,
+            onSave = reminders::save,
+            onLastDoneClick = reminders::showLastDone,
+            onSkip = reminders::skip,
+            onDeleteClick = reminders::askDelete,
+            onDeleteConfirm = reminders::confirmDelete,
+            onCancelPlanClick = {
+                reminders.dismiss()
+                onCancelPlan(it)
+            },
+            onPickDay = reminders::pickDay,
+            onShowCalendar = reminders::showCalendar,
+            onMonthChange = reminders::changeMonth,
+            onMarkNotDone = reminders::markNotDone,
+            onNotifyChange = reminders::setNotifying,
+        )
+
         /** Does nothing. For previews and tests. */
         val None = ReminderCallbacks(
             onDismiss = {},
