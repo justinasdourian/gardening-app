@@ -4,6 +4,39 @@
 
 A personal Android app for tracking a home garden. Lay out your beds on a map of your yard, then plant, plan and keep notes on every planting.
 
+## A look around
+
+<p align="center"><img src="docs/media/walkthrough.webp" alt="Walkthrough: zooming into a bed, adding and sizing a planting, moving one to another bed, then details, seeds and history" width="320"></p>
+
+<table>
+  <tr>
+    <td><img src="docs/media/garden.webp" alt="Map of five beds with their plantings" width="200"></td>
+    <td><img src="docs/media/new-planting.webp" alt="A new planting being sized inside a bed" width="200"></td>
+    <td><img src="docs/media/planting-form.webp" alt="Form with crop, seed packet, variety and date" width="200"></td>
+    <td><img src="docs/media/move-planting.webp" alt="A planting being dragged into another bed" width="200"></td>
+  </tr>
+  <tr>
+    <td align="center">Your whole garden</td>
+    <td align="center">Size a planting</td>
+    <td align="center">Say what's going in</td>
+    <td align="center">Move it between beds</td>
+  </tr>
+  <tr>
+    <td><img src="docs/media/planting-details.webp" alt="Tomato details with its ready date and notes" width="200"></td>
+    <td><img src="docs/media/seeds.webp" alt="Seed packets grouped by crop" width="200"></td>
+    <td><img src="docs/media/packet-scan.webp" alt="Packet form filled in from photos" width="200"></td>
+    <td><img src="docs/media/history.webp" alt="Past and current plantings by year" width="200"></td>
+  </tr>
+  <tr>
+    <td align="center">See when it's ready</td>
+    <td align="center">Your seeds</td>
+    <td align="center">Scan a packet</td>
+    <td align="center">History</td>
+  </tr>
+</table>
+
+The garden and seed packets shown are made-up samples.
+
 ## Download
 
 Get the APK from the [latest release](https://github.com/justinasdourian/gardening-app/releases/latest), open it on an Android phone (Android 8 or later) and allow the install when asked. New releases install over old ones and keep your garden.

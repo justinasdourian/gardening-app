@@ -13,6 +13,7 @@ Load only what the task needs. Sizes are approximate, so you can judge the cost 
 | [design-system.md](design-system.md) | Heirloom colors, type, icons, components, brand rules (9 KB) | Any UI or brand work |
 | [backlog.md](backlog.md) | Ideas out of scope for now, synced from the backlog doc (4 KB) | Planning the next feature |
 | [brand/heirloom/](brand/heirloom/) | Master SVGs: mark, wordmark, packet, launcher preview | Brand surfaces, README, store art |
+| [media/](media/) | README screenshots and walkthrough, shot from the app with sample data | Updating the README images |
 
 ## Decisions
 
