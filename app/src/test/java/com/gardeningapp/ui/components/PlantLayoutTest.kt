@@ -79,4 +79,14 @@ class PlantLayoutTest {
     fun `a planting with no plants is not laid out`() {
         assertFailsWith<IllegalArgumentException> { PlantLayout.of(count = 0, width = 10f, height = 10f) }
     }
+
+    @Test
+    fun `the middle plant of a row of four is one of the inner two, not the area's center`() {
+        val layout = PlantLayout.of(count = 4, width = 400f, height = 100f)
+
+        val middle = layout.middleIndex(width = 400f, height = 100f)
+
+        assertEquals(1, middle)
+        assertEquals(PlantCenter(150f, 50f), layout.centers[middle])
+    }
 }

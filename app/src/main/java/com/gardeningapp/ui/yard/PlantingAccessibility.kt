@@ -25,7 +25,7 @@ private const val STEP = 8
 
 /**
  * What a screen reader can do to the selected planting instead of dragging it: move it a step as the bed is drawn, or
- * make it narrower, wider, shorter or longer by a step. Sizes are in bed coordinates, like the size it reads out.
+ * make it narrower, wider, shorter or longer by a step. Both follow the bed as drawn, like the size it reads out.
  */
 enum class PlantingNudge(@StringRes val labelRes: Int) {
     MoveUp(R.string.closeup_move_up),
@@ -42,30 +42,33 @@ enum class PlantingNudge(@StringRes val labelRes: Int) {
 
     /** [area] after this step in [bed], held back by the bed's edge and the [others]; unchanged when it can't go. */
     fun applyTo(area: BedArea, bed: Bed, others: List<BedArea>): BedArea {
-        if (isMove) return moved(area, bed, others)
-        val whole = BedArea.bed(bed.rowCount, bed.columnCount)
-        val (edge, to) = when (this) {
-            Narrower -> AreaEdge.Right to area.right - STEP
-            Wider -> AreaEdge.Right to area.right + STEP
-            Shorter -> AreaEdge.Bottom to area.bottom - STEP
-            Longer -> AreaEdge.Bottom to area.bottom + STEP
-            MoveUp, MoveDown, MoveLeft, MoveRight -> error("$this is a move, not a resize")
-        }
-        return BedAreas.resize(area, edge, to, whole, others, reach = 0)
+        val shown = BedAreas.toView(area, bed)
+        val neighbors = others.map { BedAreas.toView(it, bed) }
+        val after = if (isMove) moved(shown, bed, neighbors) else resized(shown, bed, neighbors)
+        return if (after == shown) area else BedAreas.toBed(after, bed)
     }
 
     /** One step as the bed is drawn, unchanged where it wouldn't fit. */
-    private fun moved(area: BedArea, bed: Bed, others: List<BedArea>): BedArea {
-        val shown = BedAreas.toView(area, bed)
+    private fun moved(shown: BedArea, bed: Bed, neighbors: List<BedArea>): BedArea {
         val to = when (this) {
             MoveUp -> BedPoint(shown.left, shown.top - STEP)
             MoveDown -> BedPoint(shown.left, shown.top + STEP)
             MoveLeft -> BedPoint(shown.left - STEP, shown.top)
             else -> BedPoint(shown.left + STEP, shown.top)
         }
-        val neighbors = others.map { BedAreas.toView(it, bed) }
         val lifted = BedAreas.lift(shown, to, viewBoundsOf(bed), neighbors, reach = 0)
-        return lifted?.takeIf { it.fits }?.let { BedAreas.toBed(it.area, bed) } ?: area
+        return lifted?.takeIf { it.fits }?.area ?: shown
+    }
+
+    private fun resized(shown: BedArea, bed: Bed, neighbors: List<BedArea>): BedArea {
+        val (edge, to) = when (this) {
+            Narrower -> AreaEdge.Right to shown.right - STEP
+            Wider -> AreaEdge.Right to shown.right + STEP
+            Shorter -> AreaEdge.Bottom to shown.bottom - STEP
+            Longer -> AreaEdge.Bottom to shown.bottom + STEP
+            MoveUp, MoveDown, MoveLeft, MoveRight -> error("$this is a move, not a resize")
+        }
+        return BedAreas.resize(shown, edge, to, viewBoundsOf(bed), neighbors, reach = 0)
     }
 }
 
@@ -76,6 +79,7 @@ enum class PlantingNudge(@StringRes val labelRes: Int) {
 @Composable
 internal fun PlantingNode(
     planting: Planting,
+    drawnArea: BedArea,
     today: LocalDate,
     isSelected: Boolean,
     onSelect: () -> Unit,
@@ -84,7 +88,7 @@ internal fun PlantingNode(
     otherBeds: List<Bed> = emptyList(),
     onMoveToBed: (bedId: Long) -> Unit = {},
 ) {
-    val description = plantingDescription(planting, today)
+    val description = plantingDescription(planting, drawnArea, today)
     val labels = PlantingNudge.entries.associateWith { stringResource(it.labelRes) }
     val bedLabels = otherBeds.map { it.id to stringResource(R.string.a11y_move_to_bed, it.name) }
     Box(

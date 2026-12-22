@@ -163,4 +163,11 @@ class PlantingFormSheetTest {
 
         composeRule.onNodeWithText("Save").performScrollTo().assertIsDisplayed()
     }
+
+    @Test
+    fun `the size under the title is the area as drawn on the map`() {
+        show(form().copy(drawnArea = BedArea(0, 0, 44 * 8, 28 * 8)))
+
+        composeRule.onNodeWithText("Bed 2 · 44 × 28 in").assertIsDisplayed()
+    }
 }

@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.systemGestureExclusion
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -26,6 +25,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import com.gardeningapp.data.Bed
+import com.gardeningapp.data.BedAreas
 import com.gardeningapp.data.Planting
 import com.gardeningapp.ui.theme.GardenTheme
 import kotlin.math.roundToInt
@@ -66,12 +66,15 @@ internal fun PlantingLayer(
             val box = { viewport.pixelsOf(liftSession.box() ?: lift.box) }
             LiftedPlanting(state, lift, liftSession, viewport)
             val dropBed = lift.bed?.takeIf { lift.fits && it.id != lift.target.bed.id }
-            if (!lift.isReturning) SizeReadout(lift.area, box, bedName = dropBed?.name)
+            if (!lift.isReturning) {
+                val shown = BedAreas.toView(lift.area, lift.bed ?: lift.target.bed)
+                SizeReadout(shown, box, bedName = dropBed?.name)
+            }
             BackGestureExclusion(box)
         } else if (bed != null && saved != null) {
             val box = { viewport.pixelsOf(bed, areaDrag.drag?.area ?: saved) }
             Selection(box, isNew = new != null)
-            (areaDrag.drag?.area ?: saved.takeIf { new != null })?.let { SizeReadout(it, box) }
+            (areaDrag.drag?.area ?: saved.takeIf { new != null })?.let { SizeReadout(BedAreas.toView(it, bed), box) }
             BackGestureExclusion(box)
         }
         if (state.mode.showsPlantingNodes) PlantingNodes(state, viewport, callbacks)
@@ -87,12 +90,11 @@ private val YardMode.showsPlantingNodes: Boolean
 @Composable
 private fun Selection(box: () -> Rect, isNew: Boolean, modifier: Modifier = Modifier) {
     val color = GardenTheme.colors.selectedSquare
-    val handleFill = MaterialTheme.colorScheme.surface
     Spacer(
         modifier = modifier.fillMaxSize().drawBehind {
             val rect = box()
             if (isNew) drawDraftOutline(rect, color) else drawAreaOutline(rect.topLeft, rect.size, color)
-            drawSelectionHandles(rect, handleFill, color)
+            drawSelectionHandles(rect, color)
         },
     )
 }
@@ -162,6 +164,7 @@ private fun PlantingNodes(state: YardUiState, viewport: YardViewport, callbacks:
             val isSelected = planting.id == state.selected?.id
             PlantingNode(
                 planting = planting,
+                drawnArea = BedAreas.toView(planting.area, bed),
                 today = state.today,
                 isSelected = isSelected,
                 onSelect = { callbacks.onSelect(planting.id) },

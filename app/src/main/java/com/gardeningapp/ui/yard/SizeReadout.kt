@@ -20,7 +20,7 @@ private val ReadoutGap = 8.dp
 
 /**
  * The size of the rectangle being placed, resized or lifted, such as "28 × 44 in", centered above [box], or below it
- * when there is no room above. [bedName] goes first when a lift would drop into another bed. [box] is read while placing, so it follows the finger and the map.
+ * when there is no room above. [area] is as drawn on the map, so width comes first as seen. [bedName] goes first when a lift would drop into another bed. [box] is read while placing, so it follows the finger and the map.
  */
 @Composable
 internal fun SizeReadout(area: BedArea, box: () -> Rect, modifier: Modifier = Modifier, bedName: String? = null) {

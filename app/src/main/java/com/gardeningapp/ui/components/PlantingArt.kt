@@ -35,12 +35,7 @@ import kotlin.math.min
 
 private val AreaInset = 1.dp
 private val AreaCorner = 3.dp
-private val MaxIcon = 72.dp
 private val DotsBelowCell = 18.dp
-private val DotModeMinIcon = 14.dp
-private val DotModeMaxIcon = 40.dp
-private val SownMaxIcon = 48.dp
-private val SownMinIcon = 16.dp
 private val DetailMinIcon = 28.dp
 private val LabelPadding = 4.dp
 private val LabelStackRoom = 14.dp
@@ -48,8 +43,6 @@ private val PlannedLine = 1.5.dp
 private val PlannedDash = 3.dp
 private val PlannedGap = 2.dp
 
-private const val ICON_PER_CELL = 0.62f
-private const val SOWN_ICON_PER_SIDE = 0.6f
 private const val PLANT_CIRCLE_PER_CELL = 0.92f
 private const val PLANTED_WASH_SHARE = 0.55f
 private const val CLEAR_CIRCLE_PER_ICON = 1.3f
@@ -121,9 +114,10 @@ fun DrawScope.drawPlanting(
     val body = if (label == null) rect else rect.copy(top = min(rect.bottom, rect.top + label.height))
     if (look.sowing == Sowing.Sown) {
         val dots = ground.takeUnless { look.isPlanned }
-        drawSown(look, body, wash, paint, dots?.let { SeedDotsOn(it, Rect(topLeft, size), visible) })
+        val onScreen = dots?.let { SeedDotsOn(it, Rect(topLeft, size), visible) }
+        drawSown(look, body, label != null, wash, paint, onScreen)
     } else {
-        drawPlants(look, body, wash, paint)
+        drawPlants(look, body, label != null, wash, paint)
     }
     label?.draw(this, base, corner)
     // Over the label's strip, which would otherwise hide the outline's top.
@@ -160,8 +154,15 @@ fun DrawScope.drawArrivingPlanting(
 /** The seed dots to draw under a sown planting: the [ground], where it fills the screen, and what is on screen. */
 private class SeedDotsOn(val ground: SownGround, val rect: Rect, val visible: Rect)
 
-private fun DrawScope.drawSown(look: PlantingLook, rect: Rect, wash: Color, paint: PlantingPaint, dots: SeedDotsOn?) {
-    val icon = min(SOWN_ICON_PER_SIDE * rect.minDimension, SownMaxIcon.toPx()).takeIf { it >= SownMinIcon.toPx() } ?: 0f
+private fun DrawScope.drawSown(
+    look: PlantingLook,
+    rect: Rect,
+    hasLabel: Boolean,
+    wash: Color,
+    paint: PlantingPaint,
+    dots: SeedDotsOn?,
+) {
+    val icon = PlantIconSize.sown(rect.minDimension, hasLabel, density)
     val clearRadius = min(icon * CLEAR_CIRCLE_PER_ICON / 2, rect.minDimension / 2)
     // Clipped to the body, so no dot shows around the label.
     dots?.let {
@@ -174,29 +175,44 @@ private fun DrawScope.drawSown(look: PlantingLook, rect: Rect, wash: Color, pain
     drawIcon(look, rect.center, icon, paint)
 }
 
-private fun DrawScope.drawPlants(look: PlantingLook, rect: Rect, wash: Color, paint: PlantingPaint) {
+private fun DrawScope.drawPlants(
+    look: PlantingLook,
+    rect: Rect,
+    hasLabel: Boolean,
+    wash: Color,
+    paint: PlantingPaint,
+) {
     if (rect.height <= 0f) return
     val layout = PlantLayout.of(look.plantCount, rect.width, rect.height)
     if (layout.cell < DotsBelowCell.toPx() && look.plantCount > 1) {
         val dot = CropPalette.Line.copy(alpha = SEED_DOT_ALPHA * 2)
         val radius = max(1f, layout.cell * 0.3f)
         // The icon takes the place of the plant nearest the middle.
-        val middle = layout.centers.indices.minBy {
-            (rect.topLeft + Offset(layout.centers[it].x, layout.centers[it].y) - rect.center).getDistance()
-        }
+        val middle = layout.middleIndex(rect.width, rect.height)
         layout.centers.forEachIndexed { index, center ->
             if (index != middle) drawCircle(dot, radius, rect.topLeft + Offset(center.x, center.y))
         }
-        val icon = (ICON_PER_CELL * rect.minDimension).coerceIn(DotModeMinIcon.toPx(), DotModeMaxIcon.toPx())
-        drawIcon(look, rect.center, icon, paint)
+        val icon = PlantIconSize.amongDots(rect.minDimension, hasLabel, density)
+        val spot = layout.centers[middle]
+        drawIcon(look, iconSpot(rect, spot, icon), icon, paint)
         return
     }
-    val icon = min(ICON_PER_CELL * layout.cell, MaxIcon.toPx())
+    val icon = PlantIconSize.each(layout.cell, rect.minDimension, hasLabel, density)
     for (center in layout.centers) {
         val at = rect.topLeft + Offset(center.x, center.y)
         if (!look.isPlanned) drawCircle(wash, layout.cell / 2 * PLANT_CIRCLE_PER_CELL, at)
         drawIcon(look, at, icon, paint)
     }
+}
+
+/** Where the icon [side] across goes for the plant at [spot]: there, nudged in where it would leave [rect]. */
+private fun iconSpot(rect: Rect, spot: PlantCenter, side: Float): Offset {
+    fun within(at: Float, from: Float, to: Float) =
+        if (to - from < side) (from + to) / 2 else at.coerceIn(from + side / 2, to - side / 2)
+    return Offset(
+        within(rect.left + spot.x, rect.left, rect.right),
+        within(rect.top + spot.y, rect.top, rect.bottom),
+    )
 }
 
 private fun DrawScope.drawPlannedOutline(rect: Rect, corner: CornerRadius) {

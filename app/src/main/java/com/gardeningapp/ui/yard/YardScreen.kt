@@ -65,6 +65,7 @@ fun YardScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     ShowMessage(state.message, snackbarHostState, onMessageDismiss)
     var trayHeight by remember { mutableStateOf(0.dp) }
+    var formTop by remember { mutableStateOf<Float?>(null) }
     BackHandler(enabled = state.selected != null || state.newPlanting != null) { plantingCallbacks.onDeselect() }
     Scaffold(
         modifier = modifier,
@@ -83,11 +84,16 @@ fun YardScreen(
                     plantingCallbacks = plantingCallbacks,
                 )
                 MapOverlays(state, viewport, editCallbacks, welcomeStart) { trayHeight = it }
-                PlantingTrays(state, viewport, plantingCallbacks) { trayHeight = it }
+                PlantingTrays(state, viewport, plantingCallbacks, formTop) { trayHeight = it }
             }
         }
         // Sheets and dialogs open in their own windows, so where they sit in the tree doesn't matter.
-        YardOverlay(state = state, callbacks = overlayCallbacks, sheetCallbacks = sheetCallbacks)
+        YardOverlay(
+            state = state,
+            callbacks = overlayCallbacks,
+            sheetCallbacks = sheetCallbacks,
+            onFormTopChange = { formTop = it },
+        )
     }
 }
 

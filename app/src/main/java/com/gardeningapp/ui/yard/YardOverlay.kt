@@ -23,8 +23,9 @@ fun YardOverlay(
     callbacks: YardOverlayCallbacks,
     sheetCallbacks: PlantingCallbacks,
     modifier: Modifier = Modifier,
+    onFormTopChange: (Float) -> Unit = {},
 ) {
-    PlantingSheets(state, sheetCallbacks)
+    PlantingSheets(state, sheetCallbacks, onFormTopChange)
     when (val overlay = state.overlay) {
         Overlay.None -> Unit
 
@@ -63,7 +64,7 @@ fun YardOverlay(
 
 /** The planting sheets and dialogs, such as details, the form and clearing. */
 @Composable
-private fun PlantingSheets(state: YardUiState, callbacks: PlantingCallbacks) {
+private fun PlantingSheets(state: YardUiState, callbacks: PlantingCallbacks, onFormTopChange: (Float) -> Unit) {
     when (val overlay = state.plantingOverlay) {
         PlantingOverlay.None -> Unit
 
@@ -97,6 +98,7 @@ private fun PlantingSheets(state: YardUiState, callbacks: PlantingCallbacks) {
             onCancel = callbacks.onFormCancel,
             onSave = callbacks.onSave,
             onDismiss = callbacks.onDismiss,
+            onTopChange = onFormTopChange,
         )
 
         is PlantingOverlay.NewPacket -> PacketFormRoute(

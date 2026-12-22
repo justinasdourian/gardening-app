@@ -32,6 +32,8 @@ data class PlantingForm(
     val packets: List<SeedPacket> = emptyList(),
     /** The packet being planted from, or null for none. */
     val seedPacketId: Long? = null,
+    /** [area] as drawn on the map, which differs when the bed is turned. It is what the form reads out. */
+    val drawnArea: BedArea = area,
     val isSaving: Boolean = false,
     @StringRes val errorRes: Int? = null,
 ) {

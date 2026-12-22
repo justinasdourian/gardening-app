@@ -6,6 +6,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.gardeningapp.data.HistoryEntry
+import com.gardeningapp.data.Sowing
 import com.gardeningapp.ui.seeds.SeedsPreviewData
 import com.gardeningapp.ui.theme.GardenTheme
 import java.time.LocalDate
@@ -125,5 +126,14 @@ class HistoryDetailsScreenTest {
         show(HistoryPreviewData.entry)
 
         composeRule.onNodeWithText("Seeds").assertDoesNotExist()
+    }
+
+    @Test
+    fun `a sown planting's date is labeled Sown`() {
+        val entry = HistoryPreviewData.entry
+        show(entry.copy(planting = entry.planting.copy(sowing = Sowing.Sown, plantCount = null)))
+
+        composeRule.onNodeWithText("Sown").assertIsDisplayed()
+        composeRule.onNodeWithText("Planted").assertDoesNotExist()
     }
 }

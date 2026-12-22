@@ -15,6 +15,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import com.gardeningapp.R
+import com.gardeningapp.data.BedArea
 import com.gardeningapp.data.Planting
 import com.gardeningapp.ui.planting.PlantingPreviewData
 import com.gardeningapp.ui.planting.areaSizeText
@@ -26,11 +27,12 @@ import java.time.LocalDate
 
 /**
  * The tray over the map for the selected [planting]: what it is, when it went in, its size, and Details, Clear
- * (Cancel plan while it is planned) and Close.
+ * (Cancel plan while it is planned) and Close. [drawnArea] is the planting's area as drawn on the map.
  */
 @Composable
 fun SelectedPlantingTray(
     planting: Planting,
+    drawnArea: BedArea,
     today: LocalDate,
     onDetailsClick: () -> Unit,
     onClearClick: () -> Unit,
@@ -55,7 +57,7 @@ fun SelectedPlantingTray(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Text(
-                text = areaSizeText(planting.area),
+                text = areaSizeText(drawnArea),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -80,6 +82,7 @@ private fun SelectedPlantingTrayPreview() {
     GardenTheme {
         SelectedPlantingTray(
             planting = PlantingPreviewData.garlic,
+            drawnArea = PlantingPreviewData.garlic.area,
             today = PlantingPreviewData.today,
             onDetailsClick = {},
             onClearClick = {},

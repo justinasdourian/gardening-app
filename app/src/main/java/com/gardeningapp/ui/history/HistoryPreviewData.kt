@@ -17,6 +17,7 @@ internal object HistoryPreviewData {
         removedDate = null,
         daysInGround = 45,
         notesPreview = "Cabbage worms on the lower leaves in mid September.",
+        sowing = Sowing.Planted,
     )
 
     private val cleared = HistoryItem(
@@ -28,6 +29,7 @@ internal object HistoryPreviewData {
         removedDate = LocalDate.of(2027, 7, 2),
         daysInGround = 204,
         notesPreview = null,
+        sowing = Sowing.Planted,
     )
 
     val entry = HistoryEntry(

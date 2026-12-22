@@ -19,6 +19,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.gardeningapp.R
+import com.gardeningapp.data.Sowing
 import com.gardeningapp.ui.components.CropIcon
 import com.gardeningapp.ui.components.Tag
 import com.gardeningapp.ui.components.TagKind
@@ -87,13 +88,17 @@ private fun GrowingTag(modifier: Modifier = Modifier) {
 }
 
 /**
- * "Back fence · Since Aug 20 · 45 days", "Back fence · Planted today" on the day it went in, or
+ * "Back fence · Since Aug 20 · 45 days", "Back fence · Planted today" (or "Sown today") on the day it went in, or
  * "Back fence · May 3 – Sep 18 · 138 days" once cleared ("Back fence · Dec 11 · Same day" if cleared that day).
  */
 @Composable
 private fun metaLine(item: HistoryItem): String {
     if (item.removedDate == null && item.daysInGround == 0) {
-        return stringResource(R.string.history_meta_planted_today, item.bedName)
+        val today = when (item.sowing) {
+            Sowing.Sown -> R.string.history_meta_sown_today
+            Sowing.Planted -> R.string.history_meta_planted_today
+        }
+        return stringResource(today, item.bedName)
     }
     val days = pluralStringResource(R.plurals.history_days, item.daysInGround, item.daysInGround)
     // The year header gives the planting year, so only a removal in another year needs one.

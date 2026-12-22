@@ -57,4 +57,12 @@ class PlantingNudgeTest {
 
         assertEquals(thin, PlantingNudge.Narrower.applyTo(thin, upright, emptyList()))
     }
+
+    @Test
+    fun `resizing follows a turned bed as it is drawn`() {
+        val turned = upright.copy(placement = BedPlacement(0, 0, quarterTurns = 1))
+
+        // Wider on the map is longer in the bed's own terms.
+        assertEquals(area.copy(top = 88, height = 104), PlantingNudge.Wider.applyTo(area, turned, emptyList()))
+    }
 }

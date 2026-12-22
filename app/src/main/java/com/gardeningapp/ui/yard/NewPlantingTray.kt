@@ -22,7 +22,7 @@ import com.gardeningapp.ui.planting.areaSizeText
 import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.theme.Spacing
 
-/** The tray while a new planting is being placed: its bed and size, Cancel and Next. */
+/** The tray while a new planting is being placed: its bed and size ([area] as drawn on the map), Cancel and Next. */
 @Composable
 fun NewPlantingTray(
     bedName: String,
