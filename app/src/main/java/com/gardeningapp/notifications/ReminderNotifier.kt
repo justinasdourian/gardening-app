@@ -143,6 +143,8 @@ class ReminderNotifier(private val context: Context) {
         return NotificationCompat.Builder(context, CHANNEL)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(title)
+            // Android drops a bundle's title, but shows this beside the app name.
+            .setSubText(title)
             .setContentIntent(intents.openApp())
             .setAutoCancel(true)
             .setGroup(key)

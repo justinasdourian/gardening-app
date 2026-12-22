@@ -10,9 +10,12 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.height
 import androidx.compose.ui.unit.width
+import com.gardeningapp.ui.components.toShortDate
 import com.gardeningapp.ui.theme.GardenTheme
+import java.time.DayOfWeek
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import org.junit.Rule
@@ -77,8 +80,20 @@ class TodoScreenTest {
         val done = composeRule.onNodeWithContentDescription("Done: Music Garlic").getBoundsInRoot()
         val edit = composeRule.onNodeWithContentDescription("Edit: Music Garlic").getBoundsInRoot()
 
-        assertTrue(done.bottom <= edit.top)
+        assertTrue(edit.top - done.bottom >= 8.dp)
         assertTrue(done.width > edit.width * 2)
+    }
+
+    @Test
+    fun `a line in another year leaves the year to the section heading`() {
+        val entry = line(isGroup = false).entries.single()
+        val date = TodoPreviewData.today.plusYears(1)
+        val sections = todoSections(listOf(entry.copy(date = date)), TodoPreviewData.today, DayOfWeek.SUNDAY)
+
+        show(state.copy(sections = sections))
+
+        composeRule.onNodeWithText(date.toShortDate(withYear = false), useUnmergedTree = true).assertExists()
+        composeRule.onNodeWithText(date.toShortDate(withYear = true), useUnmergedTree = true).assertDoesNotExist()
     }
 
     @Test

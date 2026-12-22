@@ -5,7 +5,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -53,7 +55,10 @@ fun SingleActions(entry: TodoEntry, callbacks: TodoCallbacks, modifier: Modifier
     }
     Column(modifier.fillMaxWidth().padding(bottom = Spacing.Medium)) {
         // At large text three equal buttons would cut "Start harvest" off, so the main one takes its own row.
-        if (isStacked) finish(Modifier.fillMaxWidth())
+        if (isStacked) {
+            finish(Modifier.fillMaxWidth())
+            Spacer(Modifier.height(Spacing.Small))
+        }
         FlowRow(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(Spacing.Small),
