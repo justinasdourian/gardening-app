@@ -4,7 +4,7 @@ The data layer behind planting areas and sowing (schema v6). Newest first. Each 
 
 ## 2026-12-21: Lifting, moves between beds and the crop list
 
-Implements PR 6 of the [planting areas tech spec](../in-progress/planting-areas/tech-spec.md).
+Implements PR 6 of the [planting areas tech spec](../shipped/planting-areas/tech-spec.md).
 
 **A lifted planting passes over others instead of sliding around them.** While held it isn't counted as in any bed: it follows the finger, draws red where it can't go, and drops only where it fits, else slides home. Rejected: stopping at neighbors, which traps a planting behind a row. It also covers moves between beds, which a slide could never reach.
 
@@ -16,7 +16,7 @@ Implements PR 6 of the [planting areas tech spec](../in-progress/planting-areas/
 
 ## 2026-12-21: Plantings on the one map
 
-Implements PR 5 of the [planting areas tech spec](../in-progress/planting-areas/tech-spec.md). It replaces the close-up, drawing by dragging and one-finger moving from the two 2026-12-19 entries below.
+Implements PR 5 of the [planting areas tech spec](../shipped/planting-areas/tech-spec.md). It replaces the close-up, drawing by dragging and one-finger moving from the two 2026-12-19 entries below.
 
 **One detector decides every touch.** A handle of the selected or new planting resizes; else a touch inside a bed being edited drags it; else a hold selects a planting, edits a bed by its name or starts a new bed on bare yard; else a tap acts and a drag pans. A second finger drops a resize and pinches. A drag inside the selected planting lifts it (see the entry above).
 
@@ -30,7 +30,7 @@ Implements PR 5 of the [planting areas tech spec](../in-progress/planting-areas/
 
 ## 2026-12-19: Drawing, moving and resizing
 
-Implements PR 4 of the [planting areas tech spec](../in-progress/planting-areas/tech-spec.md).
+Implements PR 4 of the [planting areas tech spec](../shipped/planting-areas/tech-spec.md).
 
 **The live rectangle is UI state; the repository hears only the result.** A drag shows its rectangle from `BedAreas` on every move and saves once, on lift, with `changeArea`. A failed save snaps the planting back with a message. The view model holds the new area on screen until the plantings list catches up, so a saved move never jumps back first.
 
@@ -42,7 +42,7 @@ Implements PR 4 of the [planting areas tech spec](../in-progress/planting-areas/
 
 ## 2026-12-18: Planting areas data layer (schema v6)
 
-Implements PR 1 of the [planting areas tech spec](../in-progress/planting-areas/tech-spec.md).
+Implements PR 1 of the [planting areas tech spec](../shipped/planting-areas/tech-spec.md).
 
 **An area is four columns on the planting, in 1/8 inch units.** `areaLeft`, `areaTop`, `areaWidth` and `areaHeight` are whole numbers, 96 to the foot, in bed coordinates before rotation like the row and column they replace. Whole units keep overlap checks exact and the migration lossless. Rejected: decimal feet (rounding), whole inches (too coarse for an even grid of plants), an `areas` table with size history or polygons (one area per planting for life).
 
@@ -56,7 +56,7 @@ Implements PR 1 of the [planting areas tech spec](../in-progress/planting-areas/
 
 ## 2026-12-19: The bed close-up and how plantings look
 
-Implements PR 2 of the [planting areas tech spec](../in-progress/planting-areas/tech-spec.md): tap a bed, zoom and pan it, tap a planting for its tray, tap open ground for a one-foot planting. Drawing, moving and resizing are PR 4.
+Implements PR 2 of the [planting areas tech spec](../shipped/planting-areas/tech-spec.md): tap a bed, zoom and pan it, tap a planting for its tray, tap open ground for a one-foot planting. Drawing, moving and resizing are PR 4.
 
 **One finger never pans; two fingers zoom and pan.** The close-up's one-finger gestures are reserved for drawing and moving plantings, so a pinch is the only way to move the view. It opens fitted, zooms to one foot across the screen width and never below the fit, and keeps the bed on screen. Rejected: double-tap zoom, which would delay every tap.
 

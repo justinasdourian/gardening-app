@@ -4,7 +4,7 @@ Newest first. The designer records each approved design call here, with what was
 
 ## 2026-12-21: Planting areas, after the phone check
 
-Justin approved the revised [planting areas design](../in-progress/planting-areas/design/Main.dc.html) ([canvas](https://claude.ai/artifact/U47AWkmAxq2MLTkK1iSaHN)) on 2026-12-21. It replaces the close-up and the parts of the 2026-12-18 entry that conflict with it.
+Justin approved the revised [planting areas design](../shipped/planting-areas/design/Main.dc.html) ([canvas](https://claude.ai/artifact/U47AWkmAxq2MLTkK1iSaHN)) on 2026-12-21. It replaces the close-up and the parts of the 2026-12-18 entry that conflict with it.
 
 - **One zoomable map, no close-up.** The garden map zooms from the whole garden to one foot across the screen. One finger pans, two fingers pinch. Zoomed out until a foot is under about 28 dp, a tap on a bed zooms to it. Tapping a bed's name zooms to the bed, and holding the name opens bed editing. Rejected: the close-up screen, which hid planting behind a step she had to discover.
 - **The area comes before the form.** A tap on open ground drops a 1-foot planting with its four handles showing and a "New planting" tray (Cancel, Next). Next opens the form, and Cancel in the form goes back to the area. Rejected: drag to draw, because one finger now pans.
@@ -17,7 +17,7 @@ Justin approved the revised [planting areas design](../in-progress/planting-area
 
 Superseded in part by the 2026-12-21 entry above.
 
-Justin approved the [planting areas design](../in-progress/planting-areas/design/Main.dc.html) ([canvas](https://claude.ai/artifact/U47AWkmAxq2MLTkK1iSaHN)) on 2026-12-18.
+Justin approved the [planting areas design](../shipped/planting-areas/design/Main.dc.html) ([canvas](https://claude.ai/artifact/U47AWkmAxq2MLTkK1iSaHN)) on 2026-12-18.
 
 - **Plantings are drawn in a bed close-up.** Tapping a bed on the garden map opens that bed full screen. In the close-up, one finger draws, selects, moves and resizes. Two fingers pinch-zoom (up to one foot across the screen width) and pan. Rejected: drawing on the garden map, where one-finger drag already pans.
 - **Drawing:** drag across open ground. The outline stops at neighbors and the bed edge, and the size shows while dragging. Edges snap flush to any edge within 3 in, on top of the hidden 1/8 in snap, so no slivers of bare soil are left between plantings. A quick tap adds a 1 ft spot. A planting is at least 2 in a side. Letting go opens the planting form.
