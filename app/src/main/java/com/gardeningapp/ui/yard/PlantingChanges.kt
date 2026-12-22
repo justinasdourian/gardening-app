@@ -1,10 +1,10 @@
-package com.gardeningapp.ui.bed
+package com.gardeningapp.ui.yard
 
 import com.gardeningapp.data.Planting
 import com.gardeningapp.ui.planting.isPlanned
 import java.time.LocalDate
 
-/** What the close-up should animate: at most one crop going in and one coming out. */
+/** What the map should animate: at most one crop going in and one coming out. */
 internal data class PlantingChanges(val planted: Planting? = null, val cleared: Planting? = null)
 
 /**

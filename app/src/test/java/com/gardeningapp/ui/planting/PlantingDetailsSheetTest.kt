@@ -56,6 +56,8 @@ class PlantingDetailsSheetTest {
         }
 
         composeRule.onNodeWithText("Sown").assertIsDisplayed()
+        composeRule.onAllNodesWithText("Planted", substring = true).assertCountEquals(0)
+        composeRule.onAllNodesWithText("Sown ", substring = true).assertCountEquals(1)
         composeRule.onAllNodesWithText("plants", substring = true).assertCountEquals(0)
     }
 }

@@ -2,6 +2,8 @@ package com.gardeningapp.ui.yard
 
 import com.gardeningapp.data.Bed
 import com.gardeningapp.data.Planting
+import com.gardeningapp.data.SeedPacket
+import com.gardeningapp.ui.planting.PlantingOverlay
 import com.gardeningapp.ui.planting.isPlanned
 import java.time.LocalDate
 
@@ -17,6 +19,10 @@ data class YardUiState(
     val overlay: Overlay = Overlay.None,
     val mode: YardMode = YardMode.Garden,
     val message: YardMessage? = null,
+    /** Every seed packet by id, for what a planting's packet says about growing it. */
+    val packets: Map<Long, SeedPacket> = emptyMap(),
+    /** The planting sheet or dialog over the map. */
+    val plantingOverlay: PlantingOverlay = PlantingOverlay.None,
 ) {
     /** The bed whose edit tray is open, if any. */
     val editingBed: Bed?
@@ -31,7 +37,27 @@ data class YardUiState(
 
     /** The bed whose plantings are outlined, if any. */
     val highlightedBed: Bed?
-        get() = (mode as? YardMode.Highlight)?.let { highlight -> beds.firstOrNull { it.id == highlight.bedId } }
+        get() {
+            val bedId = when (mode) {
+                is YardMode.Highlight -> mode.bedId
+                is YardMode.PlantingSelected -> mode.highlightedBedId
+                else -> null
+            }
+            return beds.firstOrNull { it.id == bedId }
+        }
+
+    /** The selected planting, whose tray is open. */
+    val selected: Planting? get() = (mode as? YardMode.PlantingSelected)?.let { plantingById(it.plantingId) }
+
+    /** The new planting being sized, if any. */
+    val newPlanting: YardMode.NewPlanting? get() = mode as? YardMode.NewPlanting
+
+    fun plantingById(id: Long): Planting? = allPlantings().firstOrNull { it.id == id }
+
+    fun bedById(id: Long): Bed? = beds.firstOrNull { it.id == id }
+
+    /** True when the edit tray or a planting's tray covers the bottom of the map. */
+    val isTrayOpen: Boolean get() = editingBed != null || selected != null || newPlanting != null
 
     /** How many plantings [bedId] has, planned ones included. */
     fun cropCount(bedId: Long): Int = plantings[bedId].orEmpty().size

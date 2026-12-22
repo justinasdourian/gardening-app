@@ -25,37 +25,8 @@ object BedAreas {
         area.left >= bed.left && area.top >= bed.top && area.right <= bed.right && area.bottom <= bed.bottom
 
     /**
-     * The area drawn by a finger that went down at [anchor] and is now at [finger]: clamped to the bed, its moving
-     * edges magnetized, and stopped at a neighbor by trimming whichever side keeps more area. Null when it is under
-     * the minimum, or when [anchor] is already inside a planting.
-     */
-    fun draw(anchor: BedPoint, finger: BedPoint, bed: BedArea, others: List<BedArea>, reach: Int): BedArea? {
-        if (others.any { it.contains(anchor) } || !bed.contains(anchor)) return null
-        val tip = BedPoint(finger.x.coerceIn(bed.left, bed.right), finger.y.coerceIn(bed.top, bed.bottom))
-        val isRightward = tip.x >= anchor.x
-        val isDownward = tip.y >= anchor.y
-        var left = min(anchor.x, tip.x)
-        var right = max(anchor.x, tip.x)
-        var top = min(anchor.y, tip.y)
-        var bottom = max(anchor.y, tip.y)
-        val crossY = top to bottom
-        val crossX = left to right
-        if (isRightward) {
-            right = magnet(right, edgeCandidates(bed.right, others, crossY, Axis.X, leading = false), reach)
-        } else {
-            left = magnet(left, edgeCandidates(bed.left, others, crossY, Axis.X, leading = true), reach)
-        }
-        if (isDownward) {
-            bottom = magnet(bottom, edgeCandidates(bed.bottom, others, crossX, Axis.Y, leading = false), reach)
-        } else {
-            top = magnet(top, edgeCandidates(bed.top, others, crossX, Axis.Y, leading = true), reach)
-        }
-        return trimmed(Edges(left, top, right, bottom), others, anchor)?.toAreaOrNull()
-    }
-
-    /**
-     * The area a quick tap at [point] plants: 12 by 12 inches centered on the tap, shifted inside the bed, its edges
-     * magnetized, and trimmed from neighbors. Null when [point] is inside a planting or under 2 inches fits.
+     * The area a quick tap at [point] plants: 12 by 12 inches centered on the tap, shifted inside the bed, trimmed from
+     * neighbors, then magnetized. Null when [point] is inside a planting or under 2 inches fits.
      */
     fun spotAt(point: BedPoint, bed: BedArea, others: List<BedArea>, reach: Int): BedArea? {
         if (others.any { it.contains(point) } || !bed.contains(point)) return null
@@ -68,15 +39,20 @@ object BedAreas {
             min(bed.right, left + BedArea.UNITS_PER_FOOT),
             min(bed.bottom, top + BedArea.UNITS_PER_FOOT),
         )
-        val crossY = full.top to full.bottom
-        val crossX = full.left to full.right
-        val magnetized = Edges(
-            magnet(full.left, edgeCandidates(bed.left, others, crossY, Axis.X, leading = true), reach),
-            magnet(full.top, edgeCandidates(bed.top, others, crossX, Axis.Y, leading = true), reach),
-            magnet(full.right, edgeCandidates(bed.right, others, crossY, Axis.X, leading = false), reach),
-            magnet(full.bottom, edgeCandidates(bed.bottom, others, crossX, Axis.Y, leading = false), reach),
+        val open = trimmed(full, others, point) ?: return null
+        // A side snapping out can reach past a corner of another neighbor, so it is trimmed once more.
+        return trimmed(magnetized(open, bed, others, reach), others, point)?.toAreaOrNull()
+    }
+
+    private fun magnetized(edges: Edges, bed: BedArea, others: List<BedArea>, reach: Int): Edges {
+        val crossY = edges.top to edges.bottom
+        val crossX = edges.left to edges.right
+        return Edges(
+            magnet(edges.left, edgeCandidates(bed.left, others, crossY, Axis.X, leading = true), reach),
+            magnet(edges.top, edgeCandidates(bed.top, others, crossX, Axis.Y, leading = true), reach),
+            magnet(edges.right, edgeCandidates(bed.right, others, crossY, Axis.X, leading = false), reach),
+            magnet(edges.bottom, edgeCandidates(bed.bottom, others, crossX, Axis.Y, leading = false), reach),
         )
-        return trimmed(magnetized, others, point)?.toAreaOrNull()
     }
 
     /** The first whole foot, in reading order, that is wholly inside [bed] and open. Null when the bed is full. */
@@ -89,15 +65,6 @@ object BedAreas {
             }
         }
         return null
-    }
-
-    /**
-     * [area] moved by ([dx], [dy]), keeping its size. It stays in the bed and slides along neighbors, each axis on
-     * its own, and an edge within [reach] of a neighbor or the bed edge snaps flush.
-     */
-    fun move(area: BedArea, dx: Int, dy: Int, bed: BedArea, others: List<BedArea>, reach: Int): BedArea {
-        val movedX = slide(area, dx, Axis.X, bed, others, reach)
-        return slide(movedX, dy, Axis.Y, bed, others, reach)
     }
 
     /**
@@ -207,15 +174,6 @@ object BedAreas {
         else -> error("quarterTurns must be 0 to 3, was ${bed.placement.quarterTurns}")
     }
 
-    /** A step of ([viewDx], [viewDy]) on the bed as drawn, as a step in bed coordinates. */
-    fun toBedStep(viewDx: Int, viewDy: Int, bed: Bed): BedPoint = when (bed.placement.quarterTurns) {
-        0 -> BedPoint(viewDx, viewDy)
-        1 -> BedPoint(viewDy, -viewDx)
-        2 -> BedPoint(-viewDx, -viewDy)
-        3 -> BedPoint(-viewDy, viewDx)
-        else -> error("quarterTurns must be 0 to 3, was ${bed.placement.quarterTurns}")
-    }
-
     /** [area], in bed coordinates, as it is drawn in a bed turned [bed]'s quarter turns clockwise like the map. */
     fun toView(area: BedArea, bed: Bed): BedArea {
         val width = bed.columnCount * BedArea.UNITS_PER_FOOT
@@ -276,20 +234,6 @@ object BedAreas {
             if (current.size == 0L) return null
         }
         return null
-    }
-
-    private fun slide(area: BedArea, delta: Int, axis: Axis, bed: BedArea, others: List<BedArea>, reach: Int): BedArea {
-        if (delta == 0) return area
-        val cross = if (axis == Axis.X) area.top to area.bottom else area.left to area.right
-        val size = if (axis == Axis.X) area.width else area.height
-        val start = if (axis == Axis.X) area.left else area.top
-        val (low, high) = walls(area, axis, cross, bed, others)
-        var target = (start + delta).coerceIn(low, max(low, high - size))
-        // Flush to a wall within reach: the leading edge to a wall behind it, the trailing edge to a wall ahead.
-        val flushStart = magnet(target, listOf(low), reach)
-        val flushEnd = magnet(target + size, listOf(high), reach) - size
-        target = listOf(flushStart, flushEnd).filter { it != target }.minByOrNull { abs(it - target) } ?: target
-        return if (axis == Axis.X) area.copy(left = target) else area.copy(top = target)
     }
 
     /** The nearest wall behind and ahead of [area] along [axis]: the bed's edge or the closest neighbor's. */

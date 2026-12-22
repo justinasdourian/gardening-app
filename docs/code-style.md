@@ -16,7 +16,8 @@ One name per concept, used the same way from the database to the UI. A new conce
 | Sowing | How a crop went in: *Sown* (scattered as seed) or *Planted* (set out as plants). The crop remembers the method last saved. |
 | Sown | A planting whose `sowing` is `SOWN`. It has no `plantCount`. |
 | Planted | A planting whose `sowing` is `PLANTED`. It has a `plantCount` of at least 1. |
-| Close-up | The full-screen view of one bed, opened by tapping it on the map, where plantings are added, selected and (in a later PR) drawn, moved and resized. Two fingers zoom and pan. |
+| Zoom to bed | Framing one bed on the map as large as it fits, by tapping its name, or its ground while zoomed out. It is a shortcut, never a zoom limit: pinching goes on to one foot across the screen. |
+| New planting | The outline of a planting being sized on the map, before Next opens its form. |
 | Planned | An active planting whose `plantedDate` is after today. |
 | Yard | The one map of all active beds. It is an unbounded grid of one-foot cells; x grows right and y grows down, in feet, and may be negative. The app calls it the *garden*. |
 | Footprint | The rectangle of yard cells a bed covers. Odd quarter turns swap its width and height. The bed's wood frame is drawn just outside it. |

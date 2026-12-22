@@ -2,10 +2,10 @@ package com.gardeningapp.ui.yard
 
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.SemanticsActions
-import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.longClick
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipe
@@ -28,6 +28,7 @@ class YardMapTest {
     @get:Rule
     val composeRule = createComposeRule()
 
+    /** The beds whose ground was tapped, while close enough to plant. */
     private val clicked = mutableListOf<Long>()
     private val edited = mutableListOf<Long>()
     private val drags = mutableListOf<Pair<Long, BedPlacement>>()
@@ -59,13 +60,21 @@ class YardMapTest {
         composeRule.setContent {
             GardenTheme {
                 YardMap(
-                    beds = beds,
-                    plantings = YardPreviewData.state.plantings,
-                    today = YardPreviewData.today,
-                    mode = mode,
+                    state = YardPreviewData.state.copy(beds = beds, mode = mode),
                     viewport = viewport,
-                    onBedClick = { clicked += it },
                     editCallbacks = callbacks,
+                    plantingCallbacks = PlantingMapCallbacks(
+                        onTapGround = { bedId, _, _, _ -> clicked += bedId },
+                        onSelect = {},
+                        onDeselect = {},
+                        onResize = { _, _ -> },
+                        onResizeNew = {},
+                        onAddFirstOpen = {},
+                        onNudge = {},
+                        onNext = {},
+                        onDetailsClick = {},
+                        onClearClick = {},
+                    ),
                 )
             }
         }
@@ -118,7 +127,7 @@ class YardMapTest {
     }
 
     @Test
-    fun `tapping a bed reports it so its close-up opens`() {
+    fun `tapping a bed's ground reports it`() {
         showMap(listOf(YardPreviewData.beds.first()))
         val bed = YardPreviewData.beds.first()
 
@@ -147,27 +156,45 @@ class YardMapTest {
     }
 
     @Test
-    fun `tapping a name tag opens its bed for editing`() {
+    fun `tapping a name tag zooms to its bed without editing it`() {
         val bed = YardPreviewData.beds.first()
         showMap(listOf(bed))
-        val top = viewport.offset + Offset(1f, bed.footprint.top.toFloat()) * viewport.zoom
+        composeRule.runOnUiThread { viewport.transformBy(Offset.Zero, Offset.Zero, 0.5f) }
+        composeRule.waitForIdle()
+        val before = viewport.zoom
 
-        tap(top + Offset(10f, -6f))
+        tap(nameOf(bed))
 
-        assertEquals(listOf(bed.id), edited)
-        assertTrue(clicked.isEmpty())
+        assertTrue(viewport.zoom > before)
+        assertTrue(edited.isEmpty() && clicked.isEmpty())
     }
 
     @Test
-    fun `holding a bed opens it for editing`() {
+    fun `holding a bed's name opens it for editing`() {
         val bed = YardPreviewData.beds.first()
         showMap(listOf(bed))
 
-        composeRule.onRoot().performTouchInput { longClick(center(bed)) }
+        composeRule.onRoot().performTouchInput { longClick(nameOf(bed)) }
 
         assertEquals(listOf(bed.id), edited)
         assertEquals(1, drops)
     }
+
+    @Test
+    fun `holding a bed's ground no longer edits it`() {
+        val bed = YardPreviewData.beds.first()
+        showMap(listOf(bed))
+
+        composeRule.onRoot().performTouchInput { longClick(centerOf(bed, row = 5, column = 2)) }
+
+        assertTrue(edited.isEmpty() && clicked.isEmpty() && startedAt.isEmpty())
+        assertEquals(0, drops)
+    }
+
+    /** A spot on the bed's name, just above its top-left corner. */
+    private fun nameOf(bed: Bed): Offset =
+        viewport.offset + Offset(bed.footprint.left.toFloat(), bed.footprint.top.toFloat()) * viewport.zoom +
+            Offset(10f, -6f)
 
     @Test
     fun `while editing, dragging inside the selected bed moves it by whole feet`() {
@@ -391,7 +418,7 @@ class YardMapTest {
     @Test
     fun `the Add a bed accessibility action puts the outline in open ground`() {
         showMap(listOf(YardPreviewData.beds.first()))
-        val node = composeRule.onNode(SemanticsMatcher.keyIsDefined(SemanticsActions.CustomActions))
+        val node = composeRule.onNodeWithTag(YARD_MAP_TAG)
 
         val action = node.fetchSemanticsNode().config[SemanticsActions.CustomActions].single()
         composeRule.runOnUiThread { action.action() }

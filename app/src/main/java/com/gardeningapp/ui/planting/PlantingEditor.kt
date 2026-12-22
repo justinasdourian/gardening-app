@@ -21,7 +21,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /**
- * The planting half of the bed close-up: opening plantings, the plant and edit form, and clearing. It moves
+ * The planting half of the map: opening plantings, the plant and edit form, and clearing. It moves
  * [overlay] between the planting sheets and dialogs,
  * posts snackbar text to [message], and reads the current plantings through [plantingAt].
  */
@@ -33,6 +33,8 @@ class PlantingEditor(
     private val message: MutableStateFlow<YardMessage?>,
     private val today: () -> LocalDate,
     private val plantingAt: (Long) -> Planting?,
+    /** A new planting was saved. */
+    private val onPlanted: () -> Unit,
 ) {
     private var suggestionJob: Job? = null
     private var newPacketCount = 0
@@ -43,6 +45,11 @@ class PlantingEditor(
             PlantingForm(bedId, bedName, area, editingPlantingId = null, plantedDate = today()),
         )
         loadSuggestions()
+    }
+
+    /** Closes whatever sheet is open. */
+    fun dismiss() {
+        overlay.value = PlantingOverlay.None
     }
 
     /** Opens the details of [plantingId]. */
@@ -144,10 +151,9 @@ class PlantingEditor(
             try {
                 savePlanting(form)
                 val editing = form.editingPlantingId
-                if (editing ==
-                    null
-                ) {
+                if (editing == null) {
                     message.value = YardMessage(R.string.message_crop_added, CropNames.clean(form.cropName))
+                    onPlanted()
                 }
                 overlay.value = editing?.let(PlantingOverlay::Details) ?: amountFollowUp(form)
             } catch (e: AreaOverlapException) {

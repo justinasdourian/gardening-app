@@ -28,11 +28,12 @@ class BedEditor(
 ) {
     /**
      * Opens the add-a-bed outline centered on [at], or moves the one already open there. At the bed limit it says so
-     * instead. A bed being edited or emptied comes first, so this does nothing then.
+     * instead. A bed being edited or emptied comes first, so this does nothing then. A selection or a new planting is
+     * dropped for it.
      */
     fun startAdding(at: YardCell) {
         val current = mode.value
-        if (current !is YardMode.Garden && current !is YardMode.Adding) return
+        if (current is YardMode.Editing || current.isEmptyingBed) return
         if (beds().size >= GardenRepository.MAX_BEDS) {
             overlay.value = Overlay.YardFull
             return
@@ -51,7 +52,7 @@ class BedEditor(
 
     /** Opens the outline at the open spot nearest [near], for people who can't press and hold on the map. */
     fun startAddingInOpenGround(near: YardCell) {
-        if (mode.value !is YardMode.Garden) return
+        if (mode.value !is YardMode.Garden && mode.value !is YardMode.NewPlanting) return
         if (beds().size >= GardenRepository.MAX_BEDS) {
             overlay.value = Overlay.YardFull
             return
@@ -62,7 +63,7 @@ class BedEditor(
                 YardMode.Adding.DEFAULT_COLUMNS,
                 near,
             )
-            if (mode.value is YardMode.Garden) {
+            if (mode.value is YardMode.Garden || mode.value is YardMode.NewPlanting) {
                 mode.value = YardMode.Adding(placement, YardMode.Adding.DEFAULT_ROWS, YardMode.Adding.DEFAULT_COLUMNS)
                 loadDefaultName()
             }
@@ -198,6 +199,9 @@ class BedEditor(
     fun dismissMessage() {
         message.value = null
     }
+
+    private val YardMode.isEmptyingBed: Boolean
+        get() = this is YardMode.Highlight || (this is YardMode.PlantingSelected && highlightedBedId != null)
 
     private fun failAdd() {
         updateAdding { it.copy(isSaving = false) }

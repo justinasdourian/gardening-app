@@ -5,7 +5,7 @@ import com.gardeningapp.data.SeedAmount
 import com.gardeningapp.data.SeedPacket
 import java.time.LocalDate
 
-/** What sits on top of a bed close-up: a planting's sheets and dialogs. Only one at a time. */
+/** What sits on top of the map: a planting's sheets and dialogs. Only one at a time. */
 sealed interface PlantingOverlay {
     data object None : PlantingOverlay
 

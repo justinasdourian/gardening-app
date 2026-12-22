@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.gardeningapp.R
 import com.gardeningapp.data.Bed
+import com.gardeningapp.ui.planting.PlantingCallbacks
 import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.theme.Spacing
 import kotlinx.coroutines.launch
@@ -47,15 +48,16 @@ private val FitAllButtonWidth = 48.dp
 /** Room kept between the new bed's outline and the edge of the map or the panel when panning it into view. */
 private val OutlineMargin = 16.dp
 
-/** The home screen: the yard map, its controls, and whichever sheet or dialog [YardUiState.overlay] calls for.
+/** The home screen: the yard map, its controls, and whichever sheet or dialog [YardUiState] calls for.
  * While [YardUiState.isWelcoming] the header gives way to the first-launch welcome, which plays per [welcomeStart]. */
 @Composable
 fun YardScreen(
     state: YardUiState,
-    onBedClick: (bedId: Long) -> Unit,
     onMessageDismiss: () -> Unit,
     editCallbacks: BedEditCallbacks,
+    plantingCallbacks: PlantingMapCallbacks,
     overlayCallbacks: YardOverlayCallbacks,
+    sheetCallbacks: PlantingCallbacks,
     modifier: Modifier = Modifier,
     welcomeStart: WelcomeStart = WelcomeStart.ShowEnd,
 ) {
@@ -63,6 +65,7 @@ fun YardScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     ShowMessage(state.message, snackbarHostState, onMessageDismiss)
     var trayHeight by remember { mutableStateOf(0.dp) }
+    BackHandler(enabled = state.selected != null || state.newPlanting != null) { plantingCallbacks.onDeselect() }
     Scaffold(
         modifier = modifier,
         containerColor = MaterialTheme.colorScheme.background,
@@ -74,22 +77,17 @@ fun YardScreen(
             if (!state.isWelcoming) YardHeader(state, onDoneClick = editCallbacks.onFinishEditing)
             Box(modifier = Modifier.weight(1f)) {
                 YardMap(
-                    beds = state.beds,
-                    plantings = state.plantings,
-                    today = state.today,
-                    mode = state.mode,
+                    state = state,
                     viewport = viewport,
-                    onBedClick = onBedClick,
                     editCallbacks = editCallbacks,
+                    plantingCallbacks = plantingCallbacks,
                 )
-                MapOverlays(state, viewport, editCallbacks, welcomeStart, onTrayHeightChange = {
-                    trayHeight =
-                        it
-                })
+                MapOverlays(state, viewport, editCallbacks, welcomeStart) { trayHeight = it }
+                PlantingTrays(state, viewport, plantingCallbacks) { trayHeight = it }
             }
         }
         // Sheets and dialogs open in their own windows, so where they sit in the tree doesn't matter.
-        YardOverlay(state = state, callbacks = overlayCallbacks)
+        YardOverlay(state = state, callbacks = overlayCallbacks, sheetCallbacks = sheetCallbacks)
     }
 }
 
@@ -135,7 +133,7 @@ private fun BoxScope.MapOverlays(
                 .padding(horizontal = Spacing.Medium, vertical = Spacing.Large),
         )
 
-        state.beds.isNotEmpty() -> FitAllButton(
+        state.beds.isNotEmpty() && !state.isTrayOpen -> FitAllButton(
             onClick = {
                 state.beds.bounds()?.let {
                     scope.launch { viewport.animateToFit(it, YardViewport.FIT_ALL_MARGIN_FEET) }
@@ -187,7 +185,7 @@ private fun BoxScope.AddingPanel(
 /** The toast, kept above the edit tray or add-a-bed panel and beside the fit button so it covers neither. */
 @Composable
 private fun YardSnackbarHost(hostState: SnackbarHostState, state: YardUiState, trayHeight: Dp) {
-    val hasPanel = state.editingBed != null || state.adding != null
+    val hasPanel = state.isTrayOpen || state.adding != null
     val hasFitAllButton = !hasPanel && state.beds.isNotEmpty()
     SnackbarHost(
         hostState = hostState,
@@ -242,10 +240,11 @@ private fun YardScreenPreview() {
     GardenTheme {
         YardScreen(
             state = YardPreviewData.state,
-            onBedClick = {},
             onMessageDismiss = {},
             editCallbacks = BedEditCallbacks.None,
+            plantingCallbacks = PlantingMapCallbacks.None,
             overlayCallbacks = YardOverlayCallbacks.None,
+            sheetCallbacks = PlantingCallbacks.None,
         )
     }
 }
@@ -256,10 +255,11 @@ private fun EditingYardScreenPreview() {
     GardenTheme {
         YardScreen(
             state = YardPreviewData.state.copy(mode = YardMode.Editing(bedId = 2)),
-            onBedClick = {},
             onMessageDismiss = {},
             editCallbacks = BedEditCallbacks.None,
+            plantingCallbacks = PlantingMapCallbacks.None,
             overlayCallbacks = YardOverlayCallbacks.None,
+            sheetCallbacks = PlantingCallbacks.None,
         )
     }
 }
@@ -270,10 +270,11 @@ private fun EmptyYardScreenPreview() {
     GardenTheme {
         YardScreen(
             state = YardUiState(isLoaded = true, today = YardPreviewData.today),
-            onBedClick = {},
             onMessageDismiss = {},
             editCallbacks = BedEditCallbacks.None,
+            plantingCallbacks = PlantingMapCallbacks.None,
             overlayCallbacks = YardOverlayCallbacks.None,
+            sheetCallbacks = PlantingCallbacks.None,
         )
     }
 }
