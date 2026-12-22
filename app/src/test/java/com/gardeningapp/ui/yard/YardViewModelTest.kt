@@ -9,10 +9,15 @@ import com.gardeningapp.data.BedPlacement
 import com.gardeningapp.data.DatabaseTestBase
 import com.gardeningapp.data.GardenRepository
 import com.gardeningapp.data.ReminderRepository
+import com.gardeningapp.data.ReminderType
 import com.gardeningapp.data.SeedRepository
+import com.gardeningapp.data.Sowing
 import com.gardeningapp.data.YardCell
 import com.gardeningapp.data.historyAt
 import com.gardeningapp.data.plantFoot
+import com.gardeningapp.notifications.PlantingLink
+import com.gardeningapp.ui.planting.PlantingOverlay
+import com.gardeningapp.ui.reminders.ReminderSheet
 import java.time.Clock
 import java.time.Instant
 import java.time.LocalDate
@@ -344,5 +349,43 @@ class YardViewModelTest : DatabaseTestBase() {
         viewModel.dismissMessage()
 
         assertNull(awaitState { it.message == null }.message)
+    }
+
+    @Test
+    fun `a notification opens its planting, and Remind me later that reminder's calendar`() = runTest {
+        plant(0, 0, "Garlic")
+        val planting = awaitState { it.isLoaded }.plantings.getValue(bedId).single()
+        val harvest = awaitState { it.reminderBook.of(planting.id).isNotEmpty() }
+            .reminderBook.of(planting.id).first { it.type == ReminderType.Harvest }
+
+        viewModel.open(PlantingLink(planting.id, harvest.id))
+
+        val state = awaitState { it.reminderSheet is ReminderSheet.Edit }
+        assertEquals(planting.id, (state.plantingOverlay as PlantingOverlay.Details).plantingId)
+        assertEquals(ReminderType.Harvest, (state.reminderSheet as ReminderSheet.Edit).form.type)
+    }
+
+    @Test
+    fun `a notification for a planting cleared since just leaves the map`() = runTest {
+        plant(0, 0, "Garlic")
+        val planting = awaitState { it.isLoaded }.plantings.getValue(bedId).single()
+        repo.clearSquare(planting.id, today, notes = null)
+
+        viewModel.open(PlantingLink(planting.id))
+
+        assertEquals(PlantingOverlay.None, awaitState { it.plantingById(planting.id) == null }.plantingOverlay)
+    }
+
+    @Test
+    fun `notifications are asked about once the planting form has closed`() = runTest {
+        val bed = awaitState { it.isLoaded && it.beds.isNotEmpty() }.beds.single()
+
+        viewModel.editor.startPlanting(bed, BedArea.foot(0, 0))
+        viewModel.editor.updateCropName("Garlic")
+        viewModel.editor.updateSowing(Sowing.Planted)
+        assertFalse(viewModel.uiState.value.isAskDue)
+        viewModel.editor.save()
+
+        awaitState { it.isAskDue && it.plantingOverlay == PlantingOverlay.None }
     }
 }

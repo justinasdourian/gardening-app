@@ -29,6 +29,8 @@ data class YardUiState(
     val reminderBook: ReminderBook = ReminderBook(),
     /** The reminder sheet or dialog on top of everything. */
     val reminderSheet: ReminderSheet = ReminderSheet.None,
+    /** A planting was just saved and nothing is open over the map, so she may be asked about notifications. */
+    val isAskDue: Boolean = false,
 ) {
     /** The bed whose edit tray is open, if any. */
     val editingBed: Bed?

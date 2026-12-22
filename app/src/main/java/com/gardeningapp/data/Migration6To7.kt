@@ -4,6 +4,11 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import java.time.LocalDate
 
+// The app's defaults when v7 shipped, copied so that changing a default later never changes this migration.
+private const val THIN_DAYS = 21
+private const val FERTILIZE_DAYS = 28
+private const val FERTILIZE_EVERY_DAYS = 14
+
 /**
  * Adds reminders. Canceled plans, and plantings still in a bed that are dated after the update day, become planned;
  * everything else counts as planted. Plantings in a bed get the reminders [ReminderSchedule] would have given them,
@@ -62,15 +67,15 @@ internal val MIGRATION_6_7 = object : Migration(6, 7) {
                 "NULL, s.`daysToMaturityMin`, " +
                 "CASE WHEN s.`daysToMaturityMin` IS NULL THEN 'USUAL' ELSE 'PACKET' END, 0, 0, 0, 1, 0 $active",
         )
-        val thin = UsualReminder.THIN_DAYS
+        val thin = THIN_DAYS
         db.execSQL(
             insert + "SELECT p.`id`, 'THIN', 0, date(p.`plantedDate`, '+$thin days'), NULL, $thin, 'USUAL', " +
                 "0, 0, 0, 1, 0 $active AND p.`sowing` = 'SOWN'",
         )
-        val fertilize = UsualReminder.FERTILIZE_DAYS
+        val fertilize = FERTILIZE_DAYS
         db.execSQL(
             insert + "SELECT p.`id`, 'FERTILIZE', 0, date(p.`plantedDate`, '+$fertilize days'), " +
-                "${UsualReminder.FERTILIZE_EVERY_DAYS}, $fertilize, 'USUAL', 0, 0, 0, 1, 0 $active",
+                "$FERTILIZE_EVERY_DAYS, $fertilize, 'USUAL', 0, 0, 0, 1, 0 $active",
         )
     }
 }

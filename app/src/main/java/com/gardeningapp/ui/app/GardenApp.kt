@@ -16,6 +16,7 @@ import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -32,7 +33,8 @@ import com.gardeningapp.ui.theme.GardenTheme
  * The app shell: the selected tab's screen over the tab bar. A tab that is switched away from keeps its saved
  * state, such as the map's zoom. [garden] reports through its argument whether the bar should be out of its
  * way, and can ask for the To do tab. [todo] can ask for the map. [history] is told how often its tab was pressed and
- * can ask to edit a packet on the Seeds tab.
+ * can ask to edit a packet on the Seeds tab. [settings] covers the whole screen over the Garden or To do tab that
+ * asked for it. [isOpeningPlanting] brings the map forward, such as from a notification.
  * See "App shell and tabs" in docs/decisions/screens.md.
  */
 @Composable
@@ -42,17 +44,30 @@ fun GardenApp(
         requestedEditId: Long?,
         onRequestClear: () -> Unit,
     ) -> Unit,
-    garden: @Composable (onTabBarHiddenChange: (Boolean) -> Unit, onOpenTodo: () -> Unit) -> Unit,
-    todo: @Composable (onGoToGarden: () -> Unit) -> Unit,
+    garden: @Composable (
+        onTabBarHiddenChange: (Boolean) -> Unit,
+        onOpenTodo: () -> Unit,
+        onOpenSettings: () -> Unit,
+    ) -> Unit,
+    todo: @Composable (onGoToGarden: () -> Unit, onOpenSettings: () -> Unit) -> Unit,
     history: @Composable (tabTaps: Int, onEditPacket: (packetId: Long) -> Unit) -> Unit,
+    settings: @Composable (onClose: () -> Unit) -> Unit,
     modifier: Modifier = Modifier,
+    isOpeningPlanting: Boolean = false,
 ) {
     var tab by rememberSaveable { mutableStateOf(GardenTab.Garden) }
     var isHiddenByGarden by rememberSaveable { mutableStateOf(false) }
     var isHiddenBySeeds by rememberSaveable { mutableStateOf(false) }
     var historyTabTaps by rememberSaveable { mutableIntStateOf(0) }
     var requestedEditId by rememberSaveable { mutableStateOf<Long?>(null) }
+    var isSettingsOpen by rememberSaveable { mutableStateOf(false) }
     val stateHolder = rememberSaveableStateHolder()
+    LaunchedEffect(isOpeningPlanting) {
+        if (isOpeningPlanting) {
+            tab = GardenTab.Garden
+            isSettingsOpen = false
+        }
+    }
     BackHandler(enabled = tab != GardenTab.Garden) { tab = GardenTab.Garden }
     Scaffold(
         modifier = modifier,
@@ -61,7 +76,7 @@ fun GardenApp(
         contentWindowInsets = WindowInsets(),
         bottomBar = {
             val isHidden = (tab == GardenTab.Garden && isHiddenByGarden) || (tab == GardenTab.Seeds && isHiddenBySeeds)
-            if (!isHidden) {
+            if (!isHidden && !isSettingsOpen) {
                 GardenTabBar(
                     selected = tab,
                     onSelect = {
@@ -73,13 +88,21 @@ fun GardenApp(
         },
     ) { padding ->
         Box(modifier = Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding)) {
+            if (isSettingsOpen) {
+                settings { isSettingsOpen = false }
+                return@Box
+            }
             stateHolder.SaveableStateProvider(tab.name) {
                 when (tab) {
                     GardenTab.Seeds -> seeds({ isHiddenBySeeds = it }, requestedEditId) { requestedEditId = null }
 
-                    GardenTab.Garden -> garden({ isHiddenByGarden = it }) { tab = GardenTab.Todo }
+                    GardenTab.Garden -> garden(
+                        { isHiddenByGarden = it },
+                        { tab = GardenTab.Todo },
+                        { isSettingsOpen = true },
+                    )
 
-                    GardenTab.Todo -> todo { tab = GardenTab.Garden }
+                    GardenTab.Todo -> todo({ tab = GardenTab.Garden }) { isSettingsOpen = true }
 
                     GardenTab.History -> history(historyTabTaps) {
                         requestedEditId = it
@@ -131,9 +154,10 @@ private fun GardenAppPreview() {
     GardenTheme {
         GardenApp(
             seeds = { _, _, _ -> Text("Seeds") },
-            garden = { _, _ -> Text("Map") },
-            todo = { Text("To do") },
+            garden = { _, _, _ -> Text("Map") },
+            todo = { _, _ -> Text("To do") },
             history = { _, _ -> Text("History") },
+            settings = { Text("Settings") },
         )
     }
 }

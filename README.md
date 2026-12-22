@@ -14,9 +14,12 @@ Get the APK from the [latest release](https://github.com/justinasdourian/gardeni
 - **Planting.** Tap open ground in a bed for a one-foot planting, drag its handles to size it, and say what's going in and whether it was sown or planted, with a plant count if planted. Press and hold a planting to pick it up and drop it anywhere it fits, in the same bed or another, or tap it to see its details and resize it. Plantings can't overlap, and edges snap flush to neighbors and the bed edge. Pinch to zoom until one foot fills the screen. Crops show as drawn icons on the bed, and planned crops appear as sketched outlines until they go in the ground. Screen readers get move and resize actions on the selected planting, including a move to another bed.
 - **Seeds.** The Seeds tab keeps your seed packets: crop, variety, year, source and how much is left (Full, Some, Low or Empty). When you plant, you can link the planting to a packet. A packet with a crop in the ground can't be deleted. Packets also keep what they say about growing: days to maturity, days to sprout, planting depth and spacing. To add one, scan it: photograph the front and back, and the form fills in the crop, variety, year, seed count, source and growing info, for you to check and save. Save and scan another keeps the camera going through a whole box, a hint tells you when you already have a packet, and Scan to fill in completes the blank fields of a packet you typed. Photos are read on the phone and never stored. A planting linked to a packet shows when the packet expects it to be ready.
 - **Notes.** Each planting has free-text notes, on the planting form and in its own editor.
-- **History.** The Garden and History tabs switch between the map and every planting so far, newest first.
+- **Harvest dates.** Give a planting an expected harvest date, which a packet's days to maturity fill in, or plan ahead with a future planting date and mark it planted when it goes in.
+- **Reminders.** Plant, harvest, thin and fertilize reminders, plus your own, one-off or repeating. The To do tab shows today's, earlier ones and a calendar. Settings holds your usual timing for new plantings.
+- **Notifications.** Around 10 AM on the day, with Mark done and Remind me later on the notification. Turn them off for everything or for one planting.
+- **History.** The History tab lists every planting so far, newest first.
 
-Not built yet: harvest dates and yield tracking. See the [backlog](docs/backlog.md).
+Not built yet: yield tracking. See the [backlog](docs/backlog.md).
 
 ## Stack
 

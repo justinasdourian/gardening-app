@@ -2,6 +2,15 @@
 
 Harvest dates, reminders and notifications. Newest first. The design is in the [tech spec](../in-progress/harvest-reminders/tech-spec.md). Other areas: [decisions index](README.md).
 
+## 2026-12-22: Notifications and Settings
+
+- **One inexact alarm**, for the next day with something to say. An alarm that was set and never rang (a restart or an update) rings at once, so changes made in the app never push today's notifications to tomorrow. Rejected: one alarm per reminder.
+- **A run before 10 AM covers only up to yesterday**, and the first run ever treats yesterday as done, so past dates don't notify after an update.
+- **"Today" wording only on the day itself.** A catch-up or early notice names the date instead.
+- **The app keeps notifications in step while it's open** by watching the data from `MainActivity`; receivers sync on their own. Rejected: watching from `Application`, which would run under every test.
+- **Turning notifications off leaves posted ones up.** Answering, moving or clearing a reminder takes its notification down.
+- **Undo travels in the notification's intent**, so it works after the process is gone. A planting change now carries its state before and after.
+
 ## 2026-12-22: To do and the garden bar
 
 - **To do has its own view model** with its own reminder and planting editors, so its sheets open over To do. Rejected: sharing the map's, which would tie the two tabs' open sheets and messages together.

@@ -2,6 +2,7 @@ package com.gardeningapp.ui.todo
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.exclude
 import androidx.compose.foundation.layout.fillMaxSize
@@ -18,6 +19,7 @@ import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -26,6 +28,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.gardeningapp.R
 import com.gardeningapp.ui.components.Message
 import com.gardeningapp.ui.components.MessageHost
+import com.gardeningapp.ui.components.SettingsButton
 import com.gardeningapp.ui.planting.PlantingCallbacks
 import com.gardeningapp.ui.planting.PlantingOverlay
 import com.gardeningapp.ui.planting.PlantingSheets
@@ -48,6 +51,7 @@ fun TodoScreen(
     reminderCallbacks: ReminderCallbacks = ReminderCallbacks.None,
     onMessageDismiss: (Message) -> Unit = {},
     onUndo: (Message) -> Unit = {},
+    onOpenSettings: () -> Unit = {},
 ) {
     // Only the sheet or screen on top shows the message.
     val hasReminderSheet = state.reminderSheet != ReminderSheet.None
@@ -62,7 +66,7 @@ fun TodoScreen(
         snackbarHost = { messageHost(!hasReminderSheet && !isDetailsOpen) },
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding).statusBarsPadding()) {
-            Header(state.view, callbacks.onViewChange)
+            Header(state.view, callbacks.onViewChange, onOpenSettings)
             TodoContent(state, callbacks)
         }
         PlantingSheets(
@@ -90,16 +94,19 @@ fun TodoScreen(
 }
 
 @Composable
-private fun Header(view: TodoView, onViewChange: (TodoView) -> Unit) {
+private fun Header(view: TodoView, onViewChange: (TodoView) -> Unit, onOpenSettings: () -> Unit) {
     Column(
         modifier = Modifier.padding(horizontal = Spacing.Large, vertical = Spacing.Medium),
         verticalArrangement = Arrangement.spacedBy(Spacing.Medium),
     ) {
-        Text(
-            text = stringResource(R.string.tab_todo),
-            style = MaterialTheme.typography.headlineLarge,
-            modifier = Modifier.padding(horizontal = Spacing.ExtraSmall).semantics { heading() },
-        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = stringResource(R.string.tab_todo),
+                style = MaterialTheme.typography.headlineLarge,
+                modifier = Modifier.weight(1f).padding(horizontal = Spacing.ExtraSmall).semantics { heading() },
+            )
+            SettingsButton(onClick = onOpenSettings)
+        }
         SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
             TodoView.entries.forEachIndexed { index, option ->
                 SegmentedButton(

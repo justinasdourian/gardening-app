@@ -67,6 +67,7 @@ fun YardScreen(
     reminderCallbacks: ReminderCallbacks = ReminderCallbacks.None,
     onUndo: (Message) -> Unit = {},
     onOpenTodo: () -> Unit = {},
+    onOpenSettings: () -> Unit = {},
 ) {
     val viewport = rememberSaveable(saver = YardViewport.Saver) { YardViewport() }
     // Only the sheet or screen on top shows the message.
@@ -98,7 +99,13 @@ fun YardScreen(
         },
     ) { padding ->
         Column(modifier = Modifier.fillMaxSize().padding(padding)) {
-            if (!state.isWelcoming) YardHeader(state, onDoneClick = editCallbacks.onFinishEditing)
+            if (!state.isWelcoming) {
+                YardHeader(
+                    state,
+                    onDoneClick = editCallbacks.onFinishEditing,
+                    onSettingsClick = onOpenSettings,
+                )
+            }
             Box(modifier = Modifier.weight(1f)) {
                 YardMap(
                     state = state,

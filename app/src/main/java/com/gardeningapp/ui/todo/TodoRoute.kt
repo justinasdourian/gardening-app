@@ -8,12 +8,16 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.gardeningapp.ui.planting.PlantingCallbacks
+import com.gardeningapp.ui.planting.PlantingOverlay
+import com.gardeningapp.ui.prompt.NotificationPromptRoute
 import com.gardeningapp.ui.reminders.ReminderCallbacks
+import com.gardeningapp.ui.reminders.ReminderSheet
 
-/** The To do tab, wired to its view model. [onGoToGarden] leaves for the map. */
+/** The To do tab, wired to its view model. [onGoToGarden] leaves for the map and [onOpenSettings] for Settings. */
 @Composable
 fun TodoRoute(
     onGoToGarden: () -> Unit,
+    onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: TodoViewModel = viewModel(factory = TodoViewModel.Factory),
 ) {
@@ -53,5 +57,9 @@ fun TodoRoute(
         onMessageDismiss = viewModel.reminders::dismissMessage,
         onUndo = viewModel.reminders::undo,
         modifier = modifier,
+        onOpenSettings = onOpenSettings,
     )
+    // Gardeners who updated with plantings are asked here; new ones after their first planting.
+    val isClear = state.plantingOverlay == PlantingOverlay.None && state.reminderSheet == ReminderSheet.None
+    NotificationPromptRoute(isDue = state.isLoaded && state.hasPlantings && isClear)
 }

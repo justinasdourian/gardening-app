@@ -300,7 +300,7 @@ class GardenRepository(
             clearedBedName = bed.name,
         )
         plantings.update(canceled)
-        ReminderUndo(plantings = listOf(PlantingChange(existing, canceled)))
+        ReminderUndo(plantings = listOf(PlantingChange(plantingId, existing.toState(), canceled.toState())))
     }
 
     /**

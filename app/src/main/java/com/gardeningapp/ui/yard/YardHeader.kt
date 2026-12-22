@@ -22,6 +22,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.core.view.WindowCompat
 import com.gardeningapp.R
+import com.gardeningapp.ui.components.SettingsButton
 import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.theme.Spacing
 
@@ -30,25 +31,41 @@ import com.gardeningapp.ui.theme.Spacing
  * It runs under the status bar, and turns the status bar's icons white while it is red.
  */
 @Composable
-fun YardHeader(state: YardUiState, onDoneClick: () -> Unit, modifier: Modifier = Modifier) {
+fun YardHeader(
+    state: YardUiState,
+    onDoneClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    onSettingsClick: () -> Unit = {},
+) {
     val isEditing = state.mode is YardMode.Editing
     WhiteStatusBarIcons(areWhite = !isEditing)
     if (isEditing) {
         EditHeader(onDoneClick, modifier)
     } else {
-        GardenHeader(yardSummary(state), modifier)
+        GardenHeader(yardSummary(state), onSettingsClick, modifier)
     }
 }
 
 @Composable
-private fun GardenHeader(summary: String, modifier: Modifier = Modifier) {
-    // The summary sits beside the title when both fit on a line, and drops below it when they don't.
-    FlowRow(
+private fun GardenHeader(summary: String, onSettingsClick: () -> Unit, modifier: Modifier = Modifier) {
+    Row(
         modifier = modifier
             .fillMaxWidth()
             .background(GardenTheme.colors.roma)
             .statusBarsPadding()
-            .padding(horizontal = Spacing.ExtraLarge, vertical = Spacing.Large),
+            .padding(start = Spacing.ExtraLarge, end = Spacing.Small, top = Spacing.Small, bottom = Spacing.Small),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Title(summary, Modifier.weight(1f))
+        SettingsButton(onClick = onSettingsClick, tint = MaterialTheme.colorScheme.onError)
+    }
+}
+
+@Composable
+private fun Title(summary: String, modifier: Modifier = Modifier) {
+    // The summary sits beside the title when both fit on a line, and drops below it when they don't.
+    FlowRow(
+        modifier = modifier.padding(vertical = Spacing.Small),
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
         Text(
