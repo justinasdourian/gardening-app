@@ -2,71 +2,89 @@
 
 # Heirloom
 
-A personal Android app for tracking a home garden. Lay out your beds on a map of your yard, then plant, plan and keep notes on every planting.
+Heirloom is an Android app for keeping track of a home garden. It shows your garden beds on a map, along with what is planted in each one, and it also keeps a list of your seed packets and a history of what you have grown.
 
-## A look around
+## Screenshots
 
-<p align="center"><img src="docs/media/walkthrough.webp" alt="Walkthrough: zooming into a bed, adding and sizing a planting, moving one to another bed, then details, seeds and history" width="320"></p>
+<p align="center"><img src="docs/media/walkthrough.webp" alt="Walkthrough of the app: zooming in to a bed, adding a planting, moving a planting to another bed, and opening planting details, seed packets and history" width="320"></p>
 
 <table>
   <tr>
-    <td><img src="docs/media/garden.webp" alt="Map of five beds with their plantings" width="200"></td>
+    <td><img src="docs/media/garden.webp" alt="Map of a garden with five beds and their plantings" width="200"></td>
     <td><img src="docs/media/new-planting.webp" alt="A new planting being sized inside a bed" width="200"></td>
-    <td><img src="docs/media/planting-form.webp" alt="Form with crop, seed packet, variety and date" width="200"></td>
+    <td><img src="docs/media/planting-form.webp" alt="Planting form with crop, seed packet, variety and date" width="200"></td>
     <td><img src="docs/media/move-planting.webp" alt="A planting being dragged into another bed" width="200"></td>
   </tr>
   <tr>
-    <td align="center">Your whole garden</td>
-    <td align="center">Size a planting</td>
-    <td align="center">Say what's going in</td>
-    <td align="center">Move it between beds</td>
+    <td align="center">Garden map</td>
+    <td align="center">Sizing a new planting</td>
+    <td align="center">Planting form</td>
+    <td align="center">Moving a planting</td>
   </tr>
   <tr>
-    <td><img src="docs/media/planting-details.webp" alt="Tomato details with its ready date and notes" width="200"></td>
-    <td><img src="docs/media/seeds.webp" alt="Seed packets grouped by crop" width="200"></td>
-    <td><img src="docs/media/packet-scan.webp" alt="Packet form filled in from photos" width="200"></td>
-    <td><img src="docs/media/history.webp" alt="Past and current plantings by year" width="200"></td>
+    <td><img src="docs/media/planting-details.webp" alt="Details of a tomato planting, with its estimated ready date and notes" width="200"></td>
+    <td><img src="docs/media/seeds.webp" alt="List of seed packets grouped by crop" width="200"></td>
+    <td><img src="docs/media/history.webp" alt="List of current and past plantings by year" width="200"></td>
   </tr>
   <tr>
-    <td align="center">See when it's ready</td>
-    <td align="center">Your seeds</td>
-    <td align="center">Scan a packet</td>
-    <td align="center">History</td>
+    <td align="center">Planting details</td>
+    <td align="center">Seed packets</td>
+    <td align="center">Planting history</td>
   </tr>
 </table>
 
-The garden and seed packets shown are made-up samples.
+The garden in these images is sample data.
 
 ## Download
 
-Get the APK from the [latest release](https://github.com/justinasdourian/gardening-app/releases/latest), open it on an Android phone (Android 8 or later) and allow the install when asked. New releases install over old ones and keep your garden.
+Download the APK from the [latest release](https://github.com/justinasdourian/gardening-app/releases/latest) and open it on a phone running Android 8 or later. Android will ask you to allow the install. You can install a new release over an older one without losing your garden.
 
-## What it does
+## Features
 
-- **Yard map.** The home screen is one pan-and-zoom map of all your beds. Press and hold open ground to add a bed, and double-tap and drag to zoom. Press and hold a bed, or tap its name, to move, rotate, rename or remove it (up to 20 active, 1 to 10 ft per side). Removing a bed that has history archives it.
-- **Planting.** Tap open ground in a bed for a one-foot planting, drag its handles to size it, and say what's going in and whether it was sown or planted, with a plant count if planted. Press and hold a planting to pick it up and drop it anywhere it fits, in the same bed or another, or tap it to see its details and resize it. Plantings can't overlap, and edges snap flush to neighbors and the bed edge. Pinch to zoom until one foot fills the screen. Crops show as drawn icons on the bed, and planned crops appear as sketched outlines until they go in the ground. Screen readers get move and resize actions on the selected planting, including a move to another bed.
-- **Seeds.** The Seeds tab keeps your seed packets: crop, variety, year, source and how much is left (Full, Some, Low or Empty). When you plant, you can link the planting to a packet. A packet with a crop in the ground can't be deleted. Packets also keep what they say about growing: days to maturity, days to sprout, planting depth and spacing. To add one, scan it: photograph the front and back, and the form fills in the crop, variety, year, seed count, source and growing info, for you to check and save. Save and scan another keeps the camera going through a whole box, a hint tells you when you already have a packet, and Scan to fill in completes the blank fields of a packet you typed. Photos are read on the phone and never stored. A planting linked to a packet shows when the packet expects it to be ready.
-- **Notes.** Each planting has free-text notes, on the planting form and in its own editor.
-- **History.** The Garden and History tabs switch between the map and every planting so far, newest first.
+### Garden map
 
-Not built yet: harvest dates and yield tracking. See the [backlog](docs/backlog.md).
+The home screen is a map of all your beds that you can pan and zoom. Tap a bed's name to zoom in on it. To add a bed, press and hold open ground. A garden can have up to 20 beds, and each side of a bed can be 1 to 10 feet long.
+
+To move, rotate, rename or remove a bed, press and hold its name. If you remove a bed that has been planted, its plantings stay in your history.
+
+### Plantings
+
+To add a planting, tap open ground in a bed and drag the handles to set its size. Then enter the crop, the date and whether it was sown from seed or set out as plants. You can also add a variety and notes. If the date is in the future, the planting is shown as an outline until that day.
+
+Tap a planting to resize it or see its details. To move it, press and hold it, then drag it to open ground in the same bed or a different one. Plantings can't overlap. With a screen reader, you can move and resize the selected planting using actions instead of dragging.
+
+### Seed packets
+
+The Seeds tab lists your seed packets, with the crop, variety, year, source and how much seed is left. You can also record the growing information printed on the packet, such as days to maturity, planting depth and spacing.
+
+You can type in a packet's details or scan it with the camera. The app reads photos of the front and back of the packet and fills in what it can, and you check the details before saving. The photos are read on your phone and deleted afterward.
+
+When you add a planting, you can choose the packet it came from. If the packet has days to maturity, the planting's details show an estimated date when it will be ready.
+
+### History
+
+The History tab lists everything you have planted, including what is still growing, with the newest first. You can search it by crop or variety.
+
+### Not available yet
+
+The app doesn't have harvest reminders or a way to record harvests yet. Other ideas are listed in the [backlog](docs/backlog.md).
 
 ## Stack
 
-Native Kotlin, Jetpack Compose (Material 3) and Room. Android only, minSdk 26, targetSdk 36. Data is stored on the device.
+The app is written in Kotlin with Jetpack Compose (Material 3) and Room. It runs only on Android, with a minSdk of 26 and a targetSdk of 36. Data is stored on the device.
 
 ## Build
 
-Open the folder in Android Studio, or build from the command line. Use Android Studio's bundled JDK for `JAVA_HOME`, and put your SDK path in a gitignored `local.properties` (`sdk.dir=...`).
+You can open the folder in Android Studio or build from the command line. For the command line, set `JAVA_HOME` to Android Studio's bundled JDK and add your SDK path to `local.properties` as `sdk.dir=...`. Git ignores that file.
 
-Full local check, the same one CI runs (Windows PowerShell shown):
+These PowerShell commands format the code, then run the same build, lint and test checks as CI:
 
 ```
 $env:JAVA_HOME="C:\Program Files\Android\Android Studio\jbr"
 .\gradlew.bat spotlessApply spotlessCheck assembleDebug lint testDebugUnitTest
 ```
 
-On macOS or Linux, run the same tasks with `./gradlew`. The debug APK lands in `app/build/outputs/apk/debug/`. It is a separate app, "Heirloom dev" (`com.gardeningapp.dev`), that installs next to the release app and keeps its own data.
+On macOS or Linux, run the same tasks with `./gradlew`. The debug APK is saved in `app/build/outputs/apk/debug/`. It installs as a separate app called "Heirloom dev" (`com.gardeningapp.dev`), so you can have it on the same phone as the release version. Each app keeps its own data.
 
 ## Docs
 
@@ -79,6 +97,6 @@ On macOS or Linux, run the same tasks with `./gradlew`. The debug APK lands in `
 
 ## License
 
-Copyright (c) 2026 Justin Asdourian. Heirloom is source-available under the [PolyForm Noncommercial License 1.0.0](LICENSE.md). You're welcome to read the code, build it and use it for personal, noncommercial purposes. Commercial use needs written permission. The name, mark and icon aren't licensed for other apps.
+Copyright (c) 2026 Justin Asdourian. Heirloom is source-available under the [PolyForm Noncommercial License 1.0.0](LICENSE.md). You may read the code, build it and use it for personal, noncommercial purposes. Commercial use requires written permission. The Heirloom name, mark and icon are not licensed for use in other apps.
 
 The bundled Gabarito font is under the SIL Open Font License 1.1. See [NOTICE](NOTICE) for third-party terms.
