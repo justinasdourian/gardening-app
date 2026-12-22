@@ -19,6 +19,7 @@ import java.time.Clock
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
+import java.util.concurrent.CountDownLatch
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
@@ -85,6 +86,20 @@ class YardPlantingTest : DatabaseTestBase() {
     }
 
     private val YardUiState.selectedId: Long? get() = selected?.id
+
+    /** Keeps a transaction open, so nothing else is written until the returned latch is counted down. */
+    private fun holdDatabaseWrites(): CountDownLatch {
+        val held = CountDownLatch(1)
+        val release = CountDownLatch(1)
+        db.transactionExecutor.execute {
+            db.runInTransaction {
+                held.countDown()
+                release.await()
+            }
+        }
+        held.await()
+        return release
+    }
 
     private suspend fun plant(row: Int, column: Int, crop: String, plantedDate: LocalDate = today.minusDays(10)): Long {
         val id = repo.plantFoot(bedId, row, column, crop, plantedDate = plantedDate)
@@ -502,9 +517,13 @@ class YardPlantingTest : DatabaseTestBase() {
     fun `a resized planting shows its new size before the save lands`() = runTest {
         val id = plant(0, 0, "Kale")
 
-        viewModel.mover.resize(id, BedArea(0, 0, 192, 96))
-
-        assertEquals(BedArea(0, 0, 192, 96), viewModel.uiState.value.plantingById(id)?.area)
+        val release = holdDatabaseWrites()
+        try {
+            viewModel.mover.resize(id, BedArea(0, 0, 192, 96))
+            awaitState { it.plantingById(id)?.area == BedArea(0, 0, 192, 96) }
+        } finally {
+            release.countDown()
+        }
     }
 
     @Test
@@ -534,9 +553,16 @@ class YardPlantingTest : DatabaseTestBase() {
         val id = plant(0, 0, "Kale")
         awaitState { it.bedById(other) != null }
 
-        viewModel.mover.move(id, other, BedArea.foot(1, 1))
+        // The save can't finish while writes are held, so only the move itself can show the planting in its new bed.
+        // Waited for, not read at once: a database emission on another thread may still be building the state.
+        val release = holdDatabaseWrites()
+        try {
+            viewModel.mover.move(id, other, BedArea.foot(1, 1))
+            awaitState { it.plantingById(id)?.bedId == other }
+        } finally {
+            release.countDown()
+        }
 
-        assertEquals(other, viewModel.uiState.value.plantingById(id)?.bedId)
         repo.observeYardPlantings().first { list -> list.any { it.id == id && it.bedId == other } }
         awaitState { it.plantingById(id)?.bedId == other }
     }

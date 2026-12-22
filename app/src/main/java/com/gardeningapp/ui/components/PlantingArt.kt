@@ -200,7 +200,7 @@ private fun DrawScope.drawPlants(
     val icon = PlantIconSize.each(layout.cell, rect.minDimension, hasLabel, density)
     for (center in layout.centers) {
         val at = rect.topLeft + Offset(center.x, center.y)
-        if (!look.isPlanned) drawCircle(wash, layout.cell / 2 * PLANT_CIRCLE_PER_CELL, at)
+        if (!look.isPlanned && icon > 0f) drawCircle(wash, layout.cell / 2 * PLANT_CIRCLE_PER_CELL, at)
         drawIcon(look, at, icon, paint)
     }
 }
