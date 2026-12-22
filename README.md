@@ -6,7 +6,7 @@ Heirloom is an Android app for keeping track of a home garden. It shows your gar
 
 ## Screenshots
 
-<p align="center"><img src="docs/media/walkthrough.webp" alt="Walkthrough of the app: zooming in to a bed, adding a planting, moving a planting to another bed, and opening planting details, seed packets and history" width="320"></p>
+<p align="center"><img src="docs/media/walkthrough.webp" alt="Walkthrough of the app: zooming in to a bed, adding a planting and seeing its details, moving a planting to another bed, opening the seed packets, history, to do list and calendar, and a harvest notification" width="320"></p>
 
 <table>
   <tr>
