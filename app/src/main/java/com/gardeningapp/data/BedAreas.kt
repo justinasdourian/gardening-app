@@ -14,7 +14,7 @@ enum class AreaEdge { Left, Top, Right, Bottom }
  * All planting-area math, in whole units ([BedArea.UNITS_PER_FOOT] to the foot) with no floating point. It is pure:
  * the UI converts pixels, magnet reach and touch targets to bed units at the current zoom. Edges always land on whole
  * units, and an edge within `reach` of a neighbor's edge or the bed's edge snaps flush to it. See
- * docs/in-progress/planting-areas/tech-spec.md.
+ * docs/shipped/planting-areas/tech-spec.md.
  *
  * `bed` is the bed's own area, from [BedArea.bed]; `others` are the other active plantings in it.
  */
