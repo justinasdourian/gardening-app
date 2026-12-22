@@ -2,6 +2,10 @@
 
 Newest first. The designer records each approved design call here, with what was rejected and why, so later designs build on it instead of reopening it. This file holds the seed features' calls; calls for the garden map, screens and restyle live in [design-garden.md](design-garden.md). Brand identity and the look of the design system live in [identity.md](identity.md). Engineering decisions live in the other files in this folder, listed in the [index](README.md).
 
+## 2026-12-22: Harvest dates and reminders
+
+Approved by Justin. The calls are in [reminders.md](reminders.md).
+
 ## 2026-12-21: Planting areas, after the phone check
 
 Justin approved the revised [planting areas design](../in-progress/planting-areas/design/Main.dc.html) ([canvas](https://claude.ai/artifact/U47AWkmAxq2MLTkK1iSaHN)) on 2026-12-21. It replaces the close-up and the parts of the 2026-12-18 entry that conflict with it.
