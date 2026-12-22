@@ -2,6 +2,10 @@
 
 App shell, tabs, bed grid, planting forms, notes, clear and cancel flows, History. Newest first. Each entry records what we decided and why, so we don't relitigate it. Other areas: [decisions index](README.md).
 
+## 2026-12-22: The shell asks a screen whether to hide the tab bar
+
+The Garden and Seeds tabs hand `GardenApp` a function that reads their state (`HideTabBarWhile`), and the shell calls it while it lays out the bar. So the bar comes and goes in the same frame as the tray or form. Before, each screen reported from a `LaunchedEffect`, which left a frame or two with neither the tray nor the bar, and the map jumped. Hoisting the tray and form state into the shell was rejected: it moves each tab's view model and saved state out of its route. Drawing the bar inside each route was rejected: switching tabs would build a new bar each time.
+
 ## 2026-12-21: One zoomable map; the close-up is gone
 
 The garden map does everything the close-up did (see [planting-areas.md](planting-areas.md)). This replaces the 2026-12-19 entry below. `ui/bed/` is removed, what it held for plantings lives in `ui/yard/`, and `YardViewModel` owns the selection, the new planting and the planting sheets. `YardMode` carries the selection, so only one of a bed edit, a new bed, a selected planting or a new planting can be open. The tab bar hides while any tray is open.

@@ -17,6 +17,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.gardeningapp.R
+import com.gardeningapp.ui.components.HideTabBarWhile
 import com.gardeningapp.ui.history.HistoryDetailsRoute
 import com.gardeningapp.ui.scan.ScanRoute
 import com.gardeningapp.ui.scan.ScanStep
@@ -30,11 +31,12 @@ private const val TOAST_MILLIS = 3_600L
 /**
  * The Seeds tab: the list, or the Add or Edit packet form opened from it. [requestedEditId], when set, opens
  * that packet in the Edit form, and [onRequestClear] says it is open and so clears the request.
- * [onFormOpenChange] says whether the form is open, so the shell can hide the tab bar under it.
+ * [onTabBarHiddenProvide] lets the shell ask whether the form or camera is open, to
+ * hide the tab bar under it.
  */
 @Composable
 fun SeedsRoute(
-    onFormOpenChange: (Boolean) -> Unit,
+    onTabBarHiddenProvide: (() -> Boolean) -> Unit,
     requestedEditId: Long?,
     onRequestClear: () -> Unit,
     modifier: Modifier = Modifier,
@@ -57,8 +59,7 @@ fun SeedsRoute(
     var openPlantingId by rememberSaveable { mutableStateOf<Long?>(null) }
     var deletedName by remember { mutableStateOf<String?>(null) }
     var renamedTo by remember { mutableStateOf<String?>(null) }
-    val currentOnFormOpenChange by rememberUpdatedState(onFormOpenChange)
-    LaunchedEffect(isFormOpen, isCameraOpen) { currentOnFormOpenChange(isFormOpen || isCameraOpen) }
+    HideTabBarWhile(onTabBarHiddenProvide) { isFormOpen || scan.step != ScanStep.Closed }
     val openForm = { crop: String, packetId: Long? ->
         cropToAdd = crop
         packetToEdit = packetId

@@ -7,6 +7,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -16,6 +17,7 @@ import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
+import com.gardeningapp.ui.components.HideTabBarWhile
 import com.gardeningapp.ui.theme.GardenTheme
 import kotlin.test.assertEquals
 import org.junit.Rule
@@ -35,22 +37,26 @@ class GardenAppTest {
             GardenTheme {
                 GardenApp(
                     isOpeningPlanting = isOpening(),
-                    seeds = { onTabBarHiddenChange, requestedEditId, onRequestClear ->
+                    seeds = { onTabBarHiddenProvide, requestedEditId, onRequestClear ->
                         requestedEditId?.let {
                             LaunchedEffect(it) {
                                 requests += it
                                 onRequestClear()
                             }
                         }
-                        Text("Packets", modifier = Modifier.clickable { onTabBarHiddenChange(true) })
+                        var isFormOpen by remember { mutableStateOf(false) }
+                        HideTabBarWhile(onTabBarHiddenProvide) { isFormOpen }
+                        Text("Packets", modifier = Modifier.clickable { isFormOpen = true })
                     },
-                    garden = { onTabBarHiddenChange, onOpenTodo, onOpenSettings ->
+                    garden = { onTabBarHiddenProvide, onOpenTodo, onOpenSettings ->
                         val taps = rememberSaveable { mutableIntStateOf(0) }
+                        var isTrayOpen by remember { mutableStateOf(false) }
+                        HideTabBarWhile(onTabBarHiddenProvide) { isTrayOpen }
                         Text(
                             text = "Map ${taps.intValue}",
                             modifier = Modifier.clickable {
                                 taps.intValue++
-                                onTabBarHiddenChange(isBarHidden)
+                                isTrayOpen = isBarHidden
                             },
                         )
                     },
