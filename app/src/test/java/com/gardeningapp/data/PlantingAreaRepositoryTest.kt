@@ -221,6 +221,39 @@ class PlantingAreaRepositoryTest : DatabaseTestBase() {
     }
 
     @Test
+    fun `notes and packet survive a move to another bed`() = runTest {
+        val other = repo.addBed("Bed 2", rowCount = 3, columnCount = 3, BedPlacement(6, 0))
+        val draft = PacketDraft("Kale", null, 2026, SeedAmount.Full, seedCount = null, source = null, notes = null)
+        val packet = SeedRepository(db, repo.crops).addPacket(draft)
+        val id = repo.plant(
+            bedId,
+            BedArea(0, 0, 96, 96),
+            "Kale",
+            sowing = Sowing.Sown,
+            plantCount = null,
+            plantedDate = today,
+            notes = "Under netting",
+            seedPacketId = packet,
+        )
+
+        repo.changeArea(id, other, BedArea(0, 0, 96, 96))
+
+        val planting = checkNotNull(repo.getPlanting(id))
+        assertEquals("Under netting", planting.notes)
+        assertEquals(packet, planting.seedPacketId)
+    }
+
+    @Test
+    fun `history shows the bed a planting was moved to`() = runTest {
+        val other = repo.addBed("Bed 2", rowCount = 3, columnCount = 3, BedPlacement(6, 0))
+        val id = plant(BedArea(0, 0, 96, 96))
+
+        repo.changeArea(id, other, BedArea(0, 0, 96, 96))
+
+        assertEquals(listOf("Bed 2"), repo.observeHistory(today).first().map { it.bedName })
+    }
+
+    @Test
     fun `a move is checked against the plantings of the bed it goes to`() = runTest {
         val other = repo.addBed("Bed 2", rowCount = 3, columnCount = 3, BedPlacement(6, 0))
         val id = plant(BedArea(0, 0, 96, 96))

@@ -201,8 +201,9 @@ class GardenRepository(
      * its id, dates, notes, sowing and packet.
      *
      * @throws AreaOverlapException when [area] overlaps another active planting in that bed.
-     * @throws IllegalArgumentException when the bed isn't active, or [area] isn't inside it or has a side under 2 inches.
-     * @throws IllegalStateException when the planting was cleared or canceled.
+     * @throws IllegalArgumentException when there is no such planting or bed, or [area] isn't inside the bed or has a
+     * side under 2 inches.
+     * @throws IllegalStateException when the bed is archived, or the planting was cleared or canceled.
      */
     suspend fun changeArea(plantingId: Long, bedId: Long, area: BedArea) = db.withTransaction {
         val existing = requirePlanting(plantingId)
