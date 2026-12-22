@@ -22,6 +22,7 @@ import com.gardeningapp.ui.reminders.ReminderEditor
 import com.gardeningapp.ui.reminders.ReminderSheet
 import java.time.Clock
 import java.time.LocalDate
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -200,21 +201,20 @@ class YardViewModel(
 
     /**
      * Opens what a notification asked for: the planting, and for "Remind me later" that reminder's calendar. A
-     * planting cleared since just leaves her on the map.
+     * planting cleared since just leaves her on the map, and an open form stays as it is.
      */
-    fun open(link: PlantingLink) {
-        viewModelScope.launch {
-            val planting = repository.getPlanting(link.plantingId)?.takeIf { it.isActive } ?: return@launch
-            val later = link.laterReminderId?.takeIf { id ->
-                reminderRepository.observeReminders().first().any { it.id == id }
-            }
-            uiState.first {
-                it.plantingById(planting.id) != null && (later == null || it.reminderBook.byId(later) != null)
-            }
-            reminders.dismiss()
-            editor.showDetails(planting.id)
-            later?.let(reminders::open)
+    fun open(link: PlantingLink): Job = viewModelScope.launch {
+        val planting = repository.getPlanting(link.plantingId)?.takeIf { it.isActive } ?: return@launch
+        val later = link.laterReminderId?.takeIf { id ->
+            reminderRepository.observeReminders().first().any { it.id == id }
         }
+        uiState.first {
+            it.plantingById(planting.id) != null && (later == null || it.reminderBook.byId(later) != null)
+        }
+        if (uiState.value.hasOpenForm) return@launch
+        reminders.dismiss()
+        editor.showDetails(planting.id)
+        later?.let(reminders::open)
     }
 
     /** Re-reads the date, so day counts and planned plantings stay right past midnight. */

@@ -106,7 +106,7 @@ class ReminderNotifier(private val context: Context) {
             .setSilent(isSilent)
             .setGroup(group)
             .addExtras(Bundle().apply { putString(EXTRA_DUE, item.due.toString()) })
-            .addAction(0, context.getString(action), intents.done(reminder.id))
+            .addAction(0, context.getString(action), intents.done(reminder.id, item.due))
             .addAction(0, context.getString(R.string.notification_later), intents.later(reminder.id, planting.id))
             .build()
     }
