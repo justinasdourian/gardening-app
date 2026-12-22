@@ -6,7 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -38,7 +38,7 @@ import java.time.format.TextStyle
  * own row.
  */
 internal const val STACKED_FONT_SCALE = 1.5f
-private val DateColumnWidth = 52.dp
+private val DateColumnWidth = 56.dp
 private val CropIconSize = 32.dp
 
 /**
@@ -112,7 +112,7 @@ private fun Head(line: TodoLine, isOpen: Boolean?, today: LocalDate, showDate: B
         .padding(vertical = Spacing.Medium)
     if (isStacked) {
         Column(base, verticalArrangement = Arrangement.spacedBy(Spacing.ExtraSmall)) {
-            if (showDate) DateColumn(line.date, today, isStacked = true)
+            if (showDate) DateColumn(line.date, isStacked = true)
             HeadText(line)
         }
     } else {
@@ -121,7 +121,7 @@ private fun Head(line: TodoLine, isOpen: Boolean?, today: LocalDate, showDate: B
             horizontalArrangement = Arrangement.spacedBy(Spacing.Medium),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            if (showDate) DateColumn(line.date, today, isStacked = false)
+            if (showDate) DateColumn(line.date, isStacked = false)
             val planting = line.entries.first().planting
             CropIcon(planting.cropName, planting.isPlanned, CropIconSize)
             HeadText(line, Modifier.weight(1f))
@@ -130,9 +130,10 @@ private fun Head(line: TodoLine, isOpen: Boolean?, today: LocalDate, showDate: B
 }
 
 @Composable
-private fun DateColumn(date: LocalDate, today: LocalDate, isStacked: Boolean) {
+private fun DateColumn(date: LocalDate, isStacked: Boolean) {
     val weekday = date.dayOfWeek.getDisplayName(TextStyle.SHORT, LocalLocale.current.platformLocale)
-    val day = date.toShortDate(withYear = date.year != today.year)
+    // The section heading gives the year, and leaving it off keeps the icons in one line.
+    val day = date.toShortDate(withYear = false)
     val content: @Composable () -> Unit = {
         Text(
             text = weekday,
@@ -144,7 +145,7 @@ private fun DateColumn(date: LocalDate, today: LocalDate, isStacked: Boolean) {
     if (isStacked) {
         Row(horizontalArrangement = Arrangement.spacedBy(Spacing.Small)) { content() }
     } else {
-        Column(Modifier.widthIn(min = DateColumnWidth)) { content() }
+        Column(Modifier.width(DateColumnWidth * LocalDensity.current.fontScale)) { content() }
     }
 }
 

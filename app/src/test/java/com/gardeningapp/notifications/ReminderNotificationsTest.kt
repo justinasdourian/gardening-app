@@ -117,6 +117,7 @@ class ReminderNotificationsTest : DatabaseTestBase() {
         assertEquals(3, showing().size)
         val summary = showing().single { it.flags and Notification.FLAG_GROUP_SUMMARY != 0 }
         assertEquals("Thin 2 plantings", title(summary))
+        assertEquals("Thin 2 plantings", summary.extras.getCharSequence(Notification.EXTRA_SUB_TEXT))
     }
 
     @Test
