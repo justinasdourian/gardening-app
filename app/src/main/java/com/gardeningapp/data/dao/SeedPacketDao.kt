@@ -6,7 +6,6 @@ import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Update
 import com.gardeningapp.data.entity.SeedPacketEntity
-import java.time.LocalDate
 import kotlinx.coroutines.flow.Flow
 
 /** A packet joined with its crop's display name. */
@@ -55,26 +54,26 @@ interface SeedPacketDao {
     )
     suspend fun getUsableForCrop(cropId: Long): List<PacketWithCropName>
 
-    /** Plantings that came from the packet and went in the ground by [today]; canceled ones don't count. */
+    /** Plantings that came from the packet and went in the ground; planned and canceled ones don't count. */
     @Query(
         """
         SELECT plantings.*, crops.name AS cropName, COALESCE(plantings.clearedBedName, beds.name) AS bedName
         FROM plantings
         JOIN crops ON crops.id = plantings.cropId
         JOIN beds ON beds.id = plantings.bedId
-        WHERE plantings.seedPacketId = :packetId AND plantings.isCanceled = 0 AND plantings.plantedDate <= :today
+        WHERE plantings.seedPacketId = :packetId AND plantings.isCanceled = 0 AND plantings.isPlanned = 0
         ORDER BY plantings.plantedDate DESC, plantings.id DESC
         """,
     )
-    fun observePlantedFrom(packetId: Long, today: LocalDate): Flow<List<PlantingWithBedName>>
+    fun observePlantedFrom(packetId: Long): Flow<List<PlantingWithBedName>>
 
     @Query(
         """
         SELECT COUNT(*) FROM plantings
-        WHERE seedPacketId = :packetId AND isCanceled = 0 AND plantedDate <= :today
+        WHERE seedPacketId = :packetId AND isCanceled = 0 AND isPlanned = 0
         """,
     )
-    suspend fun countPlantedFrom(packetId: Long, today: LocalDate): Int
+    suspend fun countPlantedFrom(packetId: Long): Int
 
     @Query("SELECT * FROM seed_packets WHERE cropId = :cropId")
     fun observeForCrop(cropId: Long): Flow<List<SeedPacketEntity>>

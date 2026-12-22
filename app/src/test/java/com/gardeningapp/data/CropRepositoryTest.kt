@@ -32,7 +32,7 @@ class CropRepositoryTest : DatabaseTestBase() {
         PacketDraft(crop, variety, year = null, amount = amount, seedCount = null, source = null, notes = null)
 
     private suspend fun plant(row: Int, crop: String = "Tomato", variety: String? = null, on: LocalDate = today): Long =
-        garden.plantFoot(bedId, row, 0, crop, variety, plantedDate = on, seedPacketId = null)
+        garden.plantFoot(bedId, row, 0, crop, variety, plantedDate = on, seedPacketId = null, today = today)
 
     private suspend fun packetVarieties() = seeds.observePackets().first().map { it.variety }
 
@@ -69,7 +69,17 @@ class CropRepositoryTest : DatabaseTestBase() {
 
         assertEquals("Sungold", garden.getPlanting(second)?.variety)
         assertEquals(listOf("Sungold"), packetVarieties())
-        garden.updatePlanting(first, "Tomato", "sUNGOLD", Sowing.Planted, 1, today, notes = null, seedPacketId = null)
+        garden.updatePlanting(
+            first,
+            "Tomato",
+            "sUNGOLD",
+            Sowing.Planted,
+            1,
+            today,
+            notes = null,
+            seedPacketId = null,
+            today = today,
+        )
         assertEquals("Sungold", garden.getPlanting(first)?.variety)
         assertEquals(packet, seeds.observePackets().first().single().id)
     }
@@ -88,6 +98,7 @@ class CropRepositoryTest : DatabaseTestBase() {
             today,
             notes = null,
             seedPacketId = null,
+            today = today,
         )
         seeds.updatePacket(packet, draft("Pepper", variety = "Habanero"))
 
@@ -112,7 +123,7 @@ class CropRepositoryTest : DatabaseTestBase() {
         crops.renameCrop(cropId, "  Tomatoes ")
 
         assertEquals("Tomatoes", garden.getPlanting(id)?.cropName)
-        assertEquals("Tomatoes", garden.observeHistory(today).first().single().planting.cropName)
+        assertEquals("Tomatoes", garden.observeHistory().first().single().planting.cropName)
         assertEquals("Tomatoes", seeds.observePackets().first().single { it.id == packet }.cropName)
         assertEquals(listOf(CropSuggestion("Tomatoes", 1)), crops.allCrops())
     }
@@ -150,6 +161,7 @@ class CropRepositoryTest : DatabaseTestBase() {
             plantedDate = today,
             notes = null,
             seedPacketId = null,
+            today = today,
         )
         val tomato = checkNotNull(garden.getPlanting(typo)).cropId
 
@@ -167,7 +179,7 @@ class CropRepositoryTest : DatabaseTestBase() {
         val cleared = plant(1, variety = "sungold", on = today.minusDays(30))
         garden.clearSquare(cleared, today.minusDays(10), notes = null)
         val canceled = plant(2, variety = "Sungold", on = today.plusDays(5))
-        garden.cancelPlan(canceled, today)
+        garden.cancelPlan(canceled)
         seeds.addPacket(draft(variety = "Sungold"))
         seeds.addPacket(draft(variety = "Cherokee Purple"))
         val otherCrop = plant(3, "Pepper", variety = "Sungold")
@@ -242,7 +254,7 @@ class CropRepositoryTest : DatabaseTestBase() {
         val cleared = plant(1, variety = "Sungold", on = today.minusDays(30))
         garden.clearSquare(cleared, today.minusDays(10), notes = null)
         val canceled = plant(2, variety = "Sungold", on = today.plusDays(5))
-        garden.cancelPlan(canceled, today)
+        garden.cancelPlan(canceled)
         plant(3)
         seeds.addPacket(draft(variety = "Sungold", amount = SeedAmount.Empty))
         seeds.addPacket(draft(variety = "Cherokee Purple"))
@@ -263,7 +275,7 @@ class CropRepositoryTest : DatabaseTestBase() {
             val cropId = checkNotNull(garden.getPlanting(plant(0, variety = "Roma", on = today.minusDays(20)))).cropId
             val newerRoma = plant(1, variety = "Roma", on = today.minusDays(3))
             val canceledRoma = plant(2, variety = "Roma", on = today.plusDays(9))
-            garden.cancelPlan(canceledRoma, today)
+            garden.cancelPlan(canceledRoma)
             seeds.addPacket(draft(variety = "Sungold").copy(year = 2024))
             val newer = seeds.addPacket(draft(variety = "Sungold").copy(year = 2025))
             seeds.addPacket(draft(variety = "Sungold").copy(year = null))

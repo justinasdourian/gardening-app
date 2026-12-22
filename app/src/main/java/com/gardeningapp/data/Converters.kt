@@ -23,4 +23,18 @@ class Converters {
 
     @TypeConverter
     fun textToSowing(text: String?): Sowing? = text?.let { stored -> Sowing.entries.first { it.stored == stored } }
+
+    @TypeConverter
+    fun reminderTypeToText(type: ReminderType?): String? = type?.stored
+
+    @TypeConverter
+    fun textToReminderType(text: String?): ReminderType? =
+        text?.let { stored -> ReminderType.entries.first { it.stored == stored } }
+
+    @TypeConverter
+    fun reminderSourceToText(source: ReminderSource?): String? = source?.stored
+
+    @TypeConverter
+    fun textToReminderSource(text: String?): ReminderSource? =
+        text?.let { stored -> ReminderSource.entries.first { it.stored == stored } }
 }

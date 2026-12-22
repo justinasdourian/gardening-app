@@ -165,7 +165,7 @@ class BedManagementTest : DatabaseTestBase() {
     fun `active and planned plantings block removal and name their plantings`() = runTest {
         val id = addBed()
         val growing = plantIn(id, row = 1, column = 2)
-        val planned = repo.plantFoot(id, 3, 0, "Peas", null, 1, today.plusDays(30), seedPacketId = null)
+        val planned = repo.plantFoot(id, 3, 0, "Peas", null, 1, today.plusDays(30), seedPacketId = null, today = today)
 
         val failure = assertFailsWith<BedNotEmptyException> { repo.removeBed(id, today) }
 

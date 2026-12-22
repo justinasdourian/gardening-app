@@ -137,8 +137,16 @@ class NotesEditorViewModelTest : DatabaseTestBase() {
     @Test
     fun `an editor for a canceled plan closes itself`() = runTest {
         val bedId = repo.observeYard().first().single().id
-        val planned = repo.plantFoot(bedId, 1, 0, "Peas", plantedDate = today.plusDays(5), seedPacketId = null)
-        repo.cancelPlan(planned, today)
+        val planned = repo.plantFoot(
+            bedId,
+            1,
+            0,
+            "Peas",
+            plantedDate = today.plusDays(5),
+            seedPacketId = null,
+            today = today,
+        )
+        repo.cancelPlan(planned)
 
         val viewModel = editor(planned)
 
@@ -148,7 +156,15 @@ class NotesEditorViewModelTest : DatabaseTestBase() {
     @Test
     fun `a planned planting without notes opens an empty editor and saving it keeps notes null`() = runTest {
         val bedId = repo.observeYard().first().single().id
-        val planned = repo.plantFoot(bedId, 1, 0, "Peas", plantedDate = today.plusDays(5), seedPacketId = null)
+        val planned = repo.plantFoot(
+            bedId,
+            1,
+            0,
+            "Peas",
+            plantedDate = today.plusDays(5),
+            seedPacketId = null,
+            today = today,
+        )
         val viewModel = editor(planned)
 
         val state = viewModel.loaded()

@@ -5,6 +5,7 @@ import android.content.Context
 import androidx.datastore.preferences.preferencesDataStore
 import com.gardeningapp.data.GardenDatabase
 import com.gardeningapp.data.GardenRepository
+import com.gardeningapp.data.ReminderRepository
 import com.gardeningapp.data.SeedRepository
 import com.gardeningapp.data.scan.MlKitPacketReader
 import com.gardeningapp.data.scan.PacketReader
@@ -17,5 +18,6 @@ class GardenApplication : Application() {
 
     val repository: GardenRepository by lazy { GardenRepository(database, appPreferences) }
     val seeds: SeedRepository by lazy { SeedRepository(database, repository.crops) }
+    val reminders: ReminderRepository by lazy { ReminderRepository(database) }
     val packetReader: PacketReader by lazy { MlKitPacketReader() }
 }

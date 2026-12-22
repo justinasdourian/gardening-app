@@ -28,8 +28,10 @@ class PacketEstimateCardTest {
         val packet = PlantingPreviewData.garlicPacket.copy(
             growing = GrowingInfo(maturity, DayRange(7, 14), "¼ in", "24–36 in"),
         )
+        val date = LocalDate.parse(today)
+        val shown = planting.copy(isPlanned = planting.plantedDate > date)
         composeRule.setContent {
-            GardenTheme { PacketEstimateCard(planting, packet, LocalDate.parse(today)) }
+            GardenTheme { PacketEstimateCard(shown, packet, date) }
         }
     }
 

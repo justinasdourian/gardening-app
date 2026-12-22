@@ -47,7 +47,7 @@ class PacketSheetViewModelTest : DatabaseTestBase() {
 
     private suspend fun sheetFor(variety: String = "Sungold"): PacketSheetViewModel {
         val id = seeds.addPacket(PacketDraft("Tomato", variety, 2025, SeedAmount.Full, 30, "Baker Creek", null))
-        return PacketSheetViewModel(seeds, id, clock).also { viewModels.put("sheet-$id", it) }
+        return PacketSheetViewModel(seeds, id).also { viewModels.put("sheet-$id", it) }
     }
 
     private suspend fun PacketSheetViewModel.await(predicate: (PacketSheetUiState) -> Boolean) =

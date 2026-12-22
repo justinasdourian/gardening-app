@@ -58,5 +58,6 @@ internal object YardPreviewData {
         notes = null,
         isCanceled = false,
         seedPacketId = null,
+        isPlanned = LocalDate.parse(plantedDate) > today,
     )
 }

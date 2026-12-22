@@ -26,7 +26,6 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import com.gardeningapp.data.Planting
 import com.gardeningapp.data.Sowing
-import com.gardeningapp.ui.planting.isPlanned
 import com.gardeningapp.ui.theme.CropPalette
 import com.gardeningapp.ui.theme.GardenTheme
 import java.time.LocalDate
@@ -61,13 +60,13 @@ class PlantingLook(
     val sowing: Sowing,
     val plantCount: Int,
 ) {
-    constructor(planting: Planting, today: LocalDate) : this(
+    constructor(planting: Planting) : this(
         id = planting.id,
         cropName = planting.cropName,
         variety = planting.variety,
         art = CropArt.forName(planting.cropName),
         letter = sealLetter(planting.cropName),
-        isPlanned = planting.isPlanned(today),
+        isPlanned = planting.isPlanned,
         sowing = planting.sowing,
         plantCount = planting.plantCount ?: 1,
     )

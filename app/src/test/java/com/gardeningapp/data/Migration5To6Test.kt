@@ -147,7 +147,14 @@ class Migration5To6Test {
 
         db.openHelper.writableDatabase.query("PRAGMA foreign_key_check").use { assertEquals(0, it.count) }
         assertFailsWith<AreaOverlapException> {
-            repo.plant(1, BedArea.foot(row = 5, column = 2), "Kale", plantedDate = today, seedPacketId = null)
+            repo.plant(
+                1,
+                BedArea.foot(row = 5, column = 2),
+                "Kale",
+                plantedDate = today,
+                seedPacketId = null,
+                today = today,
+            )
         }
         db.close()
     }

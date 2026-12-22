@@ -83,6 +83,7 @@ class YardSowingTest : DatabaseTestBase() {
             plantCount = null,
             plantedDate = today,
             seedPacketId = null,
+            today = today,
         )
         viewModel.uiState.first { it.plantingById(id) != null }
         return id

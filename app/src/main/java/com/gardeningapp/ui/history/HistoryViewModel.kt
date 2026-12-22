@@ -9,12 +9,10 @@ import com.gardeningapp.GardenApplication
 import com.gardeningapp.data.GardenRepository
 import java.time.Clock
 import java.time.LocalDate
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 
@@ -23,8 +21,7 @@ class HistoryViewModel(repository: GardenRepository, private val clock: Clock) :
     private val query = MutableStateFlow("")
 
     // Paired with the date they were read for, so day counts never mix an old list with a new day.
-    @OptIn(ExperimentalCoroutinesApi::class)
-    private val datedEntries = today.flatMapLatest { date -> repository.observeHistory(date).map { date to it } }
+    private val datedEntries = combine(today, repository.observeHistory()) { date, entries -> date to entries }
 
     val uiState: StateFlow<HistoryUiState> = combine(datedEntries, query) { (date, entries), query ->
         HistoryUiState(
@@ -39,7 +36,7 @@ class HistoryViewModel(repository: GardenRepository, private val clock: Clock) :
         query.value = text
     }
 
-    /** Re-reads the date, so plans that have gone in appear and day counts stay right past midnight. */
+    /** Re-reads the date, so day counts stay right past midnight. */
     fun refreshToday() {
         today.value = LocalDate.now(clock)
     }

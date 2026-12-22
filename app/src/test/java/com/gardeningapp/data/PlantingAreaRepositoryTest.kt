@@ -32,7 +32,16 @@ class PlantingAreaRepositoryTest : DatabaseTestBase() {
         sowing: Sowing = Sowing.Planted,
         plantCount: Int? = if (sowing == Sowing.Planted) 1 else null,
         on: LocalDate = today,
-    ) = repo.plant(bedId, area, crop, sowing = sowing, plantCount = plantCount, plantedDate = on, seedPacketId = null)
+    ) = repo.plant(
+        bedId,
+        area,
+        crop,
+        sowing = sowing,
+        plantCount = plantCount,
+        plantedDate = on,
+        seedPacketId = null,
+        today = today,
+    )
 
     @Test
     fun `a planting keeps its area, sowing and count`() = runTest {
@@ -162,6 +171,7 @@ class PlantingAreaRepositoryTest : DatabaseTestBase() {
             plantedDate = today,
             notes = "Slow start",
             seedPacketId = packet,
+            today = today,
         )
 
         repo.changeArea(id, bedId, BedArea(96, 48, 120, 40))
@@ -200,7 +210,7 @@ class PlantingAreaRepositoryTest : DatabaseTestBase() {
         val cleared = plant(BedArea(0, 0, 96, 96))
         repo.clearSquare(cleared, removedDate = today, notes = null)
         val canceled = plant(BedArea(96, 0, 96, 96), crop = "Basil", on = later)
-        repo.cancelPlan(canceled, today)
+        repo.cancelPlan(canceled)
 
         assertFailsWith<IllegalStateException> { repo.changeArea(cleared, bedId, BedArea(0, 96, 96, 96)) }
         assertFailsWith<IllegalStateException> { repo.changeArea(canceled, bedId, BedArea(0, 96, 96, 96)) }
@@ -234,6 +244,7 @@ class PlantingAreaRepositoryTest : DatabaseTestBase() {
             plantedDate = today,
             notes = "Under netting",
             seedPacketId = packet,
+            today = today,
         )
 
         repo.changeArea(id, other, BedArea(0, 0, 96, 96))
@@ -250,7 +261,7 @@ class PlantingAreaRepositoryTest : DatabaseTestBase() {
 
         repo.changeArea(id, other, BedArea(0, 0, 96, 96))
 
-        assertEquals(listOf("Bed 2"), repo.observeHistory(today).first().map { it.bedName })
+        assertEquals(listOf("Bed 2"), repo.observeHistory().first().map { it.bedName })
     }
 
     @Test
@@ -265,6 +276,7 @@ class PlantingAreaRepositoryTest : DatabaseTestBase() {
             plantCount = null,
             plantedDate = today,
             seedPacketId = null,
+            today = today,
         )
         plant(BedArea(96, 0, 96, 96), crop = "Peas")
 
@@ -285,6 +297,7 @@ class PlantingAreaRepositoryTest : DatabaseTestBase() {
             plantCount = null,
             plantedDate = today,
             seedPacketId = null,
+            today = today,
         )
         repo.clearSquare(gone, removedDate = today, notes = null)
         repo.removeBed(other, today)
@@ -302,5 +315,6 @@ class PlantingAreaRepositoryTest : DatabaseTestBase() {
         plantedDate = today,
         notes = null,
         seedPacketId = null,
+        today = today,
     )
 }

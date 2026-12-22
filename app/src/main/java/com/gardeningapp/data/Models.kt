@@ -32,6 +32,12 @@ data class Planting(
     val isCanceled: Boolean,
     /** The packet this was planted from, or null. Its crop is always [cropId]. */
     val seedPacketId: Long?,
+    /** Not marked planted yet, whatever its date. Stays true on a canceled plan. */
+    val isPlanned: Boolean = false,
+    /** The day she started picking, on or after [plantedDate], or null. Always null while planned. */
+    val harvestStartedDate: LocalDate? = null,
+    /** False when she turned phone notifications off for this planting. */
+    val isNotifying: Boolean = true,
 ) {
     val isActive: Boolean get() = removedDate == null
 }

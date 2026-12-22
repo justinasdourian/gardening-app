@@ -54,7 +54,7 @@ internal fun YardBed(
     val artPaint = rememberPlantingPaint()
     val paint = remember(colors, cropOutline, artPaint) { BedPaint(colors, artPaint, cropOutline) }
     val drawn = remember(plantings, today, bed) {
-        plantings.map { DrawnPlanting(PlantingLook(it, today), it.area) }
+        plantings.map { DrawnPlanting(PlantingLook(it), it.area) }
     }
     val isSelected = emphasis == BedEmphasis.Selected || emphasis == BedEmphasis.Blocked
     val tagStyle = bedNameStyle()

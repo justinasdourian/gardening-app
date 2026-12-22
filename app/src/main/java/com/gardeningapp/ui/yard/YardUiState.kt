@@ -4,7 +4,6 @@ import com.gardeningapp.data.Bed
 import com.gardeningapp.data.Planting
 import com.gardeningapp.data.SeedPacket
 import com.gardeningapp.ui.planting.PlantingOverlay
-import com.gardeningapp.ui.planting.isPlanned
 import java.time.LocalDate
 
 data class YardUiState(
@@ -65,12 +64,12 @@ data class YardUiState(
     /** Plantings in [bed], and how many of those are planned, for the edit tray. */
     fun countsFor(bed: Bed): BedCounts {
         val inBed = plantings[bed.id].orEmpty()
-        return BedCounts(planted = inBed.count { !it.isPlanned(today) }, planned = inBed.count { it.isPlanned(today) })
+        return BedCounts(planted = inBed.count { !it.isPlanned }, planned = inBed.count { it.isPlanned })
     }
 
-    val plantedCount: Int get() = allPlantings().count { !it.isPlanned(today) }
+    val plantedCount: Int get() = allPlantings().count { !it.isPlanned }
 
-    val plannedCount: Int get() = allPlantings().count { it.isPlanned(today) }
+    val plannedCount: Int get() = allPlantings().count { it.isPlanned }
 
     private fun allPlantings(): List<Planting> = plantings.values.flatten()
 }
