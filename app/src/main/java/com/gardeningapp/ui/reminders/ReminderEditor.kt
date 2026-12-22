@@ -243,7 +243,11 @@ class ReminderEditor(
         dismiss()
         attempt {
             val undo = reminders.delete(reminder.id)
-            message.value = Message(R.string.reminder_message_deleted, listOf(reminder.titleArg), undo)
+            message.value = if (reminder.type == ReminderType.Harvest) {
+                Message(R.string.reminder_message_harvest_deleted, undo = undo)
+            } else {
+                Message(R.string.reminder_message_deleted, listOf(reminder.titleArg), undo)
+            }
         }
     }
 

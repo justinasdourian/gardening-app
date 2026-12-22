@@ -2,6 +2,13 @@
 
 Brand name, voice, mark, palette and the look of the design system, plus how the dev build is told apart. Newest first. The engineering for the same brand is in [theme.md](theme.md). Design calls for screens are in [design.md](design.md). Other areas: [decisions index](README.md).
 
+## 2026-12-21: "To do" and "Fertilize"
+
+Justin chose both for harvest reminders.
+
+- **The tab is "To do"**, the list of what is due and coming.
+- **The reminder type is "Fertilize"**.
+
 ## 2026-12-19: "Planting" and "open ground", "sown" and "planted"
 
 Planting areas replaced the grid of squares, so the words changed with it. Justin approved the strings in the [tech spec review](https://claude.ai/artifact/BKPteMohUC3ZTV3hKNxq1B).

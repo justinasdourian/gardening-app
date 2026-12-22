@@ -32,6 +32,13 @@ fun plantingRows(planting: Planting, book: ReminderBook, today: LocalDate): List
     .map { ReminderRow(it, ReminderSchedule.dueOn(it, planting, today)) }
     .sortedWith(compareBy({ it.reminder.isFinished }, { it.date ?: LocalDate.MAX }, { it.reminder.id }))
 
+/** How many reminders canceling the plan takes away. A Harvest reminder that is off or deleted isn't one. */
+fun remindersLostByCanceling(planting: Planting, book: ReminderBook, today: LocalDate): Int =
+    plantingRows(planting, book, today).count {
+        it.reminder.type != ReminderType.Harvest ||
+            (it.reminder.isReminding && ReminderSchedule.isOn(it.reminder, book.usual))
+    }
+
 fun trayReminder(planting: Planting, book: ReminderBook, today: LocalDate): TrayReminder? {
     val next = plantingRows(planting, book, today)
         .filter { ReminderSchedule.isListed(it.reminder, planting, book.usual, today) }

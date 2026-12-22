@@ -33,8 +33,11 @@ import com.gardeningapp.ui.theme.Spacing
 import java.time.LocalDate
 import java.time.format.TextStyle
 
-/** From this font scale up, the date goes above the text and the crop's drawing gives way. */
-private const val STACKED_FONT_SCALE = 1.5f
+/**
+ * From this font scale up, the date goes above the text, the crop's drawing gives way, and the main action takes its
+ * own row.
+ */
+internal const val STACKED_FONT_SCALE = 1.5f
 private val DateColumnWidth = 52.dp
 private val CropIconSize = 32.dp
 
@@ -56,7 +59,7 @@ fun TodoLineRow(
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
-        color = if (isOpen) MaterialTheme.colorScheme.surfaceContainerLow else Color.Transparent,
+        color = if (isOpen) GardenTheme.colors.quietPanel else Color.Transparent,
     ) {
         Column(Modifier.padding(horizontal = Spacing.Small)) {
             Head(line, isOpen.takeUnless { opensPlanting }, today, showDate) {

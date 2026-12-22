@@ -27,7 +27,7 @@ data class TimingForm(
 
     val canSave: Boolean get() = type != ReminderType.Custom || title.isNotBlank()
 
-    private val minDays: Int get() = if (isNotice) 0 else 1
+    val minDays: Int get() = if (isNotice) 0 else 1
 
     fun withDays(days: Int): TimingForm = copy(days = days.coerceIn(minDays, ReminderSettings.MAX_DAYS))
 

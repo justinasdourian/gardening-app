@@ -76,6 +76,17 @@ class ReminderRowsTest {
     }
 
     @Test
+    fun `canceling a plan doesn't count a Harvest reminder that was deleted`() {
+        val plan = planting(planted = today.plusDays(3), isPlanned = true)
+        val harvest = reminder(2, ReminderType.Harvest)
+        val kept = book(reminder(1, ReminderType.Plant), harvest)
+        val deleted = book(reminder(1, ReminderType.Plant), harvest.copy(isReminding = false))
+
+        assertEquals(2, remindersLostByCanceling(plan, kept, today))
+        assertEquals(1, remindersLostByCanceling(plan, deleted, today))
+    }
+
+    @Test
     fun `with nothing in To do the tray says nothing`() {
         assertNull(trayReminder(planting(), book(reminder(1, ReminderType.Harvest)), today))
     }

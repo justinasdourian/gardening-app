@@ -9,6 +9,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.gardeningapp.R
 import com.gardeningapp.data.Reminder
+import com.gardeningapp.data.ReminderType
 
 /** Asks before deleting [reminder]. [name] is the planting's and [bedName] its bed's. */
 @Composable
@@ -20,7 +21,15 @@ fun DeleteReminderDialog(
     onKeep: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val body = if (reminder.everyDays == null) R.string.reminder_delete_body else R.string.reminder_delete_body_repeats
+    // A harvest date stays on the planting, so its text promises less and names only the planting.
+    val body = when {
+        reminder.type == ReminderType.Harvest -> stringResource(R.string.reminder_delete_body_harvest, name)
+
+        reminder.everyDays == null ->
+            stringResource(R.string.reminder_delete_body, reminderTitle(reminder), name, bedName)
+
+        else -> stringResource(R.string.reminder_delete_body_repeats, reminderTitle(reminder), name, bedName)
+    }
     AlertDialog(
         onDismissRequest = onKeep,
         modifier = modifier,
@@ -28,7 +37,7 @@ fun DeleteReminderDialog(
         title = { Text(stringResource(R.string.reminder_delete_title)) },
         text = {
             Text(
-                text = stringResource(body, reminderTitle(reminder), name, bedName),
+                text = body,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         },

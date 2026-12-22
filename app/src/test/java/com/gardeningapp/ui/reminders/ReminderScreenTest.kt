@@ -67,6 +67,25 @@ class ReminderScreenTest {
     }
 
     @Test
+    fun `deleting Harvest says the date stays on the planting`() {
+        composeRule.setContent {
+            GardenTheme {
+                DeleteReminderDialog(
+                    reminder = thin.copy(type = ReminderType.Harvest),
+                    name = "Garlic",
+                    bedName = "Bed 2",
+                    onConfirm = {},
+                    onKeep = {},
+                )
+            }
+        }
+
+        composeRule
+            .onNodeWithText("You won’t be reminded to harvest Garlic. The harvest date stays on the planting.")
+            .assertIsDisplayed()
+    }
+
+    @Test
     fun `the map tray finishes the next reminder`() {
         var finished = 0L
         composeRule.setContent {
