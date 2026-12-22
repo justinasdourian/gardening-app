@@ -85,7 +85,7 @@ private fun notificationsLine(state: SettingsUiState): String = when {
 private fun notificationTime(): String {
     val context = LocalContext.current
     val locale = LocalLocale.current.platformLocale
-    val skeleton = if (DateFormat.is24HourFormat(context)) "Hm" else "hm"
+    val skeleton = if (DateFormat.is24HourFormat(context)) "Hm" else "h"
     val pattern = DateFormat.getBestDateTimePattern(locale, skeleton)
     return NotificationPlan.TIME.format(DateTimeFormatter.ofPattern(pattern, locale))
 }

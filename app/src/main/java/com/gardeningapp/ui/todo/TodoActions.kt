@@ -5,20 +5,19 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.FlowRowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -39,16 +38,29 @@ fun SingleActions(entry: TodoEntry, callbacks: TodoCallbacks, modifier: Modifier
     val reminder = entry.reminder
     val name = entry.planting.displayName
     val isPlan = reminder.type == ReminderType.Plant
+    val isStacked = LocalDensity.current.fontScale >= STACKED_FONT_SCALE
+    val finish: @Composable (Modifier) -> Unit = { slot ->
+        val onFinish = { callbacks.onFinish(reminder.id) }
+        ActionButton(doLabel(reminder.type), name, CheckIcon, onFinish, slot, isPrimary = true)
+    }
+    val rest: @Composable (Modifier) -> Unit = { slot ->
+        ActionButton(R.string.details_edit, name, EditIcon, { callbacks.onEdit(reminder.id) }, slot)
+        val removeRes = if (isPlan) R.string.tray_cancel_plan else R.string.reminder_delete
+        val onRemove = {
+            if (isPlan) callbacks.onCancelPlan(entry.planting.id) else callbacks.onDelete(reminder.id)
+        }
+        ActionButton(removeRes, name, DeleteIcon, onRemove, slot)
+    }
     Column(modifier.fillMaxWidth().padding(bottom = Spacing.Medium)) {
+        // At large text three equal buttons would cut "Start harvest" off, so the main one takes its own row.
+        if (isStacked) finish(Modifier.fillMaxWidth())
         FlowRow(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(Spacing.Small),
         ) {
-            ActionButton(doLabel(reminder.type), name, CheckIcon, isPrimary = true) { callbacks.onFinish(reminder.id) }
-            ActionButton(R.string.details_edit, name, EditIcon) { callbacks.onEdit(reminder.id) }
-            ActionButton(if (isPlan) R.string.tray_cancel_plan else R.string.reminder_delete, name, DeleteIcon) {
-                if (isPlan) callbacks.onCancelPlan(entry.planting.id) else callbacks.onDelete(reminder.id)
-            }
+            val slot = if (isStacked) Modifier else Modifier.weight(1f)
+            if (!isStacked) finish(slot)
+            rest(slot)
         }
         val see = stringResource(R.string.a11y_todo_see, name)
         TextButton(
@@ -61,18 +73,18 @@ fun SingleActions(entry: TodoEntry, callbacks: TodoCallbacks, modifier: Modifier
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun FlowRowScope.ActionButton(
+private fun ActionButton(
     @StringRes labelRes: Int,
     name: String,
     icon: ImageVector,
-    isPrimary: Boolean = false,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    isPrimary: Boolean = false,
 ) {
     val label = stringResource(labelRes)
     val description = stringResource(R.string.a11y_todo_row_button, label, name)
-    val modifier = Modifier.weight(1f).semantics { contentDescription = description }
+    val described = modifier.semantics { contentDescription = description }
     val content: @Composable () -> Unit = {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Icon(icon, contentDescription = null)
@@ -80,10 +92,17 @@ private fun FlowRowScope.ActionButton(
         }
     }
     val padding = ButtonDefaults.TextButtonContentPadding
-    if (isPrimary) {
-        Button(onClick, modifier, shape = MaterialTheme.shapes.medium, contentPadding = padding) { content() }
+    // Edit and Delete are white on the blush panel, which keeps them quieter than the main button.
+    val colors = if (isPrimary) {
+        ButtonDefaults.buttonColors()
     } else {
-        OutlinedButton(onClick, modifier, shape = MaterialTheme.shapes.medium, contentPadding = padding) { content() }
+        ButtonDefaults.buttonColors(
+            containerColor = MaterialTheme.colorScheme.surface,
+            contentColor = MaterialTheme.colorScheme.onSurface,
+        )
+    }
+    Button(onClick, described, shape = MaterialTheme.shapes.medium, colors = colors, contentPadding = padding) {
+        content()
     }
 }
 

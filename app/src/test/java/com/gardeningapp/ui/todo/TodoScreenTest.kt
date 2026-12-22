@@ -1,13 +1,20 @@
 package com.gardeningapp.ui.todo
 
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.height
+import androidx.compose.ui.unit.width
 import com.gardeningapp.ui.theme.GardenTheme
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -56,6 +63,22 @@ class TodoScreenTest {
         composeRule.onNodeWithContentDescription("Delete: Music Garlic").performClick()
 
         assertEquals(listOf("finish $id", "edit $id", "delete $id"), asked)
+    }
+
+    @Test
+    fun `at large text the main action of an open line has its own row`() {
+        val single = line(isGroup = false)
+        composeRule.setContent {
+            CompositionLocalProvider(LocalDensity provides Density(1f, fontScale = 2f)) {
+                GardenTheme { TodoScreen(state.copy(openKey = single.key), TodoCallbacks.None) }
+            }
+        }
+
+        val done = composeRule.onNodeWithContentDescription("Done: Music Garlic").getBoundsInRoot()
+        val edit = composeRule.onNodeWithContentDescription("Edit: Music Garlic").getBoundsInRoot()
+
+        assertTrue(done.bottom <= edit.top)
+        assertTrue(done.width > edit.width * 2)
     }
 
     @Test

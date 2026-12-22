@@ -10,6 +10,7 @@ import com.gardeningapp.ui.notes.NotesEditorRoute
 import com.gardeningapp.ui.reminders.ReminderBook
 import com.gardeningapp.ui.reminders.ReminderCallbacks
 import com.gardeningapp.ui.reminders.plantingRows
+import com.gardeningapp.ui.reminders.remindersLostByCanceling
 import com.gardeningapp.ui.seeds.PacketFormRoute
 import java.time.LocalDate
 
@@ -90,7 +91,7 @@ fun PlantingSheets(
                 CancelPlanDialog(
                     name = planting.displayName,
                     bedName = bedById(planting.bedId)?.name.orEmpty(),
-                    reminderCount = plantingRows(planting, book, today).size,
+                    reminderCount = remindersLostByCanceling(planting, book, today),
                     errorRes = overlay.errorRes,
                     onConfirm = callbacks.onClearConfirm,
                     onCancel = callbacks.onClearCancel,

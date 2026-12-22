@@ -197,6 +197,18 @@ class TodoViewModelTest : DatabaseTestBase() {
     }
 
     @Test
+    fun `deleting a harvest reminder says the date stays`() = runTest {
+        val planting = plant(today.minusDays(20))
+        val harvest = viewModel.uiState.value.reminderBook.of(planting.id).first { it.type == ReminderType.Harvest }
+
+        viewModel.reminders.askDelete(harvest.id)
+        awaitState { it.reminderSheet is ReminderSheet.ConfirmDelete }
+        viewModel.reminders.confirmDelete()
+
+        awaitMessage { it.textRes == R.string.reminder_message_harvest_deleted }
+    }
+
+    @Test
     fun `the calendar lists the picked day and marks its month`() = runTest {
         plant(today.minusDays(20))
         awaitState { lines().isNotEmpty() }

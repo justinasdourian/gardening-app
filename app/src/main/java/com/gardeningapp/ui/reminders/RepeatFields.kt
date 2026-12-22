@@ -3,6 +3,7 @@ package com.gardeningapp.ui.reminders
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedButton
@@ -13,9 +14,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.collapse
+import androidx.compose.ui.semantics.expand
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
 import com.gardeningapp.R
+import com.gardeningapp.data.ReminderRepository
+import com.gardeningapp.ui.components.ChevronDown
+import com.gardeningapp.ui.components.ChevronUp
 import com.gardeningapp.ui.components.DaysStepper
 import com.gardeningapp.ui.components.MonthCalendar
 import com.gardeningapp.ui.theme.Spacing
@@ -26,14 +31,29 @@ fun RepeatFields(
     form: EditReminderForm,
     onChange: ((EditReminderForm) -> EditReminderForm) -> Unit,
     modifier: Modifier = Modifier,
+    onValidChange: (Boolean) -> Unit = {},
 ) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(Spacing.Large)) {
         val value = if (form.isRepeating) everyText(form.everyDays) else stringResource(R.string.reminder_repeat_never)
+        val toggle = { onChange { it.copy(isRepeatOpen = !it.isRepeatOpen) } }
         LineButton(
             label = stringResource(R.string.reminder_repeat),
             value = value,
-            onClick = { onChange { it.copy(isRepeatOpen = !it.isRepeatOpen) } },
-            modifier = Modifier.semantics { stateDescription = value },
+            onClick = toggle,
+            modifier = Modifier.semantics {
+                if (form.isRepeatOpen) {
+                    collapse {
+                        toggle()
+                        true
+                    }
+                } else {
+                    expand {
+                        toggle()
+                        true
+                    }
+                }
+            },
+            icon = if (form.isRepeatOpen) ChevronUp else ChevronDown,
         )
         if (form.isRepeatOpen) {
             SwitchRow(
@@ -41,13 +61,17 @@ fun RepeatFields(
                 isOn = form.isRepeating,
                 onChange = { isOn -> onChange { it.withRepeating(isOn) } },
             )
-            if (form.isRepeating) Interval(form, onChange)
+            if (form.isRepeating) Interval(form, onChange, onValidChange)
         }
     }
 }
 
 @Composable
-private fun ColumnScope.Interval(form: EditReminderForm, onChange: ((EditReminderForm) -> EditReminderForm) -> Unit) {
+private fun ColumnScope.Interval(
+    form: EditReminderForm,
+    onChange: ((EditReminderForm) -> EditReminderForm) -> Unit,
+    onValidChange: (Boolean) -> Unit,
+) {
     DaysStepper(
         label = stringResource(R.string.reminder_repeat_every),
         days = form.everyDays,
@@ -55,6 +79,8 @@ private fun ColumnScope.Interval(form: EditReminderForm, onChange: ((EditReminde
         onMore = { onChange { it.withEveryDays(it.everyDays + 1) } },
         onType = { days -> onChange { it.withEveryDays(days) } },
         unit = pluralStringResource(R.plurals.reminder_repeat_unit, form.everyDays),
+        min = ReminderRepository.EVERY_DAYS.first,
+        onValidChange = onValidChange,
     )
     Text(stringResource(R.string.reminder_until), style = MaterialTheme.typography.labelMedium)
     Choices(
@@ -92,7 +118,10 @@ fun Choices(
                 selected = isSecond == (index == 1),
                 onClick = { onPick(index == 1) },
                 shape = SegmentedButtonDefaults.itemShape(index, 2),
-                label = { Text(label) },
+                label = { Text(label, maxLines = 1) },
+                // No checkmark: with it, both long labels wrap at large text.
+                icon = {},
+                contentPadding = PaddingValues(horizontal = Spacing.ExtraSmall),
             )
         }
     }

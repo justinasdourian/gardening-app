@@ -19,6 +19,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -47,7 +48,6 @@ private val TodayRing = 2.dp
 private const val DAYS_IN_WEEK = 7
 private const val LATER_ALPHA = 0.5f
 private val MarkIconSize = 14.dp
-private val MarksHeight = 32.dp
 
 /**
  * One month of days, with arrows to the others. Weeks start on the phone's first day. Days outside [earliest] to
@@ -158,7 +158,7 @@ private fun Day(
         .heightIn(min = DayHeight)
         .fillMaxWidth()
         .background(if (isSelected) colors.primary else Color.Transparent, shape)
-        .border(TodayRing, if (isToday && !isSelected) colors.secondary else Color.Transparent, shape)
+        .border(TodayRing, if (isToday && !isSelected) GardenTheme.colors.noticeIcon else Color.Transparent, shape)
     Box(
         modifier = base.clickable(enabled = isEnabled) { onPick(day) }.clearAndSetSemantics {
             contentDescription = description
@@ -194,8 +194,10 @@ private fun Day(
 @Composable
 private fun Marks(marks: List<CalendarMark>, isSelected: Boolean) {
     val colors = MaterialTheme.colorScheme
+    // The drawing plus the "+n" line at the current text size, so every week is as tall as the fullest.
+    val countHeight = with(LocalDensity.current) { MaterialTheme.typography.labelMedium.lineHeight.toDp() }
     Column(
-        modifier = Modifier.heightIn(min = MarksHeight),
+        modifier = Modifier.heightIn(min = MarkIconSize + countHeight),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         val first = marks.firstOrNull() ?: return@Column

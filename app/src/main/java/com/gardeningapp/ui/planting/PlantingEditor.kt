@@ -269,13 +269,16 @@ class PlantingEditor(
                 }
                 overlay.value = PlantingOverlay.None
             } catch (e: IllegalArgumentException) {
-                overlay.value = clear.copy(errorRes = R.string.error_clear_failed)
+                overlay.value = clear.copy(errorRes = clear.failureRes)
             } catch (e: IllegalStateException) {
                 // The plan was planted or canceled while the dialog was open, so it can't be canceled any more.
-                overlay.value = clear.copy(errorRes = R.string.error_clear_failed)
+                overlay.value = clear.copy(errorRes = clear.failureRes)
             }
         }
     }
+
+    private val PlantingOverlay.Clear.failureRes: Int
+        get() = if (isCancelingPlan) R.string.error_cancel_plan_failed else R.string.error_clear_failed
 
     private suspend fun afterNew(plantingId: Long): PlantingOverlay = repository.getPlanting(plantingId)
         ?.let { followUp.after(it, isShowingDetails = false) }

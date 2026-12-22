@@ -180,12 +180,15 @@ private fun PlantingTags(planting: Planting, today: LocalDate, onHarvestClick: (
     }
 }
 
-/** Planned, growing, or being picked. Tapping "Harvesting since" corrects the day. */
+/**
+ * Growing or being picked. A planned planting has none, since its date tag already says so. Tapping "Harvesting since"
+ * corrects the day.
+ */
 @Composable
 private fun StateTag(planting: Planting, today: LocalDate, onHarvestClick: (plantingId: Long) -> Unit) {
     val started = planting.harvestStartedDate
     when {
-        planting.isPlanned -> Tag(stringResource(R.string.tray_tag_planned), TagKind.Plan)
+        planting.isPlanned -> Unit
 
         started != null -> Tag(
             text = stringResource(R.string.tray_harvesting_since, shortDate(started, today)),

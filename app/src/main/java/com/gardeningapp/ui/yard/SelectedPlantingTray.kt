@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -23,6 +22,7 @@ import com.gardeningapp.R
 import com.gardeningapp.data.BedArea
 import com.gardeningapp.data.Planting
 import com.gardeningapp.data.ReminderType
+import com.gardeningapp.ui.components.MainOutlinedButton
 import com.gardeningapp.ui.planting.PlantingPreviewData
 import com.gardeningapp.ui.planting.areaSizeText
 import com.gardeningapp.ui.planting.plantingDateLine
@@ -107,11 +107,18 @@ private fun TrayReminderRow(reminder: TrayReminder, today: LocalDate, callbacks:
                     style = MaterialTheme.typography.bodyLarge,
                     modifier = Modifier.fillMaxWidth(),
                 )
-                OutlinedButton(onClick = { callbacks.onPlantedOnPlan(reminder.reminderId, reminder.plannedDate) }) {
-                    Text(stringResource(R.string.reminder_plant_yes))
-                }
-                TextButton(onClick = { callbacks.onAnotherDay(reminder.reminderId) }) {
-                    Text(stringResource(R.string.reminder_plant_another_day))
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.Small),
+                    itemVerticalAlignment = Alignment.CenterVertically,
+                ) {
+                    MainOutlinedButton(
+                        onClick = { callbacks.onPlantedOnPlan(reminder.reminderId, reminder.plannedDate) },
+                    ) {
+                        Text(stringResource(R.string.reminder_plant_yes))
+                    }
+                    TextButton(onClick = { callbacks.onAnotherDay(reminder.reminderId) }) {
+                        Text(stringResource(R.string.reminder_plant_another_day))
+                    }
                 }
             }
 
@@ -134,7 +141,7 @@ private fun FlowRowScope.NextReminder(next: TrayReminder.Next, today: LocalDate,
             ReminderType.Harvest -> R.string.reminder_start_harvest
             else -> R.string.done
         }
-        OutlinedButton(onClick = { callbacks.onFinish(reminder.id) }) { Text(stringResource(label)) }
+        MainOutlinedButton(onClick = { callbacks.onFinish(reminder.id) }) { Text(stringResource(label)) }
     }
 }
 

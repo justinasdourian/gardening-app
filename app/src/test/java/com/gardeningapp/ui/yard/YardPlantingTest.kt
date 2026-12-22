@@ -405,7 +405,7 @@ class YardPlantingTest : DatabaseTestBase() {
         viewModel.editor.confirmClear()
 
         val state = awaitState { (it.plantingOverlay as? PlantingOverlay.Clear)?.errorRes != null }
-        assertEquals(R.string.error_clear_failed, (state.plantingOverlay as PlantingOverlay.Clear).errorRes)
+        assertEquals(R.string.error_cancel_plan_failed, (state.plantingOverlay as PlantingOverlay.Clear).errorRes)
         assertNull(repo.historyAt(bedId, 7, 0).single().removedDate)
     }
 
