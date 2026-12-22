@@ -6,6 +6,7 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.core.net.toUri
 import com.gardeningapp.MainActivity
+import java.time.LocalDate
 
 /** What each tap on a notification does. Android tells them apart by their request code and data. */
 internal class NotificationIntents(private val context: Context) {
@@ -19,7 +20,11 @@ internal class NotificationIntents(private val context: Context) {
         target(reminderId, LATER).putPlantingLink(PlantingLink(plantingId, reminderId)),
     )
 
-    fun done(reminderId: Long): PendingIntent = broadcast(reminderId, DONE, ReminderActionReceiver.ACTION_DONE) {}
+    /** [due] is the date the notification spoke of, so a second tap can tell the round was already answered. */
+    fun done(reminderId: Long, due: LocalDate): PendingIntent =
+        broadcast(reminderId, DONE, ReminderActionReceiver.ACTION_DONE) {
+            putExtra(ReminderActionReceiver.EXTRA_DUE, due.toString())
+        }
 
     fun undo(reminderId: Long, undo: Bundle): PendingIntent =
         broadcast(reminderId, UNDO, ReminderActionReceiver.ACTION_UNDO) {

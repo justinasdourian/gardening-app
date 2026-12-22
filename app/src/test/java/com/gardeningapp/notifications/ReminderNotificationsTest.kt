@@ -13,6 +13,7 @@ import com.gardeningapp.data.BedPlacement
 import com.gardeningapp.data.DatabaseTestBase
 import com.gardeningapp.data.GardenRepository
 import com.gardeningapp.data.InMemoryPreferences
+import com.gardeningapp.data.ReminderDraft
 import com.gardeningapp.data.ReminderRepository
 import com.gardeningapp.data.ReminderType
 import com.gardeningapp.data.Sowing
@@ -31,6 +32,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
 
 /** Notifications with the app closed: a fake clock, the real database and the shadows of Android's services. */
 @RunWith(RobolectricTestRunner::class)
@@ -136,7 +138,7 @@ class ReminderNotificationsTest : DatabaseTestBase() {
         val done = showing().single().actions[0].actionIntent
         val reminderId = shadowOf(done).savedIntent.getLongExtra(ReminderActionReceiver.EXTRA_REMINDER_ID, 0)
 
-        notifications().markDone(reminderId)
+        notifications().markDone(reminderId, today)
 
         assertEquals(today, thin(id).lastDoneDate)
         val result = showing().single()
@@ -157,9 +159,98 @@ class ReminderNotificationsTest : DatabaseTestBase() {
         val reminder = thin(id)
         reminders.markDone(listOf(reminder.id), today, today)
 
-        notifications().markDone(reminder.id)
+        notifications().markDone(reminder.id, today)
 
         assertEquals(emptyList(), showing())
+    }
+
+    /** A carrot with its Thin replaced by her own reminder, due today and repeating every [everyDays] days. */
+    private suspend fun repeating(everyDays: Int): Long {
+        val id = carrot(thinOn = today.plusDays(20))
+        reminders.add(id, ReminderType.Custom, ReminderDraft(today, everyDays = everyDays, title = "Water"))
+        return reminders.observeReminders().first().first { it.plantingId == id && it.type == ReminderType.Custom }.id
+    }
+
+    private suspend fun lastDone(reminderId: Long) =
+        reminders.observeReminders().first().first { it.id == reminderId }.lastDoneDate
+
+    @Test
+    fun `Mark done tapped twice on a repeat keeps an Undo that works`() = runTest {
+        val id = repeating(everyDays = 14)
+        ringAtTen()
+
+        notifications().markDone(id, today)
+        notifications().markDone(id, today)
+
+        val result = showing().single()
+        val extras = shadowOf(result.actions.single().actionIntent).savedIntent
+            .getBundleExtra(ReminderActionReceiver.EXTRA_UNDO)!!
+        notifications().undo(id, extras)
+        assertNull(lastDone(id))
+    }
+
+    @Test
+    fun `Mark done works the morning after a daily reminder posted`() = runTest {
+        val id = repeating(everyDays = 1)
+        ringAtTen()
+        val posted = today
+        today = today.plusDays(1)
+        time = today.atTime(8, 0)
+
+        notifications().markDone(id, posted)
+
+        assertEquals(today, lastDone(id))
+    }
+
+    @Test
+    fun `the Mark done button carries the date it spoke of`() = runTest {
+        carrot()
+
+        ringAtTen()
+
+        val intent = shadowOf(showing().single().actions[0].actionIntent).savedIntent
+        assertEquals(today.toString(), intent.getStringExtra(ReminderActionReceiver.EXTRA_DUE))
+    }
+
+    @Test
+    @Config(shadows = [RecordingNotificationManager::class])
+    fun `a repeat still showing is taken down before its next round posts, so it alerts again`() = runTest {
+        val id = repeating(everyDays = 7)
+        ringAtTen()
+        RecordingNotificationManager.calls.clear()
+        today = today.plusDays(7)
+
+        ringAtTen()
+
+        val mine = RecordingNotificationManager.calls.filter { it.endsWith(" reminder $id") }
+        assertEquals(listOf("cancel reminder $id", "notify reminder $id"), mine)
+    }
+
+    @Test
+    fun `a date that passed during a quiet week never notifies`() = runTest {
+        notifications().sync()
+        today = today.plusDays(7)
+        time = today.atTime(8, 0)
+        notifications().sync()
+
+        carrot(thinOn = today.minusDays(2))
+        notifications().sync()
+
+        assertNull(alarmAt())
+    }
+
+    @Test
+    fun `a phone off for two days still catches up after being opened twice`() = runTest {
+        carrot(thinOn = today.plusDays(1))
+        notifications().sync()
+        today = today.plusDays(2)
+        time = today.atTime(8, 0)
+
+        notifications().sync()
+        notifications().sync()
+        ringAtTen()
+
+        assertEquals("May be ready to thin.", text(showing().single()))
     }
 
     @Test
@@ -180,7 +271,7 @@ class ReminderNotificationsTest : DatabaseTestBase() {
         ringAtTen()
 
         val later = today.plusDays(2)
-        reminders.update(thin(id).id, com.gardeningapp.data.ReminderDraft(later))
+        reminders.update(thin(id).id, ReminderDraft(later))
         notifications().sync()
 
         assertEquals(emptyList(), showing())

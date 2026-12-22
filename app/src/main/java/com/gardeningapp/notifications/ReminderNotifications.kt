@@ -4,6 +4,7 @@ import android.content.Context
 import com.gardeningapp.R
 import com.gardeningapp.data.AreaOverlapException
 import com.gardeningapp.data.GardenRepository
+import com.gardeningapp.data.Reminder
 import com.gardeningapp.data.ReminderRepository
 import com.gardeningapp.data.ReminderType
 import com.gardeningapp.data.ReminderUndo
@@ -47,6 +48,8 @@ class ReminderNotifications(
         val time = now().toLocalDateTime()
         val last = store.lastRun()
         val snapshot = snapshots().first()
+        // Before posting: a repeat's new round would otherwise update the old notification, which stays quiet.
+        removeStale(snapshot, time.toLocalDate())
         notifier.post(NotificationPlan.toPost(snapshot, last, time), time.toLocalDate())
         val upTo = NotificationPlan.dayUpTo(time)
         store.setLastRun(if (last == null) upTo else maxOf(last, upTo).coerceAtMost(time.toLocalDate()))
@@ -54,10 +57,12 @@ class ReminderNotifications(
         syncLocked()
     }
 
-    /** Mark done, Mark planted or Start harvest, tapped on a notification: records today. */
-    suspend fun markDone(reminderId: Long) = mutex.withLock {
+    /**
+     * Mark done, Mark planted or Start harvest, tapped on a notification that spoke of [posted]: records today.
+     */
+    suspend fun markDone(reminderId: Long, posted: LocalDate) = mutex.withLock {
         val today = now().toLocalDate()
-        val item = itemFor(reminderId, today)
+        val item = itemFor(reminderId, today)?.takeUnless { isAnsweredSince(it.reminder, posted) }
         if (item == null) {
             notifier.cancel(reminderId)
             return@withLock
@@ -99,11 +104,35 @@ class ReminderNotifications(
         val today = local.toLocalDate()
         val snapshot = snapshots().first()
         val last = store.lastRun() ?: today.minusDays(1).also { store.setLastRun(it) }
-        notifier.removeStale { NotificationPlan.isCurrent(snapshot, it.reminderId, it.due, today) }
+        removeStale(snapshot, today)
         val next = NotificationPlan.nextAlarm(snapshot, last, store.armedAt(), local)
         if (next == null) alarms.cancel() else alarms.set(next.atZone(time.zone).toInstant())
         store.setArmedAt(next)
+        skipQuietDays(snapshot, last, today)
     }
+
+    /**
+     * Records yesterday as run when nothing is waiting to catch up, so a date that is added or switched on after it
+     * passed never notifies.
+     */
+    private suspend fun skipQuietDays(snapshot: NotificationSnapshot, last: LocalDate, today: LocalDate) {
+        val yesterday = today.minusDays(1)
+        if (last >= yesterday) return
+        val waiting = NotificationPlan.toPost(snapshot, last, yesterday.atTime(NotificationPlan.TIME))
+        if (waiting.isEmpty()) store.setLastRun(yesterday)
+    }
+
+    private fun removeStale(snapshot: NotificationSnapshot, today: LocalDate) {
+        notifier.removeStale { NotificationPlan.isCurrent(snapshot, it.reminderId, it.due, today) }
+    }
+
+    /**
+     * A repeat has only moved on once answered, so it still looks current. Its stored date being past [posted] says
+     * it was answered; a round that merely rolled over leaves the stored date behind.
+     */
+    private fun isAnsweredSince(reminder: Reminder, posted: LocalDate): Boolean = reminder.type != ReminderType.Plant &&
+        reminder.type != ReminderType.Harvest &&
+        reminder.dueDate?.let { it > posted } == true
 
     private fun snapshots(): Flow<NotificationSnapshot> = combine(
         store.isOn,

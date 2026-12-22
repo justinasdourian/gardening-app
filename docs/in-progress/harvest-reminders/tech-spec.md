@@ -60,7 +60,7 @@ Notifications on or off goes in the existing preferences file. Whether we've ask
 - **Clear reminders** moves each repeat in Earlier to its next round and dismisses the rest. Nothing is marked done.
 - **Late.** Dated before today, it asks which day; otherwise one tap records today. The day is never after today, nor before the planted date (Plant has no minimum).
 - **Fixing a day.** A finished reminder or "Last done" reopens the day picker. A repeat recounts from the new day; a finished one offers Mark not done.
-- **Moving the planted date** shifts every reminder counted from it by the same days, except fixed dates and any already done once.
+- **Moving the planted date** shifts every reminder counted from it by the same days, except fixed dates and repeats already done once. A finished reminder that does not repeat moves too, so Mark not done brings it back on the right day.
 - **Packet changes** (another packet, or new days to maturity through `SeedRepository.updatePacket`) move Harvest unless she set her own days, in the same transaction.
 - **Planting form.** A date after today means planned, today or earlier means in the ground. On an existing planting this applies only when she changes the date.
 - **Last time** is the newest other planting of the same crop, variety and sowing method with that milestone (first Thin, first Fertilize, harvest start), in days from its planted date. Looked up, never stored. A line of text only: **no "Use 26 days" button**, though the design shows one.

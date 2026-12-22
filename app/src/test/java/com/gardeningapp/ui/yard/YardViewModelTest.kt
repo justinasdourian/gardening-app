@@ -17,6 +17,7 @@ import com.gardeningapp.data.historyAt
 import com.gardeningapp.data.plantFoot
 import com.gardeningapp.notifications.PlantingLink
 import com.gardeningapp.ui.planting.PlantingOverlay
+import com.gardeningapp.ui.planting.form
 import com.gardeningapp.ui.reminders.ReminderSheet
 import java.time.Clock
 import java.time.Instant
@@ -363,6 +364,22 @@ class YardViewModelTest : DatabaseTestBase() {
         val state = awaitState { it.reminderSheet is ReminderSheet.Edit }
         assertEquals(planting.id, (state.plantingOverlay as PlantingOverlay.Details).plantingId)
         assertEquals(ReminderType.Harvest, (state.reminderSheet as ReminderSheet.Edit).form.type)
+    }
+
+    @Test
+    fun `a notification leaves a half-filled planting form open`() = runTest {
+        plant(0, 0, "Garlic")
+        val state = awaitState { it.isLoaded && it.plantings[bedId]?.size == 1 }
+        val planting = state.plantings.getValue(bedId).single()
+        viewModel.editor.startPlanting(state.beds.single(), BedArea.foot(1, 0))
+        viewModel.editor.updateCropName("Leek")
+        awaitState { it.plantingOverlay.form?.cropName == "Leek" }
+
+        viewModel.open(PlantingLink(planting.id)).join()
+        viewModel.editor.updateCropName("Leeks")
+
+        // Only a form still open can take more typing.
+        awaitState { it.plantingOverlay.form?.cropName == "Leeks" }
     }
 
     @Test

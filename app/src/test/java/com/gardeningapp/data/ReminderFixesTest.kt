@@ -62,6 +62,19 @@ class ReminderFixesTest : DatabaseTestBase() {
     private suspend fun planting(id: Long) = checkNotNull(db.plantingDao().getById(id))
 
     @Test
+    fun `Mark not done after the planted date moved brings Thin back on the moved date`() = runTest {
+        val planted = today.minusDays(21)
+        val id = plant(planted = planted)
+        val before = checkNotNull(one(id, ReminderType.Thin).dueDate)
+        reminders.markDone(listOf(one(id, ReminderType.Thin).id), today, today)
+
+        garden.updatePlanting(id, "Carrot", null, Sowing.Sown, null, planted.plusDays(7), null, null, today)
+        reminders.markNotDone(one(id, ReminderType.Thin).id)
+
+        assertEquals(before.plusDays(7), one(id, ReminderType.Thin).dueDate)
+    }
+
+    @Test
     fun `undo after clearing leaves the planting cleared and changes nothing`() = runTest {
         val id = plant()
         val undo = reminders.markDone(listOf(one(id, ReminderType.Harvest).id), today, today)

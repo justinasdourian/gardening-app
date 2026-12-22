@@ -116,12 +116,18 @@ object ReminderSchedule {
         return if (isOver) reminder.copy(isDismissed = true) else reminder.copy(dueDate = next)
     }
 
-    /** The planted date moved by [days]. Fixed dates and anything already done once stay put. */
+    /** The planted date moved by [days]. Fixed dates and repeats already done once stay put. */
     fun shifted(reminder: Reminder, days: Long): Reminder {
         // Plant has no date of its own, but a plan that moved asks again.
         if (days != 0L && reminder.type == ReminderType.Plant) return reminder.copy(isDismissed = false)
         val due = reminder.dueDate
-        if (days == 0L || due == null || reminder.isFixedDate || reminder.firstDoneDate != null) return reminder
+        // A finished one-off moves too, so Mark not done brings it back on the right day.
+        val isFinishedOneOff = reminder.isFinished && reminder.everyDays == null
+        if (days == 0L || due == null || reminder.isFixedDate ||
+            (reminder.firstDoneDate != null && !isFinishedOneOff)
+        ) {
+            return reminder
+        }
         return reminder.copy(dueDate = due.plusDays(days), isDismissed = false)
     }
 

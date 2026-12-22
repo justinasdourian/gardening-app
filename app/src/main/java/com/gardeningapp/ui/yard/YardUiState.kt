@@ -32,6 +32,15 @@ data class YardUiState(
     /** A planting was just saved and nothing is open over the map, so she may be asked about notifications. */
     val isAskDue: Boolean = false,
 ) {
+    /** True while a sheet holds something she may be typing, which opening anything else would lose. */
+    val hasOpenForm: Boolean
+        get() = plantingOverlay is PlantingOverlay.Form ||
+            plantingOverlay is PlantingOverlay.NewPacket ||
+            plantingOverlay is PlantingOverlay.Clear ||
+            plantingOverlay is PlantingOverlay.Notes ||
+            reminderSheet is ReminderSheet.Add ||
+            reminderSheet is ReminderSheet.Edit
+
     /** The bed whose edit tray is open, if any. */
     val editingBed: Bed?
         get() = (mode as? YardMode.Editing)?.let { editing -> beds.firstOrNull { it.id == editing.bedId } }
