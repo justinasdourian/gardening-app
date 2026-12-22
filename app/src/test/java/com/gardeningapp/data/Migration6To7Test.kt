@@ -142,6 +142,28 @@ class Migration6To7Test {
         db.close()
     }
 
+    @Test
+    fun `migrating treats yesterday and today as planted and tomorrow as planned`() = runTest {
+        val today = LocalDate.now()
+        createV6Database { v6 ->
+            v6.execSQL("INSERT INTO beds VALUES (1, 'Herbs', 8, 4, 0, 0, 1, NULL)")
+            v6.execSQL("INSERT INTO crops (id, name, normalizedName) VALUES (1, 'Kale', 'kale')")
+            listOf(today.minusDays(1), today, today.plusDays(1)).forEachIndexed { index, day ->
+                v6.execSQL(
+                    "INSERT INTO plantings (id, bedId, areaLeft, areaTop, areaWidth, areaHeight, cropId, sowing, " +
+                        "plantCount, plantedDate, isCanceled) VALUES " +
+                        "(${index + 1}, 1, ${index * 96}, 0, 96, 96, 1, 'SOWN', NULL, '$day', 0)",
+                )
+            }
+        }
+        val db = openAsV7()
+
+        val planned = (1L..3L).map { db.plantingDao().getById(it)?.isPlanned }
+
+        assertEquals(listOf(false, false, true), planned)
+        db.close()
+    }
+
     private companion object {
         const val DB_NAME = "migration-6-7-test.db"
 

@@ -18,7 +18,7 @@ How Heirloom's copy sounds, for every string the gardener sees: screens, dialogs
 | **Say what happened, then what to do.** One idea per sentence, about 15 words at most. An error always names the fix. | Beds can't overlap. Drag the outline to open ground, or make it smaller. | Invalid placement. |
 | **Warm, not cute.** Plain in buttons, forms and errors. One line of warmth is allowed in empty states, the welcome and first-time hints, and it comes from real garden moments, such as how a crop did. No jokes, puns, exclamation marks, apologies or praise, and no inside nods the gardener has to decode. | Every crop you put in the ground will show up here, with your notes on how it did. | Oops! Let's grow something amazing! |
 | **The garden is the gardener's.** Speak to the gardener as "you": your seeds, your garden. The app never says "we" or "I". The one exception is the "My garden" header, the name on a garden notebook's cover. | Everything you grew stays in History. | We've saved your planting history. |
-| **One name per thing.** Use the glossary in [code-style.md](code-style.md). Tab names (Garden, Seeds, History) are capitalized when they mean the tab. | Find it in History. | It stays in your planting history. |
+| **One name per thing.** Use the glossary in [code-style.md](code-style.md). Tab names (Garden, Seeds, To do, History) are capitalized when they mean the tab. | Find it in History. | It stays in your planting history. |
 | **Be straight about consequences.** Say once, plainly, when something can't be undone or what it affects. | You can't undo this. | It's deleted for good. You can't undo this. |
 
 ## Words
@@ -29,6 +29,8 @@ How Heirloom's copy sounds, for every string the gardener sees: screens, dialogs
 | planting | spot, square, area | A planting is one crop in one patch of a bed, of any size. Beds are no longer grids of squares. The code says `planting` and `area`. |
 | sown, planted | sow alone, transplanted, started | Sown means seed went straight into the bed. Planted means starts went in, with a count. Plant stays the everyday verb for both. |
 | came out | removed, removal date | What a gardener says about a crop. |
+| fertilize | feed | The word on the bag and the packet. |
+| To do | tasks, alerts | The tab of reminders, capitalized like other tab names. A single one is a reminder. |
 
 ## Mechanics
 

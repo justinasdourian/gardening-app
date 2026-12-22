@@ -9,13 +9,16 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.gardeningapp.notifications.PlantingLink
 import com.gardeningapp.ui.planting.PlantingCallbacks
+import com.gardeningapp.ui.prompt.NotificationPromptRoute
 import com.gardeningapp.ui.reminders.ReminderCallbacks
 
 /**
  * The Garden tab's map, wired to its view model. [onTabBarHiddenChange] says when a tray for a bed or a planting is
  * open, and [onLoad] that the yard has been read from the database. [welcomeStart] says when the first-launch welcome
- * plays, and [onOpenTodo] is a tap on the next reminder's bar.
+ * plays, [onOpenTodo] is a tap on the next reminder's bar and [onOpenSettings] on the cog. [link] is a planting a
+ * notification asked for, reported through [onLinkOpen] once opened.
  */
 @Composable
 fun YardRoute(
@@ -23,6 +26,9 @@ fun YardRoute(
     onLoad: () -> Unit,
     welcomeStart: WelcomeStart,
     onOpenTodo: () -> Unit,
+    onOpenSettings: () -> Unit,
+    link: PlantingLink?,
+    onLinkOpen: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: YardViewModel = viewModel(factory = YardViewModel.Factory),
 ) {
@@ -35,6 +41,13 @@ fun YardRoute(
     LifecycleResumeEffect(viewModel) {
         viewModel.refreshToday()
         onPauseOrDispose {}
+    }
+    val currentOnLinkOpen by rememberUpdatedState(onLinkOpen)
+    LaunchedEffect(link) {
+        if (link != null) {
+            viewModel.open(link)
+            currentOnLinkOpen()
+        }
     }
     val overlayCallbacks = remember(viewModel) {
         YardOverlayCallbacks(
@@ -82,7 +95,9 @@ fun YardRoute(
         modifier = modifier,
         welcomeStart = welcomeStart,
         onOpenTodo = onOpenTodo,
+        onOpenSettings = onOpenSettings,
     )
+    NotificationPromptRoute(isDue = state.isAskDue)
 }
 
 private fun plantingMapCallbacks(viewModel: YardViewModel) = PlantingMapCallbacks(

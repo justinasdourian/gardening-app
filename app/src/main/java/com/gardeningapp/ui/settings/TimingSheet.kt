@@ -1,0 +1,91 @@
+package com.gardeningapp.ui.settings
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import com.gardeningapp.R
+import com.gardeningapp.data.ReminderType
+import com.gardeningapp.ui.components.DaysStepper
+import com.gardeningapp.ui.components.LabeledTextField
+import com.gardeningapp.ui.reminders.ReminderSheetFrame
+import com.gardeningapp.ui.reminders.SwitchRow
+import com.gardeningapp.ui.reminders.labelRes
+import com.gardeningapp.ui.theme.Spacing
+
+/** The sheet for a usual timing or one of her own reminders. */
+@Composable
+internal fun TimingSheet(form: TimingForm, callbacks: SettingsCallbacks, modifier: Modifier = Modifier) {
+    val isCustom = form.type == ReminderType.Custom
+    ReminderSheetFrame(
+        title = stringResource(if (isCustom) R.string.settings_custom_title else form.type.labelRes),
+        subtitle = stringResource(if (isCustom) R.string.settings_custom_note else R.string.settings_usual_note),
+        onDismiss = callbacks.onCloseSheet,
+        message = {},
+        modifier = modifier,
+        footer = { Footer(form, callbacks) },
+    ) {
+        if (isCustom) {
+            LabeledTextField(
+                value = form.title,
+                onValueChange = { text -> callbacks.onChange { it.withTitle(text) } },
+                label = stringResource(R.string.reminder_field_name),
+            )
+        }
+        DaysStepper(
+            label = stringResource(daysLabel(form.type)),
+            days = form.days,
+            onLess = { callbacks.onChange { it.withDays(it.days - 1) } },
+            onMore = { callbacks.onChange { it.withDays(it.days + 1) } },
+            onType = { days -> callbacks.onChange { it.withDays(days) } },
+        )
+        if (form.canRepeat) Repeat(form, callbacks)
+    }
+}
+
+@Composable
+private fun ColumnScope.Repeat(form: TimingForm, callbacks: SettingsCallbacks) {
+    SwitchRow(
+        label = stringResource(R.string.reminder_repeat),
+        isOn = form.isRepeating,
+        onChange = { isOn -> callbacks.onChange { it.copy(isRepeating = isOn) } },
+    )
+    if (!form.isRepeating) return
+    DaysStepper(
+        label = stringResource(R.string.reminder_repeat_every),
+        days = form.everyDays,
+        onLess = { callbacks.onChange { it.withEveryDays(it.everyDays - 1) } },
+        onMore = { callbacks.onChange { it.withEveryDays(it.everyDays + 1) } },
+        onType = { days -> callbacks.onChange { it.withEveryDays(days) } },
+        unit = pluralStringResource(R.plurals.reminder_repeat_unit, form.everyDays),
+    )
+}
+
+@Composable
+private fun Footer(form: TimingForm, callbacks: SettingsCallbacks) {
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing.Small)) {
+        Button(onClick = callbacks.onSave, enabled = form.canSave, modifier = Modifier.fillMaxWidth()) {
+            Text(stringResource(R.string.reminder_save))
+        }
+        if (form.savedId != null) {
+            TextButton(onClick = callbacks.onAskDelete) {
+                Text(stringResource(R.string.reminder_delete), color = MaterialTheme.colorScheme.error)
+            }
+        }
+    }
+}
+
+private fun daysLabel(type: ReminderType): Int = when (type) {
+    ReminderType.Plant -> R.string.settings_label_days_before_planting
+    ReminderType.Harvest -> R.string.settings_label_days_before_harvest
+    ReminderType.Thin -> R.string.reminder_label_days_after_sowing
+    ReminderType.Fertilize, ReminderType.Custom -> R.string.reminder_label_days_after_planting
+}

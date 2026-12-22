@@ -83,9 +83,10 @@ class WelcomeYardTest {
             GardenTheme {
                 GardenApp(
                     seeds = { _, _, _ -> Text("Seeds screen") },
-                    garden = { _, _ -> WelcomeYard(WelcomeStart.Play, onAddBedClick = {}) },
-                    todo = { Text("Reminders screen") },
+                    garden = { _, _, _ -> WelcomeYard(WelcomeStart.Play, onAddBedClick = {}) },
+                    todo = { _, _ -> Text("Reminders screen") },
                     history = { _, _ -> Text("History screen") },
+                    settings = {},
                 )
             }
         }

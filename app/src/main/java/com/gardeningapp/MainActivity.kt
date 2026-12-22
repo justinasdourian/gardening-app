@@ -3,6 +3,7 @@ package com.gardeningapp
 import android.animation.Animator
 import android.animation.AnimatorListenerAdapter
 import android.animation.ObjectAnimator
+import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
 import android.os.SystemClock
@@ -16,16 +17,24 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.lifecycle.lifecycleScope
+import com.gardeningapp.notifications.PlantingLink
+import com.gardeningapp.notifications.plantingLink
 import com.gardeningapp.ui.app.GardenApp
 import com.gardeningapp.ui.app.GardenTabContent
 import com.gardeningapp.ui.history.HistoryRoute
 import com.gardeningapp.ui.seeds.SeedsRoute
+import com.gardeningapp.ui.settings.SettingsRoute
 import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.todo.TodoRoute
 import com.gardeningapp.ui.yard.WelcomeStart
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
     private var isYardLoaded = false
+
+    /** The planting a notification asked for, until the map opens it. */
+    private var link by mutableStateOf<PlantingLink?>(null)
 
     // The welcome starts as the splash leaves. A recreated activity has already played it.
     private var welcomeStart by mutableStateOf(WelcomeStart.WaitForSplash)
@@ -35,6 +44,10 @@ class MainActivity : ComponentActivity() {
         val isRecreation = savedInstanceState != null
         if (isRecreation) welcomeStart = WelcomeStart.ShowEnd
         super.onCreate(savedInstanceState)
+        // A recreated activity has already opened what it was started for.
+        if (!isRecreation) link = intent.plantingLink()
+        val notifications = (application as GardenApplication).notifications
+        lifecycleScope.launch { notifications.keepInSync() }
         val launchedAt = SystemClock.elapsedRealtime()
         val isReducedMotion =
             Settings.Global.getFloat(contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
@@ -78,19 +91,35 @@ class MainActivity : ComponentActivity() {
                             onRequestClear = onRequestClear,
                         )
                     },
-                    garden = { onTabBarHiddenChange, onOpenTodo ->
+                    garden = { onTabBarHiddenChange, onOpenTodo, onOpenSettings ->
                         GardenTabContent(
                             onTabBarHiddenChange = onTabBarHiddenChange,
                             onLoad = { isYardLoaded = true },
                             welcomeStart = welcomeStart,
                             onOpenTodo = onOpenTodo,
+                            onOpenSettings = onOpenSettings,
+                            link = link,
+                            onLinkOpen = { link = null },
                         )
                     },
-                    todo = { onGoToGarden -> TodoRoute(onGoToGarden) },
+                    todo = { onGoToGarden, onOpenSettings -> TodoRoute(onGoToGarden, onOpenSettings) },
                     history = { tabTaps, onEditPacket -> HistoryRoute(tabTaps, onEditPacket) },
+                    settings = { onClose -> SettingsRoute(onClose) },
+                    isOpeningPlanting = link != null,
                 )
             }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        intent.plantingLink()?.let { link = it }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // The permission or the clock may have changed while away.
+        lifecycleScope.launch { (application as GardenApplication).notifications.sync() }
     }
 
     private fun startWelcome() {

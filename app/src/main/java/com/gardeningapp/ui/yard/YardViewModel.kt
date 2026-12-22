@@ -13,6 +13,7 @@ import com.gardeningapp.data.Planting
 import com.gardeningapp.data.ReminderRepository
 import com.gardeningapp.data.SeedRepository
 import com.gardeningapp.data.YardCell
+import com.gardeningapp.notifications.PlantingLink
 import com.gardeningapp.ui.components.Message
 import com.gardeningapp.ui.planting.PlantingEditor
 import com.gardeningapp.ui.planting.PlantingOverlay
@@ -33,7 +34,7 @@ import kotlinx.coroutines.launch
 class YardViewModel(
     private val repository: GardenRepository,
     seeds: SeedRepository,
-    reminderRepository: ReminderRepository,
+    private val reminderRepository: ReminderRepository,
     private val clock: Clock,
 ) : ViewModel() {
     private val today = MutableStateFlow(LocalDate.now(clock))
@@ -41,6 +42,7 @@ class YardViewModel(
     private val mode = MutableStateFlow<YardMode>(YardMode.Garden)
     private val message = MutableStateFlow<Message?>(null)
     private val reminderSheet = MutableStateFlow<ReminderSheet>(ReminderSheet.None)
+    private val hasNewPlanting = MutableStateFlow(false)
     private val bedEditor = BedEditor(repository, viewModelScope, mode, overlay, message) { uiState.value.beds }
     private val bedRemover = BedRemover(
         repository = repository,
@@ -95,7 +97,10 @@ class YardViewModel(
         // Read from the clock, so a form saved past midnight uses the real day.
         today = { LocalDate.now(clock) },
         plantingAt = { uiState.value.plantingById(it) },
-        onPlanted = { selection.onPlanted() },
+        onPlanted = {
+            selection.onPlanted()
+            hasNewPlanting.value = true
+        },
     )
 
     /** Finishing, editing and adding reminders. */
@@ -114,7 +119,7 @@ class YardViewModel(
     val selection: PlantingSelection =
         PlantingSelection(mode, plantingOverlay, editor, mover, message) { uiState.value }
 
-    private val sheets = combine(plantingOverlay, mover.pending, book, reminderSheet, ::Sheets)
+    private val sheets = combine(plantingOverlay, mover.pending, book, reminderSheet, hasNewPlanting, ::Sheets)
 
     private val shown = combine(yard, overlay, mode, message, isWelcoming) {
             yard,
@@ -138,6 +143,9 @@ class YardViewModel(
             plantingOverlay = sheets.planting,
             reminderBook = sheets.book,
             reminderSheet = sheets.reminder,
+            isAskDue = sheets.hasNewPlanting &&
+                sheets.planting == PlantingOverlay.None &&
+                sheets.reminder == ReminderSheet.None,
         )
     }.stateIn(viewModelScope, SharingStarted.Eagerly, YardUiState(today = today.value))
 
@@ -187,6 +195,25 @@ class YardViewModel(
         if (isWelcome) {
             repository.observeYard().first { it.isNotEmpty() }
             isWelcoming.value = false
+        }
+    }
+
+    /**
+     * Opens what a notification asked for: the planting, and for "Remind me later" that reminder's calendar. A
+     * planting cleared since just leaves her on the map.
+     */
+    fun open(link: PlantingLink) {
+        viewModelScope.launch {
+            val planting = repository.getPlanting(link.plantingId)?.takeIf { it.isActive } ?: return@launch
+            val later = link.laterReminderId?.takeIf { id ->
+                reminderRepository.observeReminders().first().any { it.id == id }
+            }
+            uiState.first {
+                it.plantingById(planting.id) != null && (later == null || it.reminderBook.byId(later) != null)
+            }
+            reminders.dismiss()
+            editor.showDetails(planting.id)
+            later?.let(reminders::open)
         }
     }
 
@@ -256,6 +283,7 @@ class YardViewModel(
         val pending: Map<Long, PlantingSpot>,
         val book: ReminderBook,
         val reminder: ReminderSheet,
+        val hasNewPlanting: Boolean,
     )
 
     companion object {

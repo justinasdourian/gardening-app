@@ -90,7 +90,6 @@ fun YardMap(
     val motion = rememberPlantingMotion(
         remember(state.plantings) { state.plantings.values.flatten() },
         state.isLoaded,
-        state.today,
     )
     val liftSession = rememberLiftSession(state, viewport, plantingCallbacks, motion.isReduced)
     val handlers = rememberGestureHandlers(
@@ -243,7 +242,6 @@ private fun BedLayer(
                 YardBed(
                     bed = bed,
                     plantings = state.plantings[bed.id].orEmpty(),
-                    today = state.today,
                     emphasis = emphasis,
                     tagWidth = { tagWidths.getValue(bed.id) },
                     frameOf = {

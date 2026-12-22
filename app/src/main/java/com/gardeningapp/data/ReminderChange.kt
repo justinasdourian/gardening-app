@@ -28,7 +28,8 @@ internal class ReminderChange(private val db: GardenDatabase) {
 
     suspend fun update(planting: PlantingEntity) {
         val stored = requireNotNull(db.plantingDao().getById(planting.id)) { "No planting with id ${planting.id}" }
-        plantings[planting.id] = PlantingChange(plantings[planting.id]?.before ?: stored, planting)
+        val before = plantings[planting.id]?.before ?: stored.toState()
+        plantings[planting.id] = PlantingChange(planting.id, before, planting.toState())
         db.plantingDao().update(planting)
     }
 

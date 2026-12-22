@@ -204,8 +204,8 @@ class ReminderRepository(private val db: GardenDatabase) {
 
     /** Puts back only what the action changed, so later edits and clearing survive an Undo. */
     private suspend fun restore(change: PlantingChange) {
-        val (old, new) = change
-        val current = requireNotNull(plantings.getById(old.id)) { "No planting with id ${old.id}" }
+        val (plantingId, old, new) = change
+        val current = requireNotNull(plantings.getById(plantingId)) { "No planting with id $plantingId" }
         val isCancel = new.isCanceled && !old.isCanceled
         if (isCancel) requireOpenGround(current) else check(current.removedDate == null) { "Planting was cleared" }
         var restored = current

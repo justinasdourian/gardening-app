@@ -54,9 +54,10 @@ class HistoryRouteTest {
             GardenTheme {
                 GardenApp(
                     seeds = { _, _, _ -> Text("Seeds list") },
-                    garden = { _, _ -> Text("Map") },
-                    todo = { Text("Reminders") },
+                    garden = { _, _, _ -> Text("Map") },
+                    todo = { _, _ -> Text("Reminders") },
                     history = { tabTaps, onEditPacket -> HistoryRoute(tabTaps, onEditPacket) },
+                    settings = {},
                 )
             }
         }

@@ -10,7 +10,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.MotionDurationScale
 import com.gardeningapp.data.Planting
 import com.gardeningapp.ui.components.rememberIsReducedMotion
-import java.time.LocalDate
 import kotlinx.coroutines.withContext
 
 private const val PLANT_MILLIS = 300
@@ -39,7 +38,7 @@ internal class PlantingMotion(
 
 /** Watches [plantings] for crops going in and coming out, and animates each. Nothing animates before [isLoaded]. */
 @Composable
-internal fun rememberPlantingMotion(plantings: List<Planting>, isLoaded: Boolean, today: LocalDate): PlantingMotion {
+internal fun rememberPlantingMotion(plantings: List<Planting>, isLoaded: Boolean): PlantingMotion {
     val isReduced = rememberIsReducedMotion()
     val last = remember { LastPlantings() }
     // Worked out during composition, so a newly planted crop is never drawn whole for a frame first.
