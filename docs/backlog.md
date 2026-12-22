@@ -19,6 +19,7 @@ Ideas that are out of scope for now. Nothing here is committed. Roughly ordered 
 - **Restore archived beds.** Bring back a removed bed that had history. The multi-bed release archives but can't restore.
 - **Multiple yards.** More than one yard per app, such as a community plot. The multi-bed release has one yard.
 - **Sun and shade.** A future epic: north marker on the yard map, sun path, and shade, so the user can plan what grows where.
+- **Location and seasonal info.** Use the phone’s location to set the zone and bring in local weather, sunrise and sunset, and sun direction. Online crop suggestions launch with a zone picked in settings and no location permission (decided 2026-12-21).
 - **Yard features.** A fixed yard size plus landmarks on the map: property lines, the house, shade trees.
 - **Bulk clear.** Clear every planting in a bed at once. Deliberately left out of multi-bed because harvest will carry its own data (yield, notes). Revisit if users ask.
 - **Square-level TalkBack.** Screen-reader access to individual squares on the yard map. The multi-bed release makes beds readable but not squares (decided 2026-12-05: not an expected use case for current users).
@@ -39,3 +40,5 @@ Ideas that are out of scope for now. Nothing here is committed. Roughly ordered 
 - **Scan accuracy across more brands.** The first test set was mostly Botanical Interests; add packets from other brands and tune the reader (decided 2026-12-14).
 - **Gemini Nano for scans on newer phones.** May read variety names better than text matching, but cost about 10 seconds a packet in the spike and runs only on recent flagships (decided 2026-12-14).
 - **Capture more of a packet's back.** Scanning saves only row spacing and sun to Notes, so a packet with much more growing info (such as Royal Chantenay carrot) shows just "Full sun". Save more of what the back says (added 2026-12-14).
+- **Thinning reminders.** For crops that need to be thinned (for example, carrots, tomatoes), have this on the seed packet (or saved with the crop at planting?) and then send a reminder. Depends on overall reminders and notifications.
+- **Planted date looks like an error.** User feedback on the planted crop card: a red pill of “planted X days ago” looks like I did something wrong.
