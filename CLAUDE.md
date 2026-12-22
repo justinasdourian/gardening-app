@@ -18,7 +18,7 @@ Every PR files its own docs; the organizer only runs on the triggers in its file
 
 - `docs/README.md` indexes every doc. Add a line there for any new file.
 - `docs/decisions/<area>.md`: decisions with real alternatives, newest first, in the area's file. Design calls go in `design.md`.
-- `docs/in-progress/<feature>/`: an approved feature's `prd.md`, `tech-spec.md` and `design/` source, on its feature branch. They move to `docs/shipped/<feature>/` before the feature merges to `main`.
+- `docs/in-progress/<feature>/`: an approved feature's `prd.md`, `tech-spec.md`, `release-notes.md` draft and `design/` source, on its feature branch. They move to `docs/shipped/<feature>/` before the feature merges to `main`.
 - `docs/shipped/`: history. The code, `docs/decisions/` and `docs/design-system.md` describe the app as it is now.
 - `.claude/agents/` roles, `.claude/skills/<skill>/SKILL.md` repeatable jobs, `scripts/` tools (each opens with a comment saying what it does).
 

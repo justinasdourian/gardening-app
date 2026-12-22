@@ -13,7 +13,7 @@ os.chdir(ROOT)
 # What may sit directly in docs/. A new top-level entry is an organizer call: add it here and to docs/README.md.
 DOCS_TOP = {"README.md", "backlog.md", "code-style.md", "design-system.md", "personas", "voice.md", "brand", "decisions", "in-progress", "shipped"}
 # What a feature folder under docs/in-progress/ or docs/shipped/ may hold.
-FEATURE_ENTRIES = {"prd.md", "tech-spec.md", "design"}
+FEATURE_ENTRIES = {"prd.md", "tech-spec.md", "release-notes.md", "design"}
 # Budgets for files a session loads whole. Shipped docs are history, opened rarely, so they have none.
 BUDGETS = [
     (re.compile(r"^docs/[^/]+\.md$"), 10_240),
@@ -59,7 +59,7 @@ def check_layout(all_files):
             problems.append(f"{f}: docs/{parts[1]} isn't an allowed top-level entry (see DOCS_TOP)")
         elif parts[1] in ("in-progress", "shipped"):
             if len(parts) < 4 or parts[3] not in FEATURE_ENTRIES:
-                problems.append(f"{f}: a feature folder holds only prd.md, tech-spec.md and design/")
+                problems.append(f"{f}: a feature folder holds only prd.md, tech-spec.md, release-notes.md and design/")
         elif parts[1] == "decisions" and (len(parts) != 3 or not f.endswith(".md")):
             problems.append(f"{f}: docs/decisions/ holds only area .md files")
 
