@@ -20,6 +20,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
@@ -31,8 +32,8 @@ import com.gardeningapp.ui.theme.GardenTheme
 
 /**
  * The app shell: the selected tab's screen over the tab bar. A tab that is switched away from keeps its saved
- * state, such as the map's zoom. [garden] reports through its argument whether the bar should be out of its
- * way, and can ask for the To do tab. [todo] can ask for the map. [history] is told how often its tab was pressed and
+ * state, such as the map's zoom. [seeds] and [garden] hand the shell, through their first argument, the question
+ * of whether the bar should be out of their way (see [com.gardeningapp.ui.components.HideTabBarWhile]). [garden] can ask for the To do tab. [todo] can ask for the map. [history] is told how often its tab was pressed and
  * can ask to edit a packet on the Seeds tab. [settings] covers the whole screen over the Garden or To do tab that
  * asked for it. [isOpeningPlanting] brings the map forward, such as from a notification.
  * See "App shell and tabs" in docs/decisions/screens.md.
@@ -40,12 +41,12 @@ import com.gardeningapp.ui.theme.GardenTheme
 @Composable
 fun GardenApp(
     seeds: @Composable (
-        onTabBarHiddenChange: (Boolean) -> Unit,
+        onTabBarHiddenProvide: (() -> Boolean) -> Unit,
         requestedEditId: Long?,
         onRequestClear: () -> Unit,
     ) -> Unit,
     garden: @Composable (
-        onTabBarHiddenChange: (Boolean) -> Unit,
+        onTabBarHiddenProvide: (() -> Boolean) -> Unit,
         onOpenTodo: () -> Unit,
         onOpenSettings: () -> Unit,
     ) -> Unit,
@@ -56,8 +57,8 @@ fun GardenApp(
     isOpeningPlanting: Boolean = false,
 ) {
     var tab by rememberSaveable { mutableStateOf(GardenTab.Garden) }
-    var isHiddenByGarden by rememberSaveable { mutableStateOf(false) }
-    var isHiddenBySeeds by rememberSaveable { mutableStateOf(false) }
+    var isHiddenByGarden by remember { mutableStateOf({ false }) }
+    var isHiddenBySeeds by remember { mutableStateOf({ false }) }
     var historyTabTaps by rememberSaveable { mutableIntStateOf(0) }
     var requestedEditId by rememberSaveable { mutableStateOf<Long?>(null) }
     var isSettingsOpen by rememberSaveable { mutableStateOf(false) }
@@ -75,7 +76,8 @@ fun GardenApp(
         // Each screen handles the system bars itself; the shell only makes room for the tab bar.
         contentWindowInsets = WindowInsets(),
         bottomBar = {
-            val isHidden = (tab == GardenTab.Garden && isHiddenByGarden) || (tab == GardenTab.Seeds && isHiddenBySeeds)
+            val isHidden =
+                (tab == GardenTab.Garden && isHiddenByGarden()) || (tab == GardenTab.Seeds && isHiddenBySeeds())
             if (!isHidden && !isSettingsOpen) {
                 GardenTabBar(
                     selected = tab,

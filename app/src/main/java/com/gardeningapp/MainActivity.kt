@@ -84,16 +84,16 @@ class MainActivity : ComponentActivity() {
         setContent {
             GardenTheme {
                 GardenApp(
-                    seeds = { onTabBarHiddenChange, requestedEditId, onRequestClear ->
+                    seeds = { onTabBarHiddenProvide, requestedEditId, onRequestClear ->
                         SeedsRoute(
-                            onFormOpenChange = onTabBarHiddenChange,
+                            onTabBarHiddenProvide = onTabBarHiddenProvide,
                             requestedEditId = requestedEditId,
                             onRequestClear = onRequestClear,
                         )
                     },
-                    garden = { onTabBarHiddenChange, onOpenTodo, onOpenSettings ->
+                    garden = { onTabBarHiddenProvide, onOpenTodo, onOpenSettings ->
                         GardenTabContent(
-                            onTabBarHiddenChange = onTabBarHiddenChange,
+                            onTabBarHiddenProvide = onTabBarHiddenProvide,
                             onLoad = { isYardLoaded = true },
                             welcomeStart = welcomeStart,
                             onOpenTodo = onOpenTodo,

@@ -10,19 +10,20 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.gardeningapp.notifications.PlantingLink
+import com.gardeningapp.ui.components.HideTabBarWhile
 import com.gardeningapp.ui.planting.PlantingCallbacks
 import com.gardeningapp.ui.prompt.NotificationPromptRoute
 import com.gardeningapp.ui.reminders.ReminderCallbacks
 
 /**
- * The Garden tab's map, wired to its view model. [onTabBarHiddenChange] says when a tray for a bed or a planting is
- * open, and [onLoad] that the yard has been read from the database. [welcomeStart] says when the first-launch welcome
+ * The Garden tab's map, wired to its view model. [onTabBarHiddenProvide] lets the shell ask whether a tray for a bed or a
+ * planting is open, and [onLoad] that the yard has been read from the database. [welcomeStart] says when the first-launch welcome
  * plays, [onOpenTodo] is a tap on the next reminder's bar and [onOpenSettings] on the cog. [link] is a planting a
  * notification asked for, reported through [onLinkOpen] once opened.
  */
 @Composable
 fun YardRoute(
-    onTabBarHiddenChange: (Boolean) -> Unit,
+    onTabBarHiddenProvide: (() -> Boolean) -> Unit,
     onLoad: () -> Unit,
     welcomeStart: WelcomeStart,
     onOpenTodo: () -> Unit,
@@ -33,9 +34,7 @@ fun YardRoute(
     viewModel: YardViewModel = viewModel(factory = YardViewModel.Factory),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val isTrayOpen = state.isTrayOpen
-    val currentOnTabBarHidden by rememberUpdatedState(onTabBarHiddenChange)
-    LaunchedEffect(isTrayOpen) { currentOnTabBarHidden(isTrayOpen) }
+    HideTabBarWhile(onTabBarHiddenProvide) { state.isTrayOpen }
     val currentOnLoad by rememberUpdatedState(onLoad)
     LaunchedEffect(state.isLoaded) { if (state.isLoaded) currentOnLoad() }
     LifecycleResumeEffect(viewModel) {

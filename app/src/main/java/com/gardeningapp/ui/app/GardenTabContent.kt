@@ -7,12 +7,12 @@ import com.gardeningapp.ui.yard.WelcomeStart
 import com.gardeningapp.ui.yard.YardRoute
 
 /**
- * The Garden tab: the yard map. [onTabBarHiddenChange] says whether the tab bar should be out of the way, while a tray
- * is open over the map. [link] is a planting a notification asked for.
+ * The Garden tab: the yard map. [onTabBarHiddenProvide] lets the shell ask whether the tab bar should be out of the
+ * way, while a tray is open over the map. [link] is a planting a notification asked for.
  */
 @Composable
 fun GardenTabContent(
-    onTabBarHiddenChange: (Boolean) -> Unit,
+    onTabBarHiddenProvide: (() -> Boolean) -> Unit,
     onLoad: () -> Unit,
     welcomeStart: WelcomeStart,
     onOpenTodo: () -> Unit,
@@ -22,7 +22,7 @@ fun GardenTabContent(
     modifier: Modifier = Modifier,
 ) {
     YardRoute(
-        onTabBarHiddenChange = onTabBarHiddenChange,
+        onTabBarHiddenProvide = onTabBarHiddenProvide,
         onLoad = onLoad,
         welcomeStart = welcomeStart,
         onOpenTodo = onOpenTodo,
