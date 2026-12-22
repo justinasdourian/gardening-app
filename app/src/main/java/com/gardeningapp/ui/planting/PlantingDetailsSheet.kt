@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import com.gardeningapp.R
 import com.gardeningapp.data.Planting
 import com.gardeningapp.data.SeedPacket
+import com.gardeningapp.data.Sowing
 import com.gardeningapp.ui.components.CropIcon
 import com.gardeningapp.ui.components.GardenSheetProperties
 import com.gardeningapp.ui.components.Tag
@@ -40,7 +41,7 @@ import java.time.LocalDate
 
 private val CropIconSize = 64.dp
 
-/** What's in a planted square, with Edit and Clear. [packet] is the one it was planted from, if any. */
+/** What is in a planting, with Edit and Clear. [packet] is the one it was planted from, if any. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PlantingDetailsSheet(
@@ -119,20 +120,28 @@ private fun PlantingDetails(
     }
 }
 
-/** When it went in or will, and how many plants. */
+/** When it went in or was sown, or will be, and how many plants. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun PlantingTags(planting: Planting, today: LocalDate) {
     val isPlanned = planting.isPlanned(today)
     val date = planting.plantedDate.toDisplayString()
     val kind = if (isPlanned) TagKind.Plan else TagKind.Date
+    val dateText = when {
+        planting.sowing == Sowing.Sown && isPlanned -> R.string.details_planned_sow
+        planting.sowing == Sowing.Sown -> R.string.details_sown_on
+        isPlanned -> R.string.details_planned_for
+        else -> R.string.details_planted_on
+    }
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(Spacing.Small),
         verticalArrangement = Arrangement.spacedBy(Spacing.Small),
     ) {
-        Tag(stringResource(if (isPlanned) R.string.details_planned_for else R.string.details_planted_on, date), kind)
+        Tag(stringResource(dateText, date), kind)
         Tag(relativeDay(planting.plantedDate, today), kind)
-        Tag(pluralStringResource(R.plurals.plant_count, planting.plantCount, planting.plantCount), TagKind.Count)
+        if (planting.sowing == Sowing.Planted) {
+            planting.plantCount?.let { Tag(pluralStringResource(R.plurals.plant_count, it, it), TagKind.Count) }
+        }
     }
 }
 

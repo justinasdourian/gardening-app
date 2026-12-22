@@ -42,7 +42,7 @@ class SeedRepositoryTest : DatabaseTestBase() {
     ) = PacketDraft(crop, variety, year, SeedAmount.Full, seedCount, source, notes)
 
     private suspend fun plantFrom(packetId: Long, row: Int, on: LocalDate, crop: String = "Tomato"): Long =
-        garden.plant(bedId, row, 0, crop, plantedDate = on, seedPacketId = packetId)
+        garden.plantFoot(bedId, row, 0, crop, plantedDate = on, seedPacketId = packetId)
 
     @Test
     fun `growing info is saved and read back`() = runTest {
@@ -68,7 +68,7 @@ class SeedRepositoryTest : DatabaseTestBase() {
 
     @Test
     fun `adding a packet creates a new crop and reuses an existing one`() = runTest {
-        garden.plant(bedId, 0, 0, "tomato", plantedDate = today, seedPacketId = null)
+        garden.plantFoot(bedId, 0, 0, "tomato", plantedDate = today, seedPacketId = null)
 
         val tomato = seeds.addPacket(draft(crop = "  TOMATO "))
         val basil = seeds.addPacket(draft(crop = "Basil", variety = null))
@@ -188,21 +188,21 @@ class SeedRepositoryTest : DatabaseTestBase() {
     @Test
     fun `a planting can't link to another crop's packet or a missing one`() = runTest {
         val packet = seeds.addPacket(draft(crop = "Tomato"))
-        val basil = garden.plant(bedId, 0, 0, "Basil", plantedDate = today, seedPacketId = null)
+        val basil = garden.plantFoot(bedId, 0, 0, "Basil", plantedDate = today, seedPacketId = null)
 
         assertFailsWith<IllegalArgumentException> { plantFrom(packet, row = 1, on = today, crop = "Basil") }
         assertFailsWith<IllegalArgumentException> { plantFrom(999, row = 1, on = today) }
         assertFailsWith<IllegalArgumentException> {
-            garden.updatePlanting(basil, "Basil", null, 1, today, notes = null, seedPacketId = packet)
+            garden.updatePlanting(basil, "Basil", null, Sowing.Planted, 1, today, notes = null, seedPacketId = packet)
         }
     }
 
     @Test
     fun `editing a planting can add and keep its packet link`() = runTest {
         val packet = seeds.addPacket(draft())
-        val id = garden.plant(bedId, 0, 0, "Tomato", plantedDate = today, seedPacketId = null)
+        val id = garden.plantFoot(bedId, 0, 0, "Tomato", plantedDate = today, seedPacketId = null)
 
-        garden.updatePlanting(id, "Tomato", "Sungold", 1, today, notes = null, seedPacketId = packet)
+        garden.updatePlanting(id, "Tomato", "Sungold", Sowing.Planted, 1, today, notes = null, seedPacketId = packet)
 
         assertEquals(packet, garden.getPlanting(id)?.seedPacketId)
     }

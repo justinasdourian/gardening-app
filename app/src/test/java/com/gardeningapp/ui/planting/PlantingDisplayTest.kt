@@ -1,6 +1,8 @@
 package com.gardeningapp.ui.planting
 
+import com.gardeningapp.data.BedArea
 import com.gardeningapp.data.Planting
+import com.gardeningapp.data.Sowing
 import java.time.LocalDate
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -13,11 +15,11 @@ class PlantingDisplayTest {
     private fun planting(plantedDate: LocalDate) = Planting(
         id = 1,
         bedId = 1,
-        row = 2,
-        column = 3,
+        area = BedArea.foot(row = 2, column = 3),
         cropId = 1,
         cropName = "Garlic",
         variety = null,
+        sowing = Sowing.Planted,
         plantCount = 1,
         plantedDate = plantedDate,
         removedDate = null,
@@ -49,10 +51,5 @@ class PlantingDisplayTest {
         val planned = today.plusDays(70)
 
         assertEquals(planned, defaultRemovalDate(planting(planned), today))
-    }
-
-    @Test
-    fun `a planting's square is its bed, row and column`() {
-        assertEquals(Square(bedId = 1, row = 2, column = 3), planting(today).square)
     }
 }

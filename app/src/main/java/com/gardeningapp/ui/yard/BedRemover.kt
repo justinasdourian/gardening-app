@@ -12,7 +12,7 @@ import kotlinx.coroutines.launch
 
 /**
  * Removing a bed: asks first, explains when crops block it, outlines those crops on request, and tells the
- * user what happened. [cropCount] says how many squares of a bed have a crop right now.
+ * user what happened. [cropCount] says how many plantings a bed has right now.
  */
 class BedRemover(
     private val repository: GardenRepository,
@@ -37,14 +37,18 @@ class BedRemover(
     }
 
     /** Leaves the blocked-removal dialog for the map, with the bed's crops outlined. */
-    fun showSquares() {
+    fun showPlantings() {
         val blocked = overlay.value as? Overlay.RemoveBlocked ?: return
         overlay.value = Overlay.None
         mode.value = YardMode.Highlight(blocked.bedId)
     }
 
     fun stopHighlighting() {
-        if (mode.value is YardMode.Highlight) mode.value = YardMode.Garden
+        when (val current = mode.value) {
+            is YardMode.Highlight -> mode.value = YardMode.Garden
+            is YardMode.PlantingSelected -> mode.value = current.copy(highlightedBedId = null)
+            else -> Unit
+        }
     }
 
     fun confirmRemoving() {

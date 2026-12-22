@@ -3,6 +3,7 @@ package com.gardeningapp.ui.yard
 import androidx.lifecycle.ViewModelStore
 import com.gardeningapp.MainDispatcherRule
 import com.gardeningapp.R
+import com.gardeningapp.clearAndAwait
 import com.gardeningapp.data.BedPlacement
 import com.gardeningapp.data.DatabaseTestBase
 import com.gardeningapp.data.GardenRepository
@@ -33,7 +34,7 @@ class YardAddBedTipTest : DatabaseTestBase() {
     private val clock = Clock.fixed(LocalDate.of(2026, 12, 5).atStartOfDay(ZoneOffset.UTC).toInstant(), ZoneOffset.UTC)
 
     @After
-    fun clearViewModels() = viewModels.clear()
+    fun clearViewModels() = viewModels.clearAndAwait()
 
     private fun openYard(repo: GardenRepository): YardViewModel {
         val viewModel = YardViewModel(repo, SeedRepository(db, repo.crops, clock), clock)

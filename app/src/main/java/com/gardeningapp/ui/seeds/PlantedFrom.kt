@@ -19,6 +19,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.gardeningapp.R
 import com.gardeningapp.data.HistoryEntry
 import com.gardeningapp.data.PacketDetails
+import com.gardeningapp.data.Sowing
 import com.gardeningapp.ui.components.Tag
 import com.gardeningapp.ui.components.TagKind
 import com.gardeningapp.ui.components.strokeIcon
@@ -66,7 +67,10 @@ private fun PlantedFromRow(entry: HistoryEntry, onClick: (() -> Unit)?, modifier
         Column(modifier = Modifier.weight(1f)) {
             Text(text = entry.bedName, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
             Text(
-                text = stringResource(R.string.packet_sheet_planted, planting.plantedDate.toDisplayString()),
+                text = stringResource(
+                    if (planting.sowing == Sowing.Sown) R.string.packet_sheet_sown else R.string.packet_sheet_planted,
+                    planting.plantedDate.toDisplayString(),
+                ),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

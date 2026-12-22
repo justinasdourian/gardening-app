@@ -8,6 +8,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.MotionDurationScale
+import com.gardeningapp.data.Planting
 import com.gardeningapp.ui.components.rememberIsReducedMotion
 import java.time.LocalDate
 import kotlinx.coroutines.withContext
@@ -22,11 +23,11 @@ private object FullSpeed : MotionDurationScale {
 }
 
 /**
- * The plant and clear animations under way on the map. [plantProgress] and [clearProgress] run from 0 to 1, and are
- * read while drawing. With reduced motion, both are a quick fade instead of movement.
+ * The plant and clear animations under way on the map. [plantProgress] and [clearProgress] run from 0 to 1, and
+ * are read while drawing. With reduced motion, both are a quick fade instead of movement.
  */
-internal class SquareMotion(
-    val changes: SquareChanges,
+internal class PlantingMotion(
+    val changes: PlantingChanges,
     val isReduced: Boolean,
     private val plant: Animatable<Float, *>,
     private val clear: Animatable<Float, *>,
@@ -36,13 +37,17 @@ internal class SquareMotion(
     fun clearProgress(): Float = clear.value
 }
 
-/** Watches [yard] for crops going in and coming out, and animates each. */
+/** Watches [plantings] for crops going in and coming out, and animates each. Nothing animates before [isLoaded]. */
 @Composable
-internal fun rememberSquareMotion(yard: YardSnapshot, today: LocalDate): SquareMotion {
+internal fun rememberPlantingMotion(plantings: List<Planting>, isLoaded: Boolean, today: LocalDate): PlantingMotion {
     val isReduced = rememberIsReducedMotion()
-    val last = remember { LastYard(yard) }
+    val last = remember { LastPlantings() }
     // Worked out during composition, so a newly planted crop is never drawn whole for a frame first.
-    val changes = remember(yard) { changesBetween(last.yard, yard, today).also { last.yard = yard } }
+    val changes = remember(plantings, isLoaded) {
+        val before = last.plantings
+        last.plantings = plantings.takeIf { isLoaded }
+        if (before == null || !isLoaded) PlantingChanges() else changesBetween(before, plantings, today)
+    }
     val plant = remember(changes.planted) { Animatable(0f) }
     val clear = remember(changes.cleared) { Animatable(0f) }
     LaunchedEffect(plant) {
@@ -51,10 +56,10 @@ internal fun rememberSquareMotion(yard: YardSnapshot, today: LocalDate): SquareM
     LaunchedEffect(clear) {
         if (changes.cleared != null) clear.play(CLEAR_MILLIS, isReduced)
     }
-    return SquareMotion(changes, isReduced, plant, clear)
+    return PlantingMotion(changes, isReduced, plant, clear)
 }
 
-private class LastYard(var yard: YardSnapshot)
+private class LastPlantings(var plantings: List<Planting>? = null)
 
 private suspend fun Animatable<Float, *>.play(millis: Int, isReduced: Boolean) {
     if (isReduced) {

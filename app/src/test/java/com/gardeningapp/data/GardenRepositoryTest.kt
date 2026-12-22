@@ -34,7 +34,7 @@ class GardenRepositoryTest : DatabaseTestBase() {
         variety: String? = null,
         plantCount: Int = 1,
         on: LocalDate = april,
-    ): Long = repo.plant(bed.id, row, column, crop, variety, plantCount, on, seedPacketId = null)
+    ): Long = repo.plantFoot(bed.id, row, column, crop, variety, plantCount, on, seedPacketId = null)
 
     private suspend fun activePlantings(): List<Planting> = repo.observeActivePlantings(bed.id).first()
 
@@ -43,8 +43,8 @@ class GardenRepositoryTest : DatabaseTestBase() {
         plant(row = 1, column = 2, crop = " Tomato ", variety = "Cherokee  Purple", plantCount = 2)
 
         val planting = activePlantings().single()
-        assertEquals(1, planting.row)
-        assertEquals(2, planting.column)
+        assertEquals(BedArea.foot(row = 1, column = 2), planting.area)
+        assertEquals(Sowing.Planted, planting.sowing)
         assertEquals("Tomato", planting.cropName)
         assertEquals("Cherokee Purple", planting.variety)
         assertEquals(2, planting.plantCount)
@@ -54,7 +54,15 @@ class GardenRepositoryTest : DatabaseTestBase() {
 
     @Test
     fun `plant count defaults to one and a blank variety is stored as null`() = runTest {
-        val id = repo.plant(bed.id, 0, 0, cropName = "Basil", variety = "  ", plantedDate = april, seedPacketId = null)
+        val id = repo.plantFoot(
+            bed.id,
+            0,
+            0,
+            cropName = "Basil",
+            variety = "  ",
+            plantedDate = april,
+            seedPacketId = null,
+        )
 
         val planting = repo.getPlanting(id)!!
         assertEquals(1, planting.plantCount)
@@ -62,10 +70,10 @@ class GardenRepositoryTest : DatabaseTestBase() {
     }
 
     @Test
-    fun `planting an occupied square fails`() = runTest {
+    fun `planting on an occupied foot fails`() = runTest {
         plant(crop = "Basil")
 
-        assertFailsWith<SquareOccupiedException> { plant(crop = "Kale") }
+        assertFailsWith<AreaOverlapException> { plant(crop = "Kale") }
     }
 
     @Test
@@ -76,7 +84,7 @@ class GardenRepositoryTest : DatabaseTestBase() {
         plant(row = 3, column = 1, crop = "Garlic", on = july)
 
         assertEquals(july, repo.getPlanting(lettuce)!!.removedDate)
-        val history = repo.getSquareHistory(bed.id, row = 3, column = 1)
+        val history = repo.historyAt(bed.id, row = 3, column = 1)
         assertEquals(listOf("Garlic", "Lettuce"), history.map { it.cropName })
         assertEquals(listOf(true, false), history.map { it.isActive })
     }
@@ -97,28 +105,28 @@ class GardenRepositoryTest : DatabaseTestBase() {
         plant(column = 2, crop = "TOMATO")
 
         assertEquals(setOf("Tomato"), activePlantings().map { it.cropName }.toSet())
-        assertEquals(listOf("Tomato"), repo.crops.suggestCrops("to").map { it.name })
+        assertEquals(listOf("Tomato"), repo.crops.allCrops().map { it.name })
     }
 
     @Test
-    fun `crop suggestions match the prefix and skip crops no longer used`() = runTest {
+    fun `every crop in use is listed by name, and one no longer used is not`() = runTest {
         val typo = plant(column = 0, crop = "Tomatillo")
         plant(column = 1, crop = "Tomato")
         plant(column = 2, crop = "Basil")
-        assertEquals(listOf("Tomatillo", "Tomato"), repo.crops.suggestCrops("TOM").map { it.name })
+        assertEquals(listOf("Basil", "Tomatillo", "Tomato"), repo.crops.allCrops().map { it.name })
 
         repo.updatePlanting(
             typo,
             cropName = "Thyme",
             variety = null,
+            sowing = Sowing.Planted,
             plantCount = 1,
             plantedDate = april,
             notes = null,
             seedPacketId = null,
         )
 
-        assertEquals(listOf("Tomato"), repo.crops.suggestCrops("tom").map { it.name })
-        assertTrue(repo.crops.suggestCrops("%").isEmpty())
+        assertEquals(listOf("Basil", "Thyme", "Tomato"), repo.crops.allCrops().map { it.name })
     }
 
     @Test
@@ -141,6 +149,7 @@ class GardenRepositoryTest : DatabaseTestBase() {
             id,
             cropName = "Carrot",
             variety = "Nantes",
+            sowing = Sowing.Planted,
             plantCount = 16,
             plantedDate = april,
             notes = null,
@@ -152,7 +161,7 @@ class GardenRepositoryTest : DatabaseTestBase() {
         assertEquals("Nantes", planting.variety)
         assertEquals(16, planting.plantCount)
         assertEquals(april, planting.plantedDate)
-        assertEquals(5 to 3, planting.row to planting.column)
+        assertEquals(BedArea.foot(row = 5, column = 3), planting.area)
     }
 
     @Test
@@ -173,7 +182,14 @@ class GardenRepositoryTest : DatabaseTestBase() {
         assertFailsWith<IllegalArgumentException> { plant(crop = "   ") }
         assertFailsWith<IllegalArgumentException> { plant(plantCount = 0) }
         assertFailsWith<IllegalArgumentException> {
-            repo.plant(bedId = 999, row = 0, column = 0, cropName = "Kale", plantedDate = april, seedPacketId = null)
+            repo.plantFoot(
+                bedId = 999,
+                row = 0,
+                column = 0,
+                cropName = "Kale",
+                plantedDate = april,
+                seedPacketId = null,
+            )
         }
 
         assertTrue(activePlantings().isEmpty())

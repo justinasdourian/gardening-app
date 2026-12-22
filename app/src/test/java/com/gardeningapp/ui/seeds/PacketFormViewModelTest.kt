@@ -122,7 +122,7 @@ class PacketFormViewModelTest : DatabaseTestBase() {
         assertEquals(SeedAmount.Some, packet.amount)
         assertEquals("Baker Creek", packet.source)
         assertEquals("Slow in cold soil", packet.notes)
-        assertEquals(SavedPacket("Sungold", 2025), saved.await())
+        assertEquals(SavedPacket("Sungold", 2025), saved.await().copy(id = null))
     }
 
     @Test
@@ -134,7 +134,7 @@ class PacketFormViewModelTest : DatabaseTestBase() {
 
         assertNull(packet.year)
         assertEquals(SeedAmount.Full, packet.amount)
-        assertEquals(SavedPacket("Basil", null), saved.await())
+        assertEquals(SavedPacket("Basil", null), saved.await().copy(id = null))
     }
 
     @Test
@@ -189,7 +189,7 @@ class PacketFormViewModelTest : DatabaseTestBase() {
         awaitSaved()
         val form = viewModel.uiState.first { !it.isSaving && it.cropName.isEmpty() }
 
-        assertEquals(SavedPacket("Sungold", 2025, isAddingAnother = true), saved.await())
+        assertEquals(SavedPacket("Sungold", 2025, isAddingAnother = true), saved.await().copy(id = null))
         assertEquals("2025", form.yearText)
         assertEquals("Baker Creek", form.source)
         assertEquals("", form.variety)
@@ -221,12 +221,16 @@ class PacketFormViewModelTest : DatabaseTestBase() {
         seeds.addPacket(PacketDraft("Tomato", "Sungold", 2025, SeedAmount.Full, null, "", ""))
         seeds.addPacket(PacketDraft("Tomatillo", "", 2025, SeedAmount.Full, null, "", ""))
 
+        // The form reads the crops once, as it opens.
+        viewModel = PacketFormViewModel(seeds, GardenRepository(db, preferences).crops, clock)
+        viewModels.put("later form", viewModel)
+
         viewModel.updateCrop("tom")
         val crops = viewModel.uiState.first { it.cropSuggestions.size == 2 }.cropSuggestions
         viewModel.updateCrop("Tomato")
         val varieties = viewModel.uiState.first { it.varietySuggestions.isNotEmpty() }.varietySuggestions
 
-        assertEquals(setOf("Tomato", "Tomatillo"), crops.toSet())
+        assertEquals(setOf("Tomato", "Tomatillo"), crops.map { it.name }.toSet())
         assertEquals(listOf("Sungold"), varieties)
     }
 }

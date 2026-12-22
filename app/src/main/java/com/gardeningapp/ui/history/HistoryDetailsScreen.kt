@@ -31,6 +31,7 @@ import com.gardeningapp.R
 import com.gardeningapp.data.HistoryEntry
 import com.gardeningapp.data.Planting
 import com.gardeningapp.data.SeedPacket
+import com.gardeningapp.data.Sowing
 import com.gardeningapp.ui.components.CropIcon
 import com.gardeningapp.ui.components.DetailRow
 import com.gardeningapp.ui.components.strokeIcon
@@ -144,11 +145,18 @@ private fun Facts(entry: HistoryEntry, today: LocalDate, seedPacket: SeedPacket?
     val days = daysBetween(planting.plantedDate, removed ?: today)
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.Medium)) {
         DetailRow(stringResource(R.string.history_bed), entry.bedName)
+        planting.plantCount?.let {
+            DetailRow(
+                label = stringResource(R.string.details_plants),
+                value = pluralStringResource(R.plurals.plant_count, it, it),
+            )
+        }
         DetailRow(
-            label = stringResource(R.string.details_plants),
-            value = pluralStringResource(R.plurals.plant_count, planting.plantCount, planting.plantCount),
+            label = stringResource(
+                if (planting.sowing == Sowing.Sown) R.string.details_sown else R.string.details_planted,
+            ),
+            value = planting.plantedDate.toDisplayString(),
         )
-        DetailRow(stringResource(R.string.details_planted), planting.plantedDate.toDisplayString())
         DetailRow(
             label = stringResource(R.string.history_came_out),
             value = removed?.toDisplayString() ?: stringResource(R.string.history_still_growing),

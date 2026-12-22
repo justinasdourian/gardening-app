@@ -9,23 +9,25 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.gardeningapp.ui.planting.PlantingCallbacks
 
 /**
- * The Garden tab, wired to its view model. [onEditingChange] says when a bed's edit tray is open, and [onLoad]
- * that the yard has been read from the database. [welcomeStart] says when the first-launch welcome plays.
+ * The Garden tab's map, wired to its view model. [onTabBarHiddenChange] says when a tray for a bed or a planting is
+ * open, and [onLoad] that the yard has been read from the database. [welcomeStart] says when the first-launch welcome
+ * plays.
  */
 @Composable
 fun YardRoute(
-    onEditingChange: (Boolean) -> Unit,
+    onTabBarHiddenChange: (Boolean) -> Unit,
     onLoad: () -> Unit,
     welcomeStart: WelcomeStart,
     modifier: Modifier = Modifier,
     viewModel: YardViewModel = viewModel(factory = YardViewModel.Factory),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val isEditing = state.editingBed != null
-    val currentOnEditingChange by rememberUpdatedState(onEditingChange)
-    LaunchedEffect(isEditing) { currentOnEditingChange(isEditing) }
+    val isTrayOpen = state.isTrayOpen
+    val currentOnTabBarHidden by rememberUpdatedState(onTabBarHiddenChange)
+    LaunchedEffect(isTrayOpen) { currentOnTabBarHidden(isTrayOpen) }
     val currentOnLoad by rememberUpdatedState(onLoad)
     LaunchedEffect(state.isLoaded) { if (state.isLoaded) currentOnLoad() }
     LifecycleResumeEffect(viewModel) {
@@ -35,26 +37,9 @@ fun YardRoute(
     val overlayCallbacks = remember(viewModel) {
         YardOverlayCallbacks(
             onDismiss = viewModel::dismiss,
-            onEditClick = viewModel::startEditing,
-            onClearClick = viewModel::startClearing,
-            onNotesClick = viewModel::startEditingNotes,
-            onCropNameChange = viewModel::updateCropName,
-            onVarietyChange = viewModel::updateVariety,
-            onPlantCountChange = viewModel::updatePlantCount,
-            onPlantedDateChange = viewModel::updatePlantedDate,
-            onPacketPick = viewModel::pickPacket,
-            onFormCancel = viewModel::cancelForm,
-            onSave = viewModel::save,
-            onRemovedDateChange = viewModel::updateRemovedDate,
-            onClearNotesChange = viewModel::updateClearNotes,
-            onClearNotesLeave = viewModel::saveClearNotes,
-            onClearCancel = viewModel::cancelClearing,
-            onClearConfirm = viewModel::confirmClear,
-            onAmountLeftChange = viewModel::updateAmountLeft,
-            onAmountLeftSave = viewModel::saveAmountLeft,
             onRenameChange = viewModel::updateRename,
             onRenameConfirm = viewModel::confirmRename,
-            onShowSquares = viewModel::showSquares,
+            onShowPlantings = viewModel::showPlantings,
             onRemoveConfirm = viewModel::confirmRemoving,
         )
     }
@@ -76,13 +61,62 @@ fun YardRoute(
             onConfirmAdding = viewModel::confirmAdding,
         )
     }
+    val plantingCallbacks = remember(viewModel) { plantingMapCallbacks(viewModel) }
+    val sheetCallbacks = remember(viewModel) { plantingSheetCallbacks(viewModel) }
     YardScreen(
         state = state,
-        onSquareClick = viewModel::selectSquare,
         onMessageDismiss = viewModel::dismissMessage,
         editCallbacks = editCallbacks,
+        plantingCallbacks = plantingCallbacks,
         overlayCallbacks = overlayCallbacks,
+        sheetCallbacks = sheetCallbacks,
         modifier = modifier,
         welcomeStart = welcomeStart,
+    )
+}
+
+private fun plantingMapCallbacks(viewModel: YardViewModel) = PlantingMapCallbacks(
+    onTapGround = viewModel.selection::tapGround,
+    onSelect = viewModel.selection::select,
+    onDeselect = viewModel.selection::deselect,
+    onResize = viewModel.mover::resize,
+    onResizeNew = viewModel.selection::resizeNew,
+    onMove = viewModel.mover::move,
+    onMoveNew = viewModel.selection::moveNew,
+    onDropBlocked = viewModel.selection::refuseDrop,
+    onMoveToBed = viewModel.selection::moveToBed,
+    onAddFirstOpen = viewModel.selection::addFirstOpen,
+    onNudge = viewModel.selection::nudge,
+    onNext = viewModel.selection::next,
+    onDetailsClick = viewModel.selection::showDetails,
+    onClearClick = viewModel.selection::startClearing,
+)
+
+private fun plantingSheetCallbacks(viewModel: YardViewModel): PlantingCallbacks {
+    val editor = viewModel.editor
+    return PlantingCallbacks(
+        onDismiss = editor::dismiss,
+        onEditClick = editor::startEditing,
+        onClearClick = viewModel.selection::startClearing,
+        onNotesClick = editor::startEditingNotes,
+        onCropNameChange = editor::updateCropName,
+        onVarietyChange = editor::updateVariety,
+        onSowingChange = editor::updateSowing,
+        onPlantCountChange = editor::updatePlantCount,
+        onPlantedDateChange = editor::updatePlantedDate,
+        onNotesChange = editor::updateFormNotes,
+        onPacketPick = editor::pickPacket,
+        onNewPacketClick = editor::startNewPacket,
+        onNewPacketClose = editor::closeNewPacket,
+        onNewPacketSaved = editor::addNewPacket,
+        onFormCancel = editor::cancelForm,
+        onSave = editor::save,
+        onRemovedDateChange = editor::updateRemovedDate,
+        onClearNotesChange = editor::updateClearNotes,
+        onClearNotesLeave = editor::saveClearNotes,
+        onClearCancel = editor::cancelClearing,
+        onClearConfirm = editor::confirmClear,
+        onAmountLeftChange = editor::updateAmountLeft,
+        onAmountLeftSave = editor::saveAmountLeft,
     )
 }

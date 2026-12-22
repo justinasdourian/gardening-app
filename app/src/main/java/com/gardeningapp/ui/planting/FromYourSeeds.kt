@@ -7,10 +7,11 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.AssistChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -18,7 +19,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import com.gardeningapp.R
 import com.gardeningapp.data.SeedPacket
 import com.gardeningapp.ui.components.labelRes
+import com.gardeningapp.ui.components.strokeIcon
 import com.gardeningapp.ui.seeds.SeedEstimate
 import com.gardeningapp.ui.seeds.SeedsPreviewData
 import com.gardeningapp.ui.seeds.seedEstimate
@@ -34,13 +35,20 @@ import com.gardeningapp.ui.theme.Spacing
 
 private val RowMinHeight = 56.dp
 private val SelectedBorder = 2.dp
+private val ChipMinHeight = 48.dp
+private val PlusIcon = strokeIcon("New packet", "M12 5v14M5 12h14")
+private val CloseIcon = strokeIcon("Close", "M6 6l12 12M18 6L6 18")
 
-/** The packets of the crop being planted, to pick the one being sown from. Tapping the pick again unpicks it. */
+/**
+ * The packet being planted from. A [picked] packet shows alone, with a button to clear it. Otherwise the crop's
+ * [packets] are listed to pick from, with a chip to add a new one. Tapping the pick again unpicks it too.
+ */
 @Composable
 fun FromYourSeeds(
     packets: List<SeedPacket>,
-    pickedId: Long?,
+    picked: SeedPacket?,
     onPick: (packetId: Long) -> Unit,
+    onNewPacketClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(Spacing.Small)) {
@@ -49,28 +57,50 @@ fun FromYourSeeds(
             style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.SemiBold,
         )
-        Column(modifier = Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(Spacing.Small)) {
-            packets.forEach { packet ->
-                PacketChoice(packet, isPicked = packet.id == pickedId, onClick = { onPick(packet.id) })
+        if (picked != null) {
+            PickedPacket(picked, onClear = { onPick(picked.id) })
+        } else {
+            Column(verticalArrangement = Arrangement.spacedBy(Spacing.Small)) {
+                packets.forEach { packet ->
+                    PacketChoice(packet, onClick = { onPick(packet.id) })
+                }
+            }
+            AssistChip(
+                onClick = onNewPacketClick,
+                label = { Text(stringResource(R.string.form_new_packet)) },
+                leadingIcon = { Icon(PlusIcon, contentDescription = null) },
+                modifier = Modifier.heightIn(min = ChipMinHeight),
+            )
+        }
+    }
+}
+
+/** "Provider · 2025" with a close button, in the colors of a pick. */
+@Composable
+private fun PickedPacket(packet: SeedPacket, onClear: () -> Unit) {
+    val name = packet.variety ?: packet.cropName
+    val title = packet.year?.let { stringResource(R.string.form_packet_title, name, it.toString()) } ?: name
+    Surface(
+        shape = CircleShape,
+        color = MaterialTheme.colorScheme.primaryContainer,
+        border = BorderStroke(SelectedBorder, MaterialTheme.colorScheme.primary),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = Spacing.Large)) {
+            Text(text = title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
+            IconButton(onClick = onClear) {
+                Icon(CloseIcon, contentDescription = stringResource(R.string.form_packet_clear, name))
             }
         }
-        Text(
-            text = stringResource(R.string.form_from_seeds_hint),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
     }
 }
 
 @Composable
-private fun PacketChoice(packet: SeedPacket, isPicked: Boolean, onClick: () -> Unit) {
+private fun PacketChoice(packet: SeedPacket, onClick: () -> Unit) {
     Surface(
         shape = MaterialTheme.shapes.small,
-        color = if (isPicked) MaterialTheme.colorScheme.surface else MaterialTheme.colorScheme.surfaceContainer,
-        border = if (isPicked) BorderStroke(SelectedBorder, MaterialTheme.colorScheme.primary) else null,
-        modifier = Modifier
-            .fillMaxWidth()
-            .selectable(selected = isPicked, role = Role.RadioButton, onClick = onClick),
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth(),
     ) {
         Row(
             modifier = Modifier
@@ -93,8 +123,6 @@ private fun PacketChoice(packet: SeedPacket, isPicked: Boolean, onClick: () -> U
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            // The row is the radio; this only draws it.
-            RadioButton(selected = isPicked, onClick = null)
         }
     }
 }
@@ -119,12 +147,27 @@ private fun packetMeta(packet: SeedPacket): String {
 
 @Preview(showBackground = true)
 @Composable
+private fun PickedPacketPreview() {
+    GardenTheme {
+        FromYourSeeds(
+            packets = SeedsPreviewData.packets.take(3),
+            picked = SeedsPreviewData.packets.first(),
+            onPick = {},
+            onNewPacketClick = {},
+            modifier = Modifier.padding(Spacing.Large),
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
 private fun FromYourSeedsPreview() {
     GardenTheme {
         FromYourSeeds(
             packets = SeedsPreviewData.packets.take(3),
-            pickedId = SeedsPreviewData.packets.first().id,
+            picked = null,
             onPick = {},
+            onNewPacketClick = {},
             modifier = Modifier.padding(Spacing.Large),
         )
     }

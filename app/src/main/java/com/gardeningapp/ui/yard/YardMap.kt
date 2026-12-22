@@ -3,9 +3,7 @@ package com.gardeningapp.ui.yard
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -19,19 +17,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
@@ -41,23 +35,24 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.toSize
 import com.gardeningapp.R
 import com.gardeningapp.data.Bed
 import com.gardeningapp.data.BedPlacement
-import com.gardeningapp.data.BedSquare
-import com.gardeningapp.data.Planting
-import com.gardeningapp.data.YardCell
 import com.gardeningapp.data.YardRect
-import com.gardeningapp.ui.planting.Square
 import com.gardeningapp.ui.theme.GardenColors
 import com.gardeningapp.ui.theme.GardenTheme
-import java.time.LocalDate
-import kotlin.math.floor
 import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 
-private val MaxZoom = 72.dp
+/** The closest framing beds goes on its own. Pinching goes on to one foot across the map's width. */
+private val FitCapZoom = 72.dp
 private val EmptyYardZoom = 36.dp
+
+/** Room kept around one bed zoomed to: its sides and name, and a tray under it. */
+private val ZoomSideInset = 32.dp
+private val ZoomTopInset = 44.dp
+private val ZoomBottomInset = 176.dp
 private val FitSideInset = 24.dp
 private val FitTopInset = 44.dp
 
@@ -73,35 +68,52 @@ fun List<Bed>.bounds(): YardRect? = map { it.footprint }.reduceOrNull(YardRect::
 private val CullMargin = 48.dp
 
 /**
- * The to-scale yard: a dot grid with every bed drawn on it. In garden mode a tap on a square reports it (or
- * zooms to its bed when squares are too small to hit), holding a bed or tapping its name tag opens it for
- * editing, and holding open ground starts a new bed's outline. While a bed or the outline is being placed,
- * dragging inside it moves it and any other drag pans. Zoom is a pinch, or a double tap on open ground and drag.
+ * The to-scale yard: a dot grid with every bed drawn on it, zoomable until one foot fills the map's width. A tap on a
+ * planting selects it, one on a bed's open ground starts a new planting, and a tap on a bed's name zooms to it.
+ * Holding a name opens the bed for editing, and holding bare yard starts a new bed's outline. While a bed or the
+ * outline is being placed, dragging inside it moves it; a handle of the selected or new planting resizes it; any other
+ * drag pans. Zoom is a pinch, or a double tap on bare yard and drag.
  */
 @Composable
 fun YardMap(
-    beds: List<Bed>,
-    plantings: Map<Long, Map<BedSquare, Planting>>,
-    today: LocalDate,
-    selectedSquare: Square?,
-    mode: YardMode,
+    state: YardUiState,
     viewport: YardViewport,
-    onSquareClick: (Square) -> Unit,
     editCallbacks: BedEditCallbacks,
+    plantingCallbacks: PlantingMapCallbacks,
     modifier: Modifier = Modifier,
 ) {
+    val beds = state.beds
+    val mode = state.mode
     FrameBeds(beds.bounds(), viewport)
-    val handlers = rememberGestureHandlers(beds, mode, viewport, onSquareClick, editCallbacks)
+    val zoomToBed = rememberZoomToBed(viewport)
+    val areaDrag = rememberAreaDrag(state, viewport, plantingCallbacks)
+    val motion = rememberPlantingMotion(
+        remember(state.plantings) { state.plantings.values.flatten() },
+        state.isLoaded,
+        state.today,
+    )
+    val liftSession = rememberLiftSession(state, viewport, plantingCallbacks, motion.isReduced)
+    val handlers = rememberGestureHandlers(
+        state,
+        viewport,
+        editCallbacks,
+        plantingCallbacks,
+        areaDrag,
+        liftSession,
+        zoomToBed,
+    )
     val slideBack = rememberSlideBack(mode)
-    val motion = rememberSquareMotion(YardSnapshot(beds, plantings), today)
     val colors = GardenTheme.colors
     val isEditing = mode is YardMode.Editing
     val addBedLabel = stringResource(R.string.yard_add_bed_action)
     val currentEdit by rememberUpdatedState(editCallbacks)
+    val closeUp = with(LocalDensity.current) { CloseUpZoom.toPx() }
+    val isCloseUp by remember(viewport, closeUp) { derivedStateOf { viewport.zoom >= closeUp } }
     Box(
         modifier = modifier
             .fillMaxSize()
             .clipToBounds()
+            .testTag(YARD_MAP_TAG)
             .onSizeChanged(viewport::resizeTo)
             .drawBehind {
                 drawRect(if (isEditing) colors.editMapBackground else colors.mapBackground)
@@ -115,11 +127,35 @@ fun YardMap(
                     },
                 )
             }
-            .pointerInput(viewport) { detectYardGestures(handlers) },
+            .pointerInput(viewport, handlers) { detectYardGestures(handlers) },
     ) {
-        BedLayer(beds, plantings, today, selectedSquare, mode, slideBack, motion, viewport)
+        BedLayer(state, slideBack, viewport, areaDrag, liftSession, motion, isCloseUp, zoomToBed)
         (mode as? YardMode.Adding)?.let { AddingOutline(it, beds, viewport) }
-        DepartingCrop(motion, viewport)
+        BedNodes(
+            state = state,
+            viewport = viewport,
+            isCloseUp = isCloseUp,
+            onZoomBed = zoomToBed,
+            onEditBed = editCallbacks.onEditBed,
+            onAddFirstOpen = plantingCallbacks.onAddFirstOpen,
+        )
+        PlantingLayer(state, viewport, areaDrag, liftSession, motion, plantingCallbacks)
+    }
+}
+
+internal const val YARD_MAP_TAG = "yardMap"
+
+/** Zooms to a bed, leaving room around it for its name and a tray. */
+@Composable
+private fun rememberZoomToBed(viewport: YardViewport): (Bed) -> Unit {
+    val scope = rememberCoroutineScope()
+    val density = LocalDensity.current
+    return remember(viewport, density, scope) {
+        val insets = with(density) {
+            Rect(ZoomSideInset.toPx(), ZoomTopInset.toPx(), ZoomSideInset.toPx(), ZoomBottomInset.toPx())
+        }
+        val zoom: (Bed) -> Unit = { bed -> scope.launch { viewport.animateToBed(bed.footprint, insets) } }
+        zoom
     }
 }
 
@@ -138,7 +174,8 @@ private fun FrameBeds(bounds: YardRect?, viewport: YardViewport) {
         }
         with(density) {
             val insets = Rect(FitSideInset.toPx(), FitTopInset.toPx(), FitSideInset.toPx(), FitBottomInset.toPx())
-            viewport.configure(bounds, maxZoom = MaxZoom.toPx(), insets = insets)
+            val footAcross = viewport.size.width.toFloat()
+            viewport.configure(bounds, maxZoom = footAcross, insets = insets, fitCap = FitCapZoom.toPx())
         }
         if (!viewport.hasFitted) {
             viewport.jumpToFitAll(bounds)
@@ -176,17 +213,18 @@ private fun rememberSlideBack(mode: YardMode): SlideBack? {
  */
 @Composable
 private fun BedLayer(
-    beds: List<Bed>,
-    plantings: Map<Long, Map<BedSquare, Planting>>,
-    today: LocalDate,
-    selectedSquare: Square?,
-    mode: YardMode,
+    state: YardUiState,
     slideBack: SlideBack?,
-    motion: SquareMotion,
     viewport: YardViewport,
+    areaDrag: AreaDragSession,
+    liftSession: LiftSession,
+    motion: PlantingMotion,
+    isCloseUp: Boolean,
+    onZoomBed: (Bed) -> Unit,
 ) {
-    val editing = mode as? YardMode.Editing
-    val highlightedBedId = (mode as? YardMode.Highlight)?.bedId
+    val beds = state.beds
+    val editing = state.mode as? YardMode.Editing
+    val highlightedBedId = state.highlightedBed?.id
     val tagWidthsOf = rememberTagWidths()
     // Read while drawing, so a zoom redraws the tags without recomposing the beds.
     val tagWidths by remember(beds, editing?.bedId, tagWidthsOf) {
@@ -196,17 +234,24 @@ private fun BedLayer(
     Layout(
         content = {
             for (bed in beds) {
-                val selected = selectedSquare?.takeIf { it.bedId == bed.id }?.let { BedSquare(it.row, it.column) }
                 val emphasis = when {
                     bed.id == highlightedBedId -> BedEmphasis.ClearCrops
                     editing?.bedId != bed.id -> BedEmphasis.None
                     editing.drag?.isValid == false -> BedEmphasis.Blocked
                     else -> BedEmphasis.Selected
                 }
-                val planted = motion.changes.planted?.takeIf { it.bed.id == bed.id }
-                YardBed(bed, plantings[bed.id].orEmpty(), today, selected, emphasis, { tagWidths.getValue(bed.id) }) {
-                    planted?.let { Arrival(it.square, motion.plantProgress(), motion.isReduced) }
-                }
+                YardBed(
+                    bed = bed,
+                    plantings = state.plantings[bed.id].orEmpty(),
+                    today = state.today,
+                    emphasis = emphasis,
+                    tagWidth = { tagWidths.getValue(bed.id) },
+                    frameOf = {
+                        val lifted = liftSession.lift?.target?.plantingId
+                        BedFrame(viewport.visibleIn(bed), areaDrag.drag, motion, lifted)
+                    },
+                    onZoom = if (isCloseUp) null else ({ onZoomBed(bed) }),
+                )
             }
         },
         modifier = Modifier.fillMaxSize().drawAroundBeds(beds, editing?.bedId, viewport, colors),
@@ -237,6 +282,9 @@ private fun BedLayer(
         }
     }
 }
+
+/** What of the map is on screen, in [bed]'s own pixels. */
+private fun YardViewport.visibleIn(bed: Bed): Rect = Rect(Offset.Zero - cornerOf(bed), size.toSize())
 
 /**
  * Draws what beds share: every frame under all the squares, and the seams over them. The bed being edited is left

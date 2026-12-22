@@ -20,6 +20,9 @@ import kotlin.math.roundToInt
 
 private const val ANIMATION_MILLIS = 280
 
+/** Zooming to one bed, from its name or a tap while zoomed out. */
+private const val BED_ZOOM_MILLIS = 320
+
 /**
  * The map's view state, like `LazyListState`: how far it is zoomed and where the yard sits on screen. It's
  * view state rather than app state, so it lives in the composition and survives rotation through [Saver].
@@ -45,6 +48,9 @@ class YardViewport(
     var size: IntSize by mutableStateOf(size)
         private set
 
+    /** True while a lifted planting is on the move, when nothing else may pan the map to follow the selection. */
+    var isCarrying: Boolean by mutableStateOf(false)
+
     /** False until the map has framed the beds for the first time. */
     var hasFitted: Boolean by mutableStateOf(hasFitted)
 
@@ -53,6 +59,9 @@ class YardViewport(
     /** The zoom that frames every bed plus [FIT_ALL_MARGIN_FEET]. It's above [minZoom] for a small yard. */
     private var fitAllZoom = 1f
     private var fitInsets = Rect.Zero
+
+    /** The closest that framing every bed, or one, goes on its own. Pinching goes past it. */
+    private var fitCap = Float.MAX_VALUE
 
     /**
      * Records a new map size. A map that showed every bed shows them all again in the new shape, and any other
@@ -80,11 +89,12 @@ class YardViewport(
      * Sets the zoom range for a yard whose beds fill [bounds]. The smallest zoom shows at least
      * [MIN_VISIBLE_YARD_FEET] of yard across the map's narrower side, or every bed plus [FIT_ALL_MARGIN_FEET]
      * when that needs more; the largest is [maxZoom]. [insets] is the room the controls take, which fitting
-     * keeps clear.
+     * keeps clear, and fitting stops at [fitCap].
      */
-    fun configure(bounds: YardRect, maxZoom: Float, insets: Rect) {
+    fun configure(bounds: YardRect, maxZoom: Float, insets: Rect, fitCap: Float = maxZoom) {
         fitInsets = insets
-        fitAllZoom = rawFitZoom(bounds.inflate(FIT_ALL_MARGIN_FEET)).coerceAtMost(maxZoom)
+        this.fitCap = fitCap
+        fitAllZoom = rawFitZoom(bounds.inflate(FIT_ALL_MARGIN_FEET)).coerceAtMost(minOf(fitCap, maxZoom))
         val roomZoom = minOf(room().width, room().height) / MIN_VISIBLE_YARD_FEET
         limits = minOf(fitAllZoom, roomZoom).coerceAtMost(maxZoom)..maxZoom
         if (zoom !in limits) zoom = zoom.coerceIn(limits)
@@ -127,6 +137,17 @@ class YardViewport(
         offset = newOffset
     }
 
+    /**
+     * Frames [rect], a bed, as close as it fits with [insets] pixels kept around it. It may go past the zoom that
+     * framing every bed stops at, but never past the pinch limit.
+     */
+    suspend fun animateToBed(rect: YardRect, insets: Rect) {
+        val room = Rect(insets.left, insets.top, size.width - insets.right, size.height - insets.bottom)
+        val newZoom = minOf(room.width / rect.width, room.height / rect.height).coerceIn(limits)
+        val center = Offset((rect.left + rect.right) / 2f, (rect.top + rect.bottom) / 2f)
+        animateTo(newZoom, room.center - center * newZoom, BED_ZOOM_MILLIS)
+    }
+
     /** Frames [rect] plus [margin] feet. With no margin, one bed fills the map. */
     suspend fun animateToFit(rect: YardRect, margin: Int = 0) {
         val (newZoom, newOffset) = fitFor(rect.inflate(margin))
@@ -140,7 +161,14 @@ class YardViewport(
      * Pans, without zooming, until [rect] is inside the map, [margin] pixels from its edges and clear of the
      * [bottomInset] pixels something covers at the bottom. A [rect] too tall for that room keeps its top in view.
      */
-    suspend fun animateIntoView(rect: YardRect, bottomInset: Float, margin: Float) {
+    suspend fun animateIntoView(rect: YardRect, bottomInset: Float, margin: Float) = animateIntoView(
+        Rect(rect.left.toFloat(), rect.top.toFloat(), rect.right.toFloat(), rect.bottom.toFloat()),
+        bottomInset,
+        margin,
+    )
+
+    /** Like the [YardRect] one, for a [rect] in feet that needn't be whole, such as a planting's. */
+    suspend fun animateIntoView(rect: Rect, bottomInset: Float, margin: Float) {
         val left = offset.x + rect.left * zoom
         val right = offset.x + rect.right * zoom
         val top = offset.y + rect.top * zoom
@@ -156,10 +184,10 @@ class YardViewport(
         if (shiftX != 0f || shiftY != 0f) animateTo(zoom, offset + Offset(shiftX, shiftY))
     }
 
-    private suspend fun animateTo(targetZoom: Float, targetOffset: Offset) {
+    private suspend fun animateTo(targetZoom: Float, targetOffset: Offset, millis: Int = ANIMATION_MILLIS) {
         val startZoom = zoom
         val startOffset = offset
-        animate(0f, 1f, animationSpec = tween(ANIMATION_MILLIS)) { progress, _ ->
+        animate(0f, 1f, animationSpec = tween(millis)) { progress, _ ->
             zoom = lerp(startZoom, targetZoom, progress)
             offset = androidx.compose.ui.geometry.lerp(startOffset, targetOffset, progress)
         }
@@ -176,7 +204,7 @@ class YardViewport(
 
     private fun fitFor(rect: YardRect): Pair<Float, Offset> {
         val room = room()
-        val newZoom = rawFitZoom(rect).coerceIn(limits)
+        val newZoom = rawFitZoom(rect).coerceAtMost(fitCap).coerceIn(limits)
         val center = Offset((rect.left + rect.right) / 2f, (rect.top + rect.bottom) / 2f)
         return newZoom to room.center - center * newZoom
     }

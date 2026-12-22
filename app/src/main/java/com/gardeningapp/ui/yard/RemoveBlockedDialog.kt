@@ -11,12 +11,12 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.gardeningapp.R
 import com.gardeningapp.ui.theme.GardenTheme
 
-/** Says a bed can't be removed until every square with a crop, planned ones included, is cleared. */
+/** Says a bed can't be removed until every planting, planned ones included, is cleared. */
 @Composable
 fun RemoveBlockedDialog(
     bedName: String,
     counts: BedCounts,
-    onShowSquares: () -> Unit,
+    onShowPlantings: () -> Unit,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -25,12 +25,14 @@ fun RemoveBlockedDialog(
         modifier = modifier,
         title = { Text(stringResource(R.string.blocked_title, bedName)) },
         text = { Text(blockedBody(counts)) },
-        confirmButton = { TextButton(onClick = onShowSquares) { Text(stringResource(R.string.blocked_show_squares)) } },
+        confirmButton = {
+            TextButton(onClick = onShowPlantings) { Text(stringResource(R.string.blocked_show_plantings)) }
+        },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.ok)) } },
     )
 }
 
-/** "3 squares still have a crop, including 1 planned. Clear each one, then remove the bed." */
+/** "3 plantings still have something growing, including 1 planned. Clear each one, then remove the bed." */
 @Composable
 private fun blockedBody(counts: BedCounts): String = if (counts.planned > 0) {
     pluralStringResource(R.plurals.blocked_body_planned, counts.total, counts.total, counts.planned)
@@ -45,7 +47,7 @@ private fun RemoveBlockedDialogPreview() {
         RemoveBlockedDialog(
             bedName = "Garlic bed",
             counts = BedCounts(planted = 3, planned = 1),
-            onShowSquares = {},
+            onShowPlantings = {},
             onDismiss = {},
         )
     }

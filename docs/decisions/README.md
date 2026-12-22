@@ -3,6 +3,7 @@
 Each file is a log for one area, newest first. Every entry says what we decided, the alternatives and why, so we don't relitigate it. Read the file for the area you're changing, not all of them.
 
 - [data.md](data.md): Room schema, migrations, entities, repository rules and limits
+- [planting-areas.md](planting-areas.md): planting areas and sowing: units, overlap, the v6 migration
 - [seeds.md](seeds.md): seed packets, names and renames, the packet form
 - [scanning.md](scanning.md): packet scanning, the text parser, growing info and ready dates
 - [yard-map.md](yard-map.md): map rendering, gestures, geometry, editing and removing beds

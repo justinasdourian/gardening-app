@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import com.gardeningapp.R
 import com.gardeningapp.data.SeedAmount
 import com.gardeningapp.data.SeedRepository
+import com.gardeningapp.ui.components.CropDropdownField
 import com.gardeningapp.ui.components.LabeledTextField
 import com.gardeningapp.ui.components.NameField
 import com.gardeningapp.ui.components.SeedAmountPicker
@@ -67,6 +68,7 @@ fun PacketFormScreen(
     toast: String? = null,
     scanHeader: @Composable () -> Unit = {},
     onOpenMatches: () -> Unit = {},
+    canAddAnother: Boolean = true,
 ) {
     Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Box(modifier = Modifier.safeDrawingPadding()) {
@@ -111,7 +113,7 @@ fun PacketFormScreen(
                 PacketFormButtons(
                     state.canSave,
                     onSave,
-                    onSaveAndAddAnother.takeUnless { state.isEditing },
+                    onSaveAndAddAnother.takeUnless { state.isEditing || !canAddAnother },
                     isScanned = state.scanReport != null,
                 )
             }
@@ -149,13 +151,12 @@ private fun PacketFields(
                 modifier = Modifier.fillMaxWidth(),
             )
         } else {
-            NameField(
+            CropDropdownField(
                 value = state.cropName,
                 onValueChange = onCropChange,
                 label = stringResource(R.string.packet_form_crop),
                 placeholder = stringResource(R.string.packet_form_crop_hint),
                 suggestions = state.cropSuggestions,
-                imeAction = ImeAction.Next,
                 fieldModifier = Modifier.focusRequester(cropFocus),
             )
         }

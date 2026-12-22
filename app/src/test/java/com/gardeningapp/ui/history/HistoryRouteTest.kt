@@ -16,6 +16,7 @@ import com.gardeningapp.GardenApplication
 import com.gardeningapp.data.BedPlacement
 import com.gardeningapp.data.PacketDraft
 import com.gardeningapp.data.SeedAmount
+import com.gardeningapp.data.plantFoot
 import com.gardeningapp.ui.app.GardenApp
 import com.gardeningapp.ui.theme.GardenTheme
 import java.time.LocalDate
@@ -39,7 +40,7 @@ class HistoryRouteTest {
         val repository = ApplicationProvider.getApplicationContext<GardenApplication>().repository
         runBlocking {
             val bedId = repository.addBed("Back fence", 4, 4, BedPlacement(0, 0))
-            repository.plant(
+            repository.plantFoot(
                 bedId,
                 0,
                 0,
@@ -125,7 +126,7 @@ class HistoryRouteTest {
         runBlocking {
             val packetId = app.seeds.addPacket(PacketDraft("Kale", "Dino", 2025, SeedAmount.Full, null, null, null))
             val bedId = app.repository.addBed("Side", 4, 4, BedPlacement(10, 0))
-            app.repository.plant(
+            app.repository.plantFoot(
                 bedId,
                 0,
                 0,

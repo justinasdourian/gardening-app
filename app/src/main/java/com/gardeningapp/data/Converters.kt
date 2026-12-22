@@ -17,4 +17,10 @@ class Converters {
     @TypeConverter
     fun textToSeedAmount(text: String?): SeedAmount? =
         text?.let { stored -> SeedAmount.entries.first { it.stored == stored } }
+
+    @TypeConverter
+    fun sowingToText(sowing: Sowing?): String? = sowing?.stored
+
+    @TypeConverter
+    fun textToSowing(text: String?): Sowing? = text?.let { stored -> Sowing.entries.first { it.stored == stored } }
 }

@@ -23,11 +23,8 @@ class CropRepository internal constructor(private val db: GardenDatabase) {
         .groupBy({ CropNames.key(it.cropName) }, { it.variety })
         .mapValues { (_, varieties) -> varieties.distinctBy(CropNames::key) }
 
-    /** Crops used by a planting or a packet whose name starts with [prefix], with their packets on hand. */
-    suspend fun suggestCrops(prefix: String, limit: Int = SUGGESTION_LIMIT): List<CropSuggestion> =
-        crops.suggest(CropNames.escapeLike(CropNames.key(prefix)), limit).map {
-            CropSuggestion(it.name, it.packetsOnHand)
-        }
+    /** Every crop used by a planting or a packet, by name, with its packets on hand. */
+    suspend fun allCrops(): List<CropSuggestion> = crops.allInUse().map { CropSuggestion(it.name, it.packetsOnHand) }
 
     /** Varieties of [cropName] used by a planting or a packet that start with [prefix], one per spelling. */
     suspend fun suggestVarieties(cropName: String, prefix: String, limit: Int = SUGGESTION_LIMIT): List<String> {
@@ -39,6 +36,10 @@ class CropRepository internal constructor(private val db: GardenDatabase) {
             .sortedBy(CropNames::key)
             .take(limit)
     }
+
+    /** The method last saved for the crop named [cropName], or null for a new crop or one never saved with one. */
+    suspend fun rememberedSowing(cropName: String): Sowing? =
+        crops.findByNormalizedName(CropNames.key(cropName))?.sowing
 
     /** Names of crops in use, updated live, so a rename form can tell which names are taken. */
     fun observeCropNames(): Flow<List<String>> = crops.observeNames()
@@ -91,6 +92,9 @@ class CropRepository internal constructor(private val db: GardenDatabase) {
         packetRows.filter { CropNames.key(checkNotNull(it.variety)) == fromKey }
             .forEach { packets.update(it.copy(variety = target)) }
     }
+
+    /** Saves [sowing] as the crop's remembered method. Call inside the caller's transaction. */
+    internal suspend fun rememberSowing(cropId: Long, sowing: Sowing) = crops.setSowing(cropId, sowing)
 
     /** The crop named [rawName], created as first spelled if it's new. Call inside the caller's transaction. */
     internal suspend fun getOrCreate(rawName: String): CropEntity {

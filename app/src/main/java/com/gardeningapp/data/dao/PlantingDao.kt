@@ -35,22 +35,13 @@ interface PlantingDao {
     )
     suspend fun getWithCropName(id: Long): PlantingWithCropName?
 
-    @Query(
-        """
-        SELECT * FROM plantings
-        WHERE bedId = :bedId AND rowIndex = :row AND columnIndex = :column
-          AND removedDate IS NULL
-        """,
-    )
-    suspend fun getActiveAt(bedId: Long, row: Int, column: Int): PlantingEntity?
-
     /** Everything currently in the ground (including future-dated "planned" plantings). */
     @Query(
         """
         SELECT plantings.*, crops.name AS cropName FROM plantings
         JOIN crops ON crops.id = plantings.cropId
         WHERE plantings.bedId = :bedId AND plantings.removedDate IS NULL
-        ORDER BY plantings.rowIndex, plantings.columnIndex
+        ORDER BY plantings.areaTop, plantings.areaLeft, plantings.id
         """,
     )
     fun observeActive(bedId: Long): Flow<List<PlantingWithCropName>>
@@ -62,28 +53,16 @@ interface PlantingDao {
         JOIN crops ON crops.id = plantings.cropId
         JOIN beds ON beds.id = plantings.bedId
         WHERE plantings.removedDate IS NULL AND beds.archivedDate IS NULL
-        ORDER BY plantings.bedId, plantings.rowIndex, plantings.columnIndex
+        ORDER BY plantings.bedId, plantings.areaTop, plantings.areaLeft, plantings.id
         """,
     )
     fun observeActiveInYard(): Flow<List<PlantingWithCropName>>
 
-    @Query("SELECT * FROM plantings WHERE bedId = :bedId AND removedDate IS NULL ORDER BY rowIndex, columnIndex")
+    @Query("SELECT * FROM plantings WHERE bedId = :bedId AND removedDate IS NULL ORDER BY areaTop, areaLeft, id")
     suspend fun getActiveInBed(bedId: Long): List<PlantingEntity>
 
     @Query("SELECT COUNT(*) FROM plantings WHERE bedId = :bedId")
     suspend fun countInBed(bedId: Long): Int
-
-    /** All plantings ever made in one square, newest first. */
-    @Query(
-        """
-        SELECT plantings.*, crops.name AS cropName FROM plantings
-        JOIN crops ON crops.id = plantings.cropId
-        WHERE plantings.bedId = :bedId AND plantings.rowIndex = :row
-          AND plantings.columnIndex = :column
-        ORDER BY plantings.plantedDate DESC, plantings.id DESC
-        """,
-    )
-    suspend fun getHistory(bedId: Long, row: Int, column: Int): List<PlantingWithCropName>
 
     @Query("SELECT * FROM plantings WHERE cropId = :cropId")
     fun observeForCrop(cropId: Long): Flow<List<PlantingEntity>>

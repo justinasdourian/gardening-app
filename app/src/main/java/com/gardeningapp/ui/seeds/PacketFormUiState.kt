@@ -2,6 +2,7 @@ package com.gardeningapp.ui.seeds
 
 import androidx.annotation.StringRes
 import com.gardeningapp.R
+import com.gardeningapp.data.CropSuggestion
 import com.gardeningapp.data.SeedAmount
 import com.gardeningapp.data.SeedPacket
 
@@ -30,7 +31,7 @@ data class PacketFormUiState(
     val scopePrompt: VarietyScopePrompt? = null,
     /** Counts saves that left the form open, so the screen can put the cursor back on Crop. */
     val cropFocusTick: Int = 0,
-    val cropSuggestions: List<String> = emptyList(),
+    val cropSuggestions: List<CropSuggestion> = emptyList(),
     val varietySuggestions: List<String> = emptyList(),
     /** The oldest and newest year a packet may have. */
     val yearRange: IntRange = 0..0,
@@ -62,7 +63,8 @@ data class ScanReport(val isCropMissing: Boolean, val unread: List<ScanField>)
 data class VarietyScopePrompt(val from: String, val to: String, val otherPackets: Int, val plantings: Int)
 
 /**
- * A packet that was just saved, for the message that confirms it. [name] is its variety, or its crop.
+ * A packet that was just saved, for the message that confirms it. [name] is its variety, or its crop. [id] is
+ * the new packet's, null after an edit.
  * [isAddingAnother] is true when the form stays open for the next one; [isEdit] when it was an edit, and
  * [isRenamedEverywhere] when the edit renamed its variety across the crop, and [isScanningAnother] when the camera
  * opens for the next one.
@@ -70,6 +72,7 @@ data class VarietyScopePrompt(val from: String, val to: String, val otherPackets
 data class SavedPacket(
     val name: String,
     val year: Int?,
+    val id: Long? = null,
     val isAddingAnother: Boolean = false,
     val isEdit: Boolean = false,
     val isRenamedEverywhere: Boolean = false,

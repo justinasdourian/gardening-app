@@ -17,8 +17,8 @@ import kotlinx.coroutines.flow.map
  * The UI's only entry point for garden data. Cleans and validates input; the database
  * enforces the same key rules as a backstop.
  *
- * Invalid input throws [IllegalArgumentException]. Planting into a taken square throws
- * [SquareOccupiedException]. Every bed write runs in one transaction that re-reads the active beds, so the
+ * Invalid input throws [IllegalArgumentException]. An area that overlaps an active planting
+ * throws [AreaOverlapException]. Every bed write runs in one transaction that re-reads the active beds, so the
  * size, 20-bed and overlap limits hold even when two edits race.
  */
 class GardenRepository(
@@ -110,7 +110,7 @@ class GardenRepository(
         val bed = requireActiveBed(bedId)
         val occupied = plantings.getActiveInBed(bedId)
         if (occupied.isNotEmpty()) {
-            throw BedNotEmptyException(occupied.map { BedSquare(it.rowIndex, it.columnIndex) })
+            throw BedNotEmptyException(occupied.map { it.id })
         }
         if (plantings.countInBed(bedId) == 0) {
             beds.delete(bed)
@@ -134,7 +134,7 @@ class GardenRepository(
     suspend fun findOpenPlacement(rowCount: Int, columnCount: Int, near: YardCell): BedPlacement =
         YardGeometry.findOpenPlacement(columnCount, rowCount, near, beds.getActive().map { it.toModel().footprint })
 
-    /** Active plantings in a bed (one per occupied square), updated live. */
+    /** Active plantings in a bed, updated live. */
     fun observeActivePlantings(bedId: Long): Flow<List<Planting>> =
         plantings.observeActive(bedId).map { rows -> rows.map { it.toModel() } }
 
@@ -152,38 +152,41 @@ class GardenRepository(
 
     suspend fun getPlanting(id: Long): Planting? = plantings.getWithCropName(id)?.toModel()
 
-    /** Every planting ever made in a square, newest first. */
-    suspend fun getSquareHistory(bedId: Long, row: Int, column: Int): List<Planting> =
-        plantings.getHistory(bedId, row, column).map { it.toModel() }
-
-    /** Plants a crop in an empty square. Returns the new planting's id. */
+    /**
+     * Plants a crop in [area] of a bed and remembers [sowing] for the crop. Returns the new planting's id.
+     * [plantCount] is null when sown and at least 1 when planted.
+     *
+     * @throws AreaOverlapException when [area] overlaps an active planting, a planned one included.
+     * @throws IllegalArgumentException when [area] isn't inside the bed or has a side under 2 inches.
+     */
     suspend fun plant(
         bedId: Long,
-        row: Int,
-        column: Int,
+        area: BedArea,
         cropName: String,
         variety: String? = null,
-        plantCount: Int = 1,
+        sowing: Sowing = Sowing.Planted,
+        plantCount: Int? = 1,
         plantedDate: LocalDate,
         notes: String? = null,
         seedPacketId: Long?,
     ): Long = db.withTransaction {
         val bed = requireActiveBed(bedId)
-        require(row in 0 until bed.rowCount) { "Row $row is outside bed ${bed.id}" }
-        require(column in 0 until bed.columnCount) { "Column $column is outside bed ${bed.id}" }
-        requireValidPlantCount(plantCount)
-        if (plantings.getActiveAt(bedId, row, column) != null) {
-            throw SquareOccupiedException(bedId, row, column)
-        }
+        requireValidArea(area, bed)
+        requireValidCount(sowing, plantCount)
+        requireNoPlantingOverlap(area, bedId, exceptPlantingId = null)
         val crop = crops.getOrCreate(cropName)
         requirePacketMatches(seedPacketId, crop.id)
+        crops.rememberSowing(crop.id, sowing)
         plantings.insert(
             PlantingEntity(
                 bedId = bedId,
-                rowIndex = row,
-                columnIndex = column,
+                areaLeft = area.left,
+                areaTop = area.top,
+                areaWidth = area.width,
+                areaHeight = area.height,
                 cropId = crop.id,
                 variety = crops.canonicalVariety(crop.id, variety),
+                sowing = sowing,
                 plantCount = plantCount,
                 plantedDate = plantedDate,
                 removedDate = null,
@@ -194,30 +197,60 @@ class GardenRepository(
     }
 
     /**
-     * Fixes the details of an existing planting. Does not change its square or removal. [seedPacketId] is required
-     * so a caller can't drop the link by leaving it out.
+     * Moves or resizes an active or planned planting, in its bed or into another active one ([bedId]). It keeps
+     * its id, dates, notes, sowing and packet.
+     *
+     * @throws AreaOverlapException when [area] overlaps another active planting in that bed.
+     * @throws IllegalArgumentException when there is no such planting or bed, or [area] isn't inside the bed or has a
+     * side under 2 inches.
+     * @throws IllegalStateException when the bed is archived, or the planting was cleared or canceled.
+     */
+    suspend fun changeArea(plantingId: Long, bedId: Long, area: BedArea) = db.withTransaction {
+        val existing = requirePlanting(plantingId)
+        check(existing.removedDate == null) { "Planting $plantingId was cleared" }
+        requireValidArea(area, requireActiveBed(bedId))
+        requireNoPlantingOverlap(area, bedId, exceptPlantingId = plantingId)
+        plantings.update(
+            existing.copy(
+                bedId = bedId,
+                areaLeft = area.left,
+                areaTop = area.top,
+                areaWidth = area.width,
+                areaHeight = area.height,
+            ),
+        )
+    }
+
+    /**
+     * Fixes the details of an existing planting, and remembers [sowing] for its crop. Does not change its area or
+     * removal. Switching to sown drops [plantCount]; switching to planted needs one. [seedPacketId] is required so a
+     * caller can't drop the link by leaving it out.
      */
     suspend fun updatePlanting(
         plantingId: Long,
         cropName: String,
         variety: String?,
-        plantCount: Int,
+        sowing: Sowing,
+        plantCount: Int?,
         plantedDate: LocalDate,
         notes: String?,
         seedPacketId: Long?,
     ) = db.withTransaction {
         val existing = requirePlanting(plantingId)
-        requireValidPlantCount(plantCount)
+        val count = if (sowing == Sowing.Sown) null else plantCount
+        requireValidCount(sowing, count)
         existing.removedDate?.let { removed ->
             require(plantedDate <= removed) { "Planted date can't be after removed date" }
         }
         val crop = crops.getOrCreate(cropName)
         requirePacketMatches(seedPacketId, crop.id)
+        crops.rememberSowing(crop.id, sowing)
         plantings.update(
             existing.copy(
                 cropId = crop.id,
                 variety = crops.canonicalVariety(crop.id, variety, exceptPlantingId = plantingId),
-                plantCount = plantCount,
+                sowing = sowing,
+                plantCount = count,
                 plantedDate = plantedDate,
                 notes = cleanNotes(notes),
                 seedPacketId = seedPacketId,
@@ -226,7 +259,7 @@ class GardenRepository(
     }
 
     /**
-     * Clears a square: records when the crop came out and keeps the planting as history, with its [notes]
+     * Clears a planting: records when the crop came out and keeps the planting as history, with its [notes]
      * and the bed's name as it is now.
      */
     suspend fun clearSquare(plantingId: Long, removedDate: LocalDate, notes: String?) = db.withTransaction {
@@ -235,7 +268,7 @@ class GardenRepository(
         require(removedDate >= existing.plantedDate) { "Removed date can't be before planted date" }
         val bed = requireNotNull(beds.getById(existing.bedId)) { "No bed with id ${existing.bedId}" }
         plantings.update(
-            existing.withRemovedDate(removedDate).copy(notes = cleanNotes(notes), clearedBedName = bed.name),
+            existing.copy(removedDate = removedDate, notes = cleanNotes(notes), clearedBedName = bed.name),
         )
     }
 
@@ -250,7 +283,11 @@ class GardenRepository(
         check(existing.removedDate == null && existing.plantedDate > today) { "Planting $plantingId isn't planned" }
         val bed = requireNotNull(beds.getById(existing.bedId)) { "No bed with id ${existing.bedId}" }
         plantings.update(
-            existing.withRemovedDate(existing.plantedDate).copy(isCanceled = true, clearedBedName = bed.name),
+            existing.copy(
+                removedDate = existing.plantedDate,
+                isCanceled = true,
+                clearedBedName = bed.name,
+            ),
         )
     }
 
@@ -271,8 +308,25 @@ class GardenRepository(
         require(packet.cropId == cropId) { "Packet $seedPacketId is for another crop" }
     }
 
-    private fun requireValidPlantCount(plantCount: Int) {
-        require(plantCount >= 1) { "Plant count must be at least 1" }
+    private fun requireValidCount(sowing: Sowing, plantCount: Int?) {
+        when (sowing) {
+            Sowing.Sown -> require(plantCount == null) { "A sown planting has no plant count" }
+            Sowing.Planted -> require(plantCount != null && plantCount >= 1) { "Plant count must be at least 1" }
+        }
+    }
+
+    private fun requireValidArea(area: BedArea, bed: BedEntity) {
+        require(area.width >= BedArea.MIN_SIDE && area.height >= BedArea.MIN_SIDE) {
+            "An area needs sides of at least ${BedArea.MIN_SIDE} units"
+        }
+        require(BedAreas.fits(area, BedArea.bed(bed.rowCount, bed.columnCount))) { "Area is outside bed ${bed.id}" }
+    }
+
+    /** Shared edges are fine. Planned plantings count, as they claim their ground too. */
+    private suspend fun requireNoPlantingOverlap(area: BedArea, bedId: Long, exceptPlantingId: Long?) {
+        val overlapping = plantings.getActiveInBed(bedId)
+            .filter { it.id != exceptPlantingId && BedAreas.overlaps(it.area, area) }
+        if (overlapping.isNotEmpty()) throw AreaOverlapException(overlapping.map { it.id })
     }
 
     private suspend fun requireActiveBed(id: Long): BedEntity {
@@ -322,11 +376,11 @@ private fun BedEntity.toModel() = Bed(
 internal fun PlantingWithCropName.toModel() = Planting(
     id = planting.id,
     bedId = planting.bedId,
-    row = planting.rowIndex,
-    column = planting.columnIndex,
+    area = planting.area,
     cropId = planting.cropId,
     cropName = cropName,
     variety = planting.variety,
+    sowing = planting.sowing,
     plantCount = planting.plantCount,
     plantedDate = planting.plantedDate,
     removedDate = planting.removedDate,

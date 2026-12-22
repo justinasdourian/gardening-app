@@ -32,22 +32,21 @@ class CropRepositoryTest : DatabaseTestBase() {
         PacketDraft(crop, variety, year = null, amount = amount, seedCount = null, source = null, notes = null)
 
     private suspend fun plant(row: Int, crop: String = "Tomato", variety: String? = null, on: LocalDate = today): Long =
-        garden.plant(bedId, row, 0, crop, variety, plantedDate = on, seedPacketId = null)
+        garden.plantFoot(bedId, row, 0, crop, variety, plantedDate = on, seedPacketId = null)
 
     private suspend fun packetVarieties() = seeds.observePackets().first().map { it.variety }
 
     @Test
-    fun `crops are suggested from a packet alone, with packets on hand`() = runTest {
+    fun `every crop on a planting or a packet is listed by name, with packets on hand`() = runTest {
         seeds.addPacket(draft("Tomato"))
         seeds.addPacket(draft("Tomato", amount = SeedAmount.Empty))
         seeds.addPacket(draft("Basil", amount = SeedAmount.Empty))
         plant(0, "Tomatillo")
 
         assertEquals(
-            listOf(CropSuggestion("Tomatillo", 0), CropSuggestion("Tomato", 1)),
-            crops.suggestCrops("tom"),
+            listOf(CropSuggestion("Basil", 0), CropSuggestion("Tomatillo", 0), CropSuggestion("Tomato", 1)),
+            crops.allCrops(),
         )
-        assertEquals(listOf(CropSuggestion("Basil", 0)), crops.suggestCrops("BAS"))
     }
 
     @Test
@@ -70,7 +69,7 @@ class CropRepositoryTest : DatabaseTestBase() {
 
         assertEquals("Sungold", garden.getPlanting(second)?.variety)
         assertEquals(listOf("Sungold"), packetVarieties())
-        garden.updatePlanting(first, "Tomato", "sUNGOLD", 1, today, notes = null, seedPacketId = null)
+        garden.updatePlanting(first, "Tomato", "sUNGOLD", Sowing.Planted, 1, today, notes = null, seedPacketId = null)
         assertEquals("Sungold", garden.getPlanting(first)?.variety)
         assertEquals(packet, seeds.observePackets().first().single().id)
     }
@@ -80,7 +79,16 @@ class CropRepositoryTest : DatabaseTestBase() {
         val planting = plant(0, variety = "sungold")
         val packet = seeds.addPacket(draft("Pepper", variety = "habanero"))
 
-        garden.updatePlanting(planting, "Tomato", "Sungold", 1, today, notes = null, seedPacketId = null)
+        garden.updatePlanting(
+            planting,
+            "Tomato",
+            "Sungold",
+            Sowing.Planted,
+            1,
+            today,
+            notes = null,
+            seedPacketId = null,
+        )
         seeds.updatePacket(packet, draft("Pepper", variety = "Habanero"))
 
         assertEquals("Sungold", garden.getPlanting(planting)?.variety)
@@ -106,7 +114,7 @@ class CropRepositoryTest : DatabaseTestBase() {
         assertEquals("Tomatoes", garden.getPlanting(id)?.cropName)
         assertEquals("Tomatoes", garden.observeHistory(today).first().single().planting.cropName)
         assertEquals("Tomatoes", seeds.observePackets().first().single { it.id == packet }.cropName)
-        assertEquals(listOf(CropSuggestion("Tomatoes", 1)), crops.suggestCrops("tomatoes"))
+        assertEquals(listOf(CropSuggestion("Tomatoes", 1)), crops.allCrops())
     }
 
     @Test
@@ -137,6 +145,7 @@ class CropRepositoryTest : DatabaseTestBase() {
             typo,
             "Tomato",
             null,
+            sowing = Sowing.Planted,
             plantCount = 1,
             plantedDate = today,
             notes = null,
@@ -153,7 +162,8 @@ class CropRepositoryTest : DatabaseTestBase() {
 
     @Test
     fun `renaming a variety rewrites cleared and canceled plantings and packets of that crop only`() = runTest {
-        val cropId = checkNotNull(garden.getPlanting(plant(0, variety = "Sungold"))).cropId
+        val growing = plant(0, variety = "Sungold")
+        val cropId = checkNotNull(garden.getPlanting(growing)).cropId
         val cleared = plant(1, variety = "sungold", on = today.minusDays(30))
         garden.clearSquare(cleared, today.minusDays(10), notes = null)
         val canceled = plant(2, variety = "Sungold", on = today.plusDays(5))
@@ -166,8 +176,8 @@ class CropRepositoryTest : DatabaseTestBase() {
 
         assertEquals(
             listOf("Sun Gold", "Sun Gold", "Sun Gold"),
-            listOf(0, 1, 2).map {
-                garden.getSquareHistory(bedId, it, 0).single().variety
+            listOf(growing, cleared, canceled).map {
+                garden.getPlanting(it)?.variety
             },
         )
         assertEquals(listOf("Sun Gold", "Cherokee Purple"), packetVarieties())

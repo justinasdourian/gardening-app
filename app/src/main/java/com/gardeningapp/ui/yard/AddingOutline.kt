@@ -43,12 +43,11 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.gardeningapp.R
 import com.gardeningapp.data.Bed
+import com.gardeningapp.data.BedArea
 import com.gardeningapp.data.BedPlacement
-import com.gardeningapp.data.BedSquare
 import com.gardeningapp.data.Planting
 import com.gardeningapp.data.YardCell
 import com.gardeningapp.data.YardRect
-import com.gardeningapp.ui.planting.Square
 import com.gardeningapp.ui.theme.GardenColors
 import com.gardeningapp.ui.theme.GardenTheme
 import java.time.LocalDate
@@ -80,18 +79,23 @@ internal fun AddingOutline(adding: YardMode.Adding, beds: List<Bed>, viewport: Y
                 cornerRadius = CornerRadius(width * 2),
                 style = Stroke(width, pathEffect = PathEffect.dashPathEffect(dash)),
             )
-            drawMoveMark(topLeft + Offset(bedSize.width / 2, bedSize.height / 2), color, width)
+            drawMoveMark(topLeft + Offset(bedSize.width / 2, bedSize.height / 2), color)
         },
     )
 }
 
 private val OutlineStrokeWidth = 3.dp
-private val MoveMarkReach = 12.dp
+private val MoveMarkReach = 16.dp
+
+/** How far each side of an arrowhead reaches back and out. Short of half the reach, so neighbors never touch. */
+private val MoveMarkHead = 4.5.dp
+private val MoveMarkStroke = 2.5.dp
 
 /** Four arrows pointing out from [center], the usual mark for something that can be moved. */
-private fun DrawScope.drawMoveMark(center: Offset, color: Color, width: Float) {
+private fun DrawScope.drawMoveMark(center: Offset, color: Color) {
     val reach = MoveMarkReach.toPx()
-    val head = reach / 2
+    val head = MoveMarkHead.toPx()
+    val width = MoveMarkStroke.toPx()
     for ((dx, dy) in listOf(1f to 0f, -1f to 0f, 0f to 1f, 0f to -1f)) {
         val tip = center + Offset(dx * reach, dy * reach)
         drawLine(color, center, tip, width, StrokeCap.Round)
