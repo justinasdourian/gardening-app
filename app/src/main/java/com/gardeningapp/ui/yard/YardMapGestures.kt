@@ -27,10 +27,12 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
@@ -65,7 +67,7 @@ internal val CloseUpZoom = 28.dp
 internal val TouchTarget = 48.dp
 
 /** How near on screen an edge must be to a neighbor's or the bed's to snap flush to it, at every zoom. */
-private val MagnetReach = 18.dp
+internal val MagnetReach = 18.dp
 
 /** The resize under way, if any, and where a finished one goes. */
 @Composable
@@ -86,6 +88,15 @@ internal fun rememberAreaDrag(
     }
 }
 
+/** The selected or new planting, as something to lift. */
+private fun YardUiState.liftTarget(): LiftTarget? {
+    val new = newPlanting
+    val planting = selected
+    val bed = bedById(new?.bedId ?: planting?.bedId ?: return null) ?: return null
+    val area = new?.area ?: planting?.area ?: return null
+    return LiftTarget(planting?.id.takeIf { new == null }, bed, area)
+}
+
 /** The planting with handles: the selected one, or the new one. */
 private fun YardUiState.resizeTarget(): ResizeTarget? {
     val new = newPlanting
@@ -103,6 +114,7 @@ internal fun rememberGestureHandlers(
     editCallbacks: BedEditCallbacks,
     plantingCallbacks: PlantingMapCallbacks,
     areaDrag: AreaDragSession,
+    liftSession: LiftSession,
     onZoomBed: (Bed) -> Unit,
 ): YardGestureHandlers {
     val currentState by rememberUpdatedState(state)
@@ -110,9 +122,10 @@ internal fun rememberGestureHandlers(
     val currentPlanting by rememberUpdatedState(plantingCallbacks)
     val currentZoomBed by rememberUpdatedState(onZoomBed)
     val density = LocalDensity.current
+    val haptics = LocalHapticFeedback.current
     val tagLineHeight = bedNameStyle().lineHeight
     val tagWidthsOf = rememberTagWidths()
-    return remember(viewport, density, tagLineHeight, tagWidthsOf, areaDrag) {
+    return remember(viewport, density, tagLineHeight, tagWidthsOf, areaDrag, liftSession, haptics) {
         val sizes =
             with(density) { TouchSizes(tagReach(tagLineHeight), MinFramePadding.toPx()) }
         val closeUp = with(density) { CloseUpZoom.toPx() }
@@ -153,15 +166,24 @@ internal fun rememberGestureHandlers(
             else -> newBedOrigin
         }
 
-        fun plantingAt(bed: Bed, point: Offset): Long? {
+        fun plantingAt(bed: Bed, point: Offset): Planting? {
             val plantings = currentState.plantings[bed.id].orEmpty()
             val hit = BedAreas.hit(
                 viewport.bedPointAt(bed, point),
                 plantings.map { it.area },
                 viewport.unitsOf(targetPx),
             )
-            return hit?.let { plantings[it].id }
+            return hit?.let { plantings[it] }
         }
+
+        fun lift(point: Offset, target: LiftTarget) {
+            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+            liftSession.start(point, target)
+        }
+
+        /** The selected or new planting, when [point] is inside it. */
+        fun liftableAt(point: Offset): LiftTarget? = currentState.liftTarget()
+            ?.takeIf { viewport.pixelsOf(it.bed, it.area).contains(point) }
 
         fun tap(point: Offset) {
             val touch = touchAt(point)
@@ -203,8 +225,9 @@ internal fun rememberGestureHandlers(
                     if (planting == null || adding != null || mode is YardMode.Editing) {
                         YardHold.Nothing
                     } else {
-                        currentPlanting.onSelect(planting)
-                        YardHold.Taken
+                        currentPlanting.onSelect(planting.id)
+                        lift(point, LiftTarget(planting.id, touch.bed, planting.area))
+                        YardHold.Planting
                     }
                 }
 
@@ -260,6 +283,13 @@ internal fun rememberGestureHandlers(
                 onResize = areaDrag::update,
                 onEnd = areaDrag::finish,
                 onCancel = areaDrag::cancel,
+            ),
+            lift = YardLiftHandlers(
+                isOnLiftable = { liftableAt(it) != null },
+                onStart = { point -> liftableAt(point)?.let { lift(point, it) } },
+                onMove = liftSession::update,
+                onDrop = liftSession::drop,
+                onCancel = liftSession::cancel,
             ),
         )
     }

@@ -32,6 +32,7 @@ import com.gardeningapp.R
 import com.gardeningapp.data.BedArea
 import com.gardeningapp.data.CropSuggestion
 import com.gardeningapp.data.Sowing
+import com.gardeningapp.ui.components.CropDropdownField
 import com.gardeningapp.ui.components.DateField
 import com.gardeningapp.ui.components.GardenSheetProperties
 import com.gardeningapp.ui.components.LabeledTextField

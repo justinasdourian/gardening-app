@@ -7,6 +7,7 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import com.gardeningapp.data.CropSuggestion
 import com.gardeningapp.data.SeedAmount
 import com.gardeningapp.ui.theme.GardenTheme
 import kotlin.test.assertEquals
@@ -63,8 +64,9 @@ class PacketFormScreenTest {
 
     @Test
     fun `a suggestion fills the crop`() {
-        show(PacketFormUiState(cropName = "Tom", cropSuggestions = listOf("Tomato")))
+        show(PacketFormUiState(cropName = "Tom", cropSuggestions = listOf(CropSuggestion("Tomato", 0))))
 
+        composeRule.onNodeWithText("Tom").performClick()
         composeRule.onNodeWithText("Tomato").performClick()
 
         assertEquals(listOf("crop:Tomato"), calls)

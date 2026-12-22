@@ -105,15 +105,15 @@ class GardenRepositoryTest : DatabaseTestBase() {
         plant(column = 2, crop = "TOMATO")
 
         assertEquals(setOf("Tomato"), activePlantings().map { it.cropName }.toSet())
-        assertEquals(listOf("Tomato"), repo.crops.suggestCrops("to").map { it.name })
+        assertEquals(listOf("Tomato"), repo.crops.allCrops().map { it.name })
     }
 
     @Test
-    fun `crop suggestions match the prefix and skip crops no longer used`() = runTest {
+    fun `every crop in use is listed by name, and one no longer used is not`() = runTest {
         val typo = plant(column = 0, crop = "Tomatillo")
         plant(column = 1, crop = "Tomato")
         plant(column = 2, crop = "Basil")
-        assertEquals(listOf("Tomatillo", "Tomato"), repo.crops.suggestCrops("TOM").map { it.name })
+        assertEquals(listOf("Basil", "Tomatillo", "Tomato"), repo.crops.allCrops().map { it.name })
 
         repo.updatePlanting(
             typo,
@@ -126,8 +126,7 @@ class GardenRepositoryTest : DatabaseTestBase() {
             seedPacketId = null,
         )
 
-        assertEquals(listOf("Tomato"), repo.crops.suggestCrops("tom").map { it.name })
-        assertTrue(repo.crops.suggestCrops("%").isEmpty())
+        assertEquals(listOf("Basil", "Thyme", "Tomato"), repo.crops.allCrops().map { it.name })
     }
 
     @Test

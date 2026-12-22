@@ -13,7 +13,9 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pinch
 import androidx.compose.ui.test.swipe
+import com.gardeningapp.data.Bed
 import com.gardeningapp.data.BedArea
+import com.gardeningapp.data.BedPlacement
 import com.gardeningapp.ui.theme.GardenTheme
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -38,12 +40,18 @@ class YardMapPlantingTest {
     private val resizedNew = mutableListOf<BedArea>()
     private val nudges = mutableListOf<PlantingNudge>()
     private val addedTo = mutableListOf<Long>()
+    private val moved = mutableListOf<Triple<Long, Long, BedArea>>()
+    private val movedNew = mutableListOf<Pair<Long, BedArea>>()
+    private var blockedDrops = 0
 
-    private fun show(mode: YardMode = YardMode.Garden) {
+    /** An empty 3 by 3 bed just past the first, close enough for both to be shown close up. */
+    private val secondBed = YardPreviewData.beds[2].copy(placement = BedPlacement(4, 0))
+
+    private fun show(mode: YardMode = YardMode.Garden, beds: List<Bed> = listOf(bed)) {
         composeRule.setContent {
             GardenTheme {
                 YardMap(
-                    state = YardPreviewData.state.copy(beds = listOf(bed), mode = mode),
+                    state = YardPreviewData.state.copy(beds = beds, mode = mode),
                     viewport = viewport,
                     editCallbacks = BedEditCallbacks.None.copy(onEditBed = { edited += it }),
                     plantingCallbacks = PlantingMapCallbacks(
@@ -52,6 +60,10 @@ class YardMapPlantingTest {
                         onDeselect = {},
                         onResize = { id, area -> resized += id to area },
                         onResizeNew = { resizedNew += it },
+                        onMove = { id, bedId, area -> moved += Triple(id, bedId, area) },
+                        onMoveNew = { bedId, area -> movedNew += bedId to area },
+                        onDropBlocked = { blockedDrops++ },
+                        onMoveToBed = {},
                         onAddFirstOpen = { addedTo += it },
                         onNudge = { nudges += it },
                         onNext = {},
@@ -65,6 +77,24 @@ class YardMapPlantingTest {
     }
 
     private fun boxOf(area: BedArea) = viewport.pixelsOf(bed, area)
+
+    /** Drags from [from] by [feet] across and down, in steps, as a finger does. */
+    private fun drag(from: Offset, feet: Offset) {
+        composeRule.onRoot().performTouchInput {
+            swipe(from, from + feet * viewport.zoom, durationMillis = 300)
+        }
+        composeRule.waitForIdle()
+    }
+
+    private fun holdThenDrag(from: Offset, feet: Offset) {
+        composeRule.onRoot().performTouchInput {
+            down(from)
+            advanceEventTime(viewConfiguration.longPressTimeoutMillis + 100)
+            repeat(10) { moveBy(feet * (viewport.zoom / 10)) }
+            up()
+        }
+        composeRule.waitForIdle()
+    }
 
     private fun pinchBy(from: Float, to: Float) {
         val center = composeRule.onNodeWithTag(YARD_MAP_TAG).fetchSemanticsNode().boundsInRoot.center
@@ -132,16 +162,110 @@ class YardMapPlantingTest {
     }
 
     @Test
-    fun `dragging inside the selected planting pans the map and leaves it`() {
+    fun `dragging inside the selected planting moves it and leaves the map where it was`() {
         show(YardMode.PlantingSelected(kale.id))
         val before = viewport.offset
+
+        drag(boxOf(kale.area).center, Offset(0f, 2f))
+
+        assertEquals(listOf(Triple(kale.id, bed.id, BedArea.foot(4, 0))), moved)
+        assertEquals(before, viewport.offset)
+    }
+
+    @Test
+    fun `dragging outside the selected planting pans the map and leaves it`() {
+        show(YardMode.PlantingSelected(kale.id))
+        val before = viewport.offset
+
+        drag(boxOf(BedArea.foot(5, 2)).center, Offset(0f, 0.5f))
+
+        assertTrue(moved.isEmpty())
+        assertTrue(viewport.offset != before)
+    }
+
+    @Test
+    fun `holding any planting selects it and a drag moves it in one motion`() {
+        show()
+
+        holdThenDrag(boxOf(kale.area).center, Offset(0f, 2f))
+
+        assertEquals(listOf(kale.id), selections)
+        assertEquals(listOf(Triple(kale.id, bed.id, BedArea.foot(4, 0))), moved)
+    }
+
+    @Test
+    fun `holding a planting without moving it leaves it where it is`() {
+        show()
+
+        holdThenDrag(boxOf(kale.area).center, Offset.Zero)
+
+        assertTrue(moved.isEmpty())
+    }
+
+    @Test
+    fun `a planting dropped on another one goes back and says why`() {
+        show(YardMode.PlantingSelected(kale.id))
+
+        drag(boxOf(kale.area).center, Offset(2f, 0f))
+
+        assertTrue(moved.isEmpty())
+        assertEquals(1, blockedDrops)
+    }
+
+    @Test
+    fun `a planting dropped on bare yard goes back without a word`() {
+        show(YardMode.PlantingSelected(kale.id))
+
+        drag(boxOf(kale.area).center, Offset(-1.5f, 0f))
+
+        assertTrue(moved.isEmpty())
+        assertEquals(0, blockedDrops)
+    }
+
+    @Test
+    fun `a planting passes over others to where it fits`() {
+        val garlic = plantings.first { it.cropName == "Garlic" }
+        show(YardMode.PlantingSelected(garlic.id))
+
+        drag(boxOf(garlic.area).center, Offset(0f, 4f))
+
+        assertEquals(listOf(Triple(garlic.id, bed.id, BedArea.foot(4, 0))), moved)
+    }
+
+    @Test
+    fun `a planting drops into another bed`() {
+        show(YardMode.PlantingSelected(kale.id), beds = listOf(bed, secondBed))
+
+        drag(boxOf(kale.area).center, Offset(4f, 0f))
+
+        assertEquals(listOf(Triple(kale.id, secondBed.id, BedArea.foot(2, 0))), moved)
+    }
+
+    @Test
+    fun `a new planting can be moved before Next`() {
+        show(YardMode.NewPlanting(bed.id, BedArea.foot(4, 1)))
+
+        drag(boxOf(BedArea.foot(4, 1)).center, Offset(1f, 0f))
+
+        assertEquals(listOf(bed.id to BedArea.foot(4, 2)), movedNew)
+    }
+
+    @Test
+    fun `a second finger puts a lifted planting back`() {
+        show(YardMode.PlantingSelected(kale.id))
         val center = boxOf(kale.area).center
 
-        composeRule.onRoot().performTouchInput { swipe(center, center + Offset(0f, 60f), durationMillis = 300) }
+        composeRule.onRoot().performTouchInput {
+            down(0, center)
+            repeat(5) { moveBy(0, Offset(0f, viewport.zoom / 3)) }
+            down(1, center + Offset(80f, 80f))
+            moveBy(1, Offset(20f, 20f))
+            up(1)
+            up(0)
+        }
         composeRule.waitForIdle()
 
-        assertTrue(resized.isEmpty())
-        assertTrue(viewport.offset != before)
+        assertTrue(moved.isEmpty())
     }
 
     @Test
@@ -174,15 +298,27 @@ class YardMapPlantingTest {
     }
 
     @Test
-    fun `the selected planting offers resizes to a screen reader and no moves yet`() {
+    fun `the selected planting offers moves and resizes to a screen reader`() {
         show(YardMode.PlantingSelected(kale.id))
         val node = composeRule.onNode(hasContentDescription("Kale", substring = true)).fetchSemanticsNode()
 
         val actions = node.config[CustomActions]
         composeRule.runOnUiThread { actions.first { it.label == "Wider" }.action() }
 
-        assertEquals(listOf("Narrower", "Wider", "Shorter", "Longer"), actions.map { it.label })
+        val expected = listOf("Move up", "Move down", "Move left", "Move right") +
+            listOf("Narrower", "Wider", "Shorter", "Longer")
+        assertEquals(expected, actions.map { it.label })
         assertEquals(listOf(PlantingNudge.Wider), nudges)
+    }
+
+    @Test
+    fun `a screen reader can move the selected planting to another bed with room`() {
+        show(YardMode.PlantingSelected(kale.id), beds = listOf(bed, secondBed))
+        val node = composeRule.onNode(hasContentDescription("Kale", substring = true)).fetchSemanticsNode()
+
+        val actions = node.config[CustomActions]
+
+        assertEquals("Move to Bed 3", actions.last().label)
     }
 
     @Test

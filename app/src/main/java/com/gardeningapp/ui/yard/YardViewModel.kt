@@ -7,7 +7,6 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.gardeningapp.GardenApplication
 import com.gardeningapp.R
-import com.gardeningapp.data.BedArea
 import com.gardeningapp.data.BedPlacement
 import com.gardeningapp.data.GardenRepository
 import com.gardeningapp.data.Planting
@@ -59,7 +58,7 @@ class YardViewModel(private val repository: GardenRepository, seeds: SeedReposit
 
     private val plantingOverlay = MutableStateFlow<PlantingOverlay>(PlantingOverlay.None)
 
-    /** Saves a planting's new size. */
+    /** Saves a planting's new place or size. */
     val mover = PlantingMover(
         repository = repository,
         scope = viewModelScope,
@@ -82,7 +81,7 @@ class YardViewModel(private val repository: GardenRepository, seeds: SeedReposit
 
     /** What is selected on the map and the new planting being placed. */
     val selection: PlantingSelection =
-        PlantingSelection(mode, plantingOverlay, editor, mover) { uiState.value }
+        PlantingSelection(mode, plantingOverlay, editor, mover, message) { uiState.value }
 
     private val sheets = combine(plantingOverlay, mover.pending, ::Pair)
 
@@ -103,7 +102,7 @@ class YardViewModel(private val repository: GardenRepository, seeds: SeedReposit
     }
 
     val uiState: StateFlow<YardUiState> = combine(shown, sheets) { state, (plantingOverlay, pending) ->
-        state.copy(plantings = state.plantings.withAreas(pending), plantingOverlay = plantingOverlay)
+        state.copy(plantings = state.plantings.withSpots(pending), plantingOverlay = plantingOverlay)
     }.stateIn(viewModelScope, SharingStarted.Eagerly, YardUiState(today = today.value))
 
     init {
@@ -112,8 +111,16 @@ class YardViewModel(private val repository: GardenRepository, seeds: SeedReposit
         viewModelScope.launch { plantings.collect { selection.forgetMissing(it.values.flatten()) } }
     }
 
-    private fun Map<Long, List<Planting>>.withAreas(areas: Map<Long, BedArea>) =
-        if (areas.isEmpty()) this else mapValues { (_, list) -> list.map { it.copy(area = areas[it.id] ?: it.area) } }
+    /** These plantings by bed, with those still saving shown where they are going. */
+    private fun Map<Long, List<Planting>>.withSpots(spots: Map<Long, PlantingSpot>) = if (spots.isEmpty()) {
+        this
+    } else {
+        values.flatten()
+            .map { planting ->
+                spots[planting.id]?.let { planting.copy(bedId = it.bedId, area = it.area) } ?: planting
+            }
+            .groupBy { it.bedId }
+    }
 
     /**
      * Tells the user once, when the yard has a bed and nothing else is going on, that beds are added by pressing

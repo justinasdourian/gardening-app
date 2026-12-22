@@ -4,6 +4,7 @@ import com.gardeningapp.R
 import com.gardeningapp.data.AreaOverlapException
 import com.gardeningapp.data.BedArea
 import com.gardeningapp.data.CropNames
+import com.gardeningapp.data.CropSuggestion
 import com.gardeningapp.data.GardenRepository
 import com.gardeningapp.data.Planting
 import com.gardeningapp.data.SeedAmount
@@ -37,10 +38,14 @@ class PlantingEditor(
     private val onPlanted: () -> Unit,
 ) {
     private var suggestionJob: Job? = null
+
+    /** Every crop, read once for each form. */
+    private var allCrops: List<CropSuggestion>? = null
     private var newPacketCount = 0
 
     /** Opens the form to plant [area] of the bed [bedName]. */
     fun startPlanting(bedId: Long, bedName: String, area: BedArea) {
+        allCrops = null
         overlay.value = PlantingOverlay.Form(
             PlantingForm(bedId, bedName, area, editingPlantingId = null, plantedDate = today()),
         )
@@ -59,6 +64,7 @@ class PlantingEditor(
 
     fun startEditing() {
         val planting = detailsPlanting() ?: return
+        allCrops = null
         overlay.value = PlantingOverlay.Form(
             PlantingForm(
                 bedId = planting.bedId,
@@ -121,6 +127,7 @@ class PlantingEditor(
         scope.launch {
             val packet = seeds.observePacket(packetId).first()
             val packets = packet?.let { seeds.packetsFor(it.cropName) }.orEmpty()
+            allCrops = null
             overlay.value = PlantingOverlay.Form(
                 if (packet == null) {
                     form
@@ -303,8 +310,10 @@ class PlantingEditor(
         suggestionJob = scope.launch {
             val cropName = form.cropName.trim()
             val variety = form.variety.trim()
-            val crops = repository.crops.suggestCrops(cropName)
-                .filterNot { it.name.equals(cropName, ignoreCase = true) }
+            val all = allCrops ?: repository.crops.allCrops().also { allCrops = it }
+            val crops = all.filter {
+                CropNames.matchesWordStart(it.name, cropName) && !it.name.equals(cropName, ignoreCase = true)
+            }
             val packets = packetsFor(form, cropName)
             val varieties = if (cropName.isEmpty()) {
                 emptyList()
@@ -314,7 +323,7 @@ class PlantingEditor(
             val remembered = cropName.takeIf { it.isNotEmpty() }?.let { repository.crops.rememberedSowing(it) }
             updateForm {
                 it.copy(
-                    cropSuggestions = crops.take(MAX_SUGGESTIONS),
+                    cropSuggestions = crops,
                     varietySuggestions = varieties.take(MAX_SUGGESTIONS),
                     packets = packets,
                     sowing = if (it.isSowingTouched) it.sowing else remembered,
@@ -343,7 +352,7 @@ class PlantingEditor(
     }
 
     private companion object {
-        /** Suggestion chips shown under a field. More would push the form off screen. */
+        /** Variety chips shown under the field. More would push the form off screen. */
         const val MAX_SUGGESTIONS = 5
     }
 }

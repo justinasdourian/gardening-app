@@ -39,7 +39,7 @@ An approved feature's docs live on its feature branch in `in-progress/<feature>/
 
 | Feature | Docs |
 | --- | --- |
-| Planting areas | [PRD](in-progress/planting-areas/prd.md), [tech spec](in-progress/planting-areas/tech-spec.md), [design](in-progress/planting-areas/design/) |
+| Planting areas | [PRD](in-progress/planting-areas/prd.md), [tech spec](in-progress/planting-areas/tech-spec.md), [design](in-progress/planting-areas/design/), [release notes draft](in-progress/planting-areas/release-notes.md) |
 
 ## Shipped
 

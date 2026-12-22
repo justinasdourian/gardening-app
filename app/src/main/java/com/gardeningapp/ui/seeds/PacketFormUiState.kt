@@ -2,6 +2,7 @@ package com.gardeningapp.ui.seeds
 
 import androidx.annotation.StringRes
 import com.gardeningapp.R
+import com.gardeningapp.data.CropSuggestion
 import com.gardeningapp.data.SeedAmount
 import com.gardeningapp.data.SeedPacket
 
@@ -30,7 +31,7 @@ data class PacketFormUiState(
     val scopePrompt: VarietyScopePrompt? = null,
     /** Counts saves that left the form open, so the screen can put the cursor back on Crop. */
     val cropFocusTick: Int = 0,
-    val cropSuggestions: List<String> = emptyList(),
+    val cropSuggestions: List<CropSuggestion> = emptyList(),
     val varietySuggestions: List<String> = emptyList(),
     /** The oldest and newest year a packet may have. */
     val yearRange: IntRange = 0..0,

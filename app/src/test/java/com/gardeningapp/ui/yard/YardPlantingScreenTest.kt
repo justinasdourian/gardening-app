@@ -3,6 +3,7 @@ package com.gardeningapp.ui.yard
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.gardeningapp.data.BedArea
@@ -11,6 +12,7 @@ import com.gardeningapp.ui.planting.PlantingForm
 import com.gardeningapp.ui.planting.PlantingOverlay
 import com.gardeningapp.ui.theme.GardenTheme
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -42,6 +44,10 @@ class YardPlantingScreenTest {
                         onDeselect = { closes++ },
                         onResize = { _, _ -> },
                         onResizeNew = {},
+                        onMove = { _, _, _ -> },
+                        onMoveNew = { _, _ -> },
+                        onDropBlocked = {},
+                        onMoveToBed = {},
                         onAddFirstOpen = {},
                         onNudge = {},
                         onNext = { nexts++ },
@@ -118,6 +124,24 @@ class YardPlantingScreenTest {
         show(YardMode.NewPlanting(bed.id, form.area), PlantingOverlay.Form(form))
 
         composeRule.onNodeWithText("What’s going in here?").assertIsDisplayed()
+    }
+
+    @Test
+    fun `a new planting low in the yard is panned clear of the form`() {
+        val form = PlantingForm(
+            bed.id,
+            bed.name,
+            BedArea.foot(7, 1),
+            editingPlantingId = null,
+            plantedDate = YardPreviewData.today,
+        )
+
+        show(YardMode.NewPlanting(bed.id, form.area), PlantingOverlay.Form(form))
+
+        val map = composeRule.onNodeWithTag(YARD_MAP_TAG).fetchSemanticsNode().boundsInRoot
+        val readout = composeRule.onNodeWithText("12 × 12 in").fetchSemanticsNode().boundsInRoot
+        // The form covers the lower two thirds, so the readout and the planting under it sit well above that.
+        assertTrue(readout.bottom < map.top + map.height * 0.25f, "readout at $readout in $map")
     }
 
     @Test

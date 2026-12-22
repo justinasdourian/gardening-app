@@ -43,14 +43,15 @@ internal const val GESTURE_EXCLUSION_TAG = "gestureExclusion"
 
 /**
  * Everything on top of the beds for plantings: the selected one's outline and handles, the new one's dashed outline,
- * the size readout, screen-reader nodes and the crop leaving the ground. It also keeps the system Back gesture off the
- * band of screen around the planting with handles.
+ * the lifted one, the size readout, screen-reader nodes and the crop leaving the ground. It also keeps the system Back
+ * gesture off the band of screen around the planting with handles.
  */
 @Composable
 internal fun PlantingLayer(
     state: YardUiState,
     viewport: YardViewport,
     areaDrag: AreaDragSession,
+    liftSession: LiftSession,
     motion: PlantingMotion,
     callbacks: PlantingMapCallbacks,
     modifier: Modifier = Modifier,
@@ -59,8 +60,15 @@ internal fun PlantingLayer(
     val selected = state.selected
     val bed = (new?.bedId ?: selected?.bedId)?.let(state::bedById)
     val saved = new?.area ?: selected?.area
+    val lift = liftSession.lift
     Box(modifier = modifier.fillMaxSize()) {
-        if (bed != null && saved != null) {
+        if (lift != null) {
+            val box = { viewport.pixelsOf(liftSession.box() ?: lift.box) }
+            LiftedPlanting(state, lift, liftSession, viewport)
+            val dropBed = lift.bed?.takeIf { lift.fits && it.id != lift.target.bed.id }
+            if (!lift.isReturning) SizeReadout(lift.area, box, bedName = dropBed?.name)
+            BackGestureExclusion(box)
+        } else if (bed != null && saved != null) {
             val box = { viewport.pixelsOf(bed, areaDrag.drag?.area ?: saved) }
             Selection(box, isNew = new != null)
             (areaDrag.drag?.area ?: saved.takeIf { new != null })?.let { SizeReadout(it, box) }
@@ -151,16 +159,25 @@ private fun PlantingNodes(state: YardUiState, viewport: YardViewport, callbacks:
     }
     for ((bed, planting) in onScreen) {
         key(planting.id) {
+            val isSelected = planting.id == state.selected?.id
             PlantingNode(
                 planting = planting,
                 today = state.today,
-                isSelected = planting.id == state.selected?.id,
+                isSelected = isSelected,
                 onSelect = { callbacks.onSelect(planting.id) },
                 onNudge = callbacks.onNudge,
                 modifier = Modifier.placedAt { viewport.pixelsOf(bed, planting.area) },
+                otherBeds = remember(isSelected, state.beds, state.plantings) {
+                    if (isSelected) bedsWithRoom(state, bed, planting) else emptyList()
+                },
+                onMoveToBed = callbacks.onMoveToBed,
             )
         }
     }
+}
+
+private fun bedsWithRoom(state: YardUiState, from: Bed, planting: Planting): List<Bed> = state.beds.filter { to ->
+    to.id != from.id && roomFor(planting.area, from, to, state.plantings[to.id].orEmpty().map { it.area }) != null
 }
 
 private fun visiblePlantings(

@@ -8,6 +8,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.gardeningapp.GardenApplication
 import com.gardeningapp.data.CropNames
 import com.gardeningapp.data.CropRepository
+import com.gardeningapp.data.CropSuggestion
 import com.gardeningapp.data.DayRange
 import com.gardeningapp.data.PacketCropLockedException
 import com.gardeningapp.data.PacketDraft
@@ -46,6 +47,9 @@ class PacketFormViewModel(
     private var untouched = state.value.fields()
     private var suggestionJob: Job? = null
 
+    /** Every crop, read once for this form. */
+    private var allCrops: List<CropSuggestion>? = null
+
     /** What the last scan found, and which scan it was. */
     private var scanned: PacketFormFields? = null
     private var appliedScanId: Int? = null
@@ -57,7 +61,8 @@ class PacketFormViewModel(
     private var original: SeedPacket? = null
 
     init {
-        if (packetId != null) loadPacket(packetId)
+        // A new packet offers every crop as soon as its Crop field has focus.
+        if (packetId != null) loadPacket(packetId) else loadSuggestions()
         watchMatches(packetId)
     }
 
@@ -150,6 +155,8 @@ class PacketFormViewModel(
             )
         }
         if (wasUntouched && !onlyBlank) untouched = state.value.fields()
+        // With no crop read, the field takes focus next, so it needs its list.
+        if (filled.cropName.isBlank()) loadSuggestions()
     }
 
     fun updateCrop(text: String) {
@@ -206,6 +213,9 @@ class PacketFormViewModel(
             )
         }
         untouched = state.value.fields()
+        // The packet just saved changes what is on hand.
+        allCrops = null
+        loadSuggestions()
         onSaved(saved.copy(isAddingAnother = true))
     }
 
@@ -311,8 +321,11 @@ class PacketFormViewModel(
         suggestionJob?.cancel()
         suggestionJob = viewModelScope.launch {
             val form = state.value
-            val cropSuggestions = crops.suggestCrops(form.cropName).map { it.name }
-                .filterNot { it.equals(form.cropName.trim(), ignoreCase = true) }
+            val all = allCrops ?: crops.allCrops().also { allCrops = it }
+            val cropSuggestions = all.filter {
+                CropNames.matchesWordStart(it.name, form.cropName) &&
+                    !it.name.equals(form.cropName.trim(), ignoreCase = true)
+            }
             val varietySuggestions = if (form.cropName.isBlank()) {
                 emptyList()
             } else {
@@ -321,7 +334,7 @@ class PacketFormViewModel(
             }
             state.update {
                 it.copy(
-                    cropSuggestions = cropSuggestions.take(MAX_SUGGESTIONS),
+                    cropSuggestions = cropSuggestions,
                     varietySuggestions = varietySuggestions.take(MAX_SUGGESTIONS),
                 )
             }
@@ -340,7 +353,7 @@ class PacketFormViewModel(
         private const val MAX_DAYS_LENGTH = 9
         private const val DAY_RANGE_MARKS = "-– "
 
-        /** Suggestion chips shown under a field. More would push the form off screen. */
+        /** Variety chips shown under the field. More would push the form off screen. */
         const val MAX_SUGGESTIONS = 5
 
         /** A factory for the Add form, or the Edit form when [packetId] is given. */

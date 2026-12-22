@@ -55,9 +55,8 @@ interface CropDao {
     suspend fun findByNormalizedName(normalizedName: String): CropEntity?
 
     /**
-     * Crops for autocomplete. Only crops used by at least one planting or packet are offered,
+     * Crops for autocomplete, by name. Only crops used by at least one planting or packet are offered,
      * so a typo that was later corrected stops appearing.
-     * [escapedPrefix] must be a normalized key with LIKE wildcards escaped.
      */
     @Query(
         """
@@ -65,12 +64,10 @@ interface CropDao {
           (SELECT COUNT(*) FROM seed_packets
            WHERE seed_packets.cropId = crops.id AND seed_packets.amount != 'EMPTY') AS packetsOnHand
         FROM crops
-        WHERE crops.normalizedName LIKE :escapedPrefix || '%' ESCAPE '\'
-          AND (EXISTS (SELECT 1 FROM plantings WHERE plantings.cropId = crops.id)
-            OR EXISTS (SELECT 1 FROM seed_packets WHERE seed_packets.cropId = crops.id))
+        WHERE EXISTS (SELECT 1 FROM plantings WHERE plantings.cropId = crops.id)
+          OR EXISTS (SELECT 1 FROM seed_packets WHERE seed_packets.cropId = crops.id)
         ORDER BY crops.normalizedName
-        LIMIT :limit
         """,
     )
-    suspend fun suggest(escapedPrefix: String, limit: Int): List<CropSuggestionRow>
+    suspend fun allInUse(): List<CropSuggestionRow>
 }

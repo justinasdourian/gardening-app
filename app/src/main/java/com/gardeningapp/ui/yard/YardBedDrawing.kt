@@ -96,6 +96,8 @@ internal class BedFrame(
     val resized: AreaDrag? = null,
     /** The crop going in, if one is. */
     val motion: PlantingMotion? = null,
+    /** The planting being lifted, which is drawn over the map instead. */
+    val liftedId: Long? = null,
 )
 
 /**
@@ -114,6 +116,7 @@ internal fun DrawScope.drawBed(
     drawRect(paint.colors.soil)
     for (drawn in plantings) {
         val look = drawn.look
+        if (look.id == frame.liftedId) continue
         val live = frame.resized?.takeIf { it.target.plantingId == look.id }?.area ?: drawn.area
         val view = BedAreas.toView(live, bed)
         val topLeft = Offset(view.left * perUnit, view.top * perUnit)

@@ -219,6 +219,50 @@ class BedAreasTest {
         }
     }
 
+    @Test
+    fun `lift keeps the size and holds the planting inside the bed`() {
+        val lifted = BedAreas.lift(BedArea(0, 0, 96, 192), BedPoint(-50, 900), bed, emptyList(), reach)
+
+        assertEquals(BedArea(0, 8 * foot - 192, 96, 192), lifted?.area)
+        assertEquals(true, lifted?.fits)
+    }
+
+    @Test
+    fun `lift pulls either side flush to a neighbor within reach`() {
+        val neighbor = listOf(BedArea(192, 0, 96, 96))
+        val size = BedArea(0, 0, 96, 96)
+
+        val before = BedAreas.lift(size, BedPoint(84, 0), bed, neighbor, reach)
+        val after = BedAreas.lift(size, BedPoint(300, 0), bed, neighbor, reach)
+
+        assertEquals(96, before?.area?.left)
+        assertEquals(288, after?.area?.left)
+    }
+
+    @Test
+    fun `lift reports no fit over a neighbor and never slides around it`() {
+        val neighbor = listOf(BedArea(96, 96, 96, 96))
+
+        val lifted = BedAreas.lift(BedArea(0, 0, 96, 96), BedPoint(130, 130), bed, neighbor, reach)
+
+        assertEquals(BedArea(130, 130, 96, 96), lifted?.area)
+        assertEquals(false, lifted?.fits)
+    }
+
+    @Test
+    fun `lift has nowhere to put a planting wider than the bed`() {
+        assertNull(BedAreas.lift(BedArea(0, 0, 500, 96), BedPoint(0, 0), bed, emptyList(), reach))
+    }
+
+    @Test
+    fun `firstFit finds the first open place in reading order`() {
+        val others = listOf(BedArea(0, 0, 100, 96))
+
+        assertEquals(BedArea(104, 0, 96, 96), BedAreas.firstFit(96, 96, bed, others))
+        assertNull(BedAreas.firstFit(96, 96, bed, listOf(bed)))
+        assertNull(BedAreas.firstFit(500, 96, bed, emptyList()))
+    }
+
     private fun sideOf(area: BedArea, edge: AreaEdge) = when (edge) {
         AreaEdge.Left -> area.left
         AreaEdge.Top -> area.top

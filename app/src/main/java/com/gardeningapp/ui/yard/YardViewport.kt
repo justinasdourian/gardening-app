@@ -48,6 +48,9 @@ class YardViewport(
     var size: IntSize by mutableStateOf(size)
         private set
 
+    /** True while a lifted planting is on the move, when nothing else may pan the map to follow the selection. */
+    var isCarrying: Boolean by mutableStateOf(false)
+
     /** False until the map has framed the beds for the first time. */
     var hasFitted: Boolean by mutableStateOf(hasFitted)
 

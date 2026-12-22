@@ -37,17 +37,16 @@ class CropRepositoryTest : DatabaseTestBase() {
     private suspend fun packetVarieties() = seeds.observePackets().first().map { it.variety }
 
     @Test
-    fun `crops are suggested from a packet alone, with packets on hand`() = runTest {
+    fun `every crop on a planting or a packet is listed by name, with packets on hand`() = runTest {
         seeds.addPacket(draft("Tomato"))
         seeds.addPacket(draft("Tomato", amount = SeedAmount.Empty))
         seeds.addPacket(draft("Basil", amount = SeedAmount.Empty))
         plant(0, "Tomatillo")
 
         assertEquals(
-            listOf(CropSuggestion("Tomatillo", 0), CropSuggestion("Tomato", 1)),
-            crops.suggestCrops("tom"),
+            listOf(CropSuggestion("Basil", 0), CropSuggestion("Tomatillo", 0), CropSuggestion("Tomato", 1)),
+            crops.allCrops(),
         )
-        assertEquals(listOf(CropSuggestion("Basil", 0)), crops.suggestCrops("BAS"))
     }
 
     @Test
@@ -115,7 +114,7 @@ class CropRepositoryTest : DatabaseTestBase() {
         assertEquals("Tomatoes", garden.getPlanting(id)?.cropName)
         assertEquals("Tomatoes", garden.observeHistory(today).first().single().planting.cropName)
         assertEquals("Tomatoes", seeds.observePackets().first().single { it.id == packet }.cropName)
-        assertEquals(listOf(CropSuggestion("Tomatoes", 1)), crops.suggestCrops("tomatoes"))
+        assertEquals(listOf(CropSuggestion("Tomatoes", 1)), crops.allCrops())
     }
 
     @Test

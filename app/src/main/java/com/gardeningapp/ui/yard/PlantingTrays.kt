@@ -19,8 +19,8 @@ import androidx.compose.ui.unit.dp
 import com.gardeningapp.ui.planting.form
 import com.gardeningapp.ui.theme.Spacing
 
-/** The share of the screen the planting form is assumed to cover, which the planting is panned above. */
-private const val FORM_SHARE = 0.55f
+/** The share of the map the planting form is assumed to cover, which the planting is panned above. */
+private const val FORM_SHARE = 0.68f
 
 /** Room kept between the planting and the edge of the map or the tray when panning it into view. */
 private val PlantingMargin = 16.dp
@@ -43,8 +43,9 @@ internal fun BoxScope.PlantingTrays(
     val density = LocalDensity.current
     var trayHeight by remember { mutableIntStateOf(0) }
     val isFormOpen = state.plantingOverlay.form?.isEditing == false
-    LaunchedEffect(selected?.id, new, isFormOpen, trayHeight > 0, viewport.size) {
-        if (trayHeight == 0) return@LaunchedEffect
+    val isCarrying = viewport.isCarrying
+    LaunchedEffect(selected?.id, selected?.bedId, new, isFormOpen, trayHeight > 0, viewport.size, isCarrying) {
+        if (trayHeight == 0 || isCarrying) return@LaunchedEffect
         val margin = with(density) { PlantingMargin.toPx() }
         val covered = if (isFormOpen) viewport.size.height * FORM_SHARE else trayHeight.toFloat()
         viewport.animateIntoView(viewport.shownPartOf(feetOf(bed, area), margin), covered, margin)

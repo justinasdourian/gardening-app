@@ -2,11 +2,23 @@
 
 The data layer behind planting areas and sowing (schema v6). Newest first. Each entry records what we decided and why, so we don't relitigate it. Other data decisions are in [data.md](data.md). Other areas: [decisions index](README.md).
 
+## 2026-12-21: Lifting, moves between beds and the crop list
+
+Implements PR 6 of the [planting areas tech spec](../in-progress/planting-areas/tech-spec.md).
+
+**A lifted planting passes over others instead of sliding around them.** While held it isn't counted as in any bed: it follows the finger, draws red where it can't go, and drops only where it fits, else slides home. Rejected: stopping at neighbors, which traps a planting behind a row. It also covers moves between beds, which a slide could never reach.
+
+**A move is one write.** `changeArea` takes the bed and writes it with the area, after checking the target bed. The planting keeps its id, so History still shows one record. Rejected: clearing and planting again.
+
+**The lift works in the bed as drawn.** `BedAreas.lift` and `firstFit` run in the target bed's view coordinates and the result is turned back, so a planting keeps its shape on the map when it moves into a bed turned differently.
+
+**The crop list is filtered in memory.** Each form reads every crop once and matches word starts, ignoring case and accents. Rejected: a query per keystroke, for a catalog of a few dozen crops.
+
 ## 2026-12-21: Plantings on the one map
 
 Implements PR 5 of the [planting areas tech spec](../in-progress/planting-areas/tech-spec.md). It replaces the close-up, drawing by dragging and one-finger moving from the two 2026-12-19 entries below.
 
-**One detector decides every touch.** A handle of the selected or new planting resizes; else a touch inside a bed being edited drags it; else a hold selects a planting, edits a bed by its name or starts a new bed on bare yard; else a tap acts and a drag pans. A second finger drops a resize and pinches. Plantings can't be moved until lift and move (PR 6), so a drag inside the selected planting pans.
+**One detector decides every touch.** A handle of the selected or new planting resizes; else a touch inside a bed being edited drags it; else a hold selects a planting, edits a bed by its name or starts a new bed on bare yard; else a tap acts and a drag pans. A second finger drops a resize and pinches. A drag inside the selected planting lifts it (see the entry above).
 
 **One foot across the screen is the only zoom limit.** Framing the beds still stops at 72 dp a foot, so a small garden doesn't open huge, but the pinch goes past it, and zooming to a bed ignores it. Rejected: one cap for both, which made the fit a limit on pinching.
 

@@ -164,7 +164,7 @@ class PlantingAreaRepositoryTest : DatabaseTestBase() {
             seedPacketId = packet,
         )
 
-        repo.changeArea(id, BedArea(96, 48, 120, 40))
+        repo.changeArea(id, bedId, BedArea(96, 48, 120, 40))
 
         val planting = checkNotNull(repo.getPlanting(id))
         assertEquals(BedArea(96, 48, 120, 40), planting.area)
@@ -180,8 +180,8 @@ class PlantingAreaRepositoryTest : DatabaseTestBase() {
         val id = plant(BedArea(0, 0, 96, 96))
         val neighbor = plant(BedArea(96, 0, 96, 96), crop = "Basil")
 
-        repo.changeArea(id, BedArea(10, 10, 80, 80))
-        val failure = assertFailsWith<AreaOverlapException> { repo.changeArea(id, BedArea(0, 0, 150, 96)) }
+        repo.changeArea(id, bedId, BedArea(10, 10, 80, 80))
+        val failure = assertFailsWith<AreaOverlapException> { repo.changeArea(id, bedId, BedArea(0, 0, 150, 96)) }
 
         assertEquals(listOf(neighbor), failure.plantingIds)
         assertEquals(BedArea(10, 10, 80, 80), checkNotNull(repo.getPlanting(id)).area)
@@ -191,8 +191,8 @@ class PlantingAreaRepositoryTest : DatabaseTestBase() {
     fun `changing the area to somewhere outside the bed is rejected`() = runTest {
         val id = plant(BedArea(0, 0, 96, 96))
 
-        assertFailsWith<IllegalArgumentException> { repo.changeArea(id, BedArea(300, 0, 96, 96)) }
-        assertFailsWith<IllegalArgumentException> { repo.changeArea(id, BedArea(0, 0, 8, 96)) }
+        assertFailsWith<IllegalArgumentException> { repo.changeArea(id, bedId, BedArea(300, 0, 96, 96)) }
+        assertFailsWith<IllegalArgumentException> { repo.changeArea(id, bedId, BedArea(0, 0, 8, 96)) }
     }
 
     @Test
@@ -202,8 +202,62 @@ class PlantingAreaRepositoryTest : DatabaseTestBase() {
         val canceled = plant(BedArea(96, 0, 96, 96), crop = "Basil", on = later)
         repo.cancelPlan(canceled, today)
 
-        assertFailsWith<IllegalStateException> { repo.changeArea(cleared, BedArea(0, 96, 96, 96)) }
-        assertFailsWith<IllegalStateException> { repo.changeArea(canceled, BedArea(0, 96, 96, 96)) }
+        assertFailsWith<IllegalStateException> { repo.changeArea(cleared, bedId, BedArea(0, 96, 96, 96)) }
+        assertFailsWith<IllegalStateException> { repo.changeArea(canceled, bedId, BedArea(0, 96, 96, 96)) }
+    }
+
+    @Test
+    fun `a planting moves into another bed, planned ones too, and keeps its record`() = runTest {
+        val other = repo.addBed("Bed 2", rowCount = 3, columnCount = 3, BedPlacement(6, 0))
+        val id = plant(BedArea(0, 0, 96, 96), on = later)
+
+        repo.changeArea(id, other, BedArea(96, 96, 96, 96))
+
+        val planting = checkNotNull(repo.getPlanting(id))
+        assertEquals(other, planting.bedId)
+        assertEquals(BedArea(96, 96, 96, 96), planting.area)
+        assertEquals(later, planting.plantedDate)
+        assertEquals(emptyList(), repo.observeActivePlantings(bedId).first())
+    }
+
+    @Test
+    fun `a move is checked against the plantings of the bed it goes to`() = runTest {
+        val other = repo.addBed("Bed 2", rowCount = 3, columnCount = 3, BedPlacement(6, 0))
+        val id = plant(BedArea(0, 0, 96, 96))
+        val there = repo.plant(
+            other,
+            BedArea(0, 0, 96, 96),
+            "Basil",
+            sowing = Sowing.Sown,
+            plantCount = null,
+            plantedDate = today,
+            seedPacketId = null,
+        )
+        plant(BedArea(96, 0, 96, 96), crop = "Peas")
+
+        val failure = assertFailsWith<AreaOverlapException> { repo.changeArea(id, other, BedArea(0, 0, 96, 96)) }
+        repo.changeArea(id, other, BedArea(96, 0, 96, 96))
+
+        assertEquals(listOf(there), failure.plantingIds)
+    }
+
+    @Test
+    fun `a planting can't move into a removed bed`() = runTest {
+        val other = repo.addBed("Bed 2", rowCount = 3, columnCount = 3, BedPlacement(6, 0))
+        val gone = repo.plant(
+            other,
+            BedArea(0, 0, 96, 96),
+            "Basil",
+            sowing = Sowing.Sown,
+            plantCount = null,
+            plantedDate = today,
+            seedPacketId = null,
+        )
+        repo.clearSquare(gone, removedDate = today, notes = null)
+        repo.removeBed(other, today)
+        val id = plant(BedArea(0, 0, 96, 96))
+
+        assertFailsWith<IllegalStateException> { repo.changeArea(id, other, BedArea(0, 0, 96, 96)) }
     }
 
     private suspend fun update(id: Long, sowing: Sowing, plantCount: Int?) = repo.updatePlanting(
