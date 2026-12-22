@@ -1,6 +1,7 @@
 package com.gardeningapp.data
 
 import androidx.room.withTransaction
+import com.gardeningapp.data.entity.ReminderEntity
 import java.time.LocalDate
 import kotlin.math.abs
 import kotlinx.coroutines.flow.Flow
@@ -21,13 +22,26 @@ class ReminderSettings(private val db: GardenDatabase) {
     /** Turns a type on or off for every planting. Turning it off also drops the ones she added herself. */
     suspend fun setOn(type: ReminderType, isOn: Boolean, today: LocalDate): TypeSwitch = db.withTransaction {
         val row = reminders.getUsual(type)
+        val rolled = if (isOn) rollForward(type, today) else emptyList()
         val rows = reminders.getOfType(type)
         val before = countListed(type, today)
         reminders.upsertUsual(current(type).copy(isOn = isOn).toEntity())
         val kept = rows.filter { !isOn && it.isKept }
         for (reminder in kept) reminders.update(reminder.copy(isKept = false))
         val changed = countListed(type, today) - before
-        TypeSwitch(abs(changed), ReminderUndo(reminders = kept, usual = mapOf(type to row)))
+        TypeSwitch(abs(changed), ReminderUndo(reminders = kept + rolled, usual = mapOf(type to row)))
+    }
+
+    /** Keeps rounds that passed while [type] was off out of Earlier. Returns the rows it changed, as they were. */
+    private suspend fun rollForward(type: ReminderType, today: LocalDate): List<ReminderEntity> {
+        val usual = usualByType(reminders.getAllUsual())
+        return reminders.getActive()
+            .filter { it.type == type && !ReminderSchedule.isOn(it.toModel(), usual) }
+            .filter { row ->
+                val rolled = ReminderSchedule.rolledForward(row.toModel(), today).toEntity()
+                if (rolled != row) reminders.update(rolled)
+                rolled != row
+            }
     }
 
     /**

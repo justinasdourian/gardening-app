@@ -13,8 +13,11 @@ import com.gardeningapp.data.entity.UsualReminderEntity
 class ReminderUndo internal constructor(
     internal val reminders: List<ReminderEntity> = emptyList(),
     internal val addedReminderIds: List<Long> = emptyList(),
-    internal val plantings: List<PlantingEntity> = emptyList(),
+    internal val plantings: List<PlantingChange> = emptyList(),
     internal val usual: Map<ReminderType, UsualReminderEntity?> = emptyMap(),
     internal val saved: List<SavedReminderEntity> = emptyList(),
     internal val addedSavedIds: List<Long> = emptyList(),
 )
+
+/** A planting as it was before an action and as the action left it. */
+internal data class PlantingChange(val before: PlantingEntity, val after: PlantingEntity)

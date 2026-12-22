@@ -9,7 +9,7 @@ import java.time.temporal.ChronoUnit
 internal class ReminderChange(private val db: GardenDatabase) {
     private val before = mutableMapOf<Long, ReminderEntity>()
     private val added = mutableListOf<Long>()
-    private val plantings = mutableMapOf<Long, PlantingEntity>()
+    private val plantings = mutableMapOf<Long, PlantingChange>()
     private val addedSaved = mutableListOf<Long>()
 
     suspend fun update(reminder: Reminder) {
@@ -28,7 +28,7 @@ internal class ReminderChange(private val db: GardenDatabase) {
 
     suspend fun update(planting: PlantingEntity) {
         val stored = requireNotNull(db.plantingDao().getById(planting.id)) { "No planting with id ${planting.id}" }
-        plantings.getOrPut(planting.id) { stored }
+        plantings[planting.id] = PlantingChange(plantings[planting.id]?.before ?: stored, planting)
         db.plantingDao().update(planting)
     }
 

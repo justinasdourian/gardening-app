@@ -15,6 +15,7 @@ import com.gardeningapp.data.SeedRepository
 import com.gardeningapp.data.Sowing
 import com.gardeningapp.data.historyAt
 import com.gardeningapp.data.plantFoot
+import com.gardeningapp.ui.components.Message
 import com.gardeningapp.ui.planting.PlantingForm
 import com.gardeningapp.ui.planting.PlantingOverlay
 import java.time.Clock
@@ -57,7 +58,7 @@ class YardPlantingTest : DatabaseTestBase() {
         repo = GardenRepository(db, preferences)
         repo.markAddBedTipSeen()
         bedId = repo.addBed("Bed 1", rowCount = 8, columnCount = 4, placement = BedPlacement(0, 0))
-        viewModel = YardViewModel(repo, SeedRepository(db, repo.crops, clock), clock)
+        viewModel = YardViewModel(repo, SeedRepository(db, repo.crops, clock), ReminderRepository(db), clock)
         viewModels.put("yard", viewModel)
     }
 
@@ -205,7 +206,7 @@ class YardPlantingTest : DatabaseTestBase() {
         assertEquals("Provider", planting.variety)
         assertEquals(9, planting.plantCount)
         assertEquals(today, planting.plantedDate)
-        assertEquals(YardMessage(R.string.message_crop_added, "Bean"), awaitState { it.message != null }.message)
+        assertEquals(Message(R.string.message_crop_added, listOf("Bean")), awaitState { it.message != null }.message)
         assertNull(awaitState { !it.isTrayOpen }.newPlanting)
     }
 
@@ -301,7 +302,7 @@ class YardPlantingTest : DatabaseTestBase() {
         viewModel.editor.confirmClear()
 
         val message = awaitState { it.message != null }.message
-        assertEquals(YardMessage(R.string.message_crop_cleared, "Garlic"), message)
+        assertEquals(Message(R.string.message_crop_cleared, listOf("Garlic")), message)
         assertNull(awaitState { it.plantings.isEmpty() && it.selected == null }.selected)
     }
 
@@ -314,8 +315,8 @@ class YardPlantingTest : DatabaseTestBase() {
 
         viewModel.editor.cancelClearing()
 
-        val state = awaitState { it.plantingById(id)?.notes == "Small bulbs" }
-        assertEquals(PlantingOverlay.Details(id), state.plantingOverlay)
+        // The saved notes and the sheet reach the state separately, so wait for both.
+        awaitState { it.plantingById(id)?.notes == "Small bulbs" && it.plantingOverlay == PlantingOverlay.Details(id) }
     }
 
     @Test
@@ -390,7 +391,8 @@ class YardPlantingTest : DatabaseTestBase() {
 
             override fun instant(): Instant = now
         }
-        viewModel = YardViewModel(repo, SeedRepository(db, repo.crops, movingClock), movingClock)
+        viewModel =
+            YardViewModel(repo, SeedRepository(db, repo.crops, movingClock), ReminderRepository(db), movingClock)
         viewModels.put("yard", viewModel)
         val id = plant(7, 0, "Peas", plantedDate = today.plusDays(1))
         viewModel.selection.select(id)
@@ -552,7 +554,7 @@ class YardPlantingTest : DatabaseTestBase() {
         viewModel.mover.resize(id, BedArea(0, 0, 144, 96))
 
         val state = awaitState { it.message != null && it.plantingById(id)?.area == BedArea.foot(0, 0) }
-        assertEquals(YardMessage(R.string.error_areas_overlap), state.message)
+        assertEquals(Message(R.string.error_areas_overlap), state.message)
     }
 
     @Test
@@ -562,7 +564,7 @@ class YardPlantingTest : DatabaseTestBase() {
         viewModel.mover.resize(id, BedArea(0, 0, 4 * 96 + 96, 96))
 
         val state = awaitState { it.message != null }
-        assertEquals(YardMessage(R.string.error_resize_failed, "Kale"), state.message)
+        assertEquals(Message(R.string.error_resize_failed, listOf("Kale")), state.message)
     }
 
     @Test
@@ -593,7 +595,7 @@ class YardPlantingTest : DatabaseTestBase() {
         viewModel.mover.move(id, bedId, BedArea.foot(0, 1))
 
         val state = awaitState { it.message != null && it.plantingById(id)?.area == BedArea.foot(0, 0) }
-        assertEquals(YardMessage(R.string.error_areas_overlap), state.message)
+        assertEquals(Message(R.string.error_areas_overlap), state.message)
     }
 
     @Test
@@ -603,7 +605,7 @@ class YardPlantingTest : DatabaseTestBase() {
         viewModel.mover.move(id, bedId, BedArea.foot(0, 9))
 
         val state = awaitState { it.message != null }
-        assertEquals(YardMessage(R.string.error_move_failed, "Kale"), state.message)
+        assertEquals(Message(R.string.error_move_failed, listOf("Kale")), state.message)
     }
 
     @Test

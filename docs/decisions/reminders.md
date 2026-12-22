@@ -2,6 +2,14 @@
 
 Harvest dates, reminders and notifications. Newest first. The design is in the [tech spec](../in-progress/harvest-reminders/tech-spec.md). Other areas: [decisions index](README.md).
 
+## 2026-12-22: Planting tray and reminder sheets
+
+- **Undo restores only the planting fields the action changed**, and refuses once the planting has been cleared. Rejected: writing back the old row, which could bring a cleared crop back.
+- **A repeat never comes back overdue** after being marked done late or switched on: it counts on to today or later.
+- **One message, on whatever is on top.** A sheet hides the screen behind it, so the open sheet shows the message. Rejected: one window-level host, which Compose doesn't offer over a modal sheet.
+- **One reminder sheet at a time**, held by `ReminderEditor` and shared with To do later. Planting sheets sit under it.
+- **Where the design is silent:** "May come up around" shows for sown crops until the last sprout day passes; the planting keeps its date and days-ago tags beside the new state tag; a new "Date" end for a repeat starts two months out.
+
 ## 2026-12-22: Data and date rules (schema v7)
 
 - **Planned is a flag**, `plantings.isPlanned`, set when a date is saved in the future and cleared when she marks it planted. Rejected: comparing dates, because a plan outlives its date.

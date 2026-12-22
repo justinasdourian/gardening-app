@@ -9,12 +9,13 @@ import com.gardeningapp.data.CropNames
 import com.gardeningapp.data.CropSuggestion
 import com.gardeningapp.data.GardenRepository
 import com.gardeningapp.data.Planting
+import com.gardeningapp.data.ReminderRepository
 import com.gardeningapp.data.SeedAmount
 import com.gardeningapp.data.SeedPacket
 import com.gardeningapp.data.SeedRepository
 import com.gardeningapp.data.Sowing
 import com.gardeningapp.data.limitNotes
-import com.gardeningapp.ui.yard.YardMessage
+import com.gardeningapp.ui.components.Message
 import java.time.LocalDate
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -33,12 +34,14 @@ class PlantingEditor(
     private val seeds: SeedRepository,
     private val scope: CoroutineScope,
     private val overlay: MutableStateFlow<PlantingOverlay>,
-    private val message: MutableStateFlow<YardMessage?>,
+    private val message: MutableStateFlow<Message?>,
+    reminders: ReminderRepository,
     private val today: () -> LocalDate,
     private val plantingAt: (Long) -> Planting?,
     /** A new planting was saved. */
     private val onPlanted: () -> Unit,
 ) {
+    private val followUp = PlantingFollowUp(seeds, reminders, today)
     private var suggestionJob: Job? = null
 
     /** Every crop, read once for each form. */
@@ -61,9 +64,24 @@ class PlantingEditor(
         loadSuggestions()
     }
 
-    /** Closes whatever sheet is open. */
+    /** Closes whatever sheet is open. "How much is left?" gives way to what was waiting behind it. */
     fun dismiss() {
-        overlay.value = PlantingOverlay.None
+        overlay.value = (overlay.value as? PlantingOverlay.AmountLeft)?.next ?: PlantingOverlay.None
+    }
+
+    /** A planned planting was just marked planted. */
+    fun followUpPlanted(plantingId: Long) {
+        scope.launch {
+            val planting = repository.getPlanting(plantingId) ?: return@launch
+            val isShowingDetails = overlay.value is PlantingOverlay.Details
+            overlay.value = followUp.after(planting, isShowingDetails)
+        }
+    }
+
+    /** Asks to cancel the plan of [plantingId], wherever she asked from. */
+    fun startCancelingPlan(plantingId: Long) {
+        showDetails(plantingId)
+        startClearing()
     }
 
     /** Opens the details of [plantingId]. */
@@ -165,13 +183,13 @@ class PlantingEditor(
         updateForm { it.copy(isSaving = true, errorRes = null) }
         scope.launch {
             try {
-                savePlanting(form)
+                val savedId = savePlanting(form)
                 val editing = form.editingPlantingId
                 if (editing == null) {
-                    message.value = YardMessage(R.string.message_crop_added, CropNames.clean(form.cropName))
+                    message.value = Message(R.string.message_crop_added, listOf(CropNames.clean(form.cropName)))
                     onPlanted()
                 }
-                overlay.value = editing?.let(PlantingOverlay::Details) ?: amountFollowUp(form)
+                overlay.value = editing?.let { PlantingOverlay.Details(it) } ?: afterNew(savedId)
             } catch (e: AreaOverlapException) {
                 failSave(R.string.error_areas_overlap)
             } catch (e: IllegalArgumentException) {
@@ -235,10 +253,12 @@ class PlantingEditor(
         scope.launch {
             try {
                 if (clear.isCancelingPlan) {
-                    repository.cancelPlan(planting.id)
+                    val undo = repository.cancelPlan(planting.id)
+                    val name = listOf(planting.displayName)
+                    message.value = Message(R.string.reminder_message_plan_canceled, name, undo)
                 } else {
                     repository.clearSquare(planting.id, clear.removedDate, clear.notes)
-                    message.value = YardMessage(R.string.message_crop_cleared, planting.cropName)
+                    message.value = Message(R.string.message_crop_cleared, listOf(planting.cropName))
                 }
                 overlay.value = PlantingOverlay.None
             } catch (e: IllegalArgumentException) {
@@ -250,10 +270,15 @@ class PlantingEditor(
         }
     }
 
-    private suspend fun savePlanting(form: PlantingForm) {
+    private suspend fun afterNew(plantingId: Long): PlantingOverlay = repository.getPlanting(plantingId)
+        ?.let { followUp.after(it, isShowingDetails = false) }
+        ?: PlantingOverlay.None
+
+    /** Returns the planting's id. */
+    private suspend fun savePlanting(form: PlantingForm): Long {
         val sowing = requireNotNull(form.sowing) { "Save is off until sowing is picked" }
         val plantCount = form.plantCount.takeIf { sowing == Sowing.Planted }
-        if (form.editingPlantingId == null) {
+        return if (form.editingPlantingId == null) {
             repository.plant(
                 bedId = form.bedId,
                 area = form.area,
@@ -278,20 +303,8 @@ class PlantingEditor(
                 seedPacketId = form.seedPacketId,
                 today = today(),
             )
+            form.editingPlantingId
         }
-    }
-
-    /**
-     * "How much is left?" for the packet just planted from, at most once per packet per day and never for a
-     * planned planting. Counts as asked once shown, so skipping it for one planting skips it for the rest of the day.
-     */
-    private suspend fun amountFollowUp(form: PlantingForm): PlantingOverlay {
-        val packetId = form.seedPacketId
-        if (packetId == null || form.plantedDate > today() || !seeds.claimAmountPrompt(packetId, today())) {
-            return PlantingOverlay.None
-        }
-        val packet = seeds.observePacket(packetId).first() ?: return PlantingOverlay.None
-        return PlantingOverlay.AmountLeft(packet, packet.amount)
     }
 
     fun updateAmountLeft(amount: SeedAmount) {
@@ -300,7 +313,7 @@ class PlantingEditor(
 
     fun saveAmountLeft() {
         val left = overlay.value as? PlantingOverlay.AmountLeft ?: return
-        overlay.value = PlantingOverlay.None
+        overlay.value = left.next
         if (left.selected != left.packet.amount) {
             scope.launch {
                 try {

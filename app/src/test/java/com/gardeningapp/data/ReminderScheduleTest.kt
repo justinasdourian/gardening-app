@@ -151,7 +151,7 @@ class ReminderScheduleTest {
 
     @Test
     fun `marking thin done finishes it and remembers the first day`() {
-        val done = ReminderSchedule.markedDone(reminder(ReminderType.Thin), today)
+        val done = ReminderSchedule.markedDone(reminder(ReminderType.Thin), today, today)
 
         assertTrue(done.isFinished)
         assertEquals(today, done.firstDoneDate)
@@ -161,7 +161,7 @@ class ReminderScheduleTest {
     fun `a repeat counts its next round from the day she did it, across a leap day`() {
         val day = LocalDate.of(2028, 2, 20)
 
-        val done = ReminderSchedule.markedDone(reminder(ReminderType.Fertilize, every = 14), day)
+        val done = ReminderSchedule.markedDone(reminder(ReminderType.Fertilize, every = 14), day, day)
 
         assertEquals(LocalDate.of(2028, 3, 5), done.dueDate)
         assertFalse(done.isFinished)
@@ -171,14 +171,14 @@ class ReminderScheduleTest {
     fun `a repeat ends when the next round would pass its last day`() {
         val fertilize = reminder(ReminderType.Fertilize, every = 14, until = today.plusDays(13))
 
-        assertTrue(ReminderSchedule.markedDone(fertilize, today).isFinished)
+        assertTrue(ReminderSchedule.markedDone(fertilize, today, today).isFinished)
     }
 
     @Test
     fun `correcting the day recounts from it, and not done reopens`() {
-        val done = ReminderSchedule.markedDone(reminder(ReminderType.Fertilize, every = 14), today)
+        val done = ReminderSchedule.markedDone(reminder(ReminderType.Fertilize, every = 14), today, today)
 
-        val corrected = ReminderSchedule.doneDayChanged(done, today.minusDays(2))
+        val corrected = ReminderSchedule.doneDayChanged(done, today.minusDays(2), today)
         val reopened = ReminderSchedule.markedNotDone(corrected)
 
         assertEquals(today.plusDays(12), corrected.dueDate)

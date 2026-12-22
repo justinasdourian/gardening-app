@@ -1,0 +1,235 @@
+package com.gardeningapp.ui.reminders
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Button
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import com.gardeningapp.R
+import com.gardeningapp.data.ReminderRepository
+import com.gardeningapp.data.ReminderSource
+import com.gardeningapp.data.ReminderType
+import com.gardeningapp.data.Sowing
+import com.gardeningapp.ui.components.DaysStepper
+import com.gardeningapp.ui.components.LabeledTextField
+import com.gardeningapp.ui.components.MonthCalendar
+import com.gardeningapp.ui.theme.Spacing
+import java.time.temporal.ChronoUnit
+
+/** Adds or edits one reminder. [subtitle] names the planting and its bed. */
+@Composable
+fun EditReminderSheet(
+    form: EditReminderForm,
+    subtitle: String,
+    callbacks: ReminderCallbacks,
+    message: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    ReminderSheetFrame(
+        title = form.original?.let { reminderTitle(it) }
+            ?: if (form.type == ReminderType.Custom && !form.isNaming) {
+                form.title
+            } else {
+                stringResource(form.type.labelRes)
+            },
+        subtitle = subtitle,
+        onDismiss = callbacks.onDismiss,
+        message = message,
+        modifier = modifier,
+        footer = { SaveButton(form, callbacks.onSave) },
+    ) {
+        EditFields(form, callbacks)
+        More(form, callbacks)
+    }
+}
+
+@Composable
+private fun SaveButton(form: EditReminderForm, onSave: () -> Unit) {
+    Button(
+        onClick = onSave,
+        enabled = form.canSave,
+        modifier = Modifier.fillMaxWidth().padding(top = Spacing.Medium),
+    ) {
+        Text(stringResource(if (form.original == null) R.string.reminder_add else R.string.reminder_save))
+    }
+}
+
+@Composable
+private fun ColumnScope.EditFields(form: EditReminderForm, callbacks: ReminderCallbacks) {
+    val change = callbacks.onFormChange
+    if (form.isNaming) {
+        LabeledTextField(
+            value = form.title,
+            onValueChange = { text ->
+                change { it.copy(title = text.limitedTo(ReminderRepository.MAX_TITLE_LENGTH)) }
+            },
+            label = stringResource(R.string.reminder_field_name),
+            modifier = Modifier.fillMaxWidth(),
+        )
+        if (!form.isRelative) {
+            Choices(
+                first = stringResource(R.string.reminder_mode_after),
+                second = stringResource(R.string.reminder_mode_date),
+                isSecond = form.isFixedDate,
+                onPick = { isDate -> change { it.withMode(isDate) } },
+            )
+        }
+    }
+    Timing(form, change)
+    Choices(form, change)
+    if (form.isCounted) Counted(form, change)
+    if (form.hasCalendar) {
+        MonthCalendar(
+            month = form.month,
+            selected = form.due,
+            today = form.today,
+            onPick = { date -> change { it.withDue(date) } },
+            onMonthChange = { month -> change { it.copy(month = month) } },
+            earliest = form.earliestDate,
+        )
+    }
+}
+
+/** The date or timing as it stands, where it came from, and how long it took last time. */
+@Composable
+private fun Timing(form: EditReminderForm, change: ((EditReminderForm) -> EditReminderForm) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing.ExtraSmall)) {
+        val due = form.due
+        Text(
+            text = when {
+                due == null -> stringResource(R.string.reminder_no_date_yet)
+
+                form.isRelative -> daysAfterPlanting(form.days ?: 0, form.sowing)
+
+                form.type == ReminderType.Harvest ->
+                    stringResource(R.string.reminder_around, dayDate(due, form.today))
+
+                else -> dayDate(due, form.today)
+            },
+            style = MaterialTheme.typography.titleLarge,
+            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+        )
+        val starting = form.startingDays
+        if (starting != null) Source(form, starting, change)
+        form.lastTime?.let { LastTimeLine(form.type, it) }
+    }
+}
+
+/** Says where the days came from, or offers to go back to them. */
+@Composable
+private fun Source(
+    form: EditReminderForm,
+    startingDays: Int,
+    change: ((EditReminderForm) -> EditReminderForm) -> Unit,
+) {
+    val isPacket = form.startingSource == ReminderSource.Packet
+    if (form.days == startingDays) {
+        Text(
+            text = stringResource(if (isPacket) R.string.reminder_from_packet else R.string.reminder_usual_timing),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    } else {
+        TextButton(onClick = { change { it.withDue(it.plantedDate.plusDays(startingDays.toLong())) } }) {
+            Text(stringResource(if (isPacket) R.string.reminder_use_packet else R.string.reminder_use_usual))
+        }
+    }
+}
+
+/** Quick new dates for a late reminder. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun Choices(form: EditReminderForm, change: ((EditReminderForm) -> EditReminderForm) -> Unit) {
+    val choices = form.choices
+    if (choices.isEmpty()) return
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.Small)) {
+        choices.forEach { choice ->
+            FilterChip(
+                selected = form.due == choice.date,
+                onClick = { change { it.withDue(choice.date) } },
+                label = { Text(stringResource(choice.labelRes)) },
+            )
+        }
+    }
+}
+
+@Composable
+private fun Counted(form: EditReminderForm, change: ((EditReminderForm) -> EditReminderForm) -> Unit) {
+    val label = when {
+        form.type == ReminderType.Harvest -> R.string.packet_form_days_to_maturity
+        form.sowing == Sowing.Sown -> R.string.reminder_label_days_after_sowing
+        else -> R.string.reminder_label_days_after_planting
+    }
+    DaysStepper(
+        label = stringResource(label),
+        days = form.due?.let { ChronoUnit.DAYS.between(form.plantedDate, it).toInt() },
+        onLess = { change { it.withFewerDays() } },
+        onMore = { change { it.withMoreDays() } },
+        onType = { days -> change { it.withDays(days) } },
+    )
+}
+
+/** Remind me or Repeat, when it was last done, and what else she can do with it. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun More(form: EditReminderForm, callbacks: ReminderCallbacks) {
+    if (form.type == ReminderType.Harvest) {
+        SwitchRow(
+            label = stringResource(R.string.reminder_remind_me),
+            isOn = form.isReminding,
+            onChange = { isOn -> callbacks.onFormChange { it.copy(isReminding = isOn) } },
+        )
+    }
+    if (form.canRepeat) RepeatFields(form, callbacks.onFormChange)
+    val reminder = form.original ?: return
+    reminder.lastDoneDate?.let {
+        LineButton(
+            label = stringResource(R.string.reminder_last_done),
+            value = dayDate(it, form.today),
+            onClick = { callbacks.onLastDoneClick(reminder.id) },
+        )
+    }
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.Small)) {
+        if (form.canFinish) {
+            OutlinedButton(onClick = { callbacks.onFinish(reminder.id) }) { Text(stringResource(finishLabel(form))) }
+        }
+        if (form.canSkip) TextButton(onClick = callbacks.onSkip) { Text(stringResource(R.string.reminder_skip)) }
+        if (form.canDelete) Delete(form, callbacks)
+    }
+}
+
+@Composable
+private fun Delete(form: EditReminderForm, callbacks: ReminderCallbacks) {
+    val isPlan = form.type == ReminderType.Plant
+    TextButton(
+        onClick = { if (isPlan) callbacks.onCancelPlanClick(form.plantingId) else callbacks.onDeleteClick() },
+    ) {
+        Text(
+            text = stringResource(if (isPlan) R.string.details_cancel_plan else R.string.reminder_delete),
+            color = MaterialTheme.colorScheme.error,
+        )
+    }
+}
+
+private fun finishLabel(form: EditReminderForm) = when (form.type) {
+    ReminderType.Plant -> R.string.reminder_mark_planted
+    ReminderType.Harvest -> R.string.reminder_start_harvest
+    else -> R.string.reminder_mark_done
+}
+
+private fun String.limitedTo(codePoints: Int): String =
+    if (codePointCount(0, length) <= codePoints) this else substring(0, offsetByCodePoints(0, codePoints))

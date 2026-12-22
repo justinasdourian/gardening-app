@@ -10,6 +10,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.gardeningapp.ui.planting.PlantingCallbacks
+import com.gardeningapp.ui.reminders.ReminderCallbacks
 
 /**
  * The Garden tab's map, wired to its view model. [onTabBarHiddenChange] says when a tray for a bed or a planting is
@@ -63,13 +64,16 @@ fun YardRoute(
     }
     val plantingCallbacks = remember(viewModel) { plantingMapCallbacks(viewModel) }
     val sheetCallbacks = remember(viewModel) { plantingSheetCallbacks(viewModel) }
+    val reminderCallbacks = remember(viewModel) { reminderCallbacks(viewModel) }
     YardScreen(
         state = state,
-        onMessageDismiss = viewModel::dismissMessage,
+        onMessageDismiss = viewModel.reminders::dismissMessage,
+        onUndo = viewModel.reminders::undo,
         editCallbacks = editCallbacks,
         plantingCallbacks = plantingCallbacks,
         overlayCallbacks = overlayCallbacks,
         sheetCallbacks = sheetCallbacks,
+        reminderCallbacks = reminderCallbacks,
         modifier = modifier,
         welcomeStart = welcomeStart,
     )
@@ -118,5 +122,35 @@ private fun plantingSheetCallbacks(viewModel: YardViewModel): PlantingCallbacks 
         onClearConfirm = editor::confirmClear,
         onAmountLeftChange = editor::updateAmountLeft,
         onAmountLeftSave = editor::saveAmountLeft,
+    )
+}
+
+private fun reminderCallbacks(viewModel: YardViewModel): ReminderCallbacks {
+    val reminders = viewModel.reminders
+    return ReminderCallbacks(
+        onDismiss = reminders::dismiss,
+        onOpen = reminders::open,
+        onFinish = reminders::finish,
+        onPlantedOnPlan = reminders::finishOn,
+        onAnotherDay = { reminders.askDay(it, isCalendarShown = true) },
+        onHarvestStartClick = reminders::showHarvestStart,
+        onAdd = reminders::add,
+        onAddType = reminders::addType,
+        onAddCustom = reminders::addCustom,
+        onFormChange = reminders::change,
+        onSave = reminders::save,
+        onLastDoneClick = reminders::showLastDone,
+        onSkip = reminders::skip,
+        onDeleteClick = reminders::askDelete,
+        onDeleteConfirm = reminders::confirmDelete,
+        onCancelPlanClick = {
+            reminders.dismiss()
+            viewModel.editor.startCancelingPlan(it)
+        },
+        onPickDay = reminders::pickDay,
+        onShowCalendar = reminders::showCalendar,
+        onMonthChange = reminders::changeMonth,
+        onMarkNotDone = reminders::markNotDone,
+        onNotifyChange = reminders::setNotifying,
     )
 }

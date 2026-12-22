@@ -6,6 +6,7 @@ import com.gardeningapp.data.AreaOverlapException
 import com.gardeningapp.data.BedArea
 import com.gardeningapp.data.GardenRepository
 import com.gardeningapp.data.Planting
+import com.gardeningapp.ui.components.Message
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -28,7 +29,7 @@ data class PlantingSpot(val bedId: Long, val area: BedArea)
 class PlantingMover(
     private val repository: GardenRepository,
     private val scope: CoroutineScope,
-    private val message: MutableStateFlow<YardMessage?>,
+    private val message: MutableStateFlow<Message?>,
     private val plantingAt: (Long) -> Planting?,
     private val saved: StateFlow<Map<Long, List<Planting>>>,
 ) {
@@ -54,11 +55,11 @@ class PlantingMover(
                     }
                 }
             } catch (e: AreaOverlapException) {
-                message.value = YardMessage(R.string.error_areas_overlap)
+                message.value = Message(R.string.error_areas_overlap)
             } catch (e: IllegalArgumentException) {
-                message.value = YardMessage(failedRes, planting.cropName)
+                message.value = Message(failedRes, listOf(planting.cropName))
             } catch (e: IllegalStateException) {
-                message.value = YardMessage(failedRes, planting.cropName)
+                message.value = Message(failedRes, listOf(planting.cropName))
             } finally {
                 pending.update { it - plantingId }
             }
