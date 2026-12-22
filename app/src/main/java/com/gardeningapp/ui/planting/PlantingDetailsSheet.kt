@@ -120,7 +120,7 @@ private fun PlantingDetails(
     }
 }
 
-/** When it went in or will, and how many plants, or that it was sown. */
+/** When it went in or was sown, or will be, and how many plants. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun PlantingTags(planting: Planting, today: LocalDate) {
@@ -128,8 +128,9 @@ private fun PlantingTags(planting: Planting, today: LocalDate) {
     val date = planting.plantedDate.toDisplayString()
     val kind = if (isPlanned) TagKind.Plan else TagKind.Date
     val dateText = when {
-        isPlanned -> R.string.details_planned_for
+        planting.sowing == Sowing.Sown && isPlanned -> R.string.details_planned_sow
         planting.sowing == Sowing.Sown -> R.string.details_sown_on
+        isPlanned -> R.string.details_planned_for
         else -> R.string.details_planted_on
     }
     FlowRow(
@@ -138,9 +139,7 @@ private fun PlantingTags(planting: Planting, today: LocalDate) {
     ) {
         Tag(stringResource(dateText, date), kind)
         Tag(relativeDay(planting.plantedDate, today), kind)
-        if (planting.sowing == Sowing.Sown) {
-            Tag(stringResource(R.string.details_sown), TagKind.Count)
-        } else {
+        if (planting.sowing == Sowing.Planted) {
             planting.plantCount?.let { Tag(pluralStringResource(R.plurals.plant_count, it, it), TagKind.Count) }
         }
     }

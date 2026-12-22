@@ -1,10 +1,13 @@
 package com.gardeningapp.ui.yard
 
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -12,28 +15,29 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.layout.positionOnScreen
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.gardeningapp.data.BedAreas
 import com.gardeningapp.ui.planting.form
 import com.gardeningapp.ui.theme.Spacing
-
-/** The share of the map the planting form is assumed to cover, which the planting is panned above. */
-private const val FORM_SHARE = 0.68f
 
 /** Room kept between the planting and the edge of the map or the tray when panning it into view. */
 private val PlantingMargin = 16.dp
 
 /**
  * The tray of the new planting or the selected one, at the bottom of the map. The map pans the planting above the
- * tray, and above the form while it is open.
+ * tray, and above the form while it is open. [formTop] is where the form's top is, in screen pixels, once known.
  */
 @Composable
 internal fun BoxScope.PlantingTrays(
     state: YardUiState,
     viewport: YardViewport,
     callbacks: PlantingMapCallbacks,
+    formTop: Float?,
     onHeightChange: (Dp) -> Unit,
 ) {
     val new = state.newPlanting
@@ -44,10 +48,24 @@ internal fun BoxScope.PlantingTrays(
     var trayHeight by remember { mutableIntStateOf(0) }
     val isFormOpen = state.plantingOverlay.form?.isEditing == false
     val isCarrying = viewport.isCarrying
-    LaunchedEffect(selected?.id, selected?.bedId, new, isFormOpen, trayHeight > 0, viewport.size, isCarrying) {
+    var mapTop by remember { mutableFloatStateOf(0f) }
+    // Null until the form has been measured, so the map pans once, to the right place.
+    val formCover = formTop?.takeIf { isFormOpen }?.let { mapTop + viewport.size.height - it }
+    Spacer(Modifier.fillMaxSize().onGloballyPositioned { mapTop = it.positionOnScreen().y })
+    LaunchedEffect(
+        selected?.id,
+        selected?.bedId,
+        new,
+        isFormOpen,
+        formCover,
+        trayHeight > 0,
+        viewport.size,
+        isCarrying,
+    ) {
         if (trayHeight == 0 || isCarrying) return@LaunchedEffect
         val margin = with(density) { PlantingMargin.toPx() }
-        val covered = if (isFormOpen) viewport.size.height * FORM_SHARE else trayHeight.toFloat()
+        if (isFormOpen && formCover == null) return@LaunchedEffect
+        val covered = formCover ?: trayHeight.toFloat()
         viewport.animateIntoView(viewport.shownPartOf(feetOf(bed, area), margin), covered, margin)
     }
     val modifier = Modifier
@@ -61,7 +79,7 @@ internal fun BoxScope.PlantingTrays(
     if (new != null) {
         NewPlantingTray(
             bedName = bed.name,
-            area = new.area,
+            area = BedAreas.toView(new.area, bed),
             onCancelClick = callbacks.onDeselect,
             onNextClick = callbacks.onNext,
             modifier = modifier,
@@ -69,6 +87,7 @@ internal fun BoxScope.PlantingTrays(
     } else if (selected != null) {
         SelectedPlantingTray(
             planting = selected,
+            drawnArea = BedAreas.toView(selected.area, bed),
             today = state.today,
             onDetailsClick = callbacks.onDetailsClick,
             onClearClick = callbacks.onClearClick,

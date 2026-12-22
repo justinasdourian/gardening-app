@@ -38,10 +38,13 @@ fun plantingDateLine(planting: Planting, today: LocalDate): String {
     return pluralStringResource(plural, count, date, count)
 }
 
-/** What a screen reader says for a planting: "Bean, Provider, Sown May 3, 28 by 44 inches". */
+/**
+ * What a screen reader says for a planting: "Bean, Provider, Sown May 3, 28 by 44 inches". [drawnArea] is its area as
+ * drawn on the map.
+ */
 @Composable
-fun plantingDescription(planting: Planting, today: LocalDate): String {
-    val (width, height) = planting.area.inches
+fun plantingDescription(planting: Planting, drawnArea: BedArea, today: LocalDate): String {
+    val (width, height) = drawnArea.inches
     val size = stringResource(R.string.a11y_size, width.toString(), height.toString())
     val dateLine = plantingDateLine(planting, today)
     val variety = planting.variety

@@ -95,7 +95,7 @@ class PlantingSelection(
     fun next() {
         val current = mode.value as? YardMode.NewPlanting ?: return
         val bed = bed(current.bedId) ?: return
-        editor.startPlanting(bed.id, bed.name, current.area)
+        editor.startPlanting(bed, current.area)
     }
 
     /** The new planting was saved, so its outline goes. */

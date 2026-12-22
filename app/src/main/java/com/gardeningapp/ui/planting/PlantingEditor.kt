@@ -2,7 +2,9 @@ package com.gardeningapp.ui.planting
 
 import com.gardeningapp.R
 import com.gardeningapp.data.AreaOverlapException
+import com.gardeningapp.data.Bed
 import com.gardeningapp.data.BedArea
+import com.gardeningapp.data.BedAreas
 import com.gardeningapp.data.CropNames
 import com.gardeningapp.data.CropSuggestion
 import com.gardeningapp.data.GardenRepository
@@ -43,11 +45,18 @@ class PlantingEditor(
     private var allCrops: List<CropSuggestion>? = null
     private var newPacketCount = 0
 
-    /** Opens the form to plant [area] of the bed [bedName]. */
-    fun startPlanting(bedId: Long, bedName: String, area: BedArea) {
+    /** Opens the form to plant [area] of [bed]. */
+    fun startPlanting(bed: Bed, area: BedArea) {
         allCrops = null
         overlay.value = PlantingOverlay.Form(
-            PlantingForm(bedId, bedName, area, editingPlantingId = null, plantedDate = today()),
+            PlantingForm(
+                bedId = bed.id,
+                bedName = bed.name,
+                area = area,
+                editingPlantingId = null,
+                plantedDate = today(),
+                drawnArea = BedAreas.toView(area, bed),
+            ),
         )
         loadSuggestions()
     }

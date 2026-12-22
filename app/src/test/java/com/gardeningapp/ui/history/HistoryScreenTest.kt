@@ -5,6 +5,7 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
+import com.gardeningapp.data.Sowing
 import com.gardeningapp.ui.theme.GardenTheme
 import java.time.LocalDate
 import kotlin.test.assertEquals
@@ -92,5 +93,17 @@ class HistoryScreenTest {
         composeRule.waitForIdle()
 
         assertEquals("kal", query)
+    }
+
+    @Test
+    fun `a crop sown today reads Sown today`() {
+        val today = HistoryPreviewData.growing.copy(
+            plantedDate = LocalDate.of(2026, 12, 11),
+            daysInGround = 0,
+            sowing = Sowing.Sown,
+        )
+        show(HistoryUiState(isLoaded = true, hasHistory = true, years = listOf(HistoryYear(2026, listOf(today)))))
+
+        composeRule.onNodeWithText("Back fence · Sown today", substring = true).assertExists()
     }
 }

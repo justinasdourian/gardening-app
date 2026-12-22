@@ -55,9 +55,28 @@ class PlantingDetailsSheetTest {
             }
         }
 
-        composeRule.onNodeWithText("Sown").assertIsDisplayed()
+        composeRule.onNodeWithText("Sown").assertDoesNotExist()
         composeRule.onAllNodesWithText("Planted", substring = true).assertCountEquals(0)
         composeRule.onAllNodesWithText("Sown ", substring = true).assertCountEquals(1)
         composeRule.onAllNodesWithText("plants", substring = true).assertCountEquals(0)
+    }
+
+    @Test
+    fun `a planned sowing says when it is planned to be sown`() {
+        composeRule.setContent {
+            GardenTheme {
+                PlantingDetailsSheet(
+                    planting = PlantingPreviewData.peas.copy(sowing = Sowing.Sown, plantCount = null),
+                    packet = null,
+                    today = PlantingPreviewData.today,
+                    onEditClick = {},
+                    onClearClick = {},
+                    onNotesClick = {},
+                    onDismiss = {},
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("Planned to sow Feb 15, 2027").assertIsDisplayed()
     }
 }

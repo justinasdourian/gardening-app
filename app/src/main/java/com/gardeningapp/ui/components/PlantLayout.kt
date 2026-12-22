@@ -1,6 +1,7 @@
 package com.gardeningapp.ui.components
 
 import kotlin.math.ceil
+import kotlin.math.hypot
 import kotlin.math.min
 
 /**
@@ -10,6 +11,11 @@ import kotlin.math.min
 class PlantLayout(val cellWidth: Float, val cellHeight: Float, val centers: List<PlantCenter>) {
     /** The side that limits how big a plant can be drawn. */
     val cell: Float get() = min(cellWidth, cellHeight)
+
+    /** The index of the plant nearest the middle of a [width] by [height] area, the first of equals. */
+    fun middleIndex(width: Float, height: Float): Int = centers.indices.minBy {
+        hypot(centers[it].x - width / 2, centers[it].y - height / 2)
+    }
 
     companion object {
         /** The most plants laid out one by one. A planting with more still fills the area, with this many marks. */

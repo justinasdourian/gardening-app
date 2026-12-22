@@ -31,6 +31,7 @@ import com.gardeningapp.R
 import com.gardeningapp.data.HistoryEntry
 import com.gardeningapp.data.Planting
 import com.gardeningapp.data.SeedPacket
+import com.gardeningapp.data.Sowing
 import com.gardeningapp.ui.components.CropIcon
 import com.gardeningapp.ui.components.DetailRow
 import com.gardeningapp.ui.components.strokeIcon
@@ -150,7 +151,12 @@ private fun Facts(entry: HistoryEntry, today: LocalDate, seedPacket: SeedPacket?
                 value = pluralStringResource(R.plurals.plant_count, it, it),
             )
         }
-        DetailRow(stringResource(R.string.details_planted), planting.plantedDate.toDisplayString())
+        DetailRow(
+            label = stringResource(
+                if (planting.sowing == Sowing.Sown) R.string.details_sown else R.string.details_planted,
+            ),
+            value = planting.plantedDate.toDisplayString(),
+        )
         DetailRow(
             label = stringResource(R.string.history_came_out),
             value = removed?.toDisplayString() ?: stringResource(R.string.history_still_growing),

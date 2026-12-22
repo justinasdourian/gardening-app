@@ -32,10 +32,14 @@ class YardPlantingScreenTest {
     private var nexts = 0
 
     private fun show(mode: YardMode = YardMode.Garden, overlay: PlantingOverlay = PlantingOverlay.None) {
+        showState(YardPreviewData.state.copy(mode = mode, plantingOverlay = overlay))
+    }
+
+    private fun showState(state: YardUiState) {
         composeRule.setContent {
             GardenTheme {
                 YardScreen(
-                    state = YardPreviewData.state.copy(mode = mode, plantingOverlay = overlay),
+                    state = state,
                     onMessageDismiss = {},
                     editCallbacks = BedEditCallbacks.None,
                     plantingCallbacks = PlantingMapCallbacks(
@@ -176,5 +180,29 @@ class YardPlantingScreenTest {
 
         composeRule.onNodeWithText("Cancel this plan?").assertIsDisplayed()
         composeRule.onNodeWithText("Came out").assertDoesNotExist()
+    }
+
+    @Test
+    fun `sizes in a turned bed are width first as drawn on the map`() {
+        val turned = YardPreviewData.beds[1]
+        val planting = garlic.copy(bedId = turned.id, area = BedArea(0, 0, 96, 192))
+        val state = YardPreviewData.state.copy(
+            plantings = mapOf(turned.id to listOf(planting)),
+            mode = YardMode.PlantingSelected(planting.id),
+        )
+
+        showState(state)
+
+        composeRule.onNodeWithText("24 × 12 in").assertIsDisplayed()
+    }
+
+    @Test
+    fun `a new planting in a turned bed reads width first in its readout and tray`() {
+        val turned = YardPreviewData.beds[1]
+
+        showState(YardPreviewData.state.copy(mode = YardMode.NewPlanting(turned.id, BedArea(0, 0, 96, 192))))
+
+        composeRule.onNodeWithText("24 × 12 in").assertIsDisplayed()
+        composeRule.onNodeWithText("Herbs · 24 × 12 in").assertIsDisplayed()
     }
 }
