@@ -5,6 +5,8 @@ import com.gardeningapp.MainDispatcherRule
 import com.gardeningapp.data.BedPlacement
 import com.gardeningapp.data.DatabaseTestBase
 import com.gardeningapp.data.GardenRepository
+import com.gardeningapp.data.ReminderRepository
+import com.gardeningapp.data.ReminderType
 import com.gardeningapp.data.plantFoot
 import java.time.Clock
 import java.time.Instant
@@ -63,6 +65,7 @@ class HistoryViewModelTest : DatabaseTestBase() {
             plantCount = 1,
             plantedDate = planted,
             seedPacketId = null,
+            today = today,
         )
     }
 
@@ -103,11 +106,14 @@ class HistoryViewModelTest : DatabaseTestBase() {
     }
 
     @Test
-    fun `a plan joins the history once its date arrives`() = runTest {
+    fun `a plan joins the history once it is marked planted`() = runTest {
         plant(0, "Peas", planted = today.plusDays(1))
+        val reminders = ReminderRepository(db)
+        val plan = reminders.observeReminders().first().single { it.type == ReminderType.Plant }
 
         today = today.plusDays(1)
         viewModel.refreshToday()
+        reminders.markDone(listOf(plan.id), today, today)
 
         assertEquals(listOf("Peas"), awaitState { it.hasHistory }.crops())
     }

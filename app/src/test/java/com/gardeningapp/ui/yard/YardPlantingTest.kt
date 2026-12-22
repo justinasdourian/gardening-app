@@ -9,6 +9,8 @@ import com.gardeningapp.data.BedPlacement
 import com.gardeningapp.data.BedPoint
 import com.gardeningapp.data.DatabaseTestBase
 import com.gardeningapp.data.GardenRepository
+import com.gardeningapp.data.ReminderRepository
+import com.gardeningapp.data.ReminderType
 import com.gardeningapp.data.SeedRepository
 import com.gardeningapp.data.Sowing
 import com.gardeningapp.data.historyAt
@@ -108,8 +110,15 @@ class YardPlantingTest : DatabaseTestBase() {
         return release
     }
 
+    private suspend fun markPlanted(plantingId: Long, day: LocalDate) {
+        val reminders = ReminderRepository(db)
+        val plan = reminders.observeReminders().first { rows -> rows.any { it.plantingId == plantingId } }
+            .single { it.plantingId == plantingId && it.type == ReminderType.Plant }
+        reminders.markDone(listOf(plan.id), day, day)
+    }
+
     private suspend fun plant(row: Int, column: Int, crop: String, plantedDate: LocalDate = today.minusDays(10)): Long {
-        val id = repo.plantFoot(bedId, row, column, crop, plantedDate = plantedDate)
+        val id = repo.plantFoot(bedId, row, column, crop, plantedDate = plantedDate, today = today)
         awaitState { state -> state.plantingById(id) != null }
         return id
     }
@@ -226,6 +235,7 @@ class YardPlantingTest : DatabaseTestBase() {
             plantCount = 1,
             plantedDate = today,
             seedPacketId = null,
+            today = today,
         )
         awaitState { it.plantingById(id) != null }
 
@@ -371,7 +381,7 @@ class YardPlantingTest : DatabaseTestBase() {
     }
 
     @Test
-    fun `confirming a canceled plan after it went in fails instead of clearing it`() = runTest {
+    fun `confirming a canceled plan after it was marked planted fails instead of clearing it`() = runTest {
         var now = today.atStartOfDay(ZoneOffset.UTC).toInstant()
         val movingClock = object : Clock() {
             override fun getZone() = ZoneOffset.UTC
@@ -389,6 +399,7 @@ class YardPlantingTest : DatabaseTestBase() {
 
         now = now.plusSeconds(24 * 60 * 60)
         viewModel.refreshToday()
+        markPlanted(id, today.plusDays(1))
         viewModel.editor.confirmClear()
 
         val state = awaitState { (it.plantingOverlay as? PlantingOverlay.Clear)?.errorRes != null }

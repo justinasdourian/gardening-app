@@ -19,7 +19,6 @@ import com.gardeningapp.data.BedArea
 import com.gardeningapp.data.Planting
 import com.gardeningapp.ui.planting.PlantingPreviewData
 import com.gardeningapp.ui.planting.areaSizeText
-import com.gardeningapp.ui.planting.isPlanned
 import com.gardeningapp.ui.planting.plantingDateLine
 import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.theme.Spacing
@@ -67,7 +66,7 @@ fun SelectedPlantingTray(
             ) {
                 TextButton(onClick = onDetailsClick) { Text(stringResource(R.string.tray_details)) }
                 TextButton(onClick = onClearClick) {
-                    val label = if (planting.isPlanned(today)) R.string.tray_cancel_plan else R.string.tray_clear
+                    val label = if (planting.isPlanned) R.string.tray_cancel_plan else R.string.tray_clear
                     Text(stringResource(label))
                 }
                 TextButton(onClick = onCloseClick) { Text(stringResource(R.string.dismiss)) }

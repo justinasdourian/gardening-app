@@ -74,6 +74,7 @@ class YardRemovalTest : DatabaseTestBase() {
             plantCount = 1,
             plantedDate = plantedDate,
             seedPacketId = null,
+            today = today,
         )
         awaitState { state -> state.plantings[bedId].orEmpty().any { it.id == id } }
         return id

@@ -76,7 +76,7 @@ class Migration2To3Test {
         }
         val db = openAsV3()
 
-        val rows = db.plantingDao().observeHistory(LocalDate.of(2026, 12, 1)).first().associateBy { it.planting.id }
+        val rows = db.plantingDao().observeHistory().first().associateBy { it.planting.id }
 
         assertEquals(setOf(1L, 2L, 4L), rows.keys)
         assertNull(rows.getValue(1).planting.clearedBedName)

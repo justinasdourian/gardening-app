@@ -124,6 +124,7 @@ class GardenRepositoryTest : DatabaseTestBase() {
             plantedDate = april,
             notes = null,
             seedPacketId = null,
+            today = july,
         )
 
         assertEquals(listOf("Basil", "Thyme", "Tomato"), repo.crops.allCrops().map { it.name })
@@ -154,6 +155,7 @@ class GardenRepositoryTest : DatabaseTestBase() {
             plantedDate = april,
             notes = null,
             seedPacketId = null,
+            today = july,
         )
 
         val planting = repo.getPlanting(id)!!

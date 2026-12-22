@@ -190,7 +190,7 @@ class PlantingEditor(
             removalDate,
             latestDate = removalDate,
             notes = planting.notes.orEmpty(),
-            isCancelingPlan = planting.isPlanned(today),
+            isCancelingPlan = planting.isPlanned,
         )
     }
 
@@ -235,7 +235,7 @@ class PlantingEditor(
         scope.launch {
             try {
                 if (clear.isCancelingPlan) {
-                    repository.cancelPlan(planting.id, today())
+                    repository.cancelPlan(planting.id)
                 } else {
                     repository.clearSquare(planting.id, clear.removedDate, clear.notes)
                     message.value = YardMessage(R.string.message_crop_cleared, planting.cropName)
@@ -244,7 +244,7 @@ class PlantingEditor(
             } catch (e: IllegalArgumentException) {
                 overlay.value = clear.copy(errorRes = R.string.error_clear_failed)
             } catch (e: IllegalStateException) {
-                // The plan went in at midnight while the dialog was open, so it can't be canceled any more.
+                // The plan was planted or canceled while the dialog was open, so it can't be canceled any more.
                 overlay.value = clear.copy(errorRes = R.string.error_clear_failed)
             }
         }
@@ -264,6 +264,7 @@ class PlantingEditor(
                 plantedDate = form.plantedDate,
                 notes = form.notes,
                 seedPacketId = form.seedPacketId,
+                today = today(),
             )
         } else {
             repository.updatePlanting(
@@ -275,6 +276,7 @@ class PlantingEditor(
                 plantedDate = form.plantedDate,
                 notes = form.notes,
                 seedPacketId = form.seedPacketId,
+                today = today(),
             )
         }
     }

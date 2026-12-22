@@ -29,7 +29,7 @@ fun areaSizeText(area: BedArea): String {
 @Composable
 fun plantingDateLine(planting: Planting, today: LocalDate): String {
     val date = planting.plantedDate.toShortDate(withYear = planting.plantedDate.year != today.year)
-    val isPlanned = planting.isPlanned(today)
+    val isPlanned = planting.isPlanned
     if (planting.sowing == Sowing.Sown) {
         return stringResource(if (isPlanned) R.string.tray_sow_planned else R.string.tray_sown_on, date)
     }

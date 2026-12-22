@@ -18,7 +18,7 @@ One name per concept, used the same way from the database to the UI. A new conce
 | Planted | A planting whose `sowing` is `PLANTED`. It has a `plantCount` of at least 1. |
 | Zoom to bed | Framing one bed on the map as large as it fits, by tapping its name, or its ground while zoomed out. It is a shortcut, never a zoom limit: pinching goes on to one foot across the screen. |
 | New planting | The outline of a planting being sized on the map, before Next opens its form. |
-| Planned | An active planting whose `plantedDate` is after today. |
+| Planned | An active planting not yet marked planted (`isPlanned`), whatever its date. |
 | Yard | The one map of all active beds. It is an unbounded grid of one-foot cells; x grows right and y grows down, in feet, and may be negative. The app calls it the *garden*. |
 | Footprint | The rectangle of yard cells a bed covers. Odd quarter turns swap its width and height. The bed's wood frame is drawn just outside it. |
 | Placement | A bed's yard position (`yardX`, `yardY`, its footprint's top-left corner) and `quarterTurns` (clockwise 90° turns, 0 to 3). |
@@ -37,6 +37,11 @@ One name per concept, used the same way from the database to the UI. A new conce
 | Days to maturity | Days from planting until the packet expects a crop, one number or a range. |
 | Days to emerge | Days until the seed comes up, one number or a range. The app says *days to sprout*. |
 | Ready date | The packet's estimate of when a planting will be ready: its planted date plus days to maturity. |
+| Reminder | One thing to do for a planting (plant, harvest, thin, fertilize or her own), with its timing and what she did about it. |
+| Round | One occurrence of a repeating reminder. An unmarked round gives way to the next. |
+| Usual timing | Her default days for a built-in reminder type, used for new plantings. |
+| Dismissed | Taken out of To do by Clear reminders, without being marked done. |
+| Harvesting | A planting she has started picking from, since `harvestStartedDate`. |
 
 ## Naming
 

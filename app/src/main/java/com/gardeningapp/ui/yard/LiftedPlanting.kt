@@ -128,7 +128,7 @@ internal fun LiftedPlanting(
     val paint = rememberPlantingPaint()
     val colors = GardenTheme.colors
     val blocked = MaterialTheme.colorScheme.error
-    val look = lift.target.plantingId?.let(state::plantingById)?.let { PlantingLook(it, state.today) }
+    val look = lift.target.plantingId?.let(state::plantingById)?.let { PlantingLook(it) }
     Spacer(
         modifier = modifier.fillMaxSize().drawBehind {
             val box = session.box()?.let(viewport::pixelsOf) ?: return@drawBehind

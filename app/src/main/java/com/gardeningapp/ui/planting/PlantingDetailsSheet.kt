@@ -79,7 +79,7 @@ private fun PlantingDetails(
     onClearClick: () -> Unit,
     onNotesClick: () -> Unit,
 ) {
-    val isPlanned = planting.isPlanned(today)
+    val isPlanned = planting.isPlanned
     Column(
         // Large text can make the sheet taller than the screen, and Clear and Edit sit at the bottom.
         modifier = Modifier
@@ -124,7 +124,7 @@ private fun PlantingDetails(
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun PlantingTags(planting: Planting, today: LocalDate) {
-    val isPlanned = planting.isPlanned(today)
+    val isPlanned = planting.isPlanned
     val date = planting.plantedDate.toDisplayString()
     val kind = if (isPlanned) TagKind.Plan else TagKind.Date
     val dateText = when {

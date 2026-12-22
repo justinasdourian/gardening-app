@@ -42,7 +42,7 @@ class SeedRepositoryTest : DatabaseTestBase() {
     ) = PacketDraft(crop, variety, year, SeedAmount.Full, seedCount, source, notes)
 
     private suspend fun plantFrom(packetId: Long, row: Int, on: LocalDate, crop: String = "Tomato"): Long =
-        garden.plantFoot(bedId, row, 0, crop, plantedDate = on, seedPacketId = packetId)
+        garden.plantFoot(bedId, row, 0, crop, plantedDate = on, seedPacketId = packetId, today = today)
 
     @Test
     fun `growing info is saved and read back`() = runTest {
@@ -131,7 +131,7 @@ class SeedRepositoryTest : DatabaseTestBase() {
         val id = seeds.addPacket(draft())
         plantFrom(id, row = 0, on = today)
 
-        assertFailsWith<PacketPlantedFromException> { seeds.deletePacket(id, today) }
+        assertFailsWith<PacketPlantedFromException> { seeds.deletePacket(id) }
 
         assertEquals(1, seeds.observePackets().first().size)
     }
@@ -141,9 +141,9 @@ class SeedRepositoryTest : DatabaseTestBase() {
         val id = seeds.addPacket(draft())
         val planned = plantFrom(id, row = 0, on = today.plusDays(10))
         val canceled = plantFrom(id, row = 1, on = today.plusDays(20))
-        garden.cancelPlan(canceled, today)
+        garden.cancelPlan(canceled)
 
-        seeds.deletePacket(id, today)
+        seeds.deletePacket(id)
 
         assertTrue(seeds.observePackets().first().isEmpty())
         assertNull(garden.getPlanting(planned)?.seedPacketId)
@@ -157,7 +157,7 @@ class SeedRepositoryTest : DatabaseTestBase() {
         val second = plantFrom(id, row = 1, on = today)
         plantFrom(id, row = 2, on = today.plusDays(3))
 
-        val details = checkNotNull(seeds.observePacketDetails(id, today).first())
+        val details = checkNotNull(seeds.observePacketDetails(id).first())
 
         assertEquals(listOf(second, first), details.plantedFrom.map { it.planting.id })
     }
@@ -166,11 +166,11 @@ class SeedRepositoryTest : DatabaseTestBase() {
     fun `packet details become null once the packet is deleted`() = runTest {
         val id = seeds.addPacket(draft())
         plantFrom(id, row = 0, on = today.plusDays(3))
-        assertEquals(id, seeds.observePacketDetails(id, today).first()?.packet?.id)
+        assertEquals(id, seeds.observePacketDetails(id).first()?.packet?.id)
 
-        seeds.deletePacket(id, today)
+        seeds.deletePacket(id)
 
-        assertNull(seeds.observePacketDetails(id, today).first())
+        assertNull(seeds.observePacketDetails(id).first())
     }
 
     @Test
@@ -193,7 +193,17 @@ class SeedRepositoryTest : DatabaseTestBase() {
         assertFailsWith<IllegalArgumentException> { plantFrom(packet, row = 1, on = today, crop = "Basil") }
         assertFailsWith<IllegalArgumentException> { plantFrom(999, row = 1, on = today) }
         assertFailsWith<IllegalArgumentException> {
-            garden.updatePlanting(basil, "Basil", null, Sowing.Planted, 1, today, notes = null, seedPacketId = packet)
+            garden.updatePlanting(
+                basil,
+                "Basil",
+                null,
+                Sowing.Planted,
+                1,
+                today,
+                notes = null,
+                seedPacketId = packet,
+                today = today,
+            )
         }
     }
 
@@ -202,7 +212,17 @@ class SeedRepositoryTest : DatabaseTestBase() {
         val packet = seeds.addPacket(draft())
         val id = garden.plantFoot(bedId, 0, 0, "Tomato", plantedDate = today, seedPacketId = null)
 
-        garden.updatePlanting(id, "Tomato", "Sungold", Sowing.Planted, 1, today, notes = null, seedPacketId = packet)
+        garden.updatePlanting(
+            id,
+            "Tomato",
+            "Sungold",
+            Sowing.Planted,
+            1,
+            today,
+            notes = null,
+            seedPacketId = packet,
+            today = today,
+        )
 
         assertEquals(packet, garden.getPlanting(id)?.seedPacketId)
     }

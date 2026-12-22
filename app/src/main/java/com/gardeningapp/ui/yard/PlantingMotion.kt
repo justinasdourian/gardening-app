@@ -46,7 +46,7 @@ internal fun rememberPlantingMotion(plantings: List<Planting>, isLoaded: Boolean
     val changes = remember(plantings, isLoaded) {
         val before = last.plantings
         last.plantings = plantings.takeIf { isLoaded }
-        if (before == null || !isLoaded) PlantingChanges() else changesBetween(before, plantings, today)
+        if (before == null || !isLoaded) PlantingChanges() else changesBetween(before, plantings)
     }
     val plant = remember(changes.planted) { Animatable(0f) }
     val clear = remember(changes.cleared) { Animatable(0f) }

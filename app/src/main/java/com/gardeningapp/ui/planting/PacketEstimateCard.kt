@@ -76,7 +76,7 @@ private fun SmallText(text: String) {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ReadyLine(ready: ReadyDate, planting: Planting, today: LocalDate) {
-    val isPlanned = planting.isPlanned(today)
+    val isPlanned = planting.isPlanned
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(Spacing.Medium),
         verticalArrangement = Arrangement.spacedBy(Spacing.ExtraSmall),

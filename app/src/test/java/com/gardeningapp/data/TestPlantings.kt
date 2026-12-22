@@ -14,6 +14,7 @@ suspend fun GardenRepository.plantFoot(
     plantedDate: LocalDate,
     notes: String? = null,
     seedPacketId: Long? = null,
+    today: LocalDate = plantedDate,
 ): Long = plant(
     bedId = bedId,
     area = BedArea.foot(row, column),
@@ -24,10 +25,10 @@ suspend fun GardenRepository.plantFoot(
     plantedDate = plantedDate,
     notes = notes,
     seedPacketId = seedPacketId,
+    today = today,
 )
 
 /** Every planting that went in the ground in the whole-foot area at [row] and [column], newest first. */
-suspend fun GardenRepository.historyAt(bedId: Long, row: Int, column: Int): List<Planting> =
-    observeHistory(LocalDate.of(9999, 12, 31)).first()
-        .map { it.planting }
-        .filter { it.bedId == bedId && it.area == BedArea.foot(row, column) }
+suspend fun GardenRepository.historyAt(bedId: Long, row: Int, column: Int): List<Planting> = observeHistory().first()
+    .map { it.planting }
+    .filter { it.bedId == bedId && it.area == BedArea.foot(row, column) }

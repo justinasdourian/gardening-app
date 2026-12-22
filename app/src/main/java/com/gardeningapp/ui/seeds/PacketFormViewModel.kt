@@ -87,7 +87,7 @@ class PacketFormViewModel(
 
     private fun loadPacket(id: Long) {
         viewModelScope.launch {
-            val details = seeds.observePacketDetails(id, today).first() ?: return@launch
+            val details = seeds.observePacketDetails(id).first() ?: return@launch
             val packet = details.packet
             original = packet
             state.update {

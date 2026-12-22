@@ -1,6 +1,17 @@
 # Reminders decisions
 
-Harvest dates, reminders and notifications. Newest first. Engineering calls join this file with the first build PR; until then they're in the [tech spec](../in-progress/harvest-reminders/tech-spec.md). Other areas: [decisions index](README.md).
+Harvest dates, reminders and notifications. Newest first. The design is in the [tech spec](../in-progress/harvest-reminders/tech-spec.md). Other areas: [decisions index](README.md).
+
+## 2026-12-22: Data and date rules (schema v7)
+
+- **Planned is a flag**, `plantings.isPlanned`, set when a date is saved in the future and cleared when she marks it planted. Rejected: comparing dates, because a plan outlives its date.
+- **Plant and Harvest progress lives on the planting** (`isPlanned`, `harvestStartedDate`), and reminder rows hold only timing. Rejected: copying it onto the rows, which can drift.
+- **Rounds and To do are worked out on read** by `ReminderSchedule` from the stored date and today. Rejected: a nightly job.
+- **Rows are made for every type**, and switched-off ones are hidden, so turning a type on needs no backfill. A deleted reminder isn't remade when she edits the planting.
+- **A harvest date is hers once it differs** from the packet's, so packet changes leave it alone.
+- **Moving the planted date past a harvest start** moves the start to the planted date, since a harvest can't start before planting.
+- **Deleting a packet** drops the harvest date that came from it on the planned plantings it unlinks, as picking no packet would.
+- **Undo restores only what an action changed**: reminder rows, planting dates and flags, a usual timing and list entries.
 
 ## 2026-12-22: Harvest dates and reminders design
 
