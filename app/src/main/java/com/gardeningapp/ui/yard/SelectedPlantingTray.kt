@@ -1,4 +1,4 @@
-package com.gardeningapp.ui.bed
+package com.gardeningapp.ui.yard
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -25,7 +25,7 @@ import com.gardeningapp.ui.theme.Spacing
 import java.time.LocalDate
 
 /**
- * The tray over the close-up for the selected [planting]: what it is, when it went in, its size, and Details, Clear
+ * The tray over the map for the selected [planting]: what it is, when it went in, its size, and Details, Clear
  * (Cancel plan while it is planned) and Close.
  */
 @Composable

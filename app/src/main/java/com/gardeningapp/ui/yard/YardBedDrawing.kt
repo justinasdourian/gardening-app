@@ -2,6 +2,7 @@ package com.gardeningapp.ui.yard
 
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -9,9 +10,12 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.dp
 import com.gardeningapp.data.Bed
 import com.gardeningapp.data.BedArea
+import com.gardeningapp.data.BedAreas
 import com.gardeningapp.data.YardRect
 import com.gardeningapp.ui.components.PlantingLook
 import com.gardeningapp.ui.components.PlantingPaint
+import com.gardeningapp.ui.components.SownGround
+import com.gardeningapp.ui.components.drawArrivingPlanting
 import com.gardeningapp.ui.components.drawPlanting
 import com.gardeningapp.ui.theme.GardenColors
 
@@ -81,26 +85,56 @@ internal class BedPaint(
     val cropOutline: Color,
 )
 
-/** A planting as the map draws it: its [look] and its area as seen in the bed, turned like the bed. */
-internal class DrawnPlanting(val look: PlantingLook, val view: BedArea)
+/** A planting as the map draws it: its [look] and its [area] in the bed's coordinates before turning. */
+internal class DrawnPlanting(val look: PlantingLook, val area: BedArea)
+
+/** How one frame of a bed's plantings differs from the saved ones. */
+internal class BedFrame(
+    /** What of the bed is on screen, in its own pixels. */
+    val visible: Rect,
+    /** The planting being resized, shown at its live area. */
+    val resized: AreaDrag? = null,
+    /** The crop going in, if one is. */
+    val motion: PlantingMotion? = null,
+)
 
 /**
  * Draws a bed's ground filling this scope, which is its footprint, with each planting's area on it. The frame
  * around them is [drawBedFrame]. Areas are drawn through [BedAreas.toView], so a turned bed needs no canvas rotation
- * and crop icons stay upright.
+ * and crop icons stay upright. Plantings off screen aren't drawn.
  */
 internal fun DrawScope.drawBed(
     bed: Bed,
     plantings: List<DrawnPlanting>,
     paint: BedPaint,
+    frame: BedFrame,
     outlineCrops: Boolean = false,
 ) {
     val perUnit = size.width / bed.footprint.width / BedArea.UNITS_PER_FOOT
     drawRect(paint.colors.soil)
     for (drawn in plantings) {
-        val topLeft = Offset(drawn.view.left * perUnit, drawn.view.top * perUnit)
-        val areaSize = Size(drawn.view.width * perUnit, drawn.view.height * perUnit)
-        drawPlanting(drawn.look, topLeft, areaSize, paint.planting)
+        val look = drawn.look
+        val live = frame.resized?.takeIf { it.target.plantingId == look.id }?.area ?: drawn.area
+        val view = BedAreas.toView(live, bed)
+        val topLeft = Offset(view.left * perUnit, view.top * perUnit)
+        val areaSize = Size(view.width * perUnit, view.height * perUnit)
+        if (!frame.visible.overlaps(Rect(topLeft, areaSize))) continue
+        val ground = SownGround(bed, live)
+        val arriving = frame.motion?.takeIf { it.changes.planted?.id == look.id && it.plantProgress() < 1f }
+        if (arriving == null) {
+            drawPlanting(look, topLeft, areaSize, paint.planting, ground, frame.visible)
+        } else {
+            drawArrivingPlanting(
+                look,
+                topLeft,
+                areaSize,
+                paint.planting,
+                arriving.plantProgress(),
+                arriving.isReduced,
+                ground,
+                frame.visible,
+            )
+        }
         if (outlineCrops) drawAreaOutline(topLeft, areaSize, paint.cropOutline)
     }
 }

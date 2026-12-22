@@ -1,11 +1,12 @@
 package com.gardeningapp.ui.yard
 
+import com.gardeningapp.data.BedArea
 import com.gardeningapp.data.BedPlacement
 import com.gardeningapp.data.YardCell
 import com.gardeningapp.data.YardGeometry
 import com.gardeningapp.data.YardRect
 
-/** What the map is for right now: looking at beds, placing a new bed, or arranging one bed. */
+/** What the map is for right now: looking at beds, placing a bed or a planting, or arranging one bed. */
 sealed interface YardMode {
     data object Garden : YardMode
 
@@ -39,4 +40,10 @@ sealed interface YardMode {
 
     /** [bedId]'s plantings are outlined, so the user can clear them before removing the bed. */
     data class Highlight(val bedId: Long) : YardMode
+
+    /** [plantingId] has its handles and tray. [highlightedBedId] is the bed still being emptied, if any. */
+    data class PlantingSelected(val plantingId: Long, val highlightedBedId: Long? = null) : YardMode
+
+    /** A new planting covering [area] of [bedId] is being sized, before its form. */
+    data class NewPlanting(val bedId: Long, val area: BedArea) : YardMode
 }

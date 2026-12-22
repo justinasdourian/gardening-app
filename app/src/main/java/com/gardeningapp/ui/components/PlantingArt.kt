@@ -15,6 +15,7 @@ import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -36,20 +37,23 @@ private val AreaInset = 1.dp
 private val AreaCorner = 3.dp
 private val MaxIcon = 72.dp
 private val DotsBelowCell = 18.dp
+private val DotModeMinIcon = 14.dp
+private val DotModeMaxIcon = 40.dp
+private val SownMaxIcon = 48.dp
+private val SownMinIcon = 16.dp
 private val DetailMinIcon = 28.dp
 private val LabelPadding = 4.dp
-private val SeedSpacing = 11.dp
+private val LabelStackRoom = 14.dp
 private val PlannedLine = 1.5.dp
 private val PlannedDash = 3.dp
 private val PlannedGap = 2.dp
 
 private const val ICON_PER_CELL = 0.62f
+private const val SOWN_ICON_PER_SIDE = 0.6f
 private const val PLANT_CIRCLE_PER_CELL = 0.92f
 private const val PLANTED_WASH_SHARE = 0.55f
 private const val CLEAR_CIRCLE_PER_ICON = 1.3f
 private const val SEED_DOT_ALPHA = 0.3f
-private const val MAX_SEEDS = 300
-private const val LABEL_ALPHA = 0.92f
 private const val CALYX_PART = 0.4f
 private const val CALYX_PER_AREA = 0.6f
 
@@ -89,11 +93,19 @@ class PlantingPaint(
 )
 
 /**
- * Draws a planting's [look] filling the [size] rectangle at [topLeft]. A sown planting is the crop's wash with
- * seed dots and its icon in a clear circle; a planted one is a pale wash with a circle and icon per plant; a planned
- * one is dashed on soil. A label with the crop and variety sits top left when it fits.
+ * Draws a planting's [look] filling the [size] rectangle at [topLeft]. The label goes top left on a strip of the
+ * ground, and the plants are laid out below it. A sown planting is the crop's wash with the seed dots of [ground] and
+ * its icon in a clear circle; a planted one is a pale wash with a circle and icon per plant; a planned one is dashed on
+ * soil. Only what is inside [visible] needs drawing.
  */
-fun DrawScope.drawPlanting(look: PlantingLook, topLeft: Offset, size: Size, paint: PlantingPaint) {
+fun DrawScope.drawPlanting(
+    look: PlantingLook,
+    topLeft: Offset,
+    size: Size,
+    paint: PlantingPaint,
+    ground: SownGround? = null,
+    visible: Rect = Rect(topLeft, size),
+) {
     val inset = AreaInset.toPx()
     val rect = Rect(topLeft, size).deflate(min(inset, min(size.width, size.height) / 4))
     if (rect.width <= 0f || rect.height <= 0f) return
@@ -105,12 +117,17 @@ fun DrawScope.drawPlanting(look: PlantingLook, topLeft: Offset, size: Size, pain
         else -> lerp(Color.White, wash, PLANTED_WASH_SHARE)
     }
     drawRoundRect(base, rect.topLeft, rect.size, corner)
-    when {
-        look.isPlanned -> drawPlannedArea(look, rect, corner, paint)
-        look.sowing == Sowing.Sown -> drawSown(look, rect, wash, paint)
-        else -> drawPlants(look, rect, wash, paint)
+    val label = measureLabel(look, rect, paint)
+    val body = if (label == null) rect else rect.copy(top = min(rect.bottom, rect.top + label.height))
+    if (look.sowing == Sowing.Sown) {
+        val dots = ground.takeUnless { look.isPlanned }
+        drawSown(look, body, wash, paint, dots?.let { SeedDotsOn(it, Rect(topLeft, size), visible) })
+    } else {
+        drawPlants(look, body, wash, paint)
     }
-    drawLabel(look, rect, base, corner, paint)
+    label?.draw(this, base, corner)
+    // Over the label's strip, which would otherwise hide the outline's top.
+    if (look.isPlanned) drawPlannedOutline(rect, corner)
 }
 
 /** A crop going in: the area is soil, the calyx pops onto it, then the crop fills in from the bottom up. */
@@ -121,70 +138,77 @@ fun DrawScope.drawArrivingPlanting(
     paint: PlantingPaint,
     progress: Float,
     isReduced: Boolean,
+    ground: SownGround? = null,
+    visible: Rect = Rect(topLeft, size),
 ) {
     val rect = Rect(topLeft, size)
     val corner = CornerRadius(min(AreaCorner.toPx(), rect.minDimension / 4))
     drawRoundRect(paint.soil, rect.topLeft, rect.size, corner)
     if (isReduced) {
-        drawPlanting(look, topLeft, size, paint)
+        drawPlanting(look, topLeft, size, paint, ground, visible)
         drawRoundRect(paint.soil, rect.topLeft, rect.size, corner, alpha = 1f - progress)
         return
     }
     val filled = ((progress - CALYX_PART) / (1 - CALYX_PART)).coerceAtLeast(0f)
     clipRect(rect.left, rect.top + rect.height * (1 - filled), rect.right, rect.bottom) {
-        drawPlanting(look, topLeft, size, paint)
+        drawPlanting(look, topLeft, size, paint, ground, visible)
     }
     val side = rect.minDimension * CALYX_PER_AREA * (progress / CALYX_PART).coerceAtMost(1f)
     drawCalyx(rect.center - Offset(side / 2, side / 2), side, paint.calyx.copy(alpha = 1f - filled))
 }
 
-private fun DrawScope.drawSown(look: PlantingLook, rect: Rect, wash: Color, paint: PlantingPaint) {
-    val icon = min(ICON_PER_CELL * rect.minDimension, MaxIcon.toPx())
+/** The seed dots to draw under a sown planting: the [ground], where it fills the screen, and what is on screen. */
+private class SeedDotsOn(val ground: SownGround, val rect: Rect, val visible: Rect)
+
+private fun DrawScope.drawSown(look: PlantingLook, rect: Rect, wash: Color, paint: PlantingPaint, dots: SeedDotsOn?) {
+    val icon = min(SOWN_ICON_PER_SIDE * rect.minDimension, SownMaxIcon.toPx()).takeIf { it >= SownMinIcon.toPx() } ?: 0f
     val clearRadius = min(icon * CLEAR_CIRCLE_PER_ICON / 2, rect.minDimension / 2)
-    val spacing = SeedSpacing.toPx()
-    val dots = min(MAX_SEEDS.toFloat(), rect.width * rect.height / (spacing * spacing)).toInt()
-    val radius = max(1f, spacing / 8)
-    val dotColor = CropPalette.Line.copy(alpha = SEED_DOT_ALPHA)
-    for (index in 0 until dots) {
-        val at = Offset(
-            rect.left + radius + (rect.width - 2 * radius) * unit(look.id, index, 1),
-            rect.top + radius + (rect.height - 2 * radius) * unit(look.id, index, 2),
-        )
-        if ((at - rect.center).getDistance() > clearRadius + radius) drawCircle(dotColor, radius, at)
+    // Clipped to the body, so no dot shows around the label.
+    dots?.let {
+        clipRect(rect.left, rect.top, rect.right, rect.bottom) {
+            drawSeedDots(it.ground, it.rect, it.visible) { at -> (at - rect.center).getDistance() > clearRadius }
+        }
     }
-    drawCircle(lerp(Color.White, wash, PLANTED_WASH_SHARE), clearRadius, rect.center)
+    if (icon == 0f) return
+    if (!look.isPlanned) drawCircle(lerp(Color.White, wash, PLANTED_WASH_SHARE), clearRadius, rect.center)
     drawIcon(look, rect.center, icon, paint)
 }
 
 private fun DrawScope.drawPlants(look: PlantingLook, rect: Rect, wash: Color, paint: PlantingPaint) {
+    if (rect.height <= 0f) return
     val layout = PlantLayout.of(look.plantCount, rect.width, rect.height)
-    if (layout.cell < DotsBelowCell.toPx()) {
+    if (layout.cell < DotsBelowCell.toPx() && look.plantCount > 1) {
         val dot = CropPalette.Line.copy(alpha = SEED_DOT_ALPHA * 2)
         val radius = max(1f, layout.cell * 0.3f)
-        for (center in layout.centers) drawCircle(dot, radius, rect.topLeft + Offset(center.x, center.y))
-        drawIcon(look, rect.center, min(ICON_PER_CELL * rect.minDimension, MaxIcon.toPx()), paint)
+        // The icon takes the place of the plant nearest the middle.
+        val middle = layout.centers.indices.minBy {
+            (rect.topLeft + Offset(layout.centers[it].x, layout.centers[it].y) - rect.center).getDistance()
+        }
+        layout.centers.forEachIndexed { index, center ->
+            if (index != middle) drawCircle(dot, radius, rect.topLeft + Offset(center.x, center.y))
+        }
+        val icon = (ICON_PER_CELL * rect.minDimension).coerceIn(DotModeMinIcon.toPx(), DotModeMaxIcon.toPx())
+        drawIcon(look, rect.center, icon, paint)
         return
     }
     val icon = min(ICON_PER_CELL * layout.cell, MaxIcon.toPx())
     for (center in layout.centers) {
         val at = rect.topLeft + Offset(center.x, center.y)
-        drawCircle(wash, layout.cell / 2 * PLANT_CIRCLE_PER_CELL, at)
+        if (!look.isPlanned) drawCircle(wash, layout.cell / 2 * PLANT_CIRCLE_PER_CELL, at)
         drawIcon(look, at, icon, paint)
     }
 }
 
-private fun DrawScope.drawPlannedArea(look: PlantingLook, rect: Rect, corner: CornerRadius, paint: PlantingPaint) {
+private fun DrawScope.drawPlannedOutline(rect: Rect, corner: CornerRadius) {
     val width = PlannedLine.toPx()
     val dashes = floatArrayOf(PlannedDash.toPx(), PlannedGap.toPx())
     drawRoundRect(
         color = CropPalette.Line,
         topLeft = rect.topLeft + Offset(width, width),
-        size = Size(rect.width - 2 * width, rect.height - 2 * width),
+        size = Size(max(0f, rect.width - 2 * width), max(0f, rect.height - 2 * width)),
         cornerRadius = corner,
         style = Stroke(width, pathEffect = PathEffect.dashPathEffect(dashes)),
     )
-    val icon = min(ICON_PER_CELL * rect.minDimension, MaxIcon.toPx())
-    drawIcon(look, rect.center, icon, paint)
 }
 
 private fun DrawScope.drawIcon(look: PlantingLook, center: Offset, side: Float, paint: PlantingPaint) {
@@ -198,57 +222,53 @@ private fun DrawScope.drawIcon(look: PlantingLook, center: Offset, side: Float, 
     }
 }
 
-private fun DrawScope.drawLabel(
-    look: PlantingLook,
-    rect: Rect,
-    base: Color,
-    corner: CornerRadius,
-    paint: PlantingPaint,
-) {
+/** A label measured for an area: its lines and the height of the strip they take from the top. */
+private class MeasuredLabel(val rect: Rect, val lines: List<TextLayoutResult>, val padding: Float) {
+    val height: Float = lines.sumOf { it.size.height } + 2 * padding
+
+    fun draw(scope: DrawScope, base: Color, corner: CornerRadius) {
+        with(scope) {
+            drawRoundRect(base, rect.topLeft, Size(rect.width, min(rect.height, height)), corner)
+            var top = rect.top + padding
+            for (line in lines) {
+                drawText(line, topLeft = Offset(rect.left + padding, top))
+                top += line.size.height
+            }
+        }
+    }
+}
+
+/** The label that fits [rect], measured, or null for none. */
+private fun DrawScope.measureLabel(look: PlantingLook, rect: Rect, paint: PlantingPaint): MeasuredLabel? {
     val padding = LabelPadding.toPx()
-    val full = labelText(look, paint, withVariety = true)
-    val cropOnly = labelText(look, paint, withVariety = false)
-    val fullLayout = paint.textMeasurer.measure(full, paint.labelStyle, maxLines = 1)
-    val cropLayout = paint.textMeasurer.measure(cropOnly, paint.labelStyle, maxLines = 1)
+    fun measure(text: AnnotatedString) = paint.textMeasurer.measure(text, paint.labelStyle, maxLines = 1)
+    val crop = measure(labelText(paint, look.cropName, variety = null))
     val choice = LabelFit.choose(
         areaWidth = rect.width,
         areaHeight = rect.height,
         padding = padding,
-        lineHeight = fullLayout.size.height.toFloat(),
-        fullWidth = fullLayout.size.width.toFloat(),
-        cropWidth = cropLayout.size.width.toFloat(),
+        lineHeight = crop.size.height.toFloat(),
+        stackRoom = LabelStackRoom.toPx(),
+        cropWidth = crop.size.width.toFloat(),
+        variety = look.variety,
+        joinedWidth = { measure(labelText(paint, look.cropName, it)).size.width.toFloat() },
+        varietyWidth = { measure(labelText(paint, crop = null, it)).size.width.toFloat() },
     )
-    val layout = when (choice) {
-        LabelChoice.CropAndVariety -> fullLayout
-        LabelChoice.CropOnly -> cropLayout
-        LabelChoice.None -> return
+    val lines = when (choice) {
+        LabelLayout.None -> return null
+        is LabelLayout.OneLine -> listOf(measure(labelText(paint, look.cropName, choice.variety)))
+        is LabelLayout.Stacked -> listOf(crop, measure(labelText(paint, crop = null, choice.variety)))
     }
-    val strip = Rect(
-        rect.topLeft + Offset(padding / 2, padding / 2),
-        Size(layout.size.width + padding, layout.size.height + padding / 2),
-    )
-    drawRoundRect(base.copy(alpha = LABEL_ALPHA), strip.topLeft, strip.size, corner)
-    drawText(layout, topLeft = rect.topLeft + Offset(padding, padding))
+    return MeasuredLabel(rect, lines, padding)
 }
 
-private fun labelText(look: PlantingLook, paint: PlantingPaint, withVariety: Boolean): AnnotatedString =
-    buildAnnotatedString {
-        withStyle(SpanStyle(color = paint.labelText, fontWeight = FontWeight.Medium)) { append(look.cropName) }
-        val variety = look.variety
-        if (withVariety && variety != null) {
-            withStyle(SpanStyle(color = paint.varietyText, fontWeight = FontWeight.Normal)) { append(" $variety") }
+private fun labelText(paint: PlantingPaint, crop: String?, variety: String?): AnnotatedString = buildAnnotatedString {
+    crop?.let { withStyle(SpanStyle(color = paint.labelText, fontWeight = FontWeight.Medium)) { append(it) } }
+    if (variety != null) {
+        withStyle(SpanStyle(color = paint.varietyText, fontWeight = FontWeight.Normal)) {
+            append(if (crop == null) variety else " $variety")
         }
     }
-
-/** A repeatable pseudo-random number from 0 to 1, so a planting's seed dots stay where they are drawn. */
-private fun unit(seed: Long, index: Int, salt: Int): Float {
-    var x = seed * 0x9E3779B1L + index * 0x85EBCA6BL + salt * 0xC2B2AE35L
-    x = x xor (x ushr 15)
-    x *= 0x2C1B3C6DL
-    x = x xor (x ushr 12)
-    x *= 0x297A2D39L
-    x = x xor (x ushr 15)
-    return (x and 0xFFFF) / 65535f
 }
 
 /** The paint for [drawPlanting] in the app's theme, with text layouts cached so panning never re-measures. */
@@ -260,7 +280,7 @@ fun rememberPlantingPaint(): PlantingPaint {
     val labelText = MaterialTheme.colorScheme.onSurface
     val varietyText = MaterialTheme.colorScheme.onSurfaceVariant
     val sealStyle = MaterialTheme.typography.headlineLarge.copy(fontWeight = FontWeight.Bold)
-    val labelStyle = MaterialTheme.typography.labelSmall
+    val labelStyle = MaterialTheme.typography.bodySmall
     return remember(colors, sealWash, labelText, varietyText, textMeasurer, sealStyle, labelStyle) {
         PlantingPaint(colors.soil, sealWash, colors.calyx, labelText, varietyText, textMeasurer, sealStyle, labelStyle)
     }

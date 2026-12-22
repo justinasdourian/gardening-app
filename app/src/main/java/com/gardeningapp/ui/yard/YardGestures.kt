@@ -15,6 +15,28 @@ import kotlin.math.abs
 import kotlin.math.pow
 import kotlinx.coroutines.withTimeoutOrNull
 
+/** What a press and hold picked up. */
+sealed interface YardHold {
+    /** Nothing, so a finger that moves next pans. */
+    data object Nothing : YardHold
+
+    /** Something that stays where it is, so the rest of the touch does nothing. */
+    data object Taken : YardHold
+
+    /** The bed [bedId], or the outline of a new one, which then follows the finger. */
+    data class Bed(val bedId: Long) : YardHold
+}
+
+/** Resizing a planting by one of its handles. All positions are in map pixels. */
+class YardResizeHandlers(
+    val isOnHandle: (Offset) -> Boolean,
+    val onStart: (Offset) -> Unit,
+    val onResize: (Offset) -> Unit,
+    val onEnd: () -> Unit,
+    /** A second finger came down: the planting goes back as it was. */
+    val onCancel: () -> Unit,
+)
+
 /** What a touch on the map can do. All positions and deltas are in map pixels. */
 class YardGestureHandlers(
     val onTap: (Offset) -> Unit,
@@ -23,14 +45,12 @@ class YardGestureHandlers(
     val isOpenGround: (Offset) -> Boolean,
     /** The bed that a drag starting at this point moves at once, or null if a drag there pans. */
     val bedToDragAt: (Offset) -> Long?,
-    /**
-     * Called on a press-and-hold. Returns what it picked up, which then follows the finger, or null for none:
-     * the bed under the finger, or on open ground the outline of a new bed.
-     */
-    val onLongPress: (Offset) -> Long?,
+    /** Called on a press-and-hold. */
+    val onLongPress: (Offset) -> YardHold,
     /** The finger moved [delta] from where it first touched while holding [bedId]. */
     val onBedDrag: (bedId: Long, delta: Offset) -> Unit,
     val onBedDrop: (bedId: Long) -> Unit,
+    val resize: YardResizeHandlers,
 )
 
 /** How far a pinch must change the spread before it counts, so a tap with two fingers still reads as a pinch. */
@@ -49,10 +69,10 @@ private val DoubleTapSlop = 100.dp
 fun dragZoomFactor(deltaY: Float, pixelsPerDoubling: Float): Float = 2f.pow(deltaY / pixelsPerDoubling)
 
 /**
- * One detector for every touch on the map, so tapping, panning, pinching, press-and-hold, bed dragging and
+ * One detector for every touch on the map, so tapping, panning, pinching, press-and-hold, resizing, bed dragging and
  * one-finger zoom can't fight over a gesture. A touch that stays within touch slop is a tap at its start, or a
- * press-and-hold once it has lasted long enough. Moving past slop drags the bed [YardGestureHandlers.bedToDragAt]
- * names, or else pans and zooms about the pinch's centroid. A tap on open ground waits for a second touch, which
+ * press-and-hold once it has lasted long enough. Moving past slop resizes the planting whose handle it began on, or
+ * drags the bed [YardGestureHandlers.bedToDragAt] names, or else pans and zooms about the pinch's centroid. A tap on open ground waits for a second touch, which
  * zooms as it moves up or down; a tap on a bed or its tag acts at once.
  */
 suspend fun PointerInputScope.detectYardGestures(handlers: YardGestureHandlers) {
@@ -67,28 +87,66 @@ private suspend fun AwaitPointerEventScope.handleGesture(
     down: PointerInputChange,
     handlers: YardGestureHandlers,
 ): PointerInputChange? {
-    val bedToDrag = handlers.bedToDragAt(down.position)
-    val canLongPress = bedToDrag == null
+    val isHandle = handlers.resize.isOnHandle(down.position)
+    val bedToDrag = if (isHandle) null else handlers.bedToDragAt(down.position)
+    val canLongPress = bedToDrag == null && !isHandle
     val settle = if (canLongPress) {
         withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) { awaitSlopOrRelease() }
     } else {
         awaitSlopOrRelease()
     }
     when (settle) {
-        null -> {
-            // Holding on empty yard picks nothing up, and the touch carries on as a pan.
-            val picked = handlers.onLongPress(down.position)
-            if (picked != null) dragBed(picked, down, handlers) else transform(handlers)
-        }
+        null -> hold(down, handlers)
 
-        Settled.Released -> {
+        // A tap on a handle does nothing: it is there to be dragged.
+        Settled.Released -> if (!isHandle) {
             if (handlers.isOpenGround(down.position)) return tapOrDragZoom(down.position, handlers)
             handlers.onTap(down.position)
         }
 
-        Settled.Moved -> if (bedToDrag != null) dragBed(bedToDrag, down, handlers) else transform(handlers)
+        is Settled.Moved -> when {
+            isHandle && !settle.isPinch -> resize(down, settle.position, handlers)
+            bedToDrag != null -> dragBed(bedToDrag, down, handlers)
+            else -> transform(handlers)
+        }
     }
     return null
+}
+
+private suspend fun AwaitPointerEventScope.hold(down: PointerInputChange, handlers: YardGestureHandlers) {
+    when (val held = handlers.onLongPress(down.position)) {
+        is YardHold.Bed -> dragBed(held.bedId, down, handlers)
+
+        YardHold.Taken -> do {
+            val event = awaitPointerEvent()
+            event.changes.consumeMoves()
+        } while (event.changes.any { it.pressed })
+
+        // Holding on empty yard picks nothing up, and the touch carries on as a pan.
+        YardHold.Nothing -> transform(handlers)
+    }
+}
+
+/** Follows the first finger from a handle. A second finger drops the resize, and the touch pans and pinches. */
+private suspend fun AwaitPointerEventScope.resize(
+    down: PointerInputChange,
+    position: Offset,
+    handlers: YardGestureHandlers,
+) {
+    handlers.resize.onStart(down.position)
+    handlers.resize.onResize(position)
+    do {
+        val event = awaitPointerEvent()
+        if (event.changes.count { it.pressed } >= 2) {
+            handlers.resize.onCancel()
+            transform(handlers)
+            return
+        }
+        val finger = event.changes.firstOrNull { it.id == down.id } ?: break
+        handlers.resize.onResize(finger.position)
+        event.changes.consumeMoves()
+    } while (event.changes.any { it.pressed })
+    handlers.resize.onEnd()
 }
 
 /**
@@ -126,7 +184,11 @@ private suspend fun AwaitPointerEventScope.tapOrDragZoom(
     return null
 }
 
-private enum class Settled { Released, Moved }
+private sealed interface Settled {
+    data object Released : Settled
+
+    class Moved(val position: Offset, val isPinch: Boolean) : Settled
+}
 
 /** Waits until the touch lifts, or moves or pinches past slop. */
 private suspend fun AwaitPointerEventScope.awaitSlopOrRelease(): Settled {
@@ -141,7 +203,7 @@ private suspend fun AwaitPointerEventScope.awaitSlopOrRelease(): Settled {
         val zoomedPast = event.changes.size > 1 && abs(totalZoom - 1f) > ZOOM_SLOP
         if (movedPast || zoomedPast) {
             event.changes.consumeMoves()
-            return Settled.Moved
+            return Settled.Moved(event.changes.first().position, isPinch = event.changes.size > 1)
         }
     }
 }

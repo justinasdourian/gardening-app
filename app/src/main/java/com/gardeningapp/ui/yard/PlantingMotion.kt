@@ -1,4 +1,4 @@
-package com.gardeningapp.ui.bed
+package com.gardeningapp.ui.yard
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -23,7 +23,7 @@ private object FullSpeed : MotionDurationScale {
 }
 
 /**
- * The plant and clear animations under way in the close-up. [plantProgress] and [clearProgress] run from 0 to 1, and
+ * The plant and clear animations under way on the map. [plantProgress] and [clearProgress] run from 0 to 1, and
  * are read while drawing. With reduced motion, both are a quick fade instead of movement.
  */
 internal class PlantingMotion(

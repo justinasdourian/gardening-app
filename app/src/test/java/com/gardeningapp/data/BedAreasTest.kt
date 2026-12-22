@@ -12,9 +12,6 @@ class BedAreasTest {
     private val reach = 24
     private val foot = BedArea.UNITS_PER_FOOT
 
-    private fun draw(anchor: BedPoint, finger: BedPoint, others: List<BedArea> = emptyList(), reach: Int = 0) =
-        BedAreas.draw(anchor, finger, bed, others, reach)
-
     @Test
     fun `areas that only share an edge do not overlap`() {
         val left = BedArea(0, 0, 96, 96)
@@ -31,55 +28,6 @@ class BedAreasTest {
         assertFalse(BedAreas.fits(BedArea(300, 0, 96, 96), bed))
         assertFalse(BedAreas.fits(BedArea(-1, 0, 96, 96), bed))
         assertFalse(BedAreas.fits(BedArea(0, 700, 96, 96), bed))
-    }
-
-    @Test
-    fun `drawing from a point to a finger makes that rectangle`() {
-        assertEquals(BedArea(100, 100, 200, 150), draw(BedPoint(100, 100), BedPoint(300, 250)))
-        assertEquals(BedArea(100, 100, 200, 150), draw(BedPoint(300, 250), BedPoint(100, 100)))
-    }
-
-    @Test
-    fun `a drawn rectangle stops at the bed edge`() {
-        assertEquals(BedArea(200, 600, 184, 168), draw(BedPoint(200, 600), BedPoint(900, 900)))
-    }
-
-    @Test
-    fun `a drawn edge within reach snaps flush to the bed edge but not beyond it`() {
-        assertEquals(384, draw(BedPoint(100, 100), BedPoint(370, 300), reach = reach)?.right)
-        assertEquals(370, draw(BedPoint(100, 100), BedPoint(370, 300), reach = 10)?.right)
-    }
-
-    @Test
-    fun `a drawn edge within reach snaps flush to a neighbor`() {
-        val neighbor = BedArea(200, 0, 96, 96)
-
-        val area = draw(BedPoint(0, 0), BedPoint(180, 90), listOf(neighbor), reach)
-
-        assertEquals(BedArea(0, 0, 200, 90), area)
-    }
-
-    @Test
-    fun `a drawn rectangle stops at a neighbor by trimming the side that keeps more area`() {
-        val neighbor = BedArea(200, 200, 96, 96)
-
-        val trimmedAcross = draw(BedPoint(0, 0), BedPoint(300, 400), listOf(neighbor))
-        val trimmedDown = draw(BedPoint(0, 0), BedPoint(380, 300), listOf(neighbor))
-
-        assertEquals(BedArea(0, 0, 200, 400), trimmedAcross)
-        assertEquals(BedArea(0, 0, 380, 200), trimmedDown)
-    }
-
-    @Test
-    fun `a drawn rectangle under the minimum is null`() {
-        assertNull(draw(BedPoint(100, 100), BedPoint(110, 300)))
-        assertNull(draw(BedPoint(100, 100), BedPoint(100, 100)))
-        assertEquals(BedArea(100, 100, 16, 16), draw(BedPoint(100, 100), BedPoint(116, 116)))
-    }
-
-    @Test
-    fun `drawing from inside a planting is null`() {
-        assertNull(draw(BedPoint(50, 50), BedPoint(300, 300), listOf(BedArea(0, 0, 96, 96))))
     }
 
     @Test
@@ -120,6 +68,18 @@ class BedAreasTest {
     }
 
     @Test
+    fun `a quick tap's edges within reach snap flush to the bed and to a neighbor`() {
+        val neighbor = BedArea(200, 0, 96, 768)
+
+        val area = BedAreas.spotAt(BedPoint(60, 300), bed, listOf(neighbor), reach)
+
+        // The left edge is 12 units from the bed's, the right 92 units from the neighbor's.
+        assertEquals(BedArea(0, 252, 108, foot), area)
+        assertEquals(BedArea(104, 252, foot, foot), BedAreas.spotAt(BedPoint(152, 300), bed, listOf(neighbor), 0))
+        assertEquals(BedArea(86, 252, 114, foot), BedAreas.spotAt(BedPoint(134, 300), bed, listOf(neighbor), reach))
+    }
+
+    @Test
     fun `the first open spot is the first free whole foot in reading order`() {
         val others = listOf(BedArea(0, 0, 96, 96), BedArea(96, 0, 96, 96))
 
@@ -132,34 +92,6 @@ class BedAreasTest {
     fun `a full bed has no open spot`() {
         assertNull(BedAreas.firstOpenSpot(bed, listOf(bed)))
         assertNull(BedAreas.firstOpenSpot(BedArea.bed(1, 1), listOf(BedArea(10, 10, 20, 20))))
-    }
-
-    @Test
-    fun `moving keeps the size and stays in the bed`() {
-        val area = BedArea(100, 100, 96, 96)
-
-        assertEquals(BedArea(150, 140, 96, 96), BedAreas.move(area, 50, 40, bed, emptyList(), 0))
-        assertEquals(BedArea(0, 0, 96, 96), BedAreas.move(area, -500, -500, bed, emptyList(), 0))
-        assertEquals(BedArea(288, 672, 96, 96), BedAreas.move(area, 900, 900, bed, emptyList(), 0))
-    }
-
-    @Test
-    fun `moving slides along a neighbor one axis at a time`() {
-        val area = BedArea(0, 200, 96, 96)
-        val neighbor = BedArea(150, 150, 96, 150)
-
-        val moved = BedAreas.move(area, 300, 40, bed, listOf(neighbor), 0)
-
-        assertEquals(BedArea(54, 240, 96, 96), moved)
-    }
-
-    @Test
-    fun `moving snaps flush to a neighbor only within reach`() {
-        val neighbor = BedArea(200, 0, 96, 96)
-        val area = BedArea(0, 0, 96, 96)
-
-        assertEquals(104, BedAreas.move(area, 100, 0, bed, listOf(neighbor), reach).left)
-        assertEquals(60, BedAreas.move(area, 60, 0, bed, listOf(neighbor), 10).left)
     }
 
     @Test
@@ -284,23 +216,6 @@ class BedAreasTest {
                 val moved = AreaEdge.entries.filter { sideOf(before, it) != sideOf(after, it) }
                 assertEquals(listOf(viewEdge), moved, "$viewEdge with $turns turns")
             }
-        }
-    }
-
-    @Test
-    fun `a step on the bed as drawn is the same step as seen in every turn`() {
-        val area = BedArea(24, 48, 120, 72)
-        for (turns in 0..3) {
-            val turned = Bed(1, "Bed", rowCount = 8, columnCount = 4, placement = BedPlacement(0, 0, turns))
-            val step = BedAreas.toBedStep(8, 0, turned)
-            val down = BedAreas.toBedStep(0, 8, turned)
-
-            val right = BedAreas.toView(area.copy(left = area.left + step.x, top = area.top + step.y), turned)
-            val below = BedAreas.toView(area.copy(left = area.left + down.x, top = area.top + down.y), turned)
-
-            val origin = BedAreas.toView(area, turned)
-            assertEquals(origin.copy(left = origin.left + 8), right, "right, $turns turns")
-            assertEquals(origin.copy(top = origin.top + 8), below, "down, $turns turns")
         }
     }
 

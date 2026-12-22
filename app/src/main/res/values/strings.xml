@@ -96,6 +96,7 @@
     <string name="details_plants">Plants</string>
     <string name="details_planted">Planted</string>
     <string name="details_planted_on">Planted %1$s</string>
+    <string name="details_sown_on">Sown %1$s</string>
     <string name="details_planned_for">Planned for %1$s</string>
     <string name="details_clear">Clear planting</string>
     <string name="details_cancel_plan">Cancel plan</string>
@@ -455,17 +456,15 @@
     <string name="scan_field_days_to_emerge">days to sprout</string>
     <string name="scan_field_depth">planting depth</string>
     <string name="scan_field_spacing">spacing</string>
-    <!-- Bed close-up -->
-    <string name="bed_back">Back to garden</string>
+    <!-- Plantings on the map -->
     <string name="planting_size_inches" translatable="false">%1$d × %2$d in</string>
     <string name="a11y_size">%1$s by %2$s inches</string>
     <string name="bed_open_ground">Open ground</string>
+    <string name="yard_zoom_to_bed">Zoom to %1$s</string>
+    <string name="yard_edit_bed">Edit %1$s</string>
+    <string name="new_planting_title">New planting</string>
+    <string name="new_planting_next">Next</string>
     <string name="bed_add_planting">Add a 1-foot planting</string>
-    <string name="bed_move_up">Move up</string>
-    <string name="bed_move_down">Move down</string>
-    <string name="bed_move_left">Move left</string>
-    <string name="bed_move_right">Move right</string>
-    <string name="error_move_failed">Couldn’t move the %1$s. Try again.</string>
     <string name="error_resize_failed">Couldn’t change the size of the %1$s. Try again.</string>
     <string name="bed_planting_description">%1$s, %2$s, %3$s, %4$s</string>
     <string name="bed_planting_description_no_variety">%1$s, %2$s, %3$s</string>

@@ -44,7 +44,11 @@ class BedRemover(
     }
 
     fun stopHighlighting() {
-        if (mode.value is YardMode.Highlight) mode.value = YardMode.Garden
+        when (val current = mode.value) {
+            is YardMode.Highlight -> mode.value = YardMode.Garden
+            is YardMode.PlantingSelected -> mode.value = current.copy(highlightedBedId = null)
+            else -> Unit
+        }
     }
 
     fun confirmRemoving() {

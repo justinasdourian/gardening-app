@@ -13,6 +13,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.gardeningapp.R
 import com.gardeningapp.data.BedPlacement
+import com.gardeningapp.ui.planting.PlantingCallbacks
 import com.gardeningapp.ui.theme.GardenTheme
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -44,10 +45,11 @@ class YardScreenTest {
                         state = YardPreviewData.state.copy(
                             message = YardMessage(R.string.message_crop_cleared, "Garlic"),
                         ),
-                        onBedClick = {},
                         onMessageDismiss = { dismissals++ },
                         editCallbacks = BedEditCallbacks.None,
+                        plantingCallbacks = PlantingMapCallbacks.None,
                         overlayCallbacks = YardOverlayCallbacks.None,
+                        sheetCallbacks = PlantingCallbacks.None,
                     )
                 }
             }
@@ -91,14 +93,15 @@ class YardScreenTest {
             GardenTheme {
                 YardScreen(
                     state = state,
-                    onBedClick = {},
                     onMessageDismiss = {},
                     editCallbacks = BedEditCallbacks.None.copy(
                         onStartAdding = { addBedClicks++ },
                         onConfirmAdding = { addConfirms++ },
                         onResizeAdding = { width, length -> resizes += width to length },
                     ),
+                    plantingCallbacks = PlantingMapCallbacks.None,
                     overlayCallbacks = YardOverlayCallbacks.None,
+                    sheetCallbacks = PlantingCallbacks.None,
                 )
             }
         }

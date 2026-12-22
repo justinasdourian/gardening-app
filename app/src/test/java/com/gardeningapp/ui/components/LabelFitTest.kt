@@ -4,32 +4,53 @@ import kotlin.test.assertEquals
 import org.junit.Test
 
 class LabelFitTest {
-    private fun choose(areaWidth: Float, areaHeight: Float = 40f) =
-        LabelFit.choose(areaWidth, areaHeight, padding = 4f, lineHeight = 14f, fullWidth = 100f, cropWidth = 50f)
+    /** Every letter is 10 wide, and the crop is "Bean" at 40. */
+    private fun choose(areaWidth: Float, areaHeight: Float = 60f, variety: String? = "Provider") = LabelFit.choose(
+        areaWidth = areaWidth,
+        areaHeight = areaHeight,
+        padding = 4f,
+        lineHeight = 14f,
+        stackRoom = 16f,
+        cropWidth = 40f,
+        variety = variety,
+        joinedWidth = { 40f + 10f + it.length * 10f },
+        varietyWidth = { it.length * 10f },
+    )
 
     @Test
-    fun `a wide area shows the crop and variety`() {
-        assertEquals(LabelChoice.CropAndVariety, choose(areaWidth = 120f))
+    fun `a wide area shows the crop and variety on one line`() {
+        assertEquals(LabelLayout.OneLine("Provider"), choose(areaWidth = 138f))
     }
 
     @Test
-    fun `a narrower area falls back to the crop alone`() {
-        assertEquals(LabelChoice.CropOnly, choose(areaWidth = 80f))
+    fun `a narrower tall area stacks the variety under the crop`() {
+        assertEquals(LabelLayout.Stacked("Provider"), choose(areaWidth = 137f))
+        assertEquals(LabelLayout.Stacked("Provi…"), choose(areaWidth = 68f))
+    }
+
+    @Test
+    fun `a narrower short area cuts the variety on the one line`() {
+        assertEquals(LabelLayout.OneLine("Prov…"), choose(areaWidth = 108f, areaHeight = 40f))
+    }
+
+    @Test
+    fun `a variety that can't keep three letters is left out`() {
+        assertEquals(LabelLayout.OneLine(null), choose(areaWidth = 80f, areaHeight = 40f))
+        assertEquals(LabelLayout.OneLine(null), choose(areaWidth = 48f, areaHeight = 40f))
+    }
+
+    @Test
+    fun `a planting with no variety shows the crop`() {
+        assertEquals(LabelLayout.OneLine(null), choose(areaWidth = 200f, variety = null))
     }
 
     @Test
     fun `an area too narrow for the crop shows no label`() {
-        assertEquals(LabelChoice.None, choose(areaWidth = 40f))
+        assertEquals(LabelLayout.None, choose(areaWidth = 47f))
     }
 
     @Test
     fun `an area too short for a line of text shows no label`() {
-        assertEquals(LabelChoice.None, choose(areaWidth = 400f, areaHeight = 20f))
-    }
-
-    @Test
-    fun `the padding counts on both sides`() {
-        assertEquals(LabelChoice.CropAndVariety, choose(areaWidth = 108f))
-        assertEquals(LabelChoice.CropOnly, choose(areaWidth = 107f))
+        assertEquals(LabelLayout.None, choose(areaWidth = 400f, areaHeight = 20f))
     }
 }

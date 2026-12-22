@@ -7,10 +7,14 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.gardeningapp.GardenApplication
 import com.gardeningapp.R
+import com.gardeningapp.data.BedArea
 import com.gardeningapp.data.BedPlacement
 import com.gardeningapp.data.GardenRepository
 import com.gardeningapp.data.Planting
+import com.gardeningapp.data.SeedRepository
 import com.gardeningapp.data.YardCell
+import com.gardeningapp.ui.planting.PlantingEditor
+import com.gardeningapp.ui.planting.PlantingOverlay
 import java.time.Clock
 import java.time.LocalDate
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -22,7 +26,8 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-class YardViewModel(private val repository: GardenRepository, private val clock: Clock) : ViewModel() {
+class YardViewModel(private val repository: GardenRepository, seeds: SeedRepository, private val clock: Clock) :
+    ViewModel() {
     private val today = MutableStateFlow(LocalDate.now(clock))
     private val overlay = MutableStateFlow<Overlay>(Overlay.None)
     private val mode = MutableStateFlow<YardMode>(YardMode.Garden)
@@ -46,11 +51,42 @@ class YardViewModel(private val repository: GardenRepository, private val clock:
     /** Null until the first load has decided whether this launch is the first-run welcome. */
     private val isWelcoming = MutableStateFlow<Boolean?>(null)
 
-    private val yard = combine(repository.observeYard(), plantings, today) { beds, plantings, today ->
-        YardUiState(isLoaded = true, beds = beds, plantings = plantings, today = today)
+    private val packets = seeds.observePackets().map { list -> list.associateBy { it.id } }
+
+    private val yard = combine(repository.observeYard(), plantings, packets, today) { beds, plantings, packets, today ->
+        YardUiState(isLoaded = true, beds = beds, plantings = plantings, packets = packets, today = today)
     }
 
-    val uiState: StateFlow<YardUiState> = combine(yard, overlay, mode, message, isWelcoming) {
+    private val plantingOverlay = MutableStateFlow<PlantingOverlay>(PlantingOverlay.None)
+
+    /** Saves a planting's new size. */
+    val mover = PlantingMover(
+        repository = repository,
+        scope = viewModelScope,
+        message = message,
+        plantingAt = { uiState.value.plantingById(it) },
+        saved = plantings,
+    )
+
+    /** The planting sheets: details, the form, notes and clearing. */
+    val editor: PlantingEditor = PlantingEditor(
+        repository = repository,
+        seeds = seeds,
+        scope = viewModelScope,
+        overlay = plantingOverlay,
+        message = message,
+        today = { today.value },
+        plantingAt = { uiState.value.plantingById(it) },
+        onPlanted = { selection.onPlanted() },
+    )
+
+    /** What is selected on the map and the new planting being placed. */
+    val selection: PlantingSelection =
+        PlantingSelection(mode, plantingOverlay, editor, mover) { uiState.value }
+
+    private val sheets = combine(plantingOverlay, mover.pending, ::Pair)
+
+    private val shown = combine(yard, overlay, mode, message, isWelcoming) {
             yard,
             overlay,
             mode,
@@ -64,12 +100,20 @@ class YardViewModel(private val repository: GardenRepository, private val clock:
             mode = mode,
             message = message,
         )
+    }
+
+    val uiState: StateFlow<YardUiState> = combine(shown, sheets) { state, (plantingOverlay, pending) ->
+        state.copy(plantings = state.plantings.withAreas(pending), plantingOverlay = plantingOverlay)
     }.stateIn(viewModelScope, SharingStarted.Eagerly, YardUiState(today = today.value))
 
     init {
         viewModelScope.launch { decideWelcome() }
         viewModelScope.launch { showAddBedTipOnce() }
+        viewModelScope.launch { plantings.collect { selection.forgetMissing(it.values.flatten()) } }
     }
+
+    private fun Map<Long, List<Planting>>.withAreas(areas: Map<Long, BedArea>) =
+        if (areas.isEmpty()) this else mapValues { (_, list) -> list.map { it.copy(area = areas[it.id] ?: it.area) } }
 
     /**
      * Tells the user once, when the yard has a bed and nothing else is going on, that beds are added by pressing
@@ -149,7 +193,10 @@ class YardViewModel(private val repository: GardenRepository, private val clock:
 
             is YardMode.Highlight -> bedRemover.startRemoving(current.bedId)
 
+            is YardMode.PlantingSelected -> current.highlightedBedId?.let(bedRemover::startRemoving)
+
             is YardMode.Adding,
+            is YardMode.NewPlanting,
             YardMode.Garden,
             -> Unit
         }
@@ -166,7 +213,7 @@ class YardViewModel(private val repository: GardenRepository, private val clock:
             initializer {
                 val app = checkNotNull(this[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY])
                 val garden = app as GardenApplication
-                YardViewModel(garden.repository, Clock.systemDefaultZone())
+                YardViewModel(garden.repository, garden.seeds, Clock.systemDefaultZone())
             }
         }
     }

@@ -1,4 +1,4 @@
-package com.gardeningapp.ui.bed
+package com.gardeningapp.ui.yard
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -7,13 +7,15 @@ import androidx.compose.ui.geometry.lerp
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.min
 import androidx.compose.ui.util.lerp
 import com.gardeningapp.data.Bed
-import com.gardeningapp.data.BedAreas
 import com.gardeningapp.ui.components.CropIcon
 
 /** The icon's side for each foot of zoom, so its tile starts out about the size of the crop it left. */
 private const val ICON_PER_FOOT = 0.72f
+private val MaxIcon = 72.dp
 private const val LIFT_PART = 0.35f
 private const val LIFT_FEET = 0.5f
 private const val LIFTED_SCALE = 1.15f
@@ -23,27 +25,26 @@ private const val LANDING_SCALE = 0.5f
 private const val HISTORY_TAB_X = 0.75f
 
 /**
- * A just-cleared crop, lifting off its planting and drifting toward the History tab, where it can be found. With
- * reduced motion it fades where it was.
+ * A just-cleared crop, lifting off its planting in [bed] and drifting toward the History tab, where it can be found.
+ * With reduced motion it fades where it was.
  */
 @Composable
 internal fun DepartingCrop(
     motion: PlantingMotion,
-    viewport: BedViewport,
+    viewport: YardViewport,
     bounds: IntSize,
     bed: Bed,
     modifier: Modifier = Modifier,
 ) {
     val cleared = motion.changes.cleared ?: return
-    val side = with(LocalDensity.current) { (viewport.zoom * ICON_PER_FOOT).toDp() }
+    val side = with(LocalDensity.current) { min((viewport.zoom * ICON_PER_FOOT).toDp(), MaxIcon) }
     CropIcon(
         cropName = cleared.cropName,
         isPlanned = false,
         size = side,
         modifier = modifier.graphicsLayer {
             val progress = motion.clearProgress()
-            val area = viewport.pixelsOf(BedAreas.toView(cleared.area, bed))
-            var center = area.center
+            var center = viewport.pixelsOf(bed, cleared.area).center
             var scale = 1f
             var opacity = 1f - progress
             if (!motion.isReduced) {

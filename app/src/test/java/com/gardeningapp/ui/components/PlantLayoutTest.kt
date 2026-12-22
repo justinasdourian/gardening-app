@@ -7,7 +7,7 @@ import org.junit.Test
 
 class PlantLayoutTest {
     @Test
-    fun `one plant fills the smaller side of the area`() {
+    fun `one plant has the whole area, drawn to its smaller side`() {
         val layout = PlantLayout.of(count = 1, width = 300f, height = 100f)
 
         assertEquals(100f, layout.cell)
@@ -31,6 +31,15 @@ class PlantLayoutTest {
     }
 
     @Test
+    fun `four plants in a long thin area reach both ends of it`() {
+        val layout = PlantLayout.of(count = 4, width = 100f, height = 800f)
+
+        assertEquals(listOf(100f, 300f, 500f, 700f), layout.centers.map { it.y })
+        assertEquals(100f, layout.cell)
+        assertEquals(200f, layout.cellHeight)
+    }
+
+    @Test
     fun `six plants fit the largest even grid and a short row is centered`() {
         val wide = PlantLayout.of(count = 6, width = 300f, height = 200f)
         val seven = PlantLayout.of(count = 7, width = 300f, height = 200f)
@@ -50,12 +59,12 @@ class PlantLayoutTest {
             assertEquals(40, layout.centers.size)
             assertTrue(
                 layout.centers.all {
-                    it.x - layout.cell / 2 >= -0.01f && it.x + layout.cell / 2 <= width + 0.01f
+                    it.x - layout.cellWidth / 2 >= -0.01f && it.x + layout.cellWidth / 2 <= width + 0.01f
                 },
             )
             assertTrue(
                 layout.centers.all {
-                    it.y - layout.cell / 2 >= -0.01f && it.y + layout.cell / 2 <= height + 0.01f
+                    it.y - layout.cellHeight / 2 >= -0.01f && it.y + layout.cellHeight / 2 <= height + 0.01f
                 },
             )
         }

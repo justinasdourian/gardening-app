@@ -127,11 +127,16 @@ private fun PlantingTags(planting: Planting, today: LocalDate) {
     val isPlanned = planting.isPlanned(today)
     val date = planting.plantedDate.toDisplayString()
     val kind = if (isPlanned) TagKind.Plan else TagKind.Date
+    val dateText = when {
+        isPlanned -> R.string.details_planned_for
+        planting.sowing == Sowing.Sown -> R.string.details_sown_on
+        else -> R.string.details_planted_on
+    }
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(Spacing.Small),
         verticalArrangement = Arrangement.spacedBy(Spacing.Small),
     ) {
-        Tag(stringResource(if (isPlanned) R.string.details_planned_for else R.string.details_planted_on, date), kind)
+        Tag(stringResource(dateText, date), kind)
         Tag(relativeDay(planting.plantedDate, today), kind)
         if (planting.sowing == Sowing.Sown) {
             Tag(stringResource(R.string.details_sown), TagKind.Count)

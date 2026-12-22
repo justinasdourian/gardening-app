@@ -1,4 +1,4 @@
-package com.gardeningapp.ui.bed
+package com.gardeningapp.ui.yard
 
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect

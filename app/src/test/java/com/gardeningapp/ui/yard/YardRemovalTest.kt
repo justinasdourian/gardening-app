@@ -3,9 +3,11 @@ package com.gardeningapp.ui.yard
 import androidx.lifecycle.ViewModelStore
 import com.gardeningapp.MainDispatcherRule
 import com.gardeningapp.R
+import com.gardeningapp.clearAndAwait
 import com.gardeningapp.data.BedPlacement
 import com.gardeningapp.data.DatabaseTestBase
 import com.gardeningapp.data.GardenRepository
+import com.gardeningapp.data.SeedRepository
 import com.gardeningapp.data.YardCell
 import com.gardeningapp.data.plantFoot
 import java.time.Clock
@@ -45,12 +47,12 @@ class YardRemovalTest : DatabaseTestBase() {
         // The first-bed tip posts a message at a random moment, which these tests would read as the removal note.
         repo.markAddBedTipSeen()
         bedId = repo.addBed("Bed 1", rowCount = 4, columnCount = 4, placement = BedPlacement(0, 0))
-        viewModel = YardViewModel(repo, clock)
+        viewModel = YardViewModel(repo, SeedRepository(db, repo.crops, clock), clock)
         viewModels.put("yard", viewModel)
     }
 
     @After
-    fun clearViewModels() = viewModels.clear()
+    fun clearViewModels() = viewModels.clearAndAwait()
 
     private suspend fun awaitState(predicate: (YardUiState) -> Boolean): YardUiState =
         viewModel.uiState.first(predicate)
