@@ -250,6 +250,15 @@ class BedAreasTest {
     }
 
     @Test
+    fun `lift does not snap a planting that fits onto a corner neighbor`() {
+        val corner = listOf(BedArea(0, 0, 32, 32))
+
+        val lifted = BedAreas.lift(BedArea(0, 0, foot, foot), BedPoint(40, 40), bed, corner, reach = 48)
+
+        assertEquals(LiftedArea(BedArea(40, 40, foot, foot), fits = true), lifted)
+    }
+
+    @Test
     fun `lift has nowhere to put a planting wider than the bed`() {
         assertNull(BedAreas.lift(BedArea(0, 0, 500, 96), BedPoint(0, 0), bed, emptyList(), reach))
     }

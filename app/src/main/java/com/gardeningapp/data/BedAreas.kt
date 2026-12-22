@@ -75,8 +75,8 @@ object BedAreas {
 
     /**
      * A lifted planting at a new position: [area]'s size with its top-left corner at [at], held inside [bed] and
-     * pulled flush to an edge within [reach]. It never slides around [others], so it doesn't fit where it overlaps
-     * one. Null when [bed] is smaller than the planting.
+     * pulled flush to an edge within [reach], unless that would put a planting that fit onto another one. It never
+     * slides around [others], so it doesn't fit where it overlaps one. Null when [bed] is smaller than the planting.
      */
     fun lift(area: BedArea, at: BedPoint, bed: BedArea, others: List<BedArea>, reach: Int): LiftedArea? {
         if (area.width > bed.width || area.height > bed.height) return null
@@ -96,8 +96,17 @@ object BedAreas {
             edgeCandidates(bed.bottom, others, crossX, Axis.Y, leading = false),
             reach,
         ).coerceIn(bed.top, bed.bottom - area.height)
-        val lifted = BedArea(left, top, area.width, area.height)
-        return LiftedArea(lifted, fits = others.none { overlaps(it, lifted) })
+        val pulledArea = BedArea(left, top, area.width, area.height)
+        val heldArea = BedArea(
+            at.x.coerceIn(bed.left, bed.right - area.width),
+            at.y.coerceIn(bed.top, bed.bottom - area.height),
+            area.width,
+            area.height,
+        )
+        fun isOpen(spot: BedArea) = others.none { overlaps(it, spot) }
+        // Each side snaps on its own, so together they can reach a corner neighbor that neither one crossed.
+        val lifted = if (!isOpen(pulledArea) && isOpen(heldArea)) heldArea else pulledArea
+        return LiftedArea(lifted, fits = isOpen(lifted))
     }
 
     /** The first open place a [width] by [height] rectangle fits, in reading order on a 1-inch step. */
