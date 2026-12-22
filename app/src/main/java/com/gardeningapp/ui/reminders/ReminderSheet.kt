@@ -19,6 +19,8 @@ sealed interface ReminderSheet {
         val month: YearMonth,
         /** False while the likely days are offered first. */
         val isCalendarShown: Boolean,
+        /** Every reminder a group line finishes at once, [reminderId] first. Empty for one reminder. */
+        val groupIds: List<Long> = emptyList(),
     ) : ReminderSheet
 
     data class ConfirmDelete(val plantingId: Long, val reminderId: Long) : ReminderSheet

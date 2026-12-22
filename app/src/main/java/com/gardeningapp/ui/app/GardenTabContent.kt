@@ -14,12 +14,14 @@ fun GardenTabContent(
     onTabBarHiddenChange: (Boolean) -> Unit,
     onLoad: () -> Unit,
     welcomeStart: WelcomeStart,
+    onOpenTodo: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     YardRoute(
         onTabBarHiddenChange = onTabBarHiddenChange,
         onLoad = onLoad,
         welcomeStart = welcomeStart,
+        onOpenTodo = onOpenTodo,
         modifier = modifier,
     )
 }

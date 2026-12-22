@@ -31,9 +31,11 @@ fun WhenDoneSheet(
     callbacks: ReminderCallbacks,
     message: @Composable () -> Unit,
     modifier: Modifier = Modifier,
+    /** The first day that can be picked, which for a group is when the last of them went in. */
+    earliest: LocalDate = planting.plantedDate,
 ) {
     ReminderSheetFrame(
-        title = pickerTitle(picker.kind, reminder),
+        title = pickerTitle(picker.kind, reminder, picker.groupIds.size.coerceAtLeast(1)),
         subtitle = subtitle,
         onDismiss = callbacks.onDismiss,
         message = message,
@@ -47,11 +49,11 @@ fun WhenDoneSheet(
                 today = today,
                 onPick = callbacks.onPickDay,
                 onMonthChange = callbacks.onMonthChange,
-                earliest = planting.plantedDate.takeUnless { isAnyDay },
+                earliest = earliest.takeUnless { isAnyDay },
                 latest = today,
             )
         } else {
-            LikelyDays(planting, reminder, today, callbacks)
+            LikelyDays(planting, reminder, earliest, today, callbacks)
         }
         if (picker.kind != DayKind.Finish) {
             TextButton(onClick = callbacks.onMarkNotDone) { Text(stringResource(R.string.reminder_mark_not_done)) }
@@ -64,12 +66,13 @@ fun WhenDoneSheet(
 private fun ColumnScope.LikelyDays(
     planting: Planting,
     reminder: Reminder,
+    earliest: LocalDate,
     today: LocalDate,
     callbacks: ReminderCallbacks,
 ) {
     val due = ReminderSchedule.dueOn(reminder, planting, today)
     val isPlan = reminder.type == ReminderType.Plant
-    if (due != null && due < today && (isPlan || due >= planting.plantedDate)) {
+    if (due != null && due < today && (isPlan || due >= earliest)) {
         val note = if (isPlan) R.string.reminder_when_planned_day else R.string.reminder_when_reminder_day
         Day(dayDate(due, today), stringResource(note)) { callbacks.onPickDay(due) }
     }
@@ -88,11 +91,11 @@ private fun Day(label: String, note: String?, onClick: () -> Unit) {
 }
 
 @Composable
-private fun pickerTitle(kind: DayKind, reminder: Reminder?): String = when {
+private fun pickerTitle(kind: DayKind, reminder: Reminder?, count: Int): String = when {
     kind == DayKind.HarvestStart || reminder?.type == ReminderType.Harvest ->
         stringResource(R.string.reminder_when_harvest)
 
-    reminder?.type == ReminderType.Plant -> pluralStringResource(R.plurals.reminder_when_planted, 1)
+    reminder?.type == ReminderType.Plant -> pluralStringResource(R.plurals.reminder_when_planted, count)
 
     kind == DayKind.Correct && reminder?.everyDays != null -> stringResource(R.string.reminder_when_last_done)
 

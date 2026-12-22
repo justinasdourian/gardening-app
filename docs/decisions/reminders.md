@@ -2,6 +2,15 @@
 
 Harvest dates, reminders and notifications. Newest first. The design is in the [tech spec](../in-progress/harvest-reminders/tech-spec.md). Other areas: [decisions index](README.md).
 
+## 2026-12-22: To do and the garden bar
+
+- **To do has its own view model** with its own reminder and planting editors, so its sheets open over To do. Rejected: sharing the map's, which would tie the two tabs' open sheets and messages together.
+- **The list and calendar are worked out in `ui/todo/TodoSections.kt`**, plain functions of the plantings, reminders and today, which the garden bar uses too.
+- **A group line needs 2 plantings**, not 2 reminders, so two of one planting's own reminders stay apart.
+- **A late group asks its day once**, and the earliest day offered is when the last of its plantings went in.
+- **A group marked planted asks nothing afterwards**, as in the design. One marked planted alone still asks "How much is left?".
+- **The Settings cog comes with the Settings screen**, rather than a button that does nothing until then.
+
 ## 2026-12-22: Planting tray and reminder sheets
 
 - **Undo restores only the planting fields the action changed**, and refuses once the planting has been cleared. Rejected: writing back the old row, which could bring a cleared crop back.

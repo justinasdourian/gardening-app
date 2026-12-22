@@ -30,6 +30,8 @@ fun PlantingSheets(
     message: @Composable () -> Unit,
     modifier: Modifier = Modifier,
     onFormTopChange: (Float) -> Unit = {},
+    /** Keeps each screen's Add a packet view models apart. */
+    packetKeyBase: Int = NEW_PACKET_KEY_BASE,
 ) {
     when (overlay) {
         PlantingOverlay.None -> Unit
@@ -75,7 +77,7 @@ fun PlantingSheets(
 
         is PlantingOverlay.NewPacket -> PacketFormRoute(
             initialCrop = overlay.form.cropName,
-            formKey = NEW_PACKET_KEY_BASE + overlay.openCount,
+            formKey = packetKeyBase + overlay.openCount,
             onClose = callbacks.onNewPacketClose,
             onSave = { saved -> saved.id?.let(callbacks.onNewPacketSaved) ?: callbacks.onNewPacketClose() },
             onSaveAndAddAnother = {},

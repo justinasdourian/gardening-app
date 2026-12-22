@@ -56,6 +56,14 @@ fun everyText(days: Int): String = if (days % DAYS_IN_WEEK == 0) {
     pluralStringResource(R.plurals.reminder_every_n_days, days, days)
 }
 
+/** [everyText] as it reads inside a line: "every 2 weeks". */
+@Composable
+fun everyInline(days: Int): String = if (days % DAYS_IN_WEEK == 0) {
+    pluralStringResource(R.plurals.reminder_every_n_weeks_inline, days / DAYS_IN_WEEK, days / DAYS_IN_WEEK)
+} else {
+    pluralStringResource(R.plurals.reminder_every_n_days_inline, days, days)
+}
+
 /** What a planting's list says about when a reminder falls. A planned crop shows timing, not dates. */
 @Composable
 fun rowWhen(row: ReminderRow, planting: Planting, today: LocalDate): String {

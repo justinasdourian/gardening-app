@@ -2,6 +2,7 @@ package com.gardeningapp.ui.reminders
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.gardeningapp.R
 import com.gardeningapp.data.Bed
@@ -30,7 +31,20 @@ fun ReminderOverlay(
     }
     val planting = plantingById(plantingId) ?: return
     val bedName = bedById(planting.bedId)?.name.orEmpty()
-    val subtitle = stringResource(R.string.todo_row_place, planting.displayName, bedName)
+    var subtitle = stringResource(R.string.todo_row_place, planting.displayName, bedName)
+    // A group line's day is asked once, for all of them.
+    val group = (sheet as? ReminderSheet.PickDay)?.groupIds.orEmpty()
+    var earliest = planting.plantedDate
+    if (group.isNotEmpty()) {
+        val first = book.byId(group.first()) ?: return
+        subtitle = pluralStringResource(
+            R.plurals.todo_group_title_custom,
+            group.size,
+            reminderTitle(first),
+            group.size,
+        )
+        earliest = group.mapNotNull { id -> book.byId(id)?.let { plantingById(it.plantingId)?.plantedDate } }.max()
+    }
     when (sheet) {
         ReminderSheet.None -> Unit
 
@@ -44,6 +58,7 @@ fun ReminderOverlay(
             reminder = sheet.reminderId?.let(book::byId),
             subtitle = subtitle,
             today = today,
+            earliest = earliest,
             callbacks = callbacks,
             message = message,
             modifier = modifier,

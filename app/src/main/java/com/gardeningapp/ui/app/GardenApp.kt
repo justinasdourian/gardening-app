@@ -31,7 +31,8 @@ import com.gardeningapp.ui.theme.GardenTheme
 /**
  * The app shell: the selected tab's screen over the tab bar. A tab that is switched away from keeps its saved
  * state, such as the map's zoom. [garden] reports through its argument whether the bar should be out of its
- * way, and [history] is told how often its tab was pressed and can ask to edit a packet on the Seeds tab.
+ * way, and can ask for the To do tab. [todo] can ask for the map. [history] is told how often its tab was pressed and
+ * can ask to edit a packet on the Seeds tab.
  * See "App shell and tabs" in docs/decisions/screens.md.
  */
 @Composable
@@ -41,7 +42,8 @@ fun GardenApp(
         requestedEditId: Long?,
         onRequestClear: () -> Unit,
     ) -> Unit,
-    garden: @Composable (onTabBarHiddenChange: (Boolean) -> Unit) -> Unit,
+    garden: @Composable (onTabBarHiddenChange: (Boolean) -> Unit, onOpenTodo: () -> Unit) -> Unit,
+    todo: @Composable (onGoToGarden: () -> Unit) -> Unit,
     history: @Composable (tabTaps: Int, onEditPacket: (packetId: Long) -> Unit) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -75,7 +77,9 @@ fun GardenApp(
                 when (tab) {
                     GardenTab.Seeds -> seeds({ isHiddenBySeeds = it }, requestedEditId) { requestedEditId = null }
 
-                    GardenTab.Garden -> garden { isHiddenByGarden = it }
+                    GardenTab.Garden -> garden({ isHiddenByGarden = it }) { tab = GardenTab.Todo }
+
+                    GardenTab.Todo -> todo { tab = GardenTab.Garden }
 
                     GardenTab.History -> history(historyTabTaps) {
                         requestedEditId = it
@@ -103,6 +107,9 @@ private fun GardenTabBar(selected: GardenTab, onSelect: (GardenTab) -> Unit) {
                             text = stringResource(tab.labelRes),
                             style = MaterialTheme.typography.bodySmall,
                             fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
+                            // Four labels share the width, so none may break mid-word at large text.
+                            maxLines = 1,
+                            softWrap = false,
                         )
                     },
                     colors = NavigationBarItemDefaults.colors(
@@ -122,6 +129,11 @@ private fun GardenTabBar(selected: GardenTab, onSelect: (GardenTab) -> Unit) {
 @Composable
 private fun GardenAppPreview() {
     GardenTheme {
-        GardenApp(seeds = { _, _, _ -> Text("Seeds") }, garden = { Text("Map") }, history = { _, _ -> Text("History") })
+        GardenApp(
+            seeds = { _, _, _ -> Text("Seeds") },
+            garden = { _, _ -> Text("Map") },
+            todo = { Text("To do") },
+            history = { _, _ -> Text("History") },
+        )
     }
 }

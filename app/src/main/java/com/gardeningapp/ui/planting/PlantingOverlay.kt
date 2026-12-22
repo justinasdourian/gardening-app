@@ -33,6 +33,8 @@ sealed interface PlantingOverlay {
         /** The dialog was opened on a planned planting, so confirming cancels the plan rather than clearing it. */
         val isCancelingPlan: Boolean = false,
         @StringRes val errorRes: Int? = null,
+        /** False when she asked from a To do line, so keeping the plan just closes. */
+        val returnsToDetails: Boolean = true,
     ) : PlantingOverlay
 
     /**

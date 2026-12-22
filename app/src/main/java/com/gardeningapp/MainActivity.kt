@@ -21,6 +21,7 @@ import com.gardeningapp.ui.app.GardenTabContent
 import com.gardeningapp.ui.history.HistoryRoute
 import com.gardeningapp.ui.seeds.SeedsRoute
 import com.gardeningapp.ui.theme.GardenTheme
+import com.gardeningapp.ui.todo.TodoRoute
 import com.gardeningapp.ui.yard.WelcomeStart
 
 class MainActivity : ComponentActivity() {
@@ -77,13 +78,15 @@ class MainActivity : ComponentActivity() {
                             onRequestClear = onRequestClear,
                         )
                     },
-                    garden = { onTabBarHiddenChange ->
+                    garden = { onTabBarHiddenChange, onOpenTodo ->
                         GardenTabContent(
                             onTabBarHiddenChange = onTabBarHiddenChange,
                             onLoad = { isYardLoaded = true },
                             welcomeStart = welcomeStart,
+                            onOpenTodo = onOpenTodo,
                         )
                     },
+                    todo = { onGoToGarden -> TodoRoute(onGoToGarden) },
                     history = { tabTaps, onEditPacket -> HistoryRoute(tabTaps, onEditPacket) },
                 )
             }

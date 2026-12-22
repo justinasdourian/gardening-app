@@ -17,8 +17,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLocale
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -43,10 +45,14 @@ import java.util.Locale
 private val DayHeight = 44.dp
 private val TodayRing = 2.dp
 private const val DAYS_IN_WEEK = 7
+private const val LATER_ALPHA = 0.5f
+private val MarkIconSize = 14.dp
+private val MarksHeight = 32.dp
 
 /**
  * One month of days, with arrows to the others. Weeks start on the phone's first day. Days outside [earliest] to
- * [latest] can't be picked.
+ * [latest] can't be picked. With [marks], each day also shows what falls on it: the first crop's drawing and how many
+ * more there are.
  */
 @Composable
 fun MonthCalendar(
@@ -58,6 +64,7 @@ fun MonthCalendar(
     modifier: Modifier = Modifier,
     earliest: LocalDate? = null,
     latest: LocalDate? = null,
+    marks: Map<LocalDate, List<CalendarMark>>? = null,
 ) {
     val locale = LocalLocale.current.platformLocale
     val firstDay = WeekFields.of(locale).firstDayOfWeek
@@ -78,6 +85,7 @@ fun MonthCalendar(
                                 isToday = day == today,
                                 isEnabled = (earliest == null || day >= earliest) && (latest == null || day <= latest),
                                 onPick = onPick,
+                                marks = marks?.let { it[day].orEmpty() },
                             )
                         }
                     }
@@ -135,15 +143,22 @@ private fun Day(
     isToday: Boolean,
     isEnabled: Boolean,
     onPick: (LocalDate) -> Unit,
+    marks: List<CalendarMark>?,
 ) {
     val colors = MaterialTheme.colorScheme
     val date = day.toDayDate(withYear = false)
-    val description = if (isToday) stringResource(R.string.a11y_todo_day_today, date) else date
+    val named = if (isToday) stringResource(R.string.a11y_todo_day_today, date) else date
+    val description = when {
+        marks == null -> named
+        marks.isEmpty() -> stringResource(R.string.a11y_todo_day_none, named)
+        else -> pluralStringResource(R.plurals.a11y_todo_day_reminders, marks.size, named, marks.size)
+    }
+    val shape = if (marks == null) CircleShape else MaterialTheme.shapes.medium
     val base = Modifier
         .heightIn(min = DayHeight)
         .fillMaxWidth()
-        .background(if (isSelected) colors.primary else Color.Transparent, CircleShape)
-        .border(TodayRing, if (isToday && !isSelected) colors.secondary else Color.Transparent, CircleShape)
+        .background(if (isSelected) colors.primary else Color.Transparent, shape)
+        .border(TodayRing, if (isToday && !isSelected) colors.secondary else Color.Transparent, shape)
     Box(
         modifier = base.clickable(enabled = isEnabled) { onPick(day) }.clearAndSetSemantics {
             contentDescription = description
@@ -159,16 +174,44 @@ private fun Day(
         },
         contentAlignment = Alignment.Center,
     ) {
-        Text(
-            text = day.dayOfMonth.toString(),
-            modifier = Modifier.padding(vertical = Spacing.ExtraSmall),
-            style = MaterialTheme.typography.bodyLarge,
-            color = when {
-                isSelected -> colors.onPrimary
-                isEnabled -> colors.onSurface
-                else -> colors.outline
-            },
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(
+                text = day.dayOfMonth.toString(),
+                modifier = Modifier.padding(vertical = if (marks == null) Spacing.ExtraSmall else 0.dp),
+                style = MaterialTheme.typography.bodyLarge,
+                color = when {
+                    isSelected -> colors.onPrimary
+                    isEnabled -> colors.onSurface
+                    else -> colors.outline
+                },
+            )
+            if (marks != null) Marks(marks, isSelected)
+        }
+    }
+}
+
+/** Keeps its height on a day with nothing, so the weeks stay even. */
+@Composable
+private fun Marks(marks: List<CalendarMark>, isSelected: Boolean) {
+    val colors = MaterialTheme.colorScheme
+    Column(
+        modifier = Modifier.heightIn(min = MarksHeight),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        val first = marks.firstOrNull() ?: return@Column
+        CropIcon(
+            cropName = first.cropName,
+            isPlanned = first.isPlanned,
+            size = MarkIconSize,
+            modifier = Modifier.alpha(if (first.isLater) LATER_ALPHA else 1f),
         )
+        if (marks.size > 1) {
+            Text(
+                text = "+${marks.size - 1}",
+                style = MaterialTheme.typography.labelMedium,
+                color = if (isSelected) colors.onPrimary else colors.onSurfaceVariant,
+            )
+        }
     }
 }
 

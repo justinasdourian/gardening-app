@@ -37,7 +37,7 @@ class GardenAppTest {
                         }
                         Text("Packets", modifier = Modifier.clickable { onTabBarHiddenChange(true) })
                     },
-                    garden = { onTabBarHiddenChange ->
+                    garden = { onTabBarHiddenChange, onOpenTodo ->
                         val taps = rememberSaveable { mutableIntStateOf(0) }
                         Text(
                             text = "Map ${taps.intValue}",
@@ -46,6 +46,9 @@ class GardenAppTest {
                                 onTabBarHiddenChange(isBarHidden)
                             },
                         )
+                    },
+                    todo = { onGoToGarden ->
+                        Text("Reminders", modifier = Modifier.clickable(onClick = onGoToGarden))
                     },
                     history = { _, onEditPacket ->
                         Text("Past crops", modifier = Modifier.clickable { onEditPacket(7) })
@@ -82,7 +85,7 @@ class GardenAppTest {
 
         composeRule.onNodeWithText("Map 0").assertIsDisplayed()
         val labels = GardenTab.entries.map { it.name }
-        assertEquals(listOf("Seeds", "Garden", "History"), labels)
+        assertEquals(listOf("Seeds", "Garden", "Todo", "History"), labels)
     }
 
     @Test
@@ -106,5 +109,15 @@ class GardenAppTest {
         composeRule.onNodeWithText("Garden").performClick()
         composeRule.onNodeWithText("Seeds").performClick()
         assertEquals(listOf(7L), requests)
+    }
+
+    @Test
+    fun `the To do tab opens from the bar of tabs and can send her to the garden`() {
+        show()
+
+        composeRule.onNodeWithText("To do").performClick()
+        composeRule.onNodeWithText("Reminders").performClick()
+
+        composeRule.onNodeWithText("Map 0").assertIsDisplayed()
     }
 }
