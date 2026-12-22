@@ -3,6 +3,7 @@ package com.gardeningapp.ui.components
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.KeyboardActionHandler
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
@@ -48,6 +49,8 @@ fun LabeledTextField(
     trailingIcon: (@Composable () -> Unit)? = null,
     interactionSource: MutableInteractionSource? = null,
     lineLimits: TextFieldLineLimits = TextFieldLineLimits.SingleLine,
+    /** Runs on the keyboard's action key, before what the key does by itself. */
+    onDone: (() -> Unit)? = null,
 ) {
     // Only the state-based field takes a label position, so mirror the hoisted value into it.
     val state = rememberTextFieldState(value)
@@ -94,6 +97,12 @@ fun LabeledTextField(
         keyboardOptions = keyboardOptions,
         lineLimits = lineLimits,
         interactionSource = interactionSource,
+        onKeyboardAction = onDone?.let { done ->
+            KeyboardActionHandler { performDefaultAction ->
+                done()
+                performDefaultAction()
+            }
+        },
     )
 }
 

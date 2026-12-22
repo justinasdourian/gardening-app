@@ -9,18 +9,26 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.gardeningapp.notifications.PlantingLink
 import com.gardeningapp.ui.planting.PlantingCallbacks
+import com.gardeningapp.ui.prompt.NotificationPromptRoute
+import com.gardeningapp.ui.reminders.ReminderCallbacks
 
 /**
  * The Garden tab's map, wired to its view model. [onTabBarHiddenChange] says when a tray for a bed or a planting is
  * open, and [onLoad] that the yard has been read from the database. [welcomeStart] says when the first-launch welcome
- * plays.
+ * plays, [onOpenTodo] is a tap on the next reminder's bar and [onOpenSettings] on the cog. [link] is a planting a
+ * notification asked for, reported through [onLinkOpen] once opened.
  */
 @Composable
 fun YardRoute(
     onTabBarHiddenChange: (Boolean) -> Unit,
     onLoad: () -> Unit,
     welcomeStart: WelcomeStart,
+    onOpenTodo: () -> Unit,
+    onOpenSettings: () -> Unit,
+    link: PlantingLink?,
+    onLinkOpen: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: YardViewModel = viewModel(factory = YardViewModel.Factory),
 ) {
@@ -33,6 +41,13 @@ fun YardRoute(
     LifecycleResumeEffect(viewModel) {
         viewModel.refreshToday()
         onPauseOrDispose {}
+    }
+    val currentOnLinkOpen by rememberUpdatedState(onLinkOpen)
+    LaunchedEffect(link) {
+        if (link != null) {
+            viewModel.open(link)
+            currentOnLinkOpen()
+        }
     }
     val overlayCallbacks = remember(viewModel) {
         YardOverlayCallbacks(
@@ -62,17 +77,27 @@ fun YardRoute(
         )
     }
     val plantingCallbacks = remember(viewModel) { plantingMapCallbacks(viewModel) }
-    val sheetCallbacks = remember(viewModel) { plantingSheetCallbacks(viewModel) }
+    val sheetCallbacks = remember(viewModel) {
+        PlantingCallbacks.of(viewModel.editor, onClearClick = viewModel.selection::startClearing)
+    }
+    val reminderCallbacks = remember(viewModel) {
+        ReminderCallbacks.of(viewModel.reminders, onCancelPlan = viewModel.editor::startCancelingPlan)
+    }
     YardScreen(
         state = state,
-        onMessageDismiss = viewModel::dismissMessage,
+        onMessageDismiss = viewModel.reminders::dismissMessage,
+        onUndo = viewModel.reminders::undo,
         editCallbacks = editCallbacks,
         plantingCallbacks = plantingCallbacks,
         overlayCallbacks = overlayCallbacks,
         sheetCallbacks = sheetCallbacks,
+        reminderCallbacks = reminderCallbacks,
         modifier = modifier,
         welcomeStart = welcomeStart,
+        onOpenTodo = onOpenTodo,
+        onOpenSettings = onOpenSettings,
     )
+    NotificationPromptRoute(isDue = state.isAskDue)
 }
 
 private fun plantingMapCallbacks(viewModel: YardViewModel) = PlantingMapCallbacks(
@@ -91,32 +116,3 @@ private fun plantingMapCallbacks(viewModel: YardViewModel) = PlantingMapCallback
     onDetailsClick = viewModel.selection::showDetails,
     onClearClick = viewModel.selection::startClearing,
 )
-
-private fun plantingSheetCallbacks(viewModel: YardViewModel): PlantingCallbacks {
-    val editor = viewModel.editor
-    return PlantingCallbacks(
-        onDismiss = editor::dismiss,
-        onEditClick = editor::startEditing,
-        onClearClick = viewModel.selection::startClearing,
-        onNotesClick = editor::startEditingNotes,
-        onCropNameChange = editor::updateCropName,
-        onVarietyChange = editor::updateVariety,
-        onSowingChange = editor::updateSowing,
-        onPlantCountChange = editor::updatePlantCount,
-        onPlantedDateChange = editor::updatePlantedDate,
-        onNotesChange = editor::updateFormNotes,
-        onPacketPick = editor::pickPacket,
-        onNewPacketClick = editor::startNewPacket,
-        onNewPacketClose = editor::closeNewPacket,
-        onNewPacketSaved = editor::addNewPacket,
-        onFormCancel = editor::cancelForm,
-        onSave = editor::save,
-        onRemovedDateChange = editor::updateRemovedDate,
-        onClearNotesChange = editor::updateClearNotes,
-        onClearNotesLeave = editor::saveClearNotes,
-        onClearCancel = editor::cancelClearing,
-        onClearConfirm = editor::confirmClear,
-        onAmountLeftChange = editor::updateAmountLeft,
-        onAmountLeftSave = editor::saveAmountLeft,
-    )
-}

@@ -10,6 +10,7 @@ import com.gardeningapp.data.DayRange
 import com.gardeningapp.data.GardenRepository
 import com.gardeningapp.data.GrowingInfo
 import com.gardeningapp.data.PacketDraft
+import com.gardeningapp.data.ReminderRepository
 import com.gardeningapp.data.SeedAmount
 import com.gardeningapp.data.SeedRepository
 import com.gardeningapp.data.Sowing
@@ -58,7 +59,7 @@ class YardSeedsTest : DatabaseTestBase() {
         sungold = seeds.addPacket(draft("Sungold", seedCount = 30))
         cherokee = seeds.addPacket(draft("Cherokee Purple"))
         seeds.addPacket(draft("Old Stock", amount = SeedAmount.Empty))
-        viewModel = YardViewModel(repo, seeds, clock)
+        viewModel = YardViewModel(repo, seeds, ReminderRepository(db), clock)
         viewModels.put("yard", viewModel)
         viewModel.uiState.first { it.bedById(bedId) != null }
     }

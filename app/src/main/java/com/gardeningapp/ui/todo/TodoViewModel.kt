@@ -1,0 +1,188 @@
+package com.gardeningapp.ui.todo
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import com.gardeningapp.GardenApplication
+import com.gardeningapp.data.GardenRepository
+import com.gardeningapp.data.ReminderRepository
+import com.gardeningapp.data.ReminderSchedule
+import com.gardeningapp.data.SeedRepository
+import com.gardeningapp.ui.components.CalendarMark
+import com.gardeningapp.ui.components.Message
+import com.gardeningapp.ui.planting.PlantingEditor
+import com.gardeningapp.ui.planting.PlantingOverlay
+import com.gardeningapp.ui.planting.displayName
+import com.gardeningapp.ui.reminders.ReminderBook
+import com.gardeningapp.ui.reminders.ReminderEditor
+import com.gardeningapp.ui.reminders.ReminderSheet
+import java.time.Clock
+import java.time.DayOfWeek
+import java.time.LocalDate
+import java.time.YearMonth
+import java.time.temporal.WeekFields
+import java.util.Locale
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
+
+/** [firstDayOfWeek] is where the phone's week starts, for "This week". */
+class TodoViewModel(
+    repository: GardenRepository,
+    seeds: SeedRepository,
+    reminderRepository: ReminderRepository,
+    private val clock: Clock,
+    private val firstDayOfWeek: DayOfWeek,
+) : ViewModel() {
+    private val today = MutableStateFlow(LocalDate.now(clock))
+    private val selection = MutableStateFlow(Selection(month = YearMonth.from(today.value), day = today.value))
+    private val message = MutableStateFlow<Message?>(null)
+    private val plantingOverlay = MutableStateFlow<PlantingOverlay>(PlantingOverlay.None)
+    private val reminderSheet = MutableStateFlow<ReminderSheet>(ReminderSheet.None)
+
+    /** The planting sheets, opened from a line. */
+    val editor = PlantingEditor(
+        repository = repository,
+        seeds = seeds,
+        scope = viewModelScope,
+        overlay = plantingOverlay,
+        message = message,
+        reminders = reminderRepository,
+        today = { LocalDate.now(clock) },
+        plantingAt = { uiState.value.plantingById(it) },
+        // Planting starts on the map, never here.
+        onPlanted = {},
+    )
+
+    /** Finishing, editing and deleting reminders. */
+    val reminders = ReminderEditor(
+        reminders = reminderRepository,
+        scope = viewModelScope,
+        sheet = reminderSheet,
+        message = message,
+        today = { LocalDate.now(clock) },
+        book = { uiState.value.reminderBook },
+        plantingAt = { uiState.value.plantingById(it) },
+        onPlanted = { editor.followUpPlanted(it) },
+    )
+
+    private val garden = combine(
+        repository.observeYard(),
+        repository.observeYardPlantings(),
+        seeds.observePackets().map { list -> list.associateBy { it.id } },
+        combine(
+            reminderRepository.observeReminders(),
+            reminderRepository.settings.observeUsual(),
+            reminderRepository.settings.observeSaved(),
+        ) { reminders, usual, saved -> ReminderBook(reminders.groupBy { it.plantingId }, usual, saved) },
+        today,
+    ) { beds, plantings, packets, book, today ->
+        TodoUiState(
+            isLoaded = true,
+            today = today,
+            hasPlantings = plantings.isNotEmpty(),
+            plantings = plantings,
+            beds = beds,
+            packets = packets,
+            reminderBook = book,
+        )
+    }
+
+    val uiState: StateFlow<TodoUiState> = combine(
+        garden,
+        selection,
+        message,
+        plantingOverlay,
+        reminderSheet,
+    ) { state, selection, message, overlay, sheet ->
+        state.listed(selection).copy(message = message, plantingOverlay = overlay, reminderSheet = sheet)
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, TodoUiState(today = today.value))
+
+    /** Re-reads the date, so sections stay right past midnight. */
+    fun refreshToday() {
+        val now = LocalDate.now(clock)
+        // A calendar left on today follows it.
+        selection.update { if (it.day == today.value) it.copy(day = now, month = YearMonth.from(now)) else it }
+        today.value = now
+    }
+
+    fun show(view: TodoView) = selection.update { it.copy(view = view, openKey = null, unticked = emptySet()) }
+
+    fun showMonth(month: YearMonth) = selection.update { it.copy(month = month) }
+
+    fun showDay(day: LocalDate) = selection.update { it.copy(day = day, openKey = null, unticked = emptySet()) }
+
+    /** Opens a line's actions, or closes them. */
+    fun toggle(key: String) = selection.update {
+        it.copy(openKey = key.takeIf { new -> new != it.openKey }, unticked = emptySet())
+    }
+
+    fun tick(reminderId: Long) = selection.update {
+        val unticked = if (reminderId in it.unticked) it.unticked - reminderId else it.unticked + reminderId
+        it.copy(unticked = unticked)
+    }
+
+    /** Marks the ticked reminders of the open group line done. */
+    fun finishGroup(line: TodoLine) {
+        val unticked = selection.value.unticked
+        reminders.finishAll(line.entries.map { it.reminder.id }.filterNot { it in unticked })
+    }
+
+    fun cancelPlan(plantingId: Long) = editor.startCancelingPlan(plantingId, returnsToDetails = false)
+
+    private fun TodoUiState.listed(selection: Selection): TodoUiState {
+        val bedNames = beds.associate { it.id to it.name }
+        val entries = listedEntries(plantings, bedNames, reminderBook, today)
+        val byDay = calendarEntries(entries, selection.month)
+        return copy(
+            view = selection.view,
+            sections = todoSections(entries, today, firstDayOfWeek),
+            undated = undatedHarvests(),
+            month = selection.month,
+            day = selection.day,
+            marks = byDay.mapValues { (_, onDay) -> onDay.map { it.toMark() } },
+            dayLines = todoLines(byDay[selection.day].orEmpty()),
+            openKey = selection.openKey,
+            unticked = selection.unticked,
+        )
+    }
+
+    private fun TodoUiState.undatedHarvests(): List<UndatedHarvest> = plantings.sortedBy { it.id }.flatMap { planting ->
+        reminderBook.of(planting.id)
+            .filter { ReminderSchedule.needsHarvestDate(it, planting, reminderBook.usual) }
+            .map { UndatedHarvest(it.id, planting.displayName) }
+    }
+
+    private fun TodoEntry.toMark() = CalendarMark(planting.cropName, planting.isPlanned, isLater)
+
+    /** What she is looking at, which the database knows nothing about. */
+    private data class Selection(
+        val month: YearMonth,
+        val day: LocalDate,
+        val view: TodoView = TodoView.List,
+        val openKey: String? = null,
+        val unticked: Set<Long> = emptySet(),
+    )
+
+    companion object {
+        val Factory: ViewModelProvider.Factory = viewModelFactory {
+            initializer {
+                val app = checkNotNull(this[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY])
+                val garden = app as GardenApplication
+                TodoViewModel(
+                    repository = garden.repository,
+                    seeds = garden.seeds,
+                    reminderRepository = garden.reminders,
+                    clock = Clock.systemDefaultZone(),
+                    firstDayOfWeek = WeekFields.of(Locale.getDefault()).firstDayOfWeek,
+                )
+            }
+        }
+    }
+}

@@ -8,17 +8,14 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.gardeningapp.GardenApplication
 import com.gardeningapp.data.PacketPlantedFromException
 import com.gardeningapp.data.SeedRepository
-import java.time.Clock
-import java.time.LocalDate
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-class PacketSheetViewModel(private val seeds: SeedRepository, private val packetId: Long, private val clock: Clock) :
-    ViewModel() {
-    val uiState: StateFlow<PacketSheetUiState> = seeds.observePacketDetails(packetId, LocalDate.now(clock))
+class PacketSheetViewModel(private val seeds: SeedRepository, private val packetId: Long) : ViewModel() {
+    val uiState: StateFlow<PacketSheetUiState> = seeds.observePacketDetails(packetId)
         .map { PacketSheetUiState(details = it, isLoaded = true) }
         .stateIn(viewModelScope, SharingStarted.Eagerly, PacketSheetUiState())
 
@@ -26,7 +23,7 @@ class PacketSheetViewModel(private val seeds: SeedRepository, private val packet
     fun delete() {
         viewModelScope.launch {
             try {
-                seeds.deletePacket(packetId, LocalDate.now(clock))
+                seeds.deletePacket(packetId)
             } catch (_: PacketPlantedFromException) {
                 // The sheet only offers Delete when nothing was planted, so this is a stale tap after planting.
             }
@@ -37,7 +34,7 @@ class PacketSheetViewModel(private val seeds: SeedRepository, private val packet
         fun factory(packetId: Long): ViewModelProvider.Factory = viewModelFactory {
             initializer {
                 val app = checkNotNull(this[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY])
-                PacketSheetViewModel((app as GardenApplication).seeds, packetId, Clock.systemDefaultZone())
+                PacketSheetViewModel((app as GardenApplication).seeds, packetId)
             }
         }
     }

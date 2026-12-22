@@ -18,6 +18,9 @@ private const val UNITS_PER_INCH = 8
 val BedArea.inches: Pair<Int, Int>
     get() = (width / UNITS_PER_INCH.toFloat()).roundToInt() to (height / UNITS_PER_INCH.toFloat()).roundToInt()
 
+/** The variety then the crop, exactly as typed: "Nantes Carrot". */
+val Planting.displayName: String get() = listOfNotNull(variety, cropName).joinToString(" ")
+
 /** "28 × 44 in", the area's size, width first. */
 @Composable
 fun areaSizeText(area: BedArea): String {
@@ -29,7 +32,7 @@ fun areaSizeText(area: BedArea): String {
 @Composable
 fun plantingDateLine(planting: Planting, today: LocalDate): String {
     val date = planting.plantedDate.toShortDate(withYear = planting.plantedDate.year != today.year)
-    val isPlanned = planting.isPlanned(today)
+    val isPlanned = planting.isPlanned
     if (planting.sowing == Sowing.Sown) {
         return stringResource(if (isPlanned) R.string.tray_sow_planned else R.string.tray_sown_on, date)
     }

@@ -5,8 +5,6 @@ import com.gardeningapp.data.Planting
 import com.gardeningapp.data.Sowing
 import java.time.LocalDate
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
-import kotlin.test.assertTrue
 import org.junit.Test
 
 class PlantingDisplayTest {
@@ -27,13 +25,6 @@ class PlantingDisplayTest {
         isCanceled = false,
         seedPacketId = null,
     )
-
-    @Test
-    fun `only plantings dated after today are planned`() {
-        assertFalse(planting(today.minusDays(3)).isPlanned(today))
-        assertFalse(planting(today).isPlanned(today))
-        assertTrue(planting(today.plusDays(1)).isPlanned(today))
-    }
 
     @Test
     fun `days between counts whole calendar days in either direction`() {

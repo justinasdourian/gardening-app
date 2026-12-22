@@ -9,11 +9,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import com.gardeningapp.R
-import com.gardeningapp.data.Planting
-import com.gardeningapp.ui.components.toDisplayString
 import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.theme.Spacing
 
@@ -23,7 +22,9 @@ import com.gardeningapp.ui.theme.Spacing
  */
 @Composable
 fun CancelPlanDialog(
-    planting: Planting,
+    name: String,
+    bedName: String,
+    reminderCount: Int,
     @StringRes errorRes: Int?,
     onConfirm: () -> Unit,
     onCancel: () -> Unit,
@@ -36,14 +37,7 @@ fun CancelPlanDialog(
         title = { Text(stringResource(R.string.cancel_plan_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(Spacing.Large)) {
-                Text(
-                    text = stringResource(
-                        R.string.cancel_plan_body,
-                        planting.cropName.lowercase(),
-                        planting.plantedDate.toDisplayString(),
-                    ),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                Text(text = body(name, bedName, reminderCount), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 errorRes?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.error) }
             }
         },
@@ -58,10 +52,17 @@ fun CancelPlanDialog(
     )
 }
 
+@Composable
+private fun body(name: String, bedName: String, reminderCount: Int): String = if (reminderCount == 0) {
+    stringResource(R.string.cancel_plan_body_none, name, bedName)
+} else {
+    pluralStringResource(R.plurals.cancel_plan_body_reminders, reminderCount, name, bedName, reminderCount)
+}
+
 @Preview
 @Composable
 private fun CancelPlanDialogPreview() {
     GardenTheme {
-        CancelPlanDialog(planting = PlantingPreviewData.peas, errorRes = null, onConfirm = {}, onCancel = {})
+        CancelPlanDialog("Sugar Snap Pea", "Bed 2", reminderCount = 2, errorRes = null, onConfirm = {}, onCancel = {})
     }
 }

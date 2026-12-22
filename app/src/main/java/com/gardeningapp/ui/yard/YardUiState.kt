@@ -3,8 +3,10 @@ package com.gardeningapp.ui.yard
 import com.gardeningapp.data.Bed
 import com.gardeningapp.data.Planting
 import com.gardeningapp.data.SeedPacket
+import com.gardeningapp.ui.components.Message
 import com.gardeningapp.ui.planting.PlantingOverlay
-import com.gardeningapp.ui.planting.isPlanned
+import com.gardeningapp.ui.reminders.ReminderBook
+import com.gardeningapp.ui.reminders.ReminderSheet
 import java.time.LocalDate
 
 data class YardUiState(
@@ -18,12 +20,27 @@ data class YardUiState(
     val today: LocalDate,
     val overlay: Overlay = Overlay.None,
     val mode: YardMode = YardMode.Garden,
-    val message: YardMessage? = null,
+    val message: Message? = null,
     /** Every seed packet by id, for what a planting's packet says about growing it. */
     val packets: Map<Long, SeedPacket> = emptyMap(),
     /** The planting sheet or dialog over the map. */
     val plantingOverlay: PlantingOverlay = PlantingOverlay.None,
+    /** Every planting's reminders, her usual timing and her list. */
+    val reminderBook: ReminderBook = ReminderBook(),
+    /** The reminder sheet or dialog on top of everything. */
+    val reminderSheet: ReminderSheet = ReminderSheet.None,
+    /** A planting was just saved and nothing is open over the map, so she may be asked about notifications. */
+    val isAskDue: Boolean = false,
 ) {
+    /** True while a sheet holds something she may be typing, which opening anything else would lose. */
+    val hasOpenForm: Boolean
+        get() = plantingOverlay is PlantingOverlay.Form ||
+            plantingOverlay is PlantingOverlay.NewPacket ||
+            plantingOverlay is PlantingOverlay.Clear ||
+            plantingOverlay is PlantingOverlay.Notes ||
+            reminderSheet is ReminderSheet.Add ||
+            reminderSheet is ReminderSheet.Edit
+
     /** The bed whose edit tray is open, if any. */
     val editingBed: Bed?
         get() = (mode as? YardMode.Editing)?.let { editing -> beds.firstOrNull { it.id == editing.bedId } }
@@ -65,12 +82,12 @@ data class YardUiState(
     /** Plantings in [bed], and how many of those are planned, for the edit tray. */
     fun countsFor(bed: Bed): BedCounts {
         val inBed = plantings[bed.id].orEmpty()
-        return BedCounts(planted = inBed.count { !it.isPlanned(today) }, planned = inBed.count { it.isPlanned(today) })
+        return BedCounts(planted = inBed.count { !it.isPlanned }, planned = inBed.count { it.isPlanned })
     }
 
-    val plantedCount: Int get() = allPlantings().count { !it.isPlanned(today) }
+    val plantedCount: Int get() = allPlantings().count { !it.isPlanned }
 
-    val plannedCount: Int get() = allPlantings().count { it.isPlanned(today) }
+    val plannedCount: Int get() = allPlantings().count { it.isPlanned }
 
     private fun allPlantings(): List<Planting> = plantings.values.flatten()
 }

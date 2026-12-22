@@ -4,6 +4,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.exclude
 import androidx.compose.foundation.layout.fillMaxSize
@@ -13,33 +14,36 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.ScaffoldDefaults
-import androidx.compose.material3.Snackbar
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.gardeningapp.R
 import com.gardeningapp.data.Bed
+import com.gardeningapp.ui.components.Message
+import com.gardeningapp.ui.components.MessageHost
 import com.gardeningapp.ui.planting.PlantingCallbacks
+import com.gardeningapp.ui.planting.PlantingOverlay
+import com.gardeningapp.ui.planting.PlantingSheets
+import com.gardeningapp.ui.reminders.ReminderCallbacks
+import com.gardeningapp.ui.reminders.ReminderOverlay
+import com.gardeningapp.ui.reminders.ReminderSheet
 import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.theme.Spacing
+import com.gardeningapp.ui.todo.NextReminder
+import java.time.LocalDate
 import kotlinx.coroutines.launch
 
 private val EmptyYardSideMargin = 32.dp
@@ -53,29 +57,55 @@ private val OutlineMargin = 16.dp
 @Composable
 fun YardScreen(
     state: YardUiState,
-    onMessageDismiss: () -> Unit,
+    onMessageDismiss: (Message) -> Unit,
     editCallbacks: BedEditCallbacks,
     plantingCallbacks: PlantingMapCallbacks,
     overlayCallbacks: YardOverlayCallbacks,
     sheetCallbacks: PlantingCallbacks,
     modifier: Modifier = Modifier,
     welcomeStart: WelcomeStart = WelcomeStart.ShowEnd,
+    reminderCallbacks: ReminderCallbacks = ReminderCallbacks.None,
+    onUndo: (Message) -> Unit = {},
+    onOpenTodo: () -> Unit = {},
+    onOpenSettings: () -> Unit = {},
 ) {
     val viewport = rememberSaveable(saver = YardViewport.Saver) { YardViewport() }
-    val snackbarHostState = remember { SnackbarHostState() }
-    ShowMessage(state.message, snackbarHostState, onMessageDismiss)
+    // Only the sheet or screen on top shows the message.
+    val hasReminderSheet = state.reminderSheet != ReminderSheet.None
+    val isDetailsOpen = state.plantingOverlay is PlantingOverlay.Details
+    val messageHost: @Composable (Boolean, Modifier) -> Unit = { isOnTop, hostModifier ->
+        MessageHost(
+            message = state.message.takeIf { isOnTop },
+            today = state.today,
+            onDismiss = onMessageDismiss,
+            onUndo = onUndo,
+            modifier = hostModifier,
+        )
+    }
     var trayHeight by remember { mutableStateOf(0.dp) }
     var formTop by remember { mutableStateOf<Float?>(null) }
+    val next = nextReminderFor(state)
+    var barHeight by remember { mutableStateOf(0.dp) }
+    val barRoom = if (next == null) 0.dp else barHeight
     BackHandler(enabled = state.selected != null || state.newPlanting != null) { plantingCallbacks.onDeselect() }
     Scaffold(
         modifier = modifier,
         containerColor = MaterialTheme.colorScheme.background,
         // The header runs under the status bar and keeps its own text clear of it.
         contentWindowInsets = ScaffoldDefaults.contentWindowInsets.exclude(WindowInsets.statusBars),
-        snackbarHost = { YardSnackbarHost(snackbarHostState, state, trayHeight) },
+        snackbarHost = {
+            val padding = snackbarPadding(state, trayHeight, barRoom)
+            messageHost(!hasReminderSheet && !isDetailsOpen, Modifier.padding(padding))
+        },
     ) { padding ->
         Column(modifier = Modifier.fillMaxSize().padding(padding)) {
-            if (!state.isWelcoming) YardHeader(state, onDoneClick = editCallbacks.onFinishEditing)
+            if (!state.isWelcoming) {
+                YardHeader(
+                    state,
+                    onDoneClick = editCallbacks.onFinishEditing,
+                    onSettingsClick = onOpenSettings,
+                )
+            }
             Box(modifier = Modifier.weight(1f)) {
                 YardMap(
                     state = state,
@@ -83,16 +113,33 @@ fun YardScreen(
                     editCallbacks = editCallbacks,
                     plantingCallbacks = plantingCallbacks,
                 )
-                MapOverlays(state, viewport, editCallbacks, welcomeStart) { trayHeight = it }
-                PlantingTrays(state, viewport, plantingCallbacks, formTop) { trayHeight = it }
+                MapOverlays(state, viewport, editCallbacks, welcomeStart, barRoom) { trayHeight = it }
+                next?.let { BottomBar(it, state.today, onOpenTodo) { height -> barHeight = height } }
+                PlantingTrays(state, viewport, plantingCallbacks, reminderCallbacks, formTop) { trayHeight = it }
             }
         }
         // Sheets and dialogs open in their own windows, so where they sit in the tree doesn't matter.
-        YardOverlay(
-            state = state,
-            callbacks = overlayCallbacks,
-            sheetCallbacks = sheetCallbacks,
+        YardOverlay(state = state, callbacks = overlayCallbacks)
+        PlantingSheets(
+            overlay = state.plantingOverlay,
+            plantingById = state::plantingById,
+            bedById = state::bedById,
+            packets = state.packets,
+            book = state.reminderBook,
+            today = state.today,
+            callbacks = sheetCallbacks,
+            reminderCallbacks = reminderCallbacks,
+            message = { messageHost(!hasReminderSheet, Modifier) },
             onFormTopChange = { formTop = it },
+        )
+        ReminderOverlay(
+            sheet = state.reminderSheet,
+            book = state.reminderBook,
+            plantingById = state::plantingById,
+            bedById = state::bedById,
+            today = state.today,
+            callbacks = reminderCallbacks,
+            message = { messageHost(true, Modifier) },
         )
     }
 }
@@ -104,6 +151,7 @@ private fun BoxScope.MapOverlays(
     viewport: YardViewport,
     editCallbacks: BedEditCallbacks,
     welcomeStart: WelcomeStart,
+    barHeight: Dp,
     onTrayHeightChange: (Dp) -> Unit,
 ) {
     val density = LocalDensity.current
@@ -147,9 +195,30 @@ private fun BoxScope.MapOverlays(
             },
             modifier = Modifier
                 .align(Alignment.BottomEnd)
-                .padding(end = Spacing.Large, bottom = Spacing.Large),
+                .padding(end = Spacing.Large, bottom = Spacing.Large + barHeight),
         )
     }
+}
+
+/** The next reminder along the bottom of the map. Its height keeps the toast and the fit button above it. */
+@Composable
+private fun BoxScope.BottomBar(
+    next: NextReminder,
+    today: LocalDate,
+    onClick: () -> Unit,
+    onHeightChange: (Dp) -> Unit,
+) {
+    val density = LocalDensity.current
+    NextReminderBar(
+        next = next,
+        today = today,
+        onClick = onClick,
+        modifier = Modifier
+            .align(Alignment.BottomCenter)
+            // Measured outside the padding, so what sits above clears the margin too.
+            .onSizeChanged { onHeightChange(with(density) { it.height.toDp() }) }
+            .padding(horizontal = Spacing.Medium, vertical = Spacing.Medium),
+    )
 }
 
 /**
@@ -188,18 +257,14 @@ private fun BoxScope.AddingPanel(
     )
 }
 
-/** The toast, kept above the edit tray or add-a-bed panel and beside the fit button so it covers neither. */
-@Composable
-private fun YardSnackbarHost(hostState: SnackbarHostState, state: YardUiState, trayHeight: Dp) {
+/** Keeps the toast above the edit tray or add-a-bed panel and beside the fit button so it covers neither. */
+private fun snackbarPadding(state: YardUiState, trayHeight: Dp, barHeight: Dp): PaddingValues {
     val hasPanel = state.isTrayOpen || state.adding != null
     val hasFitAllButton = !hasPanel && state.beds.isNotEmpty()
-    SnackbarHost(
-        hostState = hostState,
-        modifier = Modifier.padding(
-            end = if (hasFitAllButton) FitAllButtonWidth + Spacing.Large else 0.dp,
-            bottom = if (hasPanel) trayHeight else 0.dp,
-        ),
-    ) { Snackbar(it, shape = MaterialTheme.shapes.medium) }
+    return PaddingValues(
+        end = if (hasFitAllButton) FitAllButtonWidth + Spacing.Large else 0.dp,
+        bottom = if (hasPanel) trayHeight else barHeight,
+    )
 }
 
 /** The banner for a bed whose crops are outlined, and the zoom that frames the bed the moment it appears. */
@@ -221,23 +286,6 @@ private fun BoxScope.HighlightOverlay(
             .fillMaxWidth()
             .padding(horizontal = Spacing.Medium, vertical = Spacing.Small),
     )
-}
-
-/** Shows [message] in the snackbar, then reports it shown. */
-@Composable
-private fun ShowMessage(message: YardMessage?, snackbarHostState: SnackbarHostState, onMessageDismiss: () -> Unit) {
-    val text = message?.let { stringResource(it.textRes, it.argument.orEmpty()) }
-    val currentDismiss by rememberUpdatedState(onMessageDismiss)
-    LaunchedEffect(text) {
-        if (text != null) {
-            snackbarHostState.showSnackbar(text)
-            currentDismiss()
-        }
-    }
-    // Leaving the screen cancels the wait above, and the message would show again on the way back.
-    DisposableEffect(Unit) {
-        onDispose { currentDismiss() }
-    }
 }
 
 @Preview

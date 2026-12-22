@@ -1,15 +1,21 @@
 package com.gardeningapp.ui.app
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.material3.Text
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
 import com.gardeningapp.ui.theme.GardenTheme
 import kotlin.test.assertEquals
 import org.junit.Rule
@@ -24,10 +30,11 @@ class GardenAppTest {
 
     private val requests = mutableListOf<Long>()
 
-    private fun show(isBarHidden: Boolean = false) {
+    private fun show(isBarHidden: Boolean = false, isOpening: () -> Boolean = { false }) {
         composeRule.setContent {
             GardenTheme {
                 GardenApp(
+                    isOpeningPlanting = isOpening(),
                     seeds = { onTabBarHiddenChange, requestedEditId, onRequestClear ->
                         requestedEditId?.let {
                             LaunchedEffect(it) {
@@ -37,7 +44,7 @@ class GardenAppTest {
                         }
                         Text("Packets", modifier = Modifier.clickable { onTabBarHiddenChange(true) })
                     },
-                    garden = { onTabBarHiddenChange ->
+                    garden = { onTabBarHiddenChange, onOpenTodo, onOpenSettings ->
                         val taps = rememberSaveable { mutableIntStateOf(0) }
                         Text(
                             text = "Map ${taps.intValue}",
@@ -47,8 +54,15 @@ class GardenAppTest {
                             },
                         )
                     },
+                    todo = { onGoToGarden, onOpenSettings ->
+                        val gestures = Modifier.combinedClickable(onClick = onGoToGarden, onLongClick = onOpenSettings)
+                        Text("Reminders", modifier = gestures)
+                    },
                     history = { _, onEditPacket ->
                         Text("Past crops", modifier = Modifier.clickable { onEditPacket(7) })
+                    },
+                    settings = { onClose ->
+                        Text("Settings page", modifier = Modifier.clickable(onClick = onClose))
                     },
                 )
             }
@@ -82,7 +96,7 @@ class GardenAppTest {
 
         composeRule.onNodeWithText("Map 0").assertIsDisplayed()
         val labels = GardenTab.entries.map { it.name }
-        assertEquals(listOf("Seeds", "Garden", "History"), labels)
+        assertEquals(listOf("Seeds", "Garden", "Todo", "History"), labels)
     }
 
     @Test
@@ -106,5 +120,38 @@ class GardenAppTest {
         composeRule.onNodeWithText("Garden").performClick()
         composeRule.onNodeWithText("Seeds").performClick()
         assertEquals(listOf(7L), requests)
+    }
+
+    @Test
+    fun `the To do tab opens from the bar of tabs and can send her to the garden`() {
+        show()
+
+        composeRule.onNodeWithText("To do").performClick()
+        composeRule.onNodeWithText("Reminders").performClick()
+
+        composeRule.onNodeWithText("Map 0").assertIsDisplayed()
+    }
+
+    @Test
+    fun `Settings covers either tab and goes back to it`() {
+        show()
+        composeRule.onNodeWithText("To do").performClick()
+
+        composeRule.onNodeWithText("Reminders").performTouchInput { longClick() }
+        composeRule.onNodeWithText("History").assertDoesNotExist()
+        composeRule.onNodeWithText("Settings page").performClick()
+
+        composeRule.onNodeWithText("Reminders").assertIsDisplayed()
+    }
+
+    @Test
+    fun `opening a planting brings the map forward from another tab`() {
+        var isOpening by mutableStateOf(false)
+        show(isOpening = { isOpening })
+        composeRule.onNodeWithText("History").performClick()
+
+        isOpening = true
+
+        composeRule.onNodeWithText("Map 0").assertIsDisplayed()
     }
 }

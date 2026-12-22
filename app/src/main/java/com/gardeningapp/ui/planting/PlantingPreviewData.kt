@@ -51,5 +51,6 @@ internal object PlantingPreviewData {
         notes = null,
         isCanceled = false,
         seedPacketId = null,
+        isPlanned = LocalDate.parse(plantedDate) > today,
     )
 }

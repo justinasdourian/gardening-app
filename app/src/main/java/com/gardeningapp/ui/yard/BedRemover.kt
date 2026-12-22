@@ -5,6 +5,7 @@ import com.gardeningapp.data.Bed
 import com.gardeningapp.data.BedNotEmptyException
 import com.gardeningapp.data.BedRemoval
 import com.gardeningapp.data.GardenRepository
+import com.gardeningapp.ui.components.Message
 import java.time.LocalDate
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -19,7 +20,7 @@ class BedRemover(
     private val scope: CoroutineScope,
     private val mode: MutableStateFlow<YardMode>,
     private val overlay: MutableStateFlow<Overlay>,
-    private val message: MutableStateFlow<YardMessage?>,
+    private val message: MutableStateFlow<Message?>,
     private val beds: () -> List<Bed>,
     private val cropCount: (bedId: Long) -> Int,
     private val today: () -> LocalDate,
@@ -63,7 +64,7 @@ class BedRemover(
                     BedRemoval.Deleted -> R.string.message_bed_removed
                     BedRemoval.Archived -> R.string.message_bed_archived
                 }
-                message.value = YardMessage(textRes, bed.name)
+                message.value = Message(textRes, listOf(bed.name))
             } catch (e: BedNotEmptyException) {
                 // A crop was planned in between, so the answer to "is it empty?" changed.
                 overlay.value = Overlay.RemoveBlocked(bed.id)

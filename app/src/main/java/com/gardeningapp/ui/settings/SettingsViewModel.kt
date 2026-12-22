@@ -1,0 +1,191 @@
+package com.gardeningapp.ui.settings
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import com.gardeningapp.GardenApplication
+import com.gardeningapp.R
+import com.gardeningapp.data.ReminderRepository
+import com.gardeningapp.data.ReminderType
+import com.gardeningapp.data.ReminderUndo
+import com.gardeningapp.notifications.NotificationPermission
+import com.gardeningapp.notifications.NotificationStore
+import com.gardeningapp.ui.components.Message
+import com.gardeningapp.ui.components.MessageArg
+import com.gardeningapp.ui.reminders.labelRes
+import java.time.Clock
+import java.time.LocalDate
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+/** [isBlocked] reads whether the phone's settings stop notifications. */
+class SettingsViewModel(
+    private val reminders: ReminderRepository,
+    private val store: NotificationStore,
+    private val isBlocked: () -> Boolean,
+    private val clock: Clock,
+) : ViewModel() {
+    private val local = MutableStateFlow(SettingsUiState(today = LocalDate.now(clock), isBlocked = isBlocked()))
+
+    private val data = combine(
+        store.isOn,
+        reminders.settings.observeUsual(),
+        reminders.settings.observeSaved(),
+        reminders.observeReminders(),
+    ) { isOn, usual, saved, all ->
+        val kept = all.filter { it.isKept && !it.isFinished }
+            .groupBy { it.type }
+            .mapValues { (_, rows) -> rows.distinctBy { it.plantingId }.size }
+        SettingsUiState(
+            today = LocalDate.now(clock),
+            isLoaded = true,
+            isNotifying = isOn,
+            usual = usual,
+            saved = saved,
+            keptCounts = kept,
+        )
+    }
+
+    val uiState: StateFlow<SettingsUiState> = combine(data, local) { data, local ->
+        data.copy(
+            page = local.page,
+            isBlocked = local.isBlocked,
+            sheet = local.sheet,
+            dialog = local.dialog,
+            message = local.message,
+        )
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, local.value)
+
+    /** Re-reads the phone's settings, which she may have changed while away. */
+    fun refresh() = local.update { it.copy(isBlocked = isBlocked()) }
+
+    fun show(page: SettingsPage) = local.update { it.copy(page = page) }
+
+    /** Back to the first page with nothing open, for the next time Settings is opened. */
+    fun leave() = local.update {
+        it.copy(page = SettingsPage.Main, sheet = null, dialog = SettingsDialog.None, message = null)
+    }
+
+    fun setNotifying(isOn: Boolean) {
+        viewModelScope.launch { store.setOn(isOn) }
+    }
+
+    fun setTypeOn(type: ReminderType, isOn: Boolean) = attempt {
+        val switch = reminders.settings.setOn(type, isOn, LocalDate.now(clock))
+        // Turning Plant off only stops its notifications, so there is nothing to say.
+        if (type != ReminderType.Plant) say(typeMessage(type, isOn, switch.count, switch.undo))
+    }
+
+    fun edit(type: ReminderType) {
+        val usual = uiState.value.usual[type] ?: return
+        local.update { it.copy(sheet = TimingForm.of(usual)) }
+    }
+
+    fun editSaved(savedId: Long) {
+        val saved = uiState.value.saved.firstOrNull { it.id == savedId } ?: return
+        local.update { it.copy(sheet = TimingForm.of(saved)) }
+    }
+
+    fun change(change: (TimingForm) -> TimingForm) = local.update { it.copy(sheet = it.sheet?.let(change)) }
+
+    fun closeSheet() = local.update { it.copy(sheet = null) }
+
+    fun save() {
+        val form = local.value.sheet?.takeIf { it.canSave } ?: return
+        closeSheet()
+        attempt {
+            val savedId = form.savedId
+            if (savedId == null) {
+                reminders.settings.setTiming(form.type, form.days, form.savedEveryDays)
+            } else {
+                reminders.settings.updateSaved(savedId, form.title, form.days, form.savedEveryDays)
+            }
+        }
+    }
+
+    fun askReset() = local.update { it.copy(dialog = SettingsDialog.Reset) }
+
+    fun askDeleteSaved() {
+        val form = local.value.sheet ?: return
+        val savedId = form.savedId ?: return
+        val title = uiState.value.saved.firstOrNull { it.id == savedId }?.title ?: return
+        local.update { it.copy(dialog = SettingsDialog.DeleteCustom(savedId, title)) }
+    }
+
+    fun dismissDialog() = local.update { it.copy(dialog = SettingsDialog.None) }
+
+    fun confirmReset() {
+        dismissDialog()
+        attempt { reminders.settings.reset() }
+    }
+
+    fun confirmDeleteSaved() {
+        val dialog = local.value.dialog as? SettingsDialog.DeleteCustom ?: return
+        local.update { it.copy(dialog = SettingsDialog.None, sheet = null) }
+        attempt {
+            val undo = reminders.settings.deleteSaved(dialog.savedId)
+            say(Message(R.string.reminder_message_deleted, listOf(dialog.title), undo))
+        }
+    }
+
+    fun dismissMessage(shown: Message) = local.update {
+        if (it.message === shown) it.copy(message = null) else it
+    }
+
+    fun undo(shown: Message) {
+        val undo = shown.undo ?: return
+        dismissMessage(shown)
+        attempt { reminders.undo(undo) }
+    }
+
+    private fun typeMessage(type: ReminderType, isOn: Boolean, count: Int, undo: ReminderUndo): Message {
+        val name = MessageArg.Text(type.labelRes)
+        if (count == 0) {
+            val textRes = if (isOn) {
+                R.string.reminder_message_type_on_none
+            } else {
+                R.string.reminder_message_type_off_none
+            }
+            return Message(textRes, listOf(name), undo)
+        }
+        val plurals = if (isOn) R.plurals.reminder_message_type_on else R.plurals.reminder_message_type_off
+        return Message(args = listOf(name, count), undo = undo, pluralsRes = plurals, quantity = count)
+    }
+
+    private fun say(message: Message) = local.update { it.copy(message = message) }
+
+    /** Runs a write, and says so when it can't be saved. */
+    private fun attempt(block: suspend () -> Unit) {
+        viewModelScope.launch {
+            try {
+                block()
+            } catch (e: IllegalArgumentException) {
+                say(Message(R.string.reminder_message_save_failed))
+            } catch (e: IllegalStateException) {
+                say(Message(R.string.reminder_message_save_failed))
+            }
+        }
+    }
+
+    companion object {
+        val Factory: ViewModelProvider.Factory = viewModelFactory {
+            initializer {
+                val app = checkNotNull(this[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY])
+                val garden = app as GardenApplication
+                SettingsViewModel(
+                    reminders = garden.reminders,
+                    store = garden.notificationStore,
+                    isBlocked = { NotificationPermission.isBlocked(garden) },
+                    clock = Clock.systemDefaultZone(),
+                )
+            }
+        }
+    }
+}

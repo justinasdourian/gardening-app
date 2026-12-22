@@ -1,0 +1,122 @@
+package com.gardeningapp.ui.reminders
+
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import com.gardeningapp.data.Reminder
+import com.gardeningapp.data.ReminderSource
+import com.gardeningapp.data.ReminderType
+import com.gardeningapp.ui.planting.PlantingDetailsSheet
+import com.gardeningapp.ui.planting.PlantingPreviewData
+import com.gardeningapp.ui.theme.GardenTheme
+import com.gardeningapp.ui.yard.SelectedPlantingTray
+import kotlin.test.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+@RunWith(RobolectricTestRunner::class)
+class ReminderScreenTest {
+    @get:Rule
+    val composeRule = createComposeRule()
+
+    private val today = PlantingPreviewData.today
+    private val garlic = PlantingPreviewData.garlic
+    private val thin = Reminder(
+        id = 7,
+        plantingId = garlic.id,
+        type = ReminderType.Thin,
+        dueDate = today.plusDays(1),
+        startingDays = 21,
+        source = ReminderSource.Usual,
+    )
+
+    @Test
+    fun `the planting lists its reminders and opens one`() {
+        var opened = 0L
+        composeRule.setContent {
+            GardenTheme {
+                PlantingDetailsSheet(
+                    planting = garlic,
+                    bedName = "Bed 2",
+                    packet = null,
+                    reminders = listOf(ReminderRow(thin, thin.dueDate)),
+                    today = today,
+                    onEditClick = {},
+                    onClearClick = {},
+                    onNotesClick = {},
+                    onDismiss = {},
+                    lastTimes = mapOf(ReminderType.Thin to 26),
+                    reminderCallbacks = ReminderCallbacks.None.copy(onOpen = { opened = it }),
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("Last time, you thinned these after 26 days.").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Add a reminder").assertExists()
+        composeRule.onNodeWithText("Notify me about this planting").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Thin").performScrollTo().performClick()
+
+        assertEquals(7L, opened)
+    }
+
+    @Test
+    fun `deleting Harvest says the date stays on the planting`() {
+        composeRule.setContent {
+            GardenTheme {
+                DeleteReminderDialog(
+                    reminder = thin.copy(type = ReminderType.Harvest),
+                    name = "Garlic",
+                    bedName = "Bed 2",
+                    onConfirm = {},
+                    onKeep = {},
+                )
+            }
+        }
+
+        composeRule
+            .onNodeWithText("You won’t be reminded to harvest Garlic. The harvest date stays on the planting.")
+            .assertIsDisplayed()
+    }
+
+    @Test
+    fun `the map tray finishes the next reminder`() {
+        var finished = 0L
+        composeRule.setContent {
+            GardenTheme {
+                SelectedPlantingTray(
+                    planting = garlic,
+                    drawnArea = garlic.area,
+                    today = today,
+                    onDetailsClick = {},
+                    onClearClick = {},
+                    onCloseClick = {},
+                    reminder = TrayReminder.Next(ReminderRow(thin, thin.dueDate), canFinish = true),
+                    reminderCallbacks = ReminderCallbacks.None.copy(onFinish = { finished = it }),
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("Next: Thin, ", substring = true).assertIsDisplayed()
+        composeRule.onNodeWithText("Done").performClick()
+
+        assertEquals(7L, finished)
+    }
+
+    @Test
+    @Config(qualifiers = "w360dp-h640dp", fontScale = 2f)
+    fun `Save stays on screen in the edit sheet at large text`() {
+        val form = EditReminderForm.editing(thin, garlic, today, lastTime = 26).withDue(today.plusDays(3))
+        composeRule.setContent {
+            GardenTheme { EditReminderSheet(form, "Garlic · Bed 2", ReminderCallbacks.None, message = {}) }
+        }
+
+        composeRule.onNodeWithText("Save").assertIsDisplayed().assertIsEnabled()
+    }
+}

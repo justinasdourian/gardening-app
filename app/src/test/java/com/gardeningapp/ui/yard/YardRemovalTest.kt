@@ -7,9 +7,11 @@ import com.gardeningapp.clearAndAwait
 import com.gardeningapp.data.BedPlacement
 import com.gardeningapp.data.DatabaseTestBase
 import com.gardeningapp.data.GardenRepository
+import com.gardeningapp.data.ReminderRepository
 import com.gardeningapp.data.SeedRepository
 import com.gardeningapp.data.YardCell
 import com.gardeningapp.data.plantFoot
+import com.gardeningapp.ui.components.Message
 import java.time.Clock
 import java.time.LocalDate
 import java.time.ZoneOffset
@@ -47,7 +49,7 @@ class YardRemovalTest : DatabaseTestBase() {
         // The first-bed tip posts a message at a random moment, which these tests would read as the removal note.
         repo.markAddBedTipSeen()
         bedId = repo.addBed("Bed 1", rowCount = 4, columnCount = 4, placement = BedPlacement(0, 0))
-        viewModel = YardViewModel(repo, SeedRepository(db, repo.crops, clock), clock)
+        viewModel = YardViewModel(repo, SeedRepository(db, repo.crops, clock), ReminderRepository(db), clock)
         viewModels.put("yard", viewModel)
     }
 
@@ -74,6 +76,7 @@ class YardRemovalTest : DatabaseTestBase() {
             plantCount = 1,
             plantedDate = plantedDate,
             seedPacketId = null,
+            today = today,
         )
         awaitState { state -> state.plantings[bedId].orEmpty().any { it.id == id } }
         return id
@@ -89,7 +92,7 @@ class YardRemovalTest : DatabaseTestBase() {
         val state = awaitState { it.beds.isEmpty() && it.message != null }
         assertEquals(YardMode.Garden, state.mode)
         assertEquals(Overlay.None, state.overlay)
-        assertEquals(YardMessage(R.string.message_bed_removed, "Bed 1"), state.message)
+        assertEquals(Message(R.string.message_bed_removed, listOf("Bed 1")), state.message)
     }
 
     @Test
@@ -102,7 +105,7 @@ class YardRemovalTest : DatabaseTestBase() {
         viewModel.confirmRemoving()
 
         val state = awaitState { it.beds.isEmpty() && it.message != null }
-        assertEquals(YardMessage(R.string.message_bed_archived, "Bed 1"), state.message)
+        assertEquals(Message(R.string.message_bed_archived, listOf("Bed 1")), state.message)
     }
 
     @Test

@@ -1,6 +1,8 @@
 package com.gardeningapp.ui.planting
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -23,10 +25,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.gardeningapp.R
 import com.gardeningapp.data.Planting
+import com.gardeningapp.data.ReminderType
 import com.gardeningapp.data.SeedPacket
 import com.gardeningapp.data.Sowing
 import com.gardeningapp.ui.components.CropIcon
@@ -34,25 +38,39 @@ import com.gardeningapp.ui.components.GardenSheetProperties
 import com.gardeningapp.ui.components.Tag
 import com.gardeningapp.ui.components.TagKind
 import com.gardeningapp.ui.components.relativeDay
+import com.gardeningapp.ui.components.tidyMeasurement
 import com.gardeningapp.ui.components.toDisplayString
+import com.gardeningapp.ui.reminders.ReminderCallbacks
+import com.gardeningapp.ui.reminders.ReminderList
+import com.gardeningapp.ui.reminders.ReminderRow
+import com.gardeningapp.ui.reminders.shortDate
 import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.theme.Spacing
 import java.time.LocalDate
+import java.time.YearMonth
 
 private val CropIconSize = 64.dp
 
-/** What is in a planting, with Edit and Clear. [packet] is the one it was planted from, if any. */
+/**
+ * What is in a planting and what it reminds her of, with Edit and Clear. [packet] is the one it was planted from,
+ * if any.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PlantingDetailsSheet(
     planting: Planting,
+    bedName: String,
     packet: SeedPacket?,
+    reminders: List<ReminderRow>,
     today: LocalDate,
     onEditClick: () -> Unit,
     onClearClick: () -> Unit,
     onNotesClick: () -> Unit,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
+    lastTimes: Map<ReminderType, Int> = emptyMap(),
+    reminderCallbacks: ReminderCallbacks = ReminderCallbacks.None,
+    message: @Composable () -> Unit = {},
 ) {
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -66,20 +84,34 @@ fun PlantingDetailsSheet(
         containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
         properties = GardenSheetProperties,
     ) {
-        PlantingDetails(planting, packet, today, onEditClick, onClearClick, onNotesClick)
+        Box {
+            val content = DetailsContent(planting, bedName, packet, reminders, lastTimes, today)
+            PlantingDetails(content, reminderCallbacks, onEditClick, onClearClick, onNotesClick)
+            Box(Modifier.align(Alignment.BottomCenter)) { message() }
+        }
     }
 }
 
+/** What the details sheet says about one planting. */
+private data class DetailsContent(
+    val planting: Planting,
+    val bedName: String,
+    val packet: SeedPacket?,
+    val reminders: List<ReminderRow>,
+    val lastTimes: Map<ReminderType, Int>,
+    val today: LocalDate,
+)
+
 @Composable
 private fun PlantingDetails(
-    planting: Planting,
-    packet: SeedPacket?,
-    today: LocalDate,
+    content: DetailsContent,
+    reminderCallbacks: ReminderCallbacks,
     onEditClick: () -> Unit,
     onClearClick: () -> Unit,
     onNotesClick: () -> Unit,
 ) {
-    val isPlanned = planting.isPlanned(today)
+    val (planting, bedName, packet, reminders, lastTimes, today) = content
+    val isPlanned = planting.isPlanned
     Column(
         // Large text can make the sheet taller than the screen, and Clear and Edit sit at the bottom.
         modifier = Modifier
@@ -101,8 +133,10 @@ private fun PlantingDetails(
                 )
             }
         }
-        PlantingTags(planting, today)
-        if (packet != null && !packet.growing.isEmpty) PacketEstimateCard(planting, packet, today)
+        PlantingTags(planting, today, reminderCallbacks.onHarvestStartClick)
+        PlantingSource(planting, bedName, packet, today)
+        ReminderList(planting, reminders, lastTimes, today, reminderCallbacks)
+        packet?.let { GrowingFacts(it) }
         NotesCard(notes = planting.notes, onClick = onNotesClick)
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -123,8 +157,8 @@ private fun PlantingDetails(
 /** When it went in or was sown, or will be, and how many plants. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun PlantingTags(planting: Planting, today: LocalDate) {
-    val isPlanned = planting.isPlanned(today)
+private fun PlantingTags(planting: Planting, today: LocalDate, onHarvestClick: (plantingId: Long) -> Unit) {
+    val isPlanned = planting.isPlanned
     val date = planting.plantedDate.toDisplayString()
     val kind = if (isPlanned) TagKind.Plan else TagKind.Date
     val dateText = when {
@@ -137,6 +171,7 @@ private fun PlantingTags(planting: Planting, today: LocalDate) {
         horizontalArrangement = Arrangement.spacedBy(Spacing.Small),
         verticalArrangement = Arrangement.spacedBy(Spacing.Small),
     ) {
+        StateTag(planting, today, onHarvestClick)
         Tag(stringResource(dateText, date), kind)
         Tag(relativeDay(planting.plantedDate, today), kind)
         if (planting.sowing == Sowing.Planted) {
@@ -145,14 +180,91 @@ private fun PlantingTags(planting: Planting, today: LocalDate) {
     }
 }
 
+/**
+ * Growing or being picked. A planned planting has none, since its date tag already says so. Tapping "Harvesting since"
+ * corrects the day.
+ */
+@Composable
+private fun StateTag(planting: Planting, today: LocalDate, onHarvestClick: (plantingId: Long) -> Unit) {
+    val started = planting.harvestStartedDate
+    when {
+        planting.isPlanned -> Unit
+
+        started != null -> Tag(
+            text = stringResource(R.string.tray_harvesting_since, shortDate(started, today)),
+            kind = TagKind.Growing,
+            modifier = Modifier.clickable(role = Role.Button) { onHarvestClick(planting.id) },
+        )
+
+        else -> Tag(stringResource(R.string.history_growing), TagKind.Growing)
+    }
+}
+
+/** The bed and the packet it came from, then when a sown crop may come up. */
+@Composable
+private fun PlantingSource(planting: Planting, bedName: String, packet: SeedPacket?, today: LocalDate) {
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing.ExtraSmall)) {
+        val source = packet?.source
+        Text(
+            text = when {
+                packet == null -> bedName
+                source == null -> stringResource(R.string.tray_packet_line_no_source, bedName)
+                else -> stringResource(R.string.tray_packet_line, bedName, source)
+            },
+            style = MaterialTheme.typography.bodyLarge,
+        )
+        sproutDates(planting, packet, today)?.let {
+            Text(
+                text = stringResource(R.string.tray_sprout_line, it),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+/** "Jul 8–10" until those days have passed, for a crop sown from a packet that says. */
+@Composable
+private fun sproutDates(planting: Planting, packet: SeedPacket?, today: LocalDate): String? {
+    val days = packet?.growing?.daysToEmerge ?: return null
+    if (planting.sowing != Sowing.Sown || planting.isPlanned) return null
+    val first = planting.plantedDate.plusDays(days.min.toLong())
+    val last = planting.plantedDate.plusDays(days.max.toLong())
+    if (today > last) return null
+    return when {
+        first == last -> shortDate(first, today)
+
+        YearMonth.from(first) == YearMonth.from(last) ->
+            stringResource(R.string.date_range_same_month, shortDate(first, today), last.dayOfMonth.toString())
+
+        else -> stringResource(R.string.date_range, shortDate(first, today), shortDate(last, today))
+    }
+}
+
+/** The packet's spacing and depth, on one line. */
+@Composable
+private fun GrowingFacts(packet: SeedPacket) {
+    val facts = listOfNotNull(
+        packet.growing.spacing?.let { stringResource(R.string.details_spacing, tidyMeasurement(it)) },
+        packet.growing.plantingDepth?.let { stringResource(R.string.details_depth, tidyMeasurement(it)) },
+    )
+    if (facts.isNotEmpty()) Text(facts.joinToString(" · "), style = MaterialTheme.typography.bodyMedium)
+}
+
 @Preview
 @Composable
 private fun PlantingDetailsPreview() {
     GardenTheme {
         PlantingDetails(
-            planting = PlantingPreviewData.garlic,
-            packet = PlantingPreviewData.garlicPacket,
-            today = PlantingPreviewData.today,
+            content = DetailsContent(
+                planting = PlantingPreviewData.garlic,
+                bedName = "Bed 2",
+                packet = PlantingPreviewData.garlicPacket,
+                reminders = emptyList(),
+                lastTimes = emptyMap(),
+                today = PlantingPreviewData.today,
+            ),
+            reminderCallbacks = ReminderCallbacks.None,
             onEditClick = {},
             onClearClick = {},
             onNotesClick = {},
@@ -165,9 +277,15 @@ private fun PlantingDetailsPreview() {
 private fun PlannedPlantingDetailsPreview() {
     GardenTheme {
         PlantingDetails(
-            planting = PlantingPreviewData.peas,
-            packet = null,
-            today = PlantingPreviewData.today,
+            content = DetailsContent(
+                planting = PlantingPreviewData.peas,
+                bedName = "Bed 2",
+                packet = null,
+                reminders = emptyList(),
+                lastTimes = emptyMap(),
+                today = PlantingPreviewData.today,
+            ),
+            reminderCallbacks = ReminderCallbacks.None,
             onEditClick = {},
             onClearClick = {},
             onNotesClick = {},

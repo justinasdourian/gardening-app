@@ -1,0 +1,160 @@
+package com.gardeningapp.ui.yard
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLocale
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import com.gardeningapp.R
+import com.gardeningapp.data.ReminderType
+import com.gardeningapp.ui.components.CropIcon
+import com.gardeningapp.ui.components.toShortDate
+import com.gardeningapp.ui.planting.displayName
+import com.gardeningapp.ui.reminders.reminderTitle
+import com.gardeningapp.ui.theme.GardenTheme
+import com.gardeningapp.ui.theme.Spacing
+import com.gardeningapp.ui.todo.NextReminder
+import com.gardeningapp.ui.todo.TodoPreviewData
+import com.gardeningapp.ui.todo.listedEntries
+import com.gardeningapp.ui.todo.nextReminder
+import com.gardeningapp.ui.todo.weekEnd
+import java.time.LocalDate
+import java.time.format.TextStyle
+import java.time.temporal.WeekFields
+
+private val CropIconSize = 32.dp
+
+/** The next reminder across the garden, over the bottom of the map. A tap opens To do. */
+@Composable
+fun NextReminderBar(next: NextReminder, today: LocalDate, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val top = if (next.isThisWeek) {
+        pluralStringResource(R.plurals.todo_bar_this_week, next.thisWeek, next.thisWeek)
+    } else {
+        stringResource(R.string.todo_bar_next)
+    }
+    val day = dayText(next, today)
+    val what = actionText(next)
+    val spoken = stringResource(R.string.a11y_todo_bar_line, day, what)
+    val description = if (next.isThisWeek) {
+        pluralStringResource(R.plurals.a11y_todo_bar_this_week, next.thisWeek, next.thisWeek, spoken)
+    } else {
+        stringResource(R.string.a11y_todo_bar_next, spoken)
+    }
+    val openLabel = stringResource(R.string.a11y_todo_bar_open)
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surface,
+        shadowElevation = Spacing.ExtraSmall,
+    ) {
+        Row(
+            modifier = Modifier
+                .clickable(onClickLabel = openLabel, role = Role.Button, onClick = onClick)
+                .clearAndSetSemantics {
+                    contentDescription = description
+                    role = Role.Button
+                    onClick(openLabel) {
+                        onClick()
+                        true
+                    }
+                }
+                .padding(horizontal = Spacing.Large, vertical = Spacing.Medium),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.Medium),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            val planting = next.entry.planting
+            CropIcon(planting.cropName, planting.isPlanned, CropIconSize)
+            Column(Modifier.weight(1f)) {
+                Text(
+                    top,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Text(
+                    text = stringResource(R.string.todo_bar_line, day, what),
+                    style = MaterialTheme.typography.bodyLarge,
+                    fontWeight = FontWeight.SemiBold,
+                )
+            }
+            Text("›", style = MaterialTheme.typography.titleLarge)
+        }
+    }
+}
+
+/** "Today", the weekday within this week, or the date. */
+@Composable
+private fun dayText(next: NextReminder, today: LocalDate): String {
+    val date = next.entry.date
+    return when {
+        date == today -> stringResource(R.string.date_today)
+        next.isThisWeek -> date.dayOfWeek.getDisplayName(TextStyle.SHORT, LocalLocale.current.platformLocale)
+        else -> date.toShortDate(withYear = date.year != today.year)
+    }
+}
+
+@Composable
+private fun actionText(next: NextReminder): String {
+    val reminder = next.entry.reminder
+    val name = next.entry.planting.displayName
+    val title = reminderTitle(reminder)
+    val count = next.plantingCount
+    return when {
+        reminder.type == ReminderType.Harvest -> stringResource(R.string.todo_bar_may_be_ready, name)
+
+        count > 1 && reminder.type == ReminderType.Custom ->
+            pluralStringResource(R.plurals.todo_group_title_custom, count, title, count)
+
+        count > 1 && reminder.type == ReminderType.Plant ->
+            pluralStringResource(R.plurals.todo_group_title_plant, count, count)
+
+        count > 1 -> pluralStringResource(R.plurals.todo_group_title, count, title, count)
+
+        reminder.type == ReminderType.Custom -> stringResource(R.string.todo_bar_action_custom, title, name)
+
+        else -> stringResource(R.string.todo_bar_action, title, name)
+    }
+}
+
+/** The bar's content for [state], or null while there is nothing to say or something else is at the bottom. */
+@Composable
+fun nextReminderFor(state: YardUiState): NextReminder? {
+    if (state.isWelcoming || state.isTrayOpen || state.adding != null) return null
+    val firstDay = WeekFields.of(LocalLocale.current.platformLocale).firstDayOfWeek
+    return remember(state.plantings, state.beds, state.reminderBook, state.today, firstDay) {
+        val bedNames = state.beds.associate { it.id to it.name }
+        val entries = listedEntries(state.plantings.values.flatten(), bedNames, state.reminderBook, state.today)
+        nextReminder(entries, state.today, weekEnd(state.today, firstDay))
+    }
+}
+
+@Preview
+@Composable
+private fun NextReminderBarPreview() {
+    GardenTheme {
+        val entry = TodoPreviewData.state.sections.first().lines.first().entries.first()
+        NextReminderBar(
+            NextReminder(entry, thisWeek = 3, isThisWeek = true, plantingCount = 1),
+            TodoPreviewData.today,
+            onClick = {},
+        )
+    }
+}

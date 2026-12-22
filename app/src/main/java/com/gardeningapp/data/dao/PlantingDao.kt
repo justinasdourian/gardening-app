@@ -6,7 +6,6 @@ import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Update
 import com.gardeningapp.data.entity.PlantingEntity
-import java.time.LocalDate
 import kotlinx.coroutines.flow.Flow
 
 /** A planting with its crop's display name and the bed name History shows for it. */
@@ -35,7 +34,7 @@ interface PlantingDao {
     )
     suspend fun getWithCropName(id: Long): PlantingWithCropName?
 
-    /** Everything currently in the ground (including future-dated "planned" plantings). */
+    /** Everything currently in the ground (planned plantings included). */
     @Query(
         """
         SELECT plantings.*, crops.name AS cropName FROM plantings
@@ -82,7 +81,7 @@ interface PlantingDao {
     suspend fun getWithVariety(cropId: Long): List<PlantingEntity>
 
     /**
-     * Every planting that was in the ground on [today] or earlier, canceled ones excluded, newest planted first.
+     * Every planting that has gone in the ground, planned and canceled ones excluded, newest planted first.
      * The bed name is the one saved at clearing, or the bed's current name while the crop grows.
      */
     @Query(
@@ -91,11 +90,19 @@ interface PlantingDao {
         FROM plantings
         JOIN crops ON crops.id = plantings.cropId
         JOIN beds ON beds.id = plantings.bedId
-        WHERE plantings.isCanceled = 0 AND plantings.plantedDate <= :today
+        WHERE plantings.isCanceled = 0 AND plantings.isPlanned = 0
         ORDER BY plantings.plantedDate DESC, plantings.id DESC
         """,
     )
-    fun observeHistory(today: LocalDate): Flow<List<PlantingWithBedName>>
+    fun observeHistory(): Flow<List<PlantingWithBedName>>
+
+    /** Every planting of a crop, in any state. */
+    @Query("SELECT * FROM plantings WHERE cropId = :cropId ORDER BY id")
+    suspend fun getForCrop(cropId: Long): List<PlantingEntity>
+
+    /** The plantings still in their beds that came from a packet. */
+    @Query("SELECT * FROM plantings WHERE seedPacketId = :packetId AND removedDate IS NULL ORDER BY id")
+    suspend fun getActiveFromPacket(packetId: Long): List<PlantingEntity>
 
     /** One planting for the details screen, whatever its bed's state. Canceled plantings are not History. */
     @Query(

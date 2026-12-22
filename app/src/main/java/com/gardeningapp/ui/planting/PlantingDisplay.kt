@@ -4,9 +4,6 @@ import com.gardeningapp.data.Planting
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 
-/** A planting dated after today is planned. See the glossary in docs/code-style.md. */
-fun Planting.isPlanned(today: LocalDate): Boolean = plantedDate > today
-
 /** Whole days from [from] to [to]. Negative when [to] is earlier. */
 fun daysBetween(from: LocalDate, to: LocalDate): Int = ChronoUnit.DAYS.between(from, to).toInt()
 

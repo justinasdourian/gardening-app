@@ -1,0 +1,223 @@
+package com.gardeningapp.ui.todo
+
+import androidx.lifecycle.ViewModelStore
+import com.gardeningapp.MainDispatcherRule
+import com.gardeningapp.R
+import com.gardeningapp.clearAndAwait
+import com.gardeningapp.data.BedArea
+import com.gardeningapp.data.BedPlacement
+import com.gardeningapp.data.DatabaseTestBase
+import com.gardeningapp.data.GardenRepository
+import com.gardeningapp.data.Planting
+import com.gardeningapp.data.Reminder
+import com.gardeningapp.data.ReminderRepository
+import com.gardeningapp.data.ReminderType
+import com.gardeningapp.data.SeedRepository
+import com.gardeningapp.data.Sowing
+import com.gardeningapp.ui.components.Message
+import com.gardeningapp.ui.planting.PlantingOverlay
+import com.gardeningapp.ui.reminders.ReminderSheet
+import java.time.Clock
+import java.time.DayOfWeek
+import java.time.LocalDate
+import java.time.ZoneOffset
+import kotlin.test.assertEquals
+import kotlin.test.assertIs
+import kotlin.test.assertTrue
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.runTest
+import org.junit.After
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+
+@OptIn(ExperimentalCoroutinesApi::class)
+@RunWith(RobolectricTestRunner::class)
+class TodoViewModelTest : DatabaseTestBase() {
+    @get:Rule
+    val mainDispatcherRule = MainDispatcherRule()
+
+    private val viewModels = ViewModelStore()
+
+    /** A Monday. */
+    private val today = LocalDate.of(2026, 7, 6)
+    private val clock = Clock.fixed(today.atStartOfDay(ZoneOffset.UTC).toInstant(), ZoneOffset.UTC)
+
+    private lateinit var repo: GardenRepository
+    private lateinit var reminders: ReminderRepository
+    private lateinit var viewModel: TodoViewModel
+    private var bedId = 0L
+
+    @Before
+    fun createViewModel() = runTest {
+        repo = GardenRepository(db, preferences)
+        val seeds = SeedRepository(db, repo.crops, clock)
+        reminders = ReminderRepository(db)
+        bedId = repo.addBed("Bed 2", rowCount = 8, columnCount = 4, placement = BedPlacement(0, 0))
+        viewModel = TodoViewModel(repo, seeds, reminders, clock, DayOfWeek.SUNDAY)
+        viewModels.put("todo", viewModel)
+        awaitState { it.isLoaded && it.bedById(bedId) != null }
+    }
+
+    @After
+    fun clearViewModels() = viewModels.clearAndAwait()
+
+    private suspend fun awaitState(predicate: (TodoUiState) -> Boolean) = viewModel.uiState.first(predicate)
+
+    /** A sown crop, whose Thin falls 21 days after [planted]. */
+    private suspend fun plant(planted: LocalDate, row: Int = 0): Planting {
+        val id = repo.plant(
+            bedId,
+            BedArea.foot(row, 0),
+            "Carrot",
+            sowing = Sowing.Sown,
+            plantCount = null,
+            plantedDate = planted,
+            seedPacketId = null,
+            today = today,
+        )
+        val state = awaitState { it.plantingById(id) != null && it.reminderBook.of(id).isNotEmpty() }
+        return requireNotNull(state.plantingById(id))
+    }
+
+    private fun thin(planting: Planting): Reminder =
+        viewModel.uiState.value.reminderBook.of(planting.id).first { it.type == ReminderType.Thin }
+
+    private fun lines(): List<TodoLine> = viewModel.uiState.value.sections.flatMap { it.lines }
+
+    private suspend fun awaitMessage(predicate: (Message) -> Boolean): Message =
+        requireNotNull(awaitState { state -> state.message?.let(predicate) == true }.message)
+
+    @Test
+    fun `plantings without a harvest date are asked for one`() = runTest {
+        plant(today)
+
+        val state = awaitState { it.undated.isNotEmpty() }
+
+        assertEquals("Carrot", state.undated.single().name)
+    }
+
+    @Test
+    fun `marking a group done skips the unticked ones and Undo brings the rest back`() = runTest {
+        val first = plant(today.minusDays(21))
+        val second = plant(today.minusDays(21), row = 1)
+        val third = plant(today.minusDays(21), row = 2)
+        awaitState { lines().singleOrNull()?.plantingCount == 3 }
+        viewModel.toggle(lines().single().key)
+        viewModel.tick(thin(third).id)
+        awaitState { it.unticked.isNotEmpty() }
+
+        viewModel.finishGroup(lines().single())
+        val message = awaitMessage { it.pluralsRes == R.plurals.reminder_message_n_thinned }
+
+        assertEquals(2, message.quantity)
+        awaitState { thin(first).isFinished && thin(second).isFinished && !thin(third).isFinished }
+        viewModel.reminders.undo(message)
+        awaitState { !thin(first).isFinished && !thin(second).isFinished }
+    }
+
+    @Test
+    fun `a late group asks which day, once for all of them`() = runTest {
+        val first = plant(today.minusDays(23))
+        val second = plant(today.minusDays(23), row = 1)
+        awaitState { lines().singleOrNull()?.isGroup == true }
+
+        viewModel.finishGroup(lines().single())
+        val sheet = awaitState { it.reminderSheet is ReminderSheet.PickDay }.reminderSheet
+        viewModel.reminders.pickDay(today.minusDays(1))
+
+        assertEquals(2, assertIs<ReminderSheet.PickDay>(sheet).groupIds.size)
+        awaitState {
+            thin(first).lastDoneDate == today.minusDays(1) && thin(second).lastDoneDate == today.minusDays(1)
+        }
+    }
+
+    @Test
+    fun `Clear reminders empties Earlier, marks nothing done and has Undo`() = runTest {
+        val late = plant(today.minusDays(23))
+        awaitState { state -> state.sections.any { it.heading == TodoHeading.Earlier } }
+
+        viewModel.reminders.clearEarlier()
+        val message = awaitMessage { it.textRes == R.string.reminder_message_cleared }
+        awaitState { state -> state.sections.none { it.heading == TodoHeading.Earlier } }
+
+        assertEquals(null, thin(late).lastDoneDate)
+        viewModel.reminders.undo(message)
+        awaitState { state -> state.sections.any { it.heading == TodoHeading.Earlier } }
+    }
+
+    @Test
+    fun `editing from a line leaves out the button to finish it`() = runTest {
+        val planting = plant(today.minusDays(20))
+
+        viewModel.reminders.open(thin(planting).id, offersFinish = false)
+        val sheet = awaitState { it.reminderSheet is ReminderSheet.Edit }.reminderSheet
+
+        assertEquals(false, assertIs<ReminderSheet.Edit>(sheet).form.canFinish)
+    }
+
+    @Test
+    fun `keeping a plan canceled from a line closes, rather than opening the planting`() = runTest {
+        val plan = plant(today.plusDays(3))
+
+        viewModel.cancelPlan(plan.id)
+        awaitState { it.plantingOverlay is PlantingOverlay.Clear }
+        viewModel.editor.cancelClearing()
+
+        awaitState { it.plantingOverlay == PlantingOverlay.None }
+    }
+
+    @Test
+    fun `canceling a plan from a line removes it, with Undo`() = runTest {
+        val plan = plant(today.plusDays(3))
+
+        viewModel.cancelPlan(plan.id)
+        awaitState { it.plantingOverlay is PlantingOverlay.Clear }
+        viewModel.editor.confirmClear()
+        val message = awaitMessage { it.textRes == R.string.reminder_message_plan_canceled }
+
+        awaitState { it.plantingById(plan.id) == null && !it.hasPlantings }
+        viewModel.reminders.undo(message)
+        awaitState { it.plantingById(plan.id) != null }
+    }
+
+    @Test
+    fun `deleting from a line asks first`() = runTest {
+        val planting = plant(today.minusDays(20))
+        val id = thin(planting).id
+
+        viewModel.reminders.askDelete(id)
+        awaitState { it.reminderSheet is ReminderSheet.ConfirmDelete }
+        viewModel.reminders.confirmDelete()
+
+        awaitState { state -> state.reminderBook.of(planting.id).none { it.id == id } }
+    }
+
+    @Test
+    fun `deleting a harvest reminder says the date stays`() = runTest {
+        val planting = plant(today.minusDays(20))
+        val harvest = viewModel.uiState.value.reminderBook.of(planting.id).first { it.type == ReminderType.Harvest }
+
+        viewModel.reminders.askDelete(harvest.id)
+        awaitState { it.reminderSheet is ReminderSheet.ConfirmDelete }
+        viewModel.reminders.confirmDelete()
+
+        awaitMessage { it.textRes == R.string.reminder_message_harvest_deleted }
+    }
+
+    @Test
+    fun `the calendar lists the picked day and marks its month`() = runTest {
+        plant(today.minusDays(20))
+        awaitState { lines().isNotEmpty() }
+
+        viewModel.show(TodoView.Calendar)
+        viewModel.showDay(today.plusDays(1))
+        val state = awaitState { it.view == TodoView.Calendar && it.day == today.plusDays(1) }
+
+        assertEquals(listOf(ReminderType.Thin), state.dayLines.map { it.type })
+        assertTrue(today.plusDays(1) in state.marks)
+    }
+}

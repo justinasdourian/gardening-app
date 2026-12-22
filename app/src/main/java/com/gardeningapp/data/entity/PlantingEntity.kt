@@ -17,6 +17,9 @@ import java.time.LocalDate
  * [BedArea]). [sowing] says how it went in: [plantCount] is null for [Sowing.Sown] and at least 1 for
  * [Sowing.Planted]. Overlap between active plantings is the repository's rule, not an index's.
  *
+ * [isPlanned] is true until she marks a plan planted, whatever [plantedDate] says. [harvestStartedDate] is the day
+ * she started picking, and [isNotifying] is false when she turned this planting's notifications off.
+ *
  * [notes] is the gardener's free text, null when empty. [isCanceled] marks a planned planting cleared before it
  * went in the ground. [clearedBedName] is the bed's name when the planting was cleared. The last two are only
  * ever set on a cleared row. [seedPacketId] is the packet it came from, if the gardener said; its crop is always
@@ -67,6 +70,9 @@ data class PlantingEntity(
     @ColumnInfo(defaultValue = "0") val isCanceled: Boolean = false,
     val clearedBedName: String? = null,
     val seedPacketId: Long? = null,
+    @ColumnInfo(defaultValue = "0") val isPlanned: Boolean = false,
+    val harvestStartedDate: LocalDate? = null,
+    @ColumnInfo(defaultValue = "1") val isNotifying: Boolean = true,
 ) {
     init {
         require(
@@ -77,6 +83,9 @@ data class PlantingEntity(
         ) { "A sown planting has no plant count, and a planted one has at least 1" }
         require(removedDate != null || (!isCanceled && clearedBedName == null)) {
             "isCanceled and clearedBedName are only valid on a cleared planting"
+        }
+        require(harvestStartedDate == null || (!isPlanned && harvestStartedDate >= plantedDate)) {
+            "Harvest starts on or after the planted date, and not while planned"
         }
     }
 

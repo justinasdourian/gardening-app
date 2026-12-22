@@ -8,10 +8,17 @@ import com.gardeningapp.data.BedArea
 import com.gardeningapp.data.BedPlacement
 import com.gardeningapp.data.DatabaseTestBase
 import com.gardeningapp.data.GardenRepository
+import com.gardeningapp.data.ReminderRepository
+import com.gardeningapp.data.ReminderType
 import com.gardeningapp.data.SeedRepository
+import com.gardeningapp.data.Sowing
 import com.gardeningapp.data.YardCell
 import com.gardeningapp.data.historyAt
 import com.gardeningapp.data.plantFoot
+import com.gardeningapp.notifications.PlantingLink
+import com.gardeningapp.ui.planting.PlantingOverlay
+import com.gardeningapp.ui.planting.form
+import com.gardeningapp.ui.reminders.ReminderSheet
 import java.time.Clock
 import java.time.Instant
 import java.time.LocalDate
@@ -51,7 +58,7 @@ class YardViewModelTest : DatabaseTestBase() {
         repo = GardenRepository(db, preferences)
         repo.markAddBedTipSeen()
         bedId = repo.addBed("Bed 1", rowCount = 8, columnCount = 4, placement = BedPlacement(0, 0))
-        viewModel = YardViewModel(repo, SeedRepository(db, repo.crops, clock), clock)
+        viewModel = YardViewModel(repo, SeedRepository(db, repo.crops, clock), ReminderRepository(db), clock)
         viewModels.put("yard", viewModel)
     }
 
@@ -128,7 +135,7 @@ class YardViewModelTest : DatabaseTestBase() {
         assertEquals(BedPlacement(12, 14), added.placement)
         assertEquals((state.mode as YardMode.Editing).bedId, added.id)
         assertEquals(R.string.message_bed_added, state.message?.textRes)
-        assertEquals("Bed 2", state.message?.argument)
+        assertEquals("Bed 2", state.message?.args?.single())
     }
 
     @Test
@@ -343,5 +350,59 @@ class YardViewModelTest : DatabaseTestBase() {
         viewModel.dismissMessage()
 
         assertNull(awaitState { it.message == null }.message)
+    }
+
+    @Test
+    fun `a notification opens its planting, and Remind me later that reminder's calendar`() = runTest {
+        plant(0, 0, "Garlic")
+        val planting = awaitState { it.isLoaded }.plantings.getValue(bedId).single()
+        val harvest = awaitState { it.reminderBook.of(planting.id).isNotEmpty() }
+            .reminderBook.of(planting.id).first { it.type == ReminderType.Harvest }
+
+        viewModel.open(PlantingLink(planting.id, harvest.id))
+
+        val state = awaitState { it.reminderSheet is ReminderSheet.Edit }
+        assertEquals(planting.id, (state.plantingOverlay as PlantingOverlay.Details).plantingId)
+        assertEquals(ReminderType.Harvest, (state.reminderSheet as ReminderSheet.Edit).form.type)
+    }
+
+    @Test
+    fun `a notification leaves a half-filled planting form open`() = runTest {
+        plant(0, 0, "Garlic")
+        val state = awaitState { it.isLoaded && it.plantings[bedId]?.size == 1 }
+        val planting = state.plantings.getValue(bedId).single()
+        viewModel.editor.startPlanting(state.beds.single(), BedArea.foot(1, 0))
+        viewModel.editor.updateCropName("Leek")
+        awaitState { it.plantingOverlay.form?.cropName == "Leek" }
+
+        viewModel.open(PlantingLink(planting.id)).join()
+        viewModel.editor.updateCropName("Leeks")
+
+        // Only a form still open can take more typing.
+        awaitState { it.plantingOverlay.form?.cropName == "Leeks" }
+    }
+
+    @Test
+    fun `a notification for a planting cleared since just leaves the map`() = runTest {
+        plant(0, 0, "Garlic")
+        val planting = awaitState { it.isLoaded }.plantings.getValue(bedId).single()
+        repo.clearSquare(planting.id, today, notes = null)
+
+        viewModel.open(PlantingLink(planting.id))
+
+        assertEquals(PlantingOverlay.None, awaitState { it.plantingById(planting.id) == null }.plantingOverlay)
+    }
+
+    @Test
+    fun `notifications are asked about once the planting form has closed`() = runTest {
+        val bed = awaitState { it.isLoaded && it.beds.isNotEmpty() }.beds.single()
+
+        viewModel.editor.startPlanting(bed, BedArea.foot(0, 0))
+        viewModel.editor.updateCropName("Garlic")
+        viewModel.editor.updateSowing(Sowing.Planted)
+        assertFalse(viewModel.uiState.value.isAskDue)
+        viewModel.editor.save()
+
+        awaitState { it.isAskDue && it.plantingOverlay == PlantingOverlay.None }
     }
 }

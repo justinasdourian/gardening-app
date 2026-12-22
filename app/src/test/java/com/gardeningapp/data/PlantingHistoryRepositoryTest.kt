@@ -32,9 +32,9 @@ class PlantingHistoryRepositoryTest : DatabaseTestBase() {
         crop: String = "Kale",
         on: LocalDate = april,
         notes: String? = null,
-    ): Long = repo.plantFoot(bedId, row, 0, crop, plantedDate = on, notes = notes, seedPacketId = null)
+    ): Long = repo.plantFoot(bedId, row, 0, crop, plantedDate = on, notes = notes, seedPacketId = null, today = today)
 
-    private suspend fun history(): List<HistoryEntry> = repo.observeHistory(today).first()
+    private suspend fun history(): List<HistoryEntry> = repo.observeHistory().first()
 
     @Test
     fun `notes are trimmed at the end, blank becomes null and line breaks stay`() = runTest {
@@ -71,7 +71,17 @@ class PlantingHistoryRepositoryTest : DatabaseTestBase() {
     fun `updating a planting saves its notes with the other fields`() = runTest {
         val id = plant()
 
-        repo.updatePlanting(id, "Kale", null, Sowing.Planted, 1, april, notes = "Slow to start", seedPacketId = null)
+        repo.updatePlanting(
+            id,
+            "Kale",
+            null,
+            Sowing.Planted,
+            1,
+            april,
+            notes = "Slow to start",
+            seedPacketId = null,
+            today = today,
+        )
 
         assertEquals("Slow to start", repo.getPlanting(id)?.notes)
     }
@@ -119,17 +129,24 @@ class PlantingHistoryRepositoryTest : DatabaseTestBase() {
         val newer = plant(row = 1, crop = "Basil", on = july)
         plant(row = 2, crop = "Peas", on = today.plusDays(10))
         val canceled = plant(row = 3, crop = "Beans", on = today.plusDays(5))
-        repo.cancelPlan(canceled, today)
+        repo.cancelPlan(canceled)
 
         assertEquals(listOf(newer, older), history().map { it.planting.id })
     }
 
     @Test
-    fun `a planned planting joins history when its date arrives`() = runTest {
+    fun `a planned planting stays out of history until it is marked planted`() = runTest {
         val planned = plant(on = today.plusDays(1))
 
         assertTrue(history().isEmpty())
-        assertEquals(listOf(planned), repo.observeHistory(today.plusDays(1)).first().map { it.planting.id })
+        val reminders = ReminderRepository(db)
+        val plant = reminders.observeReminders().first().single {
+            it.plantingId == planned &&
+                it.type == ReminderType.Plant
+        }
+        reminders.markDone(listOf(plant.id), today.plusDays(1), today.plusDays(1))
+
+        assertEquals(listOf(planned), repo.observeHistory().first().map { it.planting.id })
     }
 
     @Test
@@ -137,7 +154,7 @@ class PlantingHistoryRepositoryTest : DatabaseTestBase() {
         val plannedFor = today.plusDays(20)
         val id = plant(on = plannedFor)
 
-        repo.cancelPlan(id, today)
+        repo.cancelPlan(id)
 
         val planting = repo.getPlanting(id)
         assertEquals(plannedFor, planting?.removedDate)
@@ -150,14 +167,14 @@ class PlantingHistoryRepositoryTest : DatabaseTestBase() {
         val cleared = plant(row = 1, on = april)
         repo.clearSquare(cleared, july, notes = null)
 
-        assertFailsWith<IllegalStateException> { repo.cancelPlan(growing, today) }
-        assertFailsWith<IllegalStateException> { repo.cancelPlan(cleared, today) }
+        assertFailsWith<IllegalStateException> { repo.cancelPlan(growing) }
+        assertFailsWith<IllegalStateException> { repo.cancelPlan(cleared) }
     }
 
     @Test
     fun `notes on a canceled plan are read-only and the plan has no details entry`() = runTest {
         val id = plant(on = today.plusDays(3))
-        repo.cancelPlan(id, today)
+        repo.cancelPlan(id)
 
         assertFailsWith<IllegalStateException> { repo.updateNotes(id, "nope") }
         assertNull(repo.observeHistoryEntry(id).first())
@@ -178,6 +195,6 @@ class PlantingHistoryRepositoryTest : DatabaseTestBase() {
 
     @Test
     fun `an empty garden has an empty history`() = runTest {
-        assertTrue(GardenRepository(db, preferences).observeHistory(today).first().isEmpty())
+        assertTrue(GardenRepository(db, preferences).observeHistory().first().isEmpty())
     }
 }

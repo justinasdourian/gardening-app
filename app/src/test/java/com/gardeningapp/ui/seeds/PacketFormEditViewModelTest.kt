@@ -104,7 +104,7 @@ class PacketFormEditViewModelTest : DatabaseTestBase() {
     @Test
     fun `a crop change on a packet only a planned planting uses is refused and reverted`() = runTest {
         val id = addPacket()
-        garden.plantFoot(bedId, 0, 0, "Tomato", plantedDate = today.plusDays(7), seedPacketId = id)
+        garden.plantFoot(bedId, 0, 0, "Tomato", plantedDate = today.plusDays(7), seedPacketId = id, today = today)
         val viewModel = editing(id)
         assertFalse(viewModel.uiState.value.isCropLocked)
 
@@ -131,7 +131,7 @@ class PacketFormEditViewModelTest : DatabaseTestBase() {
         assertNull(viewModel.uiState.value.scopePrompt)
         assertEquals("Sungold", varietyOf(id))
         assertEquals("Sungold", varietyOf(other))
-        assertEquals("Sungold", garden.observeHistory(today).first().single().planting.variety)
+        assertEquals("Sungold", garden.observeHistory().first().single().planting.variety)
         assertFalse(saved.await().isRenamedEverywhere)
     }
 
@@ -167,7 +167,7 @@ class PacketFormEditViewModelTest : DatabaseTestBase() {
         assertEquals(SavedPacket("Sun Gold", 2025, isEdit = true, isRenamedEverywhere = true), saved.await())
         assertEquals("Sun Gold", varietyOf(id))
         assertEquals("Sun Gold", varietyOf(other))
-        assertEquals("Sun Gold", garden.observeHistory(today).first().single().planting.variety)
+        assertEquals("Sun Gold", garden.observeHistory().first().single().planting.variety)
         assertNull(viewModel.uiState.value.scopePrompt)
     }
 

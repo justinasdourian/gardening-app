@@ -24,7 +24,6 @@ import com.gardeningapp.data.Planting
 import com.gardeningapp.ui.components.PlantingLook
 import com.gardeningapp.ui.components.rememberPlantingPaint
 import com.gardeningapp.ui.theme.GardenTheme
-import java.time.LocalDate
 
 /** Enough cached text layouts for the seal letters and a few names, so panning never re-measures. */
 private const val TEXT_CACHE_SIZE = 64
@@ -40,7 +39,6 @@ private const val BLOCKED_ALPHA = 0.7f
 internal fun YardBed(
     bed: Bed,
     plantings: List<Planting>,
-    today: LocalDate,
     emphasis: BedEmphasis,
     tagWidth: () -> Float,
     frameOf: () -> BedFrame,
@@ -53,8 +51,8 @@ internal fun YardBed(
     val cropOutline = MaterialTheme.colorScheme.error
     val artPaint = rememberPlantingPaint()
     val paint = remember(colors, cropOutline, artPaint) { BedPaint(colors, artPaint, cropOutline) }
-    val drawn = remember(plantings, today, bed) {
-        plantings.map { DrawnPlanting(PlantingLook(it, today), it.area) }
+    val drawn = remember(plantings) {
+        plantings.map { DrawnPlanting(PlantingLook(it), it.area) }
     }
     val isSelected = emphasis == BedEmphasis.Selected || emphasis == BedEmphasis.Blocked
     val tagStyle = bedNameStyle()

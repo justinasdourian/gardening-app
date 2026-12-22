@@ -19,6 +19,7 @@ class SeedRepository(
     private val clock: Clock = Clock.systemDefaultZone(),
 ) {
     private val packets = db.seedPacketDao()
+    private val reminders = PlantingReminders(db)
 
     /** Every packet, used-up ones included, grouped by crop name, updated live. */
     fun observePackets(): Flow<List<SeedPacket>> = packets.observeAll().map { rows -> rows.map { it.toModel() } }
@@ -46,9 +47,9 @@ class SeedRepository(
     /** One packet, or null once it is deleted. */
     fun observePacket(id: Long): Flow<SeedPacket?> = packets.observeWithCropName(id).map { it?.toModel() }
 
-    /** A packet and what was planted from it by [today], or null once the packet is deleted. */
-    fun observePacketDetails(id: Long, today: LocalDate): Flow<PacketDetails?> =
-        combine(packets.observeWithCropName(id), packets.observePlantedFrom(id, today)) { packet, planted ->
+    /** A packet and what was planted from it, or null once the packet is deleted. */
+    fun observePacketDetails(id: Long): Flow<PacketDetails?> =
+        combine(packets.observeWithCropName(id), packets.observePlantedFrom(id)) { packet, planted ->
             packet?.let { PacketDetails(it.toModel(), planted.map { row -> row.toEntry() }) }
         }
 
@@ -84,6 +85,8 @@ class SeedRepository(
                 draft.toEntity(id = id, cropId = crop.id, variety = variety)
                     .copy(amountPromptedOn = existing.amountPromptedOn),
             )
+            val days = existing.daysToMaturityMin
+            if (days != draft.growing.daysToMaturity?.min) reminders.onPacketChanged(id)
         }
 
     /** The packets other than [exceptPacketId], and the plantings, of [cropId] that use [variety]. */
@@ -105,14 +108,17 @@ class SeedRepository(
     }
 
     /**
-     * Deletes a packet. Planned and canceled plantings that point to it are unlinked first.
+     * Deletes a packet. Planned and canceled plantings that point to it are unlinked first, and a harvest date that
+     * came from it goes with it.
      *
-     * @throws PacketPlantedFromException when anything planted from it is in the ground by [today].
+     * @throws PacketPlantedFromException when anything planted from it has gone in the ground.
      */
-    suspend fun deletePacket(id: Long, today: LocalDate) = db.withTransaction {
+    suspend fun deletePacket(id: Long) = db.withTransaction {
         requirePacket(id)
-        if (packets.countPlantedFrom(id, today) > 0) throw PacketPlantedFromException(id)
+        if (packets.countPlantedFrom(id) > 0) throw PacketPlantedFromException(id)
+        val linked = db.plantingDao().getActiveFromPacket(id)
         packets.unlinkPlantings(id)
+        for (planting in linked) reminders.onUpdated(planting, planting.copy(seedPacketId = null))
         packets.delete(id)
     }
 
