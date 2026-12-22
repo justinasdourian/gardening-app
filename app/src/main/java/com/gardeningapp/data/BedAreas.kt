@@ -4,6 +4,9 @@ import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 
+/** A lifted planting held in a bed: its [area] there, and whether it [fits], which is false over a planting. */
+data class LiftedArea(val area: BedArea, val fits: Boolean)
+
 /** One side of an area, for [BedAreas.resize]. */
 enum class AreaEdge { Left, Top, Right, Bottom }
 
@@ -16,6 +19,9 @@ enum class AreaEdge { Left, Top, Right, Bottom }
  * `bed` is the bed's own area, from [BedArea.bed]; `others` are the other active plantings in it.
  */
 object BedAreas {
+    /** The step [firstFit] looks on: 1 inch. */
+    private const val FIT_STEP = BedArea.UNITS_PER_FOOT / 12
+
     /** Whether [a] and [b] share any ground. Shared edges don't count. */
     fun overlaps(a: BedArea, b: BedArea): Boolean =
         a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom
@@ -66,6 +72,48 @@ object BedAreas {
         }
         return null
     }
+
+    /**
+     * A lifted planting at a new position: [area]'s size with its top-left corner at [at], held inside [bed] and
+     * pulled flush to an edge within [reach]. It never slides around [others], so it doesn't fit where it overlaps
+     * one. Null when [bed] is smaller than the planting.
+     */
+    fun lift(area: BedArea, at: BedPoint, bed: BedArea, others: List<BedArea>, reach: Int): LiftedArea? {
+        if (area.width > bed.width || area.height > bed.height) return null
+        val crossY = at.y to at.y + area.height
+        val crossX = at.x to at.x + area.width
+        val left = pulled(
+            at.x,
+            area.width,
+            edgeCandidates(bed.left, others, crossY, Axis.X, leading = true),
+            edgeCandidates(bed.right, others, crossY, Axis.X, leading = false),
+            reach,
+        ).coerceIn(bed.left, bed.right - area.width)
+        val top = pulled(
+            at.y,
+            area.height,
+            edgeCandidates(bed.top, others, crossX, Axis.Y, leading = true),
+            edgeCandidates(bed.bottom, others, crossX, Axis.Y, leading = false),
+            reach,
+        ).coerceIn(bed.top, bed.bottom - area.height)
+        val lifted = BedArea(left, top, area.width, area.height)
+        return LiftedArea(lifted, fits = others.none { overlaps(it, lifted) })
+    }
+
+    /** The first open place a [width] by [height] rectangle fits, in reading order on a 1-inch step. */
+    fun firstFit(width: Int, height: Int, bed: BedArea, others: List<BedArea>): BedArea? {
+        for (top in bed.top..bed.bottom - height step FIT_STEP) {
+            for (left in bed.left..bed.right - width step FIT_STEP) {
+                val spot = BedArea(left, top, width, height)
+                if (others.none { overlaps(it, spot) }) return spot
+            }
+        }
+        return null
+    }
+
+    /** Where a side [size] long starting at [start] lands when either end is within [reach] of an edge. */
+    private fun pulled(start: Int, size: Int, leading: List<Int>, trailing: List<Int>, reach: Int): Int =
+        magnet(start, leading + trailing.map { it - size }, reach)
 
     /**
      * [area] with [edge] moved to [to]. It stops at the 2-inch minimum, the bed edge and neighbors, and snaps flush

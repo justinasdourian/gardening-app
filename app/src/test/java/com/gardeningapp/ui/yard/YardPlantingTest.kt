@@ -529,6 +529,66 @@ class YardPlantingTest : DatabaseTestBase() {
     }
 
     @Test
+    fun `a move into another bed shows there at once and saves`() = runTest {
+        val other = repo.addBed("Bed 2", rowCount = 3, columnCount = 3, BedPlacement(6, 0))
+        val id = plant(0, 0, "Kale")
+        awaitState { it.bedById(other) != null }
+
+        viewModel.mover.move(id, other, BedArea.foot(1, 1))
+
+        assertEquals(other, viewModel.uiState.value.plantingById(id)?.bedId)
+        repo.observeYardPlantings().first { list -> list.any { it.id == id && it.bedId == other } }
+        awaitState { it.plantingById(id)?.bedId == other }
+    }
+
+    @Test
+    fun `a move onto another planting goes back with a message`() = runTest {
+        val id = plant(0, 0, "Kale")
+        plant(0, 1, "Bean")
+
+        viewModel.mover.move(id, bedId, BedArea.foot(0, 1))
+
+        val state = awaitState { it.message != null && it.plantingById(id)?.area == BedArea.foot(0, 0) }
+        assertEquals(YardMessage(R.string.error_areas_overlap), state.message)
+    }
+
+    @Test
+    fun `a move the data refuses says so by crop`() = runTest {
+        val id = plant(0, 0, "Kale")
+
+        viewModel.mover.move(id, bedId, BedArea.foot(0, 9))
+
+        val state = awaitState { it.message != null }
+        assertEquals(YardMessage(R.string.error_move_failed, "Kale"), state.message)
+    }
+
+    @Test
+    fun `a screen reader moves the selected planting to another bed`() = runTest {
+        val other = repo.addBed("Bed 2", rowCount = 3, columnCount = 3, BedPlacement(6, 0))
+        val id = plant(2, 2, "Kale")
+        awaitState { it.bedById(other) != null }
+        viewModel.selection.select(id)
+        awaitState { it.selected?.id == id }
+
+        viewModel.selection.moveToBed(other)
+
+        awaitState { it.plantingById(id)?.bedId == other && it.plantingById(id)?.area == BedArea.foot(0, 0) }
+    }
+
+    @Test
+    fun `a lifted new planting moves to the bed it was dropped in`() = runTest {
+        val other = repo.addBed("Bed 2", rowCount = 3, columnCount = 3, BedPlacement(6, 0))
+        awaitState { it.bedById(other) != null }
+        tap(middleOf(1, 1))
+        awaitState { it.newPlanting != null }
+
+        viewModel.selection.moveNew(other, BedArea.foot(2, 2))
+
+        val state = awaitState { it.newPlanting?.bedId == other }
+        assertEquals(BedArea.foot(2, 2), state.newPlanting?.area)
+    }
+
+    @Test
     fun `a screen reader resizes the selected planting an inch`() = runTest {
         val id = plant(1, 1, "Kale")
         viewModel.selection.select(id)

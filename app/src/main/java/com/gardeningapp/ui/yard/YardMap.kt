@@ -87,12 +87,20 @@ fun YardMap(
     FrameBeds(beds.bounds(), viewport)
     val zoomToBed = rememberZoomToBed(viewport)
     val areaDrag = rememberAreaDrag(state, viewport, plantingCallbacks)
-    val handlers =
-        rememberGestureHandlers(state, viewport, editCallbacks, plantingCallbacks, areaDrag, zoomToBed)
     val motion = rememberPlantingMotion(
         remember(state.plantings) { state.plantings.values.flatten() },
         state.isLoaded,
         state.today,
+    )
+    val liftSession = rememberLiftSession(state, viewport, plantingCallbacks, motion.isReduced)
+    val handlers = rememberGestureHandlers(
+        state,
+        viewport,
+        editCallbacks,
+        plantingCallbacks,
+        areaDrag,
+        liftSession,
+        zoomToBed,
     )
     val slideBack = rememberSlideBack(mode)
     val colors = GardenTheme.colors
@@ -121,7 +129,7 @@ fun YardMap(
             }
             .pointerInput(viewport, handlers) { detectYardGestures(handlers) },
     ) {
-        BedLayer(state, slideBack, viewport, areaDrag, motion, isCloseUp, zoomToBed)
+        BedLayer(state, slideBack, viewport, areaDrag, liftSession, motion, isCloseUp, zoomToBed)
         (mode as? YardMode.Adding)?.let { AddingOutline(it, beds, viewport) }
         BedNodes(
             state = state,
@@ -131,7 +139,7 @@ fun YardMap(
             onEditBed = editCallbacks.onEditBed,
             onAddFirstOpen = plantingCallbacks.onAddFirstOpen,
         )
-        PlantingLayer(state, viewport, areaDrag, motion, plantingCallbacks)
+        PlantingLayer(state, viewport, areaDrag, liftSession, motion, plantingCallbacks)
     }
 }
 
@@ -209,6 +217,7 @@ private fun BedLayer(
     slideBack: SlideBack?,
     viewport: YardViewport,
     areaDrag: AreaDragSession,
+    liftSession: LiftSession,
     motion: PlantingMotion,
     isCloseUp: Boolean,
     onZoomBed: (Bed) -> Unit,
@@ -237,7 +246,10 @@ private fun BedLayer(
                     today = state.today,
                     emphasis = emphasis,
                     tagWidth = { tagWidths.getValue(bed.id) },
-                    frameOf = { BedFrame(viewport.visibleIn(bed), areaDrag.drag, motion) },
+                    frameOf = {
+                        val lifted = liftSession.lift?.target?.plantingId
+                        BedFrame(viewport.visibleIn(bed), areaDrag.drag, motion, lifted)
+                    },
                     onZoom = if (isCloseUp) null else ({ onZoomBed(bed) }),
                 )
             }

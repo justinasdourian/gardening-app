@@ -197,19 +197,21 @@ class GardenRepository(
     }
 
     /**
-     * Moves or resizes an active or planned planting inside its bed. It keeps its id, dates, notes and packet.
+     * Moves or resizes an active or planned planting, in its bed or into another active one ([bedId]). It keeps
+     * its id, dates, notes, sowing and packet.
      *
-     * @throws AreaOverlapException when [area] overlaps another active planting.
-     * @throws IllegalArgumentException when [area] isn't inside the bed or has a side under 2 inches.
+     * @throws AreaOverlapException when [area] overlaps another active planting in that bed.
+     * @throws IllegalArgumentException when the bed isn't active, or [area] isn't inside it or has a side under 2 inches.
      * @throws IllegalStateException when the planting was cleared or canceled.
      */
-    suspend fun changeArea(plantingId: Long, area: BedArea) = db.withTransaction {
+    suspend fun changeArea(plantingId: Long, bedId: Long, area: BedArea) = db.withTransaction {
         val existing = requirePlanting(plantingId)
         check(existing.removedDate == null) { "Planting $plantingId was cleared" }
-        requireValidArea(area, requireActiveBed(existing.bedId))
-        requireNoPlantingOverlap(area, existing.bedId, exceptPlantingId = plantingId)
+        requireValidArea(area, requireActiveBed(bedId))
+        requireNoPlantingOverlap(area, bedId, exceptPlantingId = plantingId)
         plantings.update(
             existing.copy(
+                bedId = bedId,
                 areaLeft = area.left,
                 areaTop = area.top,
                 areaWidth = area.width,

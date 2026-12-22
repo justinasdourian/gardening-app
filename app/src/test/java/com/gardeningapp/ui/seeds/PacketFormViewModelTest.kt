@@ -221,12 +221,16 @@ class PacketFormViewModelTest : DatabaseTestBase() {
         seeds.addPacket(PacketDraft("Tomato", "Sungold", 2025, SeedAmount.Full, null, "", ""))
         seeds.addPacket(PacketDraft("Tomatillo", "", 2025, SeedAmount.Full, null, "", ""))
 
+        // The form reads the crops once, as it opens.
+        viewModel = PacketFormViewModel(seeds, GardenRepository(db, preferences).crops, clock)
+        viewModels.put("later form", viewModel)
+
         viewModel.updateCrop("tom")
         val crops = viewModel.uiState.first { it.cropSuggestions.size == 2 }.cropSuggestions
         viewModel.updateCrop("Tomato")
         val varieties = viewModel.uiState.first { it.varietySuggestions.isNotEmpty() }.varietySuggestions
 
-        assertEquals(setOf("Tomato", "Tomatillo"), crops.toSet())
+        assertEquals(setOf("Tomato", "Tomatillo"), crops.map { it.name }.toSet())
         assertEquals(listOf("Sungold"), varieties)
     }
 }

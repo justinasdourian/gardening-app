@@ -8,7 +8,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.gardeningapp.R
 import com.gardeningapp.data.BedArea
 import com.gardeningapp.ui.planting.areaSizeText
 import com.gardeningapp.ui.theme.Spacing
@@ -17,11 +19,11 @@ import kotlin.math.roundToInt
 private val ReadoutGap = 8.dp
 
 /**
- * The size of the rectangle being placed or resized, such as "28 × 44 in", centered above [box], or below it when
- * there is no room above. [box] is read while placing, so it follows the finger and the map.
+ * The size of the rectangle being placed, resized or lifted, such as "28 × 44 in", centered above [box], or below it
+ * when there is no room above. [bedName] goes first when a lift would drop into another bed. [box] is read while placing, so it follows the finger and the map.
  */
 @Composable
-internal fun SizeReadout(area: BedArea, box: () -> Rect, modifier: Modifier = Modifier) {
+internal fun SizeReadout(area: BedArea, box: () -> Rect, modifier: Modifier = Modifier, bedName: String? = null) {
     Surface(
         modifier = modifier.layout { measurable, constraints ->
             val placeable = measurable.measure(constraints.copy(minWidth = 0, minHeight = 0))
@@ -39,8 +41,9 @@ internal fun SizeReadout(area: BedArea, box: () -> Rect, modifier: Modifier = Mo
         color = MaterialTheme.colorScheme.inverseSurface,
         contentColor = MaterialTheme.colorScheme.inverseOnSurface,
     ) {
+        val size = areaSizeText(area)
         Text(
-            text = areaSizeText(area),
+            text = if (bedName == null) size else stringResource(R.string.form_subtitle, bedName, size),
             style = MaterialTheme.typography.labelLarge,
             modifier = Modifier.padding(horizontal = Spacing.Medium, vertical = Spacing.Small),
         )

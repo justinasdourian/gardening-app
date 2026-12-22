@@ -1,7 +1,9 @@
 package com.gardeningapp.data
 
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 import org.junit.Test
 
 class CropNamesTest {
@@ -24,7 +26,15 @@ class CropNamesTest {
     }
 
     @Test
-    fun `escapeLike escapes LIKE wildcards and the escape character`() {
-        assertEquals("50\\%\\_off\\\\", CropNames.escapeLike("50%_off\\"))
+    fun `any word of a name can be typed from its start`() {
+        assertTrue(CropNames.matchesWordStart("Pole bean", "bean"))
+        assertTrue(CropNames.matchesWordStart("Pole bean", "pole b"))
+        assertTrue(CropNames.matchesWordStart("Pole bean", ""))
+        assertFalse(CropNames.matchesWordStart("Pole bean", "ean"))
+    }
+
+    @Test
+    fun `matching ignores case and accents`() {
+        assertTrue(CropNames.matchesWordStart("Jalapeño", "JALAPEN"))
     }
 }

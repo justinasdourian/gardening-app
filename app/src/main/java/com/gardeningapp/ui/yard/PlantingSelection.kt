@@ -1,5 +1,6 @@
 package com.gardeningapp.ui.yard
 
+import com.gardeningapp.R
 import com.gardeningapp.data.Bed
 import com.gardeningapp.data.BedArea
 import com.gardeningapp.data.BedAreas
@@ -18,6 +19,7 @@ class PlantingSelection(
     private val overlay: MutableStateFlow<PlantingOverlay>,
     private val editor: PlantingEditor,
     private val mover: PlantingMover,
+    private val message: MutableStateFlow<YardMessage?>,
     private val state: () -> YardUiState,
 ) {
     /**
@@ -71,6 +73,24 @@ class PlantingSelection(
         mode.value = current.copy(area = area)
     }
 
+    fun moveNew(bedId: Long, area: BedArea) {
+        if (mode.value is YardMode.NewPlanting) mode.value = YardMode.NewPlanting(bedId, area)
+    }
+
+    /** Moves the selected planting to the first open place in [bedId], for screen readers. */
+    fun moveToBed(bedId: Long) {
+        val selected = state().selected ?: return
+        val from = bed(selected.bedId) ?: return
+        val to = bed(bedId) ?: return
+        val spot = roomFor(selected.area, from, to, plantingsIn(bedId).map { it.area }) ?: return
+        mover.move(selected.id, bedId, spot)
+    }
+
+    /** A planting was dropped on another one, so it went back. */
+    fun refuseDrop() {
+        message.value = YardMessage(R.string.error_areas_overlap)
+    }
+
     /** Opens the form for the new planting. */
     fun next() {
         val current = mode.value as? YardMode.NewPlanting ?: return
@@ -95,7 +115,8 @@ class PlantingSelection(
         val bed = bed(selected.bedId) ?: return
         val others = plantingsIn(bed.id).filter { it.id != selected.id }.map { it.area }
         val area = nudge.applyTo(selected.area, bed, others)
-        if (area != selected.area) mover.resize(selected.id, area)
+        if (area == selected.area) return
+        if (nudge.isMove) mover.move(selected.id, bed.id, area) else mover.resize(selected.id, area)
     }
 
     fun showDetails() {

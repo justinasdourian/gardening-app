@@ -466,6 +466,12 @@
     <string name="new_planting_next">Next</string>
     <string name="bed_add_planting">Add a 1-foot planting</string>
     <string name="error_resize_failed">Couldn’t change the size of the %1$s. Try again.</string>
+    <string name="error_move_failed">Couldn’t move the %1$s. Try again.</string>
+    <string name="closeup_move_up">Move up</string>
+    <string name="closeup_move_down">Move down</string>
+    <string name="closeup_move_left">Move left</string>
+    <string name="closeup_move_right">Move right</string>
+    <string name="a11y_move_to_bed">Move to %1$s</string>
     <string name="bed_planting_description">%1$s, %2$s, %3$s, %4$s</string>
     <string name="bed_planting_description_no_variety">%1$s, %2$s, %3$s</string>
     <string name="tray_sown_on">Sown %1$s</string>

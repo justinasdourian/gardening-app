@@ -23,11 +23,8 @@ class CropRepository internal constructor(private val db: GardenDatabase) {
         .groupBy({ CropNames.key(it.cropName) }, { it.variety })
         .mapValues { (_, varieties) -> varieties.distinctBy(CropNames::key) }
 
-    /** Crops used by a planting or a packet whose name starts with [prefix], with their packets on hand. */
-    suspend fun suggestCrops(prefix: String, limit: Int = SUGGESTION_LIMIT): List<CropSuggestion> =
-        crops.suggest(CropNames.escapeLike(CropNames.key(prefix)), limit).map {
-            CropSuggestion(it.name, it.packetsOnHand)
-        }
+    /** Every crop used by a planting or a packet, by name, with its packets on hand. */
+    suspend fun allCrops(): List<CropSuggestion> = crops.allInUse().map { CropSuggestion(it.name, it.packetsOnHand) }
 
     /** Varieties of [cropName] used by a planting or a packet that start with [prefix], one per spelling. */
     suspend fun suggestVarieties(cropName: String, prefix: String, limit: Int = SUGGESTION_LIMIT): List<String> {
