@@ -8,20 +8,20 @@ Implements the [PRD](prd.md) and the approved [design](design/). Schema v5 to v6
 
 A planting stops pointing at one square and gets a rectangle (its *area*) inside its bed, in whole eighths of an inch, plus a sowing method: sown (no count) or planted (a count). Everything happens on the garden map, which zooms in until one foot fills the screen width: tap open ground to place a planting, drag handles to size it, hold a planting to move it, into another bed included. The form gains "Sown or planted", remembered per crop, and "+ New packet". One row per planting, one History record, packet link, ready date, notes, clear and cancel rules all stay. Every existing planting becomes a one-foot planting in the same place.
 
-Justin's product decisions are in the PRD and written into the sections below. Rotated plantings and describing a planting in words (Gemini Nano) are in the backlog.
+Rotated plantings are in the backlog.
 
 ## Units, snap, magnet
 
 - Areas are in bed coordinates before rotation, like rows and columns today. Moving or turning a bed never touches its plantings. A planting moved to a bed turned differently keeps its shape on the map, so width and height swap when the turn differs by a quarter.
 - Unit: 1/8 inch as whole numbers, 96 per foot (10 ft = 960). Exact overlap checks and an exact migration. Rejected: decimal feet, whole inches.
-- Snap: every edge lands on a whole unit. A hidden constant; changing it needs no migration.
+- Snap: every edge lands on a whole unit.
 - Magnet: an edge within 18 dp on screen of a neighbor's edge or the bed edge snaps flush, at every zoom. Rejected: a fixed distance in inches, a wide dead zone when zoomed in. Tuned at the phone check.
 - Minimum: 16 units (2 in) a side, in geometry and the repository.
 - Readout in whole inches, width first: "28 × 44 in".
 
 ## Data model and migration (built in PR 1)
 
-Schema v6 is merged and the redesign doesn't change it. `plantings` has `areaLeft`, `areaTop`, `areaWidth`, `areaHeight` and `sowing` in place of the row and column; `plantCount` is null when sown and at least 1 when planted. `crops.sowing` is the method last saved for the crop. `Migration5To6` turns every row into a one-foot planted area. Reasons and rejected options are in [decisions](../../decisions/planting-areas.md); the full tables and migration test are in the review doc.
+Schema v6 is merged and the redesign doesn't change it. `plantings` has `areaLeft`, `areaTop`, `areaWidth`, `areaHeight` and `sowing` in place of the row and column; `plantCount` is null when sown and at least 1 when planted. `crops.sowing` is the method last saved for the crop. `Migration5To6` turns every row into a one-foot planted area. Reasons are in [decisions](../../decisions/planting-areas.md).
 
 ## Repository
 
