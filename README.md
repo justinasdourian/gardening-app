@@ -2,7 +2,7 @@
 
 # Heirloom
 
-Heirloom is an Android app for keeping track of a home garden. It shows your garden beds on a map, along with what is planted in each one, and it also keeps a list of your seed packets and a history of what you have grown.
+Heirloom is an Android app for keeping track of a home garden. It shows your garden beds on a map, along with what is planted in each one, and reminds you when it may be time to plant, thin, fertilize or harvest. It also keeps a list of your seed packets and a history of what you have grown.
 
 ## Screenshots
 
@@ -22,14 +22,28 @@ Heirloom is an Android app for keeping track of a home garden. It shows your gar
     <td align="center">Moving a planting</td>
   </tr>
   <tr>
-    <td><img src="docs/media/planting-details.webp" alt="Details of a tomato planting, with its estimated ready date and notes" width="200"></td>
+    <td><img src="docs/media/planting-details.webp" alt="Details of a tomato planting, with its reminders and notes" width="200"></td>
     <td><img src="docs/media/seeds.webp" alt="List of seed packets grouped by crop" width="200"></td>
+    <td><img src="docs/media/packet-scan.webp" alt="Seed packet form filled in from a scan" width="200"></td>
     <td><img src="docs/media/history.webp" alt="List of current and past plantings by year" width="200"></td>
   </tr>
   <tr>
     <td align="center">Planting details</td>
     <td align="center">Seed packets</td>
+    <td align="center">Scanned packet</td>
     <td align="center">Planting history</td>
+  </tr>
+  <tr>
+    <td><img src="docs/media/todo.webp" alt="To do list of reminders grouped by date" width="200"></td>
+    <td><img src="docs/media/calendar.webp" alt="Calendar with reminders on their days" width="200"></td>
+    <td><img src="docs/media/reminder.webp" alt="Fertilize reminder with its date and repeat setting" width="200"></td>
+    <td><img src="docs/media/notification.webp" alt="Notification that a lettuce planting may be ready to harvest" width="200"></td>
+  </tr>
+  <tr>
+    <td align="center">To do list</td>
+    <td align="center">Calendar</td>
+    <td align="center">Editing a reminder</td>
+    <td align="center">Notification</td>
   </tr>
 </table>
 
@@ -49,7 +63,7 @@ To move, rotate, rename or remove a bed, press and hold its name. If you remove 
 
 ### Plantings
 
-To add a planting, tap open ground in a bed and drag the handles to set its size. Then enter the crop, the date and whether it was sown from seed or set out as plants. You can also add a variety and notes. If the date is in the future, the planting is shown as an outline until that day.
+To add a planting, tap open ground in a bed and drag the handles to set its size. Then enter the crop, the date and whether it was sown from seed or set out as plants. You can also add a variety and notes. If the date is in the future, the planting is shown as an outline until you mark it planted.
 
 Tap a planting to resize it or see its details. To move it, press and hold it, then drag it to open ground in the same bed or a different one. Plantings can't overlap. With a screen reader, you can move and resize the selected planting using actions instead of dragging.
 
@@ -59,7 +73,15 @@ The Seeds tab lists your seed packets, with the crop, variety, year, source and 
 
 You can type in a packet's details or scan it with the camera. The app reads photos of the front and back of the packet and fills in what it can, and you check the details before saving. The photos are read on your phone and deleted afterward.
 
-When you add a planting, you can choose the packet it came from. If the packet has days to maturity, the planting's details show an estimated date when it will be ready.
+When you add a planting, you can choose the packet it came from. If the packet has days to maturity, the app uses them to estimate a harvest date for the planting.
+
+### Harvest dates and reminders
+
+Each planting can have an expected harvest date. The app fills it in when the planting is linked to a packet with days to maturity, and you can also enter it yourself.
+
+The app can remind you when it may be time to plant, thin, fertilize or harvest, and you can add your own reminders. A reminder can happen once or repeat. The To do tab lists the reminders for all your beds and can also show them on a calendar. In Settings, you can change the usual timing for new plantings.
+
+If you allow notifications, they arrive around 10 AM. You can mark a reminder done from its notification or choose another day. You can turn off notifications for the whole app or for one planting.
 
 ### History
 
@@ -67,7 +89,7 @@ The History tab lists everything you have planted, including what is still growi
 
 ### Not available yet
 
-The app doesn't have harvest reminders or a way to record harvests yet. Other ideas are listed in the [backlog](docs/backlog.md).
+The app doesn't have a way to record how much you harvest yet. Other ideas are listed in the [backlog](docs/backlog.md).
 
 ## Stack
 
