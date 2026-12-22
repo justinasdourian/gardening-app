@@ -1,6 +1,6 @@
 # PRD: Harvest dates and reminders
 
-Status: Approved 2026-12-22 · Owner: Justin · [Review doc](https://claude.ai/artifact/2S1G9t6QGJGMvpvT3mUXFo) · [Tech spec](tech-spec.md) · [Design](design/)
+Status: Shipped · Owner: Justin · [Review doc](https://claude.ai/artifact/2S1G9t6QGJGMvpvT3mUXFo) · [Tech spec](tech-spec.md) · [Design](design/)
 
 ## Problem
 

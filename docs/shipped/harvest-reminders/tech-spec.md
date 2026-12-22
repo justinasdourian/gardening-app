@@ -1,6 +1,6 @@
 # Tech spec: Harvest dates, reminders and notifications
 
-Status: Approved 2026-12-22 · Owner: Justin · [Review doc](https://claude.ai/artifact/BERLjfYWzGHYftcyA4T8T1)
+Status: Shipped · Owner: Justin · [Review doc](https://claude.ai/artifact/BERLjfYWzGHYftcyA4T8T1)
 
 Implements the [PRD](prd.md) and the approved [design](design/). Schema v6 to v7, 4 PRs. `design/engine.js` has the exact behavior, `design/flow.js` its 27 acceptance flows (skip the time picker and "Use N days" steps), and [strings](design/strings.md) every key and plural. Running `design/build.py` beside a `project/` folder rebuilds all 47 boards.
 

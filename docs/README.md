@@ -36,11 +36,7 @@ One file per area, newest first. Log a decision in the file for the area it chan
 
 ## In progress
 
-An approved feature's docs live on its feature branch in `in-progress/<feature>/`: `prd.md`, `tech-spec.md` and `design/`.
-
-| Feature | Docs |
-| --- | --- |
-| Harvest dates and reminders | [PRD](in-progress/harvest-reminders/prd.md), [tech spec](in-progress/harvest-reminders/tech-spec.md), [design](in-progress/harvest-reminders/design/) with [strings](in-progress/harvest-reminders/design/strings.md) |
+No feature is in progress right now. An approved feature's docs live on its feature branch in `in-progress/<feature>/`: `prd.md`, `tech-spec.md` and `design/`.
 
 ## Shipped
 
@@ -53,6 +49,7 @@ Specs as approved when each feature was built. Later features may have changed w
 | Planting history | [PRD](shipped/history/prd.md), [tech spec](shipped/history/tech-spec.md), [design](shipped/history/design/) |
 | Seed inventory | [PRD](shipped/seed-inventory/prd.md), [tech spec](shipped/seed-inventory/tech-spec.md), [design](shipped/seed-inventory/design/) |
 | Seed packet scanning | [PRD](shipped/seed-scanning/prd.md), [tech spec](shipped/seed-scanning/tech-spec.md), [design](shipped/seed-scanning/design/) |
+| Harvest dates and reminders | [PRD](shipped/harvest-reminders/prd.md), [tech spec](shipped/harvest-reminders/tech-spec.md), [design](shipped/harvest-reminders/design/) with [strings](shipped/harvest-reminders/design/strings.md) |
 | Planting areas | [PRD](shipped/planting-areas/prd.md), [tech spec](shipped/planting-areas/tech-spec.md), [design](shipped/planting-areas/design/), [release notes draft](shipped/planting-areas/release-notes.md) |
 | Trays and copy polish | [design](shipped/copy-form-polish/design/) |
 | Garden Patch restyle | [tech spec](shipped/restyle/tech-spec.md), [design](shipped/restyle/design/) (crop icon source: `CropIcon.dc.html`) |

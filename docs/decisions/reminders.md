@@ -1,6 +1,6 @@
 # Reminders decisions
 
-Harvest dates, reminders and notifications. Newest first. The design is in the [tech spec](../in-progress/harvest-reminders/tech-spec.md). Other areas: [decisions index](README.md).
+Harvest dates, reminders and notifications. Newest first. The design is in the [tech spec](../shipped/harvest-reminders/tech-spec.md). Other areas: [decisions index](README.md).
 
 ## 2026-12-22: Notifications and Settings
 
@@ -41,7 +41,7 @@ Harvest dates, reminders and notifications. Newest first. The design is in the [
 
 ## 2026-12-22: Harvest dates and reminders design
 
-Justin approved the [design](../in-progress/harvest-reminders/design/Main.dc.html) ([canvas](https://claude.ai/artifact/RxCaKKnc999rHUkx1gfLPv)) on 2026-12-22.
+Justin approved the [design](../shipped/harvest-reminders/design/Main.dc.html) ([canvas](https://claude.ai/artifact/RxCaKKnc999rHUkx1gfLPv)) on 2026-12-22.
 
 - **Planned stays planned** until she marks it planted. Until then To do shows only its Plant reminder. Rejected: turning planted by itself when the date passes, which records crops that never went in.
 - **To do** is a tab: Today first, then Earlier. An unmarked repeat gives way to its next round, Thin leaves after 7 days, and Plant and Harvest wait for an answer. "Clear reminders" empties Earlier and marks nothing done. Rejected: "Clear all", because Clear means taking a crop out.
