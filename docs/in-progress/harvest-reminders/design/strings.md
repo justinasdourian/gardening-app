@@ -146,10 +146,9 @@ Screen readers already say checked, on, off and selected. Set those as states, n
 | reminder_done_on | Done %1$s | Finished reminder; date |
 | reminder_days_after_sowing | one: %1$d day after sowing / other: %1$d days after sowing | Timing, also in sentences |
 | reminder_days_after_planting | one: %1$d day after planting / other: %1$d days after planting | Timing, also in sentences |
-| reminder_last_time_thin | one: Last time, you thinned these after %1$d day. / other: Last time, you thinned these after %1$d days. | Timing suggestion |
-| reminder_last_time_fertilize | one: Last time, you first fertilized these after %1$d day. / other: Last time, you first fertilized these after %1$d days. | Timing suggestion |
-| reminder_last_time_harvest | one: Last time, you started harvesting these after %1$d day. / other: Last time, you started harvesting these after %1$d days. | Timing suggestion |
-| reminder_use_days | one: Use %1$d day / other: Use %1$d days | Suggestion button |
+| reminder_last_time_thin | one: Last time, you thinned these after %1$d day. / other: Last time, you thinned these after %1$d days. | Line of text, no button |
+| reminder_last_time_fertilize | one: Last time, you first fertilized these after %1$d day. / other: Last time, you first fertilized these after %1$d days. | Line of text, no button |
+| reminder_last_time_harvest | one: Last time, you started harvesting these after %1$d day. / other: Last time, you started harvesting these after %1$d days. | Line of text, no button |
 | tray_notify_planting | Notify me about this planting | Switch; its spoken label too |
 
 With no packet at all, the tray shows the bed alone.

@@ -44,7 +44,7 @@ On a planting she can change a reminder's timing, delete it, or add one, includi
 
 **Repeating.** Any reminder can repeat every N days, until a set date or until the planting is cleared, whichever comes first. The next round counts from the day she did the last one. If she doesn't mark a round, it gives way to the next.
 
-**What happened last time.** Timing never changes by itself, because she may move a date only to suit her week. Every planting starts from the packet or her usual timing. When she plants the same crop and variety again, the app says how long it took, such as "Last time, you thinned these after 26 days", and offers "Use 26 days". This covers Thin, Fertilize and Harvest, and appears after she marks the crop planted and when she edits the reminder.
+**What happened last time.** Timing never changes by itself, because she may move a date only to suit her week. Every planting starts from the packet or her usual timing. When she plants the same crop and variety again, the app says how long it took, such as "Last time, you thinned these after 26 days". It's a line of text, and she changes the timing herself if she wants to. This covers Thin, Fertilize and Harvest, and appears after she marks the crop planted and when she edits the reminder.
 
 **Custom reminders.** She writes one once, such as "Check for hornworms" 6 weeks after planting, or on a calendar date. It's saved to her own list so she can add it to other plantings.
 

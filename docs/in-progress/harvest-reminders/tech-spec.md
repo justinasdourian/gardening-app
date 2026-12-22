@@ -2,7 +2,7 @@
 
 Status: Approved 2026-12-22 · Owner: Justin · [Review doc](https://claude.ai/artifact/BERLjfYWzGHYftcyA4T8T1)
 
-Implements the [PRD](prd.md) and the approved [design](design/). Schema v6 to v7, 4 PRs. `design/engine.js` has the exact behavior, `design/flow.js` its 27 acceptance flows (skip the time picker steps), and [strings](design/strings.md) every key and plural. Running `design/build.py` beside a `project/` folder rebuilds all 47 boards.
+Implements the [PRD](prd.md) and the approved [design](design/). Schema v6 to v7, 4 PRs. `design/engine.js` has the exact behavior, `design/flow.js` its 27 acceptance flows (skip the time picker and "Use N days" steps), and [strings](design/strings.md) every key and plural. Running `design/build.py` beside a `project/` folder rebuilds all 47 boards.
 
 Each planting gets its own reminders, stored on the phone. A To do tab lists them, the map and planting tray let her finish them, and one alarm turns them into notifications.
 
@@ -63,7 +63,7 @@ Notifications on or off goes in the existing preferences file. Whether we've ask
 - **Moving the planted date** shifts every reminder counted from it by the same days, except fixed dates and any already done once.
 - **Packet changes** (another packet, or new days to maturity through `SeedRepository.updatePacket`) move Harvest unless she set her own days, in the same transaction.
 - **Planting form.** A date after today means planned, today or earlier means in the ground. On an existing planting this applies only when she changes the date.
-- **Last time** is the newest other planting of the same crop, variety and sowing method with that milestone (first Thin, first Fertilize, harvest start), in days from its planted date. Looked up, never stored.
+- **Last time** is the newest other planting of the same crop, variety and sowing method with that milestone (first Thin, first Fertilize, harvest start), in days from its planted date. Looked up, never stored. A line of text only: **no "Use 26 days" button**, though the design shows one.
 - **Grouping:** same name and day, from 2 plantings up.
 
 **Repositories.** `ReminderRepository` owns reminders, usual timing and her list. `GardenRepository.plant`, `updatePlanting`, `clearSquare` and `cancelPlan` call it inside their transactions; the first two take `today`.
@@ -122,7 +122,7 @@ The feature branch is `claude/harvest-reminders`, cut from planting areas (`clau
 
 **PR 1: Data and rules (~1,400).** Create in `data/`: `Migration6To7`, `Reminder`, `ReminderType`, `ReminderSchedule`, `ReminderRepository`, `ReminderUndo`, the three entities, `ReminderDao`. Change `Models`, `GardenDatabase`, `Converters`, `GardenRepository`, `SeedRepository`, `PlantingEntity`, `PlantingDao`, `SeedPacketDao`, `GardenApplication` and every `isPlanned(today)` caller. Add the glossary terms and the engineering entry in `docs/decisions/reminders.md`. Traps: three queries compare `plantedDate <= :today`; `GardenRepository` is over the size limit; new columns need `@ColumnInfo(defaultValue)`. Architect review after merge.
 
-**PR 2: Planting tray, edit sheet, map tray (~1,700).** Create `ui/reminders/` (`ReminderEditor`, `ReminderOverlay`, `ReminderList`, `EditReminderSheet`, `RepeatFields`, `AddReminderSheet`, `WhenDoneSheet`, `ReminderDialogs`, `LastTimeCard`, `ReminderText`), `MonthCalendar`, `DaysStepper`, `Message`, `MessageHost`, `PlantingSheets`. Delete `YardMessage` and the "Ready around" strings. Traps: `PlantingEditor` and `YardScreen` are at the size limit; `StepperField` can't be typed in.
+**PR 2: Planting tray, edit sheet, map tray (~1,700).** Create `ui/reminders/` (`ReminderEditor`, `ReminderOverlay`, `ReminderList`, `EditReminderSheet`, `RepeatFields`, `AddReminderSheet`, `WhenDoneSheet`, `ReminderDialogs`, `LastTimeLine`, `ReminderText`), `MonthCalendar`, `DaysStepper`, `Message`, `MessageHost`, `PlantingSheets`. Delete `YardMessage` and the "Ready around" strings. Traps: `PlantingEditor` and `YardScreen` are at the size limit; `StepperField` can't be typed in.
 
 **PR 3: To do and the garden bar (~1,400).** Create `ui/todo/` and `NextReminderBar`. Change `GardenApp`, `GardenTab`, `MainActivity`, `YardScreen`, `YardUiState`. Trap: four tab labels must fit at 2x.
 
