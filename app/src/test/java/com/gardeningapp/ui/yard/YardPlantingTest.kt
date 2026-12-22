@@ -65,8 +65,15 @@ class YardPlantingTest : DatabaseTestBase() {
     private suspend fun awaitState(predicate: (YardUiState) -> Boolean): YardUiState =
         viewModel.uiState.first(predicate)
 
+    /**
+     * Waits for the form, and for a new planting's outline behind it: the two reach the state separately, and a
+     * database emission on another thread can show the form first.
+     */
     private suspend fun awaitForm(predicate: (PlantingForm) -> Boolean = { true }): PlantingForm {
-        val state = awaitState { state -> state.formOrNull()?.let(predicate) == true }
+        val state = awaitState { state ->
+            val form = state.formOrNull() ?: return@awaitState false
+            (form.isEditing || state.newPlanting != null) && predicate(form)
+        }
         return requireNotNull(state.formOrNull())
     }
 
