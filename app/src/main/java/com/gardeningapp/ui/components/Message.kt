@@ -7,7 +7,7 @@ import java.time.LocalDate
 
 /**
  * A short note shown briefly at the bottom of the screen. [args] fill the string's placeholders: each is a [String],
- * a [LocalDate] or a [MessageArg]. With [undo], it offers to take back what was just done.
+ * an [Int], a [LocalDate] or a [MessageArg]. With [undo], it offers to take back what was just done.
  *
  * A message about a number of things has [pluralsRes] instead of text, and [quantity] picks the form.
  */

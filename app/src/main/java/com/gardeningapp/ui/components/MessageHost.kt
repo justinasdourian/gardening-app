@@ -60,7 +60,7 @@ fun MessageHost(
 
 @Composable
 private fun messageText(message: Message, today: LocalDate): String {
-    val args = message.args.map { argText(it, today) }
+    val args = message.args.map { formatArg(it, today) }
     return if (message.pluralsRes != 0) {
         pluralStringResource(message.pluralsRes, message.quantity, *args.toTypedArray())
     } else {
@@ -69,7 +69,7 @@ private fun messageText(message: Message, today: LocalDate): String {
 }
 
 @Composable
-private fun argText(arg: Any, today: LocalDate): String = when (arg) {
+private fun formatArg(arg: Any, today: LocalDate): Any = when (arg) {
     is LocalDate -> arg.toDayDate(withYear = arg.year != today.year)
 
     is MessageArg.Text -> stringResource(arg.textRes)
@@ -80,5 +80,6 @@ private fun argText(arg: Any, today: LocalDate): String = when (arg) {
         arg.days,
     )
 
-    else -> arg.toString()
+    // Strings and numbers go through as they are: a number fills a %d.
+    else -> arg
 }
