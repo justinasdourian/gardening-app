@@ -26,6 +26,8 @@ class PlantingDetailsSheetTest {
             GardenTheme {
                 PlantingDetailsSheet(
                     planting = PlantingPreviewData.garlic,
+                    bedName = "Bed 2",
+                    reminders = emptyList(),
                     packet = PlantingPreviewData.garlicPacket,
                     today = PlantingPreviewData.today,
                     onEditClick = {},
@@ -45,6 +47,8 @@ class PlantingDetailsSheetTest {
             GardenTheme {
                 PlantingDetailsSheet(
                     planting = PlantingPreviewData.garlic.copy(sowing = Sowing.Sown, plantCount = null),
+                    bedName = "Bed 2",
+                    reminders = emptyList(),
                     packet = null,
                     today = PlantingPreviewData.today,
                     onEditClick = {},
@@ -67,6 +71,8 @@ class PlantingDetailsSheetTest {
             GardenTheme {
                 PlantingDetailsSheet(
                     planting = PlantingPreviewData.peas.copy(sowing = Sowing.Sown, plantCount = null),
+                    bedName = "Bed 2",
+                    reminders = emptyList(),
                     packet = null,
                     today = PlantingPreviewData.today,
                     onEditClick = {},

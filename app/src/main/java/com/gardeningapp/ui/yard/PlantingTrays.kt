@@ -23,6 +23,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.gardeningapp.data.BedAreas
 import com.gardeningapp.ui.planting.form
+import com.gardeningapp.ui.reminders.ReminderCallbacks
+import com.gardeningapp.ui.reminders.trayReminder
 import com.gardeningapp.ui.theme.Spacing
 
 /** Room kept between the planting and the edge of the map or the tray when panning it into view. */
@@ -37,6 +39,7 @@ internal fun BoxScope.PlantingTrays(
     state: YardUiState,
     viewport: YardViewport,
     callbacks: PlantingMapCallbacks,
+    reminderCallbacks: ReminderCallbacks,
     formTop: Float?,
     onHeightChange: (Dp) -> Unit,
 ) {
@@ -89,6 +92,8 @@ internal fun BoxScope.PlantingTrays(
             planting = selected,
             drawnArea = BedAreas.toView(selected.area, bed),
             today = state.today,
+            reminder = trayReminder(selected, state.reminderBook, state.today),
+            reminderCallbacks = reminderCallbacks,
             onDetailsClick = callbacks.onDetailsClick,
             onClearClick = callbacks.onClearClick,
             onCloseClick = callbacks.onDeselect,

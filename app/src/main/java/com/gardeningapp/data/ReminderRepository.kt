@@ -63,10 +63,11 @@ class ReminderRepository(private val db: GardenDatabase) {
             movePlanted(planting, planting.copy(plantedDate = date))
             return@change
         }
-        var edited = reminder.with(draft)
+        // Saving brings back a reminder that Clear reminders took out, even when only its last day changed.
+        var edited = reminder.with(draft).copy(isDismissed = false)
         if (reminder.type == ReminderType.Custom) edited = edited.copy(title = cleanReminderTitle(draft.title))
         if (edited.dueDate != reminder.dueDate) {
-            edited = edited.copy(isDismissed = false, isFinished = false)
+            edited = edited.copy(isFinished = false)
             if (reminder.startingDays == null) {
                 val days = edited.dueDate?.let { daysFrom(planting, it) }
                 edited = edited.copy(startingDays = days, source = ReminderSource.Her)
@@ -96,7 +97,7 @@ class ReminderRepository(private val db: GardenDatabase) {
 
                 else -> {
                     requireSincePlanted(planting, day)
-                    update(ReminderSchedule.markedDone(reminder, day))
+                    update(ReminderSchedule.markedDone(reminder, day, today))
                 }
             }
         }
@@ -108,7 +109,7 @@ class ReminderRepository(private val db: GardenDatabase) {
         val reminder = requireReminder(reminderId)
         check(reminder.lastDoneDate != null) { "Reminder $reminderId was never done" }
         requireSincePlanted(requireActivePlanting(reminder.plantingId), day)
-        update(ReminderSchedule.doneDayChanged(reminder, day))
+        update(ReminderSchedule.doneDayChanged(reminder, day, today))
     }
 
     suspend fun markNotDone(reminderId: Long): ReminderUndo = change {
@@ -175,38 +176,52 @@ class ReminderRepository(private val db: GardenDatabase) {
             .filter { it.id != plantingId && !it.isCanceled && it.sowing == planting.sowing }
             .filter { CropNames.key(it.variety.orEmpty()) == variety }
             .sortedWith(compareByDescending<PlantingEntity> { it.plantedDate }.thenByDescending { it.id })
-            .firstNotNullOfOrNull { other -> milestone(other, type)?.let { daysFrom(other, it) } }
+            // A planted date corrected to after the milestone would give a negative count.
+            .firstNotNullOfOrNull { other -> milestone(other, type)?.let { daysFrom(other, it) }?.takeIf { it >= 0 } }
     }
 
     /**
      * Takes back one action: the reminders, usual timing, list entries and planting dates it changed.
      *
      * @throws AreaOverlapException when it would bring back a canceled plan and something else is on that ground now.
+     * @throws IllegalStateException when the planting was cleared since, or a canceled plan's bed was removed. Nothing
+     * changes.
      */
     suspend fun undo(undo: ReminderUndo) = db.withTransaction {
-        for (planting in undo.plantings) restore(planting)
+        for (change in undo.plantings) restore(change)
         for (id in undo.addedReminderIds) reminders.delete(id)
         for (id in undo.addedSavedIds) reminders.deleteSaved(id)
         for (saved in undo.saved) reminders.upsertSaved(saved)
-        for (reminder in undo.reminders) reminders.upsert(reminder)
+        for (reminder in undo.reminders) {
+            // Its list entry may have been deleted since.
+            val savedId = reminder.savedReminderId?.takeIf { reminders.getSaved(it) != null }
+            reminders.upsert(reminder.copy(savedReminderId = savedId))
+        }
         for ((type, usual) in undo.usual) {
             if (usual == null) reminders.deleteUsual(type) else reminders.upsertUsual(usual)
         }
     }
 
-    private suspend fun restore(old: PlantingEntity) {
+    /** Puts back only what the action changed, so later edits and clearing survive an Undo. */
+    private suspend fun restore(change: PlantingChange) {
+        val (old, new) = change
         val current = requireNotNull(plantings.getById(old.id)) { "No planting with id ${old.id}" }
-        if (current.removedDate != null && old.removedDate == null) requireOpenGround(current)
-        plantings.update(
-            current.copy(
-                plantedDate = old.plantedDate,
+        val isCancel = new.isCanceled && !old.isCanceled
+        if (isCancel) requireOpenGround(current) else check(current.removedDate == null) { "Planting was cleared" }
+        var restored = current
+        if (new.plantedDate != old.plantedDate) restored = restored.copy(plantedDate = old.plantedDate)
+        if (new.isPlanned != old.isPlanned) restored = restored.copy(isPlanned = old.isPlanned)
+        if (new.harvestStartedDate != old.harvestStartedDate) {
+            restored = restored.copy(harvestStartedDate = old.harvestStartedDate)
+        }
+        if (isCancel) {
+            restored = restored.copy(
                 removedDate = old.removedDate,
                 isCanceled = old.isCanceled,
                 clearedBedName = old.clearedBedName,
-                isPlanned = old.isPlanned,
-                harvestStartedDate = old.harvestStartedDate,
-            ),
-        )
+            )
+        }
+        plantings.update(restored)
     }
 
     private suspend fun requireOpenGround(planting: PlantingEntity) {

@@ -6,6 +6,7 @@ import com.gardeningapp.clearAndAwait
 import com.gardeningapp.data.BedPlacement
 import com.gardeningapp.data.DatabaseTestBase
 import com.gardeningapp.data.GardenRepository
+import com.gardeningapp.data.ReminderRepository
 import com.gardeningapp.data.SeedRepository
 import com.gardeningapp.data.YardCell
 import java.time.Clock
@@ -37,7 +38,7 @@ class YardWelcomeTest : DatabaseTestBase() {
 
     private fun openYard(): YardViewModel {
         val viewModel = GardenRepository(db, preferences).let {
-            YardViewModel(it, SeedRepository(db, it.crops, clock), clock)
+            YardViewModel(it, SeedRepository(db, it.crops, clock), ReminderRepository(db), clock)
         }
         viewModels.put("yard-${viewModels.keys().size}", viewModel)
         return viewModel

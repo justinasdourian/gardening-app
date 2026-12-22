@@ -9,6 +9,7 @@ import com.gardeningapp.data.BedPoint
 import com.gardeningapp.data.DatabaseTestBase
 import com.gardeningapp.data.GardenRepository
 import com.gardeningapp.data.PacketDraft
+import com.gardeningapp.data.ReminderRepository
 import com.gardeningapp.data.SeedAmount
 import com.gardeningapp.data.SeedRepository
 import com.gardeningapp.data.Sowing
@@ -55,7 +56,7 @@ class YardSowingTest : DatabaseTestBase() {
         seeds = SeedRepository(db, repo.crops, clock)
         repo.markAddBedTipSeen()
         bedId = repo.addBed("Bed 2", rowCount = 8, columnCount = 4, placement = BedPlacement(0, 0))
-        viewModel = YardViewModel(repo, seeds, clock)
+        viewModel = YardViewModel(repo, seeds, ReminderRepository(db), clock)
         viewModels.put("yard", viewModel)
         viewModel.uiState.first { it.bedById(bedId) != null }
     }

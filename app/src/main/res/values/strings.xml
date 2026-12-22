@@ -102,23 +102,8 @@
     <string name="details_clear">Clear planting</string>
     <string name="details_cancel_plan">Cancel plan</string>
     <string name="details_edit">Edit</string>
-    <string name="details_from_packet">From your %1$s packet</string>
-    <string name="details_ready_around">Ready around %1$s</string>
-    <string name="details_ready_range">Ready %1$s – %2$s</string>
-    <string name="details_ready_past">Packet estimate: ready around %1$s</string>
-    <string name="details_ready_range_past">Packet estimate: ready %1$s – %2$s</string>
-    <string name="details_ready_planned">Ready around %1$s, if planted %2$s</string>
-    <string name="details_ready_range_planned">Ready %1$s – %2$s, if planted %3$s</string>
-    <plurals name="details_ready_basis">
-        <item quantity="one">Based on the packet’s %1$s day to maturity.</item>
-        <item quantity="other">Based on the packet’s %1$s days to maturity.</item>
-    </plurals>
     <string name="details_spacing">%1$s apart</string>
     <string name="details_depth">%1$s deep</string>
-    <plurals name="details_sprouts">
-        <item quantity="one">Sprouts in %1$s day</item>
-        <item quantity="other">Sprouts in %1$s days</item>
-    </plurals>
     <plurals name="plant_count">
         <item quantity="one">%,d plant</item>
         <item quantity="other">%,d plants</item>
@@ -235,7 +220,6 @@
 
     <!-- Cancel a planned planting -->
     <string name="cancel_plan_title">Cancel this plan?</string>
-    <string name="cancel_plan_body">The %1$s planned for %2$s will come off the bed. It won’t show up in History.</string>
     <string name="cancel_plan_keep">Keep plan</string>
     <string name="cancel_plan_confirm">Cancel plan</string>
 
@@ -489,4 +473,133 @@
     <string name="tray_details">Details</string>
     <string name="tray_clear">Clear</string>
     <string name="tray_cancel_plan">Cancel plan</string>
+
+    <!-- Reminders -->
+    <string name="todo_row_place">%1$s · %2$s</string>
+    <string name="reminder_next">Next: %1$s, %2$s</string>
+    <string name="reminder_action_planted">Planted</string>
+    <string name="reminder_start_harvest">Start harvest</string>
+    <string name="reminder_plant_ask">Did you plant it on %1$s?</string>
+    <string name="reminder_plant_yes">Yes</string>
+    <string name="reminder_plant_another_day">Another day</string>
+    <string name="tray_harvesting_since">Harvesting since %1$s</string>
+    <string name="tray_tag_planned">Planned</string>
+    <string name="tray_packet_line">%1$s · From your %2$s packet</string>
+    <string name="tray_packet_line_no_source">%1$s · From your seeds</string>
+    <string name="tray_sprout_line">May come up around %1$s</string>
+    <string name="date_range_same_month">%1$s–%2$s</string>
+    <string name="date_range">%1$s – %2$s</string>
+    <string name="tray_reminders_heading">Reminders</string>
+    <string name="tray_reminders_add">Add</string>
+    <string name="a11y_tray_reminders_add">Add a reminder</string>
+    <string name="reminder_around">Around %1$s</string>
+    <string name="reminder_no_date_yet">No date yet</string>
+    <string name="reminder_done_on">Done %1$s</string>
+    <plurals name="reminder_days_after_sowing">
+        <item quantity="one">%1$d day after sowing</item>
+        <item quantity="other">%1$d days after sowing</item>
+    </plurals>
+    <plurals name="reminder_days_after_planting">
+        <item quantity="one">%1$d day after planting</item>
+        <item quantity="other">%1$d days after planting</item>
+    </plurals>
+    <plurals name="reminder_last_time_thin">
+        <item quantity="one">Last time, you thinned these after %1$d day.</item>
+        <item quantity="other">Last time, you thinned these after %1$d days.</item>
+    </plurals>
+    <plurals name="reminder_last_time_fertilize">
+        <item quantity="one">Last time, you first fertilized these after %1$d day.</item>
+        <item quantity="other">Last time, you first fertilized these after %1$d days.</item>
+    </plurals>
+    <plurals name="reminder_last_time_harvest">
+        <item quantity="one">Last time, you started harvesting these after %1$d day.</item>
+        <item quantity="other">Last time, you started harvesting these after %1$d days.</item>
+    </plurals>
+    <string name="tray_notify_planting">Notify me about this planting</string>
+    <string name="reminder_from_packet">From your packet</string>
+    <string name="reminder_usual_timing">Your usual timing</string>
+    <string name="reminder_use_packet">Use packet timing</string>
+    <string name="reminder_use_usual">Use usual timing</string>
+    <string name="reminder_chip_saturday">Saturday</string>
+    <string name="reminder_chip_next_saturday">Next Saturday</string>
+    <string name="reminder_chip_next_week">Next week</string>
+    <string name="reminder_label_days_after_sowing">Days after sowing</string>
+    <string name="reminder_label_days_after_planting">Days after planting</string>
+    <string name="a11y_reminder_fewer_days">Fewer days</string>
+    <string name="a11y_reminder_more_days">More days</string>
+    <string name="reminder_remind_me">Remind me</string>
+    <string name="reminder_repeat">Repeat</string>
+    <string name="reminder_repeat_never">Never</string>
+    <string name="reminder_repeat_this">Repeat this reminder</string>
+    <string name="reminder_repeat_every">Repeat every</string>
+    <plurals name="reminder_repeat_unit">
+        <item quantity="one">day</item>
+        <item quantity="other">days</item>
+    </plurals>
+    <string name="reminder_until">Until</string>
+    <string name="reminder_until_out">It comes out</string>
+    <string name="reminder_until_date">Date</string>
+    <plurals name="reminder_every_n_days">
+        <item quantity="one">Every day</item>
+        <item quantity="other">Every %1$d days</item>
+    </plurals>
+    <plurals name="reminder_every_n_weeks">
+        <item quantity="one">Every week</item>
+        <item quantity="other">Every %1$d weeks</item>
+    </plurals>
+    <string name="reminder_last_done">Last done</string>
+    <string name="reminder_skip">Skip this one</string>
+    <string name="reminder_mark_done">Mark done</string>
+    <string name="reminder_mark_planted">Mark planted</string>
+    <string name="reminder_save">Save</string>
+    <string name="reminder_add_title">Add a reminder</string>
+    <string name="reminder_yours">Your reminders</string>
+    <string name="reminder_new">New reminder</string>
+    <string name="reminder_field_name">Reminder</string>
+    <string name="reminder_mode_after">After planting</string>
+    <string name="reminder_mode_date">Date</string>
+    <string name="reminder_add">Add reminder</string>
+    <string name="reminder_type_plant">Plant</string>
+    <string name="reminder_type_harvest">Harvest</string>
+    <string name="reminder_type_thin">Thin</string>
+    <string name="reminder_type_fertilize">Fertilize</string>
+    <plurals name="reminder_when_planted">
+        <item quantity="one">When did you plant it?</item>
+        <item quantity="other">When did you plant them?</item>
+    </plurals>
+    <string name="reminder_when_harvest">When did you start harvesting?</string>
+    <string name="reminder_when_done">When was this done?</string>
+    <string name="reminder_when_last_done">When was this last done?</string>
+    <string name="reminder_when_planned_day">The planned day</string>
+    <string name="reminder_when_reminder_day">The day of the reminder</string>
+    <string name="reminder_mark_not_done">Mark not done</string>
+    <string name="a11y_todo_previous_month">Previous month</string>
+    <string name="a11y_todo_next_month">Next month</string>
+    <string name="a11y_todo_day_today">Today, %1$s</string>
+    <string name="undo">Undo</string>
+    <string name="reminder_message_done">%1$s marked done.</string>
+    <string name="reminder_message_done_next">%1$s marked done. Next is %2$s.</string>
+    <string name="reminder_message_planted">%1$s planted.</string>
+    <string name="reminder_message_harvest_started">Harvest started.</string>
+    <string name="reminder_message_moved">%1$s moved to %2$s.</string>
+    <string name="reminder_message_plan_moved">%1$s moved to %2$s.</string>
+    <string name="reminder_message_updated">%1$s updated.</string>
+    <string name="reminder_message_added">%1$s added for %2$s.</string>
+    <string name="reminder_message_skipped">%1$s skipped for %2$s. Next is %3$s.</string>
+    <string name="reminder_message_skipped_last">%1$s skipped for %2$s.</string>
+    <string name="reminder_message_deleted">%1$s deleted.</string>
+    <string name="reminder_message_not_done">%1$s marked not done.</string>
+    <string name="reminder_message_plan_canceled">Plan for %1$s canceled.</string>
+    <string name="reminder_message_undo_failed">Couldn’t bring %1$s back. Another planting is there now. Add it again on open ground.</string>
+    <string name="reminder_message_save_failed">Couldn’t save your change. Try again.</string>
+    <string name="reminder_delete_title">Delete this reminder?</string>
+    <string name="reminder_delete_body">%1$s will be deleted for %2$s in %3$s. You can add it again later.</string>
+    <string name="reminder_delete_body_repeats">%1$s and its repeats will be deleted for %2$s in %3$s. You can add it again later.</string>
+    <string name="reminder_delete_keep">Keep reminder</string>
+    <string name="reminder_delete">Delete</string>
+    <plurals name="cancel_plan_body_reminders">
+        <item quantity="one">The plan for %1$s in %2$s will be canceled, along with %3$d reminder.</item>
+        <item quantity="other">The plan for %1$s in %2$s will be canceled, along with %3$d reminders.</item>
+    </plurals>
+    <string name="cancel_plan_body_none">The plan for %1$s in %2$s will be canceled.</string>
 </resources>

@@ -8,6 +8,7 @@ import com.gardeningapp.data.BedArea
 import com.gardeningapp.data.BedPlacement
 import com.gardeningapp.data.DatabaseTestBase
 import com.gardeningapp.data.GardenRepository
+import com.gardeningapp.data.ReminderRepository
 import com.gardeningapp.data.SeedRepository
 import com.gardeningapp.data.YardCell
 import com.gardeningapp.data.historyAt
@@ -51,7 +52,7 @@ class YardViewModelTest : DatabaseTestBase() {
         repo = GardenRepository(db, preferences)
         repo.markAddBedTipSeen()
         bedId = repo.addBed("Bed 1", rowCount = 8, columnCount = 4, placement = BedPlacement(0, 0))
-        viewModel = YardViewModel(repo, SeedRepository(db, repo.crops, clock), clock)
+        viewModel = YardViewModel(repo, SeedRepository(db, repo.crops, clock), ReminderRepository(db), clock)
         viewModels.put("yard", viewModel)
     }
 
@@ -128,7 +129,7 @@ class YardViewModelTest : DatabaseTestBase() {
         assertEquals(BedPlacement(12, 14), added.placement)
         assertEquals((state.mode as YardMode.Editing).bedId, added.id)
         assertEquals(R.string.message_bed_added, state.message?.textRes)
-        assertEquals("Bed 2", state.message?.argument)
+        assertEquals("Bed 2", state.message?.args?.single())
     }
 
     @Test

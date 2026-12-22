@@ -6,6 +6,7 @@ import com.gardeningapp.data.BedArea
 import com.gardeningapp.data.BedAreas
 import com.gardeningapp.data.BedPoint
 import com.gardeningapp.data.Planting
+import com.gardeningapp.ui.components.Message
 import com.gardeningapp.ui.planting.PlantingEditor
 import com.gardeningapp.ui.planting.PlantingOverlay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -19,7 +20,7 @@ class PlantingSelection(
     private val overlay: MutableStateFlow<PlantingOverlay>,
     private val editor: PlantingEditor,
     private val mover: PlantingMover,
-    private val message: MutableStateFlow<YardMessage?>,
+    private val message: MutableStateFlow<Message?>,
     private val state: () -> YardUiState,
 ) {
     /**
@@ -88,7 +89,7 @@ class PlantingSelection(
 
     /** A planting was dropped on another one, so it went back. */
     fun refuseDrop() {
-        message.value = YardMessage(R.string.error_areas_overlap)
+        message.value = Message(R.string.error_areas_overlap)
     }
 
     /** Opens the form for the new planting. */

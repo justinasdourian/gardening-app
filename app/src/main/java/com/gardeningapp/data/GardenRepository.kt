@@ -276,6 +276,7 @@ class GardenRepository(
     suspend fun clearSquare(plantingId: Long, removedDate: LocalDate, notes: String?) = db.withTransaction {
         val existing = requirePlanting(plantingId)
         require(existing.removedDate == null) { "Planting $plantingId is already cleared" }
+        check(!existing.isPlanned) { "Cancel the plan instead" }
         require(removedDate >= existing.plantedDate) { "Removed date can't be before planted date" }
         val bed = requireNotNull(beds.getById(existing.bedId)) { "No bed with id ${existing.bedId}" }
         plantings.update(
@@ -293,14 +294,13 @@ class GardenRepository(
         val existing = requirePlanting(plantingId)
         check(existing.removedDate == null && existing.isPlanned) { "Planting $plantingId isn't planned" }
         val bed = requireNotNull(beds.getById(existing.bedId)) { "No bed with id ${existing.bedId}" }
-        plantings.update(
-            existing.copy(
-                removedDate = existing.plantedDate,
-                isCanceled = true,
-                clearedBedName = bed.name,
-            ),
+        val canceled = existing.copy(
+            removedDate = existing.plantedDate,
+            isCanceled = true,
+            clearedBedName = bed.name,
         )
-        ReminderUndo(plantings = listOf(existing))
+        plantings.update(canceled)
+        ReminderUndo(plantings = listOf(PlantingChange(existing, canceled)))
     }
 
     /**

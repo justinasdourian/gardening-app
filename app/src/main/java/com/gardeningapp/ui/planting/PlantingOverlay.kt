@@ -1,6 +1,7 @@
 package com.gardeningapp.ui.planting
 
 import androidx.annotation.StringRes
+import com.gardeningapp.data.ReminderType
 import com.gardeningapp.data.SeedAmount
 import com.gardeningapp.data.SeedPacket
 import java.time.LocalDate
@@ -9,7 +10,8 @@ import java.time.LocalDate
 sealed interface PlantingOverlay {
     data object None : PlantingOverlay
 
-    data class Details(val plantingId: Long) : PlantingOverlay
+    /** [lastTimes] is filled only right after planting: how many days Thin and the like took last time. */
+    data class Details(val plantingId: Long, val lastTimes: Map<ReminderType, Int> = emptyMap()) : PlantingOverlay
 
     /** The full-screen notes editor for [plantingId]. */
     data class Notes(val plantingId: Long) : PlantingOverlay
@@ -33,8 +35,12 @@ sealed interface PlantingOverlay {
         @StringRes val errorRes: Int? = null,
     ) : PlantingOverlay
 
-    /** Asks how much of [packet] is left after planting from it. [selected] starts at the packet's amount. */
-    data class AmountLeft(val packet: SeedPacket, val selected: SeedAmount) : PlantingOverlay
+    /**
+     * Asks how much of [packet] is left after planting from it. [selected] starts at the packet's amount, and [next]
+     * opens once it is answered or skipped.
+     */
+    data class AmountLeft(val packet: SeedPacket, val selected: SeedAmount, val next: PlantingOverlay = None) :
+        PlantingOverlay
 }
 
 /** The plant or edit form this overlay shows or keeps waiting, if any. */

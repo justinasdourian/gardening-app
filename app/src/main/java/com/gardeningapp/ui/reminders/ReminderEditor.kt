@@ -1,0 +1,333 @@
+package com.gardeningapp.ui.reminders
+
+import com.gardeningapp.R
+import com.gardeningapp.data.AreaOverlapException
+import com.gardeningapp.data.Planting
+import com.gardeningapp.data.Reminder
+import com.gardeningapp.data.ReminderRepository
+import com.gardeningapp.data.ReminderSchedule
+import com.gardeningapp.data.ReminderType
+import com.gardeningapp.data.ReminderUndo
+import com.gardeningapp.data.Sowing
+import com.gardeningapp.data.UsualReminder
+import com.gardeningapp.ui.components.Message
+import com.gardeningapp.ui.components.MessageArg
+import com.gardeningapp.ui.planting.displayName
+import java.time.LocalDate
+import java.time.YearMonth
+import java.time.temporal.ChronoUnit
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+/**
+ * Everything she can do to a reminder. It moves [sheet] between the reminder sheets and posts what happened, with
+ * Undo, to [message].
+ */
+class ReminderEditor(
+    private val reminders: ReminderRepository,
+    private val scope: CoroutineScope,
+    private val sheet: MutableStateFlow<ReminderSheet>,
+    private val message: MutableStateFlow<Message?>,
+    private val today: () -> LocalDate,
+    private val book: () -> ReminderBook,
+    private val plantingAt: (Long) -> Planting?,
+    /** A planned planting was just marked planted. */
+    private val onPlanted: (plantingId: Long) -> Unit,
+) {
+    fun dismiss() {
+        sheet.value = ReminderSheet.None
+    }
+
+    fun dismissMessage(shown: Message) {
+        message.compareAndSet(shown, null)
+    }
+
+    /** A tap on a reminder in a planting's list: a finished one asks which day, the rest open the edit sheet. */
+    fun open(reminderId: Long) {
+        val reminder = book().byId(reminderId) ?: return
+        val done = reminder.lastDoneDate
+        if (reminder.isFinished && done != null) pickDoneDay(reminder, done) else edit(reminder)
+    }
+
+    fun add(plantingId: Long) {
+        sheet.value = ReminderSheet.Add(plantingId)
+    }
+
+    /** Adds Thin or Fertilize, or opens the one the planting already has, switched off. */
+    fun addType(type: ReminderType) {
+        val planting = addingTo() ?: return
+        val existing = book().of(planting.id).firstOrNull { it.type == type && !it.isFinished }
+        if (existing != null) return edit(existing)
+        val usual = book().usual[type] ?: UsualReminder.default(type)
+        openForm(planting, type) { lastTime ->
+            EditReminderForm.adding(type, planting, today(), usual.days, usual.everyDays, lastTime = lastTime)
+        }
+    }
+
+    /** Adds one from her own list, or a new one when [savedReminderId] is null. */
+    fun addCustom(savedReminderId: Long?) {
+        val planting = addingTo() ?: return
+        val saved = book().saved.firstOrNull { it.id == savedReminderId }
+        sheet.value = ReminderSheet.Edit(
+            EditReminderForm.adding(
+                type = ReminderType.Custom,
+                planting = planting,
+                today = today(),
+                days = saved?.days ?: 0,
+                everyDays = saved?.everyDays,
+                title = saved?.title.orEmpty(),
+                savedReminderId = saved?.id,
+            ),
+        )
+    }
+
+    fun change(change: (EditReminderForm) -> EditReminderForm) {
+        sheet.update { if (it is ReminderSheet.Edit) ReminderSheet.Edit(change(it.form)) else it }
+    }
+
+    fun save() {
+        val form = currentForm()?.takeIf { it.canSave } ?: return
+        val planting = plantingAt(form.plantingId) ?: return
+        change { it.copy(isSaving = true) }
+        attempt(onFailure = { change { it.copy(isSaving = false) } }) {
+            val original = form.original
+            val undo = if (original == null) {
+                reminders.add(form.plantingId, form.type, form.draft(), form.savedReminderId)
+            } else {
+                reminders.update(original.id, form.draft())
+            }
+            message.value = savedMessage(form, planting, undo)
+            dismiss()
+        }
+    }
+
+    /** Marks it done today, or asks which day when its date has passed. */
+    fun finish(reminderId: Long) {
+        val reminder = book().byId(reminderId) ?: return
+        val planting = plantingAt(reminder.plantingId) ?: return
+        val due = ReminderSchedule.dueOn(reminder, planting, today())
+        if (due != null && due < today()) askDay(reminderId, isCalendarShown = false) else finishOn(reminderId, today())
+    }
+
+    fun askDay(reminderId: Long, isCalendarShown: Boolean) {
+        val reminder = book().byId(reminderId) ?: return
+        val month = YearMonth.from(today())
+        sheet.value =
+            ReminderSheet.PickDay(reminder.plantingId, reminderId, DayKind.Finish, month, isCalendarShown)
+    }
+
+    fun finishOn(reminderId: Long, day: LocalDate) {
+        val reminder = book().byId(reminderId) ?: return
+        val planting = plantingAt(reminder.plantingId) ?: return
+        attempt {
+            val undo = reminders.markDone(listOf(reminderId), day, today())
+            dismiss()
+            message.value = doneMessage(reminder, planting, undo)
+            if (reminder.type == ReminderType.Plant) onPlanted(planting.id)
+        }
+    }
+
+    fun showLastDone(reminderId: Long) {
+        val reminder = book().byId(reminderId) ?: return
+        pickDoneDay(reminder, reminder.lastDoneDate ?: return)
+    }
+
+    /** Asks which day harvesting started, to correct it or take it back. */
+    fun showHarvestStart(plantingId: Long) {
+        val started = plantingAt(plantingId)?.harvestStartedDate ?: return
+        sheet.value =
+            ReminderSheet.PickDay(plantingId, null, DayKind.HarvestStart, YearMonth.from(started), true)
+    }
+
+    fun showCalendar() = updatePicker { it.copy(isCalendarShown = true) }
+
+    fun changeMonth(month: YearMonth) = updatePicker { it.copy(month = month) }
+
+    fun pickDay(day: LocalDate) {
+        val picker = sheet.value as? ReminderSheet.PickDay ?: return
+        val reminderId = picker.reminderId
+        when (picker.kind) {
+            DayKind.Finish -> finishOn(reminderId ?: return, day)
+            DayKind.Correct -> correctDoneDay(reminderId ?: return, day)
+            DayKind.HarvestStart -> setHarvestStart(picker.plantingId, day)
+        }
+    }
+
+    fun markNotDone() {
+        val picker = sheet.value as? ReminderSheet.PickDay ?: return
+        if (picker.kind == DayKind.HarvestStart) return setHarvestStart(picker.plantingId, null)
+        val reminder = picker.reminderId?.let { book().byId(it) } ?: return
+        attempt {
+            val undo = reminders.markNotDone(reminder.id)
+            dismiss()
+            message.value = Message(R.string.reminder_message_not_done, listOf(reminder.titleArg), undo)
+        }
+    }
+
+    fun skip() {
+        val form = currentForm() ?: return
+        val reminder = form.original ?: return
+        val skipped = form.originalDate ?: return
+        attempt {
+            val undo = reminders.skip(reminder.id, today())
+            dismiss()
+            val after = current(reminder.id)
+            message.value = if (after.isDismissed) {
+                Message(R.string.reminder_message_skipped_last, listOf(reminder.titleArg, skipped), undo)
+            } else {
+                val args = listOfNotNull(reminder.titleArg, skipped, after.dueDate)
+                Message(R.string.reminder_message_skipped, args, undo)
+            }
+        }
+    }
+
+    fun askDelete() {
+        val reminder = currentForm()?.original ?: return
+        sheet.value = ReminderSheet.ConfirmDelete(reminder.plantingId, reminder.id)
+    }
+
+    fun confirmDelete() {
+        val confirm = sheet.value as? ReminderSheet.ConfirmDelete ?: return
+        val reminder = book().byId(confirm.reminderId) ?: return dismiss()
+        dismiss()
+        attempt {
+            val undo = reminders.delete(reminder.id)
+            message.value = Message(R.string.reminder_message_deleted, listOf(reminder.titleArg), undo)
+        }
+    }
+
+    fun setNotifying(plantingId: Long, isNotifying: Boolean) = attempt {
+        reminders.setNotifying(plantingId, isNotifying)
+    }
+
+    fun undo(shown: Message) {
+        val undo = shown.undo ?: return
+        dismissMessage(shown)
+        scope.launch {
+            try {
+                reminders.undo(undo)
+            } catch (e: AreaOverlapException) {
+                message.value = Message(R.string.reminder_message_undo_failed, shown.args.take(1))
+            } catch (e: IllegalStateException) {
+                message.value = Message(R.string.reminder_message_save_failed)
+            }
+        }
+    }
+
+    private fun edit(reminder: Reminder) {
+        val planting = plantingAt(reminder.plantingId) ?: return
+        openForm(planting, reminder.type) { EditReminderForm.editing(reminder, planting, today(), it) }
+    }
+
+    /** Looks up how long it took last time before showing the sheet. */
+    private fun openForm(planting: Planting, type: ReminderType, form: (lastTime: Int?) -> EditReminderForm) {
+        val hasLastTime = type == ReminderType.Harvest || type == ReminderType.Thin || type == ReminderType.Fertilize
+        scope.launch {
+            val lastTime = if (hasLastTime) reminders.lastTime(planting.id, type) else null
+            sheet.value = ReminderSheet.Edit(form(lastTime))
+        }
+    }
+
+    private fun pickDoneDay(reminder: Reminder, done: LocalDate) {
+        sheet.value = ReminderSheet.PickDay(
+            plantingId = reminder.plantingId,
+            reminderId = reminder.id,
+            kind = DayKind.Correct,
+            month = YearMonth.from(done),
+            isCalendarShown = true,
+        )
+    }
+
+    private fun correctDoneDay(reminderId: Long, day: LocalDate) = attempt {
+        val undo = reminders.changeDoneDay(reminderId, day, today())
+        dismiss()
+        val after = current(reminderId)
+        val next = after.dueDate.takeIf { after.everyDays != null && !after.isFinished }
+        message.value = if (next == null) {
+            Message(R.string.reminder_message_updated, listOf(after.titleArg), undo)
+        } else {
+            Message(R.string.reminder_message_moved, listOf(after.titleArg, next), undo)
+        }
+    }
+
+    private fun setHarvestStart(plantingId: Long, day: LocalDate?) = attempt {
+        val undo = reminders.setHarvestStarted(plantingId, day, today())
+        dismiss()
+        val textRes = if (day == null) R.string.reminder_message_not_done else R.string.reminder_message_updated
+        message.value = Message(textRes, listOf(MessageArg.Text(R.string.reminder_type_harvest)), undo)
+    }
+
+    private suspend fun doneMessage(reminder: Reminder, planting: Planting, undo: ReminderUndo): Message =
+        when (reminder.type) {
+            ReminderType.Plant ->
+                Message(R.string.reminder_message_planted, listOf(planting.displayName), undo)
+
+            ReminderType.Harvest -> Message(R.string.reminder_message_harvest_started, undo = undo)
+
+            else -> {
+                val after = current(reminder.id)
+                val next = after.dueDate.takeIf { after.everyDays != null && !after.isFinished }
+                if (next == null) {
+                    Message(R.string.reminder_message_done, listOf(after.titleArg), undo)
+                } else {
+                    Message(R.string.reminder_message_done_next, listOf(after.titleArg, next), undo)
+                }
+            }
+        }
+
+    private fun savedMessage(form: EditReminderForm, planting: Planting, undo: ReminderUndo): Message {
+        val due = requireNotNull(form.due) { "Save is off without a date" }
+        val title = form.original?.titleArg
+            ?: form.title.trim().takeIf { form.type == ReminderType.Custom }
+            ?: MessageArg.Text(form.type.labelRes)
+        val days = ChronoUnit.DAYS.between(form.plantedDate, due).toInt()
+        val timing: Any = if (form.isRelative) {
+            MessageArg.DaysAfterPlanting(days, form.sowing == Sowing.Sown)
+        } else {
+            due
+        }
+        return when {
+            form.original == null -> Message(R.string.reminder_message_added, listOf(title, timing), undo)
+
+            due == form.originalDate -> Message(R.string.reminder_message_updated, listOf(title), undo)
+
+            form.type == ReminderType.Plant ->
+                Message(R.string.reminder_message_plan_moved, listOf(planting.displayName, due), undo)
+
+            else -> Message(R.string.reminder_message_moved, listOf(title, timing), undo)
+        }
+    }
+
+    private suspend fun current(reminderId: Long): Reminder =
+        reminders.observeReminders().first().first { it.id == reminderId }
+
+    private fun addingTo(): Planting? = (sheet.value as? ReminderSheet.Add)?.let { plantingAt(it.plantingId) }
+
+    private fun currentForm(): EditReminderForm? = (sheet.value as? ReminderSheet.Edit)?.form
+
+    private fun updatePicker(change: (ReminderSheet.PickDay) -> ReminderSheet.PickDay) {
+        sheet.update { if (it is ReminderSheet.PickDay) change(it) else it }
+    }
+
+    /** Runs a write, and says so when it can't be saved, such as when the planting was cleared meanwhile. */
+    private fun attempt(onFailure: () -> Unit = {}, block: suspend () -> Unit) {
+        scope.launch {
+            try {
+                block()
+            } catch (e: IllegalArgumentException) {
+                // Also a day that is now before the planted date, after flying west.
+                fail(onFailure)
+            } catch (e: IllegalStateException) {
+                fail(onFailure)
+            }
+        }
+    }
+
+    private fun fail(onFailure: () -> Unit) {
+        onFailure()
+        message.value = Message(R.string.reminder_message_save_failed)
+    }
+}

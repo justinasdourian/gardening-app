@@ -13,6 +13,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.gardeningapp.R
 import com.gardeningapp.data.BedPlacement
+import com.gardeningapp.ui.components.Message
 import com.gardeningapp.ui.planting.PlantingCallbacks
 import com.gardeningapp.ui.theme.GardenTheme
 import kotlin.test.assertEquals
@@ -43,7 +44,7 @@ class YardScreenTest {
                 if (isShown) {
                     YardScreen(
                         state = YardPreviewData.state.copy(
-                            message = YardMessage(R.string.message_crop_cleared, "Garlic"),
+                            message = Message(R.string.message_crop_cleared, listOf("Garlic")),
                         ),
                         onMessageDismiss = { dismissals++ },
                         editCallbacks = BedEditCallbacks.None,
@@ -63,7 +64,7 @@ class YardScreenTest {
         assertEquals(1, dismissals)
     }
 
-    private val clearedMessage = YardMessage(R.string.message_crop_cleared, "Garlic")
+    private val clearedMessage = Message(R.string.message_crop_cleared, listOf("Garlic"))
 
     private fun bounds(text: String) = composeRule.onNodeWithText(text).getUnclippedBoundsInRoot()
 
@@ -80,7 +81,7 @@ class YardScreenTest {
     @GraphicsMode(GraphicsMode.Mode.NATIVE)
     fun `a toast leaves the fit all button uncovered`() {
         // Long enough to fill the toast's width, so the text's right edge stands for the toast's.
-        val message = YardMessage(R.string.message_bed_archived, "The long bed along the back fence")
+        val message = Message(R.string.message_bed_archived, listOf("The long bed along the back fence"))
         showYard(YardPreviewData.state.copy(message = message))
 
         val toast = bounds("The long bed along the back fence removed. What you grew there is still in History.")

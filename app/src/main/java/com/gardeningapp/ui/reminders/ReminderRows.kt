@@ -1,0 +1,43 @@
+package com.gardeningapp.ui.reminders
+
+import com.gardeningapp.data.Planting
+import com.gardeningapp.data.Reminder
+import com.gardeningapp.data.ReminderSchedule
+import com.gardeningapp.data.ReminderType
+import java.time.LocalDate
+
+/** One reminder as a planting shows it: [date] is its current round, or null when it has no date yet. */
+data class ReminderRow(val reminder: Reminder, val date: LocalDate?)
+
+/** What the map tray says about a selected planting. */
+sealed interface TrayReminder {
+    /** A planned day has passed: did she plant it then? */
+    data class Ask(val reminderId: Long, val plannedDate: LocalDate) : TrayReminder
+
+    /** The next reminder in To do. [canFinish] says whether it is close enough to offer a button. */
+    data class Next(val row: ReminderRow, val canFinish: Boolean) : TrayReminder
+}
+
+/** A tray's button appears this many days before a reminder's date. */
+private const val FINISH_WITHIN_DAYS = 7L
+
+/**
+ * The planting's reminders, soonest first and finished ones last. Switched-off types are left out, except Harvest,
+ * which keeps its date. Plant and Harvest go once they have been answered.
+ */
+fun plantingRows(planting: Planting, book: ReminderBook, today: LocalDate): List<ReminderRow> = book.of(planting.id)
+    .filter { it.type == ReminderType.Harvest || ReminderSchedule.isOn(it, book.usual) }
+    .filterNot { it.type == ReminderType.Plant && !planting.isPlanned }
+    .filterNot { it.type == ReminderType.Harvest && planting.harvestStartedDate != null }
+    .map { ReminderRow(it, ReminderSchedule.dueOn(it, planting, today)) }
+    .sortedWith(compareBy({ it.reminder.isFinished }, { it.date ?: LocalDate.MAX }, { it.reminder.id }))
+
+fun trayReminder(planting: Planting, book: ReminderBook, today: LocalDate): TrayReminder? {
+    val next = plantingRows(planting, book, today)
+        .filter { ReminderSchedule.isListed(it.reminder, planting, book.usual, today) }
+        .minByOrNull { it.date ?: LocalDate.MAX }
+        ?: return null
+    val date = next.date ?: return null
+    if (planting.isPlanned && date < today) return TrayReminder.Ask(next.reminder.id, date)
+    return TrayReminder.Next(next, canFinish = date <= today.plusDays(FINISH_WITHIN_DAYS))
+}

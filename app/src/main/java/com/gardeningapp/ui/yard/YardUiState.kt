@@ -3,7 +3,10 @@ package com.gardeningapp.ui.yard
 import com.gardeningapp.data.Bed
 import com.gardeningapp.data.Planting
 import com.gardeningapp.data.SeedPacket
+import com.gardeningapp.ui.components.Message
 import com.gardeningapp.ui.planting.PlantingOverlay
+import com.gardeningapp.ui.reminders.ReminderBook
+import com.gardeningapp.ui.reminders.ReminderSheet
 import java.time.LocalDate
 
 data class YardUiState(
@@ -17,11 +20,15 @@ data class YardUiState(
     val today: LocalDate,
     val overlay: Overlay = Overlay.None,
     val mode: YardMode = YardMode.Garden,
-    val message: YardMessage? = null,
+    val message: Message? = null,
     /** Every seed packet by id, for what a planting's packet says about growing it. */
     val packets: Map<Long, SeedPacket> = emptyMap(),
     /** The planting sheet or dialog over the map. */
     val plantingOverlay: PlantingOverlay = PlantingOverlay.None,
+    /** Every planting's reminders, her usual timing and her list. */
+    val reminderBook: ReminderBook = ReminderBook(),
+    /** The reminder sheet or dialog on top of everything. */
+    val reminderSheet: ReminderSheet = ReminderSheet.None,
 ) {
     /** The bed whose edit tray is open, if any. */
     val editingBed: Bed?
