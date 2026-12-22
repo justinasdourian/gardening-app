@@ -315,8 +315,8 @@ class YardPlantingTest : DatabaseTestBase() {
 
         viewModel.editor.cancelClearing()
 
-        val state = awaitState { it.plantingById(id)?.notes == "Small bulbs" }
-        assertEquals(PlantingOverlay.Details(id), state.plantingOverlay)
+        // The saved notes and the sheet reach the state separately, so wait for both.
+        awaitState { it.plantingById(id)?.notes == "Small bulbs" && it.plantingOverlay == PlantingOverlay.Details(id) }
     }
 
     @Test

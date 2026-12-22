@@ -90,7 +90,10 @@ class ReminderEditor(
 
     fun save() {
         val form = currentForm()?.takeIf { it.canSave } ?: return
-        val planting = plantingAt(form.plantingId) ?: return
+        val planting = plantingAt(form.plantingId) ?: run {
+            message.value = Message(R.string.reminder_message_save_failed)
+            return
+        }
         change { it.copy(isSaving = true) }
         attempt(onFailure = { change { it.copy(isSaving = false) } }) {
             val original = form.original

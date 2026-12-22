@@ -26,7 +26,6 @@ import java.time.ZoneOffset
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertNull
-import kotlin.test.assertTrue
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -219,8 +218,11 @@ class YardReminderTest : DatabaseTestBase() {
         viewModel.reminders.save()
         awaitMessage(R.string.reminder_message_added)
 
-        val state = awaitState { it.reminderBook.saved.isNotEmpty() }
+        // Her list and the planting's reminders reach the state separately, so wait for both.
+        val state = awaitState { state ->
+            state.reminderBook.saved.isNotEmpty() &&
+                state.reminderBook.of(planting.id).any { it.type == ReminderType.Custom }
+        }
         assertEquals("Check for hornworms", state.reminderBook.saved.single().title)
-        assertTrue(state.reminderBook.of(planting.id).any { it.type == ReminderType.Custom })
     }
 }
