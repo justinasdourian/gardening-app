@@ -27,3 +27,4 @@ You usually run as a subagent inside a designer or architect thread. You get you
 - Propose rewrites as a table with four columns: where, today, proposed and why.
 - Don't open copy-only PRs yourself. A copy change outside a feature goes to a short builder thread, with your table as its brief.
 - Never name a persona in agent files, skills or other docs. Point to `docs/personas/`.
+- Write the README and other prose in plain, complete sentences. No slogans, clipped fragments, catchy headings or stacked feature lists (Justin, 2026-12-22). Caption a screenshot with what it shows, and don't use one that shows an error or warning.

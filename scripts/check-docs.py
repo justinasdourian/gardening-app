@@ -11,7 +11,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
 
 # What may sit directly in docs/. A new top-level entry is an organizer call: add it here and to docs/README.md.
-DOCS_TOP = {"README.md", "backlog.md", "code-style.md", "design-system.md", "personas", "voice.md", "brand", "decisions", "in-progress", "shipped"}
+DOCS_TOP = {"README.md", "backlog.md", "code-style.md", "design-system.md", "personas", "voice.md", "brand", "media", "decisions", "in-progress", "shipped"}
 # What a feature folder under docs/in-progress/ or docs/shipped/ may hold.
 FEATURE_ENTRIES = {"prd.md", "tech-spec.md", "release-notes.md", "design"}
 # Budgets for files a session loads whole. Shipped docs are history, opened rarely, so they have none.
