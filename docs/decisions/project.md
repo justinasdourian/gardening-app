@@ -4,7 +4,7 @@ Stack choice, code conventions, CI, signing, releases, license, roles and docs l
 
 ## 2026-12-22: README media in docs/media/
 
-Sample-data WebP files. The walkthrough is animated WebP, not MP4, which GitHub plays only when uploaded on its website.
+Sample-data WebP files. The trailer (a walkthrough until 2026-12-23) is animated WebP, not MP4, which GitHub plays only when uploaded on its website.
 
 ## 2026-12-12: A PRD is final only after its tech spec
 

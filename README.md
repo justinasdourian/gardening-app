@@ -4,40 +4,40 @@
 
 Heirloom is an Android app for keeping track of a home garden. It shows your garden beds on a map, along with what is planted in each one, and reminds you when it may be time to plant, thin, fertilize or harvest. It also keeps a log of your harvests, a list of your seed packets and a history of what you have grown.
 
-## Screenshots
+<p align="center"><img src="docs/media/trailer.webp" alt="Trailer for the app. In March, a gardener can't remember which tomato did best last summer, then uses the app for a year to track seeds, beds, reminders and harvests. The next March, a search of History finds the answer for that summer, the Cherokee Purple, and the gardener plants it again." width="320"></p>
 
-<p align="center"><img src="docs/media/walkthrough.webp" alt="Walkthrough of the app: zooming in to a bed, adding a planting and seeing its details, moving a planting to another bed, opening the seed packets, history, to do list and calendar, and a harvest notification" width="320"></p>
+## Screenshots
 
 <table>
   <tr>
-    <td><img src="docs/media/garden.webp" alt="Map of a garden with five beds and their plantings" width="200"></td>
+    <td><img src="docs/media/garden.webp" alt="Map of a garden with five beds, their plantings and a reminder about a tomato" width="200"></td>
+    <td><img src="docs/media/harvest-map.webp" alt="Map zoomed in to a bed of tomatoes, peppers, basil and zucchini, with a basket on each planting being harvested" width="200"></td>
     <td><img src="docs/media/new-planting.webp" alt="A new planting being sized inside a bed" width="200"></td>
     <td><img src="docs/media/planting-form.webp" alt="Planting form with crop, seed packet, variety and date" width="200"></td>
-    <td><img src="docs/media/move-planting.webp" alt="A planting being dragged into another bed" width="200"></td>
   </tr>
   <tr>
     <td align="center">Garden map</td>
+    <td align="center">Zoomed in to a bed</td>
     <td align="center">Sizing a new planting</td>
     <td align="center">Planting form</td>
-    <td align="center">Moving a planting</td>
   </tr>
   <tr>
-    <td><img src="docs/media/planting-details.webp" alt="Details of a tomato planting, with its reminders and notes" width="200"></td>
+    <td><img src="docs/media/move-planting.webp" alt="A planting being dragged into another bed" width="200"></td>
+    <td><img src="docs/media/planting-details.webp" alt="Details of a tomato planting, with a Log harvest button, reminders and notes" width="200"></td>
     <td><img src="docs/media/seeds.webp" alt="List of seed packets grouped by crop" width="200"></td>
     <td><img src="docs/media/packet-scan.webp" alt="Seed packet form filled in from a scan" width="200"></td>
-    <td><img src="docs/media/history.webp" alt="List of current and past plantings by year" width="200"></td>
   </tr>
   <tr>
+    <td align="center">Moving a planting</td>
     <td align="center">Planting details</td>
     <td align="center">Seed packets</td>
     <td align="center">Scanned packet</td>
-    <td align="center">Planting history</td>
   </tr>
   <tr>
-    <td><img src="docs/media/todo.webp" alt="To do list of reminders grouped by date" width="200"></td>
+    <td><img src="docs/media/todo.webp" alt="To do list of reminders grouped by week" width="200"></td>
     <td><img src="docs/media/calendar.webp" alt="Calendar with reminders on their days" width="200"></td>
     <td><img src="docs/media/reminder.webp" alt="Fertilize reminder with its date and repeat setting" width="200"></td>
-    <td><img src="docs/media/notification.webp" alt="Notification that a lettuce planting may be ready to harvest" width="200"></td>
+    <td><img src="docs/media/notification.webp" alt="Notification that a tomato planting may be ready to harvest" width="200"></td>
   </tr>
   <tr>
     <td align="center">To do list</td>
@@ -45,9 +45,21 @@ Heirloom is an Android app for keeping track of a home garden. It shows your gar
     <td align="center">Editing a reminder</td>
     <td align="center">Notification</td>
   </tr>
+  <tr>
+    <td><img src="docs/media/log-harvest.webp" alt="Log harvest form with a date and details" width="200"></td>
+    <td><img src="docs/media/harvest-history.webp" alt="A cleared tomato planting in History, with its notes and five harvests" width="200"></td>
+    <td><img src="docs/media/history.webp" alt="List of this year's plantings, most of them being harvested" width="200"></td>
+    <td><img src="docs/media/history-search.webp" alt="History searched for tomatoes, showing three varieties with their dates and notes" width="200"></td>
+  </tr>
+  <tr>
+    <td align="center">Logging a harvest</td>
+    <td align="center">Harvests in History</td>
+    <td align="center">Planting history</td>
+    <td align="center">Searching History</td>
+  </tr>
 </table>
 
-The garden in these images is sample data.
+The garden in the trailer and screenshots is sample data.
 
 ## Download
 
