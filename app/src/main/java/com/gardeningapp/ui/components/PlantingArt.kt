@@ -240,8 +240,9 @@ private fun DrawScope.drawPlants(
 
 /** Where the icon [side] across goes for the plant at [spot]: there, nudged in where it would leave [rect]. */
 private fun iconSpot(rect: Rect, spot: PlantCenter, side: Float): Offset {
+    // Not coerceIn: for an icon as wide as the area, rounding can put its low limit just past its high one.
     fun within(at: Float, from: Float, to: Float) =
-        if (to - from < side) (from + to) / 2 else at.coerceIn(from + side / 2, to - side / 2)
+        if (to - from < side) (from + to) / 2 else at.coerceAtLeast(from + side / 2).coerceAtMost(to - side / 2)
     return Offset(
         within(rect.left + spot.x, rect.left, rect.right),
         within(rect.top + spot.y, rect.top, rect.bottom),
