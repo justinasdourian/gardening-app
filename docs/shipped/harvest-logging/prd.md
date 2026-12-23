@@ -1,6 +1,6 @@
 # PRD: Harvest logging
 
-Status: Approved 2026-12-22, in build · Owner: Justin · [Review doc](https://claude.ai/artifact/1V1pdpucTE9nAXtzJsF7do) · [Tech spec](tech-spec.md) · [Design](design/)
+Status: Shipped · Owner: Justin · [Review doc](https://claude.ai/artifact/1V1pdpucTE9nAXtzJsF7do) · [Tech spec](tech-spec.md) · [Design](design/)
 
 ## Problem
 

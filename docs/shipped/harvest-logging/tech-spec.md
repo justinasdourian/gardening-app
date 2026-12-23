@@ -1,6 +1,6 @@
 # Tech spec: Harvest logging
 
-Status: Approved 2026-12-22, in build · Owner: Justin · [Review doc](https://claude.ai/artifact/39cNw83uLvgSTrh1yJZvzo)
+Status: Shipped · Owner: Justin · [Review doc](https://claude.ai/artifact/39cNw83uLvgSTrh1yJZvzo)
 
 Harvest logging takes one new table, no change to existing data, and two build PRs.
 
