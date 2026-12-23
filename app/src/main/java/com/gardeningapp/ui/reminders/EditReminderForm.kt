@@ -1,5 +1,6 @@
 package com.gardeningapp.ui.reminders
 
+import com.gardeningapp.data.LastTime
 import com.gardeningapp.data.Planting
 import com.gardeningapp.data.Reminder
 import com.gardeningapp.data.ReminderDraft
@@ -48,8 +49,8 @@ data class EditReminderForm(
     val isFixedDate: Boolean = false,
     val isReminding: Boolean = true,
     val isRepeatOpen: Boolean = false,
-    /** Days after planting she took last time, or null. */
-    val lastTime: Int? = null,
+    /** How long she took last time, or null. */
+    val lastTime: LastTime? = null,
     /** False when opened from To do, whose row already has the button to finish it. */
     val offersFinish: Boolean = true,
     val isSaving: Boolean = false,
@@ -140,7 +141,7 @@ data class EditReminderForm(
 
     companion object {
         /** The sheet for [reminder] as it stands. */
-        fun editing(reminder: Reminder, planting: Planting, today: LocalDate, lastTime: Int?): EditReminderForm {
+        fun editing(reminder: Reminder, planting: Planting, today: LocalDate, lastTime: LastTime?): EditReminderForm {
             val date = ReminderSchedule.dueOn(reminder, planting, today)
             return EditReminderForm(
                 plantingId = planting.id,
@@ -177,7 +178,7 @@ data class EditReminderForm(
             everyDays: Int?,
             title: String = "",
             savedReminderId: Long? = null,
-            lastTime: Int? = null,
+            lastTime: LastTime? = null,
         ): EditReminderForm {
             val counted = planting.plantedDate.plusDays(days.toLong())
             val due = if (planting.isPlanned) {

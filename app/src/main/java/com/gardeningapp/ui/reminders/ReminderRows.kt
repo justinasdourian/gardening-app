@@ -32,6 +32,20 @@ fun plantingRows(planting: Planting, book: ReminderBook, today: LocalDate): List
     .map { ReminderRow(it, ReminderSchedule.dueOn(it, planting, today)) }
     .sortedWith(compareBy({ it.reminder.isFinished }, { it.date ?: LocalDate.MAX }, { it.reminder.id }))
 
+/** The harvest button leads from this many days before the harvest date. */
+private const val HARVEST_DUE_WITHIN_DAYS = 7L
+
+/**
+ * Whether logging a harvest is the main thing to do with [planting]: she is harvesting it, or its Harvest reminder's
+ * date in [rows] is within a week. A planned crop can't be harvested.
+ */
+fun isHarvestNear(planting: Planting, rows: List<ReminderRow>, today: LocalDate): Boolean {
+    if (planting.isPlanned || !planting.isActive) return false
+    if (planting.harvestStartedDate != null) return true
+    val due = rows.firstOrNull { it.reminder.type == ReminderType.Harvest }?.date
+    return due != null && due <= today.plusDays(HARVEST_DUE_WITHIN_DAYS)
+}
+
 /** How many reminders canceling the plan takes away. A Harvest reminder that is off or deleted isn't one. */
 fun remindersLostByCanceling(planting: Planting, book: ReminderBook, today: LocalDate): Int =
     plantingRows(planting, book, today).count {

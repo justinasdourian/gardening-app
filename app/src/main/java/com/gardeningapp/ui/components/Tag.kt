@@ -8,6 +8,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
@@ -27,9 +28,9 @@ private val PlanGap = 3.dp
 /** What kind of fact a [Tag] states, which picks its color. */
 enum class TagKind { Date, Growing, Count, Plan }
 
-/** One short fact about a planting on a pill. */
+/** One short fact about a planting on a pill, with [leading] before the words. */
 @Composable
-fun Tag(text: String, kind: TagKind, modifier: Modifier = Modifier) {
+fun Tag(text: String, kind: TagKind, modifier: Modifier = Modifier, leading: (@Composable () -> Unit)? = null) {
     val colors = MaterialTheme.colorScheme
     val content = when (kind) {
         TagKind.Date -> colors.onPrimaryContainer
@@ -56,12 +57,14 @@ fun Tag(text: String, kind: TagKind, modifier: Modifier = Modifier) {
             )
         }
     }
-    Text(
-        text = text,
-        style = MaterialTheme.typography.labelMedium,
-        color = content,
+    Row(
         modifier = modifier.then(background).padding(horizontal = Spacing.Medium, vertical = Spacing.ExtraSmall),
-    )
+        horizontalArrangement = Arrangement.spacedBy(Spacing.ExtraSmall),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        leading?.invoke()
+        Text(text = text, style = MaterialTheme.typography.labelMedium, color = content)
+    }
 }
 
 @Preview(showBackground = true)

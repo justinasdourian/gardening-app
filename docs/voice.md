@@ -15,10 +15,10 @@ How Heirloom's copy sounds, for every string the gardener sees: screens, dialogs
 | Principle | Do | Don't |
 | --- | --- | --- |
 | **Talk like a friend who gardens, not like software or a textbook.** Garden words: bed, planting, packet, plant, came out, open ground. Skip location, item, entry, data, sheet, spot, square, area. | Drag it to open ground. | Try a different location. |
-| **Say what happened, then what to do.** One idea per sentence, about 15 words at most. An error always names the fix. | Beds can't overlap. Drag the outline to open ground, or make it smaller. | Invalid placement. |
+| **Say what happened, and stop there if that's enough.** One idea per sentence, about 15 words at most. Add what to do only when it isn't obvious. An error names the fix unless what just happened makes it plain. | Couldn't save your notes. Try again. | Invalid placement. |
 | **Warm, not cute.** Plain in buttons, forms and errors. One line of warmth is allowed in empty states, the welcome and first-time hints, and it comes from real garden moments, such as how a crop did. No jokes, puns, exclamation marks, apologies or praise, and no inside nods the gardener has to decode. | Every crop you put in the ground will show up here, with your notes on how it did. | Oops! Let's grow something amazing! |
 | **The garden is the gardener's.** Speak to the gardener as "you": your seeds, your garden. The app never says "we" or "I". The one exception is the "My garden" header, the name on a garden notebook's cover. | Everything you grew stays in History. | We've saved your planting history. |
-| **One name per thing.** Use the glossary in [code-style.md](code-style.md). Tab names (Garden, Seeds, To do, History) are capitalized when they mean the tab. | Find it in History. | It stays in your planting history. |
+| **One name per thing.** Use the glossary in [code-style.md](code-style.md). Tab names (Garden, Seeds, To do, History) are capitalized when they mean the tab. | It will move to History. | It will move to your planting history. |
 | **Be straight about consequences.** Say once, plainly, when something can't be undone or what it affects. | You can't undo this. | It's deleted for good. You can't undo this. |
 
 ## Words
@@ -43,6 +43,6 @@ How Heirloom's copy sounds, for every string the gardener sees: screens, dialogs
 - **Optional fields:** label them "(optional)". Required fields carry no marker.
 - **Examples in fields:** "e.g." and a real crop, variety or seller.
 - **Numbers and dates:** digits always, with a comma from 1,000 up. Relative dates ("3 days ago") where the exact day doesn't matter.
-- **Confirmations:** "{Name} {past verb}." plus the next step only when there is one: "Bed 2 added. Drag it into place."
+- **Confirmations:** one short sentence, "{Name} {past verb}.": "Bed 2 added." It shows every time, so don't add tips, next steps, or where to find things. Add a second sentence only when something went wrong and the fix isn't obvious.
 - **Close icons:** "Close" for every X, including banners.
 - **Fit:** labels and buttons never wrap at the largest font scale. Shorten the words before the layout changes.

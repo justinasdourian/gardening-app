@@ -2,11 +2,13 @@ package com.gardeningapp.ui.reminders
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import com.gardeningapp.data.LastTime
 import com.gardeningapp.data.Reminder
 import com.gardeningapp.data.ReminderSource
 import com.gardeningapp.data.ReminderType
@@ -20,6 +22,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 @RunWith(RobolectricTestRunner::class)
 class ReminderScreenTest {
@@ -52,7 +55,7 @@ class ReminderScreenTest {
                     onClearClick = {},
                     onNotesClick = {},
                     onDismiss = {},
-                    lastTimes = mapOf(ReminderType.Thin to 26),
+                    lastTimes = mapOf(ReminderType.Thin to LastTime(26)),
                     reminderCallbacks = ReminderCallbacks.None.copy(onOpen = { opened = it }),
                 )
             }
@@ -112,11 +115,33 @@ class ReminderScreenTest {
     @Test
     @Config(qualifiers = "w360dp-h640dp", fontScale = 2f)
     fun `Save stays on screen in the edit sheet at large text`() {
-        val form = EditReminderForm.editing(thin, garlic, today, lastTime = 26).withDue(today.plusDays(3))
+        val form = EditReminderForm.editing(thin, garlic, today, lastTime = LastTime(26)).withDue(today.plusDays(3))
         composeRule.setContent {
             GardenTheme { EditReminderSheet(form, "Garlic · Bed 2", ReminderCallbacks.None, message = {}) }
         }
 
         composeRule.onNodeWithText("Save").assertIsDisplayed().assertIsEnabled()
+    }
+
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun `the tray's text buttons line up with the text above them`() {
+        composeRule.setContent {
+            GardenTheme {
+                SelectedPlantingTray(
+                    planting = PlantingPreviewData.garlic,
+                    drawnArea = PlantingPreviewData.garlic.area,
+                    today = PlantingPreviewData.today,
+                    onDetailsClick = {},
+                    onClearClick = {},
+                    onCloseClick = {},
+                )
+            }
+        }
+        val name = with(PlantingPreviewData.garlic) { variety?.let { "$cropName · $it" } ?: cropName }
+
+        fun left(text: String) = composeRule.onNodeWithText(text, useUnmergedTree = true).getBoundsInRoot().left
+
+        assertEquals(left(name), left("Log harvest"))
     }
 }

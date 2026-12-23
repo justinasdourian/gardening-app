@@ -126,7 +126,7 @@ class ReminderRepositoryTest : DatabaseTestBase() {
         val thin = one(id, ReminderType.Thin)
 
         val undo = reminders.markDone(listOf(one(id, ReminderType.Plant).id), today, today)
-        reminders.undo(undo)
+        reminders.undos.undo(undo)
 
         assertTrue(checkNotNull(garden.getPlanting(id)).isPlanned)
         assertEquals(today.plusDays(3), garden.getPlanting(id)?.plantedDate)
@@ -174,7 +174,7 @@ class ReminderRepositoryTest : DatabaseTestBase() {
 
         val undo = reminders.delete(thin.id)
         assertNull(of(id)[ReminderType.Thin])
-        reminders.undo(undo)
+        reminders.undos.undo(undo)
 
         assertEquals(thin, one(id, ReminderType.Thin))
     }
@@ -267,7 +267,7 @@ class ReminderRepositoryTest : DatabaseTestBase() {
 
         val undo = reminders.settings.deleteSaved(saved.id)
         assertNull(one(id, ReminderType.Custom).savedReminderId)
-        reminders.undo(undo)
+        reminders.undos.undo(undo)
 
         assertEquals(saved.id, one(id, ReminderType.Custom).savedReminderId)
     }
@@ -285,26 +285,15 @@ class ReminderRepositoryTest : DatabaseTestBase() {
     }
 
     @Test
-    fun `switching a type off counts what it hides, and Undo restores what she added herself`() = runTest {
+    fun `switching a type off hides it, and Undo restores what she added herself`() = runTest {
         val id = plant(planted = today.minusDays(2))
         reminders.add(id, ReminderType.Fertilize, ReminderDraft(today.plusDays(5)))
 
         val off = reminders.settings.setOn(ReminderType.Fertilize, false, today)
-        assertEquals(1, off.count)
         assertEquals(false, one(id, ReminderType.Fertilize).isKept)
-        reminders.undo(off.undo)
+        reminders.undos.undo(off)
 
         assertTrue(one(id, ReminderType.Fertilize).isKept)
-    }
-
-    @Test
-    fun `turning fertilize on counts the reminders that join To do`() = runTest {
-        plant(planted = today.minusDays(2))
-        plant(row = 1, planted = today.minusDays(2))
-
-        val on = reminders.settings.setOn(ReminderType.Fertilize, true, today)
-
-        assertEquals(2, on.count)
     }
 
     @Test
@@ -329,7 +318,7 @@ class ReminderRepositoryTest : DatabaseTestBase() {
         assertEquals(today.plusDays(12), one(id, ReminderType.Fertilize).dueDate)
         assertTrue(one(id, ReminderType.Thin).isDismissed)
         assertNull(one(id, ReminderType.Thin).lastDoneDate)
-        reminders.undo(undo)
+        reminders.undos.undo(undo)
         assertEquals(false, one(id, ReminderType.Thin).isDismissed)
     }
 
@@ -349,7 +338,7 @@ class ReminderRepositoryTest : DatabaseTestBase() {
 
         val undo = garden.cancelPlan(id)
         assertTrue(of(id).isEmpty())
-        reminders.undo(undo)
+        reminders.undos.undo(undo)
 
         assertNull(garden.getPlanting(id)?.removedDate)
         assertEquals(false, garden.getPlanting(id)?.isCanceled)
@@ -362,7 +351,7 @@ class ReminderRepositoryTest : DatabaseTestBase() {
         val undo = garden.cancelPlan(id)
         plant()
 
-        assertFailsWith<AreaOverlapException> { reminders.undo(undo) }
+        assertFailsWith<AreaOverlapException> { reminders.undos.undo(undo) }
         assertTrue(checkNotNull(garden.getPlanting(id)).isCanceled)
     }
 
@@ -374,9 +363,33 @@ class ReminderRepositoryTest : DatabaseTestBase() {
         val planted = plant(row = 1, sowing = Sowing.Planted)
         val id = plant()
 
-        assertEquals(26, reminders.lastTime(id, ReminderType.Thin))
+        assertEquals(LastTime(26), reminders.lastTime(id, ReminderType.Thin))
         assertNull(reminders.lastTime(id, ReminderType.Harvest))
         assertNull(reminders.lastTime(planted, ReminderType.Thin))
+    }
+
+    @Test
+    fun `last time's harvest says how long she picked, and nothing for a length of zero or less`() = runTest {
+        suspend fun lastLength(startedDaysBeforeClear: Long, newerBy: Int): Int? {
+            val cleared = today.minusDays(5)
+            // Each older planting is newer than the one before, so it is the one that counts.
+            val older = plant(planted = today.minusDays(100L - newerBy))
+            garden.clearSquare(older, cleared, null)
+            // Written straight to the row, since clearing before the start is refused now but saved data may have it.
+            val row = requireNotNull(db.plantingDao().getById(older))
+            db.plantingDao().update(row.copy(harvestStartedDate = cleared.minusDays(startedDaysBeforeClear)))
+            val id = plant()
+            val length = reminders.lastTime(id, ReminderType.Harvest)?.harvestDays
+            garden.clearSquare(id, today, null)
+            return length
+        }
+
+        assertEquals(
+            listOf(13, 14, null, null),
+            listOf(13L, 14L, 0L, -1L).mapIndexed { index, days ->
+                lastLength(days, index)
+            },
+        )
     }
 
     @Test
@@ -387,5 +400,25 @@ class ReminderRepositoryTest : DatabaseTestBase() {
 
         assertEquals(false, garden.getPlanting(id)?.isNotifying)
         assertTrue(of(id).isNotEmpty())
+    }
+
+    @Test
+    fun `last time prefers the same packet, then its year, over a newer planting`() = runTest {
+        suspend fun tomatoPacket(year: Int) =
+            seeds.addPacket(PacketDraft("Carrot", null, year, SeedAmount.Full, null, null, null))
+        suspend fun thinned(row: Int, packet: Long?, planted: Long, days: Long) {
+            val older = plant(row = row, planted = today.minusDays(planted), packet = packet)
+            reminders.markDone(listOf(one(older, ReminderType.Thin).id), today.minusDays(planted - days), today)
+        }
+        val mine = tomatoPacket(2025)
+        thinned(row = 1, packet = tomatoPacket(2025), planted = 90, days = 30)
+        thinned(row = 2, packet = null, planted = 40, days = 12)
+        val id = plant(packet = mine)
+
+        val sameYear = reminders.lastTime(id, ReminderType.Thin)
+        thinned(row = 3, packet = mine, planted = 70, days = 21)
+        val samePacket = reminders.lastTime(id, ReminderType.Thin)
+
+        assertEquals(listOf(LastTime(30), LastTime(21)), listOf(sameYear, samePacket))
     }
 }

@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -13,7 +14,11 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.gardeningapp.R
+import com.gardeningapp.ui.components.MessageHost
 import com.gardeningapp.ui.components.RenameDialog
+import com.gardeningapp.ui.harvests.HarvestCallbacks
+import com.gardeningapp.ui.harvests.HarvestOverlay
+import com.gardeningapp.ui.harvests.HarvestSheet
 import com.gardeningapp.ui.notes.NotesEditorRoute
 
 private enum class Renaming { Crop, Variety }
@@ -45,6 +50,8 @@ fun HistoryDetailsRoute(
     LaunchedEffect(isGone) {
         if (isGone) currentOnBack()
     }
+    val harvestCallbacks = remember(viewModel) { HarvestCallbacks.of(viewModel.harvests) }
+    val isHarvestOpen = state.harvestSheet != HarvestSheet.None
     HistoryDetailsScreen(
         entry = state.entry,
         today = state.today,
@@ -55,6 +62,22 @@ fun HistoryDetailsRoute(
         onOpenPacket = { state.seedPacket?.let { onOpenPacket(it.id) } },
         onRenameCrop = { renaming = Renaming.Crop }.takeIf { state.canRenameCrop },
         onRenameVariety = { renaming = Renaming.Variety }.takeIf { state.canRenameVariety },
+        onUndoClear = viewModel::undoClear.takeIf { state.canUndoClear },
+        harvests = state.harvests,
+        onEditHarvest = harvestCallbacks.onEdit,
+        // The sheet shows the message while it is over this screen.
+        message = state.message.takeUnless { isHarvestOpen },
+        onMessageDismiss = viewModel::dismissMessage,
+        onUndo = viewModel::undo,
+    )
+    HarvestOverlay(
+        sheet = state.harvestSheet,
+        planting = state.entry?.planting,
+        bedName = state.entry?.bedName.orEmpty(),
+        harvests = state.harvests,
+        today = state.today,
+        callbacks = harvestCallbacks,
+        message = { MessageHost(state.message, state.today, viewModel::dismissMessage, viewModel::undo) },
     )
     if (isEditingNotes) {
         NotesEditorRoute(plantingId = plantingId, onClose = { isEditingNotes = false })

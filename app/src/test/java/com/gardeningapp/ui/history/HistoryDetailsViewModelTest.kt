@@ -2,6 +2,8 @@ package com.gardeningapp.ui.history
 
 import androidx.lifecycle.ViewModelStore
 import com.gardeningapp.MainDispatcherRule
+import com.gardeningapp.R
+import com.gardeningapp.clearAndAwait
 import com.gardeningapp.data.BedPlacement
 import com.gardeningapp.data.DatabaseTestBase
 import com.gardeningapp.data.GardenRepository
@@ -9,6 +11,7 @@ import com.gardeningapp.data.PacketDraft
 import com.gardeningapp.data.SeedAmount
 import com.gardeningapp.data.SeedRepository
 import com.gardeningapp.data.plantFoot
+import com.gardeningapp.ui.harvests.HarvestSheet
 import java.time.Clock
 import java.time.LocalDate
 import kotlin.test.assertEquals
@@ -31,7 +34,7 @@ class HistoryDetailsViewModelTest : DatabaseTestBase() {
     private val viewModels = ViewModelStore()
 
     @After
-    fun clearViewModels() = viewModels.clear()
+    fun clearViewModels() = viewModels.clearAndAwait()
 
     private fun details(repo: GardenRepository, plantingId: Long) =
         HistoryDetailsViewModel(repo, SeedRepository(db, repo.crops), plantingId, Clock.systemUTC()).also {
@@ -110,6 +113,37 @@ class HistoryDetailsViewModelTest : DatabaseTestBase() {
     }
 
     @Test
+    fun `a cleared planting offers Undo clear while its ground is free`() = runTest {
+        val repo = GardenRepository(db, preferences)
+        val id = plantSungold(repo)
+        repo.clearSquare(id, LocalDate.of(2027, 6, 1), null)
+        val viewModel = details(repo, id)
+        viewModel.uiState.first { it.canUndoClear }
+
+        viewModel.undoClear()
+        val back = viewModel.uiState.first { it.message != null && it.entry?.planting?.removedDate == null }
+        viewModel.undo(requireNotNull(back.message))
+
+        assertEquals(R.string.message_clear_undone, back.message.textRes)
+        assertEquals(listOf("Sungold Tomato"), back.message.args)
+        assertFalse(back.canUndoClear)
+        viewModel.uiState.first { it.canUndoClear && it.message == null }
+    }
+
+    @Test
+    fun `Undo clear hides once something else claims the ground`() = runTest {
+        val repo = GardenRepository(db, preferences)
+        val id = plantSungold(repo)
+        repo.clearSquare(id, LocalDate.of(2027, 6, 1), null)
+        val viewModel = details(repo, id)
+        val bedId = viewModel.uiState.first { it.canUndoClear }.entry!!.planting.bedId
+
+        repo.plantFoot(bedId, 0, 0, "Kale", plantedDate = LocalDate.of(2027, 6, 2))
+
+        viewModel.uiState.first { !it.canUndoClear }
+    }
+
+    @Test
     fun `a variety with no packet can be renamed even when the crop has packets elsewhere`() = runTest {
         val repo = GardenRepository(db, preferences)
         SeedRepository(db, repo.crops).addPacket(PacketDraft("Tomato", "Roma", 2025, SeedAmount.Full, null, null, null))
@@ -119,5 +153,30 @@ class HistoryDetailsViewModelTest : DatabaseTestBase() {
 
         assertFalse(state.canRenameCrop)
         assertTrue(state.canRenameVariety)
+    }
+
+    @Test
+    fun `a cleared planting's harvest can be edited and deleted here`() = runTest {
+        val repo = GardenRepository(db, preferences)
+        val id = plantSungold(repo)
+        repo.harvests.log(id, LocalDate.of(2027, 6, 1), null, LocalDate.of(2027, 6, 1))
+        repo.clearSquare(id, LocalDate.of(2027, 6, 1), null)
+        val viewModel = details(repo, id)
+        val harvest = viewModel.uiState.first { it.harvests.isNotEmpty() && it.entry != null }.harvests.single()
+
+        viewModel.harvests.edit(harvest)
+        viewModel.uiState.first { it.harvestSheet is HarvestSheet.Open }
+        viewModel.harvests.changeDetails("Sweet")
+        viewModel.harvests.save()
+        viewModel.uiState.first { it.harvests.singleOrNull()?.details == "Sweet" }
+        viewModel.harvests.edit(harvest)
+        viewModel.harvests.askDelete()
+        viewModel.uiState.first { (it.harvestSheet as? HarvestSheet.Open)?.isConfirmingDelete == true }
+        viewModel.harvests.delete()
+
+        val state = viewModel.uiState.first {
+            it.harvests.isEmpty() && it.message?.textRes == R.string.message_harvest_deleted
+        }
+        assertEquals(LocalDate.of(2027, 6, 1), state.entry?.planting?.removedDate)
     }
 }

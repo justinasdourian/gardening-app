@@ -7,6 +7,8 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.gardeningapp.ui.harvests.HarvestCallbacks
+import com.gardeningapp.ui.harvests.HarvestSheet
 import com.gardeningapp.ui.planting.PlantingCallbacks
 import com.gardeningapp.ui.planting.PlantingOverlay
 import com.gardeningapp.ui.prompt.NotificationPromptRoute
@@ -49,17 +51,20 @@ fun TodoRoute(
     val reminderCallbacks = remember(viewModel) {
         ReminderCallbacks.of(viewModel.reminders, onCancelPlan = viewModel.editor::startCancelingPlan)
     }
+    val harvestCallbacks = remember(viewModel) { HarvestCallbacks.of(viewModel.harvests) }
     TodoScreen(
         state = state,
         callbacks = callbacks,
         sheetCallbacks = sheetCallbacks,
         reminderCallbacks = reminderCallbacks,
         onMessageDismiss = viewModel.reminders::dismissMessage,
-        onUndo = viewModel.reminders::undo,
+        onUndo = viewModel::undo,
         modifier = modifier,
         onOpenSettings = onOpenSettings,
+        harvestCallbacks = harvestCallbacks,
     )
     // Gardeners who updated with plantings are asked here; new ones after their first planting.
-    val isClear = state.plantingOverlay == PlantingOverlay.None && state.reminderSheet == ReminderSheet.None
+    val isClear = state.plantingOverlay == PlantingOverlay.None && state.reminderSheet == ReminderSheet.None &&
+        state.harvestSheet == HarvestSheet.None
     NotificationPromptRoute(isDue = state.isLoaded && state.hasPlantings && isClear)
 }

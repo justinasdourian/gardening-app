@@ -8,6 +8,7 @@ import com.gardeningapp.data.BedArea
 import com.gardeningapp.data.BedPlacement
 import com.gardeningapp.data.DatabaseTestBase
 import com.gardeningapp.data.GardenRepository
+import com.gardeningapp.data.LastTime
 import com.gardeningapp.data.PacketDraft
 import com.gardeningapp.data.Planting
 import com.gardeningapp.data.Reminder
@@ -101,7 +102,7 @@ class YardReminderTest : DatabaseTestBase() {
         viewModel.reminders.finish(thin.id)
         val message = awaitMessage(R.string.reminder_message_done)
         awaitState { reminder(planting, ReminderType.Thin).isFinished }
-        viewModel.reminders.undo(message)
+        viewModel.undo(message)
 
         awaitState { !reminder(planting, ReminderType.Thin).isFinished }
     }
@@ -131,7 +132,7 @@ class YardReminderTest : DatabaseTestBase() {
         viewModel.editor.saveAmountLeft()
 
         val details = assertIs<PlantingOverlay.Details>(assertIs<PlantingOverlay.AmountLeft>(asked).next)
-        assertEquals(mapOf(ReminderType.Thin to 26), details.lastTimes)
+        assertEquals(mapOf(ReminderType.Thin to LastTime(26)), details.lastTimes)
         awaitState { it.plantingOverlay == details }
     }
 
@@ -173,9 +174,24 @@ class YardReminderTest : DatabaseTestBase() {
         viewModel.reminders.confirmDelete()
         val message = awaitMessage(R.string.reminder_message_deleted)
         awaitState { state -> state.reminderBook.of(planting.id).none { it.type == ReminderType.Thin } }
-        viewModel.reminders.undo(message)
+        viewModel.undo(message)
 
         awaitState { state -> state.reminderBook.of(planting.id).any { it.type == ReminderType.Thin } }
+    }
+
+    @Test
+    fun `undoing a clear puts the planting back and selects it again`() = runTest {
+        val planting = plant()
+        viewModel.selection.select(planting.id)
+        viewModel.selection.startClearing()
+        awaitState { it.plantingOverlay is PlantingOverlay.Clear }
+        viewModel.editor.confirmClear()
+        val message = awaitMessage(R.string.message_crop_cleared)
+        awaitState { it.plantingById(planting.id) == null && it.selected == null }
+
+        viewModel.undo(message)
+
+        awaitState { it.selected?.id == planting.id }
     }
 
     @Test
@@ -187,7 +203,7 @@ class YardReminderTest : DatabaseTestBase() {
         viewModel.editor.confirmClear()
         val message = awaitMessage(R.string.reminder_message_plan_canceled)
         awaitState { it.plantingById(plan.id) == null }
-        viewModel.reminders.undo(message)
+        viewModel.undo(message)
 
         awaitState { it.plantingById(plan.id)?.isPlanned == true }
     }
@@ -201,7 +217,7 @@ class YardReminderTest : DatabaseTestBase() {
         val message = awaitMessage(R.string.reminder_message_plan_canceled)
         plant()
 
-        viewModel.reminders.undo(message)
+        viewModel.undo(message)
 
         awaitMessage(R.string.reminder_message_undo_failed)
         assertNull(viewModel.uiState.value.plantingById(plan.id))

@@ -8,8 +8,9 @@ import java.time.LocalDate
  * An undo as intent extras, so a notification's Undo button still works after the app's process has ended. Holds what
  * marking a reminder done can change: reminders and planting dates.
  */
-fun ReminderUndo.toBundle(): Bundle {
+fun GardenUndo.toBundle(): Bundle {
     check(usual.isEmpty() && saved.isEmpty() && addedSavedIds.isEmpty()) { "Only a done reminder's undo travels" }
+    check(harvests.isEmpty() && addedHarvestIds.isEmpty()) { "A notification never changes harvests" }
     return Bundle().also { bundle ->
         bundle.putParcelableArrayList(REMINDERS, ArrayList(reminders.map { it.toBundle() }))
         bundle.putLongArray(ADDED, addedReminderIds.toLongArray())
@@ -17,7 +18,7 @@ fun ReminderUndo.toBundle(): Bundle {
     }
 }
 
-fun Bundle.toReminderUndo(): ReminderUndo = ReminderUndo(
+fun Bundle.toGardenUndo(): GardenUndo = GardenUndo(
     reminders = bundles(REMINDERS).map { it.toReminderEntity() },
     addedReminderIds = getLongArray(ADDED)?.toList().orEmpty(),
     plantings = bundles(PLANTINGS).map {

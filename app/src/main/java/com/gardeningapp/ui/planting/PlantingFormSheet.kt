@@ -189,6 +189,7 @@ private fun PlantingFormContent(
                 date = form.plantedDate,
                 onDateChange = onPlantedDateChange,
                 hint = plantingDateHint(form.plantedDate, today),
+                latestDate = form.latestDate,
                 modifier = Modifier.weight(1f),
             )
         }

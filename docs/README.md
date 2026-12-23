@@ -24,6 +24,7 @@ One file per area, newest first. Log a decision in the file for the area it chan
 | [decisions/data.md](decisions/data.md) | Room schema, migrations, repository rules (7 KB) |
 | [decisions/planting-areas.md](decisions/planting-areas.md) | Planting areas and sowing: units, overlap, the v6 migration (2 KB) |
 | [decisions/reminders.md](decisions/reminders.md) | Harvest dates, reminders and notifications (4 KB) |
+| [decisions/harvests.md](decisions/harvests.md) | Logging harvests, clearing and undoing a clear (2 KB) |
 | [decisions/seeds.md](decisions/seeds.md) | Seed packets, names and renames, the packet form (6 KB) |
 | [decisions/scanning.md](decisions/scanning.md) | Packet scanning, the text parser, growing info and ready dates (4 KB) |
 | [decisions/yard-map.md](decisions/yard-map.md) | Map rendering, gestures, editing and removing beds (8 KB) |
@@ -52,6 +53,7 @@ Specs as approved when each feature was built. Later features may have changed w
 | Seed packet scanning | [PRD](shipped/seed-scanning/prd.md), [tech spec](shipped/seed-scanning/tech-spec.md), [design](shipped/seed-scanning/design/) |
 | Harvest dates and reminders | [PRD](shipped/harvest-reminders/prd.md), [tech spec](shipped/harvest-reminders/tech-spec.md), [design](shipped/harvest-reminders/design/) with [strings](shipped/harvest-reminders/design/strings.md) |
 | Planting areas | [PRD](shipped/planting-areas/prd.md), [tech spec](shipped/planting-areas/tech-spec.md), [design](shipped/planting-areas/design/), [release notes draft](shipped/planting-areas/release-notes.md) |
+| Harvest logging | [PRD](shipped/harvest-logging/prd.md), [tech spec](shipped/harvest-logging/tech-spec.md), [design](shipped/harvest-logging/design/) with [strings](shipped/harvest-logging/design/strings.md), [release notes draft](shipped/harvest-logging/release-notes.md) |
 | Trays and copy polish | [design](shipped/copy-form-polish/design/) |
 | Garden Patch restyle | [tech spec](shipped/restyle/tech-spec.md), [design](shipped/restyle/design/) (crop icon source: `CropIcon.dc.html`) |
 | Heirloom rebrand | [tech spec](shipped/heirloom/tech-spec.md), [design](shipped/heirloom/design/) |

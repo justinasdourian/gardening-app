@@ -44,7 +44,7 @@ internal class ReminderChange(private val db: GardenDatabase) {
         return to
     }
 
-    fun toUndo() = ReminderUndo(
+    fun toUndo() = GardenUndo(
         reminders = before.values.toList(),
         addedReminderIds = added.toList(),
         plantings = plantings.values.toList(),

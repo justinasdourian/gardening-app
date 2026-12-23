@@ -8,12 +8,14 @@ import com.gardeningapp.data.BedAreas
 import com.gardeningapp.data.CropNames
 import com.gardeningapp.data.CropSuggestion
 import com.gardeningapp.data.GardenRepository
+import com.gardeningapp.data.Harvest
 import com.gardeningapp.data.Planting
 import com.gardeningapp.data.ReminderRepository
 import com.gardeningapp.data.SeedAmount
 import com.gardeningapp.data.SeedPacket
 import com.gardeningapp.data.SeedRepository
 import com.gardeningapp.data.Sowing
+import com.gardeningapp.data.earliestClearDate
 import com.gardeningapp.data.limitNotes
 import com.gardeningapp.ui.components.Message
 import java.time.LocalDate
@@ -38,6 +40,8 @@ class PlantingEditor(
     reminders: ReminderRepository,
     private val today: () -> LocalDate,
     private val plantingAt: (Long) -> Planting?,
+    /** The harvests logged for a planting still in the ground, oldest first. */
+    private val harvestsOf: (Long) -> List<Harvest>,
     /** A new planting was saved. */
     private val onPlanted: () -> Unit,
 ) {
@@ -109,6 +113,7 @@ class PlantingEditor(
                 sowing = planting.sowing,
                 isSowingTouched = true,
                 seedPacketId = planting.seedPacketId,
+                latestDate = planting.firstHarvestDate,
             ),
         )
         loadSuggestions()
@@ -206,12 +211,15 @@ class PlantingEditor(
         val today = today()
         val removalDate = defaultRemovalDate(planting, today)
         // Removal can't be future-dated, except a planned planting, which can only come out on its planned date.
+        val lastHarvest = harvestsOf(planting.id).lastOrNull()?.date
         overlay.value = PlantingOverlay.Clear(
             planting.id,
             removalDate,
             latestDate = removalDate,
             notes = planting.notes.orEmpty(),
             isCancelingPlan = planting.isPlanned,
+            earliestDate = earliestClearDate(planting.plantedDate, lastHarvest, planting.ownHarvestStartDate),
+            hasHarvests = lastHarvest != null,
         )
     }
 
@@ -264,8 +272,8 @@ class PlantingEditor(
                     val name = listOf(planting.displayName)
                     message.value = Message(R.string.reminder_message_plan_canceled, name, undo)
                 } else {
-                    repository.clearSquare(planting.id, clear.removedDate, clear.notes)
-                    message.value = Message(R.string.message_crop_cleared, listOf(planting.cropName))
+                    val undo = repository.clearSquare(planting.id, clear.removedDate, clear.notes)
+                    message.value = Message(R.string.message_crop_cleared, listOf(planting.cropName), undo)
                 }
                 overlay.value = PlantingOverlay.None
             } catch (e: IllegalArgumentException) {

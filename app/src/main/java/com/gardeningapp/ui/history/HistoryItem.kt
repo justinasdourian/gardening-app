@@ -17,4 +17,6 @@ data class HistoryItem(
     /** The first line of the notes that has text, or null when there are no notes. */
     val notesPreview: String?,
     val sowing: Sowing,
+    /** Still growing, and she's picking from it. */
+    val isHarvesting: Boolean = false,
 )

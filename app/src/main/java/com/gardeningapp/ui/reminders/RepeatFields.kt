@@ -23,6 +23,7 @@ import com.gardeningapp.ui.components.ChevronDown
 import com.gardeningapp.ui.components.ChevronUp
 import com.gardeningapp.ui.components.DaysStepper
 import com.gardeningapp.ui.components.MonthCalendar
+import com.gardeningapp.ui.components.SwitchRow
 import com.gardeningapp.ui.theme.Spacing
 
 /** The Repeat line, which opens to the switch, the interval and when it stops. */

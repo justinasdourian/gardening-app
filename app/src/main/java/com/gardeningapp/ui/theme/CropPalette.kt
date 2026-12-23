@@ -23,6 +23,9 @@ object CropPalette {
     val Pod = Color(0xFF6E9A3E)
     val Sheen = Color(0xFFA9C79A)
 
+    /** The weave of the harvest basket. */
+    val Basket = Color(0xFFF6A623)
+
     // The pale square behind each crop.
     val TomatoWash = Color(0xFFF6CFC4)
     val PepperWash = Color(0xFFF8E3B0)

@@ -4,13 +4,12 @@ import android.content.Context
 import com.gardeningapp.R
 import com.gardeningapp.data.AreaOverlapException
 import com.gardeningapp.data.GardenRepository
+import com.gardeningapp.data.GardenUndo
 import com.gardeningapp.data.Reminder
 import com.gardeningapp.data.ReminderRepository
 import com.gardeningapp.data.ReminderType
-import com.gardeningapp.data.ReminderUndo
 import com.gardeningapp.data.toBundle
-import com.gardeningapp.data.toReminderUndo
-import com.gardeningapp.ui.components.toDayDate
+import com.gardeningapp.data.toGardenUndo
 import java.time.LocalDate
 import java.time.ZonedDateTime
 import kotlinx.coroutines.flow.Flow
@@ -69,7 +68,7 @@ class ReminderNotifications(
         }
         try {
             val undo = reminders.markDone(listOf(reminderId), today, today)
-            notifier.showResult(item, doneText(item, today), undo.toBundle())
+            notifier.showResult(item, doneText(item), undo.toBundle())
         } catch (e: IllegalArgumentException) {
             // A day now before the planted date, after flying west.
             notifier.showResult(item, context.getString(R.string.reminder_message_save_failed), undo = null)
@@ -80,10 +79,10 @@ class ReminderNotifications(
     }
 
     /** Undo on a result notification. The reminder's notification comes back, quietly. */
-    suspend fun undo(reminderId: Long, undo: ReminderUndo) = mutex.withLock {
+    suspend fun undo(reminderId: Long, undo: GardenUndo) = mutex.withLock {
         val today = now().toLocalDate()
         try {
-            reminders.undo(undo)
+            reminders.undos.undo(undo)
             notifier.cancelResult(reminderId)
             itemFor(reminderId, today)?.let { notifier.post(listOf(it), today, isSilent = true) }
         } catch (e: AreaOverlapException) {
@@ -96,7 +95,7 @@ class ReminderNotifications(
     }
 
     /** [undo] with the extras an Undo button carried. */
-    suspend fun undo(reminderId: Long, extras: android.os.Bundle) = undo(reminderId, extras.toReminderUndo())
+    suspend fun undo(reminderId: Long, extras: android.os.Bundle) = undo(reminderId, extras.toGardenUndo())
 
     private suspend fun syncLocked() {
         val time = now()
@@ -160,19 +159,11 @@ class ReminderNotifications(
         return DueNotification(reminder, planting, snapshot.bedNames[planting.bedId].orEmpty(), due)
     }
 
-    private suspend fun doneText(item: DueNotification, today: LocalDate): String = when (item.reminder.type) {
-        ReminderType.Plant -> context.getString(R.string.notification_planted)
-
-        ReminderType.Harvest -> context.getString(R.string.notification_harvest_started)
-
-        else -> {
-            val after = reminders.observeReminders().first().firstOrNull { it.id == item.reminder.id }
-            val next = after?.dueDate?.takeIf { after.everyDays != null && !after.isFinished }
-            if (next == null) {
-                context.getString(R.string.notification_done)
-            } else {
-                context.getString(R.string.notification_done_next, next.toDayDate(next.year != today.year))
-            }
-        }
-    }
+    private fun doneText(item: DueNotification): String = context.getString(
+        when (item.reminder.type) {
+            ReminderType.Plant -> R.string.notification_planted
+            ReminderType.Harvest -> R.string.notification_harvest_started
+            else -> R.string.notification_done
+        },
+    )
 }

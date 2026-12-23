@@ -115,7 +115,7 @@ class TodoViewModelTest : DatabaseTestBase() {
 
         assertEquals(2, message.quantity)
         awaitState { thin(first).isFinished && thin(second).isFinished && !thin(third).isFinished }
-        viewModel.reminders.undo(message)
+        viewModel.undo(message)
         awaitState { !thin(first).isFinished && !thin(second).isFinished }
     }
 
@@ -145,7 +145,7 @@ class TodoViewModelTest : DatabaseTestBase() {
         awaitState { state -> state.sections.none { it.heading == TodoHeading.Earlier } }
 
         assertEquals(null, thin(late).lastDoneDate)
-        viewModel.reminders.undo(message)
+        viewModel.undo(message)
         awaitState { state -> state.sections.any { it.heading == TodoHeading.Earlier } }
     }
 
@@ -180,7 +180,7 @@ class TodoViewModelTest : DatabaseTestBase() {
         val message = awaitMessage { it.textRes == R.string.reminder_message_plan_canceled }
 
         awaitState { it.plantingById(plan.id) == null && !it.hasPlantings }
-        viewModel.reminders.undo(message)
+        viewModel.undo(message)
         awaitState { it.plantingById(plan.id) != null }
     }
 

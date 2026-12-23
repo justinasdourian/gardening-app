@@ -11,6 +11,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.gardeningapp.notifications.PlantingLink
 import com.gardeningapp.ui.components.HideTabBarWhile
+import com.gardeningapp.ui.harvests.HarvestCallbacks
 import com.gardeningapp.ui.planting.PlantingCallbacks
 import com.gardeningapp.ui.prompt.NotificationPromptRoute
 import com.gardeningapp.ui.reminders.ReminderCallbacks
@@ -82,10 +83,11 @@ fun YardRoute(
     val reminderCallbacks = remember(viewModel) {
         ReminderCallbacks.of(viewModel.reminders, onCancelPlan = viewModel.editor::startCancelingPlan)
     }
+    val harvestCallbacks = remember(viewModel) { HarvestCallbacks.of(viewModel.harvests) }
     YardScreen(
         state = state,
         onMessageDismiss = viewModel.reminders::dismissMessage,
-        onUndo = viewModel.reminders::undo,
+        onUndo = viewModel::undo,
         editCallbacks = editCallbacks,
         plantingCallbacks = plantingCallbacks,
         overlayCallbacks = overlayCallbacks,
@@ -95,6 +97,7 @@ fun YardRoute(
         welcomeStart = welcomeStart,
         onOpenTodo = onOpenTodo,
         onOpenSettings = onOpenSettings,
+        harvestCallbacks = harvestCallbacks,
     )
     NotificationPromptRoute(isDue = state.isAskDue)
 }

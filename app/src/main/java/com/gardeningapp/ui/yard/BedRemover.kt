@@ -3,7 +3,6 @@ package com.gardeningapp.ui.yard
 import com.gardeningapp.R
 import com.gardeningapp.data.Bed
 import com.gardeningapp.data.BedNotEmptyException
-import com.gardeningapp.data.BedRemoval
 import com.gardeningapp.data.GardenRepository
 import com.gardeningapp.ui.components.Message
 import java.time.LocalDate
@@ -57,14 +56,10 @@ class BedRemover(
         val bed = beds().firstOrNull { it.id == removing.bedId } ?: return
         scope.launch {
             try {
-                val removal = repository.removeBed(bed.id, today())
+                repository.removeBed(bed.id, today())
                 overlay.value = Overlay.None
                 mode.value = YardMode.Garden
-                val textRes = when (removal) {
-                    BedRemoval.Deleted -> R.string.message_bed_removed
-                    BedRemoval.Archived -> R.string.message_bed_archived
-                }
-                message.value = Message(textRes, listOf(bed.name))
+                message.value = Message(R.string.message_bed_removed, listOf(bed.name))
             } catch (e: BedNotEmptyException) {
                 // A crop was planned in between, so the answer to "is it empty?" changed.
                 overlay.value = Overlay.RemoveBlocked(bed.id)

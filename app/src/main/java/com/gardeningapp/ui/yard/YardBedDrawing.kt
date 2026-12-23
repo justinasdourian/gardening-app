@@ -112,7 +112,8 @@ internal fun DrawScope.drawBed(
     frame: BedFrame,
     outlineCrops: Boolean = false,
 ) {
-    val perUnit = size.width / bed.footprint.width / BedArea.UNITS_PER_FOOT
+    val foot = size.width / bed.footprint.width
+    val perUnit = foot / BedArea.UNITS_PER_FOOT
     drawRect(paint.colors.soil)
     for (drawn in plantings) {
         val look = drawn.look
@@ -125,13 +126,14 @@ internal fun DrawScope.drawBed(
         val ground = SownGround(bed, live)
         val arriving = frame.motion?.takeIf { it.changes.planted?.id == look.id && it.plantProgress() < 1f }
         if (arriving == null) {
-            drawPlanting(look, topLeft, areaSize, paint.planting, ground, frame.visible)
+            drawPlanting(look, topLeft, areaSize, paint.planting, foot, ground, frame.visible)
         } else {
             drawArrivingPlanting(
                 look,
                 topLeft,
                 areaSize,
                 paint.planting,
+                foot,
                 arriving.plantProgress(),
                 arriving.isReduced,
                 ground,

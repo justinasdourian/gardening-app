@@ -72,7 +72,7 @@ class YardScreenTest {
     fun `a toast sits above the edit tray`() {
         showYard(YardPreviewData.state.copy(mode = YardMode.Editing(bedId = 2), message = clearedMessage))
 
-        val toast = bounds("Garlic cleared. Find it in History.")
+        val toast = bounds("Garlic cleared.")
         assertTrue(toast.bottom <= composeRule.onNodeWithText("Rotate").getUnclippedBoundsInRoot().top)
     }
 
@@ -81,10 +81,11 @@ class YardScreenTest {
     @GraphicsMode(GraphicsMode.Mode.NATIVE)
     fun `a toast leaves the fit all button uncovered`() {
         // Long enough to fill the toast's width, so the text's right edge stands for the toast's.
-        val message = Message(R.string.message_bed_archived, listOf("The long bed along the back fence"))
+        val message =
+            Message(R.string.message_bed_removed, listOf("The very long raised bed along the back fence by the shed"))
         showYard(YardPreviewData.state.copy(message = message))
 
-        val toast = bounds("The long bed along the back fence removed. What you grew there is still in History.")
+        val toast = bounds("The very long raised bed along the back fence by the shed removed.")
         val fitAll = composeRule.onNodeWithContentDescription("Fit all beds").getUnclippedBoundsInRoot()
         assertTrue(toast.right <= fitAll.left || toast.top >= fitAll.bottom)
     }
@@ -250,7 +251,7 @@ class YardScreenTest {
     fun `the banner offers Remove once the bed is empty`() {
         showYard(YardPreviewData.state.copy(mode = YardMode.Highlight(bedId = 3)))
 
-        composeRule.onNodeWithText("Bed 3 is empty. You can remove it now.").assertIsDisplayed()
+        composeRule.onNodeWithText("Bed 3 is empty.").assertIsDisplayed()
         composeRule.onNodeWithText("Remove").assertIsDisplayed()
     }
 

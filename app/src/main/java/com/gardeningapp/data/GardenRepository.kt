@@ -29,6 +29,13 @@ class GardenRepository(
     private val beds = db.bedDao()
     private val plantings = db.plantingDao()
     private val plantingReminders = PlantingReminders(db)
+    private val clearing = PlantingClearing(db)
+
+    /** Takes back what an action here did. */
+    val undos = UndoRepository(db)
+
+    /** The harvest log. */
+    val harvests = HarvestRepository(db)
 
     /** Whether the first-launch welcome has been decided for this install. Auto Backup restores it with the file. */
     val hasSeenWelcome: Flow<Boolean> = preferences.data.map { it[HAS_SEEN_WELCOME] ?: false }
@@ -249,6 +256,9 @@ class GardenRepository(
         existing.removedDate?.let { removed ->
             require(plantedDate <= removed) { "Planted date can't be after removed date" }
         }
+        db.harvestDao().firstDate(plantingId)?.let { first ->
+            require(plantedDate <= first) { "Planted date can't be after a harvest" }
+        }
         val crop = crops.getOrCreate(cropName)
         requirePacketMatches(seedPacketId, crop.id)
         crops.rememberSowing(crop.id, sowing)
@@ -271,37 +281,28 @@ class GardenRepository(
 
     /**
      * Clears a planting: records when the crop came out and keeps the planting as history, with its [notes]
-     * and the bed's name as it is now.
+     * and the bed's name as it is now. Returns what to hand [UndoRepository.undo] to take it back.
+     *
+     * @throws IllegalArgumentException when the day is before planting or before a logged harvest.
      */
-    suspend fun clearSquare(plantingId: Long, removedDate: LocalDate, notes: String?) = db.withTransaction {
-        val existing = requirePlanting(plantingId)
-        require(existing.removedDate == null) { "Planting $plantingId is already cleared" }
-        check(!existing.isPlanned) { "Cancel the plan instead" }
-        require(removedDate >= existing.plantedDate) { "Removed date can't be before planted date" }
-        val bed = requireNotNull(beds.getById(existing.bedId)) { "No bed with id ${existing.bedId}" }
-        plantings.update(
-            existing.copy(removedDate = removedDate, notes = cleanNotes(notes), clearedBedName = bed.name),
-        )
-    }
+    suspend fun clearSquare(plantingId: Long, removedDate: LocalDate, notes: String?): GardenUndo =
+        db.withTransaction { clearing.clear(plantingId, removedDate, notes) }
 
     /**
      * Cancels a planned planting: it never went in the ground, so it is cleared on its planned date and
-     * flagged as canceled. Returns what to hand [ReminderRepository.undo] to take it back.
+     * flagged as canceled. Returns what to hand [UndoRepository.undo] to take it back.
      *
      * @throws IllegalStateException when the planting isn't planned (already cleared, or planted).
      */
-    suspend fun cancelPlan(plantingId: Long): ReminderUndo = db.withTransaction {
-        val existing = requirePlanting(plantingId)
-        check(existing.removedDate == null && existing.isPlanned) { "Planting $plantingId isn't planned" }
-        val bed = requireNotNull(beds.getById(existing.bedId)) { "No bed with id ${existing.bedId}" }
-        val canceled = existing.copy(
-            removedDate = existing.plantedDate,
-            isCanceled = true,
-            clearedBedName = bed.name,
-        )
-        plantings.update(canceled)
-        ReminderUndo(plantings = listOf(PlantingChange(plantingId, existing.toState(), canceled.toState())))
-    }
+    suspend fun cancelPlan(plantingId: Long): GardenUndo = db.withTransaction { clearing.cancelPlan(plantingId) }
+
+    /**
+     * Puts a cleared planting back on its ground. Returns what to hand [UndoRepository.undo] to clear it again.
+     *
+     * @throws AreaOverlapException when something growing or planned is on that ground.
+     * @throws IllegalStateException when it isn't cleared, or its bed was removed.
+     */
+    suspend fun undoClear(plantingId: Long): GardenUndo = db.withTransaction { clearing.restore(plantingId) }
 
     /**
      * Saves only the notes of a planting, active or cleared.
@@ -400,11 +401,13 @@ internal fun PlantingWithCropName.toModel() = Planting(
     isCanceled = planting.isCanceled,
     seedPacketId = planting.seedPacketId,
     isPlanned = planting.isPlanned,
-    harvestStartedDate = planting.harvestStartedDate,
+    harvestStartedDate = listOfNotNull(planting.harvestStartedDate, firstHarvestDate).minOrNull(),
+    ownHarvestStartDate = planting.harvestStartedDate,
+    firstHarvestDate = firstHarvestDate,
     isNotifying = planting.isNotifying,
 )
 
 internal fun PlantingWithBedName.toEntry() = HistoryEntry(
-    planting = PlantingWithCropName(planting, cropName).toModel(),
+    planting = PlantingWithCropName(planting, cropName, firstHarvestDate).toModel(),
     bedName = bedName,
 )

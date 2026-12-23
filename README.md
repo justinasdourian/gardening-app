@@ -2,7 +2,7 @@
 
 # Heirloom
 
-Heirloom is an Android app for keeping track of a home garden. It shows your garden beds on a map, along with what is planted in each one, and reminds you when it may be time to plant, thin, fertilize or harvest. It also keeps a list of your seed packets and a history of what you have grown.
+Heirloom is an Android app for keeping track of a home garden. It shows your garden beds on a map, along with what is planted in each one, and reminds you when it may be time to plant, thin, fertilize or harvest. It also keeps a log of your harvests, a list of your seed packets and a history of what you have grown.
 
 ## Screenshots
 
@@ -83,13 +83,21 @@ The app can remind you when it may be time to plant, thin, fertilize or harvest,
 
 If you allow notifications, they arrive around 10 AM. You can mark a reminder done from its notification or choose another day. You can turn off notifications for the whole app or for one planting.
 
+### Harvest log
+
+To log a harvest, tap a planting and then tap Log harvest. Each harvest has a date, and you can add a few words about what you picked. If it is the last harvest, you can clear the planting at the same time. You can edit or delete a harvest later, even after the planting has been cleared.
+
+A small basket on the map marks the plantings you are harvesting. When you plant the same variety again, the app shows how long it took to start harvesting last time and how long the harvest lasted.
+
 ### History
 
-The History tab lists everything you have planted, including what is still growing, with the newest first. You can search it by crop or variety.
+The History tab lists everything you have planted, including what is still growing, with the newest first. You can search it by crop or variety. Open a planting to see when it was harvested, how long the harvest lasted and each harvest you logged.
+
+If you clear a planting by mistake, you can undo it right away. You can also undo it later from the planting's page in History, as long as its bed is still in the garden and nothing else is growing or planned in the same place.
 
 ### Not available yet
 
-The app doesn't have a way to record how much you harvest yet. Other ideas are listed in the [backlog](docs/backlog.md).
+Harvests are described in your own words, so the app can't add up how much you picked. Other ideas are listed in the [backlog](docs/backlog.md).
 
 ## Stack
 

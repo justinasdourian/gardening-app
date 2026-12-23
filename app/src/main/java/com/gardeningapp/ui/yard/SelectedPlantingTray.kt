@@ -5,9 +5,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.FlowRowScope
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -20,9 +20,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import com.gardeningapp.R
 import com.gardeningapp.data.BedArea
+import com.gardeningapp.data.Harvest
 import com.gardeningapp.data.Planting
 import com.gardeningapp.data.ReminderType
 import com.gardeningapp.ui.components.MainOutlinedButton
+import com.gardeningapp.ui.components.outdentTextButton
+import com.gardeningapp.ui.harvests.lastHarvestDay
 import com.gardeningapp.ui.planting.PlantingPreviewData
 import com.gardeningapp.ui.planting.areaSizeText
 import com.gardeningapp.ui.planting.plantingDateLine
@@ -50,6 +53,11 @@ fun SelectedPlantingTray(
     modifier: Modifier = Modifier,
     reminder: TrayReminder? = null,
     reminderCallbacks: ReminderCallbacks = ReminderCallbacks.None,
+    /** Its logged harvests, oldest first. */
+    harvests: List<Harvest> = emptyList(),
+    /** Whether Log harvest leads, rather than sitting with the text buttons. */
+    isHarvestNear: Boolean = false,
+    onLogHarvestClick: () -> Unit = {},
 ) {
     Surface(
         modifier = modifier.fillMaxWidth(),
@@ -63,23 +71,25 @@ fun SelectedPlantingTray(
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
             )
-            Text(
-                text = planting.harvestStartedDate
-                    ?.let { stringResource(R.string.tray_harvesting_since, shortDate(it, today)) }
-                    ?: plantingDateLine(planting, today),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            DateLine(planting, harvests.lastOrNull()?.date, today)
             Text(
                 text = areaSizeText(drawnArea),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             reminder?.let { TrayReminderRow(it, today, reminderCallbacks) }
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(top = Spacing.Small),
+            if (isHarvestNear) {
+                Button(onClick = onLogHarvestClick, modifier = Modifier.fillMaxWidth().padding(top = Spacing.Medium)) {
+                    Text(stringResource(R.string.harvest_log))
+                }
+            }
+            FlowRow(
+                modifier = Modifier.fillMaxWidth().padding(top = Spacing.Small).outdentTextButton(),
                 horizontalArrangement = Arrangement.spacedBy(Spacing.Small),
             ) {
+                if (!isHarvestNear && !planting.isPlanned) {
+                    TextButton(onClick = onLogHarvestClick) { Text(stringResource(R.string.harvest_log)) }
+                }
                 TextButton(onClick = onDetailsClick) { Text(stringResource(R.string.tray_details)) }
                 TextButton(onClick = onClearClick) {
                     val label = if (planting.isPlanned) R.string.tray_cancel_plan else R.string.tray_clear
@@ -89,6 +99,24 @@ fun SelectedPlantingTray(
             }
         }
     }
+}
+
+/** When it went in, or once she's picking, since when and the last time she logged. */
+@Composable
+private fun DateLine(planting: Planting, lastHarvest: LocalDate?, today: LocalDate) {
+    val started = planting.harvestStartedDate
+    if (started == null) {
+        Text(
+            text = plantingDateLine(planting, today),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        return
+    }
+    HarvestLine(
+        since = stringResource(R.string.tray_harvesting_since, shortDate(started, today)),
+        last = lastHarvest?.let { stringResource(R.string.tray_last_harvest, lastHarvestDay(it, today)) },
+    )
 }
 
 /** The next reminder with a button to finish it, or the question about a plan whose day has passed. */
@@ -135,10 +163,10 @@ private fun FlowRowScope.NextReminder(next: TrayReminder.Next, today: LocalDate,
         text = stringResource(R.string.reminder_next, reminderTitle(reminder), dayDate(date, today)),
         style = MaterialTheme.typography.bodyLarge,
     )
-    if (next.canFinish) {
+    // Log harvest takes the place of Start harvest here.
+    if (next.canFinish && reminder.type != ReminderType.Harvest) {
         val label = when (reminder.type) {
             ReminderType.Plant -> R.string.reminder_action_planted
-            ReminderType.Harvest -> R.string.reminder_start_harvest
             else -> R.string.done
         }
         MainOutlinedButton(onClick = { callbacks.onFinish(reminder.id) }) { Text(stringResource(label)) }
