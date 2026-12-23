@@ -55,7 +55,7 @@ class PlantingMover(
                     }
                 }
             } catch (e: AreaOverlapException) {
-                message.value = Message(R.string.error_areas_overlap)
+                message.value = Message(R.string.message_areas_overlap)
             } catch (e: IllegalArgumentException) {
                 message.value = Message(failedRes, listOf(planting.cropName))
             } catch (e: IllegalStateException) {

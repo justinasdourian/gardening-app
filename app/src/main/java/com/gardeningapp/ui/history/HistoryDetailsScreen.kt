@@ -2,6 +2,7 @@ package com.gardeningapp.ui.history
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -34,6 +35,8 @@ import com.gardeningapp.data.SeedPacket
 import com.gardeningapp.data.Sowing
 import com.gardeningapp.ui.components.CropIcon
 import com.gardeningapp.ui.components.DetailRow
+import com.gardeningapp.ui.components.Message
+import com.gardeningapp.ui.components.MessageHost
 import com.gardeningapp.ui.components.strokeIcon
 import com.gardeningapp.ui.components.toDisplayString
 import com.gardeningapp.ui.planting.daysBetween
@@ -50,7 +53,8 @@ private val PencilSize = 20.dp
 /**
  * How one planting went: where and when it grew, the packet it came from ([seedPacket], opened by [onOpenPacket]),
  * and its notes. A crop or variety with no packets has a pencil, since its sheet on the Seeds tab can't rename it:
- * [onRenameCrop] and [onRenameVariety] are null where it isn't offered.
+ * [onRenameCrop] and [onRenameVariety] are null where it isn't offered, and [onUndoClear] unless the planting can be put
+ * back. [message] shows at the bottom.
  */
 @Composable
 fun HistoryDetailsScreen(
@@ -63,23 +67,33 @@ fun HistoryDetailsScreen(
     onOpenPacket: () -> Unit = {},
     onRenameCrop: (() -> Unit)? = null,
     onRenameVariety: (() -> Unit)? = null,
+    onUndoClear: (() -> Unit)? = null,
+    message: Message? = null,
+    onMessageDismiss: (Message) -> Unit = {},
+    onUndo: (Message) -> Unit = {},
 ) {
     Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-        Column(modifier = Modifier.safeDrawingPadding()) {
-            BackHeader(onBack)
-            if (entry != null) {
-                Column(
-                    modifier = Modifier
-                        .verticalScroll(rememberScrollState())
-                        .padding(horizontal = Spacing.ExtraLarge, vertical = Spacing.Small),
-                    verticalArrangement = Arrangement.spacedBy(Spacing.ExtraLarge),
-                ) {
-                    CropHeading(entry.planting, onRenameCrop, onRenameVariety)
-                    Facts(entry, today, seedPacket, onOpenPacket)
-                    HorizontalDivider()
-                    Notes(entry.planting.notes, onNotesClick)
+        Box(modifier = Modifier.safeDrawingPadding()) {
+            Column {
+                BackHeader(onBack)
+                if (entry != null) {
+                    Column(
+                        modifier = Modifier
+                            .verticalScroll(rememberScrollState())
+                            .padding(horizontal = Spacing.ExtraLarge, vertical = Spacing.Small),
+                        verticalArrangement = Arrangement.spacedBy(Spacing.ExtraLarge),
+                    ) {
+                        CropHeading(entry.planting, onRenameCrop, onRenameVariety)
+                        Facts(entry, today, seedPacket, onOpenPacket)
+                        onUndoClear?.let {
+                            TextButton(onClick = it) { Text(stringResource(R.string.history_undo_clear)) }
+                        }
+                        HorizontalDivider()
+                        Notes(entry.planting.notes, onNotesClick)
+                    }
                 }
             }
+            MessageHost(message, today, onMessageDismiss, onUndo, Modifier.align(Alignment.BottomCenter))
         }
     }
 }

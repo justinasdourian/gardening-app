@@ -45,11 +45,11 @@
     <string name="rename_body">Pick a name you’ll recognize, such as Back fence.</string>
     <string name="rename_save">Save</string>
     <string name="message_add_bed_tip">To add a bed, press and hold open ground.</string>
-    <string name="message_bed_added">%1$s added. Drag it into place.</string>
-    <string name="message_bed_overlap">Beds can’t overlap. Drag it to open ground.</string>
+    <string name="message_bed_added">%1$s added.</string>
+    <string name="message_bed_overlap">Beds can’t overlap.</string>
+    <string name="message_areas_overlap">Plantings can’t overlap.</string>
     <string name="message_bed_removed">%1$s removed.</string>
-    <string name="message_bed_archived">%1$s removed. What you grew there is still in History.</string>
-    <string name="message_no_room_to_rotate">No room to rotate here. Try moving the bed first.</string>
+    <string name="message_no_room_to_rotate">No room to rotate here.</string>
 
     <!-- Remove bed -->
     <string name="remove_title">Remove %1$s?</string>
@@ -70,7 +70,7 @@
         <item quantity="one">Clear %1$d more planting in %2$s to remove it.</item>
         <item quantity="other">Clear %1$d more plantings in %2$s to remove it.</item>
     </plurals>
-    <string name="highlight_empty">%1$s is empty. You can remove it now.</string>
+    <string name="highlight_empty">%1$s is empty.</string>
     <string name="dismiss">Close</string>
     <string name="full_title">Your garden is full</string>
     <plurals name="full_body">
@@ -210,12 +210,14 @@
     <string name="history_no_match_title">No crops match “%1$s”</string>
     <string name="history_no_match_body">Search looks at crop and variety names. Check the spelling or try fewer letters.</string>
     <string name="history_back">Back to History</string>
+    <string name="history_undo_clear">Undo clear</string>
+    <string name="message_clear_undone">%1$s put back in the garden.</string>
     <string name="history_bed">Bed</string>
     <string name="history_came_out">Came out</string>
     <string name="history_still_growing">Still growing</string>
     <string name="history_growing_for">Growing for</string>
     <string name="history_grew_for">Grew for</string>
-    <string name="message_crop_cleared">%1$s cleared. Find it in History.</string>
+    <string name="message_crop_cleared">%1$s cleared.</string>
     <string name="message_crop_added">%1$s added.</string>
 
     <!-- Cancel a planned planting -->
@@ -303,8 +305,6 @@
     <string name="packet_form_save">Save</string>
     <string name="packet_form_save_another">Save and add another</string>
     <string name="packet_form_save_scan_another">Save and scan another</string>
-    <string name="packet_saved_scan_next">%1$s saved. Scan the next packet.</string>
-    <string name="packet_saved_year_scan_next">%1$s %2$s saved. Scan the next packet.</string>
     <string name="packet_form_duplicate">You already have a %1$s packet.</string>
     <string name="packet_form_duplicate_year">You already have a %1$s %2$s packet.</string>
     <plurals name="packet_form_duplicates">
@@ -328,8 +328,6 @@
     <string name="packet_form_discard_keep">Keep editing</string>
     <string name="packet_form_discard_confirm">Discard</string>
     <string name="packet_form_save_failed">Couldn’t save the packet. Check the details and try again.</string>
-    <string name="packet_saved_add_next">%1$s saved. Add the next packet.</string>
-    <string name="packet_saved_year_add_next">%1$s %2$s saved. Add the next packet.</string>
     <string name="packet_saved">%1$s saved.</string>
     <string name="packet_saved_year">%1$s %2$s saved.</string>
     <string name="packet_renamed_everywhere">Renamed to %1$s everywhere.</string>
@@ -586,20 +584,19 @@
     <string name="a11y_todo_day_today">Today, %1$s</string>
     <string name="undo">Undo</string>
     <string name="reminder_message_done">%1$s marked done.</string>
-    <string name="reminder_message_done_next">%1$s marked done. Next is %2$s.</string>
     <string name="reminder_message_planted">%1$s planted.</string>
     <string name="reminder_message_harvest_started">Harvest started.</string>
     <string name="reminder_message_moved">%1$s moved to %2$s.</string>
     <string name="reminder_message_plan_moved">%1$s moved to %2$s.</string>
     <string name="reminder_message_updated">%1$s updated.</string>
+    <string name="reminder_message_harvest_updated">Harvest reminder updated.</string>
     <string name="reminder_message_added">%1$s added for %2$s.</string>
-    <string name="reminder_message_skipped">%1$s skipped for %2$s. Next is %3$s.</string>
     <string name="reminder_message_skipped_last">%1$s skipped for %2$s.</string>
     <string name="reminder_message_deleted">%1$s deleted.</string>
-    <string name="reminder_message_harvest_deleted">Harvest reminder deleted. The date stays.</string>
+    <string name="reminder_message_harvest_deleted">Harvest reminder deleted.</string>
     <string name="reminder_message_not_done">%1$s marked not done.</string>
     <string name="reminder_message_plan_canceled">Plan for %1$s canceled.</string>
-    <string name="reminder_message_undo_failed">Couldn’t bring %1$s back. Another planting is there now. Add it again on open ground.</string>
+    <string name="reminder_message_undo_failed">There’s no room to bring %1$s back. Add it again on open ground.</string>
     <string name="reminder_message_save_failed">Couldn’t save your change. Try again.</string>
     <string name="reminder_delete_title">Delete this reminder?</string>
     <string name="reminder_delete_body">%1$s will be deleted for %2$s in %3$s. You can add it again later.</string>
@@ -766,18 +763,9 @@
     <string name="notification_thin">May be ready to thin.</string>
     <string name="notification_fertilize">May need fertilizing.</string>
     <string name="notification_done">Marked done.</string>
-    <string name="notification_done_next">Marked done. Next is %1$s.</string>
     <string name="notification_planted">Planted.</string>
     <string name="notification_harvest_started">Harvest started.</string>
     <string name="notification_later">Remind me later</string>
-    <plurals name="reminder_message_type_on">
-        <item quantity="one">%1$s reminders are on. %2$d reminder added.</item>
-        <item quantity="other">%1$s reminders are on. %2$d reminders added.</item>
-    </plurals>
     <string name="reminder_message_type_on_none">%1$s reminders are on.</string>
-    <plurals name="reminder_message_type_off">
-        <item quantity="one">%1$s reminders are off. %2$d reminder hidden.</item>
-        <item quantity="other">%1$s reminders are off. %2$d reminders hidden.</item>
-    </plurals>
     <string name="reminder_message_type_off_none">%1$s reminders are off.</string>
 </resources>

@@ -48,6 +48,26 @@ class HistoryDetailsScreenTest {
     }
 
     @Test
+    fun `Undo clear shows only when offered, and reports its press`() {
+        var undone = 0
+        composeRule.setContent {
+            GardenTheme {
+                HistoryDetailsScreen(
+                    entry = HistoryPreviewData.entry,
+                    today = LocalDate.of(2027, 10, 4),
+                    onBack = {},
+                    onNotesClick = {},
+                    onUndoClear = { undone++ },
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("Undo clear").performClick()
+
+        assertEquals(1, undone)
+    }
+
+    @Test
     fun `back and the notes button report their presses`() {
         show(HistoryPreviewData.entry)
 

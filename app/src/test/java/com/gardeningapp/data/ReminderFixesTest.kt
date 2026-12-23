@@ -80,7 +80,7 @@ class ReminderFixesTest : DatabaseTestBase() {
         val undo = reminders.markDone(listOf(one(id, ReminderType.Harvest).id), today, today)
         garden.clearSquare(id, today, null)
 
-        assertFailsWith<IllegalStateException> { reminders.undo(undo) }
+        assertFailsWith<IllegalStateException> { reminders.undos.undo(undo) }
 
         assertEquals(today, planting(id).removedDate)
         assertEquals(today, planting(id).harvestStartedDate)
@@ -93,7 +93,7 @@ class ReminderFixesTest : DatabaseTestBase() {
         val corrected = db.plantingDao().getById(id)!!.copy(notes = "Edited")
         db.plantingDao().update(corrected)
 
-        reminders.undo(undo)
+        reminders.undos.undo(undo)
 
         assertEquals("Edited", planting(id).notes)
         assertTrue(planting(id).isPlanned)
@@ -108,7 +108,7 @@ class ReminderFixesTest : DatabaseTestBase() {
         val undo = reminders.delete(added.id)
         reminders.settings.deleteSaved(checkNotNull(added.savedReminderId))
 
-        reminders.undo(undo)
+        reminders.undos.undo(undo)
 
         assertNull(one(id, ReminderType.Custom).savedReminderId)
     }
@@ -130,10 +130,9 @@ class ReminderFixesTest : DatabaseTestBase() {
 
         val switched = reminders.settings.setOn(ReminderType.Fertilize, isOn = true, today = today)
         val rolled = one(id, ReminderType.Fertilize).dueDate
-        reminders.undo(switched.undo)
+        reminders.undos.undo(switched)
 
         assertEquals(today.plusDays(11), rolled)
-        assertEquals(1, switched.count)
         assertEquals(before, one(id, ReminderType.Fertilize).dueDate)
     }
 

@@ -89,7 +89,7 @@ class PlantingSelection(
 
     /** A planting was dropped on another one, so it went back. */
     fun refuseDrop() {
-        message.value = Message(R.string.error_areas_overlap)
+        message.value = Message(R.string.message_areas_overlap)
     }
 
     /** Opens the form for the new planting. */

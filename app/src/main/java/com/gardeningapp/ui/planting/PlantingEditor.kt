@@ -264,8 +264,8 @@ class PlantingEditor(
                     val name = listOf(planting.displayName)
                     message.value = Message(R.string.reminder_message_plan_canceled, name, undo)
                 } else {
-                    repository.clearSquare(planting.id, clear.removedDate, clear.notes)
-                    message.value = Message(R.string.message_crop_cleared, listOf(planting.cropName))
+                    val undo = repository.clearSquare(planting.id, clear.removedDate, clear.notes)
+                    message.value = Message(R.string.message_crop_cleared, listOf(planting.cropName), undo)
                 }
                 overlay.value = PlantingOverlay.None
             } catch (e: IllegalArgumentException) {

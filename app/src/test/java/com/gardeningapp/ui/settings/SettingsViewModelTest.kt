@@ -76,13 +76,12 @@ class SettingsViewModelTest : DatabaseTestBase() {
     private fun usual(type: ReminderType) = viewModel.uiState.value.usual.getValue(type)
 
     @Test
-    fun `switching a type off says how many reminders were hidden, with Undo`() = runTest {
+    fun `switching a type off says so, with Undo`() = runTest {
         viewModel.setTypeOn(ReminderType.Thin, false)
 
         val message = requireNotNull(awaitState { it.message != null }.message)
 
-        assertEquals(R.plurals.reminder_message_type_off, message.pluralsRes)
-        assertEquals(1, message.quantity)
+        assertEquals(R.string.reminder_message_type_off_none, message.textRes)
         awaitState { it.usual[ReminderType.Thin]?.isOn == false }
         viewModel.undo(message)
         awaitState { it.usual[ReminderType.Thin]?.isOn == true }

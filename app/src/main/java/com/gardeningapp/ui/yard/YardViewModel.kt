@@ -15,6 +15,7 @@ import com.gardeningapp.data.SeedRepository
 import com.gardeningapp.data.YardCell
 import com.gardeningapp.notifications.PlantingLink
 import com.gardeningapp.ui.components.Message
+import com.gardeningapp.ui.components.MessageUndo
 import com.gardeningapp.ui.planting.PlantingEditor
 import com.gardeningapp.ui.planting.PlantingOverlay
 import com.gardeningapp.ui.reminders.ReminderBook
@@ -44,6 +45,7 @@ class YardViewModel(
     private val message = MutableStateFlow<Message?>(null)
     private val reminderSheet = MutableStateFlow<ReminderSheet>(ReminderSheet.None)
     private val hasNewPlanting = MutableStateFlow(false)
+    private val messageUndo = MessageUndo(reminderRepository.undos, viewModelScope, message)
     private val bedEditor = BedEditor(repository, viewModelScope, mode, overlay, message) { uiState.value.beds }
     private val bedRemover = BedRemover(
         repository = repository,
@@ -215,6 +217,18 @@ class YardViewModel(
         reminders.dismiss()
         editor.showDetails(planting.id)
         later?.let(reminders::open)
+    }
+
+    /** Takes back what the banner reports. A planting it puts back is selected again. */
+    fun undo(shown: Message) = messageUndo.undo(shown, ::reselect)
+
+    /** Unless she has opened something else meanwhile. */
+    private suspend fun reselect(plantingId: Long) {
+        val state = uiState.first { it.plantingById(plantingId) != null }
+        val isOnMap = state.mode == YardMode.Garden || state.mode is YardMode.Highlight
+        val isNothingOpen = state.overlay == Overlay.None && state.plantingOverlay == PlantingOverlay.None &&
+            state.reminderSheet == ReminderSheet.None
+        if (isOnMap && isNothingOpen) selection.select(plantingId)
     }
 
     /** Re-reads the date, so day counts and planned plantings stay right past midnight. */

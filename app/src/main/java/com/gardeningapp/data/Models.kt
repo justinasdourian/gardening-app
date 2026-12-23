@@ -34,8 +34,10 @@ data class Planting(
     val seedPacketId: Long?,
     /** Not marked planted yet, whatever its date. Stays true on a canceled plan. */
     val isPlanned: Boolean = false,
-    /** The day she started picking, on or after [plantedDate], or null. Always null while planned. */
+    /** The day harvesting began: the earlier of [ownHarvestStartDate] and her first logged harvest, or null. */
     val harvestStartedDate: LocalDate? = null,
+    /** The day she tapped Start harvest, on or after [plantedDate], or null. Always null while planned. */
+    val ownHarvestStartDate: LocalDate? = null,
     /** False when she turned phone notifications off for this planting. */
     val isNotifying: Boolean = true,
 ) {

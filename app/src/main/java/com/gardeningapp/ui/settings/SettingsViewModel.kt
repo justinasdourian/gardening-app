@@ -7,9 +7,9 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.gardeningapp.GardenApplication
 import com.gardeningapp.R
+import com.gardeningapp.data.GardenUndo
 import com.gardeningapp.data.ReminderRepository
 import com.gardeningapp.data.ReminderType
-import com.gardeningapp.data.ReminderUndo
 import com.gardeningapp.notifications.NotificationPermission
 import com.gardeningapp.notifications.NotificationStore
 import com.gardeningapp.ui.components.Message
@@ -78,9 +78,9 @@ class SettingsViewModel(
     }
 
     fun setTypeOn(type: ReminderType, isOn: Boolean) = attempt {
-        val switch = reminders.settings.setOn(type, isOn, LocalDate.now(clock))
+        val undo = reminders.settings.setOn(type, isOn, LocalDate.now(clock))
         // Turning Plant off only stops its notifications, so there is nothing to say.
-        if (type != ReminderType.Plant) say(typeMessage(type, isOn, switch.count, switch.undo))
+        if (type != ReminderType.Plant) say(typeMessage(type, isOn, undo))
     }
 
     fun edit(type: ReminderType) {
@@ -142,21 +142,12 @@ class SettingsViewModel(
     fun undo(shown: Message) {
         val undo = shown.undo ?: return
         dismissMessage(shown)
-        attempt { reminders.undo(undo) }
+        attempt { reminders.undos.undo(undo) }
     }
 
-    private fun typeMessage(type: ReminderType, isOn: Boolean, count: Int, undo: ReminderUndo): Message {
-        val name = MessageArg.Text(type.labelRes)
-        if (count == 0) {
-            val textRes = if (isOn) {
-                R.string.reminder_message_type_on_none
-            } else {
-                R.string.reminder_message_type_off_none
-            }
-            return Message(textRes, listOf(name), undo)
-        }
-        val plurals = if (isOn) R.plurals.reminder_message_type_on else R.plurals.reminder_message_type_off
-        return Message(args = listOf(name, count), undo = undo, pluralsRes = plurals, quantity = count)
+    private fun typeMessage(type: ReminderType, isOn: Boolean, undo: GardenUndo): Message {
+        val textRes = if (isOn) R.string.reminder_message_type_on_none else R.string.reminder_message_type_off_none
+        return Message(textRes, listOf(MessageArg.Text(type.labelRes)), undo)
     }
 
     private fun say(message: Message) = local.update { it.copy(message = message) }

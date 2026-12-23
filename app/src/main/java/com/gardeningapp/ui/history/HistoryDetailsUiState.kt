@@ -5,6 +5,7 @@ import com.gardeningapp.data.CropNames
 import com.gardeningapp.data.CropVariety
 import com.gardeningapp.data.HistoryEntry
 import com.gardeningapp.data.SeedPacket
+import com.gardeningapp.ui.components.Message
 import java.time.LocalDate
 
 data class HistoryDetailsUiState(
@@ -20,6 +21,9 @@ data class HistoryDetailsUiState(
     val crop: CropDetails? = null,
     /** Every crop's name, so renaming onto another crop's can be refused as you type. */
     val cropNames: List<String> = emptyList(),
+    /** A cleared planting whose ground is still free. */
+    val canUndoClear: Boolean = false,
+    val message: Message? = null,
 ) {
     /** The planting's variety as the crop lists it, with what else uses it. */
     val variety: CropVariety?

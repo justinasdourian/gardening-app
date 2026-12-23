@@ -85,7 +85,7 @@ fun YardRoute(
     YardScreen(
         state = state,
         onMessageDismiss = viewModel.reminders::dismissMessage,
-        onUndo = viewModel.reminders::undo,
+        onUndo = viewModel::undo,
         editCallbacks = editCallbacks,
         plantingCallbacks = plantingCallbacks,
         overlayCallbacks = overlayCallbacks,
