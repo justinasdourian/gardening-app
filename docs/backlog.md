@@ -39,4 +39,7 @@ Ideas that are out of scope for now. Nothing here is committed. Roughly ordered 
 - **Scan accuracy across more brands.** The first test set was mostly Botanical Interests; add packets from other brands and tune the reader (decided 2026-12-14).
 - **Gemini Nano for scans on newer phones.** May read variety names better than text matching, but cost about 10 seconds a packet in the spike and runs only on recent flagships (decided 2026-12-14).
 - **Capture more of a packet's back.** Scanning saves only row spacing and sun to Notes, so a packet with much more growing info (such as Royal Chantenay carrot) shows just "Full sun". Save more of what the back says (added 2026-12-14).
+- **Ask about notifications again after a long break.** Android can switch off notifications for an app that goes unused for a few months, such as over winter. If they were on before, ask once more when she next opens To do (decided 2026-12-22).
+- **Amounts from harvest descriptions.** Read counts or weights out of what she writes about a harvest, with an LLM. Harvest logging launches with free text only, so we can see how people write them first (decided 2026-12-22).
+- **"Date to clear" reminder.** A reminder she sets to clear a planting and make room for what goes in next. Waits for USDA zone support, like any nudge to clear (decided 2026-12-22).
 - **Planted date looks like an error.** User feedback on the planted crop card: a red pill of “planted X days ago” looks like I did something wrong.
