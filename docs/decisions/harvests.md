@@ -12,7 +12,7 @@ Justin: a planting can't come out on a day before she tapped Start harvest. The 
 
 ## 2026-12-22: Harvest logging data
 
-From the [tech spec](../in-progress/harvest-logging/tech-spec.md).
+From the [tech spec](../shipped/harvest-logging/tech-spec.md).
 
 - **The harvest start is worked out** as the earlier of her first logged harvest and her own Start harvest day, which stays in `plantings.harvestStartedDate`. Rejected: storing the combined date, because two copies can drift and Undo would have to restore both.
 - **A `harvests` table**, one row per picking. Rejected: a dated list in notes or a JSON column, because edits, dates and later parsing need rows.
@@ -22,7 +22,7 @@ From the [tech spec](../in-progress/harvest-logging/tech-spec.md).
 
 ## 2026-12-22: Harvest logging design
 
-Justin approved the [harvest logging design](../in-progress/harvest-logging/design/Main.dc.html) ([canvas](https://claude.ai/artifact/8oV8YKVdFy8ekbBiSviqXE)) on 2026-12-22.
+Justin approved the [harvest logging design](../shipped/harvest-logging/design/Main.dc.html) ([canvas](https://claude.ai/artifact/8oV8YKVdFy8ekbBiSviqXE)) on 2026-12-22.
 
 - **A small basket marks a planting she's harvesting**, on the map, in the tray and in History. It sits at the end of the label's first line, or in a corner when the crop name needs the room. Rejected: a dot, which reads as a notification, and a green outline.
 - **One harvest button in the tray, Log harvest.** The first harvest she logs starts the harvest. It is the main button once she's harvesting or within 7 days of the harvest date, and a quiet text button before that. Start harvest leaves the tray but stays in To do, notifications and the Harvest reminder, for gardeners who never log.
