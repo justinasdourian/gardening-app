@@ -1,5 +1,8 @@
 package com.gardeningapp.ui.reminders
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.getBoundsInRoot
@@ -67,6 +70,30 @@ class ReminderScreenTest {
         composeRule.onNodeWithText("Thin").performScrollTo().performClick()
 
         assertEquals(7L, opened)
+    }
+
+    @Test
+    fun `a done day before the planted date is left off until the date moves back`() {
+        val doneOn = garlic.plantedDate.plusDays(10)
+        val done = thin.copy(firstDoneDate = doneOn, lastDoneDate = doneOn, isFinished = true)
+        var planted by mutableStateOf(doneOn.plusDays(1))
+        composeRule.setContent {
+            GardenTheme {
+                ReminderList(
+                    planting = garlic.copy(plantedDate = planted),
+                    rows = listOf(ReminderRow(done, done.dueDate)),
+                    lastTimes = emptyMap(),
+                    today = today,
+                    callbacks = ReminderCallbacks.None,
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("Done").assertExists()
+
+        planted = doneOn
+
+        composeRule.onNodeWithText("Done Fri, Oct 30").assertExists()
     }
 
     @Test
