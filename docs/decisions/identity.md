@@ -2,6 +2,10 @@
 
 Brand name, voice, mark, palette and the look of the design system, plus how the dev build is told apart. Newest first. The engineering for the same brand is in [theme.md](theme.md). Design calls for screens are in [design.md](design.md). Other areas: [decisions index](README.md).
 
+## 2026-12-23: No white highlight on the tomato
+
+The mark and the tomato crop icon have no white highlight. Justin found the streak annoying and approved the drawing without it. Nothing else in either drawing changes, and other crops keep their highlights.
+
 ## 2026-12-23: New short form of the brand promise
 
 The short form is now "Keep track of everything you grow." User feedback was that "Your garden, remembered." sounds like an obituary for the garden. Rejected: "See what grows best in your garden." (suggests the app works out the answer), "A notebook for your garden" (next to the name Heirloom, it suggests an old family notebook) and "Keep track of your garden." (any garden app could say it).

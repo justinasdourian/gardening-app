@@ -58,7 +58,7 @@ The green star on top of a tomato is the one ornament. It appears in the app ico
 
 ## Crop icons
 
-Each crop is drawn like a seed-packet illustration: one dark outline, flat color, one highlight. They sit on the bed squares, over a pale wash of the crop's color.
+Each crop is drawn like a seed-packet illustration: one dark outline, flat color and at most one highlight. The tomato has none. They sit on the bed squares, over a pale wash of the crop's color.
 
 - 16 drawn crops: tomato, pepper, carrot, radish, beet, onion, garlic, lettuce, kale, basil, bean, pea, zucchini, cucumber, strawberry, corn. The set grows over time.
 - Any other crop gets a stamped seal with its first letter, on a Husk square.
@@ -91,7 +91,7 @@ The brand lives on the launcher, the splash, the first-launch welcome, the READM
 | Element | Spec |
 | --- | --- |
 | Name | **Heirloom**. Launcher label "Heirloom". Play title "Heirloom: Garden Planner". |
-| Mark | A wide, ribbed heirloom tomato with the calyx on top: Ink outline, Roma body, darker rib lines, one white highlight, Calyx green star, a short stem. |
+| Mark | A wide, ribbed heirloom tomato with the calyx on top: Ink outline, Roma body, darker rib lines, no highlight, Calyx green star, a short stem. |
 | Wordmark | Lowercase "heirloom" in Sacramento, Cherokee Purple, outlined to vector so the font isn't shipped. At least 28 dp tall. Light grounds only. |
 | Seed packet | White packet with a crimped top, the mark above, and a Green Zebra label holding the wordmark in Ink. README hero and Play feature graphic. |
 | Launcher icon | Adaptive icon: the mark on Green Zebra tint `#EAF3D9`. The monochrome layer is the mark as one silhouette with the calyx cut out. |
