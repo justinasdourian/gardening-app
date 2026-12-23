@@ -33,7 +33,6 @@ private fun tomato() = CropArt(
     listOf(
         shape(CropPalette.Red, 2f, "M10 28a14 14 0 1 0 28 0a14 14 0 1 0 -28 0z"),
         shape(CropPalette.Stem, 1.6f, "M24 13l3 5 6-1-4 4 1 5-6-3-6 3 1-5-4-4 6 1z"),
-        highlight(2.4f, CropPalette.Highlight, "M15 27c1-4 3-6 6-7"),
     ),
 )
 

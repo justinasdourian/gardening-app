@@ -23,11 +23,6 @@
             android:strokeLineCap="round"
             android:strokeWidth="2.4" />
         <path
-            android:pathData="M24,52C28,44 34,40 42,38"
-            android:strokeColor="#FFFFFF"
-            android:strokeLineCap="round"
-            android:strokeWidth="4" />
-        <path
             android:fillColor="#5E8F2A"
             android:pathData="M60,16.98L63.2,27.27L80,25.97L65.2,31.05L72.4,40.54L60,33.41L47.6,40.54L54.8,31.05L40,25.97L56.8,27.27Z"
             android:strokeColor="#2A1A22"
