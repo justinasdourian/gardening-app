@@ -22,6 +22,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import com.gardeningapp.R
 import com.gardeningapp.data.Harvest
+import com.gardeningapp.ui.components.outdentTextButton
 import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.theme.Spacing
 import java.time.LocalDate
@@ -59,7 +60,7 @@ fun HarvestSection(
             HarvestList(if (isShowingAll) newestFirst else newestFirst.take(SHOWN), today, onEdit)
         }
         if (harvests.size > SHOWN && !isShowingAll) {
-            TextButton(onClick = { isShowingAll = true }) {
+            TextButton(onClick = { isShowingAll = true }, modifier = Modifier.outdentTextButton()) {
                 Text(pluralStringResource(R.plurals.harvest_show_all, harvests.size, harvests.size))
             }
         }

@@ -15,7 +15,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
@@ -24,8 +23,8 @@ import com.gardeningapp.data.BedArea
 import com.gardeningapp.data.Harvest
 import com.gardeningapp.data.Planting
 import com.gardeningapp.data.ReminderType
-import com.gardeningapp.ui.components.HarvestBasket
 import com.gardeningapp.ui.components.MainOutlinedButton
+import com.gardeningapp.ui.components.outdentTextButton
 import com.gardeningapp.ui.harvests.lastHarvestDay
 import com.gardeningapp.ui.planting.PlantingPreviewData
 import com.gardeningapp.ui.planting.areaSizeText
@@ -38,8 +37,6 @@ import com.gardeningapp.ui.reminders.shortDate
 import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.theme.Spacing
 import java.time.LocalDate
-
-private const val STACKED_FONT_SCALE = 1.5f
 
 /**
  * The tray over the map for the selected [planting]: what it is, when it went in, its size, and Details, Clear
@@ -87,7 +84,7 @@ fun SelectedPlantingTray(
                 }
             }
             FlowRow(
-                modifier = Modifier.fillMaxWidth().padding(top = Spacing.Small),
+                modifier = Modifier.fillMaxWidth().padding(top = Spacing.Small).outdentTextButton(),
                 horizontalArrangement = Arrangement.spacedBy(Spacing.Small),
             ) {
                 if (!isHarvestNear && !planting.isPlanned) {
@@ -105,29 +102,21 @@ fun SelectedPlantingTray(
 }
 
 /** When it went in, or once she's picking, since when and the last time she logged. */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun DateLine(planting: Planting, lastHarvest: LocalDate?, today: LocalDate) {
-    val style = MaterialTheme.typography.bodyMedium
-    val color = MaterialTheme.colorScheme.onSurfaceVariant
     val started = planting.harvestStartedDate
     if (started == null) {
-        Text(plantingDateLine(planting, today), style = style, color = color)
+        Text(
+            text = plantingDateLine(planting, today),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
         return
     }
-    // At large text the two wrap onto their own lines, where a separator would dangle.
-    val separator = if (LocalDensity.current.fontScale < STACKED_FONT_SCALE) "· " else ""
-    FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(Spacing.ExtraSmall),
-        itemVerticalAlignment = Alignment.CenterVertically,
-    ) {
-        HarvestBasket()
-        Text(stringResource(R.string.tray_harvesting_since, shortDate(started, today)), style = style, color = color)
-        lastHarvest?.let {
-            val last = stringResource(R.string.tray_last_harvest, lastHarvestDay(it, today))
-            Text(separator + last, style = style, color = color)
-        }
-    }
+    HarvestLine(
+        since = stringResource(R.string.tray_harvesting_since, shortDate(started, today)),
+        last = lastHarvest?.let { stringResource(R.string.tray_last_harvest, lastHarvestDay(it, today)) },
+    )
 }
 
 /** The next reminder with a button to finish it, or the question about a plan whose day has passed. */

@@ -1,5 +1,6 @@
 package com.gardeningapp.ui.harvests
 
+import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -14,6 +15,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.GraphicsMode
 
 @RunWith(RobolectricTestRunner::class)
 class HarvestSheetTest {
@@ -111,12 +113,13 @@ class HarvestSheetTest {
     }
 
     @Test
-    fun `the Clear switch is offered from the Start harvest day, not the day before`() {
-        val started = lettuce.copy(ownHarvestStartDate = today.minusDays(3))
+    fun `the Clear switch is offered before her Start harvest day, but not before a logged harvest`() {
+        val started = lettuce.copy(ownHarvestStartDate = today)
 
-        fun offered(daysAgo: Long) = newForm().copy(date = today.minusDays(daysAgo)).offersClear(started, emptyList())
+        fun offered(daysAgo: Long) =
+            newForm().copy(date = today.minusDays(daysAgo)).offersClear(started, listOf(harvest))
 
-        assertEquals(listOf(true, false), listOf(offered(3), offered(4)))
+        assertEquals(listOf(true, false), listOf(offered(2), offered(3)))
     }
 
     @Test
@@ -129,5 +132,20 @@ class HarvestSheetTest {
         composeRule.runOnIdle {
             assertEquals(listOf(null, null, "1 day", "13 days", "2 weeks", "3 weeks"), lengths)
         }
+    }
+
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun `Show all lines up with the heading above it`() {
+        val harvests = (1L..5L).map { Harvest(it, 1, today.minusDays(10 - it), null) }
+        composeRule.setContent {
+            GardenTheme {
+                HarvestSection(1, harvests, today, onLog = {}, onEdit = {})
+            }
+        }
+
+        fun left(text: String) = composeRule.onNodeWithText(text, useUnmergedTree = true).getBoundsInRoot().left
+
+        assertEquals(left("Harvests"), left("Show all 5 harvests"))
     }
 }

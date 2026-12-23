@@ -3,6 +3,7 @@ package com.gardeningapp.data
 import java.time.LocalDate
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -71,5 +72,30 @@ class HarvestUndoTest : DatabaseTestBase() {
         garden.undos.undo(undo)
 
         assertTrue(harvests.observeForPlanting(id).first().isEmpty())
+    }
+
+    @Test
+    fun `undoing a corrected Start harvest day is refused once the planted date passes the old one`() = runTest {
+        val id = garden.plantFoot(bedId, 0, 0, "Tomato", plantedDate = today.minusDays(60), today = today)
+        reminders.setHarvestStarted(id, today.minusDays(10), today)
+        val undo = reminders.setHarvestStarted(id, today.minusDays(3), today)
+        garden.updatePlanting(id, "Tomato", null, Sowing.Planted, 1, today.minusDays(5), null, null, today)
+        val before = planting(id)
+
+        assertFailsWith<IllegalStateException> { reminders.undos.undo(undo) }
+
+        assertEquals(before, planting(id))
+    }
+
+    @Test
+    fun `undoing Undo clear is refused once Start harvest is moved past the old clear date`() = runTest {
+        val id = garden.plantFoot(bedId, 0, 0, "Tomato", plantedDate = today.minusDays(60), today = today)
+        garden.clearSquare(id, today.minusDays(5), null)
+        val undo = garden.undoClear(id)
+        reminders.setHarvestStarted(id, today.minusDays(2), today)
+
+        assertFailsWith<IllegalStateException> { garden.undos.undo(undo) }
+
+        assertNull(planting(id).removedDate)
     }
 }

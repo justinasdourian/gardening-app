@@ -53,4 +53,24 @@ class LabelFitTest {
     fun `an area too short for a line of text shows no label`() {
         assertEquals(LabelLayout.None, choose(areaWidth = 400f, areaHeight = 20f))
     }
+
+    @Test
+    fun `the basket takes room from the variety on the first line, but never from the crop`() {
+        fun chooseMarked(areaWidth: Float, areaHeight: Float = 60f) = LabelFit.choose(
+            areaWidth = areaWidth,
+            areaHeight = areaHeight,
+            padding = 4f,
+            lineHeight = 14f,
+            stackRoom = 16f,
+            cropWidth = 40f,
+            variety = "Provider",
+            joinedWidth = { 40f + 10f + it.length * 10f },
+            varietyWidth = { it.length * 10f },
+            markWidth = 10f,
+        )
+
+        assertEquals(LabelLayout.OneLine("Provider"), chooseMarked(areaWidth = 148f))
+        assertEquals(LabelLayout.Stacked("Provider"), chooseMarked(areaWidth = 147f))
+        assertEquals(LabelLayout.OneLine(null), chooseMarked(areaWidth = 48f, areaHeight = 40f))
+    }
 }

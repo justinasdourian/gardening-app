@@ -1,7 +1,10 @@
 package com.gardeningapp.ui.history
 
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -15,6 +18,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.GraphicsMode
 
 @RunWith(RobolectricTestRunner::class)
 class HistoryDetailsScreenTest {
@@ -155,5 +159,36 @@ class HistoryDetailsScreenTest {
 
         composeRule.onNodeWithText("Sown").assertIsDisplayed()
         composeRule.onNodeWithText("Planted").assertDoesNotExist()
+    }
+
+    @Test
+    fun `a planting that came out before its Start harvest day shows only the day it came out`() {
+        val entry = HistoryPreviewData.entry
+        val removed = LocalDate.of(2027, 9, 18)
+        show(entry.copy(planting = entry.planting.copy(harvestStartedDate = removed.plusDays(1))))
+
+        composeRule.onNodeWithText("Harvested").assertExists()
+        composeRule.onAllNodesWithText("Sep 18, 2027").assertCountEquals(2)
+        composeRule.onNodeWithText("Sep 19", substring = true).assertDoesNotExist()
+    }
+
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun `Undo clear lines up with the text above it`() {
+        composeRule.setContent {
+            GardenTheme {
+                HistoryDetailsScreen(
+                    entry = HistoryPreviewData.entry,
+                    today = LocalDate.of(2027, 10, 4),
+                    onBack = {},
+                    onNotesClick = {},
+                    onUndoClear = {},
+                )
+            }
+        }
+
+        fun left(text: String) = composeRule.onNodeWithText(text, useUnmergedTree = true).getBoundsInRoot().left
+
+        assertEquals(left("Came out"), left("Undo clear"))
     }
 }

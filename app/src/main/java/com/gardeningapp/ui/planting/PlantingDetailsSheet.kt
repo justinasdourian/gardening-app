@@ -40,6 +40,7 @@ import com.gardeningapp.ui.components.GardenSheetProperties
 import com.gardeningapp.ui.components.HarvestBasket
 import com.gardeningapp.ui.components.Tag
 import com.gardeningapp.ui.components.TagKind
+import com.gardeningapp.ui.components.outdentTextButton
 import com.gardeningapp.ui.components.relativeDay
 import com.gardeningapp.ui.components.tidyMeasurement
 import com.gardeningapp.ui.components.toDisplayString
@@ -162,7 +163,7 @@ private fun PlantingDetails(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            TextButton(onClick = onClearClick) {
+            TextButton(onClick = onClearClick, modifier = Modifier.outdentTextButton()) {
                 Text(
                     text = stringResource(if (isPlanned) R.string.details_cancel_plan else R.string.details_clear),
                     color = MaterialTheme.colorScheme.error,

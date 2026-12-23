@@ -25,10 +25,13 @@ fun harvestLength(days: Int): String? = when {
     }
 }
 
-/** "Jul 14 – Oct 4, 2025", with the first year too when they differ, or one date when they're the same. */
+/**
+ * "Jul 14 – Oct 4, 2025", with the first year too when they differ. Only [end] when [start] isn't before it: saved data
+ * may have a planting cleared before the day she tapped Start harvest.
+ */
 @Composable
 fun harvestSpan(start: LocalDate, end: LocalDate): String = when {
-    start == end -> end.toDisplayString()
+    start >= end -> end.toDisplayString()
 
     else -> stringResource(
         R.string.date_range,

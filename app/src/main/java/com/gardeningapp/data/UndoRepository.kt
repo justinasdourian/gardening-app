@@ -53,17 +53,18 @@ class UndoRepository(private val db: GardenDatabase) {
     }
 
     /**
-     * Checks that putting back the planted date or planned state still fits what was recorded since: a plan can't have
-     * a harvest or a harvest start, and neither can fall before the planted date.
+     * Checks that putting back the planted date, planned state or harvest start still fits what was recorded since: a
+     * plan can't have a harvest or a harvest start, and neither can fall before the planted date.
      */
     private suspend fun requireUnchangedSince(current: PlantingEntity, change: PlantingChange) {
         val (plantingId, old, new) = change
-        if (old.plantedDate == new.plantedDate && old.isPlanned == new.isPlanned) return
+        val isStartRestored = old.harvestStartedDate != new.harvestStartedDate
+        if (old.plantedDate == new.plantedDate && old.isPlanned == new.isPlanned && !isStartRestored) return
         val planted = if (new.plantedDate != old.plantedDate) old.plantedDate else current.plantedDate
         val isPlanned = if (new.isPlanned != old.isPlanned) old.isPlanned else current.isPlanned
         val starts = listOfNotNull(
             harvests.firstDate(plantingId),
-            current.harvestStartedDate.takeIf { new.harvestStartedDate == old.harvestStartedDate },
+            if (isStartRestored) old.harvestStartedDate else current.harvestStartedDate,
         )
         check(starts.isEmpty() || (!isPlanned && starts.all { it >= planted })) {
             "Planting $plantingId has been harvested since"
@@ -74,7 +75,7 @@ class UndoRepository(private val db: GardenDatabase) {
     private suspend fun clearedAgain(planting: PlantingEntity, old: PlantingState): PlantingEntity {
         val removed = requireNotNull(old.removedDate) { "It was cleared" }
         val lastHarvest = harvests.lastDate(planting.id)
-        val earliest = listOfNotNull(planting.plantedDate, planting.harvestStartedDate, lastHarvest).max()
+        val earliest = earliestClearDate(planting.plantedDate, lastHarvest, planting.harvestStartedDate)
         check(removed >= earliest) {
             "Planting ${planting.id} has changed since"
         }
