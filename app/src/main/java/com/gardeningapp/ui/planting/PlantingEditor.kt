@@ -15,6 +15,7 @@ import com.gardeningapp.data.SeedAmount
 import com.gardeningapp.data.SeedPacket
 import com.gardeningapp.data.SeedRepository
 import com.gardeningapp.data.Sowing
+import com.gardeningapp.data.earliestClearDate
 import com.gardeningapp.data.limitNotes
 import com.gardeningapp.ui.components.Message
 import java.time.LocalDate
@@ -217,7 +218,7 @@ class PlantingEditor(
             latestDate = removalDate,
             notes = planting.notes.orEmpty(),
             isCancelingPlan = planting.isPlanned,
-            earliestDate = listOfNotNull(planting.ownHarvestStartDate, lastHarvest).maxOrNull(),
+            earliestDate = earliestClearDate(planting.plantedDate, lastHarvest, planting.ownHarvestStartDate),
             hasHarvests = lastHarvest != null,
         )
     }

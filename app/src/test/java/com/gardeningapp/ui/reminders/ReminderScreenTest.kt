@@ -2,6 +2,7 @@ package com.gardeningapp.ui.reminders
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -21,6 +22,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 @RunWith(RobolectricTestRunner::class)
 class ReminderScreenTest {
@@ -119,5 +121,27 @@ class ReminderScreenTest {
         }
 
         composeRule.onNodeWithText("Save").assertIsDisplayed().assertIsEnabled()
+    }
+
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun `the tray's text buttons line up with the text above them`() {
+        composeRule.setContent {
+            GardenTheme {
+                SelectedPlantingTray(
+                    planting = PlantingPreviewData.garlic,
+                    drawnArea = PlantingPreviewData.garlic.area,
+                    today = PlantingPreviewData.today,
+                    onDetailsClick = {},
+                    onClearClick = {},
+                    onCloseClick = {},
+                )
+            }
+        }
+        val name = with(PlantingPreviewData.garlic) { variety?.let { "$cropName · $it" } ?: cropName }
+
+        fun left(text: String) = composeRule.onNodeWithText(text, useUnmergedTree = true).getBoundsInRoot().left
+
+        assertEquals(left(name), left("Log harvest"))
     }
 }

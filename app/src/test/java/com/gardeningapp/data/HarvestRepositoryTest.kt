@@ -113,15 +113,35 @@ class HarvestRepositoryTest : DatabaseTestBase() {
     }
 
     @Test
-    fun `a planting can't come out before the day she tapped Start harvest, by either way of clearing`() = runTest {
+    fun `with nothing logged, a planting can't come out before the day she tapped Start harvest`() = runTest {
         reminders.setHarvestStarted(id, today.minusDays(3), today)
-        val dayBefore = today.minusDays(4)
 
-        assertFailsWith<IllegalArgumentException> { garden.clearSquare(id, dayBefore, null) }
-        assertFailsWith<IllegalArgumentException> { harvests.logAndClear(id, dayBefore, null, today) }
-        assertEquals(emptyList(), rows())
+        assertFailsWith<IllegalArgumentException> { garden.clearSquare(id, today.minusDays(4), null) }
+        garden.clearSquare(id, today.minusDays(3), null)
+
+        assertEquals(today.minusDays(3), planting().removedDate)
+    }
+
+    @Test
+    fun `once a harvest is logged before her Start harvest day, only the harvest limits the clear date`() = runTest {
+        reminders.setHarvestStarted(id, today, today)
+        log(today.minusDays(3))
+
+        assertFailsWith<IllegalArgumentException> { garden.clearSquare(id, today.minusDays(4), null) }
+        garden.clearSquare(id, today.minusDays(3), null)
+
+        assertEquals(today.minusDays(3), planting().removedDate)
+    }
+
+    @Test
+    fun `log and clear works before her Start harvest day, and undoing its Undo clear clears it again`() = runTest {
+        reminders.setHarvestStarted(id, today, today)
+
         harvests.logAndClear(id, today.minusDays(3), null, today)
+        val cleared = planting().removedDate
+        garden.undos.undo(garden.undoClear(id))
 
+        assertEquals(today.minusDays(3), cleared)
         assertEquals(today.minusDays(3), planting().removedDate)
     }
 

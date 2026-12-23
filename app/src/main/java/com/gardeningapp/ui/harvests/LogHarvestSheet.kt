@@ -27,6 +27,7 @@ import com.gardeningapp.ui.components.DateField
 import com.gardeningapp.ui.components.LabeledTextField
 import com.gardeningapp.ui.components.ReminderSheetFrame
 import com.gardeningapp.ui.components.SwitchRow
+import com.gardeningapp.ui.components.outdentTextButton
 import com.gardeningapp.ui.components.relativeDay
 import com.gardeningapp.ui.planting.displayName
 import com.gardeningapp.ui.theme.Spacing
@@ -75,7 +76,9 @@ fun LogHarvestSheet(
         )
         if (form.offersClear(planting, harvests)) ClearSwitch(isClearing, callbacks.onClearingChange)
         if (form.isEditing) {
-            TextButton(onClick = callbacks.onDeleteClick) { Text(stringResource(R.string.harvest_delete)) }
+            TextButton(onClick = callbacks.onDeleteClick, modifier = Modifier.outdentTextButton()) {
+                Text(stringResource(R.string.harvest_delete))
+            }
         }
     }
 }

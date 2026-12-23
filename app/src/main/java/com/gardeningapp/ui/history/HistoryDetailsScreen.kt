@@ -38,6 +38,7 @@ import com.gardeningapp.ui.components.CropIcon
 import com.gardeningapp.ui.components.DetailRow
 import com.gardeningapp.ui.components.Message
 import com.gardeningapp.ui.components.MessageHost
+import com.gardeningapp.ui.components.outdentTextButton
 import com.gardeningapp.ui.components.strokeIcon
 import com.gardeningapp.ui.components.toDisplayString
 import com.gardeningapp.ui.planting.daysBetween
@@ -89,7 +90,9 @@ fun HistoryDetailsScreen(
                         CropHeading(entry.planting, onRenameCrop, onRenameVariety)
                         Facts(entry, today, seedPacket, onOpenPacket)
                         onUndoClear?.let {
-                            TextButton(onClick = it) { Text(stringResource(R.string.history_undo_clear)) }
+                            TextButton(onClick = it, modifier = Modifier.outdentTextButton()) {
+                                Text(stringResource(R.string.history_undo_clear))
+                            }
                         }
                         HorizontalDivider()
                         Notes(entry.planting.notes, onNotesClick)

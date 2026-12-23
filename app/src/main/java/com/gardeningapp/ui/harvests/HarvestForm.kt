@@ -18,14 +18,12 @@ data class HarvestForm(
     val isEditing: Boolean get() = harvestId != null
 
     /**
-     * Whether the switch shows: for a new harvest of a planting still in the ground, when neither her Start harvest day
-     * nor any of [harvests] is later than [date], since the crop was still in the bed then.
+     * Whether the switch shows: for a new harvest of a planting still in the ground, when none of [harvests] is later
+     * than [date], since the crop was still in the bed then. Once saved, this harvest is logged, so her Start harvest day
+     * doesn't limit the clear date.
      */
-    fun offersClear(planting: Planting, harvests: List<Harvest>): Boolean {
-        val started = planting.ownHarvestStartDate
-        return !isEditing && planting.isActive && harvests.none { it.date > date } &&
-            (started == null || date >= started)
-    }
+    fun offersClear(planting: Planting, harvests: List<Harvest>): Boolean =
+        !isEditing && planting.isActive && harvests.none { it.date > date }
 
     fun willClear(planting: Planting, harvests: List<Harvest>): Boolean = isClearing && offersClear(planting, harvests)
 }

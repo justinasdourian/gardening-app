@@ -401,4 +401,24 @@ class ReminderRepositoryTest : DatabaseTestBase() {
         assertEquals(false, garden.getPlanting(id)?.isNotifying)
         assertTrue(of(id).isNotEmpty())
     }
+
+    @Test
+    fun `last time prefers the same packet, then its year, over a newer planting`() = runTest {
+        suspend fun tomatoPacket(year: Int) =
+            seeds.addPacket(PacketDraft("Carrot", null, year, SeedAmount.Full, null, null, null))
+        suspend fun thinned(row: Int, packet: Long?, planted: Long, days: Long) {
+            val older = plant(row = row, planted = today.minusDays(planted), packet = packet)
+            reminders.markDone(listOf(one(older, ReminderType.Thin).id), today.minusDays(planted - days), today)
+        }
+        val mine = tomatoPacket(2025)
+        thinned(row = 1, packet = tomatoPacket(2025), planted = 90, days = 30)
+        thinned(row = 2, packet = null, planted = 40, days = 12)
+        val id = plant(packet = mine)
+
+        val sameYear = reminders.lastTime(id, ReminderType.Thin)
+        thinned(row = 3, packet = mine, planted = 70, days = 21)
+        val samePacket = reminders.lastTime(id, ReminderType.Thin)
+
+        assertEquals(listOf(LastTime(30), LastTime(21)), listOf(sameYear, samePacket))
+    }
 }

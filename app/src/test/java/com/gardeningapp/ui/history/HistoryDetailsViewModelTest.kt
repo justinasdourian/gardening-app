@@ -11,6 +11,7 @@ import com.gardeningapp.data.PacketDraft
 import com.gardeningapp.data.SeedAmount
 import com.gardeningapp.data.SeedRepository
 import com.gardeningapp.data.plantFoot
+import com.gardeningapp.ui.harvests.HarvestSheet
 import java.time.Clock
 import java.time.LocalDate
 import kotlin.test.assertEquals
@@ -152,5 +153,30 @@ class HistoryDetailsViewModelTest : DatabaseTestBase() {
 
         assertFalse(state.canRenameCrop)
         assertTrue(state.canRenameVariety)
+    }
+
+    @Test
+    fun `a cleared planting's harvest can be edited and deleted here`() = runTest {
+        val repo = GardenRepository(db, preferences)
+        val id = plantSungold(repo)
+        repo.harvests.log(id, LocalDate.of(2027, 6, 1), null, LocalDate.of(2027, 6, 1))
+        repo.clearSquare(id, LocalDate.of(2027, 6, 1), null)
+        val viewModel = details(repo, id)
+        val harvest = viewModel.uiState.first { it.harvests.isNotEmpty() && it.entry != null }.harvests.single()
+
+        viewModel.harvests.edit(harvest)
+        viewModel.uiState.first { it.harvestSheet is HarvestSheet.Open }
+        viewModel.harvests.changeDetails("Sweet")
+        viewModel.harvests.save()
+        viewModel.uiState.first { it.harvests.singleOrNull()?.details == "Sweet" }
+        viewModel.harvests.edit(harvest)
+        viewModel.harvests.askDelete()
+        viewModel.uiState.first { (it.harvestSheet as? HarvestSheet.Open)?.isConfirmingDelete == true }
+        viewModel.harvests.delete()
+
+        val state = viewModel.uiState.first {
+            it.harvests.isEmpty() && it.message?.textRes == R.string.message_harvest_deleted
+        }
+        assertEquals(LocalDate.of(2027, 6, 1), state.entry?.planting?.removedDate)
     }
 }
