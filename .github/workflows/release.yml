@@ -8,13 +8,17 @@ on:
       version:
         description: Version to publish, such as 1.0.0
         required: true
+      draft:
+        description: Save a private draft instead of publishing
+        type: boolean
+        default: false
 
 concurrency:
   group: release
 
 jobs:
   release:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' || inputs.draft
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
@@ -56,9 +60,11 @@ jobs:
           ./gradlew assembleRelease -PappVersion="$VERSION"
           rm "$RELEASE_KEYSTORE_FILE"
       - name: Publish the release
+        env:
+          DRAFT: ${{ inputs.draft }}
         run: |
           apk="heirloom-$VERSION.apk"
           cp app/build/outputs/apk/release/app-release.apk "$apk"
           "$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)/apksigner" verify --print-certs "$apk"
-          gh release create "v$VERSION" "$apk" --target "$GITHUB_SHA" --title "Heirloom $VERSION" \
+          gh release create "v$VERSION" "$apk" --target "$GITHUB_SHA" --title "Heirloom $VERSION" --draft="$DRAFT" \
             --generate-notes --notes "Download the APK below on an Android phone (Android 8 or later) and open it to install."
