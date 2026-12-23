@@ -267,6 +267,37 @@ class ReminderNotificationsTest : DatabaseTestBase() {
     }
 
     @Test
+    fun `a planting restored weeks later keeps its reminders and posts nothing old`() = runTest {
+        val id = carrot()
+        val rows = reminders.observeReminders().first().filter { it.plantingId == id }
+        garden.clearSquare(id, today, notes = null)
+        notifications().sync()
+
+        today = today.plusWeeks(3)
+        garden.undoClear(id)
+        ringAtTen()
+
+        assertEquals(rows, reminders.observeReminders().first().filter { it.plantingId == id })
+        assertEquals(emptyList(), showing())
+    }
+
+    @Test
+    fun `logging a harvest takes down the harvest notification`() = runTest {
+        val id = carrot(thinOn = today.plusDays(20))
+        val harvest = reminders.observeReminders().first()
+            .first { it.plantingId == id && it.type == ReminderType.Harvest }
+        reminders.update(harvest.id, ReminderDraft(today))
+        ringAtTen()
+        val posted = showing().size
+
+        garden.harvests.log(id, today, details = null, today = today)
+        notifications().sync()
+
+        assertEquals(1, posted)
+        assertEquals(emptyList(), showing())
+    }
+
+    @Test
     fun `moving a reminder takes its notification down and rings again on the new day`() = runTest {
         val id = carrot()
         ringAtTen()

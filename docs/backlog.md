@@ -31,7 +31,6 @@ Ideas that are out of scope for now. Nothing here is committed. Roughly ordered 
 - **Seed shelf-life warnings.** Flag packets likely past their prime, by crop. Seed inventory shows age from the year only (decided 2026-12-12).
 - **Built-in crop and variety list.** Suggest common crops and varieties the user hasn't entered yet. Seed inventory suggests only from the user's own seeds and plantings (decided 2026-12-12).
 - **Compare a scanned packet with the ones you have.** An on-device model highlights what differs (variety, year, USDA zone), building on seed packet scanning's "Do I have this already?" hint (decided 2026-12-14).
-- **Harvest logging.** Logging actual harvests against the packet's days to maturity. Seed packet scanning only shows an estimated ready date (decided 2026-12-14).
 - **Barcode scanning and a shared packet database.** No public database knows seed packets; a shared one needs a backend (decided 2026-12-14).
 - **Cloud reading for scans.** Send packet text to a hosted model for better accuracy. Seed packet scanning stays on the phone (decided 2026-12-14).
 - **Keep packet photos.** Seed packet scanning discards photos once the form opens (decided 2026-12-14).

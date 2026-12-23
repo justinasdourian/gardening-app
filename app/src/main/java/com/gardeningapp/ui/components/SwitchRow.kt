@@ -1,4 +1,4 @@
-package com.gardeningapp.ui.reminders
+package com.gardeningapp.ui.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row

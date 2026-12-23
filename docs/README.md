@@ -40,7 +40,7 @@ One file per area, newest first. Log a decision in the file for the area it chan
 
 | Feature | Docs |
 | --- | --- |
-| Harvest logging | [PRD](in-progress/harvest-logging/prd.md), [tech spec](in-progress/harvest-logging/tech-spec.md), [design](in-progress/harvest-logging/design/) with [strings](in-progress/harvest-logging/design/strings.md) |
+| Harvest logging | [PRD](in-progress/harvest-logging/prd.md), [tech spec](in-progress/harvest-logging/tech-spec.md), [design](in-progress/harvest-logging/design/) with [strings](in-progress/harvest-logging/design/strings.md), [release notes](in-progress/harvest-logging/release-notes.md) |
 
 An approved feature's docs live on its feature branch in `in-progress/<feature>/`: `prd.md`, `tech-spec.md` and `design/`.
 

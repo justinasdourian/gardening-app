@@ -41,6 +41,14 @@ private val LabelStackRoom = 14.dp
 private val PlannedLine = 1.5.dp
 private val PlannedDash = 3.dp
 private val PlannedGap = 2.dp
+private val BasketMinSide = 14.dp
+private val BasketMaxSide = 22.dp
+
+/** The narrowest area, on either side, that draws a harvest basket. */
+private val BasketMinArea = 16.dp
+private val BasketInLineEnd = 2.dp
+private val BasketCorner = 3.dp
+private val BasketUnlabeled = 2.dp
 
 private const val PLANT_CIRCLE_PER_CELL = 0.92f
 private const val PLANTED_WASH_SHARE = 0.55f
@@ -48,6 +56,7 @@ private const val CLEAR_CIRCLE_PER_ICON = 1.3f
 private const val SEED_DOT_ALPHA = 0.3f
 private const val CALYX_PART = 0.4f
 private const val CALYX_PER_AREA = 0.6f
+private const val BASKET_PER_FOOT = 0.3f
 
 /** What drawing one planting needs, worked out when plantings change instead of on every frame. */
 class PlantingLook(
@@ -59,6 +68,7 @@ class PlantingLook(
     val isPlanned: Boolean,
     val sowing: Sowing,
     val plantCount: Int,
+    val isHarvesting: Boolean = false,
 ) {
     constructor(planting: Planting) : this(
         id = planting.id,
@@ -69,6 +79,7 @@ class PlantingLook(
         isPlanned = planting.isPlanned,
         sowing = planting.sowing,
         plantCount = planting.plantCount ?: 1,
+        isHarvesting = !planting.isPlanned && planting.harvestStartedDate != null,
     )
 }
 
@@ -88,13 +99,15 @@ class PlantingPaint(
  * Draws a planting's [look] filling the [size] rectangle at [topLeft]. The label goes top left on a strip of the
  * ground, and the plants are laid out below it. A sown planting is the crop's wash with the seed dots of [ground] and
  * its icon in a clear circle; a planted one is a pale wash with a circle and icon per plant; a planned one is dashed on
- * soil. Only what is inside [visible] needs drawing.
+ * soil. One she's harvesting has a basket, sized for a map drawn at [foot] pixels per foot. Only what is inside
+ * [visible] needs drawing.
  */
 fun DrawScope.drawPlanting(
     look: PlantingLook,
     topLeft: Offset,
     size: Size,
     paint: PlantingPaint,
+    foot: Float,
     ground: SownGround? = null,
     visible: Rect = Rect(topLeft, size),
 ) {
@@ -109,7 +122,8 @@ fun DrawScope.drawPlanting(
         else -> lerp(Color.White, wash, PLANTED_WASH_SHARE)
     }
     drawRoundRect(base, rect.topLeft, rect.size, corner)
-    val label = measureLabel(look, rect, paint)
+    val basket = basketSide(look, rect, foot)
+    val label = measureLabel(look, rect, paint, basket)
     val body = if (label == null) rect else rect.copy(top = min(rect.bottom, rect.top + label.height))
     if (look.sowing == Sowing.Sown) {
         val dots = ground.takeUnless { look.isPlanned }
@@ -119,8 +133,27 @@ fun DrawScope.drawPlanting(
         drawPlants(look, body, label != null, wash, paint)
     }
     label?.draw(this, base, corner)
+    if (basket > 0f) drawBasket(basketSpot(rect, label, basket), basket)
     // Over the label's strip, which would otherwise hide the outline's top.
     if (look.isPlanned) drawPlannedOutline(rect, corner)
+}
+
+/** The side of the planting's basket, or 0 when it has none or is too small for one. */
+private fun DrawScope.basketSide(look: PlantingLook, rect: Rect, foot: Float): Float {
+    if (!look.isHarvesting || rect.minDimension < BasketMinArea.toPx()) return 0f
+    return (foot * BASKET_PER_FOOT).coerceIn(BasketMinSide.toPx(), BasketMaxSide.toPx())
+}
+
+/** At the end of the label's first line, or a corner when the crop's name needs that room or there is no label. */
+private fun DrawScope.basketSpot(rect: Rect, label: MeasuredLabel?, side: Float): Offset = when {
+    label == null -> Offset(rect.right - BasketUnlabeled.toPx() - side, rect.top + BasketUnlabeled.toPx())
+
+    label.hasMarkRoom -> Offset(
+        rect.right - BasketInLineEnd.toPx() - side,
+        rect.top + label.padding + (label.firstLineHeight - side) / 2,
+    )
+
+    else -> Offset(rect.right - BasketCorner.toPx() - side, rect.bottom - BasketCorner.toPx() - side)
 }
 
 /** A crop going in: the area is soil, the calyx pops onto it, then the crop fills in from the bottom up. */
@@ -129,6 +162,7 @@ fun DrawScope.drawArrivingPlanting(
     topLeft: Offset,
     size: Size,
     paint: PlantingPaint,
+    foot: Float,
     progress: Float,
     isReduced: Boolean,
     ground: SownGround? = null,
@@ -138,13 +172,13 @@ fun DrawScope.drawArrivingPlanting(
     val corner = CornerRadius(min(AreaCorner.toPx(), rect.minDimension / 4))
     drawRoundRect(paint.soil, rect.topLeft, rect.size, corner)
     if (isReduced) {
-        drawPlanting(look, topLeft, size, paint, ground, visible)
+        drawPlanting(look, topLeft, size, paint, foot, ground, visible)
         drawRoundRect(paint.soil, rect.topLeft, rect.size, corner, alpha = 1f - progress)
         return
     }
     val filled = ((progress - CALYX_PART) / (1 - CALYX_PART)).coerceAtLeast(0f)
     clipRect(rect.left, rect.top + rect.height * (1 - filled), rect.right, rect.bottom) {
-        drawPlanting(look, topLeft, size, paint, ground, visible)
+        drawPlanting(look, topLeft, size, paint, foot, ground, visible)
     }
     val side = rect.minDimension * CALYX_PER_AREA * (progress / CALYX_PART).coerceAtMost(1f)
     drawCalyx(rect.center - Offset(side / 2, side / 2), side, paint.calyx.copy(alpha = 1f - filled))
@@ -238,7 +272,14 @@ private fun DrawScope.drawIcon(look: PlantingLook, center: Offset, side: Float, 
 }
 
 /** A label measured for an area: its lines and the height of the strip they take from the top. */
-private class MeasuredLabel(val rect: Rect, val lines: List<TextLayoutResult>, val padding: Float) {
+private class MeasuredLabel(
+    val rect: Rect,
+    val lines: List<TextLayoutResult>,
+    val padding: Float,
+    /** Whether the first line leaves room for the basket after it. */
+    val hasMarkRoom: Boolean,
+) {
+    val firstLineHeight: Float = lines.first().size.height.toFloat()
     val height: Float = lines.sumOf { it.size.height } + 2 * padding
 
     fun draw(scope: DrawScope, base: Color, corner: CornerRadius) {
@@ -254,7 +295,12 @@ private class MeasuredLabel(val rect: Rect, val lines: List<TextLayoutResult>, v
 }
 
 /** The label that fits [rect], measured, or null for none. */
-private fun DrawScope.measureLabel(look: PlantingLook, rect: Rect, paint: PlantingPaint): MeasuredLabel? {
+private fun DrawScope.measureLabel(
+    look: PlantingLook,
+    rect: Rect,
+    paint: PlantingPaint,
+    markWidth: Float,
+): MeasuredLabel? {
     val padding = LabelPadding.toPx()
     fun measure(text: AnnotatedString) = paint.textMeasurer.measure(text, paint.labelStyle, maxLines = 1)
     val crop = measure(labelText(paint, look.cropName, variety = null))
@@ -268,13 +314,15 @@ private fun DrawScope.measureLabel(look: PlantingLook, rect: Rect, paint: Planti
         variety = look.variety,
         joinedWidth = { measure(labelText(paint, look.cropName, it)).size.width.toFloat() },
         varietyWidth = { measure(labelText(paint, crop = null, it)).size.width.toFloat() },
+        markWidth = markWidth,
     )
     val lines = when (choice) {
         LabelLayout.None -> return null
         is LabelLayout.OneLine -> listOf(measure(labelText(paint, look.cropName, choice.variety)))
         is LabelLayout.Stacked -> listOf(crop, measure(labelText(paint, crop = null, choice.variety)))
     }
-    return MeasuredLabel(rect, lines, padding)
+    val hasMarkRoom = crop.size.width + markWidth <= rect.width - 2 * padding
+    return MeasuredLabel(rect, lines, padding, hasMarkRoom)
 }
 
 private fun labelText(paint: PlantingPaint, crop: String?, variety: String?): AnnotatedString = buildAnnotatedString {

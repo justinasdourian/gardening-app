@@ -34,6 +34,9 @@ import com.gardeningapp.R
 import com.gardeningapp.data.Bed
 import com.gardeningapp.ui.components.Message
 import com.gardeningapp.ui.components.MessageHost
+import com.gardeningapp.ui.harvests.HarvestCallbacks
+import com.gardeningapp.ui.harvests.HarvestOverlay
+import com.gardeningapp.ui.harvests.HarvestSheet
 import com.gardeningapp.ui.planting.PlantingCallbacks
 import com.gardeningapp.ui.planting.PlantingOverlay
 import com.gardeningapp.ui.planting.PlantingSheets
@@ -68,10 +71,12 @@ fun YardScreen(
     onUndo: (Message) -> Unit = {},
     onOpenTodo: () -> Unit = {},
     onOpenSettings: () -> Unit = {},
+    harvestCallbacks: HarvestCallbacks = HarvestCallbacks.None,
 ) {
     val viewport = rememberSaveable(saver = YardViewport.Saver) { YardViewport() }
     // Only the sheet or screen on top shows the message.
-    val hasReminderSheet = state.reminderSheet != ReminderSheet.None
+    val hasHarvestSheet = state.harvestSheet != HarvestSheet.None
+    val hasReminderSheet = state.reminderSheet != ReminderSheet.None || hasHarvestSheet
     val isDetailsOpen = state.plantingOverlay is PlantingOverlay.Details
     val messageHost: @Composable (Boolean, Modifier) -> Unit = { isOnTop, hostModifier ->
         MessageHost(
@@ -115,7 +120,15 @@ fun YardScreen(
                 )
                 MapOverlays(state, viewport, editCallbacks, welcomeStart, barRoom) { trayHeight = it }
                 next?.let { BottomBar(it, state.today, onOpenTodo) { height -> barHeight = height } }
-                PlantingTrays(state, viewport, plantingCallbacks, reminderCallbacks, formTop) { trayHeight = it }
+                PlantingTrays(
+                    state = state,
+                    viewport = viewport,
+                    callbacks = plantingCallbacks,
+                    reminderCallbacks = reminderCallbacks,
+                    formTop = formTop,
+                    onHeightChange = { trayHeight = it },
+                    harvestCallbacks = harvestCallbacks,
+                )
             }
         }
         // Sheets and dialogs open in their own windows, so where they sit in the tree doesn't matter.
@@ -131,6 +144,8 @@ fun YardScreen(
             reminderCallbacks = reminderCallbacks,
             message = { messageHost(!hasReminderSheet, Modifier) },
             onFormTopChange = { formTop = it },
+            harvests = state.harvests,
+            harvestCallbacks = harvestCallbacks,
         )
         ReminderOverlay(
             sheet = state.reminderSheet,
@@ -139,6 +154,16 @@ fun YardScreen(
             bedById = state::bedById,
             today = state.today,
             callbacks = reminderCallbacks,
+            message = { messageHost(!hasHarvestSheet, Modifier) },
+        )
+        val harvestPlanting = (state.harvestSheet as? HarvestSheet.Open)?.let { state.plantingById(it.form.plantingId) }
+        HarvestOverlay(
+            sheet = state.harvestSheet,
+            planting = harvestPlanting,
+            bedName = harvestPlanting?.let { state.bedById(it.bedId) }?.name.orEmpty(),
+            harvests = harvestPlanting?.let { state.harvests[it.id] }.orEmpty(),
+            today = state.today,
+            callbacks = harvestCallbacks,
             message = { messageHost(true, Modifier) },
         )
     }

@@ -113,6 +113,19 @@ class HarvestRepositoryTest : DatabaseTestBase() {
     }
 
     @Test
+    fun `a planting can't come out before the day she tapped Start harvest, by either way of clearing`() = runTest {
+        reminders.setHarvestStarted(id, today.minusDays(3), today)
+        val dayBefore = today.minusDays(4)
+
+        assertFailsWith<IllegalArgumentException> { garden.clearSquare(id, dayBefore, null) }
+        assertFailsWith<IllegalArgumentException> { harvests.logAndClear(id, dayBefore, null, today) }
+        assertEquals(emptyList(), rows())
+        harvests.logAndClear(id, today.minusDays(3), null, today)
+
+        assertEquals(today.minusDays(3), planting().removedDate)
+    }
+
+    @Test
     fun `the planted date can move up to the first harvest, not past it`() = runTest {
         log(today.minusDays(3))
 

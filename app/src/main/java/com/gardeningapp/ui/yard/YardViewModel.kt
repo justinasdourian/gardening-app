@@ -9,6 +9,7 @@ import com.gardeningapp.GardenApplication
 import com.gardeningapp.R
 import com.gardeningapp.data.BedPlacement
 import com.gardeningapp.data.GardenRepository
+import com.gardeningapp.data.Harvest
 import com.gardeningapp.data.Planting
 import com.gardeningapp.data.ReminderRepository
 import com.gardeningapp.data.SeedRepository
@@ -16,6 +17,8 @@ import com.gardeningapp.data.YardCell
 import com.gardeningapp.notifications.PlantingLink
 import com.gardeningapp.ui.components.Message
 import com.gardeningapp.ui.components.MessageUndo
+import com.gardeningapp.ui.harvests.HarvestEditor
+import com.gardeningapp.ui.harvests.HarvestSheet
 import com.gardeningapp.ui.planting.PlantingEditor
 import com.gardeningapp.ui.planting.PlantingOverlay
 import com.gardeningapp.ui.reminders.ReminderBook
@@ -45,6 +48,7 @@ class YardViewModel(
     private val message = MutableStateFlow<Message?>(null)
     private val reminderSheet = MutableStateFlow<ReminderSheet>(ReminderSheet.None)
     private val hasNewPlanting = MutableStateFlow(false)
+    private val harvestSheet = MutableStateFlow<HarvestSheet>(HarvestSheet.None)
     private val messageUndo = MessageUndo(reminderRepository.undos, viewModelScope, message)
     private val bedEditor = BedEditor(repository, viewModelScope, mode, overlay, message) { uiState.value.beds }
     private val bedRemover = BedRemover(
@@ -80,6 +84,9 @@ class YardViewModel(
     ) { reminders, usual, saved -> ReminderBook(reminders.groupBy { it.plantingId }, usual, saved) }
         .stateIn(viewModelScope, SharingStarted.Eagerly, ReminderBook())
 
+    private val harvestLog = repository.harvests.observeActive()
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
+
     /** Saves a planting's new place or size. */
     val mover = PlantingMover(
         repository = repository,
@@ -100,6 +107,7 @@ class YardViewModel(
         // Read from the clock, so a form saved past midnight uses the real day.
         today = { LocalDate.now(clock) },
         plantingAt = { uiState.value.plantingById(it) },
+        harvestsOf = { uiState.value.harvests[it].orEmpty() },
         onPlanted = {
             selection.onPlanted()
             hasNewPlanting.value = true
@@ -118,11 +126,26 @@ class YardViewModel(
         onPlanted = { editor.followUpPlanted(it) },
     )
 
+    /** Logging, editing and deleting harvests. */
+    val harvests = HarvestEditor(
+        repository = repository.harvests,
+        scope = viewModelScope,
+        sheet = harvestSheet,
+        message = message,
+        today = { LocalDate.now(clock) },
+        plantingAt = { uiState.value.plantingById(it) },
+        harvestsOf = { uiState.value.harvests[it].orEmpty() },
+        // Its details would have nothing left to show, and would come back with an Undo.
+        onCleared = { editor.dismiss() },
+    )
+
     /** What is selected on the map and the new planting being placed. */
     val selection: PlantingSelection =
         PlantingSelection(mode, plantingOverlay, editor, mover, message) { uiState.value }
 
-    private val sheets = combine(plantingOverlay, mover.pending, book, reminderSheet, hasNewPlanting, ::Sheets)
+    private val records = combine(reminderSheet, harvestSheet, book, harvestLog, ::Records)
+
+    private val sheets = combine(plantingOverlay, mover.pending, records, hasNewPlanting, ::Sheets)
 
     private val shown = combine(yard, overlay, mode, message, isWelcoming) {
             yard,
@@ -144,18 +167,27 @@ class YardViewModel(
         state.copy(
             plantings = state.plantings.withSpots(sheets.pending),
             plantingOverlay = sheets.planting,
-            reminderBook = sheets.book,
-            reminderSheet = sheets.reminder,
+            reminderBook = sheets.records.book,
+            reminderSheet = sheets.records.reminder,
+            harvests = sheets.records.harvestLog,
+            harvestSheet = sheets.records.harvest,
             isAskDue = sheets.hasNewPlanting &&
                 sheets.planting == PlantingOverlay.None &&
-                sheets.reminder == ReminderSheet.None,
+                sheets.records.reminder == ReminderSheet.None &&
+                sheets.records.harvest == HarvestSheet.None,
         )
     }.stateIn(viewModelScope, SharingStarted.Eagerly, YardUiState(today = today.value))
 
     init {
         viewModelScope.launch { decideWelcome() }
         viewModelScope.launch { showAddBedTipOnce() }
-        viewModelScope.launch { plantings.collect { selection.forgetMissing(it.values.flatten()) } }
+        viewModelScope.launch {
+            plantings.collect { byBed ->
+                val all = byBed.values.flatten()
+                selection.forgetMissing(all)
+                harvests.forgetMissing(all.map { it.id }.toSet())
+            }
+        }
     }
 
     /** These plantings by bed, with those still saving shown where they are going. */
@@ -215,6 +247,7 @@ class YardViewModel(
         }
         if (uiState.value.hasOpenForm) return@launch
         reminders.dismiss()
+        harvests.dismiss()
         editor.showDetails(planting.id)
         later?.let(reminders::open)
     }
@@ -227,7 +260,7 @@ class YardViewModel(
         val state = uiState.first { it.plantingById(plantingId) != null }
         val isOnMap = state.mode == YardMode.Garden || state.mode is YardMode.Highlight
         val isNothingOpen = state.overlay == Overlay.None && state.plantingOverlay == PlantingOverlay.None &&
-            state.reminderSheet == ReminderSheet.None
+            state.reminderSheet == ReminderSheet.None && state.harvestSheet == HarvestSheet.None
         if (isOnMap && isNothingOpen) selection.select(plantingId)
     }
 
@@ -295,9 +328,16 @@ class YardViewModel(
     private data class Sheets(
         val planting: PlantingOverlay,
         val pending: Map<Long, PlantingSpot>,
-        val book: ReminderBook,
-        val reminder: ReminderSheet,
+        val records: Records,
         val hasNewPlanting: Boolean,
+    )
+
+    /** What has been recorded for the plantings, and the sheets over the planting's. */
+    private data class Records(
+        val reminder: ReminderSheet,
+        val harvest: HarvestSheet,
+        val book: ReminderBook,
+        val harvestLog: Map<Long, List<Harvest>>,
     )
 
     companion object {

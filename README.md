@@ -2,7 +2,7 @@
 
 # Heirloom
 
-Heirloom is an Android app for keeping track of a home garden. It shows your garden beds on a map, along with what is planted in each one, and reminds you when it may be time to plant, thin, fertilize or harvest. It also keeps a list of your seed packets and a history of what you have grown.
+Heirloom is an Android app for keeping track of a home garden. It shows your garden beds on a map, along with what is planted in each one, and reminds you when it may be time to plant, thin, fertilize or harvest. You can log what you pick. It also keeps a list of your seed packets and a history of what you have grown.
 
 ## Screenshots
 
@@ -83,13 +83,19 @@ The app can remind you when it may be time to plant, thin, fertilize or harvest,
 
 If you allow notifications, they arrive around 10 AM. You can mark a reminder done from its notification or choose another day. You can turn off notifications for the whole app or for one planting.
 
+### Harvest log
+
+Log a harvest from a planting's tray or details, with the day and, if you like, a few words about it. A small basket marks the plantings you're harvesting. You can edit or delete a harvest later, and you can clear the planting as you log its last one. History shows when you started harvesting and how long it went on.
+
+Clearing a planting can be undone, right away or later from History while its ground is still free.
+
 ### History
 
 The History tab lists everything you have planted, including what is still growing, with the newest first. You can search it by crop or variety.
 
 ### Not available yet
 
-The app doesn't have a way to record how much you harvest yet. Other ideas are listed in the [backlog](docs/backlog.md).
+The app doesn't add up how much you harvest. Other ideas are listed in the [backlog](docs/backlog.md).
 
 ## Stack
 

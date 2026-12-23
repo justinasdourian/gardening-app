@@ -38,11 +38,19 @@ data class Planting(
     val harvestStartedDate: LocalDate? = null,
     /** The day she tapped Start harvest, on or after [plantedDate], or null. Always null while planned. */
     val ownHarvestStartDate: LocalDate? = null,
+    /** The day of her first logged harvest, or null when she has logged none. */
+    val firstHarvestDate: LocalDate? = null,
     /** False when she turned phone notifications off for this planting. */
     val isNotifying: Boolean = true,
 ) {
     val isActive: Boolean get() = removedDate == null
 }
+
+/**
+ * How long something took the last time she grew the same crop, in days after planting. [harvestDays] is how long she
+ * picked for, at least 1, and null for anything but Harvest, or while that planting is still growing.
+ */
+data class LastTime(val days: Int, val harvestDays: Int? = null)
 
 /** One planting as History lists it, with the bed's name as it was when the crop was cleared (current while growing). */
 data class HistoryEntry(val planting: Planting, val bedName: String)

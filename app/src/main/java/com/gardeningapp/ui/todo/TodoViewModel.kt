@@ -13,6 +13,8 @@ import com.gardeningapp.data.SeedRepository
 import com.gardeningapp.ui.components.CalendarMark
 import com.gardeningapp.ui.components.Message
 import com.gardeningapp.ui.components.MessageUndo
+import com.gardeningapp.ui.harvests.HarvestEditor
+import com.gardeningapp.ui.harvests.HarvestSheet
 import com.gardeningapp.ui.planting.PlantingEditor
 import com.gardeningapp.ui.planting.PlantingOverlay
 import com.gardeningapp.ui.planting.displayName
@@ -46,6 +48,7 @@ class TodoViewModel(
     private val message = MutableStateFlow<Message?>(null)
     private val plantingOverlay = MutableStateFlow<PlantingOverlay>(PlantingOverlay.None)
     private val reminderSheet = MutableStateFlow<ReminderSheet>(ReminderSheet.None)
+    private val harvestSheet = MutableStateFlow<HarvestSheet>(HarvestSheet.None)
     private val messageUndo = MessageUndo(reminderRepository.undos, viewModelScope, message)
 
     /** The planting sheets, opened from a line. */
@@ -58,6 +61,7 @@ class TodoViewModel(
         reminders = reminderRepository,
         today = { LocalDate.now(clock) },
         plantingAt = { uiState.value.plantingById(it) },
+        harvestsOf = { uiState.value.harvests[it].orEmpty() },
         // Planting starts on the map, never here.
         onPlanted = {},
     )
@@ -72,6 +76,18 @@ class TodoViewModel(
         book = { uiState.value.reminderBook },
         plantingAt = { uiState.value.plantingById(it) },
         onPlanted = { editor.followUpPlanted(it) },
+    )
+
+    /** Logging, editing and deleting harvests, from a planting's details. */
+    val harvests = HarvestEditor(
+        repository = repository.harvests,
+        scope = viewModelScope,
+        sheet = harvestSheet,
+        message = message,
+        today = { LocalDate.now(clock) },
+        plantingAt = { uiState.value.plantingById(it) },
+        harvestsOf = { uiState.value.harvests[it].orEmpty() },
+        onCleared = { editor.dismiss() },
     )
 
     private val garden = combine(
@@ -96,8 +112,12 @@ class TodoViewModel(
         )
     }
 
+    private val logged = combine(garden, repository.harvests.observeActive(), harvestSheet) { state, log, sheet ->
+        state.copy(harvests = log, harvestSheet = sheet)
+    }
+
     val uiState: StateFlow<TodoUiState> = combine(
-        garden,
+        logged,
         selection,
         message,
         plantingOverlay,

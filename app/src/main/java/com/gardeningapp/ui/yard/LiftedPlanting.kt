@@ -141,7 +141,7 @@ internal fun LiftedPlanting(
                 drawRoundRect(colors.selectedSquare.copy(SHADOW_ALPHA), shadow.topLeft, shadow.size, corner)
                 drawRoundRect(colors.soil, box.topLeft, box.size, corner)
                 val ground = SownGround(lift.bed ?: lift.target.bed, lift.area)
-                drawPlanting(look, box.topLeft, box.size, paint, ground)
+                drawPlanting(look, box.topLeft, box.size, paint, viewport.zoom, ground)
                 if (!lift.fits) drawRoundRect(blocked.copy(BLOCKED_WASH_ALPHA), box.topLeft, box.size, corner)
                 drawAreaOutline(box.topLeft, box.size, if (lift.fits) colors.selectedSquare else blocked)
             }

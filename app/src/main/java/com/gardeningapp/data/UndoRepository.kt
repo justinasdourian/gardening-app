@@ -41,6 +41,7 @@ class UndoRepository(private val db: GardenDatabase) {
         if (wasClearing) clearing.restore(plantingId)
         val current = requireNotNull(plantings.getById(plantingId)) { "No planting with id $plantingId" }
         check(wasClearing || current.removedDate == null) { "Planting was cleared" }
+        requireUnchangedSince(current, change)
         var restored = current
         if (new.plantedDate != old.plantedDate) restored = restored.copy(plantedDate = old.plantedDate)
         if (new.isPlanned != old.isPlanned) restored = restored.copy(isPlanned = old.isPlanned)
@@ -51,11 +52,30 @@ class UndoRepository(private val db: GardenDatabase) {
         if (restored != current) plantings.update(restored)
     }
 
+    /**
+     * Checks that putting back the planted date or planned state still fits what was recorded since: a plan can't have
+     * a harvest or a harvest start, and neither can fall before the planted date.
+     */
+    private suspend fun requireUnchangedSince(current: PlantingEntity, change: PlantingChange) {
+        val (plantingId, old, new) = change
+        if (old.plantedDate == new.plantedDate && old.isPlanned == new.isPlanned) return
+        val planted = if (new.plantedDate != old.plantedDate) old.plantedDate else current.plantedDate
+        val isPlanned = if (new.isPlanned != old.isPlanned) old.isPlanned else current.isPlanned
+        val starts = listOfNotNull(
+            harvests.firstDate(plantingId),
+            current.harvestStartedDate.takeIf { new.harvestStartedDate == old.harvestStartedDate },
+        )
+        check(starts.isEmpty() || (!isPlanned && starts.all { it >= planted })) {
+            "Planting $plantingId has been harvested since"
+        }
+    }
+
     /** Takes back an "Undo clear". */
     private suspend fun clearedAgain(planting: PlantingEntity, old: PlantingState): PlantingEntity {
         val removed = requireNotNull(old.removedDate) { "It was cleared" }
         val lastHarvest = harvests.lastDate(planting.id)
-        check(removed >= planting.plantedDate && (lastHarvest == null || removed >= lastHarvest)) {
+        val earliest = listOfNotNull(planting.plantedDate, planting.harvestStartedDate, lastHarvest).max()
+        check(removed >= earliest) {
             "Planting ${planting.id} has changed since"
         }
         return planting.copy(removedDate = removed, isCanceled = old.isCanceled, clearedBedName = old.clearedBedName)
@@ -63,7 +83,8 @@ class UndoRepository(private val db: GardenDatabase) {
 
     private suspend fun restoreHarvests(undo: GardenUndo) {
         for (id in undo.addedHarvestIds) harvests.delete(id)
-        for (harvest in undo.harvests) {
+        val edited = undo.editedHarvests.filter { harvests.getById(it.id) != null }
+        for (harvest in undo.harvests + edited) {
             val planting = requireNotNull(plantings.getById(harvest.plantingId)) { "No planting" }
             val removed = planting.removedDate
             check(harvest.date >= planting.plantedDate && (removed == null || harvest.date <= removed)) {

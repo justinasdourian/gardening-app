@@ -1,0 +1,121 @@
+package com.gardeningapp.ui.harvests
+
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import com.gardeningapp.R
+import com.gardeningapp.data.Harvest
+import com.gardeningapp.data.Planting
+import com.gardeningapp.ui.components.DateField
+import com.gardeningapp.ui.components.LabeledTextField
+import com.gardeningapp.ui.components.ReminderSheetFrame
+import com.gardeningapp.ui.components.SwitchRow
+import com.gardeningapp.ui.components.relativeDay
+import com.gardeningapp.ui.planting.displayName
+import com.gardeningapp.ui.theme.Spacing
+import java.time.LocalDate
+
+private const val DETAILS_MIN_LINES = 2
+
+/** Logs a picking, or edits one: the day, her words, and for a new one the switch that clears the planting too. */
+@Composable
+fun LogHarvestSheet(
+    form: HarvestForm,
+    planting: Planting,
+    bedName: String,
+    harvests: List<Harvest>,
+    today: LocalDate,
+    callbacks: HarvestCallbacks,
+    message: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val isClearing = form.willClear(planting, harvests)
+    ReminderSheetFrame(
+        title = stringResource(if (form.isEditing) R.string.harvest_edit else R.string.harvest_log),
+        subtitle = stringResource(R.string.todo_row_place, planting.displayName, bedName),
+        onDismiss = callbacks.onDismiss,
+        message = message,
+        modifier = modifier,
+        footer = { SaveButton(form.isSaving, isClearing, callbacks.onSave) },
+    ) {
+        DateField(
+            label = stringResource(R.string.harvest_when),
+            date = form.date,
+            onDateChange = callbacks.onDateChange,
+            modifier = Modifier.fillMaxWidth(),
+            hint = relativeDay(form.date, today),
+            earliestDate = planting.plantedDate,
+            latestDate = planting.removedDate ?: today,
+        )
+        LabeledTextField(
+            value = form.details,
+            onValueChange = callbacks.onDetailsChange,
+            label = stringResource(R.string.harvest_details),
+            placeholder = stringResource(R.string.harvest_details_placeholder),
+            modifier = Modifier.fillMaxWidth(),
+            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+            lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = DETAILS_MIN_LINES),
+        )
+        if (form.offersClear(planting, harvests)) ClearSwitch(isClearing, callbacks.onClearingChange)
+        if (form.isEditing) {
+            TextButton(onClick = callbacks.onDeleteClick) { Text(stringResource(R.string.harvest_delete)) }
+        }
+    }
+}
+
+/** The switch, with its note scrolled into view once it is on. */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun ClearSwitch(isOn: Boolean, onChange: (Boolean) -> Unit) {
+    val requester = remember { BringIntoViewRequester() }
+    Column(Modifier.bringIntoViewRequester(requester)) {
+        SwitchRow(label = stringResource(R.string.details_clear), isOn = isOn, onChange = onChange)
+        if (isOn) {
+            Text(
+                text = stringResource(R.string.harvest_clear_note),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+    LaunchedEffect(isOn) {
+        if (!isOn) return@LaunchedEffect
+        // Once the note has been laid out.
+        withFrameNanos {}
+        requester.bringIntoView()
+    }
+}
+
+@Composable
+private fun SaveButton(isSaving: Boolean, isClearing: Boolean, onClick: () -> Unit) {
+    val colors = if (isClearing) {
+        ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
+    } else {
+        ButtonDefaults.buttonColors()
+    }
+    Button(
+        onClick = onClick,
+        enabled = !isSaving,
+        colors = colors,
+        modifier = Modifier.fillMaxWidth().padding(top = Spacing.Medium),
+    ) {
+        Text(stringResource(if (isClearing) R.string.harvest_save_and_clear else R.string.form_save))
+    }
+}

@@ -363,9 +363,33 @@ class ReminderRepositoryTest : DatabaseTestBase() {
         val planted = plant(row = 1, sowing = Sowing.Planted)
         val id = plant()
 
-        assertEquals(26, reminders.lastTime(id, ReminderType.Thin))
+        assertEquals(LastTime(26), reminders.lastTime(id, ReminderType.Thin))
         assertNull(reminders.lastTime(id, ReminderType.Harvest))
         assertNull(reminders.lastTime(planted, ReminderType.Thin))
+    }
+
+    @Test
+    fun `last time's harvest says how long she picked, and nothing for a length of zero or less`() = runTest {
+        suspend fun lastLength(startedDaysBeforeClear: Long, newerBy: Int): Int? {
+            val cleared = today.minusDays(5)
+            // Each older planting is newer than the one before, so it is the one that counts.
+            val older = plant(planted = today.minusDays(100L - newerBy))
+            garden.clearSquare(older, cleared, null)
+            // Written straight to the row, since clearing before the start is refused now but saved data may have it.
+            val row = requireNotNull(db.plantingDao().getById(older))
+            db.plantingDao().update(row.copy(harvestStartedDate = cleared.minusDays(startedDaysBeforeClear)))
+            val id = plant()
+            val length = reminders.lastTime(id, ReminderType.Harvest)?.harvestDays
+            garden.clearSquare(id, today, null)
+            return length
+        }
+
+        assertEquals(
+            listOf(13, 14, null, null),
+            listOf(13L, 14L, 0L, -1L).mapIndexed { index, days ->
+                lastLength(days, index)
+            },
+        )
     }
 
     @Test

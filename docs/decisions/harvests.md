@@ -2,6 +2,10 @@
 
 Logging harvests, clearing and undoing a clear. Newest first. Other areas: [decisions index](README.md).
 
+## 2026-12-23: No clearing before Start harvest
+
+Justin: a planting can't come out on a day before she tapped Start harvest. The clear calendar starts there, or at her last logged harvest if that is later, and the log sheet's "Clear planting" switch hides for earlier days. Rejected: allowing it and hiding the negative length. Lengths of zero or less stay hidden, since saved data may already have such dates.
+
 ## 2026-12-22: Harvest logging data
 
 From the [tech spec](../in-progress/harvest-logging/tech-spec.md).

@@ -20,6 +20,8 @@ class GardenUndo internal constructor(
     internal val saved: List<SavedReminderEntity> = emptyList(),
     internal val addedSavedIds: List<Long> = emptyList(),
     internal val harvests: List<HarvestEntity> = emptyList(),
+    /** Harvests an edit changed. One deleted since stays deleted, unlike those in [harvests]. */
+    internal val editedHarvests: List<HarvestEntity> = emptyList(),
     internal val addedHarvestIds: List<Long> = emptyList(),
 ) {
     /** The planting that undoing this puts back in the ground, or null when the action cleared none. */

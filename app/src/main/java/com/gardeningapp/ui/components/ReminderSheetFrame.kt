@@ -1,4 +1,4 @@
-package com.gardeningapp.ui.reminders
+package com.gardeningapp.ui.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -24,7 +24,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import com.gardeningapp.R
-import com.gardeningapp.ui.components.GardenSheetProperties
 import com.gardeningapp.ui.theme.Spacing
 
 /**

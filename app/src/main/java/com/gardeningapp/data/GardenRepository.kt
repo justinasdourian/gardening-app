@@ -34,6 +34,9 @@ class GardenRepository(
     /** Takes back what an action here did. */
     val undos = UndoRepository(db)
 
+    /** The harvest log. */
+    val harvests = HarvestRepository(db)
+
     /** Whether the first-launch welcome has been decided for this install. Auto Backup restores it with the file. */
     val hasSeenWelcome: Flow<Boolean> = preferences.data.map { it[HAS_SEEN_WELCOME] ?: false }
 
@@ -400,6 +403,7 @@ internal fun PlantingWithCropName.toModel() = Planting(
     isPlanned = planting.isPlanned,
     harvestStartedDate = listOfNotNull(planting.harvestStartedDate, firstHarvestDate).minOrNull(),
     ownHarvestStartDate = planting.harvestStartedDate,
+    firstHarvestDate = firstHarvestDate,
     isNotifying = planting.isNotifying,
 )
 

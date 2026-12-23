@@ -8,6 +8,7 @@ import com.gardeningapp.data.BedArea
 import com.gardeningapp.data.BedPlacement
 import com.gardeningapp.data.DatabaseTestBase
 import com.gardeningapp.data.GardenRepository
+import com.gardeningapp.data.LastTime
 import com.gardeningapp.data.PacketDraft
 import com.gardeningapp.data.Planting
 import com.gardeningapp.data.Reminder
@@ -131,7 +132,7 @@ class YardReminderTest : DatabaseTestBase() {
         viewModel.editor.saveAmountLeft()
 
         val details = assertIs<PlantingOverlay.Details>(assertIs<PlantingOverlay.AmountLeft>(asked).next)
-        assertEquals(mapOf(ReminderType.Thin to 26), details.lastTimes)
+        assertEquals(mapOf(ReminderType.Thin to LastTime(26)), details.lastTimes)
         awaitState { it.plantingOverlay == details }
     }
 

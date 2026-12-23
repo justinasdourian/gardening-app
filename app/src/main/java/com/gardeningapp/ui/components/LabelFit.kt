@@ -24,7 +24,8 @@ object LabelFit {
      * ([cropWidth]) is never cut, so without room for it there is no label. Then "Crop Variety" on one line; else the
      * crop over the variety when there is room for two lines and [stackRoom]; else one line with the variety cut to
      * fit. A variety that can't keep three letters is left out. [joinedWidth] measures the one-line label,
-     * [varietyWidth] the variety alone.
+     * [varietyWidth] the variety alone. [markWidth] is kept free at the end of the first line when the crop leaves room
+     * for it, such as for the harvest basket.
      */
     fun choose(
         areaWidth: Float,
@@ -36,16 +37,18 @@ object LabelFit {
         variety: String?,
         joinedWidth: (variety: String) -> Float,
         varietyWidth: (variety: String) -> Float,
+        markWidth: Float = 0f,
     ): LabelLayout {
         val room = areaWidth - 2 * padding
         if (areaHeight < lineHeight + 2 * padding || cropWidth > room) return LabelLayout.None
         if (variety == null) return LabelLayout.OneLine(null)
-        if (joinedWidth(variety) <= room) return LabelLayout.OneLine(variety)
+        val firstLineRoom = if (cropWidth + markWidth <= room) room - markWidth else room
+        if (joinedWidth(variety) <= firstLineRoom) return LabelLayout.OneLine(variety)
         if (areaHeight >= 2 * lineHeight + stackRoom) {
             val under = cut(variety) { varietyWidth(it) <= room }
             return if (under == null) LabelLayout.OneLine(null) else LabelLayout.Stacked(under)
         }
-        return LabelLayout.OneLine(cut(variety) { joinedWidth(it) <= room })
+        return LabelLayout.OneLine(cut(variety) { joinedWidth(it) <= firstLineRoom })
     }
 
     /** [text] if it fits, else its longest prefix that fits with "…", or null if that would keep under three letters. */

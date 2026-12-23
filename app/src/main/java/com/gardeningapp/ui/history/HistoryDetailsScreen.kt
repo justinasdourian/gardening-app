@@ -29,6 +29,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.gardeningapp.R
+import com.gardeningapp.data.Harvest
 import com.gardeningapp.data.HistoryEntry
 import com.gardeningapp.data.Planting
 import com.gardeningapp.data.SeedPacket
@@ -71,6 +72,8 @@ fun HistoryDetailsScreen(
     message: Message? = null,
     onMessageDismiss: (Message) -> Unit = {},
     onUndo: (Message) -> Unit = {},
+    harvests: List<Harvest> = emptyList(),
+    onEditHarvest: (Harvest) -> Unit = {},
 ) {
     Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Box(modifier = Modifier.safeDrawingPadding()) {
@@ -90,6 +93,7 @@ fun HistoryDetailsScreen(
                         }
                         HorizontalDivider()
                         Notes(entry.planting.notes, onNotesClick)
+                        if (harvests.isNotEmpty()) HistoryHarvests(harvests, today, onEditHarvest)
                     }
                 }
             }
@@ -171,6 +175,7 @@ private fun Facts(entry: HistoryEntry, today: LocalDate, seedPacket: SeedPacket?
             ),
             value = planting.plantedDate.toDisplayString(),
         )
+        HarvestRow(planting, today)
         DetailRow(
             label = stringResource(R.string.history_came_out),
             value = removed?.toDisplayString() ?: stringResource(R.string.history_still_growing),

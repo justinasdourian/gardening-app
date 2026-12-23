@@ -7,6 +7,7 @@ import androidx.room.Update
 import androidx.room.Upsert
 import com.gardeningapp.data.entity.HarvestEntity
 import java.time.LocalDate
+import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface HarvestDao {
@@ -28,6 +29,20 @@ interface HarvestDao {
 
     @Query("SELECT * FROM harvests WHERE plantingId = :plantingId ORDER BY date, id")
     suspend fun getForPlanting(plantingId: Long): List<HarvestEntity>
+
+    @Query("SELECT * FROM harvests WHERE plantingId = :plantingId ORDER BY date, id")
+    fun observeForPlanting(plantingId: Long): Flow<List<HarvestEntity>>
+
+    /** The harvests of every planting still in the ground, oldest first. */
+    @Query(
+        """
+        SELECT harvests.* FROM harvests
+        JOIN plantings ON plantings.id = harvests.plantingId
+        WHERE plantings.removedDate IS NULL
+        ORDER BY harvests.date, harvests.id
+        """,
+    )
+    fun observeActive(): Flow<List<HarvestEntity>>
 
     @Query("SELECT MIN(date) FROM harvests WHERE plantingId = :plantingId")
     suspend fun firstDate(plantingId: Long): LocalDate?

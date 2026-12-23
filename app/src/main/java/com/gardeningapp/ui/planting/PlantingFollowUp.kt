@@ -1,5 +1,6 @@
 package com.gardeningapp.ui.planting
 
+import com.gardeningapp.data.LastTime
 import com.gardeningapp.data.Planting
 import com.gardeningapp.data.ReminderRepository
 import com.gardeningapp.data.ReminderSchedule
@@ -40,7 +41,7 @@ class PlantingFollowUp(
         return PlantingOverlay.AmountLeft(packet, packet.amount, next)
     }
 
-    private suspend fun lastTimes(planting: Planting): Map<ReminderType, Int> {
+    private suspend fun lastTimes(planting: Planting): Map<ReminderType, LastTime> {
         val usual = reminders.settings.observeUsual().first()
         val types = reminders.observeReminders().first()
             .filter { it.plantingId == planting.id && !it.isFinished && it.type != ReminderType.Custom }

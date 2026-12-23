@@ -51,9 +51,11 @@ fun plantingDescription(planting: Planting, drawnArea: BedArea, today: LocalDate
     val size = stringResource(R.string.a11y_size, width.toString(), height.toString())
     val dateLine = plantingDateLine(planting, today)
     val variety = planting.variety
-    return if (variety == null) {
+    val description = if (variety == null) {
         stringResource(R.string.bed_planting_description_no_variety, planting.cropName, dateLine, size)
     } else {
         stringResource(R.string.bed_planting_description, planting.cropName, variety, dateLine, size)
     }
+    val isHarvesting = !planting.isPlanned && planting.harvestStartedDate != null
+    return if (isHarvesting) stringResource(R.string.bed_planting_harvesting, description) else description
 }
