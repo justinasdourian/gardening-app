@@ -71,7 +71,12 @@ fun rowWhen(row: ReminderRow, planting: Planting, today: LocalDate): String {
     val done = reminder.lastDoneDate
     val date = row.date
     return when {
-        reminder.isFinished && done != null -> stringResource(R.string.reminder_done_on, dayDate(done, today))
+        // A later planted date can pass the done day. It stays stored, and shows again if the date moves back.
+        reminder.isFinished && done != null -> if (done < planting.plantedDate) {
+            stringResource(R.string.done)
+        } else {
+            stringResource(R.string.reminder_done_on, dayDate(done, today))
+        }
 
         date == null -> stringResource(R.string.reminder_no_date_yet)
 

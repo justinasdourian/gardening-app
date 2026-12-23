@@ -2,6 +2,10 @@
 
 Harvest dates, reminders and notifications. Newest first. The design is in the [tech spec](../shipped/harvest-reminders/tech-spec.md). Other areas: [decisions index](README.md).
 
+## 2026-12-23: A done day before the planted date
+
+- **A finished reminder reads just "Done"** when the planted date has moved past its done day. The day stays stored, so moving the date back shows it again. Rejected: clearing the stored day, or marking it not done.
+
 ## 2026-12-22: Notifications and Settings
 
 - **One inexact alarm**, for the next day with something to say. An alarm that was set and never rang (a restart or an update) rings at once, so changes made in the app never push today's notifications to tomorrow. Rejected: one alarm per reminder.

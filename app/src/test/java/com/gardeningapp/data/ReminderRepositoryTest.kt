@@ -323,6 +323,18 @@ class ReminderRepositoryTest : DatabaseTestBase() {
     }
 
     @Test
+    fun `moving the planted date past a done day keeps the done day`() = runTest {
+        val id = plant()
+        val doneOn = today.minusDays(10)
+        reminders.markDone(listOf(one(id, ReminderType.Thin).id), doneOn, today)
+
+        garden.updatePlanting(id, "Carrot", null, Sowing.Sown, null, today.minusDays(5), null, null, today)
+
+        assertEquals(doneOn, one(id, ReminderType.Thin).lastDoneDate)
+        assertTrue(one(id, ReminderType.Thin).isFinished)
+    }
+
+    @Test
     fun `skipping a repeat moves it one round on`() = runTest {
         val id = plant()
         val fertilize = one(id, ReminderType.Fertilize)
