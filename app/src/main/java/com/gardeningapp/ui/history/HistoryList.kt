@@ -30,5 +30,6 @@ private fun HistoryEntry.toItem(today: LocalDate) = HistoryItem(
     removedDate = planting.removedDate,
     daysInGround = daysBetween(planting.plantedDate, planting.removedDate ?: today),
     sowing = planting.sowing,
+    isHarvesting = planting.removedDate == null && planting.harvestStartedDate != null,
     notesPreview = planting.notes?.lineSequence()?.firstOrNull { it.isNotBlank() }?.trim(),
 )

@@ -19,6 +19,8 @@ import com.gardeningapp.data.SeedRepository
 import com.gardeningapp.data.VarietyNameTakenException
 import com.gardeningapp.ui.components.Message
 import com.gardeningapp.ui.components.MessageUndo
+import com.gardeningapp.ui.harvests.HarvestEditor
+import com.gardeningapp.ui.harvests.HarvestSheet
 import com.gardeningapp.ui.planting.displayName
 import java.time.Clock
 import java.time.LocalDate
@@ -45,6 +47,18 @@ class HistoryDetailsViewModel(
     private val today = MutableStateFlow(LocalDate.now(clock))
     private val message = MutableStateFlow<Message?>(null)
     private val messageUndo = MessageUndo(repository.undos, viewModelScope, message)
+    private val harvestSheet = MutableStateFlow<HarvestSheet>(HarvestSheet.None)
+
+    /** Editing and deleting the planting's harvests. */
+    val harvests = HarvestEditor(
+        repository = repository.harvests,
+        scope = viewModelScope,
+        sheet = harvestSheet,
+        message = message,
+        today = { LocalDate.now(clock) },
+        plantingAt = { id -> uiState.value.entry?.planting?.takeIf { it.id == id } },
+        harvestsOf = { uiState.value.harvests },
+    )
 
     /** Whether its ground is free to put it back on: the bed is on the map and nothing growing or planned overlaps. */
     private val openGround: Flow<(Planting) -> Boolean> =
@@ -61,7 +75,8 @@ class HistoryDetailsViewModel(
         openGround,
         today,
         message,
-    ) { loaded, isOpen, today, message ->
+        combine(repository.harvests.observeForPlanting(plantingId), harvestSheet, ::Pair),
+    ) { loaded, isOpen, today, message, (log, sheet) ->
         val planting = loaded.entry?.planting
         HistoryDetailsUiState(
             today = today,
@@ -72,6 +87,8 @@ class HistoryDetailsViewModel(
             cropNames = loaded.cropNames,
             canUndoClear = planting != null && !planting.isActive && isOpen(planting),
             message = message,
+            harvests = log,
+            harvestSheet = sheet,
         )
     }.stateIn(
         viewModelScope,

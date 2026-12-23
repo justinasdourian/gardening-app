@@ -4,8 +4,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.LifecycleStartEffect
 import com.gardeningapp.data.Bed
+import com.gardeningapp.data.Harvest
 import com.gardeningapp.data.Planting
 import com.gardeningapp.data.SeedPacket
+import com.gardeningapp.ui.harvests.HarvestCallbacks
 import com.gardeningapp.ui.notes.NotesEditorRoute
 import com.gardeningapp.ui.reminders.ReminderBook
 import com.gardeningapp.ui.reminders.ReminderCallbacks
@@ -33,6 +35,9 @@ fun PlantingSheets(
     onFormTopChange: (Float) -> Unit = {},
     /** Keeps each screen's Add a packet view models apart. */
     packetKeyBase: Int = NEW_PACKET_KEY_BASE,
+    /** The logged harvests of plantings still in the ground, oldest first. */
+    harvests: Map<Long, List<Harvest>> = emptyMap(),
+    harvestCallbacks: HarvestCallbacks = HarvestCallbacks.None,
 ) {
     when (overlay) {
         PlantingOverlay.None -> Unit
@@ -52,6 +57,8 @@ fun PlantingSheets(
                 reminderCallbacks = reminderCallbacks,
                 message = message,
                 modifier = modifier,
+                harvests = harvests[planting.id].orEmpty(),
+                harvestCallbacks = harvestCallbacks,
             )
         }
 
@@ -112,6 +119,8 @@ fun PlantingSheets(
                     onNotesLeave = callbacks.onClearNotesLeave,
                     onConfirm = callbacks.onClearConfirm,
                     onCancel = callbacks.onClearCancel,
+                    earliestDate = overlay.earliestDate,
+                    hasHarvests = overlay.hasHarvests,
                 )
             }
         }

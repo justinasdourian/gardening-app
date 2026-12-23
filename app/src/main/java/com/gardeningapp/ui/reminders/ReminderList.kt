@@ -16,8 +16,10 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import com.gardeningapp.R
+import com.gardeningapp.data.LastTime
 import com.gardeningapp.data.Planting
 import com.gardeningapp.data.ReminderType
+import com.gardeningapp.ui.components.SwitchRow
 import com.gardeningapp.ui.theme.Spacing
 import java.time.LocalDate
 
@@ -29,7 +31,7 @@ import java.time.LocalDate
 fun ReminderList(
     planting: Planting,
     rows: List<ReminderRow>,
-    lastTimes: Map<ReminderType, Int>,
+    lastTimes: Map<ReminderType, LastTime>,
     today: LocalDate,
     callbacks: ReminderCallbacks,
     modifier: Modifier = Modifier,
@@ -53,7 +55,7 @@ fun ReminderList(
                 Text(stringResource(R.string.tray_reminders_add))
             }
         }
-        lastTimes.forEach { (type, days) -> LastTimeLine(type, days) }
+        lastTimes.forEach { (type, lastTime) -> LastTimeLine(type, lastTime) }
         rows.forEach { row ->
             LineButton(
                 label = reminderTitle(row.reminder),

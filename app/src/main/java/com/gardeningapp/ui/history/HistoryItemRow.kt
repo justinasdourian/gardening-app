@@ -21,6 +21,7 @@ import androidx.compose.ui.unit.dp
 import com.gardeningapp.R
 import com.gardeningapp.data.Sowing
 import com.gardeningapp.ui.components.CropIcon
+import com.gardeningapp.ui.components.HarvestBasket
 import com.gardeningapp.ui.components.Tag
 import com.gardeningapp.ui.components.TagKind
 import com.gardeningapp.ui.components.toShortDate
@@ -77,14 +78,18 @@ private fun TitleLine(item: HistoryItem) {
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f).alignByBaseline(),
         )
-        if (isGrowing && !isStacked) GrowingTag(Modifier.alignByBaseline())
+        if (isGrowing && !isStacked) GrowingTag(item.isHarvesting, Modifier.alignByBaseline())
     }
-    if (isGrowing && isStacked) GrowingTag()
+    if (isGrowing && isStacked) GrowingTag(item.isHarvesting)
 }
 
 @Composable
-private fun GrowingTag(modifier: Modifier = Modifier) {
-    Tag(stringResource(R.string.history_growing), TagKind.Growing, modifier)
+private fun GrowingTag(isHarvesting: Boolean, modifier: Modifier = Modifier) {
+    if (isHarvesting) {
+        Tag(stringResource(R.string.history_harvesting), TagKind.Growing, modifier) { HarvestBasket() }
+    } else {
+        Tag(stringResource(R.string.history_growing), TagKind.Growing, modifier)
+    }
 }
 
 /**

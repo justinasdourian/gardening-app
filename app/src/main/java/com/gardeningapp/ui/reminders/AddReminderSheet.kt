@@ -27,6 +27,7 @@ import com.gardeningapp.data.ReminderSchedule
 import com.gardeningapp.data.ReminderType
 import com.gardeningapp.ui.components.ChevronRight
 import com.gardeningapp.ui.components.ChevronSize
+import com.gardeningapp.ui.components.ReminderSheetFrame
 import com.gardeningapp.ui.theme.Spacing
 
 private val RowHeight = 56.dp

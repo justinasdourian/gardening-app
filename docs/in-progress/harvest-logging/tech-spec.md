@@ -9,7 +9,7 @@ Implements the [PRD](prd.md) and the approved [design](design/) ([canvas](https:
 ## Behavior the design doesn’t show (approved by Justin, 2026-12-22)
 
 1. **A harvest can’t fall before planting.** Once harvests are logged, Edit planting won’t accept a planted date after the first one.
-2. **A planting can’t come out before its last harvest.** The clear sheet’s calendar starts at the latest logged day. The “Clear planting” switch already follows this rule.
+2. **A planting can’t come out before its last harvest, or before the day she tapped Start harvest** (the Start harvest half approved 2026-12-23). The clear sheet’s calendar starts at the later of the two. The “Clear planting” switch already follows this rule.
 3. **Correcting “Harvesting since”.** Tapping it still opens the calendar when she started the harvest herself, but the calendar ends at her first logged harvest. When the date comes from a logged harvest, the tag isn’t a button, and she edits that harvest instead. “Mark not done” shows only when nothing is logged.
 4. **Undo after a clear keeps any notes she typed while clearing.**
 5. **“Undo clear” also hides when a planned crop has claimed the ground, or the bed has been removed.** Planned crops already block planting.
@@ -42,10 +42,10 @@ The repositories enforce these. The screens check first only so she never meets 
 | Action | Allowed when | What it does |
 | --- | --- | --- |
 | Log | Growing or harvesting, not planned. Day from planting to today. | Adds a row. The first one starts the harvest, and the Harvest reminder leaves To do. |
-| Log and clear | Same, and no later harvest is logged | Adds the row and clears on that day, in one transaction. Existing notes stay. |
+| Log and clear | Same, no later harvest is logged, and the day isn’t before her Start harvest day | Adds the row and clears on that day, in one transaction. Existing notes stay. |
 | Edit | Any planting, cleared ones too. Day from planting to today, or to the day it came out. | Changes the row. The start moves with it. |
 | Delete | Any planting, cleared ones too | Removes the row. With no harvest left and no Start harvest of her own, the planting goes back to growing and its Harvest reminder returns. |
-| Clear | On or after the last harvest | As today, and now returns an Undo. |
+| Clear | On or after the last harvest and her Start harvest day | As today, and now returns an Undo. |
 | Undo clear | The bed is on the map, and nothing growing or planned overlaps the ground | Empties the removal date and the saved bed name. Harvests, notes and reminders stay. |
 
 **Undo.** `ReminderUndo` now covers more than reminders, so it becomes `GardenUndo` and gains the harvest rows an action added, changed or deleted. Undo still restores only what the action changed.

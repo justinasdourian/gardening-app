@@ -18,6 +18,7 @@ import com.gardeningapp.data.ReminderSchedule
 import com.gardeningapp.data.ReminderType
 import com.gardeningapp.ui.components.MainOutlinedButton
 import com.gardeningapp.ui.components.MonthCalendar
+import com.gardeningapp.ui.components.ReminderSheetFrame
 import java.time.LocalDate
 
 /** Asks which day something happened. One tap on a day finishes it. [reminder] is null for the harvest start. */
@@ -50,12 +51,14 @@ fun WhenDoneSheet(
                 onPick = callbacks.onPickDay,
                 onMonthChange = callbacks.onMonthChange,
                 earliest = earliest.takeUnless { isAnyDay },
-                latest = today,
+                // Her own start day can't come after a harvest she logged.
+                latest = planting.firstHarvestDate?.takeIf { picker.kind == DayKind.HarvestStart } ?: today,
             )
         } else {
             LikelyDays(planting, reminder, earliest, today, callbacks)
         }
-        if (picker.kind != DayKind.Finish) {
+        val hasLog = picker.kind == DayKind.HarvestStart && planting.firstHarvestDate != null
+        if (picker.kind != DayKind.Finish && !hasLog) {
             TextButton(onClick = callbacks.onMarkNotDone) { Text(stringResource(R.string.reminder_mark_not_done)) }
         }
     }
@@ -105,5 +108,5 @@ private fun pickerTitle(kind: DayKind, reminder: Reminder?, count: Int): String 
 private fun shownDay(kind: DayKind, planting: Planting, reminder: Reminder?): LocalDate? = when (kind) {
     DayKind.Finish -> null
     DayKind.Correct -> reminder?.lastDoneDate
-    DayKind.HarvestStart -> planting.harvestStartedDate
+    DayKind.HarvestStart -> planting.ownHarvestStartDate
 }

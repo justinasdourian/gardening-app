@@ -4,6 +4,8 @@ import androidx.room.withTransaction
 import com.gardeningapp.data.entity.HarvestEntity
 import com.gardeningapp.data.entity.PlantingEntity
 import java.time.LocalDate
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 
 /**
  * The UI's entry point for the harvest log. Every write runs in one transaction and returns what it changed, for
@@ -14,6 +16,14 @@ class HarvestRepository(private val db: GardenDatabase) {
     private val harvests = db.harvestDao()
     private val plantings = db.plantingDao()
     private val clearing = PlantingClearing(db)
+
+    /** A planting's harvests, oldest first, updated live. */
+    fun observeForPlanting(plantingId: Long): Flow<List<Harvest>> =
+        harvests.observeForPlanting(plantingId).map { rows -> rows.map { it.toModel() } }
+
+    /** The harvests of the plantings still in the ground by planting, each oldest first, updated live. */
+    fun observeActive(): Flow<Map<Long, List<Harvest>>> =
+        harvests.observeActive().map { rows -> rows.map { it.toModel() }.groupBy { it.plantingId } }
 
     /** Logs a picking of a planting that is in the ground, on a [date] from its planting to [today]. */
     suspend fun log(plantingId: Long, date: LocalDate, details: String?, today: LocalDate): GardenUndo =
@@ -35,7 +45,7 @@ class HarvestRepository(private val db: GardenDatabase) {
             val old = requireHarvest(harvestId)
             requireDay(requirePlanting(old.plantingId), date, today)
             harvests.update(old.copy(date = date, details = cleanNotes(details)))
-            GardenUndo(harvests = listOf(old))
+            GardenUndo(editedHarvests = listOf(old))
         }
 
     suspend fun delete(harvestId: Long): GardenUndo = db.withTransaction {
@@ -62,4 +72,6 @@ class HarvestRepository(private val db: GardenDatabase) {
 
     private suspend fun requirePlanting(id: Long): PlantingEntity =
         requireNotNull(plantings.getById(id)) { "No planting with id $id" }
+
+    private fun HarvestEntity.toModel() = Harvest(id, plantingId, date, details)
 }

@@ -164,6 +164,7 @@
     <!-- Clear square -->
     <string name="clear_title">Clear this planting?</string>
     <string name="clear_body">When did the %1$s come out? It will move to History with your notes.</string>
+    <string name="clear_body_harvests">When did the %1$s come out? It will move to History with your notes and harvests.</string>
     <string name="clear_removal_date">Came out</string>
     <plurals name="clear_date_hint">
         <item quantity="one">%1$s · %2$,d day in the ground</item>
@@ -175,9 +176,9 @@
     <string name="notes_title">Notes</string>
     <string name="notes_add">Add notes</string>
     <string name="notes_edit">Edit notes</string>
-    <string name="notes_card_empty">Add details such as how much it gave, when it peaked, any pests, or whether you’d grow it again.</string>
+    <string name="notes_card_empty">Add details such as when it peaked, any pests, or whether you’d grow it again.</string>
     <string name="notes_optional_label">Notes (optional)</string>
-    <string name="notes_hint">Add details such as how much it gave, when it peaked, any pests, or whether you’d grow it again.</string>
+    <string name="notes_hint">Add details such as when it peaked, any pests, or whether you’d grow it again.</string>
     <string name="notes_placeholder">How did it do?</string>
     <string name="notes_counter">%1$s / %2$s</string>
     <string name="notes_close">Close</string>
@@ -210,6 +211,9 @@
     <string name="history_no_match_title">No crops match “%1$s”</string>
     <string name="history_no_match_body">Search looks at crop and variety names. Check the spelling or try fewer letters.</string>
     <string name="history_back">Back to History</string>
+    <string name="history_harvesting">Harvesting</string>
+    <string name="history_harvested">Harvested</string>
+    <string name="history_since">Since %1$s</string>
     <string name="history_undo_clear">Undo clear</string>
     <string name="message_clear_undone">%1$s put back in the garden.</string>
     <string name="history_bed">Bed</string>
@@ -509,6 +513,10 @@
         <item quantity="one">Last time, you first fertilized these after %1$d day.</item>
         <item quantity="other">Last time, you first fertilized these after %1$d days.</item>
     </plurals>
+    <plurals name="reminder_last_time_harvest_length">
+        <item quantity="one">Last time, you started harvesting these after %1$d day and picked for %2$s.</item>
+        <item quantity="other">Last time, you started harvesting these after %1$d days and picked for %2$s.</item>
+    </plurals>
     <plurals name="reminder_last_time_harvest">
         <item quantity="one">Last time, you started harvesting these after %1$d day.</item>
         <item quantity="other">Last time, you started harvesting these after %1$d days.</item>
@@ -583,6 +591,38 @@
     <string name="a11y_todo_next_month">Next month</string>
     <string name="a11y_todo_day_today">Today, %1$s</string>
     <string name="undo">Undo</string>
+
+    <!-- Harvest logging -->
+    <string name="harvest_log">Log harvest</string>
+    <string name="harvest_edit">Edit harvest</string>
+    <string name="harvest_when">When</string>
+    <string name="harvest_details">Details (optional)</string>
+    <string name="harvest_details_placeholder">e.g. a big bowl, a few split</string>
+    <string name="harvest_clear_note">The planting came out the same day. It will move to History.</string>
+    <string name="harvest_save_and_clear">Save and clear</string>
+    <string name="harvest_delete">Delete harvest</string>
+    <string name="harvest_delete_title">Delete this harvest?</string>
+    <string name="harvest_delete_body">The harvest from %1$s will be deleted.</string>
+    <string name="harvest_delete_body_only">This is your only harvest from %1$s. The planting will go back to growing.</string>
+    <string name="harvest_delete_keep">Keep harvest</string>
+    <string name="harvest_delete_confirm">Delete</string>
+    <string name="harvest_heading">Harvests</string>
+    <plurals name="harvest_show_all">
+        <item quantity="one">Show %1$d harvest</item>
+        <item quantity="other">Show all %1$d harvests</item>
+    </plurals>
+    <plurals name="harvest_weeks">
+        <item quantity="one">%1$d week</item>
+        <item quantity="other">%1$d weeks</item>
+    </plurals>
+    <string name="message_harvest_logged">Harvest logged.</string>
+    <string name="message_harvest_updated">Harvest updated.</string>
+    <string name="message_harvest_deleted">Harvest deleted.</string>
+    <string name="message_harvest_start_updated">Harvest start date updated.</string>
+    <string name="tray_last_harvest">Last harvest %1$s</string>
+    <string name="date_today_inline">today</string>
+    <string name="date_yesterday_inline">yesterday</string>
+    <string name="bed_planting_harvesting">%1$s, harvesting</string>
     <string name="reminder_message_done">%1$s marked done.</string>
     <string name="reminder_message_planted">%1$s planted.</string>
     <string name="reminder_message_harvest_started">Harvest started.</string>

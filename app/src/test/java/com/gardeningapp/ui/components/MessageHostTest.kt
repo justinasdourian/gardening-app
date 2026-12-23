@@ -97,6 +97,10 @@ class MessageHostTest {
         text(R.string.message_no_room_to_rotate) to "No room to rotate here.",
         text(R.string.message_crop_cleared, "Tomato") to "Tomato cleared.",
         text(R.string.message_crop_added, "Tomato") to "Tomato added.",
+        text(R.string.message_harvest_logged) to "Harvest logged.",
+        text(R.string.message_harvest_updated) to "Harvest updated.",
+        text(R.string.message_harvest_deleted) to "Harvest deleted.",
+        text(R.string.message_harvest_start_updated) to "Harvest start date updated.",
         text(R.string.error_areas_overlap) to
             "Plantings can’t overlap. Move it to open ground, or make it smaller.",
         text(R.string.error_add_bed_failed) to "Couldn’t add the bed. Check the name and try again.",

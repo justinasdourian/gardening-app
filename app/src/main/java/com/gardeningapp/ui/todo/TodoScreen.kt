@@ -29,6 +29,9 @@ import com.gardeningapp.R
 import com.gardeningapp.ui.components.Message
 import com.gardeningapp.ui.components.MessageHost
 import com.gardeningapp.ui.components.SettingsButton
+import com.gardeningapp.ui.harvests.HarvestCallbacks
+import com.gardeningapp.ui.harvests.HarvestOverlay
+import com.gardeningapp.ui.harvests.HarvestSheet
 import com.gardeningapp.ui.planting.PlantingCallbacks
 import com.gardeningapp.ui.planting.PlantingOverlay
 import com.gardeningapp.ui.planting.PlantingSheets
@@ -52,9 +55,11 @@ fun TodoScreen(
     onMessageDismiss: (Message) -> Unit = {},
     onUndo: (Message) -> Unit = {},
     onOpenSettings: () -> Unit = {},
+    harvestCallbacks: HarvestCallbacks = HarvestCallbacks.None,
 ) {
     // Only the sheet or screen on top shows the message.
-    val hasReminderSheet = state.reminderSheet != ReminderSheet.None
+    val hasHarvestSheet = state.harvestSheet != HarvestSheet.None
+    val hasReminderSheet = state.reminderSheet != ReminderSheet.None || hasHarvestSheet
     val isDetailsOpen = state.plantingOverlay is PlantingOverlay.Details
     val messageHost: @Composable (Boolean) -> Unit = { isOnTop ->
         MessageHost(state.message.takeIf { isOnTop }, state.today, onMessageDismiss, onUndo)
@@ -80,6 +85,8 @@ fun TodoScreen(
             reminderCallbacks = reminderCallbacks,
             message = { messageHost(!hasReminderSheet) },
             packetKeyBase = PACKET_KEY_BASE,
+            harvests = state.harvests,
+            harvestCallbacks = harvestCallbacks,
         )
         ReminderOverlay(
             sheet = state.reminderSheet,
@@ -88,6 +95,16 @@ fun TodoScreen(
             bedById = state::bedById,
             today = state.today,
             callbacks = reminderCallbacks,
+            message = { messageHost(!hasHarvestSheet) },
+        )
+        val harvestPlanting = (state.harvestSheet as? HarvestSheet.Open)?.let { state.plantingById(it.form.plantingId) }
+        HarvestOverlay(
+            sheet = state.harvestSheet,
+            planting = harvestPlanting,
+            bedName = harvestPlanting?.let { state.bedById(it.bedId) }?.name.orEmpty(),
+            harvests = harvestPlanting?.let { state.harvests[it.id] }.orEmpty(),
+            today = state.today,
+            callbacks = harvestCallbacks,
             message = { messageHost(true) },
         )
     }

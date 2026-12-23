@@ -13,7 +13,8 @@ internal class PlantingClearing(private val db: GardenDatabase) {
     /**
      * Records that the crop came out on [removedDate], keeping [notes] and the bed's name as it is now.
      *
-     * @throws IllegalArgumentException when the day is before planting or before a logged harvest.
+     * @throws IllegalArgumentException when the day is before planting, before a logged harvest or before the day she
+     * tapped Start harvest.
      * @throws IllegalStateException when the planting is planned or already cleared.
      */
     suspend fun clear(plantingId: Long, removedDate: LocalDate, notes: String?): GardenUndo {
@@ -23,6 +24,8 @@ internal class PlantingClearing(private val db: GardenDatabase) {
         require(removedDate >= existing.plantedDate) { "Removed date can't be before planted date" }
         val lastHarvest = db.harvestDao().lastDate(plantingId)
         require(lastHarvest == null || removedDate >= lastHarvest) { "Removed date can't be before a harvest" }
+        val started = existing.harvestStartedDate
+        require(started == null || removedDate >= started) { "Removed date can't be before the harvest started" }
         return remove(existing, existing.copy(removedDate = removedDate, notes = cleanNotes(notes)))
     }
 

@@ -1,10 +1,12 @@
 package com.gardeningapp.ui.todo
 
 import com.gardeningapp.data.Bed
+import com.gardeningapp.data.Harvest
 import com.gardeningapp.data.Planting
 import com.gardeningapp.data.SeedPacket
 import com.gardeningapp.ui.components.CalendarMark
 import com.gardeningapp.ui.components.Message
+import com.gardeningapp.ui.harvests.HarvestSheet
 import com.gardeningapp.ui.planting.PlantingOverlay
 import com.gardeningapp.ui.reminders.ReminderBook
 import com.gardeningapp.ui.reminders.ReminderSheet
@@ -40,6 +42,9 @@ data class TodoUiState(
     val reminderBook: ReminderBook = ReminderBook(),
     val plantingOverlay: PlantingOverlay = PlantingOverlay.None,
     val reminderSheet: ReminderSheet = ReminderSheet.None,
+    /** The logged harvests of plantings still in the ground, oldest first. */
+    val harvests: Map<Long, List<Harvest>> = emptyMap(),
+    val harvestSheet: HarvestSheet = HarvestSheet.None,
 ) {
     fun plantingById(id: Long): Planting? = plantings.firstOrNull { it.id == id }
 

@@ -7,6 +7,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import com.gardeningapp.data.LastTime
 import com.gardeningapp.data.Reminder
 import com.gardeningapp.data.ReminderSource
 import com.gardeningapp.data.ReminderType
@@ -52,7 +53,7 @@ class ReminderScreenTest {
                     onClearClick = {},
                     onNotesClick = {},
                     onDismiss = {},
-                    lastTimes = mapOf(ReminderType.Thin to 26),
+                    lastTimes = mapOf(ReminderType.Thin to LastTime(26)),
                     reminderCallbacks = ReminderCallbacks.None.copy(onOpen = { opened = it }),
                 )
             }
@@ -112,7 +113,7 @@ class ReminderScreenTest {
     @Test
     @Config(qualifiers = "w360dp-h640dp", fontScale = 2f)
     fun `Save stays on screen in the edit sheet at large text`() {
-        val form = EditReminderForm.editing(thin, garlic, today, lastTime = 26).withDue(today.plusDays(3))
+        val form = EditReminderForm.editing(thin, garlic, today, lastTime = LastTime(26)).withDue(today.plusDays(3))
         composeRule.setContent {
             GardenTheme { EditReminderSheet(form, "Garlic · Bed 2", ReminderCallbacks.None, message = {}) }
         }

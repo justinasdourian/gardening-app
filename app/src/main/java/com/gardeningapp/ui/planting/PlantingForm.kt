@@ -17,6 +17,8 @@ data class PlantingForm(
     /** Null when adding a planting to open ground, else the planting being edited. */
     val editingPlantingId: Long?,
     val plantedDate: LocalDate,
+    /** The latest planted date allowed: the first harvest she logged, or null for any day. */
+    val latestDate: LocalDate? = null,
     val cropName: String = "",
     val variety: String = "",
     /** Null until picked, and Save stays off until it is. A new crop starts with neither; a known one with its last. */

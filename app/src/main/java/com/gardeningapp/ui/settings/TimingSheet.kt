@@ -22,8 +22,8 @@ import com.gardeningapp.data.ReminderRepository
 import com.gardeningapp.data.ReminderType
 import com.gardeningapp.ui.components.DaysStepper
 import com.gardeningapp.ui.components.LabeledTextField
-import com.gardeningapp.ui.reminders.ReminderSheetFrame
-import com.gardeningapp.ui.reminders.SwitchRow
+import com.gardeningapp.ui.components.ReminderSheetFrame
+import com.gardeningapp.ui.components.SwitchRow
 import com.gardeningapp.ui.reminders.labelRes
 import com.gardeningapp.ui.theme.Spacing
 

@@ -29,20 +29,26 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.gardeningapp.R
+import com.gardeningapp.data.Harvest
+import com.gardeningapp.data.LastTime
 import com.gardeningapp.data.Planting
 import com.gardeningapp.data.ReminderType
 import com.gardeningapp.data.SeedPacket
 import com.gardeningapp.data.Sowing
 import com.gardeningapp.ui.components.CropIcon
 import com.gardeningapp.ui.components.GardenSheetProperties
+import com.gardeningapp.ui.components.HarvestBasket
 import com.gardeningapp.ui.components.Tag
 import com.gardeningapp.ui.components.TagKind
 import com.gardeningapp.ui.components.relativeDay
 import com.gardeningapp.ui.components.tidyMeasurement
 import com.gardeningapp.ui.components.toDisplayString
+import com.gardeningapp.ui.harvests.HarvestCallbacks
+import com.gardeningapp.ui.harvests.HarvestSection
 import com.gardeningapp.ui.reminders.ReminderCallbacks
 import com.gardeningapp.ui.reminders.ReminderList
 import com.gardeningapp.ui.reminders.ReminderRow
+import com.gardeningapp.ui.reminders.isHarvestNear
 import com.gardeningapp.ui.reminders.shortDate
 import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.theme.Spacing
@@ -68,9 +74,11 @@ fun PlantingDetailsSheet(
     onNotesClick: () -> Unit,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
-    lastTimes: Map<ReminderType, Int> = emptyMap(),
+    lastTimes: Map<ReminderType, LastTime> = emptyMap(),
     reminderCallbacks: ReminderCallbacks = ReminderCallbacks.None,
     message: @Composable () -> Unit = {},
+    harvests: List<Harvest> = emptyList(),
+    harvestCallbacks: HarvestCallbacks = HarvestCallbacks.None,
 ) {
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -85,8 +93,8 @@ fun PlantingDetailsSheet(
         properties = GardenSheetProperties,
     ) {
         Box {
-            val content = DetailsContent(planting, bedName, packet, reminders, lastTimes, today)
-            PlantingDetails(content, reminderCallbacks, onEditClick, onClearClick, onNotesClick)
+            val content = DetailsContent(planting, bedName, packet, reminders, lastTimes, today, harvests)
+            PlantingDetails(content, reminderCallbacks, onEditClick, onClearClick, onNotesClick, harvestCallbacks)
             Box(Modifier.align(Alignment.BottomCenter)) { message() }
         }
     }
@@ -98,8 +106,9 @@ private data class DetailsContent(
     val bedName: String,
     val packet: SeedPacket?,
     val reminders: List<ReminderRow>,
-    val lastTimes: Map<ReminderType, Int>,
+    val lastTimes: Map<ReminderType, LastTime>,
     val today: LocalDate,
+    val harvests: List<Harvest> = emptyList(),
 )
 
 @Composable
@@ -109,8 +118,9 @@ private fun PlantingDetails(
     onEditClick: () -> Unit,
     onClearClick: () -> Unit,
     onNotesClick: () -> Unit,
+    harvestCallbacks: HarvestCallbacks = HarvestCallbacks.None,
 ) {
-    val (planting, bedName, packet, reminders, lastTimes, today) = content
+    val (planting, bedName, packet, reminders, lastTimes, today, harvests) = content
     val isPlanned = planting.isPlanned
     Column(
         // Large text can make the sheet taller than the screen, and Clear and Edit sit at the bottom.
@@ -135,6 +145,15 @@ private fun PlantingDetails(
         }
         PlantingTags(planting, today, reminderCallbacks.onHarvestStartClick)
         PlantingSource(planting, bedName, packet, today)
+        if (isHarvestNear(planting, reminders, today)) {
+            HarvestSection(
+                plantingId = planting.id,
+                harvests = harvests,
+                today = today,
+                onLog = { harvestCallbacks.onLog(planting.id) },
+                onEdit = harvestCallbacks.onEdit,
+            )
+        }
         ReminderList(planting, reminders, lastTimes, today, reminderCallbacks)
         packet?.let { GrowingFacts(it) }
         NotesCard(notes = planting.notes, onClick = onNotesClick)
@@ -182,7 +201,7 @@ private fun PlantingTags(planting: Planting, today: LocalDate, onHarvestClick: (
 
 /**
  * Growing or being picked. A planned planting has none, since its date tag already says so. Tapping "Harvesting since"
- * corrects the day.
+ * corrects the day when she started the harvest herself.
  */
 @Composable
 private fun StateTag(planting: Planting, today: LocalDate, onHarvestClick: (plantingId: Long) -> Unit) {
@@ -193,7 +212,13 @@ private fun StateTag(planting: Planting, today: LocalDate, onHarvestClick: (plan
         started != null -> Tag(
             text = stringResource(R.string.tray_harvesting_since, shortDate(started, today)),
             kind = TagKind.Growing,
-            modifier = Modifier.clickable(role = Role.Button) { onHarvestClick(planting.id) },
+            // Only her own start day can be corrected here. A logged harvest is edited instead.
+            modifier = if (planting.ownHarvestStartDate == started) {
+                Modifier.clickable(role = Role.Button) { onHarvestClick(planting.id) }
+            } else {
+                Modifier
+            },
+            leading = { HarvestBasket() },
         )
 
         else -> Tag(stringResource(R.string.history_growing), TagKind.Growing)

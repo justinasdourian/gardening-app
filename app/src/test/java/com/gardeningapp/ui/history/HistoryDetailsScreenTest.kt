@@ -87,7 +87,7 @@ class HistoryDetailsScreenTest {
         composeRule.onNodeWithText("Growing for").assertIsDisplayed()
         composeRule.onNodeWithText("154 days").assertIsDisplayed()
         composeRule.onNodeWithText("Add notes").assertExists()
-        composeRule.onNodeWithText("Add details such as how much it gave", substring = true).assertExists()
+        composeRule.onNodeWithText("Add details such as when it peaked", substring = true).assertExists()
     }
 
     @Test

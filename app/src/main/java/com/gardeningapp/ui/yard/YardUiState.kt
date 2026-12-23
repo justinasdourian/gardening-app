@@ -1,9 +1,11 @@
 package com.gardeningapp.ui.yard
 
 import com.gardeningapp.data.Bed
+import com.gardeningapp.data.Harvest
 import com.gardeningapp.data.Planting
 import com.gardeningapp.data.SeedPacket
 import com.gardeningapp.ui.components.Message
+import com.gardeningapp.ui.harvests.HarvestSheet
 import com.gardeningapp.ui.planting.PlantingOverlay
 import com.gardeningapp.ui.reminders.ReminderBook
 import com.gardeningapp.ui.reminders.ReminderSheet
@@ -29,6 +31,10 @@ data class YardUiState(
     val reminderBook: ReminderBook = ReminderBook(),
     /** The reminder sheet or dialog on top of everything. */
     val reminderSheet: ReminderSheet = ReminderSheet.None,
+    /** The logged harvests of the plantings on the map, oldest first. */
+    val harvests: Map<Long, List<Harvest>> = emptyMap(),
+    /** The harvest sheet, on top of everything else. */
+    val harvestSheet: HarvestSheet = HarvestSheet.None,
     /** A planting was just saved and nothing is open over the map, so she may be asked about notifications. */
     val isAskDue: Boolean = false,
 ) {
@@ -39,7 +45,8 @@ data class YardUiState(
             plantingOverlay is PlantingOverlay.Clear ||
             plantingOverlay is PlantingOverlay.Notes ||
             reminderSheet is ReminderSheet.Add ||
-            reminderSheet is ReminderSheet.Edit
+            reminderSheet is ReminderSheet.Edit ||
+            harvestSheet != HarvestSheet.None
 
     /** The bed whose edit tray is open, if any. */
     val editingBed: Bed?

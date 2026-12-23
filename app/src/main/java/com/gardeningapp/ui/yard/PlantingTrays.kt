@@ -22,8 +22,11 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.gardeningapp.data.BedAreas
+import com.gardeningapp.ui.harvests.HarvestCallbacks
 import com.gardeningapp.ui.planting.form
 import com.gardeningapp.ui.reminders.ReminderCallbacks
+import com.gardeningapp.ui.reminders.isHarvestNear
+import com.gardeningapp.ui.reminders.plantingRows
 import com.gardeningapp.ui.reminders.trayReminder
 import com.gardeningapp.ui.theme.Spacing
 
@@ -42,6 +45,7 @@ internal fun BoxScope.PlantingTrays(
     reminderCallbacks: ReminderCallbacks,
     formTop: Float?,
     onHeightChange: (Dp) -> Unit,
+    harvestCallbacks: HarvestCallbacks = HarvestCallbacks.None,
 ) {
     val new = state.newPlanting
     val selected = state.selected
@@ -98,6 +102,13 @@ internal fun BoxScope.PlantingTrays(
             onClearClick = callbacks.onClearClick,
             onCloseClick = callbacks.onDeselect,
             modifier = modifier,
+            harvests = state.harvests[selected.id].orEmpty(),
+            isHarvestNear = isHarvestNear(
+                selected,
+                plantingRows(selected, state.reminderBook, state.today),
+                state.today,
+            ),
+            onLogHarvestClick = { harvestCallbacks.onLog(selected.id) },
         )
     }
 }

@@ -10,7 +10,7 @@ import kotlinx.coroutines.flow.map
 
 /**
  * The UI's entry point for reminders; her usual timing and list are in [settings]. Every write runs in one
- * transaction and returns what it changed, for [undo]. Invalid input throws [IllegalArgumentException], and an action
+ * transaction and returns what it changed, for [UndoRepository.undo]. Invalid input throws [IllegalArgumentException], and an action
  * a reminder can't take in its state throws [IllegalStateException].
  */
 class ReminderRepository(private val db: GardenDatabase) {
@@ -169,19 +169,35 @@ class ReminderRepository(private val db: GardenDatabase) {
     }
 
     /**
-     * How many days after planting she last did [type] (thinned, first fertilized or started harvesting) with the same
-     * crop, variety and sowing as [plantingId], or null if she never has.
+     * How long after planting she last did [type] (thinned, first fertilized or started harvesting) with the same crop,
+     * variety and sowing as [plantingId], or null if she never has. A planting from the same packet, or a packet of the
+     * same year, counts before any other.
      */
-    suspend fun lastTime(plantingId: Long, type: ReminderType): Int? = db.withTransaction {
+    suspend fun lastTime(plantingId: Long, type: ReminderType): LastTime? = db.withTransaction {
         val planting = requireNotNull(plantings.getById(plantingId)) { "No planting with id $plantingId" }
         val variety = CropNames.key(planting.variety.orEmpty())
-        plantings.getForCrop(planting.cropId)
+        val year = packetYear(planting)
+        val (sameSeed, others) = plantings.getForCrop(planting.cropId)
             .filter { it.id != plantingId && !it.isCanceled && it.sowing == planting.sowing }
             .filter { CropNames.key(it.variety.orEmpty()) == variety }
             .sortedWith(compareByDescending<PlantingEntity> { it.plantedDate }.thenByDescending { it.id })
-            // A planted date corrected to after the milestone would give a negative count.
-            .firstNotNullOfOrNull { other -> milestone(other, type)?.let { daysFrom(other, it) }?.takeIf { it >= 0 } }
+            .partition {
+                val isSamePacket = planting.seedPacketId != null && it.seedPacketId == planting.seedPacketId
+                isSamePacket || (year != null && packetYear(it) == year)
+            }
+        (sameSeed + others).firstNotNullOfOrNull { lastTimeOf(it, type) }
     }
+
+    private suspend fun lastTimeOf(planting: PlantingEntity, type: ReminderType): LastTime? {
+        val day = milestone(planting, type) ?: return null
+        // A planted date corrected to after the milestone would give a negative count.
+        val days = daysFrom(planting, day).takeIf { it >= 0 } ?: return null
+        val removed = planting.removedDate?.takeIf { type == ReminderType.Harvest && it > day }
+        return LastTime(days, removed?.let { ChronoUnit.DAYS.between(day, it).toInt() })
+    }
+
+    private suspend fun packetYear(planting: PlantingEntity): Int? =
+        planting.seedPacketId?.let { db.seedPacketDao().getById(it)?.year }
 
     private suspend fun milestone(planting: PlantingEntity, type: ReminderType): LocalDate? =
         if (type == ReminderType.Harvest) {

@@ -1,6 +1,7 @@
 package com.gardeningapp.ui.planting
 
 import androidx.annotation.StringRes
+import com.gardeningapp.data.LastTime
 import com.gardeningapp.data.ReminderType
 import com.gardeningapp.data.SeedAmount
 import com.gardeningapp.data.SeedPacket
@@ -10,8 +11,8 @@ import java.time.LocalDate
 sealed interface PlantingOverlay {
     data object None : PlantingOverlay
 
-    /** [lastTimes] is filled only right after planting: how many days Thin and the like took last time. */
-    data class Details(val plantingId: Long, val lastTimes: Map<ReminderType, Int> = emptyMap()) : PlantingOverlay
+    /** [lastTimes] is filled only right after planting: how long Thin and the like took last time. */
+    data class Details(val plantingId: Long, val lastTimes: Map<ReminderType, LastTime> = emptyMap()) : PlantingOverlay
 
     /** The full-screen notes editor for [plantingId]. */
     data class Notes(val plantingId: Long) : PlantingOverlay
@@ -32,6 +33,9 @@ sealed interface PlantingOverlay {
         val notes: String = "",
         /** The dialog was opened on a planned planting, so confirming cancels the plan rather than clearing it. */
         val isCancelingPlan: Boolean = false,
+        /** The earliest it can have come out: her Start harvest day or her last logged harvest, or null. */
+        val earliestDate: LocalDate? = null,
+        val hasHarvests: Boolean = false,
         @StringRes val errorRes: Int? = null,
         /** False when she asked from a To do line, so keeping the plan just closes. */
         val returnsToDetails: Boolean = true,

@@ -8,6 +8,7 @@ import com.gardeningapp.data.BedAreas
 import com.gardeningapp.data.CropNames
 import com.gardeningapp.data.CropSuggestion
 import com.gardeningapp.data.GardenRepository
+import com.gardeningapp.data.Harvest
 import com.gardeningapp.data.Planting
 import com.gardeningapp.data.ReminderRepository
 import com.gardeningapp.data.SeedAmount
@@ -38,6 +39,8 @@ class PlantingEditor(
     reminders: ReminderRepository,
     private val today: () -> LocalDate,
     private val plantingAt: (Long) -> Planting?,
+    /** The harvests logged for a planting still in the ground, oldest first. */
+    private val harvestsOf: (Long) -> List<Harvest>,
     /** A new planting was saved. */
     private val onPlanted: () -> Unit,
 ) {
@@ -109,6 +112,7 @@ class PlantingEditor(
                 sowing = planting.sowing,
                 isSowingTouched = true,
                 seedPacketId = planting.seedPacketId,
+                latestDate = planting.firstHarvestDate,
             ),
         )
         loadSuggestions()
@@ -206,12 +210,15 @@ class PlantingEditor(
         val today = today()
         val removalDate = defaultRemovalDate(planting, today)
         // Removal can't be future-dated, except a planned planting, which can only come out on its planned date.
+        val lastHarvest = harvestsOf(planting.id).lastOrNull()?.date
         overlay.value = PlantingOverlay.Clear(
             planting.id,
             removalDate,
             latestDate = removalDate,
             notes = planting.notes.orEmpty(),
             isCancelingPlan = planting.isPlanned,
+            earliestDate = listOfNotNull(planting.ownHarvestStartDate, lastHarvest).maxOrNull(),
+            hasHarvests = lastHarvest != null,
         )
     }
 

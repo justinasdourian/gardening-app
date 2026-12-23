@@ -2,6 +2,7 @@ package com.gardeningapp.ui.reminders
 
 import com.gardeningapp.R
 import com.gardeningapp.data.GardenUndo
+import com.gardeningapp.data.LastTime
 import com.gardeningapp.data.Planting
 import com.gardeningapp.data.Reminder
 import com.gardeningapp.data.ReminderRepository
@@ -174,7 +175,8 @@ class ReminderEditor(
 
     /** Asks which day harvesting started, to correct it or take it back. */
     fun showHarvestStart(plantingId: Long) {
-        val started = plantingAt(plantingId)?.harvestStartedDate ?: return
+        // Only her own start day can be corrected. A logged harvest is edited instead.
+        val started = plantingAt(plantingId)?.ownHarvestStartDate ?: return
         sheet.value =
             ReminderSheet.PickDay(plantingId, null, DayKind.HarvestStart, YearMonth.from(started), true)
     }
@@ -256,7 +258,7 @@ class ReminderEditor(
     }
 
     /** Looks up how long it took last time before showing the sheet. */
-    private fun openForm(planting: Planting, type: ReminderType, form: (lastTime: Int?) -> EditReminderForm) {
+    private fun openForm(planting: Planting, type: ReminderType, form: (lastTime: LastTime?) -> EditReminderForm) {
         val hasLastTime = type == ReminderType.Harvest || type == ReminderType.Thin || type == ReminderType.Fertilize
         scope.launch {
             val lastTime = if (hasLastTime) reminders.lastTime(planting.id, type) else null
@@ -289,8 +291,11 @@ class ReminderEditor(
     private fun setHarvestStart(plantingId: Long, day: LocalDate?) = attempt {
         val undo = reminders.setHarvestStarted(plantingId, day, today())
         dismiss()
-        val textRes = if (day == null) R.string.reminder_message_not_done else R.string.reminder_message_updated
-        message.value = Message(textRes, listOf(MessageArg.Text(R.string.reminder_type_harvest)), undo)
+        message.value = if (day == null) {
+            Message(R.string.reminder_message_not_done, listOf(MessageArg.Text(R.string.reminder_type_harvest)), undo)
+        } else {
+            Message(R.string.message_harvest_start_updated, undo = undo)
+        }
     }
 
     private fun doneMessage(reminder: Reminder, planting: Planting, undo: GardenUndo): Message = when (reminder.type) {

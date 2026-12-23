@@ -63,6 +63,9 @@ fun ClearSquareSheet(
     onConfirm: () -> Unit,
     onCancel: () -> Unit,
     modifier: Modifier = Modifier,
+    /** The earliest it can have come out after her harvest, or null for any day since planting. */
+    earliestDate: LocalDate? = null,
+    hasHarvests: Boolean = false,
 ) {
     ModalBottomSheet(
         onDismissRequest = onCancel,
@@ -88,6 +91,8 @@ fun ClearSquareSheet(
             onNotesLeave = onNotesLeave,
             onConfirm = onConfirm,
             onCancel = onCancel,
+            earliestDate = earliestDate,
+            hasHarvests = hasHarvests,
         )
     }
 }
@@ -105,6 +110,8 @@ private fun ClearSquareContent(
     onNotesLeave: () -> Unit,
     onConfirm: () -> Unit,
     onCancel: () -> Unit,
+    earliestDate: LocalDate? = null,
+    hasHarvests: Boolean = false,
 ) {
     Column(
         modifier = Modifier
@@ -112,15 +119,15 @@ private fun ClearSquareContent(
             .padding(start = Spacing.ExtraLarge, end = Spacing.ExtraLarge, bottom = Spacing.ExtraLarge),
         verticalArrangement = Arrangement.spacedBy(Spacing.Large),
     ) {
-        ClearHeading(planting.cropName)
+        ClearHeading(planting.cropName, hasHarvests)
         DateField(
             label = stringResource(R.string.clear_removal_date),
             date = removedDate,
             onDateChange = onRemovedDateChange,
             modifier = Modifier.fillMaxWidth(),
             hint = removalDateHint(planting.plantedDate, removedDate, today),
-            // The data layer rejects removal before planting, so don't offer those dates.
-            earliestDate = planting.plantedDate,
+            // The data layer rejects removal before planting or a harvest, so don't offer those dates.
+            earliestDate = earliestDate ?: planting.plantedDate,
             // A future removal would hide the crop from the map today, so only today or earlier.
             latestDate = latestDate,
         )
@@ -155,13 +162,16 @@ private fun ClearSquareContent(
 }
 
 @Composable
-private fun ClearHeading(cropName: String) {
+private fun ClearHeading(cropName: String, hasHarvests: Boolean) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.Large)) {
         CropIcon(cropName, isPlanned = false, size = CropIconSize)
         Column {
             Text(stringResource(R.string.clear_title), style = MaterialTheme.typography.headlineSmall)
             Text(
-                text = stringResource(R.string.clear_body, cropName.lowercase()),
+                text = stringResource(
+                    if (hasHarvests) R.string.clear_body_harvests else R.string.clear_body,
+                    cropName.lowercase(),
+                ),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
