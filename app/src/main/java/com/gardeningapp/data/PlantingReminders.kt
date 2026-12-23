@@ -1,6 +1,7 @@
 package com.gardeningapp.data
 
 import com.gardeningapp.data.entity.PlantingEntity
+import com.gardeningapp.data.entity.ReminderEntity
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 
@@ -26,6 +27,13 @@ internal class PlantingReminders(db: GardenDatabase) {
         shift(after.id, ChronoUnit.DAYS.between(before.plantedDate, after.plantedDate))
         dropOrAddTypes(before, after)
         if (before.seedPacketId != after.seedPacketId) followPacket(after)
+    }
+
+    /** A restored planting's packet may have new days. Returns the reminder rows that changed, as they were. */
+    suspend fun onRestored(planting: PlantingEntity): List<ReminderEntity> {
+        val before = reminders.getForPlanting(planting.id)
+        followPacket(planting)
+        return before - reminders.getForPlanting(planting.id).toSet()
     }
 
     /** Follows new days to maturity on [packetId], for every planting still in its bed. */

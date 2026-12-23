@@ -26,6 +26,7 @@ import java.util.concurrent.CountDownLatch
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -302,7 +303,9 @@ class YardPlantingTest : DatabaseTestBase() {
         viewModel.editor.confirmClear()
 
         val message = awaitState { it.message != null }.message
-        assertEquals(Message(R.string.message_crop_cleared, listOf("Garlic")), message)
+        assertEquals(R.string.message_crop_cleared, message?.textRes)
+        assertEquals(listOf("Garlic"), message?.args)
+        assertNotNull(message?.undo)
         assertNull(awaitState { it.plantings.isEmpty() && it.selected == null }.selected)
     }
 
@@ -554,7 +557,7 @@ class YardPlantingTest : DatabaseTestBase() {
         viewModel.mover.resize(id, BedArea(0, 0, 144, 96))
 
         val state = awaitState { it.message != null && it.plantingById(id)?.area == BedArea.foot(0, 0) }
-        assertEquals(Message(R.string.error_areas_overlap), state.message)
+        assertEquals(Message(R.string.message_areas_overlap), state.message)
     }
 
     @Test
@@ -595,7 +598,7 @@ class YardPlantingTest : DatabaseTestBase() {
         viewModel.mover.move(id, bedId, BedArea.foot(0, 1))
 
         val state = awaitState { it.message != null && it.plantingById(id)?.area == BedArea.foot(0, 0) }
-        assertEquals(Message(R.string.error_areas_overlap), state.message)
+        assertEquals(Message(R.string.message_areas_overlap), state.message)
     }
 
     @Test

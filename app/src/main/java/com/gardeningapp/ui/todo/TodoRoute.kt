@@ -55,7 +55,7 @@ fun TodoRoute(
         sheetCallbacks = sheetCallbacks,
         reminderCallbacks = reminderCallbacks,
         onMessageDismiss = viewModel.reminders::dismissMessage,
-        onUndo = viewModel.reminders::undo,
+        onUndo = viewModel::undo,
         modifier = modifier,
         onOpenSettings = onOpenSettings,
     )

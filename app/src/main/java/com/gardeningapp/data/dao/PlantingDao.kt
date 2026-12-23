@@ -6,13 +6,23 @@ import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Update
 import com.gardeningapp.data.entity.PlantingEntity
+import java.time.LocalDate
 import kotlinx.coroutines.flow.Flow
 
 /** A planting with its crop's display name and the bed name History shows for it. */
-data class PlantingWithBedName(@Embedded val planting: PlantingEntity, val cropName: String, val bedName: String)
+data class PlantingWithBedName(
+    @Embedded val planting: PlantingEntity,
+    val cropName: String,
+    val bedName: String,
+    val firstHarvestDate: LocalDate?,
+)
 
-/** A planting joined with its crop's display name. */
-data class PlantingWithCropName(@Embedded val planting: PlantingEntity, val cropName: String)
+/** A planting joined with its crop's display name and the day of its first logged harvest. */
+data class PlantingWithCropName(
+    @Embedded val planting: PlantingEntity,
+    val cropName: String,
+    val firstHarvestDate: LocalDate?,
+)
 
 @Dao
 interface PlantingDao {
@@ -27,7 +37,9 @@ interface PlantingDao {
 
     @Query(
         """
-        SELECT plantings.*, crops.name AS cropName FROM plantings
+        SELECT plantings.*, crops.name AS cropName,
+            (SELECT MIN(date) FROM harvests WHERE plantingId = plantings.id) AS firstHarvestDate
+        FROM plantings
         JOIN crops ON crops.id = plantings.cropId
         WHERE plantings.id = :id
         """,
@@ -37,7 +49,9 @@ interface PlantingDao {
     /** Everything currently in the ground (planned plantings included). */
     @Query(
         """
-        SELECT plantings.*, crops.name AS cropName FROM plantings
+        SELECT plantings.*, crops.name AS cropName,
+            (SELECT MIN(date) FROM harvests WHERE plantingId = plantings.id) AS firstHarvestDate
+        FROM plantings
         JOIN crops ON crops.id = plantings.cropId
         WHERE plantings.bedId = :bedId AND plantings.removedDate IS NULL
         ORDER BY plantings.areaTop, plantings.areaLeft, plantings.id
@@ -48,7 +62,9 @@ interface PlantingDao {
     /** Active plantings in every bed that is still on the map, in one query. */
     @Query(
         """
-        SELECT plantings.*, crops.name AS cropName FROM plantings
+        SELECT plantings.*, crops.name AS cropName,
+            (SELECT MIN(date) FROM harvests WHERE plantingId = plantings.id) AS firstHarvestDate
+        FROM plantings
         JOIN crops ON crops.id = plantings.cropId
         JOIN beds ON beds.id = plantings.bedId
         WHERE plantings.removedDate IS NULL AND beds.archivedDate IS NULL
@@ -86,7 +102,8 @@ interface PlantingDao {
      */
     @Query(
         """
-        SELECT plantings.*, crops.name AS cropName, COALESCE(plantings.clearedBedName, beds.name) AS bedName
+        SELECT plantings.*, crops.name AS cropName, COALESCE(plantings.clearedBedName, beds.name) AS bedName,
+            (SELECT MIN(date) FROM harvests WHERE plantingId = plantings.id) AS firstHarvestDate
         FROM plantings
         JOIN crops ON crops.id = plantings.cropId
         JOIN beds ON beds.id = plantings.bedId
@@ -107,7 +124,8 @@ interface PlantingDao {
     /** One planting for the details screen, whatever its bed's state. Canceled plantings are not History. */
     @Query(
         """
-        SELECT plantings.*, crops.name AS cropName, COALESCE(plantings.clearedBedName, beds.name) AS bedName
+        SELECT plantings.*, crops.name AS cropName, COALESCE(plantings.clearedBedName, beds.name) AS bedName,
+            (SELECT MIN(date) FROM harvests WHERE plantingId = plantings.id) AS firstHarvestDate
         FROM plantings
         JOIN crops ON crops.id = plantings.cropId
         JOIN beds ON beds.id = plantings.bedId

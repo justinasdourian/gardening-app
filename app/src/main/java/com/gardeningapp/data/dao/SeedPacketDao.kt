@@ -57,7 +57,8 @@ interface SeedPacketDao {
     /** Plantings that came from the packet and went in the ground; planned and canceled ones don't count. */
     @Query(
         """
-        SELECT plantings.*, crops.name AS cropName, COALESCE(plantings.clearedBedName, beds.name) AS bedName
+        SELECT plantings.*, crops.name AS cropName, COALESCE(plantings.clearedBedName, beds.name) AS bedName,
+            (SELECT MIN(date) FROM harvests WHERE plantingId = plantings.id) AS firstHarvestDate
         FROM plantings
         JOIN crops ON crops.id = plantings.cropId
         JOIN beds ON beds.id = plantings.bedId

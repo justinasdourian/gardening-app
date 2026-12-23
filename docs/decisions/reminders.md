@@ -22,7 +22,7 @@ Harvest dates, reminders and notifications. Newest first. The design is in the [
 
 ## 2026-12-22: Planting tray and reminder sheets
 
-- **Undo restores only the planting fields the action changed**, and refuses once the planting has been cleared. Rejected: writing back the old row, which could bring a cleared crop back.
+- **Undo restores only the planting fields the action changed**, and refuses once the planting has been cleared. Rejected: writing back the old row, which could bring a cleared crop back. Revised 2026-12-22 for [harvest logging](harvests.md): a clear's own Undo, and "Undo clear", can bring a planting back, when it is still cleared and its ground is open. Every other Undo still refuses.
 - **A repeat never comes back overdue** after being marked done late or switched on: it counts on to today or later.
 - **One message, on whatever is on top.** A sheet hides the screen behind it, so the open sheet shows the message. Rejected: one window-level host, which Compose doesn't offer over a modal sheet.
 - **One reminder sheet at a time**, held by `ReminderEditor` and shared with To do later. Planting sheets sit under it.

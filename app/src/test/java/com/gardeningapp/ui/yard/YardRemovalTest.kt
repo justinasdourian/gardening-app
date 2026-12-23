@@ -105,7 +105,7 @@ class YardRemovalTest : DatabaseTestBase() {
         viewModel.confirmRemoving()
 
         val state = awaitState { it.beds.isEmpty() && it.message != null }
-        assertEquals(Message(R.string.message_bed_archived, listOf("Bed 1")), state.message)
+        assertEquals(Message(R.string.message_bed_removed, listOf("Bed 1")), state.message)
     }
 
     @Test

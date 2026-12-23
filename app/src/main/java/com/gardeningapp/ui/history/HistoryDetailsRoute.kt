@@ -55,6 +55,10 @@ fun HistoryDetailsRoute(
         onOpenPacket = { state.seedPacket?.let { onOpenPacket(it.id) } },
         onRenameCrop = { renaming = Renaming.Crop }.takeIf { state.canRenameCrop },
         onRenameVariety = { renaming = Renaming.Variety }.takeIf { state.canRenameVariety },
+        onUndoClear = viewModel::undoClear.takeIf { state.canUndoClear },
+        message = state.message,
+        onMessageDismiss = viewModel::dismissMessage,
+        onUndo = viewModel::undo,
     )
     if (isEditingNotes) {
         NotesEditorRoute(plantingId = plantingId, onClose = { isEditingNotes = false })

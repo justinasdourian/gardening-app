@@ -6,13 +6,20 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.gardeningapp.GardenApplication
+import com.gardeningapp.R
+import com.gardeningapp.data.AreaOverlapException
+import com.gardeningapp.data.BedAreas
 import com.gardeningapp.data.CropDetails
 import com.gardeningapp.data.CropNameTakenException
 import com.gardeningapp.data.GardenRepository
 import com.gardeningapp.data.HistoryEntry
+import com.gardeningapp.data.Planting
 import com.gardeningapp.data.SeedPacket
 import com.gardeningapp.data.SeedRepository
 import com.gardeningapp.data.VarietyNameTakenException
+import com.gardeningapp.ui.components.Message
+import com.gardeningapp.ui.components.MessageUndo
+import com.gardeningapp.ui.planting.displayName
 import java.time.Clock
 import java.time.LocalDate
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -29,19 +36,33 @@ import kotlinx.coroutines.launch
 /** Follows one planting, so notes saved in the editor or a rename show up on its details at once. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class HistoryDetailsViewModel(
-    repository: GardenRepository,
+    private val repository: GardenRepository,
     private val seeds: SeedRepository,
     private val plantingId: Long,
     private val clock: Clock,
 ) : ViewModel() {
     private val crops = repository.crops
     private val today = MutableStateFlow(LocalDate.now(clock))
+    private val message = MutableStateFlow<Message?>(null)
+    private val messageUndo = MessageUndo(repository.undos, viewModelScope, message)
+
+    /** Whether its ground is free to put it back on: the bed is on the map and nothing growing or planned overlaps. */
+    private val openGround: Flow<(Planting) -> Boolean> =
+        combine(repository.observeYard(), repository.observeYardPlantings()) { beds, active ->
+            { planting: Planting ->
+                beds.any { it.id == planting.bedId } &&
+                    active.none { it.bedId == planting.bedId && BedAreas.overlaps(it.area, planting.area) }
+            }
+        }
 
     // A view model stays around per planting opened, so it stops reading once its details are closed.
     val uiState: StateFlow<HistoryDetailsUiState> = combine(
         repository.observeHistoryEntry(plantingId).flatMapLatest { entry -> withNames(entry) },
+        openGround,
         today,
-    ) { loaded, today ->
+        message,
+    ) { loaded, isOpen, today, message ->
+        val planting = loaded.entry?.planting
         HistoryDetailsUiState(
             today = today,
             isLoaded = true,
@@ -49,6 +70,8 @@ class HistoryDetailsViewModel(
             seedPacket = loaded.seedPacket,
             crop = loaded.crop,
             cropNames = loaded.cropNames,
+            canUndoClear = planting != null && !planting.isActive && isOpen(planting),
+            message = message,
         )
     }.stateIn(
         viewModelScope,
@@ -59,6 +82,29 @@ class HistoryDetailsViewModel(
     /** Re-reads the date, so a growing planting's days stay right past midnight. */
     fun refreshToday() {
         today.value = LocalDate.now(clock)
+    }
+
+    /** Puts the cleared planting back on its ground. */
+    fun undoClear() {
+        val planting = uiState.value.entry?.planting ?: return
+        val name = listOf(planting.displayName)
+        viewModelScope.launch {
+            try {
+                val undo = repository.undoClear(plantingId)
+                message.value = Message(R.string.message_clear_undone, name, undo)
+            } catch (_: AreaOverlapException) {
+                // Something claimed the ground since the button was drawn.
+                message.value = Message(R.string.reminder_message_undo_failed, name)
+            } catch (_: IllegalStateException) {
+                message.value = Message(R.string.reminder_message_save_failed)
+            }
+        }
+    }
+
+    fun undo(shown: Message) = messageUndo.undo(shown)
+
+    fun dismissMessage(shown: Message) {
+        message.compareAndSet(shown, null)
     }
 
     /** Renames the planting's crop everywhere. A name another crop took meanwhile changes nothing. */

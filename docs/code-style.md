@@ -41,7 +41,9 @@ One name per concept, used the same way from the database to the UI. A new conce
 | Round | One occurrence of a repeating reminder. An unmarked round gives way to the next. |
 | Usual timing | Her default days for a built-in reminder type, used for new plantings. |
 | Dismissed | Taken out of To do by Clear reminders, without being marked done. |
-| Harvesting | A planting she has started picking from, since `harvestStartedDate`. |
+| Harvesting | A planting she has started picking from, by logging a harvest or tapping Start harvest. |
+| Harvest | One logged picking: a day and optional details. |
+| Harvested | A cleared planting's harvest, from its start to the day it came out. |
 
 ## Naming
 
@@ -52,7 +54,7 @@ One name per concept, used the same way from the database to the UI. A new conce
 
 ## Structure
 
-- `data/` holds Room entities, DAOs, the database and the repositories (`GardenRepository`, `SeedRepository`, `CropRepository`). The UI uses the repositories, the models in `Models.kt` and the package's pure helpers (such as `CropNames`) only, never entities or DAOs.
+- `data/` holds Room entities, DAOs, the database and the repositories (`GardenRepository`, `SeedRepository`, `CropRepository`, `HarvestRepository`, `UndoRepository`). The UI uses the repositories, the models in `Models.kt` and the package's pure helpers (such as `CropNames`) only, never entities or DAOs.
 - `ui/app/` holds the app shell: the tab bar and which tab is showing.
 - `ui/<feature>/` has one package per feature. Each feature has:
   - `<Feature>Route`, the only composable that touches the view model.

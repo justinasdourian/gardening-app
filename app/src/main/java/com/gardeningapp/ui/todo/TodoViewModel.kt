@@ -12,6 +12,7 @@ import com.gardeningapp.data.ReminderSchedule
 import com.gardeningapp.data.SeedRepository
 import com.gardeningapp.ui.components.CalendarMark
 import com.gardeningapp.ui.components.Message
+import com.gardeningapp.ui.components.MessageUndo
 import com.gardeningapp.ui.planting.PlantingEditor
 import com.gardeningapp.ui.planting.PlantingOverlay
 import com.gardeningapp.ui.planting.displayName
@@ -45,6 +46,7 @@ class TodoViewModel(
     private val message = MutableStateFlow<Message?>(null)
     private val plantingOverlay = MutableStateFlow<PlantingOverlay>(PlantingOverlay.None)
     private val reminderSheet = MutableStateFlow<ReminderSheet>(ReminderSheet.None)
+    private val messageUndo = MessageUndo(reminderRepository.undos, viewModelScope, message)
 
     /** The planting sheets, opened from a line. */
     val editor = PlantingEditor(
@@ -135,6 +137,8 @@ class TodoViewModel(
     }
 
     fun cancelPlan(plantingId: Long) = editor.startCancelingPlan(plantingId, returnsToDetails = false)
+
+    fun undo(shown: Message) = messageUndo.undo(shown)
 
     private fun TodoUiState.listed(selection: Selection): TodoUiState {
         val bedNames = beds.associate { it.id to it.name }

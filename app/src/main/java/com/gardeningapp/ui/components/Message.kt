@@ -2,7 +2,7 @@ package com.gardeningapp.ui.components
 
 import androidx.annotation.PluralsRes
 import androidx.annotation.StringRes
-import com.gardeningapp.data.ReminderUndo
+import com.gardeningapp.data.GardenUndo
 import java.time.LocalDate
 
 /**
@@ -14,7 +14,7 @@ import java.time.LocalDate
 data class Message(
     @StringRes val textRes: Int = 0,
     val args: List<Any> = emptyList(),
-    val undo: ReminderUndo? = null,
+    val undo: GardenUndo? = null,
     @PluralsRes val pluralsRes: Int = 0,
     val quantity: Int = 0,
 )

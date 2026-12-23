@@ -126,7 +126,7 @@ class ReminderRepositoryTest : DatabaseTestBase() {
         val thin = one(id, ReminderType.Thin)
 
         val undo = reminders.markDone(listOf(one(id, ReminderType.Plant).id), today, today)
-        reminders.undo(undo)
+        reminders.undos.undo(undo)
 
         assertTrue(checkNotNull(garden.getPlanting(id)).isPlanned)
         assertEquals(today.plusDays(3), garden.getPlanting(id)?.plantedDate)
@@ -174,7 +174,7 @@ class ReminderRepositoryTest : DatabaseTestBase() {
 
         val undo = reminders.delete(thin.id)
         assertNull(of(id)[ReminderType.Thin])
-        reminders.undo(undo)
+        reminders.undos.undo(undo)
 
         assertEquals(thin, one(id, ReminderType.Thin))
     }
@@ -267,7 +267,7 @@ class ReminderRepositoryTest : DatabaseTestBase() {
 
         val undo = reminders.settings.deleteSaved(saved.id)
         assertNull(one(id, ReminderType.Custom).savedReminderId)
-        reminders.undo(undo)
+        reminders.undos.undo(undo)
 
         assertEquals(saved.id, one(id, ReminderType.Custom).savedReminderId)
     }
@@ -285,26 +285,15 @@ class ReminderRepositoryTest : DatabaseTestBase() {
     }
 
     @Test
-    fun `switching a type off counts what it hides, and Undo restores what she added herself`() = runTest {
+    fun `switching a type off hides it, and Undo restores what she added herself`() = runTest {
         val id = plant(planted = today.minusDays(2))
         reminders.add(id, ReminderType.Fertilize, ReminderDraft(today.plusDays(5)))
 
         val off = reminders.settings.setOn(ReminderType.Fertilize, false, today)
-        assertEquals(1, off.count)
         assertEquals(false, one(id, ReminderType.Fertilize).isKept)
-        reminders.undo(off.undo)
+        reminders.undos.undo(off)
 
         assertTrue(one(id, ReminderType.Fertilize).isKept)
-    }
-
-    @Test
-    fun `turning fertilize on counts the reminders that join To do`() = runTest {
-        plant(planted = today.minusDays(2))
-        plant(row = 1, planted = today.minusDays(2))
-
-        val on = reminders.settings.setOn(ReminderType.Fertilize, true, today)
-
-        assertEquals(2, on.count)
     }
 
     @Test
@@ -329,7 +318,7 @@ class ReminderRepositoryTest : DatabaseTestBase() {
         assertEquals(today.plusDays(12), one(id, ReminderType.Fertilize).dueDate)
         assertTrue(one(id, ReminderType.Thin).isDismissed)
         assertNull(one(id, ReminderType.Thin).lastDoneDate)
-        reminders.undo(undo)
+        reminders.undos.undo(undo)
         assertEquals(false, one(id, ReminderType.Thin).isDismissed)
     }
 
@@ -349,7 +338,7 @@ class ReminderRepositoryTest : DatabaseTestBase() {
 
         val undo = garden.cancelPlan(id)
         assertTrue(of(id).isEmpty())
-        reminders.undo(undo)
+        reminders.undos.undo(undo)
 
         assertNull(garden.getPlanting(id)?.removedDate)
         assertEquals(false, garden.getPlanting(id)?.isCanceled)
@@ -362,7 +351,7 @@ class ReminderRepositoryTest : DatabaseTestBase() {
         val undo = garden.cancelPlan(id)
         plant()
 
-        assertFailsWith<AreaOverlapException> { reminders.undo(undo) }
+        assertFailsWith<AreaOverlapException> { reminders.undos.undo(undo) }
         assertTrue(checkNotNull(garden.getPlanting(id)).isCanceled)
     }
 

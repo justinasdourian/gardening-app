@@ -18,7 +18,8 @@ import java.time.LocalDate
  * [Sowing.Planted]. Overlap between active plantings is the repository's rule, not an index's.
  *
  * [isPlanned] is true until she marks a plan planted, whatever [plantedDate] says. [harvestStartedDate] is the day
- * she started picking, and [isNotifying] is false when she turned this planting's notifications off.
+ * she tapped Start harvest (logged harvests can start it earlier, see [HarvestEntity]), and [isNotifying] is false when
+ * she turned this planting's notifications off.
  *
  * [notes] is the gardener's free text, null when empty. [isCanceled] marks a planned planting cleared before it
  * went in the ground. [clearedBedName] is the bed's name when the planting was cleared. The last two are only

@@ -2,6 +2,16 @@
 
 Logging harvests, clearing and undoing a clear. Newest first. Other areas: [decisions index](README.md).
 
+## 2026-12-22: Harvest logging data
+
+From the [tech spec](../in-progress/harvest-logging/tech-spec.md).
+
+- **The harvest start is worked out** as the earlier of her first logged harvest and her own Start harvest day, which stays in `plantings.harvestStartedDate`. Rejected: storing the combined date, because two copies can drift and Undo would have to restore both.
+- **A `harvests` table**, one row per picking. Rejected: a dated list in notes or a JSON column, because edits, dates and later parsing need rows.
+- **A deleted harvest's row is deleted**, not flagged. Nothing else refers to it, and Undo holds it.
+- **Clearing, canceling and restoring live in one internal class**, `PlantingClearing`. Rejected: growing `GardenRepository`, since log-and-clear needs the same code in its transaction.
+- **Undo has its own `UndoRepository`**, since it now spans plantings, harvests and reminders. `GardenRepository` and `ReminderRepository` each expose it as `undos`, which keeps their callers' constructors as they were.
+
 ## 2026-12-22: Harvest logging design
 
 Justin approved the [harvest logging design](../in-progress/harvest-logging/design/Main.dc.html) ([canvas](https://claude.ai/artifact/8oV8YKVdFy8ekbBiSviqXE)) on 2026-12-22.

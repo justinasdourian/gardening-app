@@ -181,24 +181,13 @@ fun SeedsRoute(
 }
 
 @Composable
-private fun savedPacketMessage(saved: SavedPacket): String = when {
-    saved.isRenamedEverywhere -> stringResource(R.string.packet_renamed_everywhere, saved.name)
-
-    saved.isScanningAnother && saved.year != null ->
-        stringResource(R.string.packet_saved_year_scan_next, saved.name, saved.year.toString())
-
-    saved.isScanningAnother -> stringResource(R.string.packet_saved_scan_next, saved.name)
-
-    saved.isEdit && saved.year != null -> stringResource(R.string.packet_saved_year, saved.name, saved.year.toString())
-
-    saved.isEdit -> stringResource(R.string.packet_saved, saved.name)
-
-    saved.isAddingAnother && saved.year != null ->
-        stringResource(R.string.packet_saved_year_add_next, saved.name, saved.year.toString())
-
-    saved.isAddingAnother -> stringResource(R.string.packet_saved_add_next, saved.name)
-
-    saved.year == null -> stringResource(R.string.packet_added, saved.name)
-
-    else -> stringResource(R.string.packet_added_year, saved.name, saved.year.toString())
+private fun savedPacketMessage(saved: SavedPacket): String {
+    val isSaved = saved.isScanningAnother || saved.isEdit || saved.isAddingAnother
+    return when {
+        saved.isRenamedEverywhere -> stringResource(R.string.packet_renamed_everywhere, saved.name)
+        isSaved && saved.year != null -> stringResource(R.string.packet_saved_year, saved.name, saved.year.toString())
+        isSaved -> stringResource(R.string.packet_saved, saved.name)
+        saved.year == null -> stringResource(R.string.packet_added, saved.name)
+        else -> stringResource(R.string.packet_added_year, saved.name, saved.year.toString())
+    }
 }
