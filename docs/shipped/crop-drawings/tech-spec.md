@@ -35,7 +35,7 @@ The lists are mine, so they show the direction and not a real-world error rate. 
 
 ## Planned crops
 
-Today’s code strokes every shape as a dashed outline and hides nothing, so flowers with many petals turn into dark tangles. The new code fills each piece with the soil color before stroking it, so front pieces cover the lines behind them, and caps line width at 2. It still looks unfilled. I compared both in a browser on 18 crops at four icon sizes. The tangles clear up. Lantana and alyssum are still the densest at 18 to 24 dp, so they go on the phone check.
+Today’s code strokes every shape as a dashed outline and hides nothing, so flowers with many petals turn into dark tangles. The new code fills each piece of a filled shape with the soil color before stroking it (open lines are only stroked, so they hide nothing), so front pieces cover the lines behind them, and caps line width at 2. It still looks unfilled. I compared both in a browser on 18 crops at four icon sizes. The tangles clear up. Lantana and alyssum are still the densest at 18 to 24 dp, so they go on the phone check.
 
 ## Engineering decisions
 

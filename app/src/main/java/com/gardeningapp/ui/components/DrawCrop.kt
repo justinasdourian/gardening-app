@@ -21,7 +21,7 @@ private val SealInnerStroke by lazy { cropStroke(SEAL_INNER_LINE) }
 
 /**
  * Draws [art] into the square of side [size] pixels at [topLeft]. A planned crop is a dashed Ink sketch with no
- * color: each shape is filled with [soil], the ground it stands on, so it hides the lines behind it, and there are
+ * color: each filled shape is filled with [soil], the ground it stands on, so it hides the lines behind it, and there are
  * no highlights or color patches. [showDetail] is false for icons too small for inner lines and highlights.
  */
 fun DrawScope.drawCrop(
@@ -48,7 +48,8 @@ fun DrawScope.drawCrop(
 private fun DrawScope.drawPlanned(layer: CropLayer, soil: Color) {
     if (layer.role == CropLayerRole.Highlight || !layer.hasLine) return
     for (piece in layer.pieces) {
-        drawPath(piece, soil)
+        // Filling an open line would close it into a patch that hides what is under it.
+        if (layer.fill != null) drawPath(piece, soil)
         drawPath(piece, CropPalette.Line, style = layer.plannedStroke)
     }
 }

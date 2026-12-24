@@ -55,6 +55,17 @@ class DrawCropTest {
     }
 
     @Test
+    fun `a planned open curve doesn't hide the shape under it`() {
+        val square = CropLayer("M14 14L34 14L34 34L14 34z", green, CropPalette.Line, 1f, CropLayerRole.Body)
+        // Closed up, this would cover the square's left edge.
+        val curve = CropLayer("M4 4L24 24L4 44", null, CropPalette.Line, 1f, CropLayerRole.Body)
+
+        val pixels = draw(art(square, curve), size = 48 * SCALE, isPlanned = true)
+
+        assertTrue((18 * SCALE..30 * SCALE).any { pixels[14 * SCALE, it].toArgb() == CropPalette.Line.toArgb() })
+    }
+
+    @Test
     fun `a patch of color has no outline, and a planned crop leaves it out`() {
         val patch = CropLayer("M14 14L34 14L34 34L14 34z", green, CropPalette.Line, 0.01f, CropLayerRole.Body)
 
