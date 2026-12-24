@@ -25,7 +25,7 @@ Every PR files its own docs; the organizer only runs on the triggers in its file
 ## Working here
 
 - **The repo is public: keep personal info out** (Justin, 2026-12-07). Commits, code, docs and PR bodies never contain a local path or Windows username (write `<repo>` or `C:\Users\<user>`), IP addresses, device serials or other personal details. Justin's own commit email is fine. Check `git diff --cached` for these before each commit.
-- Before pushing, run the local check from the repo root. Don't use CI for trial and error:
+- Before pushing, run the local check from the repo root. Don't use CI for trial and error. The iPhone job (`.github/workflows/ios.yml`) is the exception, since the Lenovo can't run a simulator (Justin, 2026-12-24):
 
   ```
   powershell -NoProfile -ExecutionPolicy Bypass -File scripts/check.ps1

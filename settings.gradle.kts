@@ -15,3 +15,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "gardening-app"
 include(":app")
+include(":shared")

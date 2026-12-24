@@ -8,7 +8,7 @@ Ideas that are out of scope for now. Nothing here is committed. Roughly ordered 
 - **Crop rotation.** History of what grew in each square, and suggestions for what to plant next.
 - **Interplanting.** More than one crop in the same part of a bed, such as radishes between carrots or lettuce under tomatoes, with planting areas that overlap. Important for the future. Planting areas launch without overlap (decided 2026-12-16).
 - **Household sharing.** Several phones editing the same garden, which needs sync and probably accounts. Not now (decided 2026-12-04): one phone holds the garden.
-- **iOS.** Not planned. Everyone using the app is on Android.
+- **iOS.** Spec approved 2026-12-24. The build starts after the harvest basket.
 - **Cloud database and sync.** A hosted database (e.g. Supabase) instead of phone-only storage. Needed for household sharing. V1 uses Android Auto Backup instead (decided 2026-12-04).
 - **Succession planning.** Plan the next crop for part of a bed while the current one is still in the ground. Important for the planning theme. Planting areas keep the rule that a planned crop needs empty space (decided 2026-12-16).
 - **Describe a planting in words.** Type or say something like “two rows of Nantes carrots, sown thick, left side” and have Gemini Nano fill in the planting for review. Next step on top of planting areas, whose data model and form leave room for it (decided 2026-12-18).
@@ -42,3 +42,5 @@ Ideas that are out of scope for now. Nothing here is committed. Roughly ordered 
 - **Amounts from harvest descriptions.** Read counts or weights out of what she writes about a harvest, with an LLM. Harvest logging launches with free text only, so we can see how people write them first (decided 2026-12-22).
 - **"Date to clear" reminder.** A reminder she sets to clear a planting and make room for what goes in next. Waits for USDA zone support, like any nudge to clear (decided 2026-12-22).
 - **Planted date looks like an error.** User feedback on the planted crop card: a red pill of “planted X days ago” looks like I did something wrong.
+- **Draw the crops people add.** Once the app is online, keep track of the crops users add that have no drawing, and draw them. Until then they show a letter (added 2026-12-24).
+- **Move a garden between Android and iPhone.** Take beds, plantings, seeds and history along when switching phones. The first iPhone version starts with an empty garden (decided 2026-12-24).

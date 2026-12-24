@@ -35,7 +35,9 @@ jobs:
         # local builds are unaffected. setup-gradle persists both between runs.
         run: >
           ./gradlew --continue --build-cache --configuration-cache --configuration-cache-problems=warn
-          spotlessCheck assembleDebug lintDebug testDebugUnitTest
+          spotlessCheck assembleDebug lintDebug testDebugUnitTest :shared:testAndroidHostTest
+          :shared:compileKotlinIosArm64 :shared:compileTestKotlinIosArm64
+          :shared:compileKotlinIosSimulatorArm64 :shared:compileTestKotlinIosSimulatorArm64
       - name: Check Room schemas are committed
         if: always()
         # Room exports each schema version to app/schemas during the build. Migrations and
@@ -53,6 +55,7 @@ jobs:
           name: test-reports
           path: |
             app/build/reports/tests/
+            shared/build/reports/tests/
             app/build/reports/lint-results-debug.html
       - uses: actions/upload-artifact@v4
         with:

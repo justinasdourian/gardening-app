@@ -82,4 +82,4 @@ A bed's size was renamed from `widthSquares`/`lengthSquares` to `rowCount`/`colu
 
 ## 2026-12-05: Native Android in Kotlin, no cross-platform
 
-This is a personal app and everyone using it is on Android. iOS might come up months or years from now, and if it does we'll deal with it then. Kotlin + Jetpack Compose is the standard Android stack and avoids the overhead of a cross-platform framework.
+This is a personal app and everyone using it is on Android. Replaced 2026-12-24: see [iOS decisions](ios.md). Kotlin + Jetpack Compose is the standard Android stack and avoids the overhead of a cross-platform framework.
