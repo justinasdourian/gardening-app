@@ -2,6 +2,10 @@
 
 Newest first. The designer records each approved design call here, with what was rejected and why, so later designs build on it instead of reopening it. This file holds the seed features' calls; calls for the garden map, screens and restyle live in [design-garden.md](design-garden.md). Brand identity and the look of the design system live in [identity.md](identity.md). Engineering decisions live in the other files in this folder, listed in the [index](README.md).
 
+## 2026-12-24: A sheet makes room for its message
+
+A message on a bottom sheet takes its own space (above the footer button, or under the planting details) instead of drawing over the sheet. Rejected: drawing it just above the footer, which still covers the last button on sheets without a footer and on the details.
+
 ## 2026-12-24: Crop drawings
 
 Approved by Justin in the [tech spec](../shipped/crop-drawings/tech-spec.md), with the [drawings](https://claude.ai/artifact/SCEqHgrKfJ6qT7MDHvgpoZ). The variety picks the picture. The spelling guess allows one slip under 8 letters and two from 8 up; one in three drew pictures for words that aren't crops.

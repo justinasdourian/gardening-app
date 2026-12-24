@@ -22,8 +22,14 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -100,9 +106,13 @@ fun PlantingDetailsSheet(
     ) {
         Box(contentModifier) {
             val content = DetailsContent(planting, bedName, packet, reminders, lastTimes, today, harvests)
-            PlantingDetails(content, reminderCallbacks, onEditClick, onClearClick, onNotesClick, harvestCallbacks)
+            var messageHeight by remember { mutableIntStateOf(0) }
+            // The message gets its own room under the content, so it covers no button.
+            Box(Modifier.padding(bottom = with(LocalDensity.current) { messageHeight.toDp() })) {
+                PlantingDetails(content, reminderCallbacks, onEditClick, onClearClick, onNotesClick, harvestCallbacks)
+            }
             animation()
-            Box(Modifier.align(Alignment.BottomCenter)) { message() }
+            Box(Modifier.align(Alignment.BottomCenter).onSizeChanged { messageHeight = it.height }) { message() }
         }
     }
 }
