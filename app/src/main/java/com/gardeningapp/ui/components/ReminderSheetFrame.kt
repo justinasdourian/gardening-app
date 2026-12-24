@@ -28,7 +28,7 @@ import com.gardeningapp.ui.theme.Spacing
 
 /**
  * The bottom sheet all reminder sheets share: a title with Close, scrolling [content], a [footer] that stays on screen
- * at large text, and a place for [message] over them.
+ * at large text. A [message] gets its own room above the footer, so it covers no button.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -52,20 +52,20 @@ fun ReminderSheetFrame(
         containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
         properties = GardenSheetProperties,
     ) {
-        Box {
-            Column(Modifier.padding(horizontal = Spacing.ExtraLarge).padding(bottom = Spacing.Large)) {
-                SheetTitle(title, subtitle, onDismiss)
-                Column(
-                    modifier = Modifier
-                        .weight(1f, fill = false)
-                        .verticalScroll(rememberScrollState())
-                        .padding(top = Spacing.Large),
-                    verticalArrangement = Arrangement.spacedBy(Spacing.Large),
-                    content = content,
-                )
-                footer()
-            }
-            Box(Modifier.align(Alignment.BottomCenter)) { message() }
+        // Padded one by one: the message keeps the sheet's full width.
+        val sides = Modifier.padding(horizontal = Spacing.ExtraLarge)
+        Column(Modifier.padding(bottom = Spacing.Large)) {
+            Box(sides) { SheetTitle(title, subtitle, onDismiss) }
+            Column(
+                modifier = sides
+                    .weight(1f, fill = false)
+                    .verticalScroll(rememberScrollState())
+                    .padding(top = Spacing.Large),
+                verticalArrangement = Arrangement.spacedBy(Spacing.Large),
+                content = content,
+            )
+            Box(Modifier.align(Alignment.CenterHorizontally)) { message() }
+            Box(sides) { footer() }
         }
     }
 }
