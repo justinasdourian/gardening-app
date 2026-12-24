@@ -11,6 +11,7 @@ One name per concept, used the same way from the database to the UI. A new conce
 | Bed | A raised bed, laid out as a grid of one-foot squares. Its size is `rowCount` × `columnCount`. |
 | Crop | A kind of plant in the user's catalog, such as "Tomato". |
 | Variety | An optional cultivar name for a planting, such as "Cherokee Purple". |
+| Crop family | The drawings of one kind of crop: a plain one, and others a variety picks. |
 | Planting | One crop in one area, from `plantedDate` until `removedDate`. It is *active* while `removedDate` is null. |
 | Area | A planting's rectangle inside its bed: `left`, `top`, `width` and `height` in whole eighths of an inch (96 to the foot), in bed coordinates before rotation. Edges shared with a neighbor don't overlap. Sides are at least 16 units (2 in). |
 | Sowing | How a crop went in: *Sown* (scattered as seed) or *Planted* (set out as plants). The crop remembers the method last saved. |

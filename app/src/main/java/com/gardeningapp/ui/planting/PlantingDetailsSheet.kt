@@ -134,7 +134,7 @@ private fun PlantingDetails(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(Spacing.Large),
         ) {
-            CropIcon(planting.cropName, isPlanned, CropIconSize)
+            CropIcon(planting.cropName, planting.variety, isPlanned, CropIconSize)
             Column {
                 Text(planting.cropName, style = MaterialTheme.typography.headlineSmall)
                 Text(

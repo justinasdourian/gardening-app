@@ -90,7 +90,7 @@ fun CropSheet(
 @Composable
 private fun CropHeader(details: CropDetails, onRename: () -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.Medium)) {
-        CropIcon(details.name, isPlanned = false, size = CropIconSize)
+        CropIcon(details.name, variety = null, isPlanned = false, size = CropIconSize)
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = details.name,

@@ -122,7 +122,7 @@ private fun BackHeader(onBack: () -> Unit) {
 @Composable
 private fun CropHeading(planting: Planting, onRenameCrop: (() -> Unit)?, onRenameVariety: (() -> Unit)?) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.Large)) {
-        CropIcon(planting.cropName, isPlanned = false, size = CropIconSize)
+        CropIcon(planting.cropName, planting.variety, isPlanned = false, size = CropIconSize)
         Column {
             NameLine(planting.cropName, MaterialTheme.typography.headlineSmall, planting.cropName, onRenameCrop)
             NameLine(

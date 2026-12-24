@@ -70,11 +70,11 @@ class PlantingLook(
     val plantCount: Int,
     val isHarvesting: Boolean = false,
 ) {
-    constructor(planting: Planting) : this(
+    constructor(planting: Planting, drawings: CropDrawings) : this(
         id = planting.id,
         cropName = planting.cropName,
         variety = planting.variety,
-        art = CropArt.forName(planting.cropName),
+        art = drawings.find(planting.cropName, planting.variety),
         letter = sealLetter(planting.cropName),
         isPlanned = planting.isPlanned,
         sowing = planting.sowing,
@@ -130,7 +130,7 @@ fun DrawScope.drawPlanting(
         val onScreen = dots?.let { SeedDotsOn(it, Rect(topLeft, size), visible) }
         drawSown(look, body, label != null, wash, paint, onScreen)
     } else {
-        drawPlants(look, body, label != null, wash, paint)
+        drawPlants(look, body, label != null, wash, paint, visible)
     }
     label?.draw(this, base, corner)
     if (basket > 0f) drawBasket(basketSpot(rect, label, basket), basket)
@@ -214,6 +214,7 @@ private fun DrawScope.drawPlants(
     hasLabel: Boolean,
     wash: Color,
     paint: PlantingPaint,
+    visible: Rect,
 ) {
     if (rect.height <= 0f) return
     val layout = PlantLayout.of(look.plantCount, rect.width, rect.height)
@@ -233,6 +234,8 @@ private fun DrawScope.drawPlants(
     val icon = PlantIconSize.each(layout.cell, rect.minDimension, hasLabel, density)
     for (center in layout.centers) {
         val at = rect.topLeft + Offset(center.x, center.y)
+        // A drawing can have dozens of shapes, so plants off screen are skipped.
+        if (!visible.overlaps(Rect(at, max(icon, layout.cell) / 2))) continue
         if (!look.isPlanned && icon > 0f) drawCircle(wash, layout.cell / 2 * PLANT_CIRCLE_PER_CELL, at)
         drawIcon(look, at, icon, paint)
     }
@@ -266,7 +269,7 @@ private fun DrawScope.drawIcon(look: PlantingLook, center: Offset, side: Float, 
     val topLeft = center - Offset(side / 2, side / 2)
     val showDetail = side >= DetailMinIcon.toPx()
     if (look.art != null) {
-        drawCrop(look.art, topLeft, side, look.isPlanned, showDetail)
+        drawCrop(look.art, topLeft, side, look.isPlanned, showDetail, paint.soil)
     } else {
         drawSeal(look.letter, topLeft, side, look.isPlanned, showDetail, paint.textMeasurer, paint.sealStyle)
     }

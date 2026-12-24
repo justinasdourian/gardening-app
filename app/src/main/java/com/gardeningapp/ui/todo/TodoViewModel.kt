@@ -183,7 +183,7 @@ class TodoViewModel(
             .map { UndatedHarvest(it.id, planting.displayName) }
     }
 
-    private fun TodoEntry.toMark() = CalendarMark(planting.cropName, planting.isPlanned, isLater)
+    private fun TodoEntry.toMark() = CalendarMark(planting.cropName, planting.variety, planting.isPlanned, isLater)
 
     /** What she is looking at, which the database knows nothing about. */
     private data class Selection(

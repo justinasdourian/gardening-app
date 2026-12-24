@@ -123,7 +123,7 @@ private fun Head(line: TodoLine, isOpen: Boolean?, today: LocalDate, showDate: B
         ) {
             if (showDate) DateColumn(line.date, isStacked = false)
             val planting = line.entries.first().planting
-            CropIcon(planting.cropName, planting.isPlanned, CropIconSize)
+            CropIcon(planting.cropName, planting.variety, planting.isPlanned, CropIconSize)
             HeadText(line, Modifier.weight(1f))
         }
     }

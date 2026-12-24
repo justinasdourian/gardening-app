@@ -203,6 +203,7 @@ private fun Marks(marks: List<CalendarMark>, isSelected: Boolean) {
         val first = marks.firstOrNull() ?: return@Column
         CropIcon(
             cropName = first.cropName,
+            variety = first.variety,
             isPlanned = first.isPlanned,
             size = MarkIconSize,
             modifier = Modifier.alpha(if (first.isLater) LATER_ALPHA else 1f),

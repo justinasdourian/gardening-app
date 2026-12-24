@@ -82,7 +82,7 @@ fun NextReminderBar(next: NextReminder, today: LocalDate, onClick: () -> Unit, m
             verticalAlignment = Alignment.CenterVertically,
         ) {
             val planting = next.entry.planting
-            CropIcon(planting.cropName, planting.isPlanned, CropIconSize)
+            CropIcon(planting.cropName, planting.variety, planting.isPlanned, CropIconSize)
             Column(Modifier.weight(1f)) {
                 Text(
                     top,

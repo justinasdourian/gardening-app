@@ -2,6 +2,15 @@
 
 How the visual design system and brand are built: theme, icons, fonts, launcher, splash. Newest first. Each entry records what we decided and why, so we don't relitigate it. Other areas: [decisions index](README.md).
 
+## 2026-12-24: 439 crop drawings
+
+From the [crop drawings tech spec](../shipped/crop-drawings/tech-spec.md), which changes no data. It replaces the restyle's name matching below.
+
+- **The drawings are one JSON file in `assets`,** one drawing per line, read with `JsonReader`. It is the only source for drawings, names and washes. Kotlin source like the first 16 would be thousands of lines nobody reads.
+- **`CropDrawings.get` loads once;** `MainActivity` starts it behind the splash, so the first frame rarely parses it. Loading in `GardenApplication` would also run for every reminder notification.
+- **`variety` is a required parameter of `CropIcon`,** so the compiler finds every caller.
+- **Matches are cached by crop and variety** and never stored: an unknown name is compared with every known one, and a stored drawing would go stale with the next set.
+
 ## 2026-12-11: Heirloom rebrand
 
 From the [Heirloom tech spec](../shipped/heirloom/tech-spec.md). The rebrand changes no data.

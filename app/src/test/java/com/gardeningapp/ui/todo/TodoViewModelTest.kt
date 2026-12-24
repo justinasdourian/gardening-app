@@ -68,11 +68,12 @@ class TodoViewModelTest : DatabaseTestBase() {
     private suspend fun awaitState(predicate: (TodoUiState) -> Boolean) = viewModel.uiState.first(predicate)
 
     /** A sown crop, whose Thin falls 21 days after [planted]. */
-    private suspend fun plant(planted: LocalDate, row: Int = 0): Planting {
+    private suspend fun plant(planted: LocalDate, row: Int = 0, variety: String? = null): Planting {
         val id = repo.plant(
             bedId,
             BedArea.foot(row, 0),
             "Carrot",
+            variety = variety,
             sowing = Sowing.Sown,
             plantCount = null,
             plantedDate = planted,
@@ -219,5 +220,16 @@ class TodoViewModelTest : DatabaseTestBase() {
 
         assertEquals(listOf(ReminderType.Thin), state.dayLines.map { it.type })
         assertTrue(today.plusDays(1) in state.marks)
+    }
+
+    @Test
+    fun `a calendar mark carries the variety, which picks its drawing`() = runTest {
+        plant(today.minusDays(20), variety = "Nantes")
+        awaitState { lines().isNotEmpty() }
+
+        viewModel.show(TodoView.Calendar)
+        val state = awaitState { it.view == TodoView.Calendar && today.plusDays(1) in it.marks }
+
+        assertEquals("Nantes", state.marks.getValue(today.plusDays(1)).single().variety)
     }
 }

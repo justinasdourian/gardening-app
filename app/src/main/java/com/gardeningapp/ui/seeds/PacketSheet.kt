@@ -143,7 +143,7 @@ private fun PacketHeader(packet: SeedPacket, isReadOnly: Boolean) {
             horizontalArrangement = Arrangement.spacedBy(Spacing.Medium),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            CropIcon(packet.cropName, isPlanned = false, size = CropIconSize)
+            CropIcon(packet.cropName, packet.variety, isPlanned = false, size = CropIconSize)
             Column {
                 Text(
                     text = packet.variety ?: stringResource(R.string.seeds_no_variety),
