@@ -1,6 +1,5 @@
 package com.gardeningapp.data
 
-import androidx.room.withTransaction
 import com.gardeningapp.data.entity.ReminderEntity
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -16,7 +15,7 @@ class ReminderSettings(private val db: GardenDatabase) {
     fun observeSaved(): Flow<List<SavedReminder>> = reminders.observeSaved().map { rows -> rows.map { it.toModel() } }
 
     /** Turns a type on or off for every planting. Turning it off also drops the ones she added herself. */
-    suspend fun setOn(type: ReminderType, isOn: Boolean, today: LocalDate): GardenUndo = db.withTransaction {
+    suspend fun setOn(type: ReminderType, isOn: Boolean, today: LocalDate): GardenUndo = db.transaction {
         val row = reminders.getUsual(type)
         val rolled = if (isOn) rollForward(type, today) else emptyList()
         val rows = reminders.getOfType(type)
@@ -42,7 +41,7 @@ class ReminderSettings(private val db: GardenDatabase) {
      * Sets the usual timing of a built-in type, for plantings made from now on. [days] is the notice for Plant and
      * Harvest, and at least 1 day after planting for Thin and Fertilize.
      */
-    suspend fun setTiming(type: ReminderType, days: Int, everyDays: Int? = null) = db.withTransaction {
+    suspend fun setTiming(type: ReminderType, days: Int, everyDays: Int? = null) = db.transaction {
         val isNotice = type == ReminderType.Plant || type == ReminderType.Harvest
         require(days in (if (isNotice) 0 else 1)..MAX_DAYS) { "Days out of range" }
         require(everyDays == null || (!isNotice && everyDays in ReminderRepository.EVERY_DAYS)) { "Can't repeat so" }
@@ -53,7 +52,7 @@ class ReminderSettings(private val db: GardenDatabase) {
     suspend fun reset() = reminders.deleteAllUsual()
 
     /** Renames or retimes a saved reminder. A new title reaches the reminders made from it. */
-    suspend fun updateSaved(id: Long, title: String, days: Int, everyDays: Int?) = db.withTransaction {
+    suspend fun updateSaved(id: Long, title: String, days: Int, everyDays: Int?) = db.transaction {
         val saved = requireNotNull(reminders.getSaved(id)) { "No saved reminder with id $id" }
         require(days in 0..MAX_DAYS) { "Days out of range" }
         require(everyDays == null || everyDays in ReminderRepository.EVERY_DAYS) { "Can't repeat so" }
@@ -63,7 +62,7 @@ class ReminderSettings(private val db: GardenDatabase) {
     }
 
     /** Takes a reminder off her list. Plantings that have it keep it. */
-    suspend fun deleteSaved(id: Long): GardenUndo = db.withTransaction {
+    suspend fun deleteSaved(id: Long): GardenUndo = db.transaction {
         val saved = requireNotNull(reminders.getSaved(id)) { "No saved reminder with id $id" }
         val linked = reminders.getFromSaved(id)
         reminders.deleteSaved(id)

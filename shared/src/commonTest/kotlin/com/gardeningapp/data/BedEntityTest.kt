@@ -1,8 +1,8 @@
 package com.gardeningapp.data
 
 import com.gardeningapp.data.entity.BedEntity
+import kotlin.test.Test
 import kotlin.test.assertFailsWith
-import org.junit.Test
 
 class BedEntityTest {
     private fun bed(rows: Int = 4, columns: Int = 4, x: Int = 0, y: Int = 0, turns: Int = 0) =

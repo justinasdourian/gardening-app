@@ -59,6 +59,16 @@ class HarvestCelebrationTest : DatabaseTestBase() {
     }
 
     @Test
+    fun `the basket shows a crop's new name after it is renamed`() = runTest {
+        log(basil)
+        val cropId = requireNotNull(db.plantingDao().getById(basil)).cropId
+
+        garden.crops.renameCrop(cropId, "Thai basil")
+
+        assertEquals(listOf("Thai basil"), crops())
+    }
+
+    @Test
     fun `a pop draws only the new crop`() = runTest {
         repeat(BASKET_SIZE) { log(tomato) }
         log(basil)

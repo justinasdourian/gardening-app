@@ -1,11 +1,11 @@
 package com.gardeningapp.data
 
 import com.gardeningapp.data.entity.PlantingEntity
+import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
 import kotlinx.datetime.LocalDate
-import org.junit.Test
 
 class PlantingEntityTest {
     private val july = LocalDate(2026, 7, 1)

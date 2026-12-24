@@ -1,10 +1,10 @@
 package com.gardeningapp.data
 
+import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import org.junit.Test
 
 class BedAreasTest {
     /** A 4 by 8 foot bed, 384 wide and 768 tall. */
@@ -123,7 +123,7 @@ class BedAreasTest {
     }
 
     @Test
-    fun `a touch on a planting hits it, and a near miss hits the nearest target`() {
+    fun `a touch on a planting hits it and a near miss hits the nearest target`() {
         val small = BedArea(100, 100, 20, 20)
         val other = BedArea(300, 100, 20, 20)
         val areas = listOf(small, other)
@@ -167,7 +167,7 @@ class BedAreasTest {
     }
 
     @Test
-    fun `a handle holds a touch near the middle of its side, even outside the area`() {
+    fun `a handle holds a touch near the middle of its side even outside the area`() {
         val area = BedArea(0, 0, 384, 384)
 
         assertEquals(AreaEdge.Left, BedAreas.handleAt(BedPoint(0, 192), area, target = 96))

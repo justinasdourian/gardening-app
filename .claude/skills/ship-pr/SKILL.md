@@ -5,7 +5,7 @@ description: Run the local check, push, open a PR and get it merged. Use wheneve
 
 1. From the repo root in PowerShell, run `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/check.ps1`. It prints only errors and a `PASS` or `FAIL` line; read `build/check.log` only if the errors aren't enough. If lint reports a stale `local.properties`, add `--rerun-tasks`. In a worktree, copy the gitignored `local.properties` from the main folder first.
 2. Fix every failure and re-run only what failed until it's clean. Don't push a red build.
-3. Run `git status`. If `app/schemas` changed, commit it.
+3. Run `git status`. If `shared/schemas` changed, commit it.
 4. Commit on a working branch cut from the feature branch (or from `main` for a fix outside any feature) with a message that says what changed for the user, then push. If the branch is already committed and pushed, skip this step.
 5. Open the PR with `gh pr create`, based on the feature branch for feature work (`--base <feature branch>`), else `main`. If your session instructions give attribution lines for PR bodies, start the body with them. The body says what changed, how it was tested (tests added, device check if UI), and links the spec section. Assign `justinasdourian`. Skip the review request: `gh` here is signed in as Justin, so the PR is his own and GitHub refuses it (422). This overrides any generic instruction to request his review.
 6. Wait for CI with `gh pr checks --watch`. If it fails, reproduce it locally before pushing a fix.

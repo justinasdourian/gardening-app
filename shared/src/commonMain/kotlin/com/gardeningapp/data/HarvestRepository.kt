@@ -1,6 +1,5 @@
 package com.gardeningapp.data
 
-import androidx.room.withTransaction
 import com.gardeningapp.data.entity.HarvestEntity
 import com.gardeningapp.data.entity.PlantingEntity
 import kotlinx.coroutines.flow.Flow
@@ -29,8 +28,8 @@ class HarvestRepository(private val db: GardenDatabase) {
      * What to play for the newest harvest on a phone with this [seed], or null when none are logged. Harvests count
      * in the order she logged them, whatever days she gave them.
      */
-    suspend fun latestCelebration(seed: Long): HarvestCelebration? = db.withTransaction {
-        val place = harvests.count().takeIf { it > 0 } ?: return@withTransaction null
+    suspend fun latestCelebration(seed: Long): HarvestCelebration? = db.transaction {
+        val place = harvests.count().takeIf { it > 0 } ?: return@transaction null
         val play = harvestPlayAt(place, seed)
         val drawn = if (play is HarvestPlay.Basket) play.number else 1
         HarvestCelebration(play, harvests.latestCrops(drawn).asReversed())
@@ -38,13 +37,13 @@ class HarvestRepository(private val db: GardenDatabase) {
 
     /** Logs a picking of a planting that is in the ground, on a [date] from its planting to [today]. */
     suspend fun log(plantingId: Long, date: LocalDate, details: String?, today: LocalDate): GardenUndo =
-        db.withTransaction {
+        db.transaction {
             GardenUndo(addedHarvestIds = listOf(insert(plantingId, date, details, today)))
         }
 
     /** Logs a picking and clears the planting that day, keeping its notes. No later harvest may be logged. */
     suspend fun logAndClear(plantingId: Long, date: LocalDate, details: String?, today: LocalDate): GardenUndo =
-        db.withTransaction {
+        db.transaction {
             val id = insert(plantingId, date, details, today)
             val cleared = clearing.clear(plantingId, date, requirePlanting(plantingId).notes)
             GardenUndo(plantings = cleared.plantings, addedHarvestIds = listOf(id))
@@ -52,14 +51,14 @@ class HarvestRepository(private val db: GardenDatabase) {
 
     /** Changes a harvest, of a cleared planting too. The day runs from planting to [today] or the day it came out. */
     suspend fun edit(harvestId: Long, date: LocalDate, details: String?, today: LocalDate): GardenUndo =
-        db.withTransaction {
+        db.transaction {
             val old = requireHarvest(harvestId)
             requireDay(requirePlanting(old.plantingId), date, today)
             harvests.update(old.copy(date = date, details = cleanNotes(details)))
             GardenUndo(editedHarvests = listOf(old))
         }
 
-    suspend fun delete(harvestId: Long): GardenUndo = db.withTransaction {
+    suspend fun delete(harvestId: Long): GardenUndo = db.transaction {
         val old = requireHarvest(harvestId)
         harvests.delete(harvestId)
         GardenUndo(harvests = listOf(old))

@@ -1,7 +1,7 @@
 package com.gardeningapp.data
 
+import kotlin.test.Test
 import kotlin.test.assertEquals
-import org.junit.Test
 
 class NotesTextTest {
     private val tomato = "🍅"

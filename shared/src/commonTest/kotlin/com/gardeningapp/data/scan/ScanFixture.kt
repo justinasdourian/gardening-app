@@ -1,7 +1,13 @@
 package com.gardeningapp.data.scan
 
-import org.json.JSONArray
-import org.json.JSONObject
+import com.gardeningapp.testFile
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.float
+import kotlinx.serialization.json.int
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 
 /** A spike packet's recognized text and what a person reads on it. The photos stay out of the repo. */
 data class ScanFixture(
@@ -15,27 +21,18 @@ private const val PACKETS = 23
 
 /** The fixtures under `resources/scan`, in packet order. */
 fun scanFixtures(): List<ScanFixture> = (1..PACKETS).map { number ->
-    val name = "packet-%02d".format(number)
-    val file = requireNotNull(ScanFixture::class.java.getResource("/scan/$name.json")) { "Missing fixture $name" }
-    val json = JSONObject(file.readText())
-    val expected = json.getJSONObject("expected")
+    val name = "packet-" + number.toString().padStart(2, '0')
+    val json = Json.parseToJsonElement(testFile("scan/$name.json")).jsonObject
     ScanFixture(
         name,
-        expected.keys().asSequence().associateWith(expected::getString),
-        lines(json.getJSONArray("front")),
-        lines(json.getJSONArray("back")),
+        json.getValue("expected").jsonObject.mapValues { it.value.jsonPrimitive.content },
+        lines(json.getValue("front").jsonArray),
+        lines(json.getValue("back").jsonArray),
     )
 }
 
 /** Each line is `[text, left, top, right, bottom, angle]`. */
-private fun lines(json: JSONArray): List<OcrLine> = List(json.length()) { index ->
-    val line = json.getJSONArray(index)
-    OcrLine(
-        line.getString(0),
-        line.getInt(1),
-        line.getInt(2),
-        line.getInt(3),
-        line.getInt(4),
-        line.getDouble(5).toFloat(),
-    )
+private fun lines(json: JsonArray): List<OcrLine> = json.map { element ->
+    val line = element.jsonArray.map { it.jsonPrimitive }
+    OcrLine(line[0].content, line[1].int, line[2].int, line[3].int, line[4].int, line[5].float)
 }

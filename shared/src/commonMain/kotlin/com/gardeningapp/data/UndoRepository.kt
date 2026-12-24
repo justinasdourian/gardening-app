@@ -1,6 +1,5 @@
 package com.gardeningapp.data
 
-import androidx.room.withTransaction
 import com.gardeningapp.data.entity.PlantingEntity
 
 /** Takes back one action, whichever repository made it. */
@@ -17,7 +16,7 @@ class UndoRepository(private val db: GardenDatabase) {
      * @throws IllegalStateException when the planting was cleared since, its bed was removed, or a harvest would no
      * longer fall between planting and clearing. Nothing changes.
      */
-    suspend fun undo(undo: GardenUndo) = db.withTransaction {
+    suspend fun undo(undo: GardenUndo) = db.transaction {
         for (change in undo.plantings) restore(change)
         restoreHarvests(undo)
         for (id in undo.addedReminderIds) reminders.delete(id)

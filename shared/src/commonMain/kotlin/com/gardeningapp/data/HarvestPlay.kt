@@ -1,7 +1,5 @@
 package com.gardeningapp.data
 
-import java.util.Random
-
 /** How many harvests fill a basket. */
 const val BASKET_SIZE = 10
 
@@ -23,7 +21,7 @@ sealed interface HarvestPlay {
  */
 fun harvestPlayAt(place: Int, seed: Long): HarvestPlay {
     require(place >= 1) { "A harvest's place starts at 1, was $place" }
-    val random = Random(seed)
+    val random = JavaRandom(seed)
     var left = place
     while (true) {
         if (left <= BASKET_SIZE) return HarvestPlay.Basket(left)

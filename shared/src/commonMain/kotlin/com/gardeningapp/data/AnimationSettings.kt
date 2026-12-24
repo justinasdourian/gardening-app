@@ -5,7 +5,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.longPreferencesKey
-import java.util.concurrent.ThreadLocalRandom
+import kotlin.random.Random
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -25,7 +25,7 @@ class AnimationSettings(private val preferences: DataStore<Preferences>) {
     suspend fun harvestSeed(): Long {
         // Picked inside the edit, so two callers can't get different ones.
         val saved = preferences.edit { values ->
-            if (HarvestSeedKey !in values) values[HarvestSeedKey] = ThreadLocalRandom.current().nextLong()
+            if (HarvestSeedKey !in values) values[HarvestSeedKey] = Random.nextLong()
         }
         return checkNotNull(saved[HarvestSeedKey]) { "The edit saves a seed" }
     }

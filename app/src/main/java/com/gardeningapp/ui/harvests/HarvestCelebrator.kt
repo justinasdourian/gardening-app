@@ -1,10 +1,8 @@
 package com.gardeningapp.ui.harvests
 
-import android.database.sqlite.SQLiteException
 import com.gardeningapp.data.AnimationSettings
 import com.gardeningapp.data.HarvestRepository
 import com.gardeningapp.data.Planting
-import java.io.IOException
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -39,13 +37,8 @@ class HarvestCelebrator(
                 playing.value = HarvestAnimation(++lastId, celebration, planting.bedId, planting.area)
             } catch (e: CancellationException) {
                 throw e
-            } catch (e: IOException) {
-                playing.value = null
-            } catch (e: SQLiteException) {
-                playing.value = null
-            } catch (e: IllegalStateException) {
-                playing.value = null
-            } catch (e: IllegalArgumentException) {
+            } catch (e: Exception) {
+                // Whatever the phone throws here, a failed animation must never lose a harvest or crash after it.
                 playing.value = null
             }
         }

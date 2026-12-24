@@ -1,10 +1,10 @@
 package com.gardeningapp.data.scan
 
 import com.gardeningapp.data.DayRange
+import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import org.junit.Test
 
 class PacketTextParserTest {
     private val parser = PacketTextParser(years = 1900..2027)

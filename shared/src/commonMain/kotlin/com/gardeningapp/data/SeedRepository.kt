@@ -1,6 +1,5 @@
 package com.gardeningapp.data
 
-import androidx.room.withTransaction
 import com.gardeningapp.data.dao.PacketWithCropName
 import com.gardeningapp.data.entity.SeedPacketEntity
 import kotlinx.coroutines.flow.Flow
@@ -53,7 +52,7 @@ class SeedRepository(
         }
 
     /** Adds a packet, creating its crop if it's new. Returns the packet's id. */
-    suspend fun addPacket(draft: PacketDraft): Long = db.withTransaction {
+    suspend fun addPacket(draft: PacketDraft): Long = db.transaction {
         val crop = cropRepository.getOrCreate(draft.cropName)
         val variety = cropRepository.canonicalVariety(crop.id, draft.variety)
         packets.insert(draft.toEntity(id = 0, cropId = crop.id, variety = variety))
@@ -69,24 +68,23 @@ class SeedRepository(
      * @throws PacketCropLockedException when the crop changed and plantings are linked to the packet.
      * @throws VarietyNameTakenException when renaming everywhere onto another variety the crop has.
      */
-    suspend fun updatePacket(id: Long, draft: PacketDraft, renameVarietyEverywhere: Boolean = false) =
-        db.withTransaction {
-            val existing = requirePacket(id)
-            val crop = cropRepository.getOrCreate(draft.cropName)
-            if (crop.id != existing.cropId && packets.countLinked(id) > 0) throw PacketCropLockedException(id)
-            if (renameVarietyEverywhere) {
-                require(crop.id == existing.cropId) { "A variety can't be renamed everywhere while the crop changes" }
-                val from = requireNotNull(existing.variety) { "Packet $id has no variety to rename" }
-                cropRepository.renameVariety(crop.id, from, draft.variety.orEmpty())
-            }
-            val variety = cropRepository.canonicalVariety(crop.id, draft.variety, exceptPacketId = id)
-            packets.update(
-                draft.toEntity(id = id, cropId = crop.id, variety = variety)
-                    .copy(amountPromptedOn = existing.amountPromptedOn),
-            )
-            val days = existing.daysToMaturityMin
-            if (days != draft.growing.daysToMaturity?.min) reminders.onPacketChanged(id)
+    suspend fun updatePacket(id: Long, draft: PacketDraft, renameVarietyEverywhere: Boolean = false) = db.transaction {
+        val existing = requirePacket(id)
+        val crop = cropRepository.getOrCreate(draft.cropName)
+        if (crop.id != existing.cropId && packets.countLinked(id) > 0) throw PacketCropLockedException(id)
+        if (renameVarietyEverywhere) {
+            require(crop.id == existing.cropId) { "A variety can't be renamed everywhere while the crop changes" }
+            val from = requireNotNull(existing.variety) { "Packet $id has no variety to rename" }
+            cropRepository.renameVariety(crop.id, from, draft.variety.orEmpty())
         }
+        val variety = cropRepository.canonicalVariety(crop.id, draft.variety, exceptPacketId = id)
+        packets.update(
+            draft.toEntity(id = id, cropId = crop.id, variety = variety)
+                .copy(amountPromptedOn = existing.amountPromptedOn),
+        )
+        val days = existing.daysToMaturityMin
+        if (days != draft.growing.daysToMaturity?.min) reminders.onPacketChanged(id)
+    }
 
     /** The packets other than [exceptPacketId], and the plantings, of [cropId] that use [variety]. */
     suspend fun varietyUsage(cropId: Long, variety: String, exceptPacketId: Long): VarietyUsage {
@@ -102,7 +100,7 @@ class SeedRepository(
         )
     }
 
-    suspend fun setAmount(id: Long, amount: SeedAmount) = db.withTransaction {
+    suspend fun setAmount(id: Long, amount: SeedAmount) = db.transaction {
         packets.update(requirePacket(id).copy(amount = amount))
     }
 
@@ -112,7 +110,7 @@ class SeedRepository(
      *
      * @throws PacketPlantedFromException when anything planted from it has gone in the ground.
      */
-    suspend fun deletePacket(id: Long) = db.withTransaction {
+    suspend fun deletePacket(id: Long) = db.transaction {
         requirePacket(id)
         if (packets.countPlantedFrom(id) > 0) throw PacketPlantedFromException(id)
         val linked = db.plantingDao().getActiveFromPacket(id)
@@ -131,9 +129,9 @@ class SeedRepository(
      * Whether to ask "How much is left?" about a packet. Returns true and records [today] if it hasn't been
      * asked today; false after that, and false for a packet that no longer exists.
      */
-    suspend fun claimAmountPrompt(id: Long, today: LocalDate): Boolean = db.withTransaction {
-        val packet = packets.getById(id) ?: return@withTransaction false
-        if (packet.amountPromptedOn == today) return@withTransaction false
+    suspend fun claimAmountPrompt(id: Long, today: LocalDate): Boolean = db.transaction {
+        val packet = packets.getById(id) ?: return@transaction false
+        if (packet.amountPromptedOn == today) return@transaction false
         packets.update(packet.copy(amountPromptedOn = today))
         true
     }

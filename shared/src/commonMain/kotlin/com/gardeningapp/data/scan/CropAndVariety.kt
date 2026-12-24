@@ -75,7 +75,7 @@ internal class CropAndVariety(private val knownCrops: List<String>) {
         var rest = text
         val counts = mutableMapOf<String, Int>()
         for ((pattern, crop) in aliases) {
-            counts.merge(crop, pattern.findAll(rest).count(), Int::plus)
+            counts[crop] = (counts[crop] ?: 0) + pattern.findAll(rest).count()
             // Taken out, so the "Pea" in "Snap Pea" isn't counted again.
             rest = rest.replace(pattern, " ")
         }

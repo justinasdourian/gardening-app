@@ -8,6 +8,7 @@ import com.gardeningapp.data.Sowing
 import com.gardeningapp.data.UsualReminder
 import com.gardeningapp.data.minusDays
 import com.gardeningapp.data.plusDays
+import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
@@ -15,7 +16,6 @@ import kotlin.test.assertTrue
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.atTime
-import org.junit.Test
 
 class NotificationPlanTest {
     private val today = LocalDate(2026, 7, 6)
@@ -78,7 +78,7 @@ class NotificationPlanTest {
     }
 
     @Test
-    fun `before the first run only today counts, so past dates never notify`() {
+    fun `before the first run only today counts so past dates never notify`() {
         val snapshot = snapshot(thin(yesterday, id = 1), thin(today, id = 2))
 
         assertEquals(listOf(today), posted(snapshot, last = null))
@@ -190,14 +190,14 @@ class NotificationPlanTest {
     }
 
     @Test
-    fun `after ten, something added today waits for tomorrow`() {
+    fun `after ten something added today waits for tomorrow`() {
         val alarm = next(snapshot(thin(today)), now = noon)
 
         assertEquals(today.plusDays(1).atTime(10, 0), alarm)
     }
 
     @Test
-    fun `an alarm that never rang rings at once, such as after a restart`() {
+    fun `an alarm that never rang rings at once such as after a restart`() {
         val alarm = next(snapshot(thin(today)), now = noon, armed = ten)
 
         assertEquals(noon, alarm)

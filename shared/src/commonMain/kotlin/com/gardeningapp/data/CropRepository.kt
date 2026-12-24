@@ -1,6 +1,5 @@
 package com.gardeningapp.data
 
-import androidx.room.withTransaction
 import com.gardeningapp.data.entity.CropEntity
 import com.gardeningapp.data.entity.PlantingEntity
 import com.gardeningapp.data.entity.SeedPacketEntity
@@ -55,7 +54,7 @@ class CropRepository internal constructor(private val db: GardenDatabase) {
         }
 
     /** Renames a crop; seeds, plantings and History show the new name. A case-only change is allowed. */
-    suspend fun renameCrop(cropId: Long, name: String) = db.withTransaction {
+    suspend fun renameCrop(cropId: Long, name: String) = db.transaction {
         val crop = requireNotNull(crops.getById(cropId)) { "No crop with id $cropId" }
         val cleanName = CropNames.clean(name)
         require(cleanName.isNotEmpty()) { "Crop name can't be blank" }
@@ -75,7 +74,7 @@ class CropRepository internal constructor(private val db: GardenDatabase) {
      *
      * @throws VarietyNameTakenException when [to] is another variety the crop already has.
      */
-    suspend fun renameVariety(cropId: Long, from: String, to: String) = db.withTransaction {
+    suspend fun renameVariety(cropId: Long, from: String, to: String) = db.transaction {
         val target = requireNotNull(CropNames.cleanVariety(to)) { "Variety can't be blank" }
         val fromKey = CropNames.key(from)
         val toKey = CropNames.key(target)

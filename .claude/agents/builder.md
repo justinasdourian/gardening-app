@@ -34,8 +34,9 @@ Feature work branches from the feature branch that holds its approved docs, and 
 
 ## Known traps
 
+- `shared`'s `commonTest` also compiles for iPhones: no `org.junit`, commas in test names or JVM-only calls such as `MutableMap.merge`.
 - Kotlin warnings are errors, so deprecated Compose APIs fail the build. With Compose BOM 2026.11, use `rememberBottomSheetState(initialValue = SheetValue.Hidden, enabledValues = ...)`, not `rememberModalBottomSheetState`, and `androidx.compose.ui.test.junit4.v2.createComposeRule`.
-- Room writes schema JSON to `app/schemas` during the build. Commit it, or CI fails.
+- Room writes schema JSON to `shared/schemas` during the build. Commit it, or CI fails.
 - `room-ktx` is merged into `room-runtime`. Don't add it.
 - In view model tests, wait for the exact state an action produces before asserting on it, not the first state that loosely matches. Before pushing, run each test class you added or changed 5 times (`1..5 | % { .\gradlew.bat -q testDebugUnitTest --tests "<class>" --rerun }`): races that pass once fail on CI's slower runners.
 - View model tests run coroutines on Room's threads, so a replaced lookup (such as type-ahead) can still overwrite a newer one, which the app's main thread rules out. Before the next action, wait for a state only the newest lookup writes.

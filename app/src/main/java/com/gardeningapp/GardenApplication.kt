@@ -9,6 +9,7 @@ import com.gardeningapp.data.GardenDatabase
 import com.gardeningapp.data.GardenRepository
 import com.gardeningapp.data.ReminderRepository
 import com.gardeningapp.data.SeedRepository
+import com.gardeningapp.data.build
 import com.gardeningapp.data.scan.MlKitPacketReader
 import com.gardeningapp.data.scan.PacketReader
 import com.gardeningapp.notifications.NotificationStore

@@ -7,6 +7,7 @@ import com.gardeningapp.clearAndAwait
 import com.gardeningapp.data.AnimationSettings
 import com.gardeningapp.data.BedArea
 import com.gardeningapp.data.BedPlacement
+import com.gardeningapp.data.CelebratedCrop
 import com.gardeningapp.data.DatabaseTestBase
 import com.gardeningapp.data.GardenRepository
 import com.gardeningapp.data.Planting
@@ -18,6 +19,7 @@ import com.gardeningapp.data.Sowing
 import com.gardeningapp.data.minusDays
 import com.gardeningapp.data.plusDays
 import com.gardeningapp.ui.components.Message
+import com.gardeningapp.ui.harvests.HarvestSheet
 import com.gardeningapp.ui.planting.PlantingOverlay
 import com.gardeningapp.ui.reminders.ReminderSheet
 import java.time.ZoneOffset
@@ -93,6 +95,18 @@ class TodoViewModelTest : DatabaseTestBase() {
 
     private suspend fun awaitMessage(predicate: (Message) -> Boolean): Message =
         requireNotNull(awaitState { state -> state.message?.let(predicate) == true }.message)
+
+    @Test
+    fun `a harvest logged from To do plays the basket`() = runTest {
+        val carrot = plant(today.minusDays(60))
+
+        viewModel.harvests.log(carrot.id)
+        awaitState { it.harvestSheet is HarvestSheet.Open }
+        viewModel.harvests.save()
+        val animation = requireNotNull(awaitState { it.animation != null }.animation)
+
+        assertEquals(listOf(CelebratedCrop("Carrot", null)), animation.celebration.crops)
+    }
 
     @Test
     fun `plantings without a harvest date are asked for one`() = runTest {

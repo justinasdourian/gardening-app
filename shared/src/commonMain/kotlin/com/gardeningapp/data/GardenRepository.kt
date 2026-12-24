@@ -4,7 +4,6 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
-import androidx.room.withTransaction
 import com.gardeningapp.data.dao.PlantingWithBedName
 import com.gardeningapp.data.dao.PlantingWithCropName
 import com.gardeningapp.data.entity.BedEntity
@@ -65,23 +64,22 @@ class GardenRepository(
      * @throws BedOverlapException when the bed would sit on another active bed.
      * @throws BedNameTakenException when another active bed has the same name, ignoring case.
      */
-    suspend fun addBed(name: String, rowCount: Int, columnCount: Int, placement: BedPlacement): Long =
-        db.withTransaction {
-            val active = beds.getActive()
-            if (active.size >= MAX_BEDS) throw BedLimitException(MAX_BEDS)
-            val cleanName = cleanBedName(name)
-            requireNameFree(cleanName, active, exceptBedId = null)
-            val bed = BedEntity(
-                name = cleanName,
-                rowCount = rowCount,
-                columnCount = columnCount,
-                yardX = placement.yardX,
-                yardY = placement.yardY,
-                quarterTurns = placement.quarterTurns,
-            )
-            requireNoOverlap(bed.toModel(), active)
-            beds.insert(bed)
-        }
+    suspend fun addBed(name: String, rowCount: Int, columnCount: Int, placement: BedPlacement): Long = db.transaction {
+        val active = beds.getActive()
+        if (active.size >= MAX_BEDS) throw BedLimitException(MAX_BEDS)
+        val cleanName = cleanBedName(name)
+        requireNameFree(cleanName, active, exceptBedId = null)
+        val bed = BedEntity(
+            name = cleanName,
+            rowCount = rowCount,
+            columnCount = columnCount,
+            yardX = placement.yardX,
+            yardY = placement.yardY,
+            quarterTurns = placement.quarterTurns,
+        )
+        requireNoOverlap(bed.toModel(), active)
+        beds.insert(bed)
+    }
 
     /**
      * Moves and/or rotates a bed in one call.
@@ -89,7 +87,7 @@ class GardenRepository(
      * @throws BedOverlapException when the new spot overlaps another active bed.
      * @throws IllegalStateException when the bed is archived.
      */
-    suspend fun placeBed(bedId: Long, placement: BedPlacement) = db.withTransaction {
+    suspend fun placeBed(bedId: Long, placement: BedPlacement) = db.transaction {
         val existing = requireActiveBed(bedId)
         val moved = existing.copy(
             yardX = placement.yardX,
@@ -101,7 +99,7 @@ class GardenRepository(
     }
 
     /** @throws BedNameTakenException when another active bed has the same name, ignoring case. */
-    suspend fun renameBed(bedId: Long, name: String) = db.withTransaction {
+    suspend fun renameBed(bedId: Long, name: String) = db.transaction {
         val bed = requireActiveBed(bedId)
         val cleanName = cleanBedName(name)
         requireNameFree(cleanName, beds.getActive(), exceptBedId = bedId)
@@ -114,7 +112,7 @@ class GardenRepository(
      *
      * @throws BedNotEmptyException when any active or planned planting is still in it.
      */
-    suspend fun removeBed(bedId: Long, today: LocalDate): BedRemoval = db.withTransaction {
+    suspend fun removeBed(bedId: Long, today: LocalDate): BedRemoval = db.transaction {
         val bed = requireActiveBed(bedId)
         val occupied = plantings.getActiveInBed(bedId)
         if (occupied.isNotEmpty()) {
@@ -179,7 +177,7 @@ class GardenRepository(
         notes: String? = null,
         seedPacketId: Long?,
         today: LocalDate,
-    ): Long = db.withTransaction {
+    ): Long = db.transaction {
         val bed = requireActiveBed(bedId)
         requireValidArea(area, bed)
         requireValidCount(sowing, plantCount)
@@ -217,7 +215,7 @@ class GardenRepository(
      * side under 2 inches.
      * @throws IllegalStateException when the bed is archived, or the planting was cleared or canceled.
      */
-    suspend fun changeArea(plantingId: Long, bedId: Long, area: BedArea) = db.withTransaction {
+    suspend fun changeArea(plantingId: Long, bedId: Long, area: BedArea) = db.transaction {
         val existing = requirePlanting(plantingId)
         check(existing.removedDate == null) { "Planting $plantingId was cleared" }
         requireValidArea(area, requireActiveBed(bedId))
@@ -249,7 +247,7 @@ class GardenRepository(
         notes: String?,
         seedPacketId: Long?,
         today: LocalDate,
-    ) = db.withTransaction {
+    ) = db.transaction {
         val existing = requirePlanting(plantingId)
         val count = if (sowing == Sowing.Sown) null else plantCount
         requireValidCount(sowing, count)
@@ -286,7 +284,7 @@ class GardenRepository(
      * @throws IllegalArgumentException when the day is before planting or before a logged harvest.
      */
     suspend fun clearSquare(plantingId: Long, removedDate: LocalDate, notes: String?): GardenUndo =
-        db.withTransaction { clearing.clear(plantingId, removedDate, notes) }
+        db.transaction { clearing.clear(plantingId, removedDate, notes) }
 
     /**
      * Cancels a planned planting: it never went in the ground, so it is cleared on its planned date and
@@ -294,7 +292,7 @@ class GardenRepository(
      *
      * @throws IllegalStateException when the planting isn't planned (already cleared, or planted).
      */
-    suspend fun cancelPlan(plantingId: Long): GardenUndo = db.withTransaction { clearing.cancelPlan(plantingId) }
+    suspend fun cancelPlan(plantingId: Long): GardenUndo = db.transaction { clearing.cancelPlan(plantingId) }
 
     /**
      * Puts a cleared planting back on its ground. Returns what to hand [UndoRepository.undo] to clear it again.
@@ -302,14 +300,14 @@ class GardenRepository(
      * @throws AreaOverlapException when something growing or planned is on that ground.
      * @throws IllegalStateException when it isn't cleared, or its bed was removed.
      */
-    suspend fun undoClear(plantingId: Long): GardenUndo = db.withTransaction { clearing.restore(plantingId) }
+    suspend fun undoClear(plantingId: Long): GardenUndo = db.transaction { clearing.restore(plantingId) }
 
     /**
      * Saves only the notes of a planting, active or cleared.
      *
      * @throws IllegalStateException when the planting was canceled; its notes are read-only.
      */
-    suspend fun updateNotes(plantingId: Long, notes: String?) = db.withTransaction {
+    suspend fun updateNotes(plantingId: Long, notes: String?) = db.transaction {
         val existing = requirePlanting(plantingId)
         check(!existing.isCanceled) { "Planting $plantingId was canceled" }
         plantings.update(existing.copy(notes = cleanNotes(notes)))

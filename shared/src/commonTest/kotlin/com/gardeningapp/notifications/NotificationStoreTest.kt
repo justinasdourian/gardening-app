@@ -3,12 +3,12 @@ package com.gardeningapp.notifications
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.gardeningapp.data.InMemoryPreferences
+import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
-import org.junit.Test
 
 class NotificationStoreTest {
     private val device = InMemoryPreferences()
@@ -17,9 +17,9 @@ class NotificationStoreTest {
     private val lastRunKey = stringPreferencesKey("last_notified_day")
 
     @Test
-    fun `an alarm time Java wrote is read and written back as the same text`() = runTest {
-        val written = java.time.LocalDateTime.of(2026, 12, 24, 10, 0).toString()
-        device.edit { it[alarmKey] = written }
+    fun `an alarm time is read and written back as the same text Java wrote`() = runTest {
+        // What java.time wrote in the Android app before PR 2, seconds left out.
+        device.edit { it[alarmKey] = "2026-12-24T10:00" }
 
         val read = store.armedAt()
         store.setArmedAt(read)

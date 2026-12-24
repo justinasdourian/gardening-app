@@ -1,17 +1,14 @@
 package com.gardeningapp.data.scan
 
 import com.gardeningapp.data.CropNames
+import kotlin.test.Test
 import kotlin.test.assertTrue
-import org.junit.Test
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
 
 /**
  * Scores every field over the spike packets and fails if one drops below its count here, so a parser change
  * can't quietly make a field worse. Raise a count when the parser gets better. The parser was tuned on these
  * packets, so the counts guard against regressions; they don't measure accuracy on new packets.
  */
-@RunWith(RobolectricTestRunner::class)
 class ScanAccuracyFloorTest {
     private val floor = mapOf(
         "source" to 22,

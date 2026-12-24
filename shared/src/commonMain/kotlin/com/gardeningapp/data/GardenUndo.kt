@@ -27,6 +27,11 @@ class GardenUndo internal constructor(
     /** The planting that undoing this puts back in the ground, or null when the action cleared none. */
     val clearedPlantingId: Long?
         get() = plantings.firstOrNull { it.before.removedDate == null && it.after.removedDate != null }?.plantingId
+
+    companion object {
+        /** An undo that changes nothing, for a test of what shows an Undo button. */
+        val NOTHING = GardenUndo()
+    }
 }
 
 /** A planting as it was before an action and as the action left it. */

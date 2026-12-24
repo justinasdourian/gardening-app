@@ -1,6 +1,6 @@
 package com.gardeningapp.data.scan
 
-import java.text.Normalizer
+import com.gardeningapp.data.decomposed
 
 private val misreadHalf = Regex("(?<![A-Za-z])[Il|]/(\\d)")
 private val misreadQuarter = Regex("(?<![A-Za-z])[Il|]14(?=\")")
@@ -16,7 +16,7 @@ private val spacedDash = Regex("(?<=[\\d\"'])\\s*[-–—]\\s*(?=\\d)")
 internal fun normalizePacketText(raw: String): String {
     var text = raw
     for ((symbol, plain) in fractions) text = text.replace(symbol, plain)
-    text = Normalizer.normalize(text, Normalizer.Form.NFD).replace(accents, "")
+    text = decomposed(text).replace(accents, "")
     text = text.replace('“', '"').replace('”', '"').replace('″', '"').replace('’', '\'').replace('′', '\'')
     // A slash or a leading 1 read as a letter: "I/2" and "I14" for 1/2 and 1/4.
     text = text.replace(misreadHalf, "1/$1").replace(misreadQuarter, "1/4")

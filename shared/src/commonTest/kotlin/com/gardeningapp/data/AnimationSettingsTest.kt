@@ -1,12 +1,12 @@
 package com.gardeningapp.data
 
+import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
-import org.junit.Test
 
 class AnimationSettingsTest {
     private val settings = AnimationSettings(InMemoryPreferences())

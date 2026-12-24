@@ -1,6 +1,5 @@
 package com.gardeningapp.data
 
-import androidx.room.withTransaction
 import com.gardeningapp.data.entity.PlantingEntity
 import com.gardeningapp.data.entity.SavedReminderEntity
 import kotlinx.coroutines.flow.Flow
@@ -164,7 +163,7 @@ class ReminderRepository(private val db: GardenDatabase) {
     }
 
     /** Turns phone notifications for one planting on or off. Its reminders stay in To do. */
-    suspend fun setNotifying(plantingId: Long, isNotifying: Boolean) = db.withTransaction {
+    suspend fun setNotifying(plantingId: Long, isNotifying: Boolean) = db.transaction {
         plantings.update(requireActivePlanting(plantingId).copy(isNotifying = isNotifying))
     }
 
@@ -173,7 +172,7 @@ class ReminderRepository(private val db: GardenDatabase) {
      * variety and sowing as [plantingId], or null if she never has. A planting from the same packet, or a packet of the
      * same year, counts before any other.
      */
-    suspend fun lastTime(plantingId: Long, type: ReminderType): LastTime? = db.withTransaction {
+    suspend fun lastTime(plantingId: Long, type: ReminderType): LastTime? = db.transaction {
         val planting = requireNotNull(plantings.getById(plantingId)) { "No planting with id $plantingId" }
         val variety = CropNames.key(planting.variety.orEmpty())
         val year = packetYear(planting)
@@ -206,7 +205,7 @@ class ReminderRepository(private val db: GardenDatabase) {
             reminders.getForPlanting(planting.id).firstOrNull { it.type == type }?.firstDoneDate
         }
 
-    private suspend fun change(block: suspend ReminderChange.() -> Unit): GardenUndo = db.withTransaction {
+    private suspend fun change(block: suspend ReminderChange.() -> Unit): GardenUndo = db.transaction {
         ReminderChange(db).apply { block() }.toUndo()
     }
 
@@ -263,6 +262,6 @@ class ReminderRepository(private val db: GardenDatabase) {
 internal fun cleanReminderTitle(title: String?): String {
     val clean = CropNames.clean(title.orEmpty())
     require(clean.isNotEmpty()) { "A custom reminder needs a title" }
-    require(clean.codePointCount(0, clean.length) <= ReminderRepository.MAX_TITLE_LENGTH) { "Title is too long" }
+    require(clean.codePointLength() <= ReminderRepository.MAX_TITLE_LENGTH) { "Title is too long" }
     return clean
 }

@@ -1,11 +1,11 @@
 package com.gardeningapp.data
 
+import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import org.junit.Test
 
 class YardGeometryTest {
     private val sizes = listOf(1 to 1, 3 to 6, 4 to 8, 10 to 10)

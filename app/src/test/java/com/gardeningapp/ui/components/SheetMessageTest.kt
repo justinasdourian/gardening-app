@@ -33,7 +33,7 @@ class SheetMessageTest {
     private val message = Message(
         R.string.reminder_message_moved,
         listOf("Harvest", LocalDate(2026, 4, 4)),
-        undo = GardenUndo(),
+        undo = GardenUndo.NOTHING,
     )
 
     @Test

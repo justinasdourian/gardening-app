@@ -1,11 +1,11 @@
 package com.gardeningapp.data
 
+import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.datetime.LocalDate
-import org.junit.Test
 
 class ReminderScheduleTest {
     private val today = LocalDate(2026, 7, 6)
@@ -43,7 +43,7 @@ class ReminderScheduleTest {
         ReminderType.Fertilize to UsualReminder.default(ReminderType.Fertilize).copy(isOn = true)
 
     @Test
-    fun `an unmarked repeat gives way to its next round, however many were missed`() {
+    fun `an unmarked repeat gives way to its next round however many were missed`() {
         val fertilize = reminder(ReminderType.Fertilize, due = today.minusDays(45), every = 14)
 
         val due = ReminderSchedule.dueOn(fertilize, planting(), today)
@@ -52,7 +52,7 @@ class ReminderScheduleTest {
     }
 
     @Test
-    fun `a round that falls today is today's, and one still ahead waits`() {
+    fun `a round that falls today is today's and one still ahead waits`() {
         val onTheDay = reminder(ReminderType.Fertilize, due = today.minusDays(14), every = 14)
         val ahead = reminder(ReminderType.Fertilize, due = today.plusDays(3), every = 14)
 
@@ -98,7 +98,7 @@ class ReminderScheduleTest {
     }
 
     @Test
-    fun `a planned crop shows only Plant, and a planted one everything but`() {
+    fun `a planned crop shows only Plant and a planted one everything but`() {
         val plan = planting(planted = today.plusDays(3), isPlanned = true)
 
         assertFalse(isListed(reminder(ReminderType.Thin), plan))
@@ -114,7 +114,7 @@ class ReminderScheduleTest {
     }
 
     @Test
-    fun `finished, dismissed and silenced reminders stay out`() {
+    fun `finished dismissed and silenced reminders stay out`() {
         assertFalse(isListed(reminder(ReminderType.Thin).copy(isFinished = true)))
         assertFalse(isListed(reminder(ReminderType.Thin).copy(isDismissed = true)))
         assertFalse(isListed(reminder(ReminderType.Harvest).copy(isReminding = false)))
@@ -158,7 +158,7 @@ class ReminderScheduleTest {
     }
 
     @Test
-    fun `a repeat counts its next round from the day she did it, across a leap day`() {
+    fun `a repeat counts its next round from the day she did it across a leap day`() {
         val day = LocalDate(2028, 2, 20)
 
         val done = ReminderSchedule.markedDone(reminder(ReminderType.Fertilize, every = 14), day, day)
@@ -175,7 +175,7 @@ class ReminderScheduleTest {
     }
 
     @Test
-    fun `correcting the day recounts from it, and not done reopens`() {
+    fun `correcting the day recounts from it and not done reopens`() {
         val done = ReminderSchedule.markedDone(reminder(ReminderType.Fertilize, every = 14), today, today)
 
         val corrected = ReminderSchedule.doneDayChanged(done, today.minusDays(2), today)
@@ -219,7 +219,7 @@ class ReminderScheduleTest {
     }
 
     @Test
-    fun `only sown plantings get Thin, and only planned ones Plant`() {
+    fun `only sown plantings get Thin and only planned ones Plant`() {
         assertEquals(
             listOf(ReminderType.Plant, ReminderType.Harvest, ReminderType.Fertilize),
             ReminderSchedule.typesFor(isPlanned = true, Sowing.Planted),

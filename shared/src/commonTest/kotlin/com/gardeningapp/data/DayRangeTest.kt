@@ -1,9 +1,9 @@
 package com.gardeningapp.data
 
+import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
-import org.junit.Test
 
 class DayRangeTest {
     @Test
@@ -16,7 +16,7 @@ class DayRangeTest {
     }
 
     @Test
-    fun `backwards, zero, too many days and words are refused`() {
+    fun `backwards zero too many days and words are refused`() {
         assertNull(DayRange.parse("75-65"))
         assertNull(DayRange.parse("0"))
         assertNull(DayRange.parse("366"))
