@@ -97,8 +97,9 @@ fun ClearSquareSheet(
     }
 }
 
+/** The sheet without its window, which a test can't capture. */
 @Composable
-private fun ClearSquareContent(
+internal fun ClearSquareContent(
     planting: Planting,
     removedDate: LocalDate,
     latestDate: LocalDate,
@@ -119,7 +120,7 @@ private fun ClearSquareContent(
             .padding(start = Spacing.ExtraLarge, end = Spacing.ExtraLarge, bottom = Spacing.ExtraLarge),
         verticalArrangement = Arrangement.spacedBy(Spacing.Large),
     ) {
-        ClearHeading(planting.cropName, hasHarvests)
+        ClearHeading(planting.cropName, planting.variety, hasHarvests)
         DateField(
             label = stringResource(R.string.clear_removal_date),
             date = removedDate,
@@ -162,9 +163,9 @@ private fun ClearSquareContent(
 }
 
 @Composable
-private fun ClearHeading(cropName: String, hasHarvests: Boolean) {
+private fun ClearHeading(cropName: String, variety: String?, hasHarvests: Boolean) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.Large)) {
-        CropIcon(cropName, isPlanned = false, size = CropIconSize)
+        CropIcon(cropName, variety, isPlanned = false, size = CropIconSize)
         Column {
             Text(stringResource(R.string.clear_title), style = MaterialTheme.typography.headlineSmall)
             Text(

@@ -106,7 +106,7 @@ private fun PacketSummary(packet: SeedPacket) {
         horizontalArrangement = Arrangement.spacedBy(Spacing.Medium),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        CropIcon(packet.cropName, isPlanned = false, size = TileSize / TILE_PER_ICON)
+        CropIcon(packet.cropName, packet.variety, isPlanned = false, size = TileSize / TILE_PER_ICON)
         Column {
             Text(
                 text = stringResource(

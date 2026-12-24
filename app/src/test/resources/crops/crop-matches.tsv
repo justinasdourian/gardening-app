@@ -1,0 +1,220 @@
+# crop<TAB>variety<TAB>drawing, or - for a letter seal
+# Common crops
+Artichoke		Artichoke
+Arugula		Arugula
+Asparagus		Asparagus
+Basil		Basil
+Bean		Bean
+Beet		Beet
+Bok Choy		Bok choy
+Borage		Borage
+Broccoli		Broccoli
+Brussels Sprouts		Brussels sprouts
+Bush Bean		Bean
+Cabbage		Cabbage
+Calendula		Calendula
+Cantaloupe		Melon
+Carrot		Carrot
+Cauliflower		Cauliflower
+Celery		Celery
+Chamomile		Chamomile
+Chard		Swiss chard
+Chives		Chives
+Cilantro		Cilantro
+Collards		Collards
+Corn		Corn
+Cosmos		Cosmos
+Cucumber		Cucumber
+Dill		Dill
+Eggplant		Eggplant
+Endive		Endive
+Fennel		Fennel
+Garlic		Garlic
+Kale		Kale
+Kohlrabi		Kohlrabi
+Lavender		Lavender
+Leek		Leek
+Lemon Balm		Lemon balm
+Lettuce		Lettuce
+Marigold		Marigold
+Melon		Melon
+Mint		Mint
+Mustard		Mustard greens
+Nasturtium		Nasturtium
+Okra		Okra
+Onion		Onion
+Oregano		Oregano
+Parsley		Parsley
+Parsnip		Parsnip
+Pea		Pea
+Pepper		Pepper
+Pole Bean		Bean
+Pumpkin		Pumpkin
+Radish		Radish
+Rhubarb		Rhubarb
+Rosemary		Rosemary
+Rutabaga		Rutabaga
+Sage		Sage
+Scallion		Scallion
+Shallot		Shallot
+Snap Pea		Snap pea
+Snow Pea		Snow pea
+Sorrel		Sorrel
+Spinach		Spinach
+Squash		Squash
+Strawberry		Strawberry
+Sunflower		Sunflower
+Sweet Pea		Sweet pea
+Swiss Chard		Swiss chard
+Thyme		Thyme
+Tomatillo		Tomatillo
+Tomato		Tomato
+Turnip		Turnip
+Watermelon		Watermelon
+Zinnia		Zinnia
+Zucchini		Zucchini
+# Scanned packets
+Beet	Golden	Golden beet
+Beet	Detroit Dark Red	Beet
+Carrot	Royal Chantenay	Chantenay carrot
+Radish	German Giant	Radish
+Snap Pea	Patio Pride	Snap pea
+Bush Bean	Provider	Bean
+Cilantro	Microgreens	Cilantro
+Mache Corn Salad	Big Seeded	Mache
+Onion	Monastrell	Onion
+Pumpkin	Sugar Pie	Pumpkin
+Pumpkin	Howden	Pumpkin
+Parsnip	Javelin	Parsnip
+Beet	Touchstone Gold	Golden beet
+Carrot	Carnival Blend	Rainbow carrots
+Carrot	Scarlet Nantes	Carrot
+Tomato	Pink Fang	Pink tomato
+Cucumber	Armenian Yard-Long	Armenian cucumber
+Pepper	Aleppo	Hot pepper
+Spinach	Renegade	Spinach
+Zinnia	Semi-Dwarf Pumila MC	Zinnia
+Sunflower	Mammoth Russian	Sunflower
+# Crop and variety
+Tomato	Sungold	Sungold tomato
+Tomato	Cherokee Purple	Cherokee Purple tomato
+Tomato	Green Zebra	Green Zebra tomato
+Tomato	San Marzano	Paste tomato
+Tomato	Black Krim	Cherokee Purple tomato
+Tomato	Grandpa's favorite	Tomato
+Tomato	Yellow something	Yellow tomato
+Cherry tomato		Cherry tomato
+cherry tomatoes	Sungold	Sungold tomato
+Hot pepper	Jalapeño	Jalapeño
+Pepper	jalapeno	Jalapeño
+Jalapeños		Jalapeño
+Habanero	Chocolate	Chocolate habanero
+Pepper	Pepperoncini	Pepperoncini
+Pepper	Serrano	Serrano
+Pepper	Purple Beauty	Purple bell pepper
+Pepper	King of the North	Red bell pepper
+Bell pepper		Pepper
+Sweet pea		Sweet pea
+Pea	Sugar Snap	Snap pea
+Squash	Black Beauty	Zucchini
+Eggplant	Black Beauty	Eggplant
+Squash	Delicata	Delicata
+Zucchini	Romanesco	Zucchini
+Basil	Mammoth	Basil
+Sunflower	Mammoth	Sunflower
+Courgettes		Zucchini
+Beans	Dragon Tongue	Dragon's Tongue bean
+Lettuce	Romaine	Romaine
+Corn	Ambrosia	Corn
+Melon	Ambrosia	Melon
+Carrot	Purple Haze	Purple carrot
+Radish	French Breakfast	French Breakfast radish
+Kale	Lacinato	Lacinato kale
+Lantana		Lantana
+Lantana	Yellow	Yellow lantana
+Sweet alyssum		Alyssum
+Nasturtium	Alaska	Nasturtium
+  toMATO 		Tomato
+# Misspelled crops
+Tomatoe		Tomato
+Tamato		Tomato
+Tomaot		Tomato
+Brocoli		Broccoli
+Brocolli		Broccoli
+Zuchini		Zucchini
+Zuccini		Zucchini
+Cucumbar		Cucumber
+Letuce		Lettuce
+Spinich		Spinach
+Jalepeno		Jalapeño
+Habenero		Habanero
+Pepperocini		Pepperoncini
+Rasberry		Raspberry
+Strawbery		Strawberry
+Bluberry		Blueberry
+Cilanto		Cilantro
+Parsely		Parsley
+Rosmary		Rosemary
+Oragano		Oregano
+Thime		Thyme
+Bazil		Basil
+Carrott		Carrot
+Raddish		Radish
+Califlower		Cauliflower
+Cabage		Cabbage
+Kolrabi		Kohlrabi
+Asparagas		Asparagus
+Artichoak		Artichoke
+Rubarb		Rhubarb
+Rutabega		Rutabaga
+Pumkin		Pumpkin
+Canteloupe		Melon
+Watermellon		Watermelon
+Nasturshium		Nasturtium
+Alysum		Alyssum
+Allysum		Alyssum
+Lantanna		Lantana
+Marygold		Marigold
+Sunflour		Sunflower
+Zinia		Zinnia
+Calandula		Calendula
+Camomile		Chamomile
+Lavendar		Lavender
+Dhalia		Dahlia
+Tomatilo		Tomatillo
+Potatoe		Potato
+Garlick		Garlic
+Onoin		Onion
+Shallott		Shallot
+Arugala		Arugula
+Colards		Collards
+# Not crops, or no drawing
+Sprinkler		-
+Gravel		-
+Statue		-
+Planter		-
+Container		-
+Perennials		-
+Ground cover		-
+Chicken		-
+Corner		-
+Center		-
+Trellis		-
+Compost		-
+Mulch		-
+Fertilizer		-
+Bird bath		-
+Drip line		-
+Empty		-
+Mystery		-
+Seedlings		-
+Weeds		-
+Stake		-
+Grandma's mystery		-
+Hosta		-
+Coleus		-
+Fuchsia		-
+Томат		-
+🌶		-
+x		-
+		-

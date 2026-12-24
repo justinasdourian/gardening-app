@@ -1,6 +1,7 @@
 package com.gardeningapp.ui.components
 
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.text.TextMeasurer
@@ -20,21 +21,36 @@ private val SealInnerStroke by lazy { cropStroke(SEAL_INNER_LINE) }
 
 /**
  * Draws [art] into the square of side [size] pixels at [topLeft]. A planned crop is a dashed Ink sketch with no
- * color: no fills and no highlights. [showDetail] is false for icons too small for inner lines and highlights.
+ * color: each filled shape is filled with [soil], the ground it stands on, so it hides the lines behind it, and there are
+ * no highlights or color patches. [showDetail] is false for icons too small for inner lines and highlights.
  */
-fun DrawScope.drawCrop(art: CropArt, topLeft: Offset, size: Float, isPlanned: Boolean, showDetail: Boolean) {
+fun DrawScope.drawCrop(
+    art: CropArt,
+    topLeft: Offset,
+    size: Float,
+    isPlanned: Boolean,
+    showDetail: Boolean,
+    soil: Color,
+) {
     onCropGrid(topLeft, size) {
         for (layer in art.layers) {
             if (!showDetail && layer.role != CropLayerRole.Body) continue
             if (isPlanned) {
-                if (layer.role != CropLayerRole.Highlight) {
-                    drawPath(layer.path, CropPalette.Line, style = layer.plannedStroke)
-                }
+                drawPlanned(layer, soil)
             } else {
                 layer.fill?.let { drawPath(layer.path, it) }
-                drawPath(layer.path, layer.line, style = layer.stroke)
+                if (layer.hasLine) drawPath(layer.path, layer.line, style = layer.stroke)
             }
         }
+    }
+}
+
+private fun DrawScope.drawPlanned(layer: CropLayer, soil: Color) {
+    if (layer.role == CropLayerRole.Highlight || !layer.hasLine) return
+    for (piece in layer.pieces) {
+        // Filling an open line would close it into a patch that hides what is under it.
+        if (layer.fill != null) drawPath(piece, soil)
+        drawPath(piece, CropPalette.Line, style = layer.plannedStroke)
     }
 }
 

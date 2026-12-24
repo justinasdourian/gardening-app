@@ -74,7 +74,7 @@ private fun CropHeading(crop: SeedCrop, onClick: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Spacing.Medium),
     ) {
-        CropIcon(crop.name, isPlanned = false, size = CropIconSize)
+        CropIcon(crop.name, variety = null, isPlanned = false, size = CropIconSize)
         Row(
             modifier = Modifier.weight(1f),
             verticalAlignment = Alignment.Bottom,

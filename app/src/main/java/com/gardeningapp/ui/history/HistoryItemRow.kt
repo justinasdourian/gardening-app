@@ -43,7 +43,7 @@ fun HistoryItemRow(item: HistoryItem, onClick: () -> Unit, modifier: Modifier = 
             .padding(horizontal = Spacing.Large, vertical = Spacing.Medium),
         horizontalArrangement = Arrangement.spacedBy(Spacing.Large),
     ) {
-        CropIcon(item.cropName, isPlanned = false, size = CropIconSize)
+        CropIcon(item.cropName, item.variety, isPlanned = false, size = CropIconSize)
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.ExtraSmall)) {
             TitleLine(item)
             Text(

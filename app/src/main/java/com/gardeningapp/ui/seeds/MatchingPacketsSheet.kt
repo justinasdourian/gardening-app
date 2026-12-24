@@ -76,7 +76,7 @@ private fun MatchingPackets(
             horizontalArrangement = Arrangement.spacedBy(Spacing.Medium),
             modifier = Modifier.padding(horizontal = Spacing.ExtraLarge),
         ) {
-            CropIcon(first.cropName, isPlanned = false, size = CropIconSize)
+            CropIcon(first.cropName, first.variety, isPlanned = false, size = CropIconSize)
             Column {
                 Text(
                     text = stringResource(R.string.matching_packets_title, first.variety ?: first.cropName),

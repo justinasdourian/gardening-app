@@ -10,6 +10,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -21,6 +22,7 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import com.gardeningapp.R
 import com.gardeningapp.data.Bed
 import com.gardeningapp.data.Planting
+import com.gardeningapp.ui.components.CropDrawings
 import com.gardeningapp.ui.components.PlantingLook
 import com.gardeningapp.ui.components.rememberPlantingPaint
 import com.gardeningapp.ui.theme.GardenTheme
@@ -51,8 +53,9 @@ internal fun YardBed(
     val cropOutline = MaterialTheme.colorScheme.error
     val artPaint = rememberPlantingPaint()
     val paint = remember(colors, cropOutline, artPaint) { BedPaint(colors, artPaint, cropOutline) }
-    val drawn = remember(plantings) {
-        plantings.map { DrawnPlanting(PlantingLook(it), it.area) }
+    val drawings = CropDrawings.get(LocalContext.current)
+    val drawn = remember(plantings, drawings) {
+        plantings.map { DrawnPlanting(PlantingLook(it, drawings), it.area) }
     }
     val isSelected = emphasis == BedEmphasis.Selected || emphasis == BedEmphasis.Blocked
     val tagStyle = bedNameStyle()

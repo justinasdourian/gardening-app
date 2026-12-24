@@ -7,10 +7,13 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.PathParser
+import kotlin.math.min
 
 // Dash and gap on the crop grid, so they scale with the icon.
 private const val DASH = 3f
 private const val GAP = 2.5f
+private const val PLANNED_MAX_LINE = 2f
+private const val MIN_LINE = 0.1f
 
 private val PlannedDash by lazy { PathEffect.dashPathEffect(floatArrayOf(DASH, GAP)) }
 
@@ -28,10 +31,19 @@ class CropLayer(
     /** Parsed on first draw and kept, because the yard draws each crop many times a frame. */
     val path: Path by lazy { PathParser().parsePathString(pathData).toPath() }
 
+    /** Each separate shape of the path, which a planned crop draws one over the other. */
+    val pieces: List<Path> by lazy {
+        // Every shape in the drawings starts with an absolute M.
+        pathData.split('M').filter(String::isNotBlank).map { PathParser().parsePathString("M$it").toPath() }
+    }
+
+    /** False for a patch of color, which has no line. Android would draw a hairline for a near-zero width. */
+    val hasLine: Boolean = lineWidth >= MIN_LINE
+
     val stroke: Stroke by lazy { cropStroke(lineWidth) }
 
-    /** The stroke of a planned crop, dashed like a sketch. */
-    val plannedStroke: Stroke by lazy { cropStroke(lineWidth, isDashed = true) }
+    /** The stroke of a planned crop, dashed like a sketch and never heavy. */
+    val plannedStroke: Stroke by lazy { cropStroke(min(lineWidth, PLANNED_MAX_LINE), isDashed = true) }
 }
 
 /** The rounded line every crop drawing uses, [width] crop grid units wide. */

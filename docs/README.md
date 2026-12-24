@@ -54,6 +54,7 @@ Specs as approved when each feature was built. Later features may have changed w
 | Harvest dates and reminders | [PRD](shipped/harvest-reminders/prd.md), [tech spec](shipped/harvest-reminders/tech-spec.md), [design](shipped/harvest-reminders/design/) with [strings](shipped/harvest-reminders/design/strings.md) |
 | Planting areas | [PRD](shipped/planting-areas/prd.md), [tech spec](shipped/planting-areas/tech-spec.md), [design](shipped/planting-areas/design/), [release notes draft](shipped/planting-areas/release-notes.md) |
 | Harvest logging | [PRD](shipped/harvest-logging/prd.md), [tech spec](shipped/harvest-logging/tech-spec.md), [design](shipped/harvest-logging/design/) with [strings](shipped/harvest-logging/design/strings.md), [release notes draft](shipped/harvest-logging/release-notes.md) |
+| Crop drawings | [tech spec](shipped/crop-drawings/tech-spec.md), [release notes draft](shipped/crop-drawings/release-notes.md) |
 | Trays and copy polish | [design](shipped/copy-form-polish/design/) |
 | Garden Patch restyle | [tech spec](shipped/restyle/tech-spec.md), [design](shipped/restyle/design/) (crop icon source: `CropIcon.dc.html`) |
 | Heirloom rebrand | [tech spec](shipped/heirloom/tech-spec.md), [design](shipped/heirloom/design/) |

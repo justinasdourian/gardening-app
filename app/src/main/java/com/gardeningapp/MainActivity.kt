@@ -22,12 +22,14 @@ import com.gardeningapp.notifications.PlantingLink
 import com.gardeningapp.notifications.plantingLink
 import com.gardeningapp.ui.app.GardenApp
 import com.gardeningapp.ui.app.GardenTabContent
+import com.gardeningapp.ui.components.CropDrawings
 import com.gardeningapp.ui.history.HistoryRoute
 import com.gardeningapp.ui.seeds.SeedsRoute
 import com.gardeningapp.ui.settings.SettingsRoute
 import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.todo.TodoRoute
 import com.gardeningapp.ui.yard.WelcomeStart
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
@@ -46,6 +48,8 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         // A recreated activity has already opened what it was started for.
         if (!isRecreation) link = intent.plantingLink()
+        // Read behind the splash, so the first frame rarely has to.
+        lifecycleScope.launch(Dispatchers.IO) { CropDrawings.get(applicationContext) }
         val notifications = (application as GardenApplication).notifications
         lifecycleScope.launch { notifications.keepInSync() }
         val launchedAt = SystemClock.elapsedRealtime()

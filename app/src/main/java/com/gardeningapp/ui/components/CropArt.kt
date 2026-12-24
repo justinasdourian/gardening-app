@@ -4,32 +4,21 @@ import androidx.compose.ui.graphics.Color
 import com.gardeningapp.data.CropNames
 import java.util.Locale
 
-/** One crop's drawing and the pale color of the square behind it. */
-class CropArt(val name: String, val wash: Color, val layers: List<CropLayer>) {
+/**
+ * One drawing and the pale color of the square behind it. Every drawing of a [family] is the same kind of crop, and
+ * the plain one ([isPlain]) stands for the crop when no variety picks another. [matches] are the names that find it.
+ */
+class CropArt(
+    val name: String,
+    val family: String,
+    val isPlain: Boolean,
+    val matches: List<String>,
+    val wash: Color,
+    val layers: List<CropLayer>,
+) {
     companion object {
         /** The side of the grid every drawing is laid out on. */
         const val GRID = 48f
-
-        private val aliases = mapOf("courgette" to "zucchini")
-        private val byName by lazy { cropDrawings.associateBy { CropNames.key(it.name) } }
-
-        /**
-         * The drawing for a crop the user named, or null for one that gets a letter seal. Tries the
-         * whole name, then its last word ("Cherry tomato"), each also as a plural ("Peas").
-         */
-        fun forName(cropName: String): CropArt? {
-            val key = CropNames.key(cropName)
-            return listOf(key, key.substringAfterLast(' '))
-                .flatMap(::singulars)
-                .firstNotNullOfOrNull { byName[aliases[it] ?: it] }
-        }
-
-        private fun singulars(word: String): List<String> = listOfNotNull(
-            word,
-            word.removeSuffix("s"),
-            word.removeSuffix("es"),
-            word.takeIf { it.endsWith("ies") }?.let { it.removeSuffix("ies") + "y" },
-        )
     }
 }
 

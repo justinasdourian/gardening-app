@@ -40,6 +40,7 @@ internal fun DepartingCrop(
     val side = with(LocalDensity.current) { min((viewport.zoom * ICON_PER_FOOT).toDp(), MaxIcon) }
     CropIcon(
         cropName = cleared.cropName,
+        variety = cleared.variety,
         isPlanned = false,
         size = side,
         modifier = modifier.graphicsLayer {

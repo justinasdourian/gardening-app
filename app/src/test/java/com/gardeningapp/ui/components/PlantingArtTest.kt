@@ -8,6 +8,7 @@ import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.test.core.app.ApplicationProvider
 import com.gardeningapp.data.Sowing
 import com.gardeningapp.ui.theme.GardenTheme
 import kotlin.math.pow
@@ -72,7 +73,7 @@ class PlantingArtTest {
         id = 1,
         cropName = "Tomato",
         variety = null,
-        art = CropArt.forName("Tomato"),
+        art = CropDrawings.get(ApplicationProvider.getApplicationContext()).find("Tomato", null),
         letter = "T",
         isPlanned = isPlanned,
         sowing = sowing,

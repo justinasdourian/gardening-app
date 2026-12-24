@@ -60,24 +60,12 @@ The green star on top of a tomato is the one ornament. It appears in the app ico
 
 Each crop is drawn like a seed-packet illustration: one dark outline, flat color and at most one highlight. The tomato has none. They sit on the bed squares, over a pale wash of the crop's color.
 
-- 16 drawn crops: tomato, pepper, carrot, radish, beet, onion, garlic, lettuce, kale, basil, bean, pea, zucchini, cucumber, strawberry, corn. The set grows over time.
-- Any other crop gets a stamped seal with its first letter, on a Husk square.
-- Each planted square gets its crop's wash behind the icon:
-
-  | Crop | Wash | Crop | Wash |
-  | --- | --- | --- | --- |
-  | Tomato | `#F6CFC4` | Lettuce | `#DDEBC9` |
-  | Pepper | `#F8E3B0` | Kale | `#C3D4C0` |
-  | Carrot | `#F8DCC2` | Basil | `#D3E6C6` |
-  | Radish | `#EBC2CC` | Bean | `#D2DDB5` |
-  | Beet | `#EAC7D6` | Pea | `#D8E8C2` |
-  | Onion | `#F0DDB0` | Zucchini | `#C3D4C0` |
-  | Garlic | `#EDE3CF` | Cucumber | `#CFE0BF` |
-  | Strawberry | `#F6CFC4` | Corn | `#F7E7B0` |
-  | Any other crop | `#F4EAE6` (Husk) | | |
+- 439 drawings, each with its own wash, all in `app/src/main/assets/crop-drawings.json`. A crop family (Pepper) has a plain drawing and others that a variety picks (Jalapeño). A row about a whole crop shows the plain one.
+- Small spelling mistakes still find the crop. Any other crop gets a stamped seal with its first letter, on a Husk square (`#F4EAE6`).
+- Each planted square gets its drawing's wash behind the icon.
 
 - Icon line is Ink `#2A1A22`, highlights are white, and the letter seal is Gabarito 700 on Blush.
-- A planned crop is the same drawing as a dashed outline with no color, on bare soil. It fills in when planted. This replaces the dashed square border.
+- A planned crop is the same drawing as a dashed outline with no color, on bare soil. Front shapes hide the lines behind them, and the line is never heavier than 2. It fills in when planted. This replaces the dashed square border.
 - Sizes: 24 (lists), 32 (bed square), 40 to 48 (History rows), 60 to 72 (sheets). Under 32, the highlight and inner lines drop out.
 - Zoomed out, by the square's size on screen:
   - **28 dp or more:** the full icon.
