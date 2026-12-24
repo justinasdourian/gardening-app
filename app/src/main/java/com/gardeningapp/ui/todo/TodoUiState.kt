@@ -6,6 +6,7 @@ import com.gardeningapp.data.Planting
 import com.gardeningapp.data.SeedPacket
 import com.gardeningapp.ui.components.CalendarMark
 import com.gardeningapp.ui.components.Message
+import com.gardeningapp.ui.harvests.HarvestAnimation
 import com.gardeningapp.ui.harvests.HarvestSheet
 import com.gardeningapp.ui.planting.PlantingOverlay
 import com.gardeningapp.ui.reminders.ReminderBook
@@ -45,6 +46,8 @@ data class TodoUiState(
     /** The logged harvests of plantings still in the ground, oldest first. */
     val harvests: Map<Long, List<Harvest>> = emptyMap(),
     val harvestSheet: HarvestSheet = HarvestSheet.None,
+    /** The animation after a harvest, or null. */
+    val animation: HarvestAnimation? = null,
 ) {
     fun plantingById(id: Long): Planting? = plantings.firstOrNull { it.id == id }
 

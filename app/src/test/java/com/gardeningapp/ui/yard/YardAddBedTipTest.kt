@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModelStore
 import com.gardeningapp.MainDispatcherRule
 import com.gardeningapp.R
 import com.gardeningapp.clearAndAwait
+import com.gardeningapp.data.AnimationSettings
 import com.gardeningapp.data.BedPlacement
 import com.gardeningapp.data.DatabaseTestBase
 import com.gardeningapp.data.GardenRepository
@@ -38,7 +39,14 @@ class YardAddBedTipTest : DatabaseTestBase() {
     fun clearViewModels() = viewModels.clearAndAwait()
 
     private fun openYard(repo: GardenRepository): YardViewModel {
-        val viewModel = YardViewModel(repo, SeedRepository(db, repo.crops, clock), ReminderRepository(db), clock)
+        val viewModel =
+            YardViewModel(
+                repo,
+                SeedRepository(db, repo.crops, clock),
+                ReminderRepository(db),
+                clock,
+                AnimationSettings(preferences),
+            )
         viewModels.put("yard-${viewModels.keys().size}", viewModel)
         return viewModel
     }

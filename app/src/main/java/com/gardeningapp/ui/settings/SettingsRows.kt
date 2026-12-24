@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -20,6 +21,7 @@ import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -38,6 +40,32 @@ internal fun TextRow(title: String, line: String, modifier: Modifier = Modifier)
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Lines(title, line)
+        }
+        HorizontalDivider()
+    }
+}
+
+/** A title and line with a switch, flipped by tapping anywhere on the row. */
+@Composable
+internal fun ToggleRow(
+    title: String,
+    line: String,
+    isOn: Boolean,
+    onToggle: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .toggleable(value = isOn, role = Role.Switch, onValueChange = onToggle)
+                .heightIn(min = MinRowHeight)
+                .padding(vertical = Spacing.Small),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.Large),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Lines(title, line)
+            Switch(checked = isOn, onCheckedChange = null)
         }
         HorizontalDivider()
     }

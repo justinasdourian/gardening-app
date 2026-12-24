@@ -3,6 +3,7 @@ package com.gardeningapp.ui.yard
 import androidx.lifecycle.ViewModelStore
 import com.gardeningapp.MainDispatcherRule
 import com.gardeningapp.clearAndAwait
+import com.gardeningapp.data.AnimationSettings
 import com.gardeningapp.data.BedPlacement
 import com.gardeningapp.data.BedPoint
 import com.gardeningapp.data.DatabaseTestBase
@@ -59,7 +60,7 @@ class YardSeedsTest : DatabaseTestBase() {
         sungold = seeds.addPacket(draft("Sungold", seedCount = 30))
         cherokee = seeds.addPacket(draft("Cherokee Purple"))
         seeds.addPacket(draft("Old Stock", amount = SeedAmount.Empty))
-        viewModel = YardViewModel(repo, seeds, ReminderRepository(db), clock)
+        viewModel = YardViewModel(repo, seeds, ReminderRepository(db), clock, AnimationSettings(preferences))
         viewModels.put("yard", viewModel)
         viewModel.uiState.first { it.bedById(bedId) != null }
     }

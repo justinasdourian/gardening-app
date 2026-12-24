@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModelStore
 import com.gardeningapp.MainDispatcherRule
 import com.gardeningapp.R
 import com.gardeningapp.clearAndAwait
+import com.gardeningapp.data.AnimationSettings
 import com.gardeningapp.data.BedArea
 import com.gardeningapp.data.BedPlacement
 import com.gardeningapp.data.DatabaseTestBase
@@ -63,7 +64,7 @@ class SettingsViewModelTest : DatabaseTestBase() {
             seedPacketId = null,
             today = today,
         )
-        viewModel = SettingsViewModel(reminders, store, { isBlocked }, clock)
+        viewModel = SettingsViewModel(reminders, store, { isBlocked }, clock, AnimationSettings(preferences))
         viewModels.put("settings", viewModel)
         awaitState { it.isLoaded }
     }
@@ -152,5 +153,16 @@ class SettingsViewModelTest : DatabaseTestBase() {
         awaitState { !it.isNotifying }
 
         assertFalse(store.isOn.first())
+    }
+
+    @Test
+    fun `the harvest basket switch is saved with her preferences`() = runTest {
+        val atFirst = viewModel.uiState.value.isHarvestBasketOn
+
+        viewModel.setHarvestBasketOn(false)
+        awaitState { !it.isHarvestBasketOn }
+
+        assertTrue(atFirst)
+        assertFalse(AnimationSettings(preferences).isHarvestBasketOn.first())
     }
 }

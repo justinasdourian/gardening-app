@@ -44,6 +44,9 @@ One name per concept, used the same way from the database to the UI. A new conce
 | Dismissed | Taken out of To do by Clear reminders, without being marked done. |
 | Harvesting | A planting she has started picking from, by logging a harvest or tapping Start harvest. |
 | Harvest | One logged picking: a day and optional details. |
+| Harvest animation | What plays after a harvest is logged: the basket filling, or a pop. |
+| Place | A harvest's position among all she has logged, in the order logged, from 1. It picks the animation. |
+| Pop | A harvest animation with no basket: the crop jumps out of its bed. |
 | Harvested | A cleared planting's harvest, from its start to the day it came out. |
 
 ## Naming

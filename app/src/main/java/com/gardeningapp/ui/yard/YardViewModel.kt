@@ -7,6 +7,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.gardeningapp.GardenApplication
 import com.gardeningapp.R
+import com.gardeningapp.data.AnimationSettings
 import com.gardeningapp.data.BedPlacement
 import com.gardeningapp.data.GardenRepository
 import com.gardeningapp.data.Harvest
@@ -17,6 +18,8 @@ import com.gardeningapp.data.YardCell
 import com.gardeningapp.notifications.PlantingLink
 import com.gardeningapp.ui.components.Message
 import com.gardeningapp.ui.components.MessageUndo
+import com.gardeningapp.ui.harvests.HarvestAnimation
+import com.gardeningapp.ui.harvests.HarvestCelebrator
 import com.gardeningapp.ui.harvests.HarvestEditor
 import com.gardeningapp.ui.harvests.HarvestSheet
 import com.gardeningapp.ui.planting.PlantingEditor
@@ -41,6 +44,7 @@ class YardViewModel(
     seeds: SeedRepository,
     private val reminderRepository: ReminderRepository,
     private val clock: Clock,
+    animationSettings: AnimationSettings,
 ) : ViewModel() {
     private val today = MutableStateFlow(LocalDate.now(clock))
     private val overlay = MutableStateFlow<Overlay>(Overlay.None)
@@ -126,6 +130,9 @@ class YardViewModel(
         onPlanted = { editor.followUpPlanted(it) },
     )
 
+    /** The animation after a harvest. */
+    val celebrator = HarvestCelebrator(repository.harvests, animationSettings, viewModelScope)
+
     /** Logging, editing and deleting harvests. */
     val harvests = HarvestEditor(
         repository = repository.harvests,
@@ -137,13 +144,14 @@ class YardViewModel(
         harvestsOf = { uiState.value.harvests[it].orEmpty() },
         // Its details would have nothing left to show, and would come back with an Undo.
         onCleared = { editor.dismiss() },
+        onLogged = celebrator::celebrate,
     )
 
     /** What is selected on the map and the new planting being placed. */
     val selection: PlantingSelection =
         PlantingSelection(mode, plantingOverlay, editor, mover, message) { uiState.value }
 
-    private val records = combine(reminderSheet, harvestSheet, book, harvestLog, ::Records)
+    private val records = combine(reminderSheet, harvestSheet, book, harvestLog, celebrator.animation, ::Records)
 
     private val sheets = combine(plantingOverlay, mover.pending, records, hasNewPlanting, ::Sheets)
 
@@ -171,6 +179,7 @@ class YardViewModel(
             reminderSheet = sheets.records.reminder,
             harvests = sheets.records.harvestLog,
             harvestSheet = sheets.records.harvest,
+            animation = sheets.records.animation,
             isAskDue = sheets.hasNewPlanting &&
                 sheets.planting == PlantingOverlay.None &&
                 sheets.records.reminder == ReminderSheet.None &&
@@ -253,7 +262,10 @@ class YardViewModel(
     }
 
     /** Takes back what the banner reports. A planting it puts back is selected again. */
-    fun undo(shown: Message) = messageUndo.undo(shown, ::reselect)
+    fun undo(shown: Message) {
+        celebrator.end()
+        messageUndo.undo(shown, ::reselect)
+    }
 
     /** Unless she has opened something else meanwhile. */
     private suspend fun reselect(plantingId: Long) {
@@ -338,6 +350,7 @@ class YardViewModel(
         val harvest: HarvestSheet,
         val book: ReminderBook,
         val harvestLog: Map<Long, List<Harvest>>,
+        val animation: HarvestAnimation?,
     )
 
     companion object {
@@ -345,7 +358,13 @@ class YardViewModel(
             initializer {
                 val app = checkNotNull(this[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY])
                 val garden = app as GardenApplication
-                YardViewModel(garden.repository, garden.seeds, garden.reminders, Clock.systemDefaultZone())
+                YardViewModel(
+                    garden.repository,
+                    garden.seeds,
+                    garden.reminders,
+                    Clock.systemDefaultZone(),
+                    garden.animationSettings,
+                )
             }
         }
     }

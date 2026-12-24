@@ -44,6 +44,7 @@ fun SettingsRoute(
                     viewModel.setNotifying(!state.isNotifying)
                 }
             },
+            onToggleHarvestBasket = viewModel::setHarvestBasketOn,
             onToggleType = viewModel::setTypeOn,
             onEditType = viewModel::edit,
             onEditSaved = viewModel::editSaved,

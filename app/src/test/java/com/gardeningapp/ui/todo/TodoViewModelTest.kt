@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModelStore
 import com.gardeningapp.MainDispatcherRule
 import com.gardeningapp.R
 import com.gardeningapp.clearAndAwait
+import com.gardeningapp.data.AnimationSettings
 import com.gardeningapp.data.BedArea
 import com.gardeningapp.data.BedPlacement
 import com.gardeningapp.data.DatabaseTestBase
@@ -57,7 +58,7 @@ class TodoViewModelTest : DatabaseTestBase() {
         val seeds = SeedRepository(db, repo.crops, clock)
         reminders = ReminderRepository(db)
         bedId = repo.addBed("Bed 2", rowCount = 8, columnCount = 4, placement = BedPlacement(0, 0))
-        viewModel = TodoViewModel(repo, seeds, reminders, clock, DayOfWeek.SUNDAY)
+        viewModel = TodoViewModel(repo, seeds, reminders, clock, DayOfWeek.SUNDAY, AnimationSettings(preferences))
         viewModels.put("todo", viewModel)
         awaitState { it.isLoaded && it.bedById(bedId) != null }
     }

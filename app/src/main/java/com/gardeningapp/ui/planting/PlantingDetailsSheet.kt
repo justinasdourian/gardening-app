@@ -3,6 +3,7 @@ package com.gardeningapp.ui.planting
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -75,11 +76,15 @@ fun PlantingDetailsSheet(
     onNotesClick: () -> Unit,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
+    /** For the sheet's content, to hear touches on it. */
+    contentModifier: Modifier = Modifier,
     lastTimes: Map<ReminderType, LastTime> = emptyMap(),
     reminderCallbacks: ReminderCallbacks = ReminderCallbacks.None,
     message: @Composable () -> Unit = {},
     harvests: List<Harvest> = emptyList(),
     harvestCallbacks: HarvestCallbacks = HarvestCallbacks.None,
+    /** Drawn over the content and under the message, sized to the sheet. */
+    animation: @Composable BoxScope.() -> Unit = {},
 ) {
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -93,9 +98,10 @@ fun PlantingDetailsSheet(
         containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
         properties = GardenSheetProperties,
     ) {
-        Box {
+        Box(contentModifier) {
             val content = DetailsContent(planting, bedName, packet, reminders, lastTimes, today, harvests)
             PlantingDetails(content, reminderCallbacks, onEditClick, onClearClick, onNotesClick, harvestCallbacks)
+            animation()
             Box(Modifier.align(Alignment.BottomCenter)) { message() }
         }
     }

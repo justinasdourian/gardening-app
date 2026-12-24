@@ -5,6 +5,7 @@ import com.gardeningapp.data.Harvest
 import com.gardeningapp.data.Planting
 import com.gardeningapp.data.SeedPacket
 import com.gardeningapp.ui.components.Message
+import com.gardeningapp.ui.harvests.HarvestAnimation
 import com.gardeningapp.ui.harvests.HarvestSheet
 import com.gardeningapp.ui.planting.PlantingOverlay
 import com.gardeningapp.ui.reminders.ReminderBook
@@ -37,6 +38,8 @@ data class YardUiState(
     val harvestSheet: HarvestSheet = HarvestSheet.None,
     /** A planting was just saved and nothing is open over the map, so she may be asked about notifications. */
     val isAskDue: Boolean = false,
+    /** The animation after a harvest, or null. */
+    val animation: HarvestAnimation? = null,
 ) {
     /** True while a sheet holds something she may be typing, which opening anything else would lose. */
     val hasOpenForm: Boolean

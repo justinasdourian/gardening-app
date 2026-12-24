@@ -25,6 +25,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.tooling.preview.Preview
@@ -34,9 +36,13 @@ import com.gardeningapp.R
 import com.gardeningapp.data.Bed
 import com.gardeningapp.ui.components.Message
 import com.gardeningapp.ui.components.MessageHost
+import com.gardeningapp.ui.harvests.AnimationAnchor
+import com.gardeningapp.ui.harvests.HarvestAnimation
+import com.gardeningapp.ui.harvests.HarvestAnimationLayer
 import com.gardeningapp.ui.harvests.HarvestCallbacks
 import com.gardeningapp.ui.harvests.HarvestOverlay
 import com.gardeningapp.ui.harvests.HarvestSheet
+import com.gardeningapp.ui.harvests.endOnTouch
 import com.gardeningapp.ui.planting.PlantingCallbacks
 import com.gardeningapp.ui.planting.PlantingOverlay
 import com.gardeningapp.ui.planting.PlantingSheets
@@ -72,7 +78,10 @@ fun YardScreen(
     onOpenTodo: () -> Unit = {},
     onOpenSettings: () -> Unit = {},
     harvestCallbacks: HarvestCallbacks = HarvestCallbacks.None,
+    onAnimationFinish: (Long) -> Unit = {},
 ) {
+    val anchor = remember { AnimationAnchor() }
+    val detailsAnchor = remember { AnimationAnchor() }
     val viewport = rememberSaveable(saver = YardViewport.Saver) { YardViewport() }
     // Only the sheet or screen on top shows the message.
     val hasHarvestSheet = state.harvestSheet != HarvestSheet.None
@@ -84,9 +93,11 @@ fun YardScreen(
             today = state.today,
             onDismiss = onMessageDismiss,
             onUndo = onUndo,
-            modifier = hostModifier,
+            modifier = with(if (isDetailsOpen) detailsAnchor else anchor) { hostModifier.marksMessage() },
         )
     }
+    // The details cover the map, so it plays over them instead.
+    val mapAnimation = state.animation.takeUnless { isDetailsOpen }
     var trayHeight by remember { mutableStateOf(0.dp) }
     var formTop by remember { mutableStateOf<Float?>(null) }
     val next = nextReminderFor(state)
@@ -94,7 +105,7 @@ fun YardScreen(
     val barRoom = if (next == null) 0.dp else barHeight
     BackHandler(enabled = state.selected != null || state.newPlanting != null) { plantingCallbacks.onDeselect() }
     Scaffold(
-        modifier = modifier,
+        modifier = modifier.endOnTouch(state.animation, onAnimationFinish),
         containerColor = MaterialTheme.colorScheme.background,
         // The header runs under the status bar and keeps its own text clear of it.
         contentWindowInsets = ScaffoldDefaults.contentWindowInsets.exclude(WindowInsets.statusBars),
@@ -119,6 +130,12 @@ fun YardScreen(
                     plantingCallbacks = plantingCallbacks,
                 )
                 MapOverlays(state, viewport, editCallbacks, welcomeStart, barRoom) { trayHeight = it }
+                HarvestAnimationLayer(
+                    animation = mapAnimation,
+                    anchor = anchor,
+                    onFinish = onAnimationFinish,
+                    originIn = { state.originOf(mapAnimation, viewport, it) },
+                )
                 next?.let { BottomBar(it, state.today, onOpenTodo) { height -> barHeight = height } }
                 PlantingTrays(
                     state = state,
@@ -146,6 +163,15 @@ fun YardScreen(
             onFormTopChange = { formTop = it },
             harvests = state.harvests,
             harvestCallbacks = harvestCallbacks,
+            detailsAnimation = {
+                HarvestAnimationLayer(
+                    animation = state.animation,
+                    anchor = detailsAnchor,
+                    onFinish = onAnimationFinish,
+                    modifier = Modifier.matchParentSize(),
+                )
+            },
+            detailsModifier = Modifier.endOnTouch(state.animation, onAnimationFinish),
         )
         ReminderOverlay(
             sheet = state.reminderSheet,
@@ -167,6 +193,14 @@ fun YardScreen(
             message = { messageHost(true, Modifier) },
         )
     }
+}
+
+/** The animation's planting on the map, in the map's pixels, or null when it isn't on screen. */
+private fun YardUiState.originOf(animation: HarvestAnimation?, viewport: YardViewport, size: Size): Offset? {
+    if (animation == null) return null
+    val bed = bedById(animation.bedId) ?: return null
+    return viewport.pixelsOf(bed, animation.area).center
+        .takeIf { it.x in 0f..size.width && it.y in 0f..size.height }
 }
 
 /** What floats over the map: the empty-yard invitation, the fit button, the edit tray or the add-a-bed panel. */

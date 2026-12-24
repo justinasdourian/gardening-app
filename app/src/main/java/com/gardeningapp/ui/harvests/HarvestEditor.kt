@@ -26,6 +26,8 @@ class HarvestEditor(
     private val harvestsOf: (Long) -> List<Harvest>,
     /** A harvest was logged and the planting cleared with it. */
     private val onCleared: (plantingId: Long) -> Unit = {},
+    /** A new harvest was saved, of the planting as it was before. */
+    private val onLogged: (Planting) -> Unit = {},
 ) {
     fun log(plantingId: Long) {
         if (plantingAt(plantingId) == null) return
@@ -96,6 +98,7 @@ class HarvestEditor(
             dismiss()
             if (isClearing) onCleared(planting.id)
             message.value = saved
+            if (form.harvestId == null) onLogged(planting)
         }
     }
 

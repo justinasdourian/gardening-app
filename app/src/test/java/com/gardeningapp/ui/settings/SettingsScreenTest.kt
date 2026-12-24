@@ -90,4 +90,21 @@ class SettingsScreenTest {
         composeRule.onAllNodesWithText("Repeat every").onFirst().assertIsDisplayed()
         composeRule.onNodeWithText("Save").assertIsDisplayed()
     }
+
+    @Test
+    fun `a tap anywhere on the harvest basket row flips it`() {
+        val flipped = mutableListOf<Boolean>()
+        composeRule.setContent {
+            GardenTheme {
+                SettingsScreen(
+                    state = state.copy(page = SettingsPage.Main),
+                    callbacks = SettingsCallbacks.None.copy(onToggleHarvestBasket = { flipped += it }),
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("A short animation after you log a harvest.").performClick()
+
+        assertEquals(listOf(false), flipped)
+    }
 }
