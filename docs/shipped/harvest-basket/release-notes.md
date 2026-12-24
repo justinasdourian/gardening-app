@@ -4,6 +4,6 @@ For the release that ships the harvest basket. The release version and the "inst
 
 Download the APK below on an Android phone (Android 8 or later) and open it to install. It installs over the last version and keeps your garden.
 
-Logging a harvest now plays a short animation. The crop jumps into a basket that fills up as you go. A full basket tips over, and for the next few harvests the crop pops out of its bed instead.
+When you log a harvest, the crop now jumps into a basket. After ten harvests, the basket is full and tips over. Then the crop pops out of its bed for a while, until a new basket starts.
 
-You can turn it off in Settings, under Animations.
+You can turn this off in Settings, under Animations.

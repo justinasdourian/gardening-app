@@ -2,7 +2,7 @@
 
 # Heirloom
 
-Heirloom is an Android app for keeping track of a home garden. It shows your garden beds on a map, along with what is planted in each one, and reminds you when it may be time to plant, thin, fertilize or harvest. Logging a harvest drops the crop into a basket that fills up over the season. It also keeps a log of your harvests, a list of your seed packets and a history of what you have grown.
+Heirloom is an Android app for keeping track of a home garden. It shows your garden beds on a map, along with what is planted in each one, and reminds you when it may be time to plant, thin, fertilize or harvest. It also keeps a log of your harvests, a list of your seed packets and a history of what you have grown.
 
 <p align="center"><img src="docs/media/trailer.webp" alt="Trailer for the app. In March, a gardener can't remember which tomato did best last summer, then uses the app for a year to track seeds, beds, reminders and harvests. The next March, a search of History finds the answer for that summer, the Cherokee Purple, and the gardener plants it again." width="320"></p>
 
@@ -100,6 +100,8 @@ If you allow notifications, they arrive around 10 AM. You can mark a reminder do
 To log a harvest, tap a planting and then tap Log harvest. Each harvest has a date, and you can add a few words about what you picked. If it is the last harvest, you can clear the planting at the same time. You can edit or delete a harvest later, even after the planting has been cleared.
 
 A small basket on the map marks the plantings you are harvesting. When you plant the same variety again, the app shows how long it took to start harvesting last time and how long the harvest lasted.
+
+A short animation plays when you log a harvest. You can turn it off in Settings.
 
 ### History
 
