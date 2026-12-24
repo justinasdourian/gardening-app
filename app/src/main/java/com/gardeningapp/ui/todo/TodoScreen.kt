@@ -1,6 +1,7 @@
 package com.gardeningapp.ui.todo
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
@@ -19,6 +20,7 @@ import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -29,9 +31,12 @@ import com.gardeningapp.R
 import com.gardeningapp.ui.components.Message
 import com.gardeningapp.ui.components.MessageHost
 import com.gardeningapp.ui.components.SettingsButton
+import com.gardeningapp.ui.harvests.AnimationAnchor
+import com.gardeningapp.ui.harvests.HarvestAnimationLayer
 import com.gardeningapp.ui.harvests.HarvestCallbacks
 import com.gardeningapp.ui.harvests.HarvestOverlay
 import com.gardeningapp.ui.harvests.HarvestSheet
+import com.gardeningapp.ui.harvests.endOnTouch
 import com.gardeningapp.ui.planting.PlantingCallbacks
 import com.gardeningapp.ui.planting.PlantingOverlay
 import com.gardeningapp.ui.planting.PlantingSheets
@@ -56,23 +61,34 @@ fun TodoScreen(
     onUndo: (Message) -> Unit = {},
     onOpenSettings: () -> Unit = {},
     harvestCallbacks: HarvestCallbacks = HarvestCallbacks.None,
+    onAnimationFinish: (Long) -> Unit = {},
 ) {
+    val anchor = remember { AnimationAnchor() }
+    val detailsAnchor = remember { AnimationAnchor() }
     // Only the sheet or screen on top shows the message.
     val hasHarvestSheet = state.harvestSheet != HarvestSheet.None
     val hasReminderSheet = state.reminderSheet != ReminderSheet.None || hasHarvestSheet
     val isDetailsOpen = state.plantingOverlay is PlantingOverlay.Details
     val messageHost: @Composable (Boolean) -> Unit = { isOnTop ->
-        MessageHost(state.message.takeIf { isOnTop }, state.today, onMessageDismiss, onUndo)
+        val marked = with(if (isDetailsOpen) detailsAnchor else anchor) { Modifier.marksMessage() }
+        MessageHost(state.message.takeIf { isOnTop }, state.today, onMessageDismiss, onUndo, marked)
     }
     Scaffold(
-        modifier = modifier,
+        modifier = modifier.endOnTouch(state.animation, onAnimationFinish),
         containerColor = MaterialTheme.colorScheme.background,
         contentWindowInsets = ScaffoldDefaults.contentWindowInsets.exclude(WindowInsets.statusBars),
         snackbarHost = { messageHost(!hasReminderSheet && !isDetailsOpen) },
     ) { padding ->
-        Column(Modifier.fillMaxSize().padding(padding).statusBarsPadding()) {
-            Header(state.view, callbacks.onViewChange, onOpenSettings)
-            TodoContent(state, callbacks)
+        Box(Modifier.fillMaxSize().padding(padding)) {
+            Column(Modifier.fillMaxSize().statusBarsPadding()) {
+                Header(state.view, callbacks.onViewChange, onOpenSettings)
+                TodoContent(state, callbacks)
+            }
+            HarvestAnimationLayer(
+                animation = state.animation.takeUnless { isDetailsOpen },
+                anchor = anchor,
+                onFinish = onAnimationFinish,
+            )
         }
         PlantingSheets(
             overlay = state.plantingOverlay,
@@ -87,6 +103,15 @@ fun TodoScreen(
             packetKeyBase = PACKET_KEY_BASE,
             harvests = state.harvests,
             harvestCallbacks = harvestCallbacks,
+            detailsAnimation = {
+                HarvestAnimationLayer(
+                    animation = state.animation,
+                    anchor = detailsAnchor,
+                    onFinish = onAnimationFinish,
+                    modifier = Modifier.matchParentSize(),
+                )
+            },
+            detailsModifier = Modifier.endOnTouch(state.animation, onAnimationFinish),
         )
         ReminderOverlay(
             sheet = state.reminderSheet,

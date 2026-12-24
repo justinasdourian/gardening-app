@@ -3,6 +3,7 @@ package com.gardeningapp.ui.yard
 import androidx.lifecycle.ViewModelStore
 import com.gardeningapp.MainDispatcherRule
 import com.gardeningapp.clearAndAwait
+import com.gardeningapp.data.AnimationSettings
 import com.gardeningapp.data.BedPlacement
 import com.gardeningapp.data.DatabaseTestBase
 import com.gardeningapp.data.GardenRepository
@@ -38,7 +39,13 @@ class YardWelcomeTest : DatabaseTestBase() {
 
     private fun openYard(): YardViewModel {
         val viewModel = GardenRepository(db, preferences).let {
-            YardViewModel(it, SeedRepository(db, it.crops, clock), ReminderRepository(db), clock)
+            YardViewModel(
+                it,
+                SeedRepository(db, it.crops, clock),
+                ReminderRepository(db),
+                clock,
+                AnimationSettings(preferences),
+            )
         }
         viewModels.put("yard-${viewModels.keys().size}", viewModel)
         return viewModel

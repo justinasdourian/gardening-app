@@ -101,6 +101,8 @@ To log a harvest, tap a planting and then tap Log harvest. Each harvest has a da
 
 A small basket on the map marks the plantings you are harvesting. When you plant the same variety again, the app shows how long it took to start harvesting last time and how long the harvest lasted.
 
+A short animation plays when you log a harvest. You can turn it off in Settings.
+
 ### History
 
 The History tab lists everything you have planted, including what is still growing, with the newest first. You can search it by crop or variety. Open a planting to see when it was harvested, how long the harvest lasted and each harvest you logged.

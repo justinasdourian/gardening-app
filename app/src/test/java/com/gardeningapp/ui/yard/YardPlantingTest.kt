@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModelStore
 import com.gardeningapp.MainDispatcherRule
 import com.gardeningapp.R
 import com.gardeningapp.clearAndAwait
+import com.gardeningapp.data.AnimationSettings
 import com.gardeningapp.data.BedArea
 import com.gardeningapp.data.BedPlacement
 import com.gardeningapp.data.BedPoint
@@ -59,7 +60,14 @@ class YardPlantingTest : DatabaseTestBase() {
         repo = GardenRepository(db, preferences)
         repo.markAddBedTipSeen()
         bedId = repo.addBed("Bed 1", rowCount = 8, columnCount = 4, placement = BedPlacement(0, 0))
-        viewModel = YardViewModel(repo, SeedRepository(db, repo.crops, clock), ReminderRepository(db), clock)
+        viewModel =
+            YardViewModel(
+                repo,
+                SeedRepository(db, repo.crops, clock),
+                ReminderRepository(db),
+                clock,
+                AnimationSettings(preferences),
+            )
         viewModels.put("yard", viewModel)
     }
 
@@ -395,7 +403,13 @@ class YardPlantingTest : DatabaseTestBase() {
             override fun instant(): Instant = now
         }
         viewModel =
-            YardViewModel(repo, SeedRepository(db, repo.crops, movingClock), ReminderRepository(db), movingClock)
+            YardViewModel(
+                repo,
+                SeedRepository(db, repo.crops, movingClock),
+                ReminderRepository(db),
+                movingClock,
+                AnimationSettings(preferences),
+            )
         viewModels.put("yard", viewModel)
         val id = plant(7, 0, "Peas", plantedDate = today.plusDays(1))
         viewModel.selection.select(id)

@@ -41,5 +41,6 @@ Feature work branches from the feature branch that holds its approved docs, and 
 - View model tests run coroutines on Room's threads, so a replaced lookup (such as type-ahead) can still overwrite a newer one, which the app's main thread rules out. Before the next action, wait for a state only the newest lookup writes.
 - After any failed run, the next Gradle run can fail with KSP "Number of loaded files in snapshots differs". It is a stale incremental cache, not your code: run the same command again.
 - Never pipe `scripts/check.ps1` from Git Bash (such as into `head`): the Gradle daemon holds the pipe open and the call hangs after the check ends. Redirect to a file and read that.
+- Robolectric can only make an `ImageBitmap` with `@GraphicsMode(GraphicsMode.Mode.NATIVE)` on the test class.
 - Under Robolectric, `captureToImage` of a `ModalBottomSheet` window is blank. To check what a sheet draws, capture its content composable.
 - A view model that watches a Room flow can still be resuming when a test ends, which fails a *later* test on CI with `IllegalStateException at TestMainDispatcher`. Clear test view models with `clearAndAwait()`, not `clear()`.

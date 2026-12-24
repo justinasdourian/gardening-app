@@ -5,6 +5,7 @@ import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Update
 import androidx.room.Upsert
+import com.gardeningapp.data.CelebratedCrop
 import com.gardeningapp.data.entity.HarvestEntity
 import java.time.LocalDate
 import kotlinx.coroutines.flow.Flow
@@ -43,6 +44,20 @@ interface HarvestDao {
         """,
     )
     fun observeActive(): Flow<List<HarvestEntity>>
+
+    @Query("SELECT COUNT(*) FROM harvests")
+    suspend fun count(): Int
+
+    /** The crop and variety of the last [limit] harvests logged, newest first. */
+    @Query(
+        """
+        SELECT crops.name AS cropName, plantings.variety AS variety FROM harvests
+        JOIN plantings ON plantings.id = harvests.plantingId
+        JOIN crops ON crops.id = plantings.cropId
+        ORDER BY harvests.id DESC LIMIT :limit
+        """,
+    )
+    suspend fun latestCrops(limit: Int): List<CelebratedCrop>
 
     @Query("SELECT MIN(date) FROM harvests WHERE plantingId = :plantingId")
     suspend fun firstDate(plantingId: Long): LocalDate?

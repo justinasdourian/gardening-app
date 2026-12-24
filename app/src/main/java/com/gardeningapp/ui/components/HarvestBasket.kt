@@ -17,6 +17,12 @@ import com.gardeningapp.ui.theme.GardenTheme
 private const val GRID = 24f
 private const val HANDLE_WIDTH = 2.2f
 private const val OUTLINE_WIDTH = 2f
+private const val BASKET_LIFT = -4f
+private const val CUT_HANDLE_WIDTH = 4.2f
+private const val LARGE_HANDLE_WIDTH = 2.6f
+private const val HANDLE_STRIPE_WIDTH = 1.1f
+private const val CUT_FRONT_WIDTH = 3.7f
+private const val LARGE_OUTLINE_WIDTH = 1.3f
 
 private val DefaultSide = 18.dp
 
@@ -26,6 +32,12 @@ private val Rim by lazy { path("M2.5 10.5h19v3h-19z") }
 
 private val HandleStroke by lazy { cropStroke(HANDLE_WIDTH) }
 private val OutlineStroke: Stroke by lazy { cropStroke(OUTLINE_WIDTH) }
+
+private val CutHandleStroke by lazy { cropStroke(CUT_HANDLE_WIDTH) }
+private val LargeHandleStroke by lazy { cropStroke(LARGE_HANDLE_WIDTH) }
+private val HandleStripeStroke by lazy { cropStroke(HANDLE_STRIPE_WIDTH) }
+private val CutFrontStroke by lazy { cropStroke(CUT_FRONT_WIDTH) }
+private val LargeOutlineStroke by lazy { cropStroke(LARGE_OUTLINE_WIDTH) }
 
 private fun path(data: String) = PathParser().parsePathString(data).toPath()
 
@@ -40,6 +52,40 @@ fun DrawScope.drawBasket(topLeft: Offset, side: Float) {
             drawPath(part, CropPalette.Basket)
             drawPath(part, CropPalette.Line, style = OutlineStroke)
         }
+    }
+}
+
+/**
+ * The celebration basket's handle, in a square [side] pixels on a side. It is drawn apart from the front so crops
+ * can sit between them. Both have the pale outline of the crops in them.
+ */
+fun DrawScope.drawBasketHandle(side: Float) {
+    onBasketGrid(side) {
+        drawPath(Handle, CropPalette.SealPaper, style = CutHandleStroke)
+        drawPath(Handle, CropPalette.Line, style = LargeHandleStroke)
+        drawPath(Handle, CropPalette.Basket, style = HandleStripeStroke)
+    }
+}
+
+/** The celebration basket's body and rim, in the same square as [drawBasketHandle]. */
+fun DrawScope.drawBasketFront(side: Float) {
+    onBasketGrid(side) {
+        for (part in listOf(Body, Rim)) drawPath(part, CropPalette.SealPaper, style = CutFrontStroke)
+        for (part in listOf(Body, Rim)) {
+            drawPath(part, CropPalette.Basket)
+            drawPath(part, CropPalette.Line, style = LargeOutlineStroke)
+        }
+    }
+}
+
+/** The design lays the large basket's shapes at twice their size on the crop grid, a little high. */
+private inline fun DrawScope.onBasketGrid(side: Float, draw: DrawScope.() -> Unit) {
+    withTransform({
+        scale(side / CropArt.GRID, side / CropArt.GRID, pivot = Offset.Zero)
+        translate(0f, BASKET_LIFT)
+        scale(2f, 2f, pivot = Offset.Zero)
+    }) {
+        draw()
     }
 }
 

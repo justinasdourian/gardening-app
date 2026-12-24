@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModelStore
 import com.gardeningapp.MainDispatcherRule
 import com.gardeningapp.R
 import com.gardeningapp.clearAndAwait
+import com.gardeningapp.data.AnimationSettings
 import com.gardeningapp.data.BedPlacement
 import com.gardeningapp.data.DatabaseTestBase
 import com.gardeningapp.data.GardenRepository
@@ -49,7 +50,14 @@ class YardRemovalTest : DatabaseTestBase() {
         // The first-bed tip posts a message at a random moment, which these tests would read as the removal note.
         repo.markAddBedTipSeen()
         bedId = repo.addBed("Bed 1", rowCount = 4, columnCount = 4, placement = BedPlacement(0, 0))
-        viewModel = YardViewModel(repo, SeedRepository(db, repo.crops, clock), ReminderRepository(db), clock)
+        viewModel =
+            YardViewModel(
+                repo,
+                SeedRepository(db, repo.crops, clock),
+                ReminderRepository(db),
+                clock,
+                AnimationSettings(preferences),
+            )
         viewModels.put("yard", viewModel)
     }
 

@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModelStore
 import com.gardeningapp.MainDispatcherRule
 import com.gardeningapp.R
 import com.gardeningapp.clearAndAwait
+import com.gardeningapp.data.AnimationSettings
 import com.gardeningapp.data.BedArea
 import com.gardeningapp.data.BedPlacement
 import com.gardeningapp.data.DatabaseTestBase
@@ -60,7 +61,7 @@ class YardReminderTest : DatabaseTestBase() {
         reminders = ReminderRepository(db)
         repo.markAddBedTipSeen()
         bedId = repo.addBed("Bed 2", rowCount = 8, columnCount = 4, placement = BedPlacement(0, 0))
-        viewModel = YardViewModel(repo, seeds, reminders, clock)
+        viewModel = YardViewModel(repo, seeds, reminders, clock, AnimationSettings(preferences))
         viewModels.put("yard", viewModel)
         viewModel.uiState.first { it.bedById(bedId) != null }
     }

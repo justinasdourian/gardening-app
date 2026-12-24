@@ -62,6 +62,7 @@ fun TodoRoute(
         modifier = modifier,
         onOpenSettings = onOpenSettings,
         harvestCallbacks = harvestCallbacks,
+        onAnimationFinish = viewModel.celebrator::finish,
     )
     // Gardeners who updated with plantings are asked here; new ones after their first planting.
     val isClear = state.plantingOverlay == PlantingOverlay.None && state.reminderSheet == ReminderSheet.None &&

@@ -25,6 +25,17 @@ class HarvestRepository(private val db: GardenDatabase) {
     fun observeActive(): Flow<Map<Long, List<Harvest>>> =
         harvests.observeActive().map { rows -> rows.map { it.toModel() }.groupBy { it.plantingId } }
 
+    /**
+     * What to play for the newest harvest on a phone with this [seed], or null when none are logged. Harvests count
+     * in the order she logged them, whatever days she gave them.
+     */
+    suspend fun latestCelebration(seed: Long): HarvestCelebration? = db.withTransaction {
+        val place = harvests.count().takeIf { it > 0 } ?: return@withTransaction null
+        val play = harvestPlayAt(place, seed)
+        val drawn = if (play is HarvestPlay.Basket) play.number else 1
+        HarvestCelebration(play, harvests.latestCrops(drawn).asReversed())
+    }
+
     /** Logs a picking of a planting that is in the ground, on a [date] from its planting to [today]. */
     suspend fun log(plantingId: Long, date: LocalDate, details: String?, today: LocalDate): GardenUndo =
         db.withTransaction {

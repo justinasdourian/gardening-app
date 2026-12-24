@@ -751,6 +751,9 @@
     <string name="settings_reminders">Reminders</string>
     <string name="settings_reminders_on">Notifications on</string>
     <string name="settings_reminders_off">Notifications off</string>
+    <string name="settings_animations">Animations</string>
+    <string name="settings_harvest_basket">Harvest basket</string>
+    <string name="settings_harvest_basket_line">A short animation after you log a harvest.</string>
     <string name="settings_about">About Heirloom</string>
     <string name="settings_version">Version %1$s</string>
     <string name="settings_notifications">Notifications</string>

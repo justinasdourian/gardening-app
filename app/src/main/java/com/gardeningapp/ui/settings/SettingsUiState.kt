@@ -24,6 +24,8 @@ data class SettingsUiState(
     /** Her switch. The phone can still block notifications: see [isBlocked]. */
     val isNotifying: Boolean = true,
     val isBlocked: Boolean = false,
+    /** Whether logging a harvest plays the basket. */
+    val isHarvestBasketOn: Boolean = true,
     val usual: Map<ReminderType, UsualReminder> = emptyMap(),
     val saved: List<SavedReminder> = emptyList(),
     /** How many plantings keep a reminder of a type she added herself, which stays on while the type is off. */

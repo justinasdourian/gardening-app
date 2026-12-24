@@ -2,6 +2,7 @@ package com.gardeningapp.ui.settings
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
@@ -12,8 +13,10 @@ import androidx.compose.ui.test.performScrollTo
 import com.gardeningapp.data.ReminderType
 import com.gardeningapp.data.UsualReminder
 import com.gardeningapp.ui.theme.GardenTheme
+import com.gardeningapp.ui.theme.Spacing
 import java.time.LocalDate
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -83,11 +86,38 @@ class SettingsScreenTest {
     }
 
     @Test
+    fun `About stands apart from the Animations section`() {
+        show(state.copy(page = SettingsPage.Main))
+
+        val animations = composeRule.onNodeWithText("A short animation after you log a harvest.").getBoundsInRoot()
+        val about = composeRule.onNodeWithText("About Heirloom").getBoundsInRoot()
+
+        assertTrue(about.top - animations.bottom >= Spacing.ExtraLarge)
+    }
+
+    @Test
     fun `the timing sheet keeps Save in reach`() {
         show(state.copy(sheet = TimingForm.of(UsualReminder.default(ReminderType.Fertilize))))
 
         composeRule.onNodeWithText("New timing applies to new plantings.").assertIsDisplayed()
         composeRule.onAllNodesWithText("Repeat every").onFirst().assertIsDisplayed()
         composeRule.onNodeWithText("Save").assertIsDisplayed()
+    }
+
+    @Test
+    fun `a tap anywhere on the harvest basket row flips it`() {
+        val flipped = mutableListOf<Boolean>()
+        composeRule.setContent {
+            GardenTheme {
+                SettingsScreen(
+                    state = state.copy(page = SettingsPage.Main),
+                    callbacks = SettingsCallbacks.None.copy(onToggleHarvestBasket = { flipped += it }),
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("A short animation after you log a harvest.").performClick()
+
+        assertEquals(listOf(false), flipped)
     }
 }

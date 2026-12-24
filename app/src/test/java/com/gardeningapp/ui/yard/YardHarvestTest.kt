@@ -1,25 +1,34 @@
 package com.gardeningapp.ui.yard
 
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
 import androidx.lifecycle.ViewModelStore
 import com.gardeningapp.MainDispatcherRule
 import com.gardeningapp.R
 import com.gardeningapp.clearAndAwait
+import com.gardeningapp.data.AnimationSettings
 import com.gardeningapp.data.BedPlacement
+import com.gardeningapp.data.CelebratedCrop
 import com.gardeningapp.data.DatabaseTestBase
 import com.gardeningapp.data.GardenRepository
+import com.gardeningapp.data.HarvestPlay
+import com.gardeningapp.data.InMemoryPreferences
 import com.gardeningapp.data.ReminderRepository
 import com.gardeningapp.data.SeedRepository
 import com.gardeningapp.data.plantFoot
 import com.gardeningapp.ui.components.Message
 import com.gardeningapp.ui.harvests.HarvestSheet
 import com.gardeningapp.ui.planting.PlantingOverlay
+import java.io.IOException
 import java.time.Clock
 import java.time.LocalDate
 import java.time.ZoneOffset
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
+import kotlin.test.assertNull
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Before
@@ -48,7 +57,14 @@ class YardHarvestTest : DatabaseTestBase() {
         repo.markAddBedTipSeen()
         val bedId = repo.addBed("Bed 2", rowCount = 8, columnCount = 4, placement = BedPlacement(0, 0))
         id = repo.plantFoot(bedId, 0, 0, "Lettuce", plantedDate = today.minusDays(60), today = today)
-        viewModel = YardViewModel(repo, SeedRepository(db, repo.crops, clock), ReminderRepository(db), clock)
+        viewModel =
+            YardViewModel(
+                repo,
+                SeedRepository(db, repo.crops, clock),
+                ReminderRepository(db),
+                clock,
+                AnimationSettings(preferences),
+            )
         viewModels.put("yard", viewModel)
         viewModel.uiState.first { it.plantingById(id) != null }
     }
@@ -73,6 +89,96 @@ class YardHarvestTest : DatabaseTestBase() {
         viewModel.harvests.changeDate(today.minusDays(daysAgo))
         viewModel.harvests.save()
         awaitState { it.harvestSheet == HarvestSheet.None && it.harvests[id].orEmpty().isNotEmpty() }
+    }
+
+    private suspend fun awaitAnimation() = requireNotNull(awaitState { it.animation != null }.animation)
+
+    @Test
+    fun `a logged harvest plays its crop from where it grows`() = runTest {
+        openSheet()
+        viewModel.harvests.save()
+
+        val animation = awaitAnimation()
+
+        assertEquals(HarvestPlay.Basket(1), animation.celebration.play)
+        assertEquals(listOf(CelebratedCrop("Lettuce", null)), animation.celebration.crops)
+        assertEquals(viewModel.uiState.value.plantingById(id)?.area, animation.area)
+    }
+
+    @Test
+    fun `clearing with the harvest still plays it, though the planting has gone`() = runTest {
+        val area = viewModel.uiState.value.plantingById(id)?.area
+        openSheet()
+        viewModel.harvests.setClearing(true)
+        viewModel.harvests.save()
+
+        val animation = awaitAnimation()
+
+        assertEquals(area, animation.area)
+        assertEquals(1, animation.celebration.crops.size)
+    }
+
+    @Test
+    fun `editing and deleting a harvest play nothing, and Undo ends what is playing`() = runTest {
+        logged(daysAgo = 3)
+        viewModel.celebrator.finish(awaitAnimation().id)
+        val harvest = viewModel.uiState.value.harvests.getValue(id).single()
+        viewModel.harvests.edit(harvest)
+        viewModel.harvests.changeDetails("Sweet")
+        viewModel.harvests.save()
+        awaitMessage(R.string.message_harvest_updated)
+        val afterEdit = viewModel.uiState.value.animation
+        viewModel.harvests.edit(harvest)
+        viewModel.harvests.delete()
+        awaitMessage(R.string.message_harvest_deleted)
+        val afterDelete = viewModel.uiState.value.animation
+        openSheet()
+        viewModel.harvests.save()
+        awaitAnimation()
+
+        viewModel.undo(awaitMessage(R.string.message_harvest_logged))
+
+        assertNull(afterEdit)
+        assertNull(afterDelete)
+        awaitState { it.animation == null && it.harvests[id] == null }
+    }
+
+    @Test
+    fun `with the switch off a harvest only says it was logged`() = runTest {
+        AnimationSettings(preferences).setHarvestBasketOn(false)
+        openSheet()
+        viewModel.harvests.save()
+
+        awaitMessage(R.string.message_harvest_logged)
+        advanceUntilIdle()
+
+        assertNull(viewModel.uiState.value.animation)
+    }
+
+    @Test
+    fun `an animation that can't load still says the harvest was logged`() = runTest {
+        val unreadable = object : DataStore<Preferences> by InMemoryPreferences() {
+            override suspend fun updateData(transform: suspend (t: Preferences) -> Preferences): Preferences =
+                throw IOException("Disk full")
+        }
+        val failing = YardViewModel(
+            repo,
+            SeedRepository(db, repo.crops, clock),
+            ReminderRepository(db),
+            clock,
+            AnimationSettings(unreadable),
+        )
+        viewModels.put("failing", failing)
+        failing.uiState.first { it.plantingById(id) != null }
+        failing.harvests.log(id)
+        failing.uiState.first { it.harvestSheet is HarvestSheet.Open }
+
+        failing.harvests.save()
+        val state = failing.uiState.first { it.message != null }
+        advanceUntilIdle()
+
+        assertEquals(R.string.message_harvest_logged, state.message?.textRes)
+        assertNull(failing.uiState.value.animation)
     }
 
     @Test

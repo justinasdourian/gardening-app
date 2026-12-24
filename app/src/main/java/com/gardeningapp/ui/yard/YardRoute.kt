@@ -98,6 +98,7 @@ fun YardRoute(
         onOpenTodo = onOpenTodo,
         onOpenSettings = onOpenSettings,
         harvestCallbacks = harvestCallbacks,
+        onAnimationFinish = viewModel.celebrator::finish,
     )
     NotificationPromptRoute(isDue = state.isAskDue)
 }

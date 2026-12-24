@@ -52,7 +52,7 @@ internal fun ColumnScope.RemindersPage(state: SettingsUiState, callbacks: Settin
 }
 
 @Composable
-private fun Heading(text: String) {
+internal fun Heading(text: String) {
     Text(
         text = text,
         style = MaterialTheme.typography.titleLarge,

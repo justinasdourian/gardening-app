@@ -7,6 +7,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.gardeningapp.GardenApplication
 import com.gardeningapp.R
+import com.gardeningapp.data.AnimationSettings
 import com.gardeningapp.data.GardenUndo
 import com.gardeningapp.data.ReminderRepository
 import com.gardeningapp.data.ReminderType
@@ -31,6 +32,7 @@ class SettingsViewModel(
     private val store: NotificationStore,
     private val isBlocked: () -> Boolean,
     private val clock: Clock,
+    private val animations: AnimationSettings,
 ) : ViewModel() {
     private val local = MutableStateFlow(SettingsUiState(today = LocalDate.now(clock), isBlocked = isBlocked()))
 
@@ -53,8 +55,13 @@ class SettingsViewModel(
         )
     }
 
-    val uiState: StateFlow<SettingsUiState> = combine(data, local) { data, local ->
+    val uiState: StateFlow<SettingsUiState> = combine(data, local, animations.isHarvestBasketOn) {
+            data,
+            local,
+            isHarvestBasketOn,
+        ->
         data.copy(
+            isHarvestBasketOn = isHarvestBasketOn,
             page = local.page,
             isBlocked = local.isBlocked,
             sheet = local.sheet,
@@ -75,6 +82,10 @@ class SettingsViewModel(
 
     fun setNotifying(isOn: Boolean) {
         viewModelScope.launch { store.setOn(isOn) }
+    }
+
+    fun setHarvestBasketOn(isOn: Boolean) {
+        viewModelScope.launch { animations.setHarvestBasketOn(isOn) }
     }
 
     fun setTypeOn(type: ReminderType, isOn: Boolean) = attempt {
@@ -175,6 +186,7 @@ class SettingsViewModel(
                     store = garden.notificationStore,
                     isBlocked = { NotificationPermission.isBlocked(garden) },
                     clock = Clock.systemDefaultZone(),
+                    animations = garden.animationSettings,
                 )
             }
         }

@@ -1,5 +1,6 @@
 package com.gardeningapp.ui.planting
 
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.LifecycleStartEffect
@@ -32,12 +33,15 @@ fun PlantingSheets(
     reminderCallbacks: ReminderCallbacks,
     message: @Composable () -> Unit,
     modifier: Modifier = Modifier,
+    detailsModifier: Modifier = Modifier,
     onFormTopChange: (Float) -> Unit = {},
     /** Keeps each screen's Add a packet view models apart. */
     packetKeyBase: Int = NEW_PACKET_KEY_BASE,
     /** The logged harvests of plantings still in the ground, oldest first. */
     harvests: Map<Long, List<Harvest>> = emptyMap(),
     harvestCallbacks: HarvestCallbacks = HarvestCallbacks.None,
+    /** The harvest animation over a planting's details. */
+    detailsAnimation: @Composable BoxScope.() -> Unit = {},
 ) {
     when (overlay) {
         PlantingOverlay.None -> Unit
@@ -59,6 +63,8 @@ fun PlantingSheets(
                 modifier = modifier,
                 harvests = harvests[planting.id].orEmpty(),
                 harvestCallbacks = harvestCallbacks,
+                animation = detailsAnimation,
+                contentModifier = detailsModifier,
             )
         }
 

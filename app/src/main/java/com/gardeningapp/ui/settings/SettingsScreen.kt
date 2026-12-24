@@ -91,11 +91,19 @@ private fun MainPage(state: SettingsUiState, callbacks: SettingsCallbacks) {
         line = stringResource(notifications),
         onClick = callbacks.onOpenReminders,
     )
+    Heading(stringResource(R.string.settings_animations))
+    ToggleRow(
+        title = stringResource(R.string.settings_harvest_basket),
+        line = stringResource(R.string.settings_harvest_basket_line),
+        isOn = state.isHarvestBasketOn,
+        onToggle = callbacks.onToggleHarvestBasket,
+    )
     val context = LocalContext.current
     val version = context.packageManager.getPackageInfo(context.packageName, 0).versionName.orEmpty()
     TextRow(
         title = stringResource(R.string.settings_about),
         line = stringResource(R.string.settings_version, version),
+        modifier = Modifier.padding(top = Spacing.ExtraLarge),
     )
 }
 

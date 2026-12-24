@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.gardeningapp.GardenApplication
+import com.gardeningapp.data.AnimationSettings
 import com.gardeningapp.data.GardenRepository
 import com.gardeningapp.data.ReminderRepository
 import com.gardeningapp.data.ReminderSchedule
@@ -13,6 +14,7 @@ import com.gardeningapp.data.SeedRepository
 import com.gardeningapp.ui.components.CalendarMark
 import com.gardeningapp.ui.components.Message
 import com.gardeningapp.ui.components.MessageUndo
+import com.gardeningapp.ui.harvests.HarvestCelebrator
 import com.gardeningapp.ui.harvests.HarvestEditor
 import com.gardeningapp.ui.harvests.HarvestSheet
 import com.gardeningapp.ui.planting.PlantingEditor
@@ -42,6 +44,7 @@ class TodoViewModel(
     reminderRepository: ReminderRepository,
     private val clock: Clock,
     private val firstDayOfWeek: DayOfWeek,
+    animationSettings: AnimationSettings,
 ) : ViewModel() {
     private val today = MutableStateFlow(LocalDate.now(clock))
     private val selection = MutableStateFlow(Selection(month = YearMonth.from(today.value), day = today.value))
@@ -78,6 +81,9 @@ class TodoViewModel(
         onPlanted = { editor.followUpPlanted(it) },
     )
 
+    /** The animation after a harvest. */
+    val celebrator = HarvestCelebrator(repository.harvests, animationSettings, viewModelScope)
+
     /** Logging, editing and deleting harvests, from a planting's details. */
     val harvests = HarvestEditor(
         repository = repository.harvests,
@@ -88,6 +94,7 @@ class TodoViewModel(
         plantingAt = { uiState.value.plantingById(it) },
         harvestsOf = { uiState.value.harvests[it].orEmpty() },
         onCleared = { editor.dismiss() },
+        onLogged = celebrator::celebrate,
     )
 
     private val garden = combine(
@@ -112,8 +119,13 @@ class TodoViewModel(
         )
     }
 
-    private val logged = combine(garden, repository.harvests.observeActive(), harvestSheet) { state, log, sheet ->
-        state.copy(harvests = log, harvestSheet = sheet)
+    private val logged = combine(
+        garden,
+        repository.harvests.observeActive(),
+        harvestSheet,
+        celebrator.animation,
+    ) { state, log, sheet, animation ->
+        state.copy(harvests = log, harvestSheet = sheet, animation = animation)
     }
 
     val uiState: StateFlow<TodoUiState> = combine(
@@ -158,7 +170,10 @@ class TodoViewModel(
 
     fun cancelPlan(plantingId: Long) = editor.startCancelingPlan(plantingId, returnsToDetails = false)
 
-    fun undo(shown: Message) = messageUndo.undo(shown)
+    fun undo(shown: Message) {
+        celebrator.end()
+        messageUndo.undo(shown)
+    }
 
     private fun TodoUiState.listed(selection: Selection): TodoUiState {
         val bedNames = beds.associate { it.id to it.name }
@@ -205,6 +220,7 @@ class TodoViewModel(
                     reminderRepository = garden.reminders,
                     clock = Clock.systemDefaultZone(),
                     firstDayOfWeek = WeekFields.of(Locale.getDefault()).firstDayOfWeek,
+                    animationSettings = garden.animationSettings,
                 )
             }
         }

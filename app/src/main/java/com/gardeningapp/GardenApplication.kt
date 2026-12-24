@@ -4,6 +4,7 @@ import android.app.Application
 import android.content.Context
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.preferencesDataStore
+import com.gardeningapp.data.AnimationSettings
 import com.gardeningapp.data.GardenDatabase
 import com.gardeningapp.data.GardenRepository
 import com.gardeningapp.data.ReminderRepository
@@ -29,6 +30,7 @@ class GardenApplication : Application() {
     val repository: GardenRepository by lazy { GardenRepository(database, appPreferences) }
     val seeds: SeedRepository by lazy { SeedRepository(database, repository.crops) }
     val reminders: ReminderRepository by lazy { ReminderRepository(database) }
+    val animationSettings: AnimationSettings by lazy { AnimationSettings(appPreferences) }
     val packetReader: PacketReader by lazy { MlKitPacketReader() }
 
     val notificationStore: NotificationStore by lazy {

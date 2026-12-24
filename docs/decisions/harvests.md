@@ -2,6 +2,16 @@
 
 Logging harvests, clearing and undoing a clear. Newest first. Other areas: [decisions index](README.md).
 
+## 2026-12-24: The harvest animation
+
+From the [tech spec](../shipped/harvest-basket/tech-spec.md); Justin approved the [PRD](../shipped/harvest-basket/prd.md) and design.
+
+- **What plays comes from the harvest count and one saved seed**, so it can't disagree with the log after an undo, a delete or a restored backup. Rejected: a basket column on each harvest, or a saved basket start.
+- **The number of pops after a basket is drawn once per basket**, `1 + nextInt(10) + nextInt(11)` from one `java.util.Random(seed)`, so undoing and logging again plays the same. Rejected: Kotlin's `Random`, whose numbers may change between versions.
+- **Crops are drawn once into bitmaps and only the bitmaps move.** Rejected: drawing paths each frame, over 1,300 layers for a basket of lantana.
+- **The layer sits inside each surface**, the map, the details sheet and To do, since a sheet opens in its own window. Each surface keeps its own message position for the basket to rest on.
+- **Motion is ported to Kotlin**, checked against positions exported from the prototype. Rejected: a Lottie or video file, which can't show her own crops.
+
 ## 2026-12-23: A logged harvest replaces the Start harvest day as the clear limit
 
 Justin: once a harvest is logged before the day she tapped Start harvest, only her last logged harvest limits the clear date, so an accidental tap can't block the right day. "Clear planting" therefore no longer hides for days before Start harvest. This narrows the entry below, which still holds when nothing is logged. Rejected: keeping both limits, where the only way out was to delete the harvest, correct the start and log it again.

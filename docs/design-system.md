@@ -132,7 +132,7 @@ Errors that block saving use Roma text under the field, not the banner.
 - **Launch, every time:** the system splash, Blush background, the mark on a Green Zebra tint circle. The calyx pops on at 250 ms, scaling 0 to 118% to 100% over 450 ms, so it ends at 700 ms. Android 11 and older show the still icon.
 - **First launch only:** the welcome. The splash fades out over the empty yard, which has no red header yet. The mark fades in (300 ms), "heirloom" writes itself in left to right (1.4 s), then "Start your yard" and "Add your first bed" rise in (450 ms). A tap skips to the end. The header appears once the first bed is added.
 
-Nothing loops or bounces. With reduced motion on, plant and clear become a quick fade, the calyx and wordmark appear without animating, and sheets follow the system setting.
+Nothing loops or bounces, with one exception: the harvest animation, where a basket fills, tips over and lands with a bounce, and crops pop out of their bed. It plays once, can be turned off in Settings and never plays with the phone’s animations off. With reduced motion on, plant and clear become a quick fade, the calyx and wordmark appear without animating, and sheets follow the system setting.
 
 ## Avoid
 
