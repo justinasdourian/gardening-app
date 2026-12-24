@@ -269,7 +269,7 @@ private fun DrawScope.drawIcon(look: PlantingLook, center: Offset, side: Float, 
     val topLeft = center - Offset(side / 2, side / 2)
     val showDetail = side >= DetailMinIcon.toPx()
     if (look.art != null) {
-        drawCrop(look.art, topLeft, side, look.isPlanned, showDetail, paint.soil)
+        drawCachedCrop(look.art, topLeft, side, look.isPlanned, showDetail, paint.soil)
     } else {
         drawSeal(look.letter, topLeft, side, look.isPlanned, showDetail, paint.textMeasurer, paint.sealStyle)
     }

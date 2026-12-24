@@ -13,6 +13,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.test.core.app.ApplicationProvider
 import com.gardeningapp.ui.theme.CropPalette
+import kotlin.math.abs
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import org.junit.Test
@@ -22,6 +23,8 @@ import org.robolectric.annotation.GraphicsMode
 
 /** Pixels per unit of the crop grid. */
 private const val SCALE = 10
+private const val ROUNDING = 3
+private const val CHANNEL = 0xFF
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -64,14 +67,43 @@ class DrawCropTest {
         assertEquals(0, planned[24 * SCALE, 14 * SCALE].toArgb())
     }
 
+    @Test
+    fun `a cached icon looks the same as one drawn directly, the first time and after`() {
+        val art = requireNotNull(CropDrawings.get(ApplicationProvider.getApplicationContext()).find("Lantana", null))
+
+        for (isPlanned in listOf(false, true)) {
+            val direct = draw(art, size = 96, isPlanned = isPlanned)
+
+            repeat(2) {
+                val cached = draw(art, size = 96, isPlanned = isPlanned, isCached = true)
+
+                // Blending through a bitmap rounds a channel by a step or two.
+                assertTrue(direct.farthestChannel(cached) <= ROUNDING, "planned=$isPlanned")
+            }
+        }
+    }
+
+    private fun PixelMap.farthestChannel(other: PixelMap): Int = (0 until width * height).maxOf {
+        val mine = this[it % width, it / width].toArgb()
+        val theirs = other[it % width, it / width].toArgb()
+        (0 until Int.SIZE_BITS step Byte.SIZE_BITS).maxOf { shift ->
+            abs((mine ushr shift and CHANNEL) - (theirs ushr shift and CHANNEL))
+        }
+    }
+
     private fun art(vararg layers: CropLayer) =
         CropArt("Test", "test", isPlain = true, matches = emptyList(), wash = Color.White, layers = layers.toList())
 
-    private fun draw(art: CropArt, size: Int, isPlanned: Boolean): PixelMap {
+    private fun draw(art: CropArt, size: Int, isPlanned: Boolean, isCached: Boolean = false): PixelMap {
         val bitmap = ImageBitmap(size, size)
         val area = Size(size.toFloat(), size.toFloat())
         CanvasDrawScope().draw(Density(1f), LayoutDirection.Ltr, Canvas(bitmap), area) {
-            drawCrop(art, Offset.Zero, size.toFloat(), isPlanned, showDetail = true, soil = soil)
+            val side = size.toFloat()
+            if (isCached) {
+                drawCachedCrop(art, Offset.Zero, side, isPlanned, showDetail = true, soil = soil)
+            } else {
+                drawCrop(art, Offset.Zero, side, isPlanned, showDetail = true, soil = soil)
+            }
         }
         return bitmap.toPixelMap()
     }
