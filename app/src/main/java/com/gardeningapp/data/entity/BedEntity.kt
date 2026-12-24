@@ -3,7 +3,7 @@ package com.gardeningapp.data.entity
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 import com.gardeningapp.data.YardGeometry
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
 
 /**
  * A raised bed laid out as a grid of one-foot squares. [yardX] and [yardY] are the top-left corner of its

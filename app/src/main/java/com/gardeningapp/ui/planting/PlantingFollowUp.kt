@@ -6,8 +6,8 @@ import com.gardeningapp.data.ReminderRepository
 import com.gardeningapp.data.ReminderSchedule
 import com.gardeningapp.data.ReminderType
 import com.gardeningapp.data.SeedRepository
-import java.time.LocalDate
 import kotlinx.coroutines.flow.first
+import kotlinx.datetime.LocalDate
 
 /**
  * What to show after a crop goes in the ground, one thing at a time: "How much is left?" for its packet, then the

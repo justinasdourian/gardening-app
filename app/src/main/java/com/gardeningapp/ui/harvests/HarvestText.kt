@@ -6,8 +6,9 @@ import androidx.compose.ui.res.stringResource
 import com.gardeningapp.R
 import com.gardeningapp.ui.components.toDisplayString
 import com.gardeningapp.ui.components.toShortDate
-import java.time.LocalDate
 import kotlin.math.roundToInt
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.daysUntil
 
 private const val DAYS_IN_WEEK = 7
 private const val WEEKS_FROM_DAYS = 14
@@ -43,7 +44,7 @@ fun harvestSpan(start: LocalDate, end: LocalDate): String = when {
 /** When she last picked, as it reads inside a line: "today", "yesterday" or "2 days ago". */
 @Composable
 fun lastHarvestDay(date: LocalDate, today: LocalDate): String {
-    val days = (today.toEpochDay() - date.toEpochDay()).toInt()
+    val days = date.daysUntil(today)
     return when {
         days <= 0 -> stringResource(R.string.date_today_inline)
         days == 1 -> stringResource(R.string.date_yesterday_inline)

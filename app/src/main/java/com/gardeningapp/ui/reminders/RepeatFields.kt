@@ -19,6 +19,7 @@ import androidx.compose.ui.semantics.expand
 import androidx.compose.ui.semantics.semantics
 import com.gardeningapp.R
 import com.gardeningapp.data.ReminderRepository
+import com.gardeningapp.data.plusDays
 import com.gardeningapp.ui.components.ChevronDown
 import com.gardeningapp.ui.components.ChevronUp
 import com.gardeningapp.ui.components.DaysStepper

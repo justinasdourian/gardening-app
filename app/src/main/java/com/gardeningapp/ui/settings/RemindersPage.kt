@@ -1,6 +1,5 @@
 package com.gardeningapp.ui.settings
 
-import android.text.format.DateFormat
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
@@ -20,11 +19,11 @@ import com.gardeningapp.data.SavedReminder
 import com.gardeningapp.data.Sowing
 import com.gardeningapp.data.UsualReminder
 import com.gardeningapp.notifications.NotificationPlan
+import com.gardeningapp.ui.components.toTimeOfDay
 import com.gardeningapp.ui.reminders.daysAfterPlanting
 import com.gardeningapp.ui.reminders.everyInline
 import com.gardeningapp.ui.reminders.labelRes
 import com.gardeningapp.ui.theme.Spacing
-import java.time.format.DateTimeFormatter
 
 /** The Notifications switch, the usual reminders and her own list. */
 @Composable
@@ -82,13 +81,7 @@ private fun notificationsLine(state: SettingsUiState): String = when {
 
 /** 10 AM as the phone writes times. */
 @Composable
-private fun notificationTime(): String {
-    val context = LocalContext.current
-    val locale = LocalLocale.current.platformLocale
-    val skeleton = if (DateFormat.is24HourFormat(context)) "Hm" else "h"
-    val pattern = DateFormat.getBestDateTimePattern(locale, skeleton)
-    return NotificationPlan.TIME.format(DateTimeFormatter.ofPattern(pattern, locale))
-}
+private fun notificationTime(): String = NotificationPlan.TIME.toTimeOfDay(LocalContext.current, LocalLocale.current)
 
 @Composable
 private fun usualLine(usual: UsualReminder, kept: Int): String {

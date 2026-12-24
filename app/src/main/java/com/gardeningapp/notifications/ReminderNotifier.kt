@@ -14,8 +14,8 @@ import com.gardeningapp.ui.components.toDayDate
 import com.gardeningapp.ui.components.toShortDate
 import com.gardeningapp.ui.planting.displayName
 import com.gardeningapp.ui.reminders.labelRes
-import java.time.LocalDate
 import java.util.concurrent.TimeUnit
+import kotlinx.datetime.LocalDate
 
 private const val REMINDER_TAG = "reminder"
 private const val GROUP_TAG = "group"

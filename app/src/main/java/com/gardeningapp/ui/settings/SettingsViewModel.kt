@@ -11,13 +11,12 @@ import com.gardeningapp.data.AnimationSettings
 import com.gardeningapp.data.GardenUndo
 import com.gardeningapp.data.ReminderRepository
 import com.gardeningapp.data.ReminderType
+import com.gardeningapp.data.currentDate
 import com.gardeningapp.notifications.NotificationPermission
 import com.gardeningapp.notifications.NotificationStore
 import com.gardeningapp.ui.components.Message
 import com.gardeningapp.ui.components.MessageArg
 import com.gardeningapp.ui.reminders.labelRes
-import java.time.Clock
-import java.time.LocalDate
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -25,16 +24,17 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.datetime.LocalDate
 
 /** [isBlocked] reads whether the phone's settings stop notifications. */
 class SettingsViewModel(
     private val reminders: ReminderRepository,
     private val store: NotificationStore,
     private val isBlocked: () -> Boolean,
-    private val clock: Clock,
+    private val currentDate: () -> LocalDate,
     private val animations: AnimationSettings,
 ) : ViewModel() {
-    private val local = MutableStateFlow(SettingsUiState(today = LocalDate.now(clock), isBlocked = isBlocked()))
+    private val local = MutableStateFlow(SettingsUiState(today = currentDate(), isBlocked = isBlocked()))
 
     private val data = combine(
         store.isOn,
@@ -46,7 +46,7 @@ class SettingsViewModel(
             .groupBy { it.type }
             .mapValues { (_, rows) -> rows.distinctBy { it.plantingId }.size }
         SettingsUiState(
-            today = LocalDate.now(clock),
+            today = currentDate(),
             isLoaded = true,
             isNotifying = isOn,
             usual = usual,
@@ -89,7 +89,7 @@ class SettingsViewModel(
     }
 
     fun setTypeOn(type: ReminderType, isOn: Boolean) = attempt {
-        val undo = reminders.settings.setOn(type, isOn, LocalDate.now(clock))
+        val undo = reminders.settings.setOn(type, isOn, currentDate())
         // Turning Plant off only stops its notifications, so there is nothing to say.
         if (type != ReminderType.Plant) say(typeMessage(type, isOn, undo))
     }
@@ -185,7 +185,7 @@ class SettingsViewModel(
                     reminders = garden.reminders,
                     store = garden.notificationStore,
                     isBlocked = { NotificationPermission.isBlocked(garden) },
-                    clock = Clock.systemDefaultZone(),
+                    currentDate = ::currentDate,
                     animations = garden.animationSettings,
                 )
             }

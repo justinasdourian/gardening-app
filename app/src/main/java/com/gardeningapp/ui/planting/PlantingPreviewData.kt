@@ -7,11 +7,11 @@ import com.gardeningapp.data.Planting
 import com.gardeningapp.data.SeedAmount
 import com.gardeningapp.data.SeedPacket
 import com.gardeningapp.data.Sowing
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
 
 /** Realistic sample data for the planting previews: garlic in the ground, peas planned. */
 internal object PlantingPreviewData {
-    val today: LocalDate = LocalDate.of(2026, 12, 5)
+    val today: LocalDate = LocalDate(2026, 12, 5)
 
     val garlic: Planting = planting(0, 1, "Garlic", "Music", 9, "2026-10-20")
     val peas: Planting = planting(7, 6, "Peas", "Sugar Snap", 8, "2027-02-15")

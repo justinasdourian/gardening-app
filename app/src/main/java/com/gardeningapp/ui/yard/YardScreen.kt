@@ -52,8 +52,8 @@ import com.gardeningapp.ui.reminders.ReminderSheet
 import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.theme.Spacing
 import com.gardeningapp.ui.todo.NextReminder
-import java.time.LocalDate
 import kotlinx.coroutines.launch
+import kotlinx.datetime.LocalDate
 
 private val EmptyYardSideMargin = 32.dp
 private val FitAllButtonWidth = 48.dp

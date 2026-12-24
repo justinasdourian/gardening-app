@@ -4,13 +4,14 @@ import com.gardeningapp.data.BedArea
 import com.gardeningapp.data.HistoryEntry
 import com.gardeningapp.data.Planting
 import com.gardeningapp.data.Sowing
-import java.time.LocalDate
+import com.gardeningapp.data.minusDays
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import kotlinx.datetime.LocalDate
 import org.junit.Test
 
 class HistoryListTest {
-    private val today = LocalDate.of(2027, 10, 4)
+    private val today = LocalDate(2027, 10, 4)
 
     private fun entry(
         id: Long,
@@ -39,9 +40,9 @@ class HistoryListTest {
     )
 
     private val entries = listOf(
-        entry(3, "Tomato", "Cherokee Purple", planted = LocalDate.of(2027, 5, 3)),
-        entry(2, "Sugar snap peas", planted = LocalDate.of(2027, 3, 15)),
-        entry(1, "Garlic", "Music", planted = LocalDate.of(2026, 12, 10)),
+        entry(3, "Tomato", "Cherokee Purple", planted = LocalDate(2027, 5, 3)),
+        entry(2, "Sugar snap peas", planted = LocalDate(2027, 3, 15)),
+        entry(1, "Garlic", "Music", planted = LocalDate(2026, 12, 10)),
     )
 
     private fun matches(query: String) = historyYears(entries, query, today).flatMap { it.items }.map { it.plantingId }

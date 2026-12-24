@@ -42,7 +42,7 @@ import com.gardeningapp.ui.components.LabeledTextField
 import com.gardeningapp.ui.components.relativeDay
 import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.theme.Spacing
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
 
 private val CropIconSize = 40.dp
 private const val NOTES_MIN_LINES = 5

@@ -18,7 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.gardeningapp.R
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
 
 /**
  * Shows [message] in a snackbar, then reports it through [onDismiss]. Pass the message to one host at a time: the one

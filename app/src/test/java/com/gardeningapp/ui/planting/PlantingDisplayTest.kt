@@ -3,12 +3,14 @@ package com.gardeningapp.ui.planting
 import com.gardeningapp.data.BedArea
 import com.gardeningapp.data.Planting
 import com.gardeningapp.data.Sowing
-import java.time.LocalDate
+import com.gardeningapp.data.minusDays
+import com.gardeningapp.data.plusDays
 import kotlin.test.assertEquals
+import kotlinx.datetime.LocalDate
 import org.junit.Test
 
 class PlantingDisplayTest {
-    private val today = LocalDate.of(2026, 12, 5)
+    private val today = LocalDate(2026, 12, 5)
 
     private fun planting(plantedDate: LocalDate) = Planting(
         id = 1,
@@ -28,8 +30,8 @@ class PlantingDisplayTest {
 
     @Test
     fun `days between counts whole calendar days in either direction`() {
-        assertEquals(46, daysBetween(LocalDate.of(2026, 10, 20), today))
-        assertEquals(-46, daysBetween(today, LocalDate.of(2026, 10, 20)))
+        assertEquals(46, daysBetween(LocalDate(2026, 10, 20), today))
+        assertEquals(-46, daysBetween(today, LocalDate(2026, 10, 20)))
     }
 
     @Test

@@ -13,14 +13,15 @@ import com.gardeningapp.data.UsualReminder
 import com.gardeningapp.ui.components.Message
 import com.gardeningapp.ui.components.MessageArg
 import com.gardeningapp.ui.planting.displayName
-import java.time.LocalDate
-import java.time.YearMonth
-import java.time.temporal.ChronoUnit
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.YearMonth
+import kotlinx.datetime.daysUntil
+import kotlinx.datetime.yearMonth
 
 /**
  * Everything she can do to a reminder. It moves [sheet] between the reminder sheets and posts what happened, with
@@ -129,7 +130,7 @@ class ReminderEditor(
             plantingId = reminder.plantingId,
             reminderId = reminder.id,
             kind = DayKind.Finish,
-            month = YearMonth.from(today()),
+            month = today().yearMonth,
             isCalendarShown = false,
             groupIds = reminderIds,
         )
@@ -152,7 +153,7 @@ class ReminderEditor(
 
     fun askDay(reminderId: Long, isCalendarShown: Boolean) {
         val reminder = book().byId(reminderId) ?: return
-        val month = YearMonth.from(today())
+        val month = today().yearMonth
         sheet.value =
             ReminderSheet.PickDay(reminder.plantingId, reminderId, DayKind.Finish, month, isCalendarShown)
     }
@@ -178,7 +179,7 @@ class ReminderEditor(
         // Only her own start day can be corrected. A logged harvest is edited instead.
         val started = plantingAt(plantingId)?.ownHarvestStartDate ?: return
         sheet.value =
-            ReminderSheet.PickDay(plantingId, null, DayKind.HarvestStart, YearMonth.from(started), true)
+            ReminderSheet.PickDay(plantingId, null, DayKind.HarvestStart, started.yearMonth, true)
     }
 
     fun showCalendar() = updatePicker { it.copy(isCalendarShown = true) }
@@ -271,7 +272,7 @@ class ReminderEditor(
             plantingId = reminder.plantingId,
             reminderId = reminder.id,
             kind = DayKind.Correct,
-            month = YearMonth.from(done),
+            month = done.yearMonth,
             isCalendarShown = true,
         )
     }
@@ -312,7 +313,7 @@ class ReminderEditor(
         val title = form.original?.titleArg
             ?: form.title.trim().takeIf { form.type == ReminderType.Custom }
             ?: MessageArg.Text(form.type.labelRes)
-        val days = ChronoUnit.DAYS.between(form.plantedDate, due).toInt()
+        val days = form.plantedDate.daysUntil(due)
         val timing: Any = if (form.isRelative) {
             MessageArg.DaysAfterPlanting(days, form.sowing == Sowing.Sown)
         } else {

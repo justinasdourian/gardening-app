@@ -31,7 +31,7 @@ import com.gardeningapp.ui.components.outdentTextButton
 import com.gardeningapp.ui.components.relativeDay
 import com.gardeningapp.ui.planting.displayName
 import com.gardeningapp.ui.theme.Spacing
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
 
 private const val DETAILS_MIN_LINES = 2
 

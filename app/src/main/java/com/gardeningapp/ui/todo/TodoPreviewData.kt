@@ -2,8 +2,9 @@ package com.gardeningapp.ui.todo
 
 import com.gardeningapp.data.Reminder
 import com.gardeningapp.data.ReminderType
+import com.gardeningapp.data.plusDays
 import com.gardeningapp.ui.planting.PlantingPreviewData
-import java.time.DayOfWeek
+import kotlinx.datetime.DayOfWeek
 
 /** A To do list with a group, a harvest and a planting that has no harvest date, for previews. */
 object TodoPreviewData {

@@ -24,7 +24,7 @@ import com.gardeningapp.ui.components.strokeIcon
 import com.gardeningapp.ui.reminders.dayDate
 import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.theme.Spacing
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
 
 private val MinRowHeight = 48.dp
 private val ChevronIcon = strokeIcon("Open", "M9 6l6 6-6 6")
@@ -67,10 +67,10 @@ private fun HarvestListPreview() {
     GardenTheme {
         HarvestList(
             harvests = listOf(
-                Harvest(2, 1, LocalDate.of(2026, 7, 18), "A big bowl. A few split after the rain."),
-                Harvest(1, 1, LocalDate.of(2026, 7, 12), null),
+                Harvest(2, 1, LocalDate(2026, 7, 18), "A big bowl. A few split after the rain."),
+                Harvest(1, 1, LocalDate(2026, 7, 12), null),
             ),
-            today = LocalDate.of(2026, 7, 20),
+            today = LocalDate(2026, 7, 20),
             onEdit = {},
         )
     }

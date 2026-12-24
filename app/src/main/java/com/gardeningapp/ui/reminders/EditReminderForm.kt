@@ -9,9 +9,12 @@ import com.gardeningapp.data.ReminderSchedule
 import com.gardeningapp.data.ReminderSource
 import com.gardeningapp.data.ReminderType
 import com.gardeningapp.data.Sowing
-import java.time.LocalDate
-import java.time.YearMonth
-import java.time.temporal.ChronoUnit
+import com.gardeningapp.data.plusDays
+import com.gardeningapp.data.plusMonths
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.YearMonth
+import kotlinx.datetime.daysUntil
+import kotlinx.datetime.yearMonth
 
 /** Where the calendar starts looking for days to maturity when there is no date yet. */
 private const val UNSET_HARVEST_DAYS = 60L
@@ -58,7 +61,7 @@ data class EditReminderForm(
     /** A planned crop's dates aren't known, so everything but Plant is timing after planting. */
     val isRelative: Boolean get() = isPlanned && type != ReminderType.Plant
 
-    val days: Int? get() = due?.let { ChronoUnit.DAYS.between(plantedDate, it).toInt() }
+    val days: Int? get() = due?.let { plantedDate.daysUntil(it) }
 
     private val isLate: Boolean get() = !isRelative && originalDate != null && originalDate <= today
 
@@ -104,11 +107,11 @@ data class EditReminderForm(
 
     fun withDue(date: LocalDate): EditReminderForm = copy(
         due = date,
-        month = YearMonth.from(date),
+        month = date.yearMonth,
         untilDate = untilDate?.let { maxOf(it, date.plusDays(1)) },
     )
 
-    fun withDays(days: Int): EditReminderForm = withDue(maxOf(earliestDate, plantedDate.plusDays(days.toLong())))
+    fun withDays(days: Int): EditReminderForm = withDue(maxOf(earliestDate, plantedDate.plusDays(days)))
 
     fun withFewerDays(): EditReminderForm = withStep(-1)
 
@@ -122,7 +125,7 @@ data class EditReminderForm(
 
     fun withUntilDate(isUntilDate: Boolean): EditReminderForm {
         val date = untilDate ?: (due ?: today).plusMonths(DEFAULT_UNTIL_MONTHS)
-        return copy(isUntilDate = isUntilDate, untilDate = date, untilMonth = YearMonth.from(date))
+        return copy(isUntilDate = isUntilDate, untilDate = date, untilMonth = date.yearMonth)
     }
 
     fun draft(): ReminderDraft = ReminderDraft(
@@ -153,8 +156,8 @@ data class EditReminderForm(
                 original = reminder,
                 originalDate = date,
                 due = date,
-                month = YearMonth.from(date ?: maxOf(today, planting.plantedDate)),
-                untilMonth = YearMonth.from(reminder.untilDate ?: date ?: today),
+                month = (date ?: maxOf(today, planting.plantedDate)).yearMonth,
+                untilMonth = (reminder.untilDate ?: date ?: today).yearMonth,
                 title = reminder.title.orEmpty(),
                 isRepeating = reminder.everyDays != null,
                 everyDays = reminder.everyDays ?: DEFAULT_EVERY_DAYS,
@@ -180,7 +183,7 @@ data class EditReminderForm(
             savedReminderId: Long? = null,
             lastTime: LastTime? = null,
         ): EditReminderForm {
-            val counted = planting.plantedDate.plusDays(days.toLong())
+            val counted = planting.plantedDate.plusDays(days)
             val due = if (planting.isPlanned) {
                 planting.plantedDate.plusDays(if (days > 0) days.toLong() else DAYS_AHEAD)
             } else {
@@ -196,8 +199,8 @@ data class EditReminderForm(
                 original = null,
                 originalDate = null,
                 due = due,
-                month = YearMonth.from(due),
-                untilMonth = YearMonth.from(due),
+                month = due.yearMonth,
+                untilMonth = due.yearMonth,
                 title = title,
                 isNaming = type == ReminderType.Custom && savedReminderId == null,
                 savedReminderId = savedReminderId,

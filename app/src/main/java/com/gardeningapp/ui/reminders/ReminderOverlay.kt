@@ -8,7 +8,7 @@ import com.gardeningapp.R
 import com.gardeningapp.data.Bed
 import com.gardeningapp.data.Planting
 import com.gardeningapp.ui.planting.displayName
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
 
 /** Shows the sheet or dialog for [sheet], or nothing. [message] is shown on whatever sheet is open. */
 @Composable

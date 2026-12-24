@@ -3,10 +3,10 @@ package com.gardeningapp.data
 import androidx.room.withTransaction
 import com.gardeningapp.data.entity.PlantingEntity
 import com.gardeningapp.data.entity.SavedReminderEntity
-import java.time.LocalDate
-import java.time.temporal.ChronoUnit
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.daysUntil
 
 /**
  * The UI's entry point for reminders; her usual timing and list are in [settings]. Every write runs in one
@@ -193,7 +193,7 @@ class ReminderRepository(private val db: GardenDatabase) {
         // A planted date corrected to after the milestone would give a negative count.
         val days = daysFrom(planting, day).takeIf { it >= 0 } ?: return null
         val removed = planting.removedDate?.takeIf { type == ReminderType.Harvest && it > day }
-        return LastTime(days, removed?.let { ChronoUnit.DAYS.between(day, it).toInt() })
+        return LastTime(days, removed?.let { day.daysUntil(it) })
     }
 
     private suspend fun packetYear(planting: PlantingEntity): Int? =
@@ -251,8 +251,7 @@ class ReminderRepository(private val db: GardenDatabase) {
         require(until == null || (draft.dueDate != null && until >= draft.dueDate)) { "A repeat ends after it starts" }
     }
 
-    private fun daysFrom(planting: PlantingEntity, date: LocalDate): Int =
-        ChronoUnit.DAYS.between(planting.plantedDate, date).toInt()
+    private fun daysFrom(planting: PlantingEntity, date: LocalDate): Int = planting.plantedDate.daysUntil(date)
 
     companion object {
         /** Longest custom title, in code points. */

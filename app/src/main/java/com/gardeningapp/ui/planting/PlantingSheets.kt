@@ -15,7 +15,7 @@ import com.gardeningapp.ui.reminders.ReminderCallbacks
 import com.gardeningapp.ui.reminders.plantingRows
 import com.gardeningapp.ui.reminders.remindersLostByCanceling
 import com.gardeningapp.ui.seeds.PacketFormRoute
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
 
 /** Keeps the packet form's view models apart from the Seeds tab's, which count up from zero. */
 private const val NEW_PACKET_KEY_BASE = 1_000_000

@@ -1,6 +1,6 @@
 package com.gardeningapp.data
 
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
 
 /** What the gardener sets when she adds or edits a reminder. Fields the type doesn't use are ignored. */
 data class ReminderDraft(

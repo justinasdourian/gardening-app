@@ -11,8 +11,6 @@ import com.gardeningapp.data.GardenRepository
 import com.gardeningapp.data.ReminderRepository
 import com.gardeningapp.data.SeedRepository
 import com.gardeningapp.data.YardCell
-import java.time.Clock
-import java.time.LocalDate
 import java.time.ZoneOffset
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -20,6 +18,7 @@ import kotlin.test.assertTrue
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.LocalDate
 import org.junit.After
 import org.junit.Rule
 import org.junit.Test
@@ -33,7 +32,7 @@ class YardAddBedTipTest : DatabaseTestBase() {
     val mainDispatcherRule = MainDispatcherRule()
 
     private val viewModels = ViewModelStore()
-    private val clock = Clock.fixed(LocalDate.of(2026, 12, 5).atStartOfDay(ZoneOffset.UTC).toInstant(), ZoneOffset.UTC)
+    private val clock = { LocalDate(2026, 12, 5) }
 
     @After
     fun clearViewModels() = viewModels.clearAndAwait()

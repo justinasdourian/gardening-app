@@ -21,7 +21,7 @@ import com.gardeningapp.data.Planting
 import com.gardeningapp.data.ReminderType
 import com.gardeningapp.ui.components.SwitchRow
 import com.gardeningapp.ui.theme.Spacing
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
 
 /**
  * A planting's reminders with Add and the notification switch. [lastTimes] are shown once, right after planting.

@@ -3,7 +3,7 @@ package com.gardeningapp.ui.components
 import androidx.annotation.PluralsRes
 import androidx.annotation.StringRes
 import com.gardeningapp.data.GardenUndo
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
 
 /**
  * A short note shown briefly at the bottom of the screen. [args] fill the string's placeholders: each is a [String],

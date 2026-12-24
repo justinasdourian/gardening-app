@@ -42,6 +42,7 @@ import com.gardeningapp.data.Planting
 import com.gardeningapp.data.ReminderType
 import com.gardeningapp.data.SeedPacket
 import com.gardeningapp.data.Sowing
+import com.gardeningapp.data.plusDays
 import com.gardeningapp.ui.components.CropIcon
 import com.gardeningapp.ui.components.GardenSheetProperties
 import com.gardeningapp.ui.components.HarvestBasket
@@ -60,8 +61,9 @@ import com.gardeningapp.ui.reminders.isHarvestNear
 import com.gardeningapp.ui.reminders.shortDate
 import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.theme.Spacing
-import java.time.LocalDate
-import java.time.YearMonth
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.YearMonth
+import kotlinx.datetime.yearMonth
 
 private val CropIconSize = 64.dp
 
@@ -270,14 +272,14 @@ private fun PlantingSource(planting: Planting, bedName: String, packet: SeedPack
 private fun sproutDates(planting: Planting, packet: SeedPacket?, today: LocalDate): String? {
     val days = packet?.growing?.daysToEmerge ?: return null
     if (planting.sowing != Sowing.Sown || planting.isPlanned) return null
-    val first = planting.plantedDate.plusDays(days.min.toLong())
-    val last = planting.plantedDate.plusDays(days.max.toLong())
+    val first = planting.plantedDate.plusDays(days.min)
+    val last = planting.plantedDate.plusDays(days.max)
     if (today > last) return null
     return when {
         first == last -> shortDate(first, today)
 
-        YearMonth.from(first) == YearMonth.from(last) ->
-            stringResource(R.string.date_range_same_month, shortDate(first, today), last.dayOfMonth.toString())
+        first.yearMonth == last.yearMonth ->
+            stringResource(R.string.date_range_same_month, shortDate(first, today), last.day.toString())
 
         else -> stringResource(R.string.date_range, shortDate(first, today), shortDate(last, today))
     }

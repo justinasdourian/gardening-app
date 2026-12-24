@@ -3,20 +3,19 @@ package com.gardeningapp.data
 import androidx.room.withTransaction
 import com.gardeningapp.data.dao.PacketWithCropName
 import com.gardeningapp.data.entity.SeedPacketEntity
-import java.time.Clock
-import java.time.LocalDate
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
+import kotlinx.datetime.LocalDate
 
 /**
  * Seed packets and the link from a planting to its packet. Invalid input throws [IllegalArgumentException].
- * [clock] bounds a packet's year to 1900 through next year.
+ * [currentDate] bounds a packet's year to 1900 through next year.
  */
 class SeedRepository(
     private val db: GardenDatabase,
     private val cropRepository: CropRepository,
-    private val clock: Clock = Clock.systemDefaultZone(),
+    private val currentDate: () -> LocalDate = ::currentDate,
 ) {
     private val packets = db.seedPacketDao()
     private val reminders = PlantingReminders(db)
@@ -143,7 +142,7 @@ class SeedRepository(
         requireNotNull(packets.getById(id)) { "No packet with id $id" }
 
     private fun PacketDraft.toEntity(id: Long, cropId: Long, variety: String?): SeedPacketEntity {
-        val maxYear = LocalDate.now(clock).year + 1
+        val maxYear = currentDate().year + 1
         require(year == null || year in MIN_YEAR..maxYear) { "Year must be $MIN_YEAR to $maxYear" }
         require(seedCount == null || seedCount in SEED_COUNT_RANGE) { "Seed count must be in $SEED_COUNT_RANGE" }
         val cleanSource = CropNames.cleanVariety(source)

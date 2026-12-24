@@ -13,9 +13,9 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.core.app.ActivityOptionsCompat
 import com.gardeningapp.data.DatabaseTestBase
 import com.gardeningapp.data.GardenRepository
+import com.gardeningapp.data.currentDate
 import com.gardeningapp.data.scan.PacketReader
 import com.gardeningapp.ui.theme.GardenTheme
-import java.time.Clock
 import kotlin.test.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -56,7 +56,7 @@ class ScanRouteTest : DatabaseTestBase() {
         val viewModel = ScanViewModel(
             PacketReader { _, _ -> emptyList() },
             GardenRepository(db, preferences).crops,
-            Clock.systemUTC(),
+            ::currentDate,
         )
         viewModel.start(isCameraAllowed = false)
         composeRule.setContent {

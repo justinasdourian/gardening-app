@@ -16,11 +16,13 @@ import com.gardeningapp.GardenApplication
 import com.gardeningapp.data.BedPlacement
 import com.gardeningapp.data.PacketDraft
 import com.gardeningapp.data.SeedAmount
+import com.gardeningapp.data.currentDate
+import com.gardeningapp.data.minusDays
 import com.gardeningapp.data.plantFoot
 import com.gardeningapp.ui.app.GardenApp
 import com.gardeningapp.ui.theme.GardenTheme
-import java.time.LocalDate
 import kotlinx.coroutines.runBlocking
+import kotlinx.datetime.LocalDate
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -46,7 +48,7 @@ class HistoryRouteTest {
                 0,
                 "Kale",
                 "Lacinato",
-                plantedDate = LocalDate.now().minusDays(5),
+                plantedDate = currentDate().minusDays(5),
                 seedPacketId = null,
             )
         }
@@ -136,7 +138,7 @@ class HistoryRouteTest {
                 0,
                 "Kale",
                 "Dino",
-                plantedDate = LocalDate.now().minusDays(2),
+                plantedDate = currentDate().minusDays(2),
                 seedPacketId = packetId,
             )
         }

@@ -18,7 +18,7 @@ import com.gardeningapp.data.BedAreas
 import com.gardeningapp.data.BedPoint
 import com.gardeningapp.data.Planting
 import com.gardeningapp.ui.planting.plantingDescription
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
 
 /** One inch in bed units: the step of every screen-reader move and resize. */
 private const val STEP = 8

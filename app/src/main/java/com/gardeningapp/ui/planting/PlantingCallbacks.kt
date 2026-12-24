@@ -3,7 +3,7 @@ package com.gardeningapp.ui.planting
 import androidx.compose.runtime.Immutable
 import com.gardeningapp.data.SeedAmount
 import com.gardeningapp.data.Sowing
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
 
 /** Everything a planting's sheets and dialogs can ask for, grouped so screens don't take a dozen lambdas. */
 @Immutable

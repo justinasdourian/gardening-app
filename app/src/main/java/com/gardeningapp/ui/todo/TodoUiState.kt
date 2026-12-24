@@ -11,8 +11,9 @@ import com.gardeningapp.ui.harvests.HarvestSheet
 import com.gardeningapp.ui.planting.PlantingOverlay
 import com.gardeningapp.ui.reminders.ReminderBook
 import com.gardeningapp.ui.reminders.ReminderSheet
-import java.time.LocalDate
-import java.time.YearMonth
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.YearMonth
+import kotlinx.datetime.yearMonth
 
 enum class TodoView { List, Calendar }
 
@@ -28,7 +29,7 @@ data class TodoUiState(
     val sections: List<TodoSection> = emptyList(),
     val undated: List<UndatedHarvest> = emptyList(),
     /** The month and day the calendar shows. */
-    val month: YearMonth = YearMonth.from(today),
+    val month: YearMonth = today.yearMonth,
     val day: LocalDate = today,
     val marks: Map<LocalDate, List<CalendarMark>> = emptyMap(),
     val dayLines: List<TodoLine> = emptyList(),

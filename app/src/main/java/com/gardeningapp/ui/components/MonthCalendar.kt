@@ -29,19 +29,20 @@ import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.intl.Locale
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.gardeningapp.R
+import com.gardeningapp.data.minusMonths
+import com.gardeningapp.data.plusMonths
 import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.theme.Spacing
-import java.time.DayOfWeek
-import java.time.LocalDate
-import java.time.YearMonth
-import java.time.format.DateTimeFormatter
-import java.time.format.TextStyle
-import java.time.temporal.WeekFields
-import java.util.Locale
+import kotlinx.datetime.DayOfWeek
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.YearMonth
+import kotlinx.datetime.isoDayNumber
+import kotlinx.datetime.onDay
 
 private val DayHeight = 44.dp
 private val TodayRing = 2.dp
@@ -66,13 +67,13 @@ fun MonthCalendar(
     latest: LocalDate? = null,
     marks: Map<LocalDate, List<CalendarMark>>? = null,
 ) {
-    val locale = LocalLocale.current.platformLocale
-    val firstDay = WeekFields.of(locale).firstDayOfWeek
+    val locale = LocalLocale.current
+    val firstDay = firstDayOfWeek(locale)
     Column(modifier = modifier.fillMaxWidth()) {
         MonthHeader(month, onMonthChange)
         Weekdays(firstDay, locale)
-        val lead = (month.atDay(1).dayOfWeek.value - firstDay.value + DAYS_IN_WEEK) % DAYS_IN_WEEK
-        val cells = List(lead) { null } + (1..month.lengthOfMonth()).map(month::atDay)
+        val lead = (month.firstDay.dayOfWeek.isoDayNumber - firstDay.isoDayNumber + DAYS_IN_WEEK) % DAYS_IN_WEEK
+        val cells = List(lead) { null } + (1..month.numberOfDays).map(month::onDay)
         cells.chunked(DAYS_IN_WEEK).forEach { week ->
             Row(Modifier.fillMaxWidth()) {
                 for (column in 0 until DAYS_IN_WEEK) {
@@ -104,7 +105,7 @@ private fun MonthHeader(month: YearMonth, onMonthChange: (YearMonth) -> Unit) {
     ) {
         Arrow("‹", stringResource(R.string.a11y_todo_previous_month)) { onMonthChange(month.minusMonths(1)) }
         Text(
-            text = month.format(DateTimeFormatter.ofPattern("LLLL yyyy", LocalLocale.current.platformLocale)),
+            text = month.toTitle(LocalLocale.current),
             style = MaterialTheme.typography.titleMedium,
         )
         Arrow("›", stringResource(R.string.a11y_todo_next_month)) { onMonthChange(month.plusMonths(1)) }
@@ -124,7 +125,7 @@ private fun Weekdays(firstDay: DayOfWeek, locale: Locale) {
     Row(Modifier.fillMaxWidth().clearAndSetSemantics {}) {
         for (column in 0 until DAYS_IN_WEEK) {
             Text(
-                text = firstDay.plus(column.toLong()).getDisplayName(TextStyle.SHORT, locale),
+                text = DayOfWeek((firstDay.isoDayNumber - 1 + column) % DAYS_IN_WEEK + 1).toShortName(locale),
                 modifier = Modifier.weight(1f),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -176,7 +177,7 @@ private fun Day(
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
-                text = day.dayOfMonth.toString(),
+                text = day.day.toString(),
                 modifier = Modifier.padding(vertical = if (marks == null) Spacing.ExtraSmall else 0.dp),
                 style = MaterialTheme.typography.bodyLarge,
                 color = when {
@@ -223,12 +224,12 @@ private fun Marks(marks: List<CalendarMark>, isSelected: Boolean) {
 private fun MonthCalendarPreview() {
     GardenTheme {
         MonthCalendar(
-            month = YearMonth.of(2026, 7),
-            selected = LocalDate.of(2026, 7, 10),
-            today = LocalDate.of(2026, 7, 6),
+            month = YearMonth(2026, 7),
+            selected = LocalDate(2026, 7, 10),
+            today = LocalDate(2026, 7, 6),
             onPick = {},
             onMonthChange = {},
-            earliest = LocalDate.of(2026, 7, 6),
+            earliest = LocalDate(2026, 7, 6),
         )
     }
 }

@@ -6,9 +6,9 @@ import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.gardeningapp.data.entity.HarvestEntity
 import java.io.File
-import java.time.LocalDate
 import kotlin.test.assertEquals
 import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.LocalDate
 import org.json.JSONObject
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -86,7 +86,7 @@ class Migration7To8Test {
         val db = openAsV8()
 
         val before = db.harvestDao().getForPlanting(2)
-        db.harvestDao().insert(HarvestEntity(plantingId = 2, date = LocalDate.of(2026, 6, 3)))
+        db.harvestDao().insert(HarvestEntity(plantingId = 2, date = LocalDate(2026, 6, 3)))
 
         assertEquals(emptyList(), before)
         assertEquals(1, db.harvestDao().getForPlanting(2).size)

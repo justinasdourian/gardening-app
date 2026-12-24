@@ -14,9 +14,9 @@ import com.gardeningapp.data.ReminderType
 import com.gardeningapp.data.UsualReminder
 import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.theme.Spacing
-import java.time.LocalDate
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import kotlinx.datetime.LocalDate
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -31,7 +31,7 @@ class SettingsScreenTest {
     private val edited = mutableListOf<ReminderType>()
 
     private val state = SettingsUiState(
-        today = LocalDate.of(2026, 7, 6),
+        today = LocalDate(2026, 7, 6),
         page = SettingsPage.Reminders,
         isLoaded = true,
         usual = ReminderType.entries

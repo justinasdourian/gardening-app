@@ -3,7 +3,7 @@ package com.gardeningapp.data
 import com.gardeningapp.data.entity.PlantingEntity
 import com.gardeningapp.data.entity.ReminderEntity
 import com.gardeningapp.data.entity.SavedReminderEntity
-import java.time.temporal.ChronoUnit
+import kotlinx.datetime.daysUntil
 
 /** Writes one action's changes and remembers what they replaced, so it can be undone. */
 internal class ReminderChange(private val db: GardenDatabase) {
@@ -35,7 +35,7 @@ internal class ReminderChange(private val db: GardenDatabase) {
 
     /** Moves [planting]'s planted date and the reminders counted from it. Returns the planting as saved. */
     suspend fun movePlanted(planting: PlantingEntity, to: PlantingEntity): PlantingEntity {
-        val days = ChronoUnit.DAYS.between(planting.plantedDate, to.plantedDate)
+        val days = planting.plantedDate.daysUntil(to.plantedDate)
         update(to)
         for (row in db.reminderDao().getForPlanting(planting.id)) {
             val moved = ReminderSchedule.shifted(row.toModel(), days)

@@ -1,11 +1,11 @@
 package com.gardeningapp.data
 
-import java.time.LocalDate
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.LocalDate
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -14,8 +14,8 @@ import org.robolectric.RobolectricTestRunner
 /** The area, sowing and overlap rules. A 4 column by 8 row bed is 384 by 768 units. */
 @RunWith(RobolectricTestRunner::class)
 class PlantingAreaRepositoryTest : DatabaseTestBase() {
-    private val today = LocalDate.of(2026, 4, 15)
-    private val later = LocalDate.of(2026, 9, 1)
+    private val today = LocalDate(2026, 4, 15)
+    private val later = LocalDate(2026, 9, 1)
 
     private lateinit var repo: GardenRepository
     private var bedId = 0L

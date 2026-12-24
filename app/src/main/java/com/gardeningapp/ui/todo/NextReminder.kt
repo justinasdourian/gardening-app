@@ -1,6 +1,6 @@
 package com.gardeningapp.ui.todo
 
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
 
 /**
  * What the bar over the garden says: the next reminder from today on, how many fall this week, and how many plantings

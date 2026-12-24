@@ -11,8 +11,8 @@ import com.gardeningapp.data.GardenUndo
 import com.gardeningapp.ui.planting.PlantingDetailsSheet
 import com.gardeningapp.ui.planting.PlantingPreviewData
 import com.gardeningapp.ui.theme.GardenTheme
-import java.time.LocalDate
 import kotlin.test.assertTrue
+import kotlinx.datetime.LocalDate
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -29,10 +29,10 @@ class SheetMessageTest {
     @get:Rule
     val composeRule = createComposeRule()
 
-    private val today = LocalDate.of(2026, 4, 1)
+    private val today = LocalDate(2026, 4, 1)
     private val message = Message(
         R.string.reminder_message_moved,
-        listOf("Harvest", LocalDate.of(2026, 4, 4)),
+        listOf("Harvest", LocalDate(2026, 4, 4)),
         undo = GardenUndo(),
     )
 

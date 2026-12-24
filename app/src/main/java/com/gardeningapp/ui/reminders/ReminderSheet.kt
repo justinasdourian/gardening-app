@@ -1,6 +1,6 @@
 package com.gardeningapp.ui.reminders
 
-import java.time.YearMonth
+import kotlinx.datetime.YearMonth
 
 /** The reminder sheet or dialog on top of everything else. Only one at a time. */
 sealed interface ReminderSheet {

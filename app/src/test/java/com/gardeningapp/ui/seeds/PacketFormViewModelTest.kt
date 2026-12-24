@@ -10,7 +10,6 @@ import com.gardeningapp.data.GrowingInfo
 import com.gardeningapp.data.PacketDraft
 import com.gardeningapp.data.SeedAmount
 import com.gardeningapp.data.SeedRepository
-import java.time.Clock
 import java.time.Instant
 import java.time.ZoneOffset
 import kotlin.test.assertEquals
@@ -20,6 +19,7 @@ import kotlin.test.assertTrue
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.LocalDate
 import org.junit.After
 import org.junit.Before
 import org.junit.Rule
@@ -33,7 +33,7 @@ class PacketFormViewModelTest : DatabaseTestBase() {
     val mainDispatcherRule = MainDispatcherRule()
 
     private val viewModels = ViewModelStore()
-    private val clock = Clock.fixed(Instant.parse("2026-06-01T12:00:00Z"), ZoneOffset.UTC)
+    private val clock = { LocalDate(2026, 6, 1) }
 
     private lateinit var seeds: SeedRepository
     private lateinit var viewModel: PacketFormViewModel

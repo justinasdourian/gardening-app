@@ -18,13 +18,13 @@ import com.gardeningapp.data.Sowing
 import com.gardeningapp.data.earliestClearDate
 import com.gardeningapp.data.limitNotes
 import com.gardeningapp.ui.components.Message
-import java.time.LocalDate
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.datetime.LocalDate
 
 /**
  * The planting half of the map: opening plantings, the plant and edit form, and clearing. It moves

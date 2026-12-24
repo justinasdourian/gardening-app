@@ -1,7 +1,7 @@
 package com.gardeningapp.data
 
 import com.gardeningapp.data.entity.PlantingEntity
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
 
 /**
  * Taking a planting out of the ground and putting it back: clearing, canceling a plan and restoring. Call it inside the

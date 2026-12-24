@@ -23,9 +23,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import com.gardeningapp.R
 import com.gardeningapp.ui.theme.GardenTheme
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneOffset
+import kotlin.time.Instant
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atStartOfDayIn
+import kotlinx.datetime.toLocalDateTime
 
 /**
  * A read-only text field showing a calendar date. Tapping it opens a date picker. [hint], if any, sits
@@ -104,9 +106,10 @@ private fun PickDateDialog(
 }
 
 // Material's date picker works in UTC-midnight millis. Our dates have no zone, so convert at UTC.
-private fun LocalDate.toUtcMillis(): Long = atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
+private fun LocalDate.toUtcMillis(): Long = atStartOfDayIn(TimeZone.UTC).toEpochMilliseconds()
 
-private fun utcMillisToDate(millis: Long): LocalDate = Instant.ofEpochMilli(millis).atZone(ZoneOffset.UTC).toLocalDate()
+private fun utcMillisToDate(millis: Long): LocalDate =
+    Instant.fromEpochMilliseconds(millis).toLocalDateTime(TimeZone.UTC).date
 
 @Preview
 @Composable
@@ -114,7 +117,7 @@ private fun DateFieldPreview() {
     GardenTheme {
         DateField(
             label = "Planting date",
-            date = LocalDate.of(2026, 12, 1),
+            date = LocalDate(2026, 12, 1),
             onDateChange = {},
             hint = "4 days ago",
         )

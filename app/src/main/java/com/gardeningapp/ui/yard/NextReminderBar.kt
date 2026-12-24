@@ -27,7 +27,9 @@ import androidx.compose.ui.unit.dp
 import com.gardeningapp.R
 import com.gardeningapp.data.ReminderType
 import com.gardeningapp.ui.components.CropIcon
+import com.gardeningapp.ui.components.firstDayOfWeek
 import com.gardeningapp.ui.components.toShortDate
+import com.gardeningapp.ui.components.toShortName
 import com.gardeningapp.ui.planting.displayName
 import com.gardeningapp.ui.reminders.reminderTitle
 import com.gardeningapp.ui.theme.GardenTheme
@@ -37,9 +39,7 @@ import com.gardeningapp.ui.todo.TodoPreviewData
 import com.gardeningapp.ui.todo.listedEntries
 import com.gardeningapp.ui.todo.nextReminder
 import com.gardeningapp.ui.todo.weekEnd
-import java.time.LocalDate
-import java.time.format.TextStyle
-import java.time.temporal.WeekFields
+import kotlinx.datetime.LocalDate
 
 private val CropIconSize = 32.dp
 
@@ -106,7 +106,7 @@ private fun dayText(next: NextReminder, today: LocalDate): String {
     val date = next.entry.date
     return when {
         date == today -> stringResource(R.string.date_today)
-        next.isThisWeek -> date.dayOfWeek.getDisplayName(TextStyle.SHORT, LocalLocale.current.platformLocale)
+        next.isThisWeek -> date.dayOfWeek.toShortName(LocalLocale.current)
         else -> date.toShortDate(withYear = date.year != today.year)
     }
 }
@@ -138,7 +138,7 @@ private fun actionText(next: NextReminder): String {
 @Composable
 fun nextReminderFor(state: YardUiState): NextReminder? {
     if (state.isWelcoming || state.isTrayOpen || state.adding != null) return null
-    val firstDay = WeekFields.of(LocalLocale.current.platformLocale).firstDayOfWeek
+    val firstDay = firstDayOfWeek(LocalLocale.current)
     return remember(state.plantings, state.beds, state.reminderBook, state.today, firstDay) {
         val bedNames = state.beds.associate { it.id to it.name }
         val entries = listedEntries(state.plantings.values.flatten(), bedNames, state.reminderBook, state.today)

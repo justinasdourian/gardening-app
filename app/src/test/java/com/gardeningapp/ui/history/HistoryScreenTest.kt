@@ -7,8 +7,8 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import com.gardeningapp.data.Sowing
 import com.gardeningapp.ui.theme.GardenTheme
-import java.time.LocalDate
 import kotlin.test.assertEquals
+import kotlinx.datetime.LocalDate
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -52,7 +52,7 @@ class HistoryScreenTest {
 
     @Test
     fun `a crop planted today reads Planted today, not zero days`() {
-        val today = HistoryPreviewData.growing.copy(plantedDate = LocalDate.of(2026, 12, 11), daysInGround = 0)
+        val today = HistoryPreviewData.growing.copy(plantedDate = LocalDate(2026, 12, 11), daysInGround = 0)
         show(HistoryUiState(isLoaded = true, hasHistory = true, years = listOf(HistoryYear(2026, listOf(today)))))
 
         composeRule.onNodeWithText("Back fence · Planted today", substring = true).assertExists()
@@ -61,7 +61,7 @@ class HistoryScreenTest {
 
     @Test
     fun `a crop planted and cleared on the same day reads Same day`() {
-        val day = LocalDate.of(2026, 12, 11)
+        val day = LocalDate(2026, 12, 11)
         val item = HistoryPreviewData.growing.copy(plantedDate = day, removedDate = day, daysInGround = 0)
         show(HistoryUiState(isLoaded = true, hasHistory = true, years = listOf(HistoryYear(2026, listOf(item)))))
 
@@ -98,7 +98,7 @@ class HistoryScreenTest {
     @Test
     fun `a crop sown today reads Sown today`() {
         val today = HistoryPreviewData.growing.copy(
-            plantedDate = LocalDate.of(2026, 12, 11),
+            plantedDate = LocalDate(2026, 12, 11),
             daysInGround = 0,
             sowing = Sowing.Sown,
         )

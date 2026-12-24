@@ -26,6 +26,7 @@ import com.gardeningapp.data.ReminderRepository
 import com.gardeningapp.data.ReminderSource
 import com.gardeningapp.data.ReminderType
 import com.gardeningapp.data.Sowing
+import com.gardeningapp.data.plusDays
 import com.gardeningapp.ui.components.DateChip
 import com.gardeningapp.ui.components.DaysStepper
 import com.gardeningapp.ui.components.LabeledTextField
@@ -34,7 +35,7 @@ import com.gardeningapp.ui.components.MonthCalendar
 import com.gardeningapp.ui.components.ReminderSheetFrame
 import com.gardeningapp.ui.components.SwitchRow
 import com.gardeningapp.ui.theme.Spacing
-import java.time.temporal.ChronoUnit
+import kotlinx.datetime.daysUntil
 
 /** Adds or edits one reminder. [subtitle] names the planting and its bed. */
 @Composable
@@ -157,7 +158,7 @@ private fun Source(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     } else {
-        TextButton(onClick = { change { it.withDue(it.plantedDate.plusDays(startingDays.toLong())) } }) {
+        TextButton(onClick = { change { it.withDue(it.plantedDate.plusDays(startingDays)) } }) {
             Text(stringResource(if (isPacket) R.string.reminder_use_packet else R.string.reminder_use_usual))
         }
     }
@@ -193,11 +194,11 @@ private fun Counted(
     }
     DaysStepper(
         label = stringResource(label),
-        days = form.due?.let { ChronoUnit.DAYS.between(form.plantedDate, it).toInt() },
+        days = form.due?.let { form.plantedDate.daysUntil(it) },
         onLess = { change { it.withFewerDays() } },
         onMore = { change { it.withMoreDays() } },
         onType = { days -> change { it.withDays(days) } },
-        min = ChronoUnit.DAYS.between(form.plantedDate, form.earliestDate).toInt(),
+        min = form.plantedDate.daysUntil(form.earliestDate),
         onValidChange = onValidChange,
     )
 }

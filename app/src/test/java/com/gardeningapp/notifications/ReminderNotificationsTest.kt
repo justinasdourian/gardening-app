@@ -17,8 +17,9 @@ import com.gardeningapp.data.ReminderDraft
 import com.gardeningapp.data.ReminderRepository
 import com.gardeningapp.data.ReminderType
 import com.gardeningapp.data.Sowing
-import java.time.LocalDate
-import java.time.LocalDateTime
+import com.gardeningapp.data.minusDays
+import com.gardeningapp.data.plusDays
+import com.gardeningapp.data.plusWeeks
 import java.time.ZoneId
 import java.time.ZonedDateTime
 import kotlin.test.assertEquals
@@ -27,6 +28,11 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.atTime
+import kotlinx.datetime.toJavaLocalDateTime
+import kotlinx.datetime.toKotlinLocalDateTime
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -41,7 +47,7 @@ class ReminderNotificationsTest : DatabaseTestBase() {
     private val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
     private val alarms = shadowOf(context.getSystemService(Context.ALARM_SERVICE) as AlarmManager)
 
-    private var today = LocalDate.of(2026, 7, 6)
+    private var today = LocalDate(2026, 7, 6)
     private var zone = ZoneId.of("America/New_York")
     private var time = today.atTime(8, 0)
 
@@ -58,7 +64,7 @@ class ReminderNotificationsTest : DatabaseTestBase() {
     }
 
     private fun notifications() = ReminderNotifications(context, garden, reminders, store) {
-        ZonedDateTime.of(time, zone)
+        ZonedDateTime.of(time.toJavaLocalDateTime(), zone)
     }
 
     /** A carrot whose Thin falls on [thinOn]. */
@@ -84,7 +90,7 @@ class ReminderNotificationsTest : DatabaseTestBase() {
     private fun title(notification: Notification) = notification.extras.getCharSequence(Notification.EXTRA_TITLE)
 
     private fun alarmAt(): LocalDateTime? = alarms.scheduledAlarms.singleOrNull()
-        ?.let { java.time.Instant.ofEpochMilli(it.triggerAtMs).atZone(zone).toLocalDateTime() }
+        ?.let { java.time.Instant.ofEpochMilli(it.triggerAtMs).atZone(zone).toLocalDateTime().toKotlinLocalDateTime() }
 
     private suspend fun ringAtTen(service: ReminderNotifications = notifications()) {
         time = today.atTime(10, 5)
@@ -365,9 +371,9 @@ class ReminderNotificationsTest : DatabaseTestBase() {
     @Test
     fun `the alarm stays at ten across a daylight saving change`() = runTest {
         // Clocks in New York go back on November 1.
-        today = LocalDate.of(2026, 10, 31)
+        today = LocalDate(2026, 10, 31)
         time = today.atTime(8, 0)
-        val after = LocalDate.of(2026, 11, 2)
+        val after = LocalDate(2026, 11, 2)
         carrot(thinOn = after)
 
         notifications().sync()

@@ -1,7 +1,7 @@
 package com.gardeningapp.ui.todo
 
 import com.gardeningapp.data.ReminderType
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
 
 /**
  * One line of To do: the same action on the same day. It is a group once it covers 2 plantings, and a single reminder

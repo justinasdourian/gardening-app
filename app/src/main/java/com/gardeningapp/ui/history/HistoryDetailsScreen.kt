@@ -44,7 +44,7 @@ import com.gardeningapp.ui.components.toDisplayString
 import com.gardeningapp.ui.planting.daysBetween
 import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.theme.Spacing
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
 
 private val CropIconSize = 72.dp
 private val BackIcon = strokeIcon("Back", "M19 12H5M11 6l-6 6 6 6")
@@ -243,7 +243,7 @@ private fun HistoryDetailsPreview() {
     GardenTheme {
         HistoryDetailsScreen(
             entry = HistoryPreviewData.entry,
-            today = LocalDate.of(2027, 10, 4),
+            today = LocalDate(2027, 10, 4),
             onBack = {},
             onNotesClick = {},
         )

@@ -19,10 +19,12 @@ import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import com.gardeningapp.data.Reminder
 import com.gardeningapp.data.ReminderType
+import com.gardeningapp.data.minusDays
+import com.gardeningapp.data.plusDays
 import com.gardeningapp.ui.planting.PlantingPreviewData
 import com.gardeningapp.ui.theme.GardenTheme
-import java.time.LocalDate
 import kotlin.test.assertEquals
+import kotlinx.datetime.LocalDate
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith

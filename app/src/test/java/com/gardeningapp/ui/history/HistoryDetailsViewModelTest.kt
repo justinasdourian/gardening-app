@@ -10,16 +10,16 @@ import com.gardeningapp.data.GardenRepository
 import com.gardeningapp.data.PacketDraft
 import com.gardeningapp.data.SeedAmount
 import com.gardeningapp.data.SeedRepository
+import com.gardeningapp.data.currentDate
 import com.gardeningapp.data.plantFoot
 import com.gardeningapp.ui.harvests.HarvestSheet
-import java.time.Clock
-import java.time.LocalDate
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.LocalDate
 import org.junit.After
 import org.junit.Rule
 import org.junit.Test
@@ -37,7 +37,7 @@ class HistoryDetailsViewModelTest : DatabaseTestBase() {
     fun clearViewModels() = viewModels.clearAndAwait()
 
     private fun details(repo: GardenRepository, plantingId: Long) =
-        HistoryDetailsViewModel(repo, SeedRepository(db, repo.crops), plantingId, Clock.systemUTC()).also {
+        HistoryDetailsViewModel(repo, SeedRepository(db, repo.crops), plantingId, ::currentDate).also {
             viewModels.put("details", it)
         }
 
@@ -51,7 +51,7 @@ class HistoryDetailsViewModelTest : DatabaseTestBase() {
             0,
             "Kale",
             variety = null,
-            plantedDate = LocalDate.of(2027, 5, 1),
+            plantedDate = LocalDate(2027, 5, 1),
             seedPacketId = null,
         )
         val viewModel = details(repo, id)
@@ -78,7 +78,7 @@ class HistoryDetailsViewModelTest : DatabaseTestBase() {
             0,
             "Tomato",
             variety = "Sungold",
-            plantedDate = LocalDate.of(2027, 5, 1),
+            plantedDate = LocalDate(2027, 5, 1),
             seedPacketId = packetId,
         )
     }
@@ -116,7 +116,7 @@ class HistoryDetailsViewModelTest : DatabaseTestBase() {
     fun `a cleared planting offers Undo clear while its ground is free`() = runTest {
         val repo = GardenRepository(db, preferences)
         val id = plantSungold(repo)
-        repo.clearSquare(id, LocalDate.of(2027, 6, 1), null)
+        repo.clearSquare(id, LocalDate(2027, 6, 1), null)
         val viewModel = details(repo, id)
         viewModel.uiState.first { it.canUndoClear }
 
@@ -134,11 +134,11 @@ class HistoryDetailsViewModelTest : DatabaseTestBase() {
     fun `Undo clear hides once something else claims the ground`() = runTest {
         val repo = GardenRepository(db, preferences)
         val id = plantSungold(repo)
-        repo.clearSquare(id, LocalDate.of(2027, 6, 1), null)
+        repo.clearSquare(id, LocalDate(2027, 6, 1), null)
         val viewModel = details(repo, id)
         val bedId = viewModel.uiState.first { it.canUndoClear }.entry!!.planting.bedId
 
-        repo.plantFoot(bedId, 0, 0, "Kale", plantedDate = LocalDate.of(2027, 6, 2))
+        repo.plantFoot(bedId, 0, 0, "Kale", plantedDate = LocalDate(2027, 6, 2))
 
         viewModel.uiState.first { !it.canUndoClear }
     }
@@ -159,8 +159,8 @@ class HistoryDetailsViewModelTest : DatabaseTestBase() {
     fun `a cleared planting's harvest can be edited and deleted here`() = runTest {
         val repo = GardenRepository(db, preferences)
         val id = plantSungold(repo)
-        repo.harvests.log(id, LocalDate.of(2027, 6, 1), null, LocalDate.of(2027, 6, 1))
-        repo.clearSquare(id, LocalDate.of(2027, 6, 1), null)
+        repo.harvests.log(id, LocalDate(2027, 6, 1), null, LocalDate(2027, 6, 1))
+        repo.clearSquare(id, LocalDate(2027, 6, 1), null)
         val viewModel = details(repo, id)
         val harvest = viewModel.uiState.first { it.harvests.isNotEmpty() && it.entry != null }.harvests.single()
 
@@ -177,6 +177,6 @@ class HistoryDetailsViewModelTest : DatabaseTestBase() {
         val state = viewModel.uiState.first {
             it.harvests.isEmpty() && it.message?.textRes == R.string.message_harvest_deleted
         }
-        assertEquals(LocalDate.of(2027, 6, 1), state.entry?.planting?.removedDate)
+        assertEquals(LocalDate(2027, 6, 1), state.entry?.planting?.removedDate)
     }
 }

@@ -11,15 +11,15 @@ import com.gardeningapp.data.Reminder
 import com.gardeningapp.data.ReminderType
 import com.gardeningapp.ui.reminders.groupDoneMessage
 import com.gardeningapp.ui.theme.GardenTheme
-import java.time.LocalDate
 import kotlin.test.assertEquals
+import kotlinx.datetime.LocalDate
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
-private val Today: LocalDate = LocalDate.of(2026, 4, 1)
+private val Today: LocalDate = LocalDate(2026, 4, 1)
 
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "en-rUS")
@@ -31,7 +31,7 @@ class MessageHostTest {
 
     private val undo = GardenUndo()
     private val thin = MessageArg.Text(R.string.reminder_type_thin)
-    private val date = LocalDate.of(2026, 4, 5)
+    private val date = LocalDate(2026, 4, 5)
 
     private fun show() {
         composeRule.setContent {
@@ -119,7 +119,7 @@ class MessageHostTest {
         text(R.string.reminder_message_harvest_updated) to "Harvest reminder updated.",
         text(R.string.reminder_message_added, "Water", MessageArg.DaysAfterPlanting(1, isSown = false)) to
             "Water added for 1 day after planting.",
-        text(R.string.reminder_message_skipped_last, "Water", LocalDate.of(2027, 4, 5)) to
+        text(R.string.reminder_message_skipped_last, "Water", LocalDate(2027, 4, 5)) to
             "Water skipped for Mon, Apr 5, 2027.",
         text(R.string.reminder_message_deleted, thin) to "Thin deleted.",
         text(R.string.reminder_message_harvest_deleted) to "Harvest reminder deleted.",

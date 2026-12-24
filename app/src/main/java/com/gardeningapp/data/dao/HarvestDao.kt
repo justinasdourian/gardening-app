@@ -7,8 +7,8 @@ import androidx.room.Update
 import androidx.room.Upsert
 import com.gardeningapp.data.CelebratedCrop
 import com.gardeningapp.data.entity.HarvestEntity
-import java.time.LocalDate
 import kotlinx.coroutines.flow.Flow
+import kotlinx.datetime.LocalDate
 
 @Dao
 interface HarvestDao {

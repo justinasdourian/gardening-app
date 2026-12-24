@@ -10,10 +10,11 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.gardeningapp.data.HistoryEntry
 import com.gardeningapp.data.Sowing
+import com.gardeningapp.data.plusDays
 import com.gardeningapp.ui.seeds.SeedsPreviewData
 import com.gardeningapp.ui.theme.GardenTheme
-import java.time.LocalDate
 import kotlin.test.assertEquals
+import kotlinx.datetime.LocalDate
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -33,7 +34,7 @@ class HistoryDetailsScreenTest {
             GardenTheme {
                 HistoryDetailsScreen(
                     entry = entry,
-                    today = LocalDate.of(2027, 10, 4),
+                    today = LocalDate(2027, 10, 4),
                     onBack = { backs++ },
                     onNotesClick = { notesClicks++ },
                 )
@@ -58,7 +59,7 @@ class HistoryDetailsScreenTest {
             GardenTheme {
                 HistoryDetailsScreen(
                     entry = HistoryPreviewData.entry,
-                    today = LocalDate.of(2027, 10, 4),
+                    today = LocalDate(2027, 10, 4),
                     onBack = {},
                     onNotesClick = {},
                     onUndoClear = { undone++ },
@@ -101,7 +102,7 @@ class HistoryDetailsScreenTest {
             GardenTheme {
                 HistoryDetailsScreen(
                     entry = HistoryPreviewData.entry,
-                    today = LocalDate.of(2027, 10, 4),
+                    today = LocalDate(2027, 10, 4),
                     onBack = {},
                     onNotesClick = {},
                     onRenameCrop = { renamed = renamed + "crop" },
@@ -130,7 +131,7 @@ class HistoryDetailsScreenTest {
             GardenTheme {
                 HistoryDetailsScreen(
                     entry = HistoryPreviewData.entry,
-                    today = LocalDate.of(2027, 10, 4),
+                    today = LocalDate(2027, 10, 4),
                     onBack = {},
                     onNotesClick = {},
                     seedPacket = SeedsPreviewData.packets.first(),
@@ -164,7 +165,7 @@ class HistoryDetailsScreenTest {
     @Test
     fun `a planting that came out before its Start harvest day shows only the day it came out`() {
         val entry = HistoryPreviewData.entry
-        val removed = LocalDate.of(2027, 9, 18)
+        val removed = LocalDate(2027, 9, 18)
         show(entry.copy(planting = entry.planting.copy(harvestStartedDate = removed.plusDays(1))))
 
         composeRule.onNodeWithText("Harvested").assertExists()
@@ -179,7 +180,7 @@ class HistoryDetailsScreenTest {
             GardenTheme {
                 HistoryDetailsScreen(
                     entry = HistoryPreviewData.entry,
-                    today = LocalDate.of(2027, 10, 4),
+                    today = LocalDate(2027, 10, 4),
                     onBack = {},
                     onNotesClick = {},
                     onUndoClear = {},

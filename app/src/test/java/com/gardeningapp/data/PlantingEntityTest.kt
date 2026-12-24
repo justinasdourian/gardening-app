@@ -1,14 +1,14 @@
 package com.gardeningapp.data
 
 import com.gardeningapp.data.entity.PlantingEntity
-import java.time.LocalDate
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
+import kotlinx.datetime.LocalDate
 import org.junit.Test
 
 class PlantingEntityTest {
-    private val july = LocalDate.of(2026, 7, 1)
+    private val july = LocalDate(2026, 7, 1)
     private val active = PlantingEntity(
         bedId = 1,
         areaLeft = 0,
@@ -19,7 +19,7 @@ class PlantingEntityTest {
         variety = null,
         sowing = Sowing.Planted,
         plantCount = 1,
-        plantedDate = LocalDate.of(2026, 4, 1),
+        plantedDate = LocalDate(2026, 4, 1),
         removedDate = null,
     )
 

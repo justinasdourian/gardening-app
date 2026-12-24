@@ -7,10 +7,11 @@ import com.gardeningapp.data.DatabaseTestBase
 import com.gardeningapp.data.GardenRepository
 import com.gardeningapp.data.ReminderRepository
 import com.gardeningapp.data.ReminderType
+import com.gardeningapp.data.minusDays
 import com.gardeningapp.data.plantFoot
+import com.gardeningapp.data.plusDays
 import java.time.Clock
 import java.time.Instant
-import java.time.LocalDate
 import java.time.ZoneId
 import java.time.ZoneOffset
 import kotlin.test.assertEquals
@@ -18,6 +19,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.LocalDate
 import org.junit.After
 import org.junit.Before
 import org.junit.Rule
@@ -31,14 +33,8 @@ class HistoryViewModelTest : DatabaseTestBase() {
     val mainDispatcherRule = MainDispatcherRule()
 
     private val viewModels = ViewModelStore()
-    private var today = LocalDate.of(2027, 5, 1)
-    private val clock = object : Clock() {
-        override fun getZone(): ZoneId = ZoneOffset.UTC
-
-        override fun withZone(zone: ZoneId): Clock = this
-
-        override fun instant(): Instant = today.atStartOfDay(ZoneOffset.UTC).toInstant()
-    }
+    private var today = LocalDate(2027, 5, 1)
+    private val clock = { today }
 
     private lateinit var repo: GardenRepository
     private lateinit var viewModel: HistoryViewModel

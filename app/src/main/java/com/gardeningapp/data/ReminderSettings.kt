@@ -2,9 +2,9 @@ package com.gardeningapp.data
 
 import androidx.room.withTransaction
 import com.gardeningapp.data.entity.ReminderEntity
-import java.time.LocalDate
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import kotlinx.datetime.LocalDate
 
 /** Her usual timing for new plantings and her own list of custom reminders. */
 class ReminderSettings(private val db: GardenDatabase) {

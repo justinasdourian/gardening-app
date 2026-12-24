@@ -6,7 +6,7 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.core.net.toUri
 import com.gardeningapp.MainActivity
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
 
 /** What each tap on a notification does. Android tells them apart by their request code and data. */
 internal class NotificationIntents(private val context: Context) {

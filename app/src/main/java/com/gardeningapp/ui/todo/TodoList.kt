@@ -20,9 +20,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import com.gardeningapp.R
+import com.gardeningapp.ui.components.toFullName
 import com.gardeningapp.ui.theme.Spacing
-import java.time.Month
-import java.time.format.TextStyle
+import kotlinx.datetime.Month
 
 /** The sections of the list, then the harvests with no date, or what to say when there is nothing. */
 fun LazyListScope.todoList(state: TodoUiState, callbacks: TodoCallbacks) {
@@ -76,8 +76,7 @@ private fun headingText(heading: TodoHeading): String = when (heading) {
 }
 
 @Composable
-private fun monthName(month: Month): String =
-    month.getDisplayName(TextStyle.FULL_STANDALONE, LocalLocale.current.platformLocale)
+private fun monthName(month: Month): String = month.toFullName(LocalLocale.current)
 
 @Composable
 private fun UndatedRow(harvest: UndatedHarvest, onEdit: (Long) -> Unit) {

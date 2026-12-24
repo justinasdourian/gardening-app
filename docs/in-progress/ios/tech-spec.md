@@ -2,9 +2,9 @@
 
 Status: Approved, in progress · Owner: Justin · Last updated: 2026-12-24 · [Review doc](https://claude.ai/artifact/6o25eZHjWBiLbeoqm4S1NN)
 
-The iPhone app can share nearly all of its code with the Android app, so each later feature is built once for both. It takes five build PRs, and GitHub's Macs can build it and run it on a simulated iPhone for free. That gets us an app checked on a simulator. It won't be ready for the App Store until someone tries it on a real iPhone.
+The iPhone app can share nearly all of its code with the Android app, so each later feature is built once for both. It takes nine build PRs, and GitHub's Macs can build it and run it on a simulated iPhone for free. That gets us an app checked on a simulator. It won't be ready for the App Store until someone tries it on a real iPhone.
 
-This covers everything in 1.4.0, the 439 crop drawings and the harvest basket. I checked versions, limits and prices online, but nothing has been built yet. The first PR exists to prove the setup before we spend more.
+This covers everything in 1.4.0, the 439 crop drawings and the harvest basket. The first build PR proved the setup. The app itself hasn't moved yet.
 
 ## Decisions
 
@@ -12,7 +12,7 @@ Justin made these on December 24, 2026.
 
 | # | Decision | Why |
 | --- | --- | --- |
-| 1 | The build starts after the harvest basket merges and before online crop timing. | PRs 2 and 3 move nearly every file in the app, so no other app feature can be in progress during them. Online timing is then built once, for both phones. |
+| 1 | The build starts after the harvest basket merges and before online crop timing. | PRs 2 to 6 move nearly every file in the app, so no other app feature can be in progress during them. Online timing is then built once, for both phones. |
 | 2 | It looks like Heirloom, with iPhone habits: swipe from the left edge to go back, iPhone scrolling and iPhone text menus. | A native iPhone look would mean designing and building every screen twice. |
 | 3 | The iPhone job can use GitHub Actions for repeated test runs. | A Windows laptop can't run an iPhone simulator. The rule against trial and error on GitHub still covers everything else. |
 | 4 | The website keeps "An iPhone version is coming soon." | We are building it. |
@@ -91,7 +91,7 @@ The required steps are free. The only cost I'd suggest is one rented Mac day at 
 
 - You would need to sign up for Appetize and Scaleway yourself. You don't need an Apple account for any of this.
 - By default, anyone with the Appetize link can open the app. It would hold only the sample garden.
-- My guess is 15 to 25 minutes for each run on GitHub. PR 1 will measure it.
+- A run on GitHub takes 8 to 17 minutes, plus any wait for a free Mac.
 - If the repo ever goes private, Mac time stops being free.
 
 ## Engineering decisions
@@ -113,16 +113,14 @@ The move is a bigger risk to people already using the Android app than to anyone
 
 - The app ID, signing key, database name (`garden.db`), settings file names and alarm receiver names don't change. Changing any of them could lose a garden or its reminders.
 - The database stays at its current version. Existing migrations and their tests stay as they are, and iPhones start at the current version.
-- Before the move reaches `main`, we update a phone from 1.4.0 with a full garden on it. Plantings, packets, harvests, settings and scheduled reminders must all still be there.
+- Before the move reaches `main`, we update a phone from 1.4.1 with a full garden on it. Plantings, packets, harvests, settings and scheduled reminders must all still be there.
 
 ## Traps for the builder
 
-- **Build tools are ahead of what's tested.** The app uses Android Gradle Plugin 9.5.3, and Kotlin 2.4.21 is [tested up to 9.3.1](https://kotlinlang.org/docs/multiplatform/multiplatform-compatibility-guide.html). PR 1 finds out whether that matters.
 - **Compose Multiplatform 1.13.0 came out on December 22.** Use 1.13.1 if it's out by then.
-- **The iOS 18 simulator needs an older Mac image.** GitHub has it on macos-15, which stops at Xcode 26.3. PR 1 checks that the app and its tests run there too.
 - **`shared/` can't have build types.** Android Gradle Plugin 9 [doesn't allow them](https://kotlinlang.org/docs/multiplatform/multiplatform-project-agp-9-migration.html) in a shared library, so debug-only code stays in the shells.
-- **Robolectric tests must be able to read shared text and fonts.** Prove it with one screen test in PR 1, because 83 test files depend on it.
-- **Numbers in text.** 44 strings use `%,d`, which shared resources don't support. Format the number first and pass it as `%1$s`.
+- **Numbers in text.** 46 strings use `%,d`, which shared resources don't support. Format the number first and pass it as `%1$s`.
+- **Quotation marks in text.** Android strips the quotes around a string such as `" · "`. Shared resources show them. Compare every string before deleting the old file.
 - **`withTransaction` is Android only.** Seven files use it. Give them one shared helper.
 - **The left-edge swipe can fight with dragging the map.** Turn the back handler on only when there is something to close. Planting areas failed a phone check on this on Android.
 - **The drawings code uses Android's `JsonReader` and `LruCache`.** Both need shared replacements, with the map speed test repeated on Android.
@@ -132,21 +130,27 @@ The move is a bigger risk to people already using the Android app than to anyone
 
 ## Build plan
 
-Five PRs, with two merges to `main`. The first merge comes after PR 3, because a branch that moves every file goes stale quickly. Line counts are my estimates.
+PR 1 worked, and the rest is split into eight PRs. The two merges to `main` come once the whole app has moved, and once the iPhone version is finished. That is an exception to our usual one merge per feature, because a branch that moves every file goes stale quickly.
 
-| PR | What it does | Size |
-| --- | --- | --- |
-| 1. Prove it runs | Sets up the shared project and the GitHub Mac job. A small iPhone app shows one themed screen, saves and reads a bed, pans and zooms a canvas, and sends one notification | About 700 lines |
-| 2. Move the data | Database, dates, reminder rules and packet parser move to `shared/`. The plain tests run on both phones | Mostly moved files |
-| 3. Move the screens | Every screen, text, font and drawing moves to `shared/`. The app opens on the simulator | Mostly moved files |
-| 4. iPhone pieces | Notifications, camera and Vision, permissions, launch screen, icon, status bar, reduced motion and backup | About 1,500 lines |
-| 5. Check and polish | The scripted tour, fixes from it, README, release notes and docs | About 800 lines |
+| PR | What it does |
+| --- | --- |
+| 1. Prove it runs (done, [PR 135](https://github.com/justinasdourian/gardening-app/pull/135)) | The shared project, the GitHub Mac job and a small iPhone app |
+| 2. Dates | Replaces Java's dates across the Android app. Nothing moves yet |
+| 3. Data | The database, reminder rules and packet parser move to `shared/` and run on the iPhone |
+| 4. Text and fonts | Every string and font moves to `shared/` |
+| 5. Look and drawings | The theme, crop drawings and shared components move to `shared/` |
+| 6. Screens | Every screen except scanning moves, and the iPhone app opens to a working garden |
+| **First merge to `main`** | Android looks and works as it does now |
+| 7. iPhone notifications | Scheduling, the buttons and Undo |
+| 8. Scanning, launch and icon | The camera, Apple Vision, launch screen, app icon and backup |
+| 9. Check and polish | The scripted tour, fixes from it, README, release notes and docs |
+| **Second merge to `main`** | The iPhone version is finished |
 
-- **After PR 1:** if the shared project doesn't work with our tools, the build stops and I bring you options. Nothing in the Android app will have moved.
-- **After PR 3:** an Android phone check, including the update from 1.4.0. Then your OK for the first merge.
-- **After PR 5:** designer sign-off from the screenshots and video, your own hands-on time, then your OK for the second merge.
-- **From the designer:** the app icon in the light, dark and tinted versions iPhones use, before PR 4.
-- **From the copywriter:** a pass on the README and release notes in PR 5.
+- **During PRs 2 to 6,** no other app feature can be in progress. Small fixes to `main` are fine, and each PR starts by bringing them in.
+- **After PR 6:** an Android phone check, including an update from 1.4.1 that keeps the garden. Then Justin's OK for the first merge.
+- **After PR 9:** designer sign-off from the screenshots and video, Justin's own hands-on time, then his OK for the second merge.
+- **From the designer:** the app icon in the light, dark and tinted versions iPhones use, before PR 8.
+- **From the copywriter:** a pass on the README and release notes in PR 9.
 
 ## Tests
 
@@ -164,4 +168,4 @@ The scripted tour runs on an iPhone SE with iOS 18 and an iPhone 17 with iOS 26,
 
 ## What I checked
 
-I read the app's code on the crop drawings branch and looked up tool versions, prices and Apple's rules on December 24, 2026. I haven't built or run anything on iOS. PR 1 is the first real test of this plan. The other pages I read are linked in the [review doc](https://claude.ai/artifact/6o25eZHjWBiLbeoqm4S1NN).
+I read the app's code on the crop drawings branch and looked up tool versions, prices and Apple's rules on December 24, 2026. PR 1 has since shown that the setup works on simulated iPhones with iOS 18 and iOS 26. The other pages I read are linked in the [review doc](https://claude.ai/artifact/6o25eZHjWBiLbeoqm4S1NN).

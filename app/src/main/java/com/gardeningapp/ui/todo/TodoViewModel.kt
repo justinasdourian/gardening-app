@@ -11,9 +11,11 @@ import com.gardeningapp.data.GardenRepository
 import com.gardeningapp.data.ReminderRepository
 import com.gardeningapp.data.ReminderSchedule
 import com.gardeningapp.data.SeedRepository
+import com.gardeningapp.data.currentDate
 import com.gardeningapp.ui.components.CalendarMark
 import com.gardeningapp.ui.components.Message
 import com.gardeningapp.ui.components.MessageUndo
+import com.gardeningapp.ui.components.firstDayOfWeek
 import com.gardeningapp.ui.harvests.HarvestCelebrator
 import com.gardeningapp.ui.harvests.HarvestEditor
 import com.gardeningapp.ui.harvests.HarvestSheet
@@ -23,12 +25,6 @@ import com.gardeningapp.ui.planting.displayName
 import com.gardeningapp.ui.reminders.ReminderBook
 import com.gardeningapp.ui.reminders.ReminderEditor
 import com.gardeningapp.ui.reminders.ReminderSheet
-import java.time.Clock
-import java.time.DayOfWeek
-import java.time.LocalDate
-import java.time.YearMonth
-import java.time.temporal.WeekFields
-import java.util.Locale
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -36,18 +32,22 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
+import kotlinx.datetime.DayOfWeek
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.YearMonth
+import kotlinx.datetime.yearMonth
 
 /** [firstDayOfWeek] is where the phone's week starts, for "This week". */
 class TodoViewModel(
     repository: GardenRepository,
     seeds: SeedRepository,
     reminderRepository: ReminderRepository,
-    private val clock: Clock,
+    private val currentDate: () -> LocalDate,
     private val firstDayOfWeek: DayOfWeek,
     animationSettings: AnimationSettings,
 ) : ViewModel() {
-    private val today = MutableStateFlow(LocalDate.now(clock))
-    private val selection = MutableStateFlow(Selection(month = YearMonth.from(today.value), day = today.value))
+    private val today = MutableStateFlow(currentDate())
+    private val selection = MutableStateFlow(Selection(month = today.value.yearMonth, day = today.value))
     private val message = MutableStateFlow<Message?>(null)
     private val plantingOverlay = MutableStateFlow<PlantingOverlay>(PlantingOverlay.None)
     private val reminderSheet = MutableStateFlow<ReminderSheet>(ReminderSheet.None)
@@ -62,7 +62,7 @@ class TodoViewModel(
         overlay = plantingOverlay,
         message = message,
         reminders = reminderRepository,
-        today = { LocalDate.now(clock) },
+        today = { currentDate() },
         plantingAt = { uiState.value.plantingById(it) },
         harvestsOf = { uiState.value.harvests[it].orEmpty() },
         // Planting starts on the map, never here.
@@ -75,7 +75,7 @@ class TodoViewModel(
         scope = viewModelScope,
         sheet = reminderSheet,
         message = message,
-        today = { LocalDate.now(clock) },
+        today = { currentDate() },
         book = { uiState.value.reminderBook },
         plantingAt = { uiState.value.plantingById(it) },
         onPlanted = { editor.followUpPlanted(it) },
@@ -90,7 +90,7 @@ class TodoViewModel(
         scope = viewModelScope,
         sheet = harvestSheet,
         message = message,
-        today = { LocalDate.now(clock) },
+        today = { currentDate() },
         plantingAt = { uiState.value.plantingById(it) },
         harvestsOf = { uiState.value.harvests[it].orEmpty() },
         onCleared = { editor.dismiss() },
@@ -140,9 +140,9 @@ class TodoViewModel(
 
     /** Re-reads the date, so sections stay right past midnight. */
     fun refreshToday() {
-        val now = LocalDate.now(clock)
+        val now = currentDate()
         // A calendar left on today follows it.
-        selection.update { if (it.day == today.value) it.copy(day = now, month = YearMonth.from(now)) else it }
+        selection.update { if (it.day == today.value) it.copy(day = now, month = now.yearMonth) else it }
         today.value = now
     }
 
@@ -218,8 +218,8 @@ class TodoViewModel(
                     repository = garden.repository,
                     seeds = garden.seeds,
                     reminderRepository = garden.reminders,
-                    clock = Clock.systemDefaultZone(),
-                    firstDayOfWeek = WeekFields.of(Locale.getDefault()).firstDayOfWeek,
+                    currentDate = ::currentDate,
+                    firstDayOfWeek = firstDayOfWeek(),
                     animationSettings = garden.animationSettings,
                 )
             }

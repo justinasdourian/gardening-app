@@ -15,7 +15,7 @@ import com.gardeningapp.data.Harvest
 import com.gardeningapp.ui.harvests.HarvestList
 import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.theme.Spacing
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
 
 /** Every harvest of a planting, newest first, each open to editing. [harvests] are oldest first. */
 @Composable
@@ -40,8 +40,8 @@ fun HistoryHarvests(
 private fun HistoryHarvestsPreview() {
     GardenTheme {
         HistoryHarvests(
-            harvests = listOf(Harvest(1, 1, LocalDate.of(2027, 7, 14), "A big bowl.")),
-            today = LocalDate.of(2027, 10, 4),
+            harvests = listOf(Harvest(1, 1, LocalDate(2027, 7, 14), "A big bowl.")),
+            today = LocalDate(2027, 10, 4),
             onEdit = {},
         )
     }

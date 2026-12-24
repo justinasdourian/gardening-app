@@ -8,8 +8,8 @@ import com.gardeningapp.data.BedArea
 import com.gardeningapp.data.Planting
 import com.gardeningapp.data.Sowing
 import com.gardeningapp.ui.components.toShortDate
-import java.time.LocalDate
 import kotlin.math.roundToInt
+import kotlinx.datetime.LocalDate
 
 /** Units in one inch: areas are in eighths of an inch. */
 private const val UNITS_PER_INCH = 8

@@ -4,7 +4,7 @@ import com.gardeningapp.data.BedArea
 import com.gardeningapp.data.HistoryEntry
 import com.gardeningapp.data.Planting
 import com.gardeningapp.data.Sowing
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
 
 /** Realistic History content for previews. */
 internal object HistoryPreviewData {
@@ -13,7 +13,7 @@ internal object HistoryPreviewData {
         cropName = "Kale",
         variety = "Lacinato",
         bedName = "Back fence",
-        plantedDate = LocalDate.of(2027, 8, 20),
+        plantedDate = LocalDate(2027, 8, 20),
         removedDate = null,
         daysInGround = 45,
         notesPreview = "Cabbage worms on the lower leaves in mid September.",
@@ -25,8 +25,8 @@ internal object HistoryPreviewData {
         cropName = "Garlic",
         variety = "Music",
         bedName = "Bed 1",
-        plantedDate = LocalDate.of(2026, 12, 10),
-        removedDate = LocalDate.of(2027, 7, 2),
+        plantedDate = LocalDate(2026, 12, 10),
+        removedDate = LocalDate(2027, 7, 2),
         daysInGround = 204,
         notesPreview = null,
         sowing = Sowing.Planted,
@@ -42,8 +42,8 @@ internal object HistoryPreviewData {
             variety = "Cherokee Purple",
             sowing = Sowing.Planted,
             plantCount = 1,
-            plantedDate = LocalDate.of(2027, 5, 3),
-            removedDate = LocalDate.of(2027, 9, 18),
+            plantedDate = LocalDate(2027, 5, 3),
+            removedDate = LocalDate(2027, 9, 18),
             notes = "Huge crop until blight hit in late August.\n\nGrow again, but give it more air.",
             isCanceled = false,
             seedPacketId = null,

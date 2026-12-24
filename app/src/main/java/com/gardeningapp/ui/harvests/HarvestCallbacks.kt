@@ -2,7 +2,7 @@ package com.gardeningapp.ui.harvests
 
 import androidx.compose.runtime.Immutable
 import com.gardeningapp.data.Harvest
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
 
 /** Everything the harvest sheet, and the places that open it, can ask for. */
 @Immutable

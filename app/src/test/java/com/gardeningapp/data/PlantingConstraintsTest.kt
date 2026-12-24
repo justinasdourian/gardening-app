@@ -4,10 +4,10 @@ import android.database.sqlite.SQLiteConstraintException
 import com.gardeningapp.data.entity.BedEntity
 import com.gardeningapp.data.entity.CropEntity
 import com.gardeningapp.data.entity.PlantingEntity
-import java.time.LocalDate
 import kotlin.test.assertContains
 import kotlin.test.assertFailsWith
 import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.LocalDate
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -15,7 +15,7 @@ import org.robolectric.RobolectricTestRunner
 /** Checks the rules the database enforces on its own, bypassing the repository. */
 @RunWith(RobolectricTestRunner::class)
 class PlantingConstraintsTest : DatabaseTestBase() {
-    private val april = LocalDate.of(2026, 4, 1)
+    private val april = LocalDate(2026, 4, 1)
 
     private suspend fun insertBedAndCrop(): Pair<Long, Long> {
         val bedId = db.bedDao().insert(

@@ -81,8 +81,9 @@ One name per concept, used the same way from the database to the UI. A new conce
 
 - No `!!` in app code. Use `?:`, `requireNotNull(x) { "why" }`, or restructure so the compiler knows. `!!` is fine in tests.
 - Prefer `val`, immutable `data class`es, and `sealed interface` for closed sets of states.
-- Use operators and Kotlin idioms over Java-style calls: `a <= b`, not `!a.isAfter(b)`; `list.isEmpty()`, not `list.size == 0`.
-- Validate at boundaries with `require` (bad arguments) and `check` (bad state). Messages are for developers and never shown to users.
+- Prefer operators and Kotlin idioms: `a <= b`, `list.isEmpty()`.
+- Dates use `kotlinx-datetime`; date text goes through `ui/components`.
+- Validate at boundaries with `require` (bad arguments) and `check` (bad state). Users never see the messages.
 - Public functions with non-obvious return types declare them.
 - No dead code, commented-out code, or parameters "for later". Add them when there is a caller.
 

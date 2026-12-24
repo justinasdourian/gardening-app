@@ -5,7 +5,7 @@ import androidx.compose.ui.Modifier
 import com.gardeningapp.data.Harvest
 import com.gardeningapp.data.Planting
 import com.gardeningapp.ui.planting.displayName
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
 
 /**
  * Shows the sheet for [sheet], or nothing. [planting] is the open form's, in the bed called [bedName], with its

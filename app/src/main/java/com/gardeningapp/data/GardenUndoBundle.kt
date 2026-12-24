@@ -2,7 +2,7 @@ package com.gardeningapp.data
 
 import android.os.Bundle
 import com.gardeningapp.data.entity.ReminderEntity
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
 
 /**
  * An undo as intent extras, so a notification's Undo button still works after the app's process has ended. Holds what

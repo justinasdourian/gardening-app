@@ -2,10 +2,14 @@ package com.gardeningapp.ui.todo
 
 import com.gardeningapp.data.Planting
 import com.gardeningapp.data.ReminderSchedule
+import com.gardeningapp.data.plusDays
+import com.gardeningapp.data.plusWeeks
 import com.gardeningapp.ui.reminders.ReminderBook
-import java.time.DayOfWeek
-import java.time.LocalDate
-import java.time.YearMonth
+import kotlinx.datetime.DayOfWeek
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.YearMonth
+import kotlinx.datetime.isoDayNumber
+import kotlinx.datetime.yearMonth
 
 private const val DAYS_IN_WEEK = 7
 
@@ -36,8 +40,8 @@ fun todoLines(entries: List<TodoEntry>): List<TodoLine> = entries
 
 /** The last day of the week that [today] is in, for a week starting on [firstDay]. */
 fun weekEnd(today: LocalDate, firstDay: DayOfWeek): LocalDate {
-    val daysLeft = (firstDay.value - today.dayOfWeek.value - 1 + 2 * DAYS_IN_WEEK) % DAYS_IN_WEEK
-    return today.plusDays(daysLeft.toLong())
+    val daysLeft = (firstDay.isoDayNumber - today.dayOfWeek.isoDayNumber - 1 + 2 * DAYS_IN_WEEK) % DAYS_IN_WEEK
+    return today.plusDays(daysLeft)
 }
 
 /** The list's sections: Today, then Earlier, then what is coming, week by week and month by month. */
@@ -52,7 +56,7 @@ private fun heading(date: LocalDate, today: LocalDate, weekEnd: LocalDate): Todo
     date == today -> TodoHeading.Today
     date <= weekEnd -> TodoHeading.ThisWeek
     date <= weekEnd.plusWeeks(1) -> TodoHeading.NextWeek
-    YearMonth.from(date) == YearMonth.from(today) -> TodoHeading.LaterThisMonth(date.month)
+    date.yearMonth == today.yearMonth -> TodoHeading.LaterThisMonth(date.month)
     date.year > today.year -> TodoHeading.Year(date.year)
     else -> TodoHeading.LaterMonth(date.month)
 }
@@ -62,7 +66,7 @@ private fun heading(date: LocalDate, today: LocalDate, weekEnd: LocalDate): Todo
  * the end of [month].
  */
 fun calendarEntries(entries: List<TodoEntry>, month: YearMonth): Map<LocalDate, List<TodoEntry>> {
-    val end = month.atEndOfMonth()
+    val end = month.lastDay
     return entries.flatMap { entry -> rounds(entry, end) }
         .sortedWith(compareBy({ it.isLater }, { it.reminder.id }))
         .groupBy { it.date }
@@ -71,7 +75,7 @@ fun calendarEntries(entries: List<TodoEntry>, month: YearMonth): Map<LocalDate, 
 private fun rounds(entry: TodoEntry, end: LocalDate): List<TodoEntry> {
     val every = entry.reminder.everyDays ?: return listOf(entry)
     val last = entry.reminder.untilDate?.let { minOf(it, end) } ?: end
-    val later = generateSequence(entry.date.plusDays(every.toLong())) { it.plusDays(every.toLong()) }
+    val later = generateSequence(entry.date.plusDays(every)) { it.plusDays(every) }
         .takeWhile { it <= last }
         .map { entry.copy(date = it, isLater = true) }
     return listOf(entry) + later

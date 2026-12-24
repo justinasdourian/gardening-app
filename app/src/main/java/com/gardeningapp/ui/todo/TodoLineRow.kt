@@ -28,10 +28,10 @@ import androidx.compose.ui.unit.dp
 import com.gardeningapp.R
 import com.gardeningapp.ui.components.CropIcon
 import com.gardeningapp.ui.components.toShortDate
+import com.gardeningapp.ui.components.toShortName
 import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.theme.Spacing
-import java.time.LocalDate
-import java.time.format.TextStyle
+import kotlinx.datetime.LocalDate
 
 /**
  * From this font scale up, the date goes above the text, the crop's drawing gives way, and the main action takes its
@@ -131,7 +131,7 @@ private fun Head(line: TodoLine, isOpen: Boolean?, today: LocalDate, showDate: B
 
 @Composable
 private fun DateColumn(date: LocalDate, isStacked: Boolean) {
-    val weekday = date.dayOfWeek.getDisplayName(TextStyle.SHORT, LocalLocale.current.platformLocale)
+    val weekday = date.dayOfWeek.toShortName(LocalLocale.current)
     // The section heading gives the year, and leaving it off keeps the icons in one line.
     val day = date.toShortDate(withYear = false)
     val content: @Composable () -> Unit = {

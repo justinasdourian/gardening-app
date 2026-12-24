@@ -15,9 +15,11 @@ import androidx.compose.ui.unit.height
 import androidx.compose.ui.unit.width
 import com.gardeningapp.ui.components.toShortDate
 import com.gardeningapp.ui.theme.GardenTheme
-import java.time.DayOfWeek
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.DayOfWeek
+import kotlinx.datetime.plus
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -87,7 +89,7 @@ class TodoScreenTest {
     @Test
     fun `a line in another year leaves the year to the section heading`() {
         val entry = line(isGroup = false).entries.single()
-        val date = TodoPreviewData.today.plusYears(1)
+        val date = TodoPreviewData.today.plus(1, DateTimeUnit.YEAR)
         val sections = todoSections(listOf(entry.copy(date = date)), TodoPreviewData.today, DayOfWeek.SUNDAY)
 
         show(state.copy(sections = sections))

@@ -4,8 +4,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.gardeningapp.R
-import java.time.LocalDate
-import java.time.temporal.ChronoUnit
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.daysUntil
 
 /**
  * How far [date] is from [today], in days: "4 days ago", "Yesterday", "Today", "Tomorrow" or "In 21 days".
@@ -13,7 +13,7 @@ import java.time.temporal.ChronoUnit
  */
 @Composable
 fun relativeDay(date: LocalDate, today: LocalDate): String {
-    val days = ChronoUnit.DAYS.between(today, date).toInt()
+    val days = today.daysUntil(date)
     return when {
         days < -1 -> pluralStringResource(R.plurals.date_days_ago, -days, -days)
         days == -1 -> stringResource(R.string.date_yesterday)

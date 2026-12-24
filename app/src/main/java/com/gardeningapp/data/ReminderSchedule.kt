@@ -1,7 +1,7 @@
 package com.gardeningapp.data
 
-import java.time.LocalDate
-import java.time.temporal.ChronoUnit
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.daysUntil
 
 /**
  * The reminder rules. Nothing runs at midnight: rounds and the To do list are worked out from the stored date and today
@@ -19,7 +19,7 @@ object ReminderSchedule {
         if (every == null || reminder.isFinished) return due
         val latest = minOf(today, reminder.untilDate ?: today)
         if (latest <= due) return due
-        return due.plusDays(ChronoUnit.DAYS.between(due, latest) / every * every)
+        return due.plusDays(due.daysUntil(latest) / every * every)
     }
 
     /** Plant and custom reminders can't be switched off for the garden. One she added herself stays on. */
@@ -73,14 +73,14 @@ object ReminderSchedule {
             ReminderType.Plant -> blank.copy(daysBefore = usual.days)
 
             ReminderType.Harvest -> blank.copy(
-                dueDate = packetDays?.let { plantedDate.plusDays(it.toLong()) },
+                dueDate = packetDays?.let { plantedDate.plusDays(it) },
                 startingDays = packetDays,
                 source = if (packetDays == null) ReminderSource.Usual else ReminderSource.Packet,
                 daysBefore = usual.days,
             )
 
             else -> blank.copy(
-                dueDate = plantedDate.plusDays(usual.days.toLong()),
+                dueDate = plantedDate.plusDays(usual.days),
                 startingDays = usual.days,
                 everyDays = usual.everyDays,
             )
@@ -111,19 +111,19 @@ object ReminderSchedule {
     /** Skips the current round of a repeat. Past its last day, or without a repeat, it just leaves To do. */
     fun movedToNextRound(reminder: Reminder, planting: Planting, today: LocalDate): Reminder {
         val every = reminder.everyDays ?: return reminder.copy(isDismissed = true)
-        val next = checkNotNull(dueOn(reminder, planting, today)) { "A repeat has a date" }.plusDays(every.toLong())
+        val next = checkNotNull(dueOn(reminder, planting, today)) { "A repeat has a date" }.plusDays(every)
         val isOver = reminder.untilDate?.let { next > it } ?: false
         return if (isOver) reminder.copy(isDismissed = true) else reminder.copy(dueDate = next)
     }
 
     /** The planted date moved by [days]. Fixed dates and repeats already done once stay put. */
-    fun shifted(reminder: Reminder, days: Long): Reminder {
+    fun shifted(reminder: Reminder, days: Int): Reminder {
         // Plant has no date of its own, but a plan that moved asks again.
-        if (days != 0L && reminder.type == ReminderType.Plant) return reminder.copy(isDismissed = false)
+        if (days != 0 && reminder.type == ReminderType.Plant) return reminder.copy(isDismissed = false)
         val due = reminder.dueDate
         // A finished one-off moves too, so Mark not done brings it back on the right day.
         val isFinishedOneOff = reminder.isFinished && reminder.everyDays == null
-        if (days == 0L || due == null || reminder.isFixedDate ||
+        if (days == 0 || due == null || reminder.isFixedDate ||
             (reminder.firstDoneDate != null && !isFinishedOneOff)
         ) {
             return reminder
@@ -135,7 +135,7 @@ object ReminderSchedule {
     fun withPacketDays(reminder: Reminder, plantedDate: LocalDate, packetDays: Int?): Reminder {
         require(reminder.type == ReminderType.Harvest) { "Only Harvest follows the packet" }
         if (hasOwnDate(reminder, plantedDate)) return withPacketStart(reminder, plantedDate, packetDays)
-        val due = packetDays?.let { plantedDate.plusDays(it.toLong()) }
+        val due = packetDays?.let { plantedDate.plusDays(it) }
         return reminder.copy(
             dueDate = due,
             startingDays = packetDays,
@@ -147,7 +147,7 @@ object ReminderSchedule {
     private fun hasOwnDate(reminder: Reminder, plantedDate: LocalDate): Boolean {
         val due = reminder.dueDate ?: return false
         val days = reminder.startingDays
-        return reminder.source != ReminderSource.Packet || days == null || due != plantedDate.plusDays(days.toLong())
+        return reminder.source != ReminderSource.Packet || days == null || due != plantedDate.plusDays(days)
     }
 
     /**
@@ -166,13 +166,13 @@ object ReminderSchedule {
     /** Her own harvest date stays, but "Use packet timing" must offer the new packet's days, if it has any. */
     private fun withPacketStart(reminder: Reminder, plantedDate: LocalDate, packetDays: Int?): Reminder {
         if (packetDays != null) return reminder.copy(startingDays = packetDays, source = ReminderSource.Packet)
-        val own = reminder.dueDate?.let { ChronoUnit.DAYS.between(plantedDate, it).toInt() }
+        val own = reminder.dueDate?.let { plantedDate.daysUntil(it) }
         return reminder.copy(startingDays = own, source = ReminderSource.Her)
     }
 
     private fun countedFrom(reminder: Reminder, day: LocalDate, today: LocalDate): Reminder {
         val every = reminder.everyDays ?: return reminder.copy(isFinished = true)
-        val next = firstRound(day.plusDays(every.toLong()), every, today)
+        val next = firstRound(day.plusDays(every), every, today)
         val isOver = reminder.untilDate?.let { next > it } ?: false
         return if (isOver) reminder.copy(isFinished = true) else reminder.copy(dueDate = next, isFinished = false)
     }
@@ -180,7 +180,7 @@ object ReminderSchedule {
     /** The first of [from], [from] + [every] days, and so on, that isn't before [today]. */
     private fun firstRound(from: LocalDate, every: Int, today: LocalDate): LocalDate {
         if (from >= today) return from
-        val rounds = (ChronoUnit.DAYS.between(from, today) + every - 1) / every
+        val rounds = (from.daysUntil(today) + every - 1) / every
         return from.plusDays(rounds * every)
     }
 }

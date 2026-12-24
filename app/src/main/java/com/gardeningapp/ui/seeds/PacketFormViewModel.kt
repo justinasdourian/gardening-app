@@ -15,9 +15,8 @@ import com.gardeningapp.data.PacketDraft
 import com.gardeningapp.data.SeedAmount
 import com.gardeningapp.data.SeedPacket
 import com.gardeningapp.data.SeedRepository
+import com.gardeningapp.data.currentDate
 import com.gardeningapp.data.scan.ScannedPacket
-import java.time.Clock
-import java.time.LocalDate
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -30,15 +29,16 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.datetime.LocalDate
 
 /** The Add packet form, or with a [packetId] the Edit packet form for that packet. */
 class PacketFormViewModel(
     private val seeds: SeedRepository,
     private val crops: CropRepository,
-    clock: Clock,
+    currentDate: () -> LocalDate,
     packetId: Long? = null,
 ) : ViewModel() {
-    private val today = LocalDate.now(clock)
+    private val today = currentDate()
     private val yearRange = SeedRepository.MIN_YEAR..(today.year + 1)
     private val state = MutableStateFlow(PacketFormUiState(isEditing = packetId != null, yearRange = yearRange))
     val uiState: StateFlow<PacketFormUiState> = state.asStateFlow()
@@ -361,7 +361,7 @@ class PacketFormViewModel(
             initializer {
                 val app = checkNotNull(this[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY])
                 val garden = app as GardenApplication
-                PacketFormViewModel(garden.seeds, garden.repository.crops, Clock.systemDefaultZone(), packetId)
+                PacketFormViewModel(garden.seeds, garden.repository.crops, ::currentDate, packetId)
             }
         }
     }
