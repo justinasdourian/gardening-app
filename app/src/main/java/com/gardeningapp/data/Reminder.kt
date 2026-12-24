@@ -1,6 +1,6 @@
 package com.gardeningapp.data
 
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
 
 /**
  * The timing of one reminder on a planting, and what the gardener did about it. Whether the crop is planned or being

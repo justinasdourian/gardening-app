@@ -1,7 +1,7 @@
 package com.gardeningapp.ui.history
 
 import com.gardeningapp.data.Sowing
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
 
 /** One planting in the History list. */
 data class HistoryItem(

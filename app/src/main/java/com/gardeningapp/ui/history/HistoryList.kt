@@ -3,7 +3,7 @@ package com.gardeningapp.ui.history
 import com.gardeningapp.data.CropNames
 import com.gardeningapp.data.HistoryEntry
 import com.gardeningapp.ui.planting.daysBetween
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
 
 /**
  * [entries] as History lists them: those whose crop or variety contains [query], ignoring case and extra

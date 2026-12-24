@@ -41,6 +41,7 @@ import com.gardeningapp.R
 import com.gardeningapp.data.BedArea
 import com.gardeningapp.data.CropSuggestion
 import com.gardeningapp.data.Sowing
+import com.gardeningapp.data.minusDays
 import com.gardeningapp.ui.components.CropDropdownField
 import com.gardeningapp.ui.components.DateField
 import com.gardeningapp.ui.components.GardenSheetProperties
@@ -51,8 +52,8 @@ import com.gardeningapp.ui.components.relativeDay
 import com.gardeningapp.ui.seeds.SeedsPreviewData
 import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.theme.Spacing
-import java.time.LocalDate
 import kotlinx.coroutines.delay
+import kotlinx.datetime.LocalDate
 
 private val StepperWidth = 148.dp
 

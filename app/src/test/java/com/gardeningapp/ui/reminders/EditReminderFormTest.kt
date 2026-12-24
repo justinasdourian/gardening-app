@@ -7,15 +7,18 @@ import com.gardeningapp.data.Reminder
 import com.gardeningapp.data.ReminderSource
 import com.gardeningapp.data.ReminderType
 import com.gardeningapp.data.Sowing
-import java.time.LocalDate
+import com.gardeningapp.data.minusDays
+import com.gardeningapp.data.plusDays
+import com.gardeningapp.data.plusMonths
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import kotlinx.datetime.LocalDate
 import org.junit.Test
 
 class EditReminderFormTest {
     /** A Monday. */
-    private val today = LocalDate.of(2026, 7, 6)
+    private val today = LocalDate(2026, 7, 6)
     private val planted = today.minusDays(20)
 
     private fun planting(isPlanned: Boolean = false, date: LocalDate = planted) = Planting(
@@ -59,11 +62,11 @@ class EditReminderFormTest {
 
     @Test
     fun `on a Friday the coming Saturday is tomorrow, so it offers the one after`() {
-        val friday = LocalDate.of(2026, 7, 10)
+        val friday = LocalDate(2026, 7, 10)
 
         val choices = dayChoices(friday)
 
-        assertEquals(LocalDate.of(2026, 7, 18), choices[1].date)
+        assertEquals(LocalDate(2026, 7, 18), choices[1].date)
         assertEquals(R.string.reminder_chip_next_saturday, choices[1].labelRes)
     }
 

@@ -7,17 +7,17 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.gardeningapp.GardenApplication
 import com.gardeningapp.data.GardenRepository
-import java.time.Clock
-import java.time.LocalDate
+import com.gardeningapp.data.currentDate
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.datetime.LocalDate
 
-class HistoryViewModel(repository: GardenRepository, private val clock: Clock) : ViewModel() {
-    private val today = MutableStateFlow(LocalDate.now(clock))
+class HistoryViewModel(repository: GardenRepository, private val currentDate: () -> LocalDate) : ViewModel() {
+    private val today = MutableStateFlow(currentDate())
     private val query = MutableStateFlow("")
 
     // Paired with the date they were read for, so day counts never mix an old list with a new day.
@@ -38,14 +38,14 @@ class HistoryViewModel(repository: GardenRepository, private val clock: Clock) :
 
     /** Re-reads the date, so day counts stay right past midnight. */
     fun refreshToday() {
-        today.value = LocalDate.now(clock)
+        today.value = currentDate()
     }
 
     companion object {
         val Factory: ViewModelProvider.Factory = viewModelFactory {
             initializer {
                 val app = checkNotNull(this[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY])
-                HistoryViewModel((app as GardenApplication).repository, Clock.systemDefaultZone())
+                HistoryViewModel((app as GardenApplication).repository, ::currentDate)
             }
         }
     }

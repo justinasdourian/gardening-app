@@ -36,7 +36,7 @@ import com.gardeningapp.ui.reminders.reminderTitle
 import com.gardeningapp.ui.reminders.shortDate
 import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.theme.Spacing
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
 
 /**
  * The tray over the map for the selected [planting]: what it is, when it went in, its size, and Details, Clear

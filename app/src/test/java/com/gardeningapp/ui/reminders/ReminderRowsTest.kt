@@ -5,14 +5,16 @@ import com.gardeningapp.data.Planting
 import com.gardeningapp.data.Reminder
 import com.gardeningapp.data.ReminderType
 import com.gardeningapp.data.Sowing
-import java.time.LocalDate
+import com.gardeningapp.data.minusDays
+import com.gardeningapp.data.plusDays
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertNull
+import kotlinx.datetime.LocalDate
 import org.junit.Test
 
 class ReminderRowsTest {
-    private val today = LocalDate.of(2026, 7, 6)
+    private val today = LocalDate(2026, 7, 6)
 
     private fun planting(planted: LocalDate = today.minusDays(20), isPlanned: Boolean = false) = Planting(
         id = 1,

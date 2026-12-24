@@ -5,7 +5,7 @@ import com.gardeningapp.data.LastTime
 import com.gardeningapp.data.ReminderType
 import com.gardeningapp.data.SeedAmount
 import com.gardeningapp.data.SeedPacket
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
 
 /** What sits on top of the map: a planting's sheets and dialogs. Only one at a time. */
 sealed interface PlantingOverlay {

@@ -24,4 +24,4 @@ Justin asked for an iPhone version with every Android feature. Nobody in the hou
 - **XcodeGen makes the Xcode project** from `iosApp/project.yml`, and the generated project isn't committed. Rejected: committing Xcode's own project file, which is hard to edit safely without a Mac.
 - **Apple Vision reads packets on iPhones.** Rejected: ML Kit, which has no simulator build for current Macs, so we couldn't test it.
 - **iPhone notifications are scheduled ahead,** up to 60 at a time, because iPhones don't promise to wake an app at a set time.
-- **Two merges to `main`,** after PR 3 and after PR 5. Rejected: our usual single merge, because a branch that moves every file goes stale quickly.
+- **Two merges to `main`,** once the whole app has moved to `shared/` (PR 6) and once the iPhone version is finished (PR 9). Rejected: our usual single merge, because a branch that moves every file goes stale quickly.

@@ -6,7 +6,7 @@ import androidx.room.Index
 import androidx.room.PrimaryKey
 import com.gardeningapp.data.ReminderSource
 import com.gardeningapp.data.ReminderType
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
 
 /** One reminder of a planting. See [com.gardeningapp.data.Reminder] for what the columns mean. */
 @Entity(

@@ -1,11 +1,11 @@
 package com.gardeningapp.data
 
-import java.time.Clock
 import java.time.Instant
 import java.time.ZoneOffset
 import kotlin.test.assertEquals
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.LocalDate
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -14,7 +14,7 @@ import org.robolectric.RobolectricTestRunner
 /** The packets already had of a crop and variety, for the duplicate hint. */
 @RunWith(RobolectricTestRunner::class)
 class MatchingPacketsTest : DatabaseTestBase() {
-    private val clock = Clock.fixed(Instant.parse("2026-06-01T12:00:00Z"), ZoneOffset.UTC)
+    private val clock = { LocalDate(2026, 6, 1) }
     private lateinit var seeds: SeedRepository
 
     @Before

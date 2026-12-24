@@ -1,12 +1,12 @@
 package com.gardeningapp.data
 
-import java.time.LocalDate
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.LocalDate
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -14,8 +14,8 @@ import org.robolectric.RobolectricTestRunner
 
 @RunWith(RobolectricTestRunner::class)
 class GardenRepositoryTest : DatabaseTestBase() {
-    private val april = LocalDate.of(2026, 4, 15)
-    private val july = LocalDate.of(2026, 7, 20)
+    private val april = LocalDate(2026, 4, 15)
+    private val july = LocalDate(2026, 7, 20)
 
     private lateinit var repo: GardenRepository
     private lateinit var bed: Bed
@@ -168,7 +168,7 @@ class GardenRepositoryTest : DatabaseTestBase() {
 
     @Test
     fun `a future planted date is stored as is and counts as active`() = runTest {
-        val nextSpring = LocalDate.of(2027, 3, 1)
+        val nextSpring = LocalDate(2027, 3, 1)
 
         val id = plant(crop = "Spinach", on = nextSpring)
 

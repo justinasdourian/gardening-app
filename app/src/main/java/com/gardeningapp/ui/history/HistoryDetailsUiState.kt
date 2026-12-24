@@ -8,7 +8,7 @@ import com.gardeningapp.data.HistoryEntry
 import com.gardeningapp.data.SeedPacket
 import com.gardeningapp.ui.components.Message
 import com.gardeningapp.ui.harvests.HarvestSheet
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
 
 data class HistoryDetailsUiState(
     /** The date a growing planting's days run to. */

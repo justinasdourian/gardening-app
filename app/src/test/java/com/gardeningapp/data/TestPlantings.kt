@@ -1,7 +1,7 @@
 package com.gardeningapp.data
 
-import java.time.LocalDate
 import kotlinx.coroutines.flow.first
+import kotlinx.datetime.LocalDate
 
 /** Plants a whole-foot area at [row] and [column], as tapping an empty square on the map does. */
 suspend fun GardenRepository.plantFoot(

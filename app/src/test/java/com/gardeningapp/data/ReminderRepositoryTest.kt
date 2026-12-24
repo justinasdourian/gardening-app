@@ -1,12 +1,12 @@
 package com.gardeningapp.data
 
-import java.time.LocalDate
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.LocalDate
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -14,7 +14,7 @@ import org.robolectric.RobolectricTestRunner
 
 @RunWith(RobolectricTestRunner::class)
 class ReminderRepositoryTest : DatabaseTestBase() {
-    private val today = LocalDate.of(2026, 7, 6)
+    private val today = LocalDate(2026, 7, 6)
     private lateinit var garden: GardenRepository
     private lateinit var seeds: SeedRepository
     private lateinit var reminders: ReminderRepository

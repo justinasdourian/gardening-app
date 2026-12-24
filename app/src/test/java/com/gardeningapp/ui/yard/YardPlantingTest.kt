@@ -15,13 +15,13 @@ import com.gardeningapp.data.ReminderType
 import com.gardeningapp.data.SeedRepository
 import com.gardeningapp.data.Sowing
 import com.gardeningapp.data.historyAt
+import com.gardeningapp.data.minusDays
 import com.gardeningapp.data.plantFoot
+import com.gardeningapp.data.plusDays
 import com.gardeningapp.ui.components.Message
 import com.gardeningapp.ui.planting.PlantingForm
 import com.gardeningapp.ui.planting.PlantingOverlay
-import java.time.Clock
 import java.time.Instant
-import java.time.LocalDate
 import java.time.ZoneOffset
 import java.util.concurrent.CountDownLatch
 import kotlin.test.assertEquals
@@ -33,6 +33,7 @@ import kotlin.test.assertTrue
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.LocalDate
 import org.junit.After
 import org.junit.Before
 import org.junit.Rule
@@ -48,8 +49,8 @@ class YardPlantingTest : DatabaseTestBase() {
 
     private val viewModels = ViewModelStore()
 
-    private val today = LocalDate.of(2026, 12, 5)
-    private val clock = Clock.fixed(today.atStartOfDay(ZoneOffset.UTC).toInstant(), ZoneOffset.UTC)
+    private val today = LocalDate(2026, 12, 5)
+    private val clock = { today }
 
     private lateinit var repo: GardenRepository
     private lateinit var viewModel: YardViewModel
@@ -394,14 +395,8 @@ class YardPlantingTest : DatabaseTestBase() {
 
     @Test
     fun `confirming a canceled plan after it was marked planted fails instead of clearing it`() = runTest {
-        var now = today.atStartOfDay(ZoneOffset.UTC).toInstant()
-        val movingClock = object : Clock() {
-            override fun getZone() = ZoneOffset.UTC
-
-            override fun withZone(zone: java.time.ZoneId) = this
-
-            override fun instant(): Instant = now
-        }
+        var now = today
+        val movingClock = { now }
         viewModel =
             YardViewModel(
                 repo,
@@ -416,7 +411,7 @@ class YardPlantingTest : DatabaseTestBase() {
         viewModel.selection.startClearing()
         awaitState { it.plantingOverlay is PlantingOverlay.Clear }
 
-        now = now.plusSeconds(24 * 60 * 60)
+        now = now.plusDays(1)
         viewModel.refreshToday()
         markPlanted(id, today.plusDays(1))
         viewModel.editor.confirmClear()

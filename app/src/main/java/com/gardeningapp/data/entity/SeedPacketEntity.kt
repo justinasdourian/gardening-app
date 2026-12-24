@@ -5,7 +5,7 @@ import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
 import com.gardeningapp.data.SeedAmount
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
 
 /**
  * One packet of seed in the user's inventory. [variety] is copied text, cleaned like a planting's. [amountPromptedOn]

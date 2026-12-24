@@ -6,11 +6,11 @@ import com.gardeningapp.data.HarvestRepository
 import com.gardeningapp.data.Planting
 import com.gardeningapp.data.limitNotes
 import com.gardeningapp.ui.components.Message
-import java.time.LocalDate
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.datetime.LocalDate
 
 /**
  * Logging, editing and deleting harvests. It moves [sheet] and posts what happened, with Undo, to [message].

@@ -6,8 +6,8 @@ import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Update
 import com.gardeningapp.data.entity.PlantingEntity
-import java.time.LocalDate
 import kotlinx.coroutines.flow.Flow
+import kotlinx.datetime.LocalDate
 
 /** A planting with its crop's display name and the bed name History shows for it. */
 data class PlantingWithBedName(

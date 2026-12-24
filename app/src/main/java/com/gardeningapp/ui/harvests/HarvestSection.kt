@@ -22,10 +22,11 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import com.gardeningapp.R
 import com.gardeningapp.data.Harvest
+import com.gardeningapp.data.plusDays
 import com.gardeningapp.ui.components.outdentTextButton
 import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.theme.Spacing
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
 
 /** How many harvests show before "Show all". */
 private const val SHOWN = 3
@@ -71,7 +72,7 @@ fun HarvestSection(
 @Composable
 private fun HarvestSectionPreview() {
     GardenTheme {
-        val day = LocalDate.of(2026, 7, 6)
+        val day = LocalDate(2026, 7, 6)
         HarvestSection(
             plantingId = 1,
             harvests = (0L..4L).map { Harvest(it + 1, 1, day.plusDays(it * 2), null) },

@@ -53,9 +53,9 @@ import com.gardeningapp.data.YardCell
 import com.gardeningapp.data.YardRect
 import com.gardeningapp.ui.theme.GardenColors
 import com.gardeningapp.ui.theme.GardenTheme
-import java.time.LocalDate
 import kotlin.math.floor
 import kotlin.math.roundToInt
+import kotlinx.datetime.LocalDate
 
 /** Stands for the outline of the bed being added in the gesture handlers, which otherwise deal in bed ids. */
 private const val NEW_BED_ID = -1L

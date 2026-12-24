@@ -5,11 +5,11 @@ import android.database.sqlite.SQLiteDatabase
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import java.io.File
-import java.time.LocalDate
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.LocalDate
 import org.json.JSONObject
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -104,10 +104,10 @@ class Migration6To7Test {
         val planted = db.reminders(2)
 
         assertEquals(setOf(ReminderType.Harvest, ReminderType.Thin, ReminderType.Fertilize), sown.keys)
-        assertEquals(LocalDate.of(2024, 5, 31), sown[ReminderType.Harvest]?.dueDate)
+        assertEquals(LocalDate(2024, 5, 31), sown[ReminderType.Harvest]?.dueDate)
         assertEquals(ReminderSource.Packet, sown[ReminderType.Harvest]?.source)
-        assertEquals(LocalDate.of(2024, 4, 22), sown[ReminderType.Thin]?.dueDate)
-        assertEquals(LocalDate.of(2024, 4, 29), sown[ReminderType.Fertilize]?.dueDate)
+        assertEquals(LocalDate(2024, 4, 22), sown[ReminderType.Thin]?.dueDate)
+        assertEquals(LocalDate(2024, 4, 29), sown[ReminderType.Fertilize]?.dueDate)
         assertEquals(14, sown[ReminderType.Fertilize]?.everyDays)
         assertEquals(setOf(ReminderType.Harvest, ReminderType.Fertilize), planted.keys)
         assertNull(planted[ReminderType.Harvest]?.dueDate)
@@ -144,7 +144,7 @@ class Migration6To7Test {
 
     @Test
     fun `migrating treats yesterday and today as planted and tomorrow as planned`() = runTest {
-        val today = LocalDate.now()
+        val today = currentDate()
         createV6Database { v6 ->
             v6.execSQL("INSERT INTO beds VALUES (1, 'Herbs', 8, 4, 0, 0, 1, NULL)")
             v6.execSQL("INSERT INTO crops (id, name, normalizedName) VALUES (1, 'Kale', 'kale')")

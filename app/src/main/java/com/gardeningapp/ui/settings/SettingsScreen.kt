@@ -27,7 +27,7 @@ import com.gardeningapp.ui.components.MessageHost
 import com.gardeningapp.ui.components.strokeIcon
 import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.theme.Spacing
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
 
 private val BackIcon = strokeIcon("SettingsBack", "M15 5l-7 7 7 7")
 
@@ -112,7 +112,7 @@ private fun MainPage(state: SettingsUiState, callbacks: SettingsCallbacks) {
 private fun SettingsScreenPreview() {
     GardenTheme {
         SettingsScreen(
-            state = SettingsUiState(today = LocalDate.of(2026, 7, 11), isLoaded = true),
+            state = SettingsUiState(today = LocalDate(2026, 7, 11), isLoaded = true),
             callbacks = SettingsCallbacks.None,
         )
     }
@@ -124,7 +124,7 @@ private fun RemindersSettingsScreenPreview() {
     GardenTheme {
         SettingsScreen(
             state = SettingsUiState(
-                today = LocalDate.of(2026, 7, 11),
+                today = LocalDate(2026, 7, 11),
                 page = SettingsPage.Reminders,
                 isLoaded = true,
                 usual = ReminderType.entries

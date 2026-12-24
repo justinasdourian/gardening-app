@@ -1,7 +1,7 @@
 package com.gardeningapp.data
 
 import androidx.room.TypeConverter
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
 
 /** Stores calendar dates as ISO-8601 text, such as "2026-04-15". See docs/decisions/data.md. */
 class Converters {

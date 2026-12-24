@@ -8,9 +8,10 @@ import com.gardeningapp.data.BedArea
 import com.gardeningapp.data.Harvest
 import com.gardeningapp.data.Planting
 import com.gardeningapp.data.Sowing
+import com.gardeningapp.data.minusDays
 import com.gardeningapp.ui.theme.GardenTheme
-import java.time.LocalDate
 import kotlin.test.assertEquals
+import kotlinx.datetime.LocalDate
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -22,7 +23,7 @@ class HarvestSheetTest {
     @get:Rule
     val composeRule = createComposeRule()
 
-    private val today = LocalDate.of(2026, 7, 20)
+    private val today = LocalDate(2026, 7, 20)
     private val lettuce = Planting(
         id = 1,
         bedId = 1,

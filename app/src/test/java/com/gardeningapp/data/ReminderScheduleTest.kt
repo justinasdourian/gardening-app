@@ -1,14 +1,14 @@
 package com.gardeningapp.data
 
-import java.time.LocalDate
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.datetime.LocalDate
 import org.junit.Test
 
 class ReminderScheduleTest {
-    private val today = LocalDate.of(2026, 7, 6)
+    private val today = LocalDate(2026, 7, 6)
     private val usual = usualByType(emptyList())
 
     private fun planting(
@@ -159,11 +159,11 @@ class ReminderScheduleTest {
 
     @Test
     fun `a repeat counts its next round from the day she did it, across a leap day`() {
-        val day = LocalDate.of(2028, 2, 20)
+        val day = LocalDate(2028, 2, 20)
 
         val done = ReminderSchedule.markedDone(reminder(ReminderType.Fertilize, every = 14), day, day)
 
-        assertEquals(LocalDate.of(2028, 3, 5), done.dueDate)
+        assertEquals(LocalDate(2028, 3, 5), done.dueDate)
         assertFalse(done.isFinished)
     }
 
@@ -197,13 +197,13 @@ class ReminderScheduleTest {
 
     @Test
     fun `the packet moves harvest unless she set her own date`() {
-        val planted = LocalDate.of(2026, 1, 31)
+        val planted = LocalDate(2026, 1, 31)
         val fromPacket = ReminderSchedule.create(1, planted, UsualReminder.default(ReminderType.Harvest), 60)
 
         val moved = ReminderSchedule.withPacketDays(fromPacket, planted, 30)
         val own = ReminderSchedule.withPacketDays(fromPacket.copy(dueDate = planted.plusDays(70)), planted, 30)
 
-        assertEquals(LocalDate.of(2026, 3, 2), moved.dueDate)
+        assertEquals(LocalDate(2026, 3, 2), moved.dueDate)
         assertEquals(planted.plusDays(70), own.dueDate)
     }
 

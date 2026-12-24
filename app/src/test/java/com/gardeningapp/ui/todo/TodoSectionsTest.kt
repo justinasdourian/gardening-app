@@ -5,19 +5,21 @@ import com.gardeningapp.data.Planting
 import com.gardeningapp.data.Reminder
 import com.gardeningapp.data.ReminderType
 import com.gardeningapp.data.Sowing
+import com.gardeningapp.data.minusDays
+import com.gardeningapp.data.plusDays
 import com.gardeningapp.ui.reminders.ReminderBook
-import java.time.DayOfWeek
-import java.time.LocalDate
-import java.time.Month
-import java.time.YearMonth
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.datetime.DayOfWeek
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.Month
+import kotlinx.datetime.YearMonth
 import org.junit.Test
 
 class TodoSectionsTest {
     /** A Monday. */
-    private val today = LocalDate.of(2026, 7, 6)
+    private val today = LocalDate(2026, 7, 6)
 
     private fun planting(id: Long, planted: LocalDate = today.minusDays(20)) = Planting(
         id = id,
@@ -80,26 +82,26 @@ class TodoSectionsTest {
 
     @Test
     fun `a week ends on the day before the phone's first day`() {
-        val sunday = LocalDate.of(2026, 7, 12)
+        val sunday = LocalDate(2026, 7, 12)
 
         assertEquals(listOf(TodoHeading.NextWeek), headings(sunday, firstDay = DayOfWeek.SUNDAY))
         assertEquals(listOf(TodoHeading.ThisWeek), headings(sunday, firstDay = DayOfWeek.MONDAY))
-        assertEquals(LocalDate.of(2026, 7, 11), weekEnd(today, DayOfWeek.SUNDAY))
+        assertEquals(LocalDate(2026, 7, 11), weekEnd(today, DayOfWeek.SUNDAY))
         assertEquals(sunday, weekEnd(sunday, DayOfWeek.MONDAY))
     }
 
     @Test
     fun `later months are named, and another year by its number`() {
-        val december = LocalDate.of(2026, 12, 28)
+        val december = LocalDate(2026, 12, 28)
 
         val sections = todoSections(
-            listOf(entry(1, LocalDate.of(2027, 1, 20))),
+            listOf(entry(1, LocalDate(2027, 1, 20))),
             december,
             DayOfWeek.SUNDAY,
         )
 
         assertEquals(TodoHeading.Year(2027), sections.single().heading)
-        assertEquals(listOf(TodoHeading.LaterMonth(Month.SEPTEMBER)), headings(LocalDate.of(2026, 9, 1)))
+        assertEquals(listOf(TodoHeading.LaterMonth(Month.SEPTEMBER)), headings(LocalDate(2026, 9, 1)))
     }
 
     @Test
@@ -146,8 +148,8 @@ class TodoSectionsTest {
     fun `the calendar shows later rounds of a repeat up to its last day`() {
         val repeat = entry(1, today, everyDays = 14, untilDate = today.plusDays(30))
 
-        val july = calendarEntries(listOf(repeat), YearMonth.of(2026, 7))
-        val august = calendarEntries(listOf(repeat), YearMonth.of(2026, 8))
+        val july = calendarEntries(listOf(repeat), YearMonth(2026, 7))
+        val august = calendarEntries(listOf(repeat), YearMonth(2026, 8))
 
         assertEquals(listOf(today, today.plusDays(14)), july.keys.sorted())
         assertEquals(true, july.getValue(today.plusDays(14)).single().isLater)

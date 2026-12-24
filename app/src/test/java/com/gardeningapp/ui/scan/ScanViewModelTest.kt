@@ -8,7 +8,6 @@ import com.gardeningapp.data.GardenRepository
 import com.gardeningapp.data.scan.OcrLine
 import com.gardeningapp.data.scan.PacketReader
 import java.io.IOException
-import java.time.Clock
 import java.time.Instant
 import java.time.ZoneOffset
 import kotlin.test.assertEquals
@@ -17,6 +16,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.LocalDate
 import org.junit.After
 import org.junit.Before
 import org.junit.Rule
@@ -34,7 +34,7 @@ class ScanViewModelTest : DatabaseTestBase() {
     val mainDispatcherRule = MainDispatcherRule()
 
     private val viewModels = ViewModelStore()
-    private val clock = Clock.fixed(Instant.parse("2026-06-01T12:00:00Z"), ZoneOffset.UTC)
+    private val clock = { LocalDate(2026, 6, 1) }
 
     /** What the fake reader finds on each side, by how far the photo is turned. */
     private var front = mapOf(0 to listOf("Beet", "Golden"))

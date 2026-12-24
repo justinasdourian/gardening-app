@@ -15,9 +15,8 @@ import com.gardeningapp.data.ReminderRepository
 import com.gardeningapp.data.ReminderType
 import com.gardeningapp.data.Sowing
 import com.gardeningapp.data.UsualReminder
+import com.gardeningapp.data.plusDays
 import com.gardeningapp.notifications.NotificationStore
-import java.time.Clock
-import java.time.LocalDate
 import java.time.ZoneOffset
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -26,6 +25,7 @@ import kotlin.test.assertTrue
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.LocalDate
 import org.junit.After
 import org.junit.Before
 import org.junit.Rule
@@ -40,8 +40,8 @@ class SettingsViewModelTest : DatabaseTestBase() {
     val mainDispatcherRule = MainDispatcherRule()
 
     private val viewModels = ViewModelStore()
-    private val today = LocalDate.of(2026, 7, 6)
-    private val clock = Clock.fixed(today.atStartOfDay(ZoneOffset.UTC).toInstant(), ZoneOffset.UTC)
+    private val today = LocalDate(2026, 7, 6)
+    private val clock = { today }
     private val store = NotificationStore(InMemoryPreferences(), InMemoryPreferences())
     private var isBlocked = false
     private lateinit var garden: GardenRepository

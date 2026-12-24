@@ -9,9 +9,9 @@ import com.gardeningapp.data.dao.PlantingWithBedName
 import com.gardeningapp.data.dao.PlantingWithCropName
 import com.gardeningapp.data.entity.BedEntity
 import com.gardeningapp.data.entity.PlantingEntity
-import java.time.LocalDate
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import kotlinx.datetime.LocalDate
 
 /**
  * The UI's only entry point for garden data. Cleans and validates input; the database

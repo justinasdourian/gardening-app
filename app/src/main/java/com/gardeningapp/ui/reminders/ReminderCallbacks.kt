@@ -2,8 +2,8 @@ package com.gardeningapp.ui.reminders
 
 import androidx.compose.runtime.Immutable
 import com.gardeningapp.data.ReminderType
-import java.time.LocalDate
-import java.time.YearMonth
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.YearMonth
 
 /** Everything reminders can ask for, grouped so screens don't take a dozen lambdas. */
 @Immutable

@@ -28,9 +28,9 @@ import com.gardeningapp.data.Planting
 import com.gardeningapp.data.Sowing
 import com.gardeningapp.ui.theme.CropPalette
 import com.gardeningapp.ui.theme.GardenTheme
-import java.time.LocalDate
 import kotlin.math.max
 import kotlin.math.min
+import kotlinx.datetime.LocalDate
 
 private val AreaInset = 1.dp
 private val AreaCorner = 3.dp

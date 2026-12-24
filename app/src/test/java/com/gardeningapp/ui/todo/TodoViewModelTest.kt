@@ -15,12 +15,11 @@ import com.gardeningapp.data.ReminderRepository
 import com.gardeningapp.data.ReminderType
 import com.gardeningapp.data.SeedRepository
 import com.gardeningapp.data.Sowing
+import com.gardeningapp.data.minusDays
+import com.gardeningapp.data.plusDays
 import com.gardeningapp.ui.components.Message
 import com.gardeningapp.ui.planting.PlantingOverlay
 import com.gardeningapp.ui.reminders.ReminderSheet
-import java.time.Clock
-import java.time.DayOfWeek
-import java.time.LocalDate
 import java.time.ZoneOffset
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
@@ -28,6 +27,8 @@ import kotlin.test.assertTrue
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.DayOfWeek
+import kotlinx.datetime.LocalDate
 import org.junit.After
 import org.junit.Before
 import org.junit.Rule
@@ -44,8 +45,8 @@ class TodoViewModelTest : DatabaseTestBase() {
     private val viewModels = ViewModelStore()
 
     /** A Monday. */
-    private val today = LocalDate.of(2026, 7, 6)
-    private val clock = Clock.fixed(today.atStartOfDay(ZoneOffset.UTC).toInstant(), ZoneOffset.UTC)
+    private val today = LocalDate(2026, 7, 6)
+    private val clock = { today }
 
     private lateinit var repo: GardenRepository
     private lateinit var reminders: ReminderRepository

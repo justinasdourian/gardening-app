@@ -15,6 +15,7 @@ import com.gardeningapp.data.Planting
 import com.gardeningapp.data.ReminderRepository
 import com.gardeningapp.data.SeedRepository
 import com.gardeningapp.data.YardCell
+import com.gardeningapp.data.currentDate
 import com.gardeningapp.notifications.PlantingLink
 import com.gardeningapp.ui.components.Message
 import com.gardeningapp.ui.components.MessageUndo
@@ -27,8 +28,6 @@ import com.gardeningapp.ui.planting.PlantingOverlay
 import com.gardeningapp.ui.reminders.ReminderBook
 import com.gardeningapp.ui.reminders.ReminderEditor
 import com.gardeningapp.ui.reminders.ReminderSheet
-import java.time.Clock
-import java.time.LocalDate
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -38,15 +37,16 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.datetime.LocalDate
 
 class YardViewModel(
     private val repository: GardenRepository,
     seeds: SeedRepository,
     private val reminderRepository: ReminderRepository,
-    private val clock: Clock,
+    private val currentDate: () -> LocalDate,
     animationSettings: AnimationSettings,
 ) : ViewModel() {
-    private val today = MutableStateFlow(LocalDate.now(clock))
+    private val today = MutableStateFlow(currentDate())
     private val overlay = MutableStateFlow<Overlay>(Overlay.None)
     private val mode = MutableStateFlow<YardMode>(YardMode.Garden)
     private val message = MutableStateFlow<Message?>(null)
@@ -109,7 +109,7 @@ class YardViewModel(
         message = message,
         reminders = reminderRepository,
         // Read from the clock, so a form saved past midnight uses the real day.
-        today = { LocalDate.now(clock) },
+        today = { currentDate() },
         plantingAt = { uiState.value.plantingById(it) },
         harvestsOf = { uiState.value.harvests[it].orEmpty() },
         onPlanted = {
@@ -124,7 +124,7 @@ class YardViewModel(
         scope = viewModelScope,
         sheet = reminderSheet,
         message = message,
-        today = { LocalDate.now(clock) },
+        today = { currentDate() },
         book = { uiState.value.reminderBook },
         plantingAt = { uiState.value.plantingById(it) },
         onPlanted = { editor.followUpPlanted(it) },
@@ -139,7 +139,7 @@ class YardViewModel(
         scope = viewModelScope,
         sheet = harvestSheet,
         message = message,
-        today = { LocalDate.now(clock) },
+        today = { currentDate() },
         plantingAt = { uiState.value.plantingById(it) },
         harvestsOf = { uiState.value.harvests[it].orEmpty() },
         // Its details would have nothing left to show, and would come back with an Undo.
@@ -278,7 +278,7 @@ class YardViewModel(
 
     /** Re-reads the date, so day counts and planned plantings stay right past midnight. */
     fun refreshToday() {
-        today.value = LocalDate.now(clock)
+        today.value = currentDate()
     }
 
     fun dismiss() {
@@ -362,7 +362,7 @@ class YardViewModel(
                     garden.repository,
                     garden.seeds,
                     garden.reminders,
-                    Clock.systemDefaultZone(),
+                    ::currentDate,
                     garden.animationSettings,
                 )
             }

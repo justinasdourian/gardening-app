@@ -10,7 +10,7 @@ import com.gardeningapp.ui.harvests.HarvestSheet
 import com.gardeningapp.ui.planting.PlantingOverlay
 import com.gardeningapp.ui.reminders.ReminderBook
 import com.gardeningapp.ui.reminders.ReminderSheet
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
 
 data class YardUiState(
     /** False until the first read of the database finishes, so a full yard never flashes as empty. */

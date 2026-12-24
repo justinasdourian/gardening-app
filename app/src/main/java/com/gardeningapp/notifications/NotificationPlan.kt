@@ -5,15 +5,18 @@ import com.gardeningapp.data.Reminder
 import com.gardeningapp.data.ReminderSchedule
 import com.gardeningapp.data.ReminderType
 import com.gardeningapp.data.UsualReminder
-import java.time.LocalDate
-import java.time.LocalDateTime
-import java.time.LocalTime
-import java.time.temporal.ChronoUnit
+import com.gardeningapp.data.minusDays
+import com.gardeningapp.data.plusDays
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.LocalTime
+import kotlinx.datetime.atTime
+import kotlinx.datetime.daysUntil
 
 /** The rules of when to notify, in plain Kotlin. See docs/decisions/reminders.md. */
 object NotificationPlan {
     /** Notifications arrive around this hour, local time. */
-    val TIME: LocalTime = LocalTime.of(10, 0)
+    val TIME: LocalTime = LocalTime(10, 0)
 
     /** A run catches up this many days it missed, such as while the phone was off. */
     const val LOOK_BACK_DAYS = 3L
@@ -24,8 +27,7 @@ object NotificationPlan {
     private const val CLOCK_SLACK_DAYS = 2L
 
     /** The last day whose run has had its time as of [now]. */
-    fun dayUpTo(now: LocalDateTime): LocalDate =
-        if (now.toLocalTime() < TIME) now.toLocalDate().minusDays(1) else now.toLocalDate()
+    fun dayUpTo(now: LocalDateTime): LocalDate = if (now.time < TIME) now.date.minusDays(1) else now.date
 
     /**
      * What a run at [now] posts: each reminder whose notify day is after [lastRun] and up to today, looking back
@@ -33,7 +35,7 @@ object NotificationPlan {
      */
     fun toPost(snapshot: NotificationSnapshot, lastRun: LocalDate?, now: LocalDateTime): List<DueNotification> {
         val upTo = dayUpTo(now)
-        val after = after(lastRun, upTo, now.toLocalDate())
+        val after = after(lastRun, upTo, now.date)
         return candidates(snapshot).mapNotNull { (reminder, planting) ->
             latestDue(reminder, planting, after, upTo)?.let { due ->
                 DueNotification(reminder, planting, snapshot.bedNames[planting.bedId].orEmpty(), due)
@@ -53,15 +55,15 @@ object NotificationPlan {
         armedAt: LocalDateTime?,
         now: LocalDateTime,
     ): LocalDateTime? {
-        val today = now.toLocalDate()
-        val isPastTime = now.toLocalTime() >= TIME
+        val today = now.date
+        val isPastTime = now.time >= TIME
         val last = settledRun(lastRun, today)
-        val isOverdue = isPastTime && armedAt != null && armedAt <= now && last < armedAt.toLocalDate()
+        val isOverdue = isPastTime && armedAt != null && armedAt <= now && last < armedAt.date
         if (isOverdue && toPost(snapshot, last, now).isNotEmpty()) return now
         val first = if (isPastTime) today.plusDays(1) else today
         val after = after(last, first, today)
         val day = candidates(snapshot).mapNotNull { (reminder, planting) ->
-            nextDue(reminder, planting, after)?.let { it.minusDays(reminder.daysBefore.toLong()) }
+            nextDue(reminder, planting, after)?.let { it.minusDays(reminder.daysBefore) }
         }.minOrNull() ?: return null
         return maxOf(day, first).atTime(TIME)
     }
@@ -118,7 +120,7 @@ object NotificationPlan {
         val due = if (every == null || first >= earliest) {
             first
         } else {
-            first.plusDays((ChronoUnit.DAYS.between(first, earliest) + every - 1) / every * every)
+            first.plusDays((first.daysUntil(earliest) + every - 1) / every * every)
         }
         return due.takeIf { it >= earliest && reminder.untilDate?.let { until -> it <= until } != false }
     }
@@ -126,10 +128,10 @@ object NotificationPlan {
     /** The newest due date whose notify day is after [after] and no later than [upTo]. */
     private fun latestDue(reminder: Reminder, planting: Planting, after: LocalDate, upTo: LocalDate): LocalDate? {
         val due = nextDue(reminder, planting, after) ?: return null
-        val last = upTo.plusDays(reminder.daysBefore.toLong())
+        val last = upTo.plusDays(reminder.daysBefore)
         if (due > last) return null
         val every = reminder.everyDays ?: return due
         val end = minOf(last, reminder.untilDate ?: last)
-        return due.plusDays(ChronoUnit.DAYS.between(due, end) / every * every)
+        return due.plusDays(due.daysUntil(end) / every * every)
     }
 }

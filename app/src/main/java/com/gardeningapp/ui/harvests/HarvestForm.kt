@@ -2,7 +2,7 @@ package com.gardeningapp.ui.harvests
 
 import com.gardeningapp.data.Harvest
 import com.gardeningapp.data.Planting
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
 
 /** What the log or edit sheet holds. */
 data class HarvestForm(

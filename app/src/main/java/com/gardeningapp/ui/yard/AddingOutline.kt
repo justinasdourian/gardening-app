@@ -50,10 +50,10 @@ import com.gardeningapp.data.YardCell
 import com.gardeningapp.data.YardRect
 import com.gardeningapp.ui.theme.GardenColors
 import com.gardeningapp.ui.theme.GardenTheme
-import java.time.LocalDate
 import kotlin.math.floor
 import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
+import kotlinx.datetime.LocalDate
 
 /**
  * The outline of a bed being added: a dashed rounded rectangle over a faint fill with a move mark in the middle,

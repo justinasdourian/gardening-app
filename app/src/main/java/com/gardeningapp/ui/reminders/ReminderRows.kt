@@ -4,7 +4,8 @@ import com.gardeningapp.data.Planting
 import com.gardeningapp.data.Reminder
 import com.gardeningapp.data.ReminderSchedule
 import com.gardeningapp.data.ReminderType
-import java.time.LocalDate
+import com.gardeningapp.data.plusDays
+import kotlinx.datetime.LocalDate
 
 /** One reminder as a planting shows it: [date] is its current round, or null when it has no date yet. */
 data class ReminderRow(val reminder: Reminder, val date: LocalDate?)
@@ -30,7 +31,7 @@ fun plantingRows(planting: Planting, book: ReminderBook, today: LocalDate): List
     .filterNot { it.type == ReminderType.Plant && !planting.isPlanned }
     .filterNot { it.type == ReminderType.Harvest && planting.harvestStartedDate != null }
     .map { ReminderRow(it, ReminderSchedule.dueOn(it, planting, today)) }
-    .sortedWith(compareBy({ it.reminder.isFinished }, { it.date ?: LocalDate.MAX }, { it.reminder.id }))
+    .sortedWith(compareBy({ it.reminder.isFinished }, { it.date == null }, { it.date }, { it.reminder.id }))
 
 /** The harvest button leads from this many days before the harvest date. */
 private const val HARVEST_DUE_WITHIN_DAYS = 7L
@@ -56,7 +57,7 @@ fun remindersLostByCanceling(planting: Planting, book: ReminderBook, today: Loca
 fun trayReminder(planting: Planting, book: ReminderBook, today: LocalDate): TrayReminder? {
     val next = plantingRows(planting, book, today)
         .filter { ReminderSchedule.isListed(it.reminder, planting, book.usual, today) }
-        .minByOrNull { it.date ?: LocalDate.MAX }
+        .minWithOrNull(compareBy(nullsLast()) { it.date })
         ?: return null
     val date = next.date ?: return null
     if (planting.isPlanned && date < today) return TrayReminder.Ask(next.reminder.id, date)

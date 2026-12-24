@@ -5,11 +5,11 @@ import com.gardeningapp.data.BedArea
 import com.gardeningapp.data.BedPlacement
 import com.gardeningapp.data.Planting
 import com.gardeningapp.data.Sowing
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
 
 /** Realistic sample data for previews: a garlic bed, a turned herb bed and an empty one. */
 internal object YardPreviewData {
-    val today: LocalDate = LocalDate.of(2026, 12, 5)
+    val today: LocalDate = LocalDate(2026, 12, 5)
 
     val beds = listOf(
         Bed(id = 1, name = "Garlic bed", rowCount = 8, columnCount = 4, placement = BedPlacement(0, 0)),

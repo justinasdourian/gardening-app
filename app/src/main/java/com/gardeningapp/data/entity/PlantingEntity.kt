@@ -7,7 +7,7 @@ import androidx.room.Index
 import androidx.room.PrimaryKey
 import com.gardeningapp.data.BedArea
 import com.gardeningapp.data.Sowing
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
 
 /**
  * One crop in one area of a bed, from [plantedDate] until [removedDate]. Rows are never deleted: clearing a planting

@@ -6,16 +6,19 @@ import com.gardeningapp.data.Reminder
 import com.gardeningapp.data.ReminderType
 import com.gardeningapp.data.Sowing
 import com.gardeningapp.data.UsualReminder
-import java.time.LocalDate
-import java.time.LocalDateTime
+import com.gardeningapp.data.minusDays
+import com.gardeningapp.data.plusDays
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.atTime
 import org.junit.Test
 
 class NotificationPlanTest {
-    private val today = LocalDate.of(2026, 7, 6)
+    private val today = LocalDate(2026, 7, 6)
     private val morning = today.atTime(8, 0)
     private val ten = today.atTime(10, 0)
     private val noon = today.atTime(12, 0)

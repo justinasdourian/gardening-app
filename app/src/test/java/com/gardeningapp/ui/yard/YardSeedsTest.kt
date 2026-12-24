@@ -15,11 +15,11 @@ import com.gardeningapp.data.ReminderRepository
 import com.gardeningapp.data.SeedAmount
 import com.gardeningapp.data.SeedRepository
 import com.gardeningapp.data.Sowing
+import com.gardeningapp.data.minusDays
 import com.gardeningapp.data.plantFoot
+import com.gardeningapp.data.plusDays
 import com.gardeningapp.ui.planting.PlantingForm
 import com.gardeningapp.ui.planting.PlantingOverlay
-import java.time.Clock
-import java.time.LocalDate
 import java.time.ZoneOffset
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
@@ -27,6 +27,7 @@ import kotlin.test.assertNull
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.LocalDate
 import org.junit.After
 import org.junit.Before
 import org.junit.Rule
@@ -41,8 +42,8 @@ class YardSeedsTest : DatabaseTestBase() {
     val mainDispatcherRule = MainDispatcherRule()
 
     private val viewModels = ViewModelStore()
-    private val today = LocalDate.of(2026, 12, 5)
-    private val clock = Clock.fixed(today.atStartOfDay(ZoneOffset.UTC).toInstant(), ZoneOffset.UTC)
+    private val today = LocalDate(2026, 12, 5)
+    private val clock = { today }
 
     private lateinit var repo: GardenRepository
     private lateinit var seeds: SeedRepository

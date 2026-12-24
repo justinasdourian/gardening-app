@@ -5,10 +5,10 @@ import com.gardeningapp.data.Bed
 import com.gardeningapp.data.BedNotEmptyException
 import com.gardeningapp.data.GardenRepository
 import com.gardeningapp.ui.components.Message
-import java.time.LocalDate
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.datetime.LocalDate
 
 /**
  * Removing a bed: asks first, explains when crops block it, outlines those crops on request, and tells the

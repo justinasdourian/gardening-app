@@ -4,7 +4,7 @@ import com.gardeningapp.data.ReminderType
 import com.gardeningapp.data.SavedReminder
 import com.gardeningapp.data.UsualReminder
 import com.gardeningapp.ui.components.Message
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
 
 enum class SettingsPage { Main, Reminders }
 

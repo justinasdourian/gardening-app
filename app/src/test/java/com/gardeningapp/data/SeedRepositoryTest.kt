@@ -1,8 +1,6 @@
 package com.gardeningapp.data
 
-import java.time.Clock
 import java.time.Instant
-import java.time.LocalDate
 import java.time.ZoneOffset
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -11,6 +9,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.LocalDate
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -18,8 +17,8 @@ import org.robolectric.RobolectricTestRunner
 
 @RunWith(RobolectricTestRunner::class)
 class SeedRepositoryTest : DatabaseTestBase() {
-    private val today = LocalDate.of(2026, 6, 1)
-    private val clock = Clock.fixed(Instant.parse("2026-06-01T12:00:00Z"), ZoneOffset.UTC)
+    private val today = LocalDate(2026, 6, 1)
+    private val clock = { LocalDate(2026, 6, 1) }
 
     private lateinit var garden: GardenRepository
     private lateinit var seeds: SeedRepository

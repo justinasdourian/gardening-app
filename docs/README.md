@@ -79,3 +79,4 @@ Design sources (`*.dc.html`) run 5 to 50 KB each. Open one only to port a drawin
 | `scripts/merge-feature-pr.ps1` | Merges a PR into a feature branch, never `main` |
 | `scripts/create-release-key.ps1` | Creates the release signing key (Justin runs it) |
 | `scripts/check-docs.py` | The docs layout check that CI runs |
+| `scripts/compare-gardens.py` | Compares the app's data before and after an update |

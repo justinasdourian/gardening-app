@@ -19,7 +19,7 @@ import com.gardeningapp.data.ReminderType
 import com.gardeningapp.ui.components.MainOutlinedButton
 import com.gardeningapp.ui.components.MonthCalendar
 import com.gardeningapp.ui.components.ReminderSheetFrame
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
 
 /** Asks which day something happened. One tap on a day finishes it. [reminder] is null for the harvest start. */
 @Composable

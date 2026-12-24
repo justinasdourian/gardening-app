@@ -4,7 +4,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import com.gardeningapp.GardenApplication
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
 
 /** The buttons that work without opening the app: Mark done, Mark planted, Start harvest and Undo. */
 class ReminderActionReceiver : BroadcastReceiver() {

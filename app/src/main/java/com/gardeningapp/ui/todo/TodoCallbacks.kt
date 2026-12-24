@@ -1,8 +1,8 @@
 package com.gardeningapp.ui.todo
 
 import androidx.compose.runtime.Immutable
-import java.time.LocalDate
-import java.time.YearMonth
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.YearMonth
 
 /** Everything the To do screen itself can ask for. The sheets over it have their own callbacks. */
 @Immutable

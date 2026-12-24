@@ -11,7 +11,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.gardeningapp.R
 import com.gardeningapp.ui.reminders.dayDate
 import com.gardeningapp.ui.theme.GardenTheme
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
 
 /**
  * Asks before deleting the harvest of [date]. [onlyFrom] names the planting when this is all that makes it
@@ -52,6 +52,6 @@ fun DeleteHarvestDialog(
 @Composable
 private fun DeleteHarvestDialogPreview() {
     GardenTheme {
-        DeleteHarvestDialog(LocalDate.of(2026, 7, 18), null, LocalDate.of(2026, 7, 20), onConfirm = {}, onKeep = {})
+        DeleteHarvestDialog(LocalDate(2026, 7, 18), null, LocalDate(2026, 7, 20), onConfirm = {}, onKeep = {})
     }
 }

@@ -9,7 +9,7 @@ import com.gardeningapp.data.Planting
 import com.gardeningapp.data.SeedAmount
 import com.gardeningapp.data.SeedPacket
 import com.gardeningapp.data.Sowing
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
 
 /** Realistic packets for previews. */
 internal object SeedsPreviewData {
@@ -56,8 +56,8 @@ internal object SeedsPreviewData {
     val details = PacketDetails(
         packet = packets.first().copy(notes = "Best producer last year. Start indoors mid-March."),
         plantedFrom = listOf(
-            HistoryEntry(planting(1, LocalDate.of(2026, 10, 20), removed = null), "Bed C"),
-            HistoryEntry(planting(2, LocalDate.of(2026, 4, 28), removed = LocalDate.of(2026, 10, 2)), "Bed A"),
+            HistoryEntry(planting(1, LocalDate(2026, 10, 20), removed = null), "Bed C"),
+            HistoryEntry(planting(2, LocalDate(2026, 4, 28), removed = LocalDate(2026, 10, 2)), "Bed A"),
         ),
     )
 

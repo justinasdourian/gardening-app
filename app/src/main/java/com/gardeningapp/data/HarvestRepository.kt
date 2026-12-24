@@ -3,9 +3,9 @@ package com.gardeningapp.data
 import androidx.room.withTransaction
 import com.gardeningapp.data.entity.HarvestEntity
 import com.gardeningapp.data.entity.PlantingEntity
-import java.time.LocalDate
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import kotlinx.datetime.LocalDate
 
 /**
  * The UI's entry point for the harvest log. Every write runs in one transaction and returns what it changed, for

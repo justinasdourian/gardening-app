@@ -6,7 +6,6 @@ import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import java.io.File
-import java.time.LocalDate
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
@@ -15,6 +14,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.LocalDate
 import org.json.JSONObject
 import org.junit.After
 import org.junit.Test
@@ -112,12 +112,12 @@ class Migration5To6Test {
         assertEquals(Sowing.Planted, growing.sowing)
         assertEquals(3, growing.plantCount)
         assertEquals("Lacinato", growing.variety)
-        assertEquals(LocalDate.of(2026, 4, 1), growing.plantedDate)
+        assertEquals(LocalDate(2026, 4, 1), growing.plantedDate)
         assertEquals("Slow start", growing.notes)
         assertEquals(1L, growing.seedPacketId)
         assertEquals(12, planned.plantCount)
         assertNull(planned.seedPacketId)
-        assertEquals(LocalDate.of(2026, 5, 1), cleared.removedDate)
+        assertEquals(LocalDate(2026, 5, 1), cleared.removedDate)
         assertEquals("Bolted", cleared.notes)
         assertEquals(1, plantings.getById(7)?.plantCount)
         assertEquals(true, canceled.isCanceled)
@@ -135,7 +135,7 @@ class Migration5To6Test {
         assertNull(db.cropDao().getById(2)?.sowing)
         assertEquals("Lacinato", db.seedPacketDao().getById(1)?.variety)
         assertEquals(1, db.bedDao().getById(1)?.quarterTurns)
-        assertEquals(LocalDate.of(2026, 6, 1), db.bedDao().getById(2)?.archivedDate)
+        assertEquals(LocalDate(2026, 6, 1), db.bedDao().getById(2)?.archivedDate)
         db.close()
     }
 
@@ -164,7 +164,7 @@ class Migration5To6Test {
         scope = preferencesScope,
         produceFile = { File.createTempFile("migration", ".preferences_pb").also { it.delete() } },
     )
-    private val today = LocalDate.of(2026, 12, 1)
+    private val today = LocalDate(2026, 12, 1)
 
     @After
     fun stopPreferences() = preferencesScope.cancel()

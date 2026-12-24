@@ -6,12 +6,12 @@ import android.database.sqlite.SQLiteDatabase
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import java.io.File
-import java.time.LocalDate
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.LocalDate
 import org.json.JSONObject
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -77,7 +77,7 @@ class Migration3To4Test {
         assertEquals("Lacinato", active.variety)
         assertEquals(3, active.plantCount)
         assertEquals("Slow start", active.notes)
-        assertEquals(LocalDate.of(2026, 5, 1), cleared.removedDate)
+        assertEquals(LocalDate(2026, 5, 1), cleared.removedDate)
         assertEquals("Herbs", cleared.clearedBedName)
         assertNull(active.seedPacketId)
         assertNull(cleared.seedPacketId)

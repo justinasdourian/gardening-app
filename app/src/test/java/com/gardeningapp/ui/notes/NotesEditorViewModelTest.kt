@@ -5,8 +5,9 @@ import com.gardeningapp.MainDispatcherRule
 import com.gardeningapp.data.BedPlacement
 import com.gardeningapp.data.DatabaseTestBase
 import com.gardeningapp.data.GardenRepository
+import com.gardeningapp.data.minusDays
 import com.gardeningapp.data.plantFoot
-import java.time.LocalDate
+import com.gardeningapp.data.plusDays
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
@@ -14,6 +15,7 @@ import kotlin.test.assertTrue
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.LocalDate
 import org.junit.After
 import org.junit.Before
 import org.junit.Rule
@@ -29,7 +31,7 @@ class NotesEditorViewModelTest : DatabaseTestBase() {
 
     private val viewModels = ViewModelStore()
 
-    private val today = LocalDate.of(2026, 12, 5)
+    private val today = LocalDate(2026, 12, 5)
 
     private lateinit var repo: GardenRepository
     private var plantingId = 0L

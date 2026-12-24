@@ -31,10 +31,10 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.gardeningapp.R
 import com.gardeningapp.data.GardenRepository
 import com.gardeningapp.ui.components.LabeledTextField
+import com.gardeningapp.ui.components.toWholeNumber
 import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.theme.Spacing
 import com.gardeningapp.ui.yard.YardIcons
-import java.text.NumberFormat
 
 /** The full-screen notes editor for one planting. Save and close do the same thing: save, then leave. */
 @Composable
@@ -110,12 +110,11 @@ private fun NotesEditorBody(state: NotesEditorUiState, onDraftChange: (String) -
                 modifier = Modifier.weight(1f),
             )
             if (state.isCounterShown) {
-                val format = NumberFormat.getIntegerInstance()
                 Text(
                     text = stringResource(
                         R.string.notes_counter,
-                        format.format(state.characterCount),
-                        format.format(GardenRepository.MAX_NOTES_LENGTH),
+                        state.characterCount.toWholeNumber(),
+                        GardenRepository.MAX_NOTES_LENGTH.toWholeNumber(),
                     ),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,

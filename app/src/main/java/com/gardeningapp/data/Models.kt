@@ -1,6 +1,6 @@
 package com.gardeningapp.data
 
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
 
 /**
  * An active bed as the app sees it. Its plantings' areas are measured inside it, from its top-left corner before

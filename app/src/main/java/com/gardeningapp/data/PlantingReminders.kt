@@ -2,8 +2,8 @@ package com.gardeningapp.data
 
 import com.gardeningapp.data.entity.PlantingEntity
 import com.gardeningapp.data.entity.ReminderEntity
-import java.time.LocalDate
-import java.time.temporal.ChronoUnit
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.daysUntil
 
 /**
  * Keeps a planting's reminders in step with the planting and its packet. Call it inside the transaction that changes
@@ -24,7 +24,7 @@ internal class PlantingReminders(db: GardenDatabase) {
      * deleted don't come back.
      */
     suspend fun onUpdated(before: PlantingEntity, after: PlantingEntity) {
-        shift(after.id, ChronoUnit.DAYS.between(before.plantedDate, after.plantedDate))
+        shift(after.id, before.plantedDate.daysUntil(after.plantedDate))
         dropOrAddTypes(before, after)
         if (before.seedPacketId != after.seedPacketId) followPacket(after)
     }
@@ -42,7 +42,7 @@ internal class PlantingReminders(db: GardenDatabase) {
     }
 
     /** Moves the reminders counted from the planted date by [days]. */
-    suspend fun shift(plantingId: Long, days: Long) {
+    suspend fun shift(plantingId: Long, days: Int) {
         for (row in reminders.getForPlanting(plantingId)) {
             val moved = ReminderSchedule.shifted(row.toModel(), days).toEntity()
             if (moved != row) reminders.update(moved)

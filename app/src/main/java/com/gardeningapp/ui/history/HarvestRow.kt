@@ -11,14 +11,15 @@ import com.gardeningapp.ui.components.toDisplayString
 import com.gardeningapp.ui.harvests.harvestLength
 import com.gardeningapp.ui.harvests.harvestSpan
 import com.gardeningapp.ui.theme.GardenTheme
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.daysUntil
 
 /** "Harvesting since" or "Harvested", with how long, or nothing when she never picked from the planting. */
 @Composable
 fun HarvestRow(planting: Planting, today: LocalDate, modifier: Modifier = Modifier) {
     val start = planting.harvestStartedDate ?: return
     val end = planting.removedDate
-    val days = (end ?: today).toEpochDay() - start.toEpochDay()
+    val days = start.daysUntil(end ?: today)
     DetailRow(
         label = stringResource(if (end == null) R.string.history_harvesting else R.string.history_harvested),
         value = if (end == null) {
@@ -27,7 +28,7 @@ fun HarvestRow(planting: Planting, today: LocalDate, modifier: Modifier = Modifi
             harvestSpan(start, end)
         },
         modifier = modifier,
-        subValue = harvestLength(days.toInt()),
+        subValue = harvestLength(days),
     )
 }
 
@@ -36,8 +37,8 @@ fun HarvestRow(planting: Planting, today: LocalDate, modifier: Modifier = Modifi
 private fun HarvestRowPreview() {
     GardenTheme {
         HarvestRow(
-            HistoryPreviewData.entry.planting.copy(harvestStartedDate = LocalDate.of(2027, 7, 14)),
-            today = LocalDate.of(2027, 10, 4),
+            HistoryPreviewData.entry.planting.copy(harvestStartedDate = LocalDate(2027, 7, 14)),
+            today = LocalDate(2027, 10, 4),
         )
     }
 }

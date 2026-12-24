@@ -1,6 +1,6 @@
 package com.gardeningapp.data
 
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
 
 /**
  * The first day a planting can come out: its [lastHarvest], or the day she tapped Start harvest ([ownHarvestStart]) when

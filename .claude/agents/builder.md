@@ -44,3 +44,4 @@ Feature work branches from the feature branch that holds its approved docs, and 
 - Robolectric can only make an `ImageBitmap` with `@GraphicsMode(GraphicsMode.Mode.NATIVE)` on the test class.
 - Under Robolectric, `captureToImage` of a `ModalBottomSheet` window is blank. To check what a sheet draws, capture its content composable.
 - A view model that watches a Room flow can still be resuming when a test ends, which fails a *later* test on CI with `IllegalStateException at TestMainDispatcher`. Clear test view models with `clearAndAwait()`, not `clear()`.
+- If lint on `shared` fails with `FileNotFoundException` for a generated `iosSimulatorArm64` file, the module's build folder is stale: run `gradlew :shared:clean`, then the check.

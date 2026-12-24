@@ -17,13 +17,12 @@ import com.gardeningapp.data.Planting
 import com.gardeningapp.data.SeedPacket
 import com.gardeningapp.data.SeedRepository
 import com.gardeningapp.data.VarietyNameTakenException
+import com.gardeningapp.data.currentDate
 import com.gardeningapp.ui.components.Message
 import com.gardeningapp.ui.components.MessageUndo
 import com.gardeningapp.ui.harvests.HarvestEditor
 import com.gardeningapp.ui.harvests.HarvestSheet
 import com.gardeningapp.ui.planting.displayName
-import java.time.Clock
-import java.time.LocalDate
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -34,6 +33,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.datetime.LocalDate
 
 /** Follows one planting, so notes saved in the editor or a rename show up on its details at once. */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -41,10 +41,10 @@ class HistoryDetailsViewModel(
     private val repository: GardenRepository,
     private val seeds: SeedRepository,
     private val plantingId: Long,
-    private val clock: Clock,
+    private val currentDate: () -> LocalDate,
 ) : ViewModel() {
     private val crops = repository.crops
-    private val today = MutableStateFlow(LocalDate.now(clock))
+    private val today = MutableStateFlow(currentDate())
     private val message = MutableStateFlow<Message?>(null)
     private val messageUndo = MessageUndo(repository.undos, viewModelScope, message)
     private val harvestSheet = MutableStateFlow<HarvestSheet>(HarvestSheet.None)
@@ -55,7 +55,7 @@ class HistoryDetailsViewModel(
         scope = viewModelScope,
         sheet = harvestSheet,
         message = message,
-        today = { LocalDate.now(clock) },
+        today = { currentDate() },
         plantingAt = { id -> uiState.value.entry?.planting?.takeIf { it.id == id } },
         harvestsOf = { uiState.value.harvests },
     )
@@ -98,7 +98,7 @@ class HistoryDetailsViewModel(
 
     /** Re-reads the date, so a growing planting's days stay right past midnight. */
     fun refreshToday() {
-        today.value = LocalDate.now(clock)
+        today.value = currentDate()
     }
 
     /** Puts the cleared planting back on its ground. */
@@ -176,7 +176,7 @@ class HistoryDetailsViewModel(
                 val app = checkNotNull(
                     this[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY],
                 ) as GardenApplication
-                HistoryDetailsViewModel(app.repository, app.seeds, plantingId, Clock.systemDefaultZone())
+                HistoryDetailsViewModel(app.repository, app.seeds, plantingId, ::currentDate)
             }
         }
     }

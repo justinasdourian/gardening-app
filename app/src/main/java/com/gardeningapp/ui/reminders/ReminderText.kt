@@ -12,8 +12,8 @@ import com.gardeningapp.data.Sowing
 import com.gardeningapp.ui.components.MessageArg
 import com.gardeningapp.ui.components.toDayDate
 import com.gardeningapp.ui.components.toShortDate
-import java.time.LocalDate
-import java.time.temporal.ChronoUnit
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.daysUntil
 
 private const val DAYS_IN_WEEK = 7
 
@@ -81,7 +81,7 @@ fun rowWhen(row: ReminderRow, planting: Planting, today: LocalDate): String {
         date == null -> stringResource(R.string.reminder_no_date_yet)
 
         planting.isPlanned && reminder.type != ReminderType.Plant && !reminder.isFixedDate ->
-            daysAfterPlanting(ChronoUnit.DAYS.between(planting.plantedDate, date).toInt(), planting.sowing)
+            daysAfterPlanting(planting.plantedDate.daysUntil(date), planting.sowing)
 
         reminder.type == ReminderType.Harvest -> stringResource(R.string.reminder_around, shortDate(date, today))
 

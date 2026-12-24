@@ -42,9 +42,9 @@ import com.gardeningapp.ui.components.LabeledTextField
 import com.gardeningapp.ui.components.NameField
 import com.gardeningapp.ui.components.SeedAmountPicker
 import com.gardeningapp.ui.components.strokeIcon
+import com.gardeningapp.ui.components.toWholeNumber
 import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.theme.Spacing
-import java.text.NumberFormat
 
 private val CloseIcon = strokeIcon("Close", "M6 6l12 12M18 6L6 18")
 private val NotesMinHeight = 96.dp
@@ -252,7 +252,7 @@ private fun YearAndCount(
             label = stringResource(R.string.packet_form_count),
             placeholder = stringResource(R.string.packet_form_count_hint),
             hint = if (state.isCountInvalid) {
-                val max = NumberFormat.getIntegerInstance().format(SeedRepository.SEED_COUNT_RANGE.last)
+                val max = SeedRepository.SEED_COUNT_RANGE.last.toWholeNumber()
                 stringResource(R.string.packet_form_count_error, max)
             } else {
                 stringResource(R.string.packet_form_count_helper)
