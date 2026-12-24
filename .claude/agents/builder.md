@@ -38,6 +38,7 @@ Feature work branches from the feature branch that holds its approved docs, and 
 - Room writes schema JSON to `app/schemas` during the build. Commit it, or CI fails.
 - `room-ktx` is merged into `room-runtime`. Don't add it.
 - In view model tests, wait for the exact state an action produces before asserting on it, not the first state that loosely matches. Before pushing, run each test class you added or changed 5 times (`1..5 | % { .\gradlew.bat -q testDebugUnitTest --tests "<class>" --rerun }`): races that pass once fail on CI's slower runners.
+- View model tests run coroutines on Room's threads, so a replaced lookup (such as type-ahead) can still overwrite a newer one, which the app's main thread rules out. Before the next action, wait for a state only the newest lookup writes.
 - After any failed run, the next Gradle run can fail with KSP "Number of loaded files in snapshots differs". It is a stale incremental cache, not your code: run the same command again.
 - Never pipe `scripts/check.ps1` from Git Bash (such as into `head`): the Gradle daemon holds the pipe open and the call hangs after the check ends. Redirect to a file and read that.
 - Robolectric can only make an `ImageBitmap` with `@GraphicsMode(GraphicsMode.Mode.NATIVE)` on the test class.

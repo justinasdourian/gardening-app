@@ -225,12 +225,16 @@ class PacketFormViewModelTest : DatabaseTestBase() {
         viewModel = PacketFormViewModel(seeds, GardenRepository(db, preferences).crops, clock)
         viewModels.put("later form", viewModel)
 
-        viewModel.updateCrop("tom")
+        // Each wait is for a state only the newest lookup writes. A replaced lookup can still be finishing on a
+        // database thread here, unlike on the app's main thread, and would overwrite a newer one's suggestions.
         val crops = viewModel.uiState.first { it.cropSuggestions.size == 2 }.cropSuggestions
+        viewModel.updateCrop("tomati")
+        val narrowed = viewModel.uiState.first { it.cropSuggestions.size == 1 }.cropSuggestions
         viewModel.updateCrop("Tomato")
         val varieties = viewModel.uiState.first { it.varietySuggestions.isNotEmpty() }.varietySuggestions
 
         assertEquals(setOf("Tomato", "Tomatillo"), crops.map { it.name }.toSet())
+        assertEquals(listOf("Tomatillo"), narrowed.map { it.name })
         assertEquals(listOf("Sungold"), varieties)
     }
 }
