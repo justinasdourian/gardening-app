@@ -6,6 +6,7 @@ plugins {
     alias(libs.plugins.compose.multiplatform)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
+    alias(libs.plugins.room)
 }
 
 // Code both phones share. It has no build types (AGP 9 doesn't allow them), so debug-only code stays in the shells.
@@ -52,24 +53,46 @@ kotlin {
             implementation(libs.compose.multiplatform.ui.tooling.preview)
             implementation(libs.compose.multiplatform.resources)
             implementation(libs.androidx.room.runtime)
+            implementation(libs.androidx.datastore.preferences.core)
+            implementation(libs.kotlinx.datetime)
         }
         // Only the iPhone uses the bundled SQLite, so the Android APK doesn't carry it.
         iosMain.dependencies {
             implementation(libs.androidx.sqlite.bundled)
         }
-        iosTest.dependencies {
-            implementation(libs.kotlin.test)
-            implementation(libs.kotlinx.coroutines.test)
+        // Helpers that the app's tests compile too. PR 6 moves the screen tests here and removes that second use.
+        commonTest {
+            kotlin.srcDir("src/testHelpers/common/kotlin")
+            dependencies {
+                implementation(libs.kotlin.test)
+                implementation(libs.kotlinx.coroutines.test)
+                implementation(libs.kotlinx.serialization.json)
+            }
         }
+        getByName("androidHostTest").kotlin.srcDir("src/testHelpers/android/kotlin")
         getByName("androidHostTest").dependencies {
             implementation(libs.junit)
             implementation(libs.kotlin.test.junit)
             implementation(libs.robolectric)
+            implementation(libs.androidx.test.core)
             implementation(project.dependencies.platform(libs.androidx.compose.bom))
             implementation(libs.androidx.compose.ui.test.junit4)
             implementation(libs.androidx.compose.ui.test.manifest)
         }
     }
+}
+
+// The iPhone's tests read the shared test files straight from the repo, which the simulator can see.
+tasks.withType<org.jetbrains.kotlin.gradle.targets.native.tasks.KotlinNativeSimulatorTest>().configureEach {
+    environment(
+        "SIMCTL_CHILD_TEST_RESOURCES",
+        layout.projectDirectory.dir("src/commonTest/resources").asFile.path,
+        false,
+    )
+}
+
+room {
+    schemaDirectory("$projectDir/schemas")
 }
 
 compose.resources {

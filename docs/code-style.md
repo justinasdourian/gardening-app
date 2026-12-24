@@ -58,8 +58,8 @@ One name per concept, used the same way from the database to the UI. A new conce
 
 ## Structure
 
-- `data/` holds Room entities, DAOs, the database and the repositories (`GardenRepository`, `SeedRepository`, `CropRepository`, `HarvestRepository`, `UndoRepository`). The UI uses the repositories, the models in `Models.kt` and the package's pure helpers (such as `CropNames`) only, never entities or DAOs.
-- `shared/` is code for both phones ([iOS](decisions/ios.md)).
+- `data/` holds Room entities, DAOs, the database and the repositories. The UI uses only repositories, `Models.kt` and pure helpers, never entities or DAOs.
+- `shared/` is code for both phones ([iOS](decisions/ios.md)), including `data/`. `commonMain` is plain Kotlin, `androidMain` and `iosMain` hold what differs.
 - `ui/app/` holds the app shell: the tab bar and which tab is showing.
 - `ui/<feature>/` has one package per feature. Each feature has:
   - `<Feature>Route`, the only composable that touches the view model.
@@ -115,7 +115,7 @@ CI fails the build on any of these:
 | Android lint, with warnings as errors (exceptions and reasons in `app/lint.xml`) | `./gradlew lintDebug` |
 | Kotlin compiler warnings, as errors | Fix the warning |
 | Unit tests | `./gradlew testDebugUnitTest` |
-| Room schema JSON committed | Commit `app/schemas` |
+| Room schema JSON committed | Commit `shared/schemas` |
 | Docs layout: every doc indexed, links resolve, size budgets (see `CLAUDE.md`) | `python3 scripts/check-docs.py` |
 
 Suppressing a check (`@Suppress`, a `lint.xml` entry, or a ktlint disable) needs a one-line comment saying why.

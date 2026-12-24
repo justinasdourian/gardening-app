@@ -2,6 +2,16 @@
 
 Room schema, migrations, entities, repository rules and data limits. Newest first. Each entry records what we decided and why, so we don't relitigate it. Seed inventory decisions are in [seeds.md](seeds.md), and planting area decisions in [planting-areas.md](planting-areas.md). Other areas: [decisions index](README.md).
 
+## 2026-12-24: One database, two SQLite engines
+
+The data layer is in `shared/`, at the same version 8 with the same tables ([iOS](ios.md)).
+
+**Android sets no driver,** so Room keeps the phone's own SQLite and the existing migrations. Rejected: the bundled engine on both phones, which changes what opens a gardener's file for no gain.
+
+**The iPhone uses Room's bundled SQLite** and starts at the current version. `garden.db` and settings are in Application Support. Rejected: Documents, which the user sees, and Caches, which iOS empties.
+
+**Notification history is in a `no_backup` folder** that iCloud Backup leaves out. Rejected: marking the file, because saving replaces it and drops the mark.
+
 ## 2026-12-14: The scan guesses less
 
 **A saved variety counts only for its own crop, in whole words.** A short one such as “Red” also needs to say as much as the name beside the crop, or have a front line to itself. Rejected: any saved variety found anywhere, which the description trips.
@@ -62,7 +72,7 @@ Implements the [multi-bed tech spec](../shipped/multi-bed/tech-spec.md). Decisio
 
 **Validation in the repository.** Row and column within the bed, plant count at least 1, crop name not blank, removal date not before planting date, no clearing twice. Invalid input throws `IllegalArgumentException`. Future planting dates are allowed (they mean "planned").
 
-**Migrations.** Schema JSON for every version is committed under `app/schemas`, and CI fails if the build produces a schema that isn't committed. Each version bump adds a `Migration` to `GardenDatabase.MIGRATIONS` plus a migration test. The builder never calls `fallbackToDestructiveMigration`.
+**Migrations.** Schema JSON for every version is committed under `shared/schemas`, and CI fails if the build produces a schema that isn't committed. Each version bump adds a `Migration` to `GardenDatabase.MIGRATIONS` plus a migration test. The builder never calls `fallbackToDestructiveMigration`.
 
 **Tests.** Local JVM tests with Robolectric and an in-memory Room database, run in CI with `testDebugUnitTest`. No emulator needed.
 
