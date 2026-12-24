@@ -1,11 +1,11 @@
 # Crop drawings: release notes draft
 
-Waiting for the copywriter's pass. The release version and the "installs over" line are filled in when Justin asks for the release.
+For the release that ships the crop drawings. The release version and the "installs over" line are filled in when Justin asks for the release.
 
 Download the APK below on an Android phone (Android 8 or later) and open it to install. It installs over the last version and keeps your garden.
 
-Many more crops now have their own drawing, so fewer show a letter. A variety can change the picture too: a Pepper with the variety Jalapeño shows a jalapeño.
+Heirloom now has 439 crop drawings, up from 16. The new ones include flowers and many more vegetables, herbs and fruits.
 
-Your garden updates by itself. A crop with a small spelling mistake still gets its drawing. The plain pepper is now green instead of gold.
+The variety you enter can change the drawing. For example, a pepper with the variety Jalapeño now looks like a jalapeño.
 
-Planned crops are still dashed outlines, and flowers with many petals are now easier to make out.
+You’ll also see the new drawings on crops already in your garden. The plain pepper is now green instead of gold.
