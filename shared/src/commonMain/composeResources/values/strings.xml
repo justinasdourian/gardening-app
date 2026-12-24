@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Copied from the app for the proof screen. -->
+    <string name="app_name">Heirloom</string>
+    <string name="form_save">Save</string>
+    <string name="notification_permission_title">Turn on notifications?</string>
+    <string name="notification_permission_yes">Turn on</string>
+    <string name="notification_title">%1$s in %2$s</string>
+    <string name="notification_harvest">May be ready to harvest.</string>
+    <plurals name="plant_count">
+        <item quantity="one">%1$s plant</item>
+        <item quantity="other">%1$s plants</item>
+    </plurals>
+</resources>

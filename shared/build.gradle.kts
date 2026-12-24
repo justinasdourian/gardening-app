@@ -1,0 +1,83 @@
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+
+plugins {
+    alias(libs.plugins.kotlin.multiplatform)
+    alias(libs.plugins.android.kotlin.multiplatform.library)
+    alias(libs.plugins.compose.multiplatform)
+    alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.ksp)
+}
+
+// Code both phones share. It has no build types (AGP 9 doesn't allow them), so debug-only code stays in the shells.
+kotlin {
+    android {
+        namespace = "com.gardeningapp.shared"
+        compileSdk {
+            version = release(37) {
+                minorApiLevel = 1
+            }
+        }
+        minSdk = 26
+        compilerOptions {
+            jvmTarget = JvmTarget.JVM_17
+        }
+        // Both are off by default in this plugin, and shared text, fonts and tests need them.
+        androidResources {
+            enable = true
+        }
+        withHostTest {
+            isIncludeAndroidResources = true
+        }
+    }
+
+    listOf(iosArm64(), iosSimulatorArm64()).forEach { target ->
+        target.binaries.framework {
+            baseName = "Shared"
+            isStatic = true
+        }
+    }
+
+    compilerOptions {
+        allWarningsAsErrors = true
+        // Room needs an expect object for the database constructor, which Kotlin still calls beta.
+        freeCompilerArgs.add("-Xexpect-actual-classes")
+    }
+
+    sourceSets {
+        commonMain.dependencies {
+            implementation(libs.compose.multiplatform.runtime)
+            implementation(libs.compose.multiplatform.foundation)
+            implementation(libs.compose.multiplatform.material3)
+            implementation(libs.compose.multiplatform.ui)
+            implementation(libs.compose.multiplatform.ui.tooling.preview)
+            implementation(libs.compose.multiplatform.resources)
+            implementation(libs.androidx.room.runtime)
+        }
+        // Only the iPhone uses the bundled SQLite, so the Android APK doesn't carry it.
+        iosMain.dependencies {
+            implementation(libs.androidx.sqlite.bundled)
+        }
+        iosTest.dependencies {
+            implementation(libs.kotlin.test)
+            implementation(libs.kotlinx.coroutines.test)
+        }
+        getByName("androidHostTest").dependencies {
+            implementation(libs.junit)
+            implementation(libs.kotlin.test.junit)
+            implementation(libs.robolectric)
+            implementation(project.dependencies.platform(libs.androidx.compose.bom))
+            implementation(libs.androidx.compose.ui.test.junit4)
+            implementation(libs.androidx.compose.ui.test.manifest)
+        }
+    }
+}
+
+compose.resources {
+    packageOfResClass = "com.gardeningapp.shared.resources"
+}
+
+dependencies {
+    listOf("kspAndroid", "kspIosArm64", "kspIosSimulatorArm64").forEach {
+        add(it, libs.androidx.room.compiler)
+    }
+}
