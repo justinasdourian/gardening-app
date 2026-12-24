@@ -71,7 +71,7 @@ class Component extends DCLogic {
     const p = s.p[f.pid], all = CFG.alone && first ? [] : this.season(s.p), ph = kind === 'cycle' ? this.phase(all.length + 1) : null, season = ph && ph.kind === 'basket' ? all.slice(all.length - ph.n + 1) : all;
     if (ph) kind = ph.kind;
     const o = this.spot && s.sel === f.pid ? this.spot : [195, 560], big = (CFG.fs || 1) > 1;
-    const o2 = { crop: p.crop, x: o[0], y: o[1], season: season, tip: CFG.tip, big: big, edge: CFG.h - 8 - (p.next && p.next[1] && p.next[0] !== 'Harvest' ? (big ? 480 : 258) : big ? 372 : 202) - 56 }, made = FX[kind](o2);
+    const o2 = { crop: p.crop, x: o[0], y: o[1], season: season, tip: CFG.tip, big: big, height: CFG.h, edge: CFG.h - 8 - (p.next && p.next[1] && p.next[0] !== 'Harvest' ? (big ? 480 : 258) : big ? 372 : 202) - 56 }, made = FX[kind](o2);
     return Object.assign(made, { clip: kind === 'basket' || kind === 'hop' ? o2.edge + 28 : 0, kind: kind, id: (this.runs = (this.runs || 0) + 1), pid: f.pid, n: season.length + 1, days: f.d - p.date });
   }
   // Which of the two plays for harvest number n: ten into the basket, then a number of pops drawn once per basket, then a new basket.

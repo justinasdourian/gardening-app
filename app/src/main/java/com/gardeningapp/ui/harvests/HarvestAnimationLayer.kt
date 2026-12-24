@@ -135,7 +135,7 @@ private fun rememberSpritePainter(): SpritePainter {
 private class ScenePlayer(private val celebration: HarvestCelebration, private val density: Float) {
     private val images = mutableMapOf<SceneDrawing, SpriteImage>()
     private var stage: Stage? = null
-    private var scene: Scene = sceneOn(Stage(0.0, 0.0, BASKET_ROOM.toDouble(), DESIGN_WIDTH))
+    private var scene: Scene = sceneOn(Stage(0.0, 0.0, BASKET_ROOM.toDouble(), DESIGN_WIDTH, BASKET_ROOM.toDouble()))
 
     /** Where the crops start, in pixels, set once the layer knows its size. */
     var origin: Offset? = null
@@ -164,6 +164,7 @@ private class ScenePlayer(private val celebration: HarvestCelebration, private v
             y = (origin.y / unit).toDouble(),
             edge = (edge / unit).toDouble(),
             width = (size.width / unit).toDouble(),
+            height = (size.height / unit).toDouble(),
         )
         if (next != stage) {
             stage = next

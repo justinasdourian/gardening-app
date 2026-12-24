@@ -73,8 +73,10 @@ private class BasketMotion(private val stage: Stage, private val number: Int) {
 
     private fun lands(i: Int): Double = 0.62 + i * 0.085
 
-    private fun slide(t: Double): Double =
-        (1 - easeOutBack(progress(t, 0.0, 0.36), 1.3)) * 330 + progress(t, leaves, leaves + 0.3).pow(2) * 330
+    private fun slide(t: Double): Double = (1 - easeOutBack(progress(t, 0.0, 0.36), 1.3)) * 330 + drop(t)
+
+    /** How far the basket has dropped away, taking everything that spilled from it. */
+    private fun drop(t: Double): Double = progress(t, leaves, leaves + 0.3).pow(2) * 330
 
     private fun hit(t: Double): Double {
         var hardest = 0.0
@@ -116,7 +118,7 @@ private class BasketMotion(private val stage: Stage, private val number: Int) {
             y = floor
             up = -(up + GRAVITY * untilFloor) * 0.42
         }
-        return Pose(x, y, 1.0, slot.degrees + across * u * 0.9, 1.0, 0.0)
+        return Pose(x, y + drop(t), 1.0, slot.degrees + across * u * 0.9, 1.0, 0.0)
     }
 
     /** One of the handful that jumps from the planting. Those the pile has no room for vanish inside. */

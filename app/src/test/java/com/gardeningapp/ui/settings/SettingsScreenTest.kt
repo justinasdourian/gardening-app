@@ -2,6 +2,7 @@ package com.gardeningapp.ui.settings
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
@@ -12,8 +13,10 @@ import androidx.compose.ui.test.performScrollTo
 import com.gardeningapp.data.ReminderType
 import com.gardeningapp.data.UsualReminder
 import com.gardeningapp.ui.theme.GardenTheme
+import com.gardeningapp.ui.theme.Spacing
 import java.time.LocalDate
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -80,6 +83,16 @@ class SettingsScreenTest {
         composeRule.onNodeWithText("Notifications on").assertIsDisplayed()
         composeRule.onNodeWithText("About Heirloom").assertIsDisplayed()
         composeRule.onNodeWithText("Version 0.1.0-dev").assertIsDisplayed()
+    }
+
+    @Test
+    fun `About stands apart from the Animations section`() {
+        show(state.copy(page = SettingsPage.Main))
+
+        val animations = composeRule.onNodeWithText("A short animation after you log a harvest.").getBoundsInRoot()
+        val about = composeRule.onNodeWithText("About Heirloom").getBoundsInRoot()
+
+        assertTrue(about.top - animations.bottom >= Spacing.ExtraLarge)
     }
 
     @Test

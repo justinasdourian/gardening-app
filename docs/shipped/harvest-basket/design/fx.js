@@ -71,7 +71,7 @@ FX.basket = (o) => {
   const spill = (q, i, t) => {
     const u = t - T - .16 - (i % 5) * .025, dir = i % 2 ? 1 : -1, vx = dir * (70 + r0[i % r0.length] * 330), g = 2100, floor = o.edge - 22; let x = bx + q[0] * S + vx * u, y = by + q[1] * S, v = -(420 + r0[(i * 3 + 1) % r0.length] * 480), left = u;
     for (let b = 0; b < 5; b++) { const hitT = (-v + Math.sqrt(v * v + 2 * g * Math.max(0, floor - y))) / g; if (left < hitT || b === 4) { y = Math.min(floor, y + v * left + g * left * left / 2); break; } left -= hitT; y = floor; v = -(v + g * hitT) * .42; }
-    return [x, y, 1, q[2] + vx * u * .9, 1, 0];
+    return [x, y + in2(sg(t, out, out + .3)) * 330, 1, q[2] + vx * u * .9, 1, 0];
   };
   const r0 = Array.from({ length: 23 }, () => r()), C = S * .29;
   items.push({ crop: 'handle', size: S, at: body });
@@ -86,14 +86,17 @@ FX.basket = (o) => {
 };
 // A handful of the crop pops up out of its own planting and falls back past the beds.
 FX.pop = (o) => {
-  const r = rnd(41), items = [], n = 11, g = 1500;
+  const r = rnd(41), items = [], n = 11, g = 1500, height = o.height || 844;
+  let end = 0;
   // Landing spots run across the whole screen, whichever corner the bed is in.
   const lane = [5, 0, 8, 3, 10, 1, 6, 9, 2, 7, 4];
   for (let i = 0; i < n; i++) {
     const go = i * .03, tx = 18 + lane[i] * 35.4, up = Math.max(60, Math.min(230, o.y - 70)) * (.7 + r() * .55), vy = -Math.sqrt(2 * g * up), fall = Math.sqrt(2 * (up + 200) / g) - vy / g, vx = (tx - o.x) / fall, size = 64 + r() * 26, spin = (r() - .5) * 420, tilt = (r() - .5) * 60;
+    // Over once the last crop, turned any way, has passed the bottom of the screen.
+    end = Math.max(end, go + (Math.sqrt(Math.max(0, vy * vy + 2 * g * (height + size * .71 - o.y))) - vy) / g);
     items.push({ crop: o.crop, size: size, at: (t) => { const u = t - go; if (u < 0) return [o.x, o.y, .1, 0, 0, 0]; return [o.x + vx * u, o.y + vy * u + g * u * u / 2, mix(.25, 1, back(sg(u, 0, .3), 1.8)), tilt + spin * u, 1, 0]; } });
   }
-  return { items: items, end: 1.75, peak: .8, low: true };
+  return { items: items, end: end, peak: .8, low: true };
 };
 // The basket stays in the corner of the garden all year.
 const HOME = (big) => ({ x: 284, y: big ? 72 : 60, S: 64 });

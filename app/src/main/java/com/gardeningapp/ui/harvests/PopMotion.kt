@@ -8,14 +8,17 @@ import kotlin.math.sqrt
 
 private const val COUNT = 11
 private const val GRAVITY = 1500.0
-private const val END_SECONDS = 1.75
+
+/** Half the diagonal of a square with sides of 1, so a turned drawing has wholly passed an edge. */
+private const val REACH = 0.71
 
 /** Landing spots run across the whole screen, whichever corner the bed is in. */
 private val Lanes = listOf(5, 0, 8, 3, 10, 1, 6, 9, 2, 7, 4)
 
-/** A handful of the crop popping up out of its own planting and falling back past the beds. */
+/** A handful of the crop popping up out of its own planting and falling back past the beds, off the layer. */
 fun popScene(stage: Stage): Scene {
     val random = designRandom(41)
+    var end = 0.0
     val sprites = List(COUNT) { i ->
         val go = i * 0.03
         val landingX = (18 + Lanes[i] * 35.4) * stage.width / DESIGN_WIDTH
@@ -26,6 +29,8 @@ fun popScene(stage: Stage): Scene {
         val size = 64 + random() * 26
         val spin = (random() - 0.5) * 420
         val tilt = (random() - 0.5) * 60
+        val below = stage.height + size * REACH - stage.y
+        end = max(end, go + (sqrt(max(0.0, up * up + 2 * GRAVITY * below)) - up) / GRAVITY)
         Sprite(SceneDrawing.Crop(0), size) { t ->
             val u = t - go
             if (u < 0) {
@@ -42,5 +47,5 @@ fun popScene(stage: Stage): Scene {
             }
         }
     }
-    return Scene(sprites, END_SECONDS)
+    return Scene(sprites, end)
 }

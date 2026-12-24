@@ -103,6 +103,7 @@ private fun MainPage(state: SettingsUiState, callbacks: SettingsCallbacks) {
     TextRow(
         title = stringResource(R.string.settings_about),
         line = stringResource(R.string.settings_version, version),
+        modifier = Modifier.padding(top = Spacing.ExtraLarge),
     )
 }
 

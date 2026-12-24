@@ -7,7 +7,7 @@ import org.junit.Test
 
 /** Positions exported from the prototype, on a layer 390 dp wide. */
 class HarvestMotionTest {
-    private val stage = Stage(x = 120.0, y = 300.0, edge = 578.0, width = DESIGN_WIDTH)
+    private val stage = Stage(x = 120.0, y = 300.0, edge = 578.0, width = DESIGN_WIDTH, height = 844.0)
 
     private data class Frame(
         val scene: String,
@@ -64,7 +64,7 @@ class HarvestMotionTest {
             assertEquals(alpha, pose.alpha, SMALL, at)
             assertEquals(frame.pose[5], pose.squash, SMALL, at)
         }
-        assertEquals(735, frames.size)
+        assertEquals(746, frames.size)
     }
 
     @Test
@@ -97,6 +97,27 @@ class HarvestMotionTest {
         val resting = basketScene(short, 1).sprites.first().at(1.0)
 
         assertEquals(260.0 - 0.32 * 190 + 8, resting.y, DP)
+    }
+
+    @Test
+    fun `a full basket takes every spilled crop off with it`() {
+        val scene = basketScene(stage, 10)
+
+        val left = scene.sprites.filter { it.drawing is SceneDrawing.Crop }.map { it.at(scene.end) }
+
+        assertTrue(left.all { it.y > stage.edge + 200 }, "highest at ${left.minOf { it.y }}")
+    }
+
+    @Test
+    fun `a pop ends once the last crop is past the bottom of a tall layer`() {
+        val tall = stage.copy(y = 300.0, edge = 820.0, height = 900.0)
+        val scene = popScene(tall)
+
+        fun isPast(sprite: Sprite, t: Double) = sprite.at(t).y - sprite.size / 2 > tall.height
+
+        assertTrue(scene.sprites.all { isPast(it, scene.end) })
+        assertTrue(scene.sprites.any { !isPast(it, scene.end - 0.1) })
+        assertEquals(2.0, scene.end, 0.15)
     }
 
     private companion object {

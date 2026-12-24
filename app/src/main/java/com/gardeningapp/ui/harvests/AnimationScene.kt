@@ -30,8 +30,11 @@ class Sprite(val drawing: SceneDrawing, val size: Double, val at: (Double) -> Po
 /** Sprites from the back to the front, over after [end] seconds. */
 class Scene(val sprites: List<Sprite>, val end: Double)
 
-/** The room a scene plays in, in dp: its [width], the planting's place ([x], [y]) and the message's top [edge]. */
-data class Stage(val x: Double, val y: Double, val edge: Double, val width: Double)
+/**
+ * The room a scene plays in, in dp: its [width] and [height], the planting's place ([x], [y]) and the message's top
+ * [edge].
+ */
+data class Stage(val x: Double, val y: Double, val edge: Double, val width: Double, val height: Double)
 
 /** The width the design is drawn at. */
 internal const val DESIGN_WIDTH = 390.0

@@ -15,7 +15,7 @@ The board is `Cycle` (fourth phone on Round 2). The PRD holds the behavior: http
 - **Rolls must be stable.** The prototype keeps random rolls in memory. The app should get the same answer each time it works out the round, and undoing a harvest then logging it again shouldn't change the result. Working from a saved seed and the harvest's place in the count does this; seeding by its row id doesn't, because logging again makes a new row.
 - **Order by when she logged it**, not the harvest's date, so a back-dated harvest doesn't reshuffle the basket.
 - **Basket**: `FX.basket` in `fx.js`. 2.1 s, or 3.4 s when it tips over. It sits behind the message. Six drawings jump each time; `shown(k)` says how many stay in the pile (24 when full).
-- **Pop**: `FX.pop`. 1.75 s, 11 drawings, each 64 to 90 dp, starting 0.03 s apart from the planting's place on screen and landing across the full width. It falls behind the message.
+- **Pop**: `FX.pop`. Ends once the last crop has passed the bottom of the screen (about 2 s at most), 11 drawings, each 64 to 90 dp, starting 0.03 s apart from the planting's place on screen and landing across the full width. It falls behind the message.
 - If the planting isn't visible on the map (she logged from its details), the crop starts from 195, 560 on the 390 by 844 board, which is the middle of the screen near the message.
 - Message and Undo stay on top. A tap on the garden ends the animation.
 - Not tried on a real phone. The tip-over is the heaviest moment.
