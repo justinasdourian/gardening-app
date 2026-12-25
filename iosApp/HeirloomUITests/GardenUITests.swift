@@ -49,12 +49,31 @@ final class GardenUITests: XCTestCase {
         element("Next").tap()
         element(containing: "e.g. Tomato").tap()
         app.typeText("Tomato")
+        // A new simulator's keyboard first explains swipe typing over itself.
+        let tip = app.buttons["Continue"]
+        if tip.waitForExistence(timeout: 3) {
+            tip.tap()
+        }
         saveScreenshot("03-form")
 
-        element("Planted").tap()
+        scrolled(to: "Planted").tap()
         saveScreenshot("04-filled")
-        element("Save").tap()
+        scrolled(to: "Save").tap()
         XCTAssertTrue(app.buttons["Save"].waitForNonExistence(timeout: 10), "The form didn't close")
+    }
+
+    /// The form's button, once the form is scrolled far enough to show it above the keyboard.
+    private func scrolled(to label: String) -> XCUIElement {
+        let button = app.buttons[label]
+        let keyboard = app.keyboards.firstMatch
+        for _ in 0..<5 {
+            if button.waitForExistence(timeout: 2), !keyboard.exists || button.frame.maxY <= keyboard.frame.minY {
+                return button
+            }
+            screenPoint(0.5, 0.5).press(forDuration: 0.05, thenDragTo: screenPoint(0.5, 0.2))
+        }
+        XCTFail("The form never showed \(label) above the keyboard")
+        return button
     }
 
     private func checkMapGestures(_ bed: XCUIElement) {
