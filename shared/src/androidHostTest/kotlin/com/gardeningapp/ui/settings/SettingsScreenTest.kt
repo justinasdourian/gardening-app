@@ -1,5 +1,6 @@
 package com.gardeningapp.ui.settings
 
+import android.content.Context
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.getBoundsInRoot
@@ -10,6 +11,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.test.core.app.ApplicationProvider
 import com.gardeningapp.data.ReminderType
 import com.gardeningapp.data.UsualReminder
 import com.gardeningapp.ui.theme.GardenTheme
@@ -21,6 +23,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 
 @RunWith(RobolectricTestRunner::class)
 class SettingsScreenTest {
@@ -78,6 +81,7 @@ class SettingsScreenTest {
 
     @Test
     fun `the first page shows the version`() {
+        installAsVersion("0.1.0-dev")
         show(state.copy(page = SettingsPage.Main))
 
         composeRule.onNodeWithText("Notifications on").assertIsDisplayed()
@@ -119,5 +123,11 @@ class SettingsScreenTest {
         composeRule.onNodeWithText("A short animation after you log a harvest.").performClick()
 
         assertEquals(listOf(false), flipped)
+    }
+
+    /** A shared test's package has no version until it is given one. */
+    private fun installAsVersion(version: String) {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        shadowOf(context.packageManager).getInternalMutablePackageInfo(context.packageName).versionName = version
     }
 }

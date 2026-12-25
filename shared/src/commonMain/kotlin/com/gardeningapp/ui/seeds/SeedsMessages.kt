@@ -114,7 +114,7 @@ private fun CenteredMessage(
 
 /** A short message in an Ink pill, such as "Sungold 2026 added." */
 @Composable
-internal fun SeedsToast(message: String, modifier: Modifier = Modifier) {
+fun SeedsToast(message: String, modifier: Modifier = Modifier) {
     Surface(
         modifier = modifier.padding(horizontal = Spacing.Large),
         shape = RoundedCornerShape(ToastCorner),

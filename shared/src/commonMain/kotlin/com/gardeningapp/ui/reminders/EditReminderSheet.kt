@@ -25,6 +25,7 @@ import com.gardeningapp.data.ReminderSource
 import com.gardeningapp.data.ReminderType
 import com.gardeningapp.data.Sowing
 import com.gardeningapp.data.plusDays
+import com.gardeningapp.data.takeCodePoints
 import com.gardeningapp.shared.resources.Res
 import com.gardeningapp.shared.resources.details_cancel_plan
 import com.gardeningapp.shared.resources.packet_form_days_to_maturity
@@ -111,7 +112,7 @@ private fun ColumnScope.EditFields(
         LabeledTextField(
             value = form.title,
             onValueChange = { text ->
-                change { it.copy(title = text.limitedTo(ReminderRepository.MAX_TITLE_LENGTH)) }
+                change { it.copy(title = text.takeCodePoints(ReminderRepository.MAX_TITLE_LENGTH)) }
             },
             label = stringResource(Res.string.reminder_field_name),
             modifier = Modifier.fillMaxWidth(),
@@ -275,6 +276,3 @@ private fun finishLabel(form: EditReminderForm) = when (form.type) {
     ReminderType.Harvest -> Res.string.reminder_start_harvest
     else -> Res.string.reminder_mark_done
 }
-
-private fun String.limitedTo(codePoints: Int): String =
-    if (codePointCount(0, length) <= codePoints) this else substring(0, offsetByCodePoints(0, codePoints))

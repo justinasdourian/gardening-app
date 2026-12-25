@@ -5,7 +5,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import com.gardeningapp.GardenApplication
+import com.gardeningapp.AppContainer
 import com.gardeningapp.data.AreaOverlapException
 import com.gardeningapp.data.BedAreas
 import com.gardeningapp.data.CropDetails
@@ -174,12 +174,9 @@ class HistoryDetailsViewModel(
     companion object {
         private const val STOP_AFTER_MILLIS = 5_000L
 
-        fun factory(plantingId: Long): ViewModelProvider.Factory = viewModelFactory {
+        fun factory(container: AppContainer, plantingId: Long): ViewModelProvider.Factory = viewModelFactory {
             initializer {
-                val app = checkNotNull(
-                    this[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY],
-                ) as GardenApplication
-                HistoryDetailsViewModel(app.container.repository, app.container.seeds, plantingId, ::currentDate)
+                HistoryDetailsViewModel(container.repository, container.seeds, plantingId, ::currentDate)
             }
         }
     }

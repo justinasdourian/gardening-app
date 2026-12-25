@@ -12,6 +12,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.gardeningapp.LocalAppContainer
 import com.gardeningapp.shared.resources.Res
 import com.gardeningapp.shared.resources.packet_form_discard_confirm
 import com.gardeningapp.shared.resources.packet_form_discard_edit_title
@@ -46,7 +47,7 @@ fun PacketFormRoute(
     canAddAnother: Boolean = true,
     viewModel: PacketFormViewModel = viewModel(
         key = "packet-form-$formKey",
-        factory = PacketFormViewModel.factory(packetId),
+        factory = PacketFormViewModel.factory(LocalAppContainer.current, packetId),
     ),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()

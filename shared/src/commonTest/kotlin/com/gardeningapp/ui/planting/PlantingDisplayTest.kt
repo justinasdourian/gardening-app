@@ -5,9 +5,9 @@ import com.gardeningapp.data.Planting
 import com.gardeningapp.data.Sowing
 import com.gardeningapp.data.minusDays
 import com.gardeningapp.data.plusDays
+import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlinx.datetime.LocalDate
-import org.junit.Test
 
 class PlantingDisplayTest {
     private val today = LocalDate(2026, 12, 5)

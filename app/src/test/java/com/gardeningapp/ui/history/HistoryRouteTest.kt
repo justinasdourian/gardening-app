@@ -2,6 +2,7 @@ package com.gardeningapp.ui.history
 
 import androidx.activity.ComponentActivity
 import androidx.compose.material3.Text
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.junit4.StateRestorationTester
@@ -13,6 +14,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.test.core.app.ApplicationProvider
 import com.gardeningapp.GardenApplication
+import com.gardeningapp.LocalAppContainer
 import com.gardeningapp.data.BedPlacement
 import com.gardeningapp.data.PacketDraft
 import com.gardeningapp.data.SeedAmount
@@ -39,7 +41,8 @@ class HistoryRouteTest {
 
     @Before
     fun showHistory() {
-        val repository = ApplicationProvider.getApplicationContext<GardenApplication>().container.repository
+        val container = ApplicationProvider.getApplicationContext<GardenApplication>().container
+        val repository = container.repository
         runBlocking {
             val bedId = repository.addBed("Back fence", 4, 4, BedPlacement(0, 0))
             repository.plantFoot(
@@ -53,14 +56,16 @@ class HistoryRouteTest {
             )
         }
         restoration.setContent {
-            GardenTheme {
-                GardenApp(
-                    seeds = { _, _, _ -> Text("Seeds list") },
-                    garden = { _, _, _ -> Text("Map") },
-                    todo = { _, _ -> Text("Reminders") },
-                    history = { tabTaps, onEditPacket -> HistoryRoute(tabTaps, onEditPacket) },
-                    settings = {},
-                )
+            CompositionLocalProvider(LocalAppContainer provides container) {
+                GardenTheme {
+                    GardenApp(
+                        seeds = { _, _, _ -> Text("Seeds list") },
+                        garden = { _, _, _ -> Text("Map") },
+                        todo = { _, _ -> Text("Reminders") },
+                        history = { tabTaps, onEditPacket -> HistoryRoute(tabTaps, onEditPacket) },
+                        settings = {},
+                    )
+                }
             }
         }
         pressTab("History")

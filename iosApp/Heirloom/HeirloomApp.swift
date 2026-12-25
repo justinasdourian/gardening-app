@@ -5,15 +5,15 @@ import SwiftUI
 struct HeirloomApp: App {
     var body: some Scene {
         WindowGroup {
-            SharedScreen().ignoresSafeArea()
+            SharedApp().ignoresSafeArea()
         }
     }
 }
 
-/// The shared Compose screen inside SwiftUI.
-private struct SharedScreen: UIViewControllerRepresentable {
+/// The shared Compose app inside SwiftUI.
+private struct SharedApp: UIViewControllerRepresentable {
     func makeUIViewController(context: Context) -> UIViewController {
-        ProofViewControllerKt.proofViewController()
+        GardenViewControllerKt.gardenViewController()
     }
 
     func updateUIViewController(_ uiViewController: UIViewController, context: Context) {}

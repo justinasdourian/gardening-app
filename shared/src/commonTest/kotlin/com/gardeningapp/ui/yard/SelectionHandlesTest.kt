@@ -1,7 +1,7 @@
 package com.gardeningapp.ui.yard
 
+import kotlin.test.Test
 import kotlin.test.assertEquals
-import org.junit.Test
 
 class SelectionHandlesTest {
     @Test

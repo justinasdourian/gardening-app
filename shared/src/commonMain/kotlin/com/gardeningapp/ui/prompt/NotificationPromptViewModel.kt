@@ -5,8 +5,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import com.gardeningapp.GardenApplication
-import com.gardeningapp.notifications.NotificationPermission
+import com.gardeningapp.AppContainer
 import com.gardeningapp.notifications.NotificationStore
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -26,12 +25,10 @@ class NotificationPromptViewModel(private val store: NotificationStore, canAsk: 
     }
 
     companion object {
-        val Factory: ViewModelProvider.Factory = viewModelFactory {
+        fun factory(container: AppContainer): ViewModelProvider.Factory = viewModelFactory {
             initializer {
-                val app = checkNotNull(this[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY])
-                val garden = app as GardenApplication
-                NotificationPromptViewModel(garden.container.notificationStore) {
-                    NotificationPermission.canAsk(garden)
+                NotificationPromptViewModel(container.notificationStore) {
+                    container.notificationPermissions.canAsk()
                 }
             }
         }

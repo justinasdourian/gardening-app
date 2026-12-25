@@ -11,7 +11,7 @@ class WelcomeTimelineTest {
     }
 
     @Test
-    fun `the mark is fully in by 300 ms, while the wordmark has barely begun`() {
+    fun `the mark is fully in by 300 ms and while the wordmark has barely begun`() {
         val frame = WelcomeTimeline.at(300)
 
         assertEquals(1f, frame.markAlpha)
@@ -20,7 +20,7 @@ class WelcomeTimelineTest {
     }
 
     @Test
-    fun `the wordmark is fully written by 1600 ms, before the invitation rises`() {
+    fun `the wordmark is fully written by 1600 ms and before the invitation rises`() {
         val frame = WelcomeTimeline.at(1_600)
 
         assertEquals(1f, frame.writeFraction)

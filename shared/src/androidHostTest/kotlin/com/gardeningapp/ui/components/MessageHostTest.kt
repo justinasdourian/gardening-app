@@ -68,7 +68,7 @@ class MessageHostTest {
 
     private var message by mutableStateOf<Message?>(null)
 
-    private val undo = GardenUndo.NOTHING
+    private val undo = GardenUndo()
     private val thin = MessageArg.Text(Res.string.reminder_type_thin)
     private val date = LocalDate(2026, 4, 5)
 

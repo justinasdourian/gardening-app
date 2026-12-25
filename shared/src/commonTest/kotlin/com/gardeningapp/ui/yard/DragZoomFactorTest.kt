@@ -1,8 +1,8 @@
 package com.gardeningapp.ui.yard
 
+import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
-import org.junit.Test
 
 class DragZoomFactorTest {
     @Test

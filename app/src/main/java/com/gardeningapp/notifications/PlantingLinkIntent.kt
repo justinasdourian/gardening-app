@@ -5,11 +5,6 @@ import android.content.Intent
 private const val PLANTING_ID = "plantingId"
 private const val REMINDER_ID = "reminderId"
 
-/**
- * Where a notification leads: a planting, and for "Remind me later" the reminder whose calendar to open.
- */
-data class PlantingLink(val plantingId: Long, val laterReminderId: Long? = null)
-
 fun Intent.putPlantingLink(link: PlantingLink): Intent {
     putExtra(PLANTING_ID, link.plantingId)
     link.laterReminderId?.let { putExtra(REMINDER_ID, it) }

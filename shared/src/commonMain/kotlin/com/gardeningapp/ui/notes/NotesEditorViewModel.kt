@@ -5,7 +5,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import com.gardeningapp.GardenApplication
+import com.gardeningapp.AppContainer
 import com.gardeningapp.data.GardenRepository
 import com.gardeningapp.data.limitNotes
 import com.gardeningapp.shared.resources.Res
@@ -89,10 +89,9 @@ class NotesEditorViewModel(private val repository: GardenRepository, private val
     }
 
     companion object {
-        fun factory(plantingId: Long): ViewModelProvider.Factory = viewModelFactory {
+        fun factory(container: AppContainer, plantingId: Long): ViewModelProvider.Factory = viewModelFactory {
             initializer {
-                val app = checkNotNull(this[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY])
-                NotesEditorViewModel((app as GardenApplication).container.repository, plantingId)
+                NotesEditorViewModel(container.repository, plantingId)
             }
         }
     }

@@ -2,8 +2,8 @@ package com.gardeningapp.ui.yard
 
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.unit.IntSize
+import kotlin.test.Test
 import kotlin.test.assertEquals
-import org.junit.Test
 
 class EdgeScrollTest {
     private val size = IntSize(400, 800)

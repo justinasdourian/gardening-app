@@ -3,9 +3,9 @@ package com.gardeningapp.ui.yard
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
+import kotlin.test.Test
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
-import org.junit.Test
 
 class YardCullingTest {
     private fun isShown(x: Int, y: Int) = isInView(IntRect(IntOffset(x, y), IntSize(100, 100)), IntSize(400, 800), 48)
@@ -19,7 +19,7 @@ class YardCullingTest {
     }
 
     @Test
-    fun `a bed just outside any edge is still drawn, for its name tag and outline`() {
+    fun `a bed just outside any edge is still drawn and for its name tag and outline`() {
         assertTrue(isShown(-147, 300))
         assertTrue(isShown(447, 300))
         assertTrue(isShown(150, -147))

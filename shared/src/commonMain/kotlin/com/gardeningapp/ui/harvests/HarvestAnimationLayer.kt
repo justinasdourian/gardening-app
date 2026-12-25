@@ -20,7 +20,6 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
@@ -121,12 +120,11 @@ private fun PlayingLayer(
 
 @Composable
 private fun rememberSpritePainter(): SpritePainter {
-    val context = LocalContext.current
     val density = LocalDensity.current
     val layoutDirection = LocalLayoutDirection.current
     val textMeasurer = rememberTextMeasurer()
     val letterStyle = MaterialTheme.typography.headlineLarge.copy(fontWeight = FontWeight.Bold)
-    return remember(context, density, layoutDirection, textMeasurer, letterStyle) {
+    return remember(density, layoutDirection, textMeasurer, letterStyle) {
         SpritePainter(density, layoutDirection, CropDrawings.get(), textMeasurer, letterStyle)
     }
 }

@@ -5,7 +5,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import com.gardeningapp.GardenApplication
+import com.gardeningapp.AppContainer
 import com.gardeningapp.data.CropNames
 import com.gardeningapp.data.CropRepository
 import com.gardeningapp.data.CropSuggestion
@@ -357,11 +357,9 @@ class PacketFormViewModel(
         const val MAX_SUGGESTIONS = 5
 
         /** A factory for the Add form, or the Edit form when [packetId] is given. */
-        fun factory(packetId: Long? = null): ViewModelProvider.Factory = viewModelFactory {
+        fun factory(container: AppContainer, packetId: Long? = null): ViewModelProvider.Factory = viewModelFactory {
             initializer {
-                val app = checkNotNull(this[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY])
-                val garden = app as GardenApplication
-                PacketFormViewModel(garden.container.seeds, garden.container.repository.crops, ::currentDate, packetId)
+                PacketFormViewModel(container.seeds, container.repository.crops, ::currentDate, packetId)
             }
         }
     }

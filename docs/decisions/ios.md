@@ -21,6 +21,8 @@ Justin asked for an iPhone version with every Android feature. Nobody in the hou
 
 **Engineering calls.**
 
+- **Scanning is an optional part of the `AppContainer`** (`Scanning`). Without one the Scan buttons are hidden, which is how the iPhone runs until it can scan. Android's camera and ML Kit stay in `app/`.
+- **Routes read the `AppContainer` from a composition local.** Rejected: passing it through every screen that can open a sheet, and view model factories that reach for the Android `Application`.
 - **Back handling is JetBrains' `navigationevent-compose`,** behind our own `BackHandler`. Rejected: `ui-backhandler`, which Compose Multiplatform deprecated in 1.10. Android needs `activity` 1.12 or later for it.
 - **One `AppContainer` holds the repositories and settings,** and each phone's app owns one. Rejected: a dependency injection library, for one object that five lines build.
 - **XcodeGen makes the Xcode project** from `iosApp/project.yml`, and the generated project isn't committed. Rejected: committing Xcode's own project file, which is hard to edit safely without a Mac.

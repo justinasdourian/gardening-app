@@ -1,6 +1,7 @@
 package com.gardeningapp.ui.scan
 
 import android.graphics.Bitmap
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.core.graphics.scale
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
@@ -81,7 +82,7 @@ class ScanViewModel(private val reader: PacketReader, private val crops: CropRep
         val next = missingSide()
         state.update {
             it.copy(
-                thumbnails = it.thumbnails.with(side, thumbnail(photo)),
+                thumbnails = it.thumbnails.with(side, thumbnail(photo).asImageBitmap()),
                 step = if (next == null) ScanStep.Reading else ScanStep.Capturing(next),
             )
         }

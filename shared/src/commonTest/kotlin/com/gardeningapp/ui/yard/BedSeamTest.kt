@@ -3,9 +3,9 @@ package com.gardeningapp.ui.yard
 import androidx.compose.ui.geometry.Offset
 import com.gardeningapp.data.Bed
 import com.gardeningapp.data.BedPlacement
+import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
-import org.junit.Test
 
 class BedSeamTest {
     private val wide = bedAt(0, 5, rows = 3, columns = 6)

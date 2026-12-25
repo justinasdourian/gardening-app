@@ -2,9 +2,9 @@ package com.gardeningapp.ui.seeds
 
 import com.gardeningapp.data.SeedAmount
 import com.gardeningapp.data.SeedPacket
+import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
-import org.junit.Test
 
 class SeedListTest {
     private fun packet(
@@ -19,7 +19,7 @@ class SeedListTest {
     private fun SeedList.varieties() = crops.map { crop -> crop.name to crop.packets.map { it.variety } }
 
     @Test
-    fun `packets group by crop, then variety with none last, then newest year first`() {
+    fun `packets group by crop and then variety with none last and then newest year first`() {
         val packets = listOf(
             packet(1, "Tomato", "Sungold", 2024),
             packet(2, "Basil"),
@@ -56,7 +56,7 @@ class SeedListTest {
     }
 
     @Test
-    fun `search matches crop or variety, ignores case and spaces, and finds used-up packets`() {
+    fun `search matches crop or variety and ignores case and spaces and and finds used-up packets`() {
         val packets = listOf(
             packet(1, "Lettuce", "Little Gem", amount = SeedAmount.Empty),
             packet(2, "Tomato", "Sungold"),

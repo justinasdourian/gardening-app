@@ -3,11 +3,10 @@ package com.gardeningapp.ui.settings
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.gardeningapp.notifications.NotificationPermission
+import com.gardeningapp.LocalAppContainer
 import com.gardeningapp.ui.components.BackHandler
 
 /** Settings, wired to its view model. [onClose] goes back to the tab it was opened from. */
@@ -15,10 +14,10 @@ import com.gardeningapp.ui.components.BackHandler
 fun SettingsRoute(
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: SettingsViewModel = viewModel(factory = SettingsViewModel.Factory),
+    viewModel: SettingsViewModel = viewModel(factory = SettingsViewModel.factory(LocalAppContainer.current)),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val context = LocalContext.current
+    val openPhoneSettings = LocalAppContainer.current.notificationPermissions.rememberOpenSettings()
     LifecycleResumeEffect(viewModel) {
         viewModel.refresh()
         onPauseOrDispose {}
@@ -39,7 +38,7 @@ fun SettingsRoute(
             onOpenReminders = { viewModel.show(SettingsPage.Reminders) },
             onToggleNotifications = {
                 if (state.isBlocked) {
-                    context.startActivity(NotificationPermission.settingsIntent(context))
+                    openPhoneSettings()
                 } else {
                     viewModel.setNotifying(!state.isNotifying)
                 }

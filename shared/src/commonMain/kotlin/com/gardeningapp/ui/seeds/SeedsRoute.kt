@@ -11,9 +11,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.gardeningapp.LocalAppContainer
 import com.gardeningapp.shared.resources.Res
 import com.gardeningapp.shared.resources.packet_added
 import com.gardeningapp.shared.resources.packet_added_year
@@ -24,11 +24,6 @@ import com.gardeningapp.shared.resources.packet_saved_year
 import com.gardeningapp.ui.components.BackHandler
 import com.gardeningapp.ui.components.HideTabBarWhile
 import com.gardeningapp.ui.history.HistoryDetailsRoute
-import com.gardeningapp.ui.scan.ScanRoute
-import com.gardeningapp.ui.scan.ScanStep
-import com.gardeningapp.ui.scan.ScanViewModel
-import com.gardeningapp.ui.scan.hasCamera
-import com.gardeningapp.ui.scan.isCameraAllowed
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
 
@@ -46,14 +41,12 @@ fun SeedsRoute(
     requestedEditId: Long?,
     onRequestClear: () -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: SeedsViewModel = viewModel(factory = SeedsViewModel.Factory),
-    scanViewModel: ScanViewModel = viewModel(factory = ScanViewModel.Factory),
+    viewModel: SeedsViewModel = viewModel(factory = SeedsViewModel.factory(LocalAppContainer.current)),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val scan by scanViewModel.uiState.collectAsStateWithLifecycle()
-    val context = LocalContext.current
-    val canScan = remember(context) { context.hasCamera() }
-    val isCameraOpen = scan.step != ScanStep.Closed
+    val scanner = LocalAppContainer.current.scanning?.rememberScanner()
+    val canScan = scanner?.canScan == true
+    val isCameraOpen = scanner?.isOpen == true
     var isFormOpen by rememberSaveable { mutableStateOf(false) }
     // Each open gets its own form view model, so a closed form never comes back half filled.
     var formCount by rememberSaveable { mutableIntStateOf(0) }
@@ -65,21 +58,21 @@ fun SeedsRoute(
     var openPlantingId by rememberSaveable { mutableStateOf<Long?>(null) }
     var deletedName by remember { mutableStateOf<String?>(null) }
     var renamedTo by remember { mutableStateOf<String?>(null) }
-    HideTabBarWhile(onTabBarHiddenProvide) { isFormOpen || scan.step != ScanStep.Closed }
+    HideTabBarWhile(onTabBarHiddenProvide) { isFormOpen || scanner?.isOpen == true }
     val openForm = { crop: String, packetId: Long? ->
         cropToAdd = crop
         packetToEdit = packetId
         formCount++
         isFormOpen = true
     }
-    LaunchedEffect(scan.result?.id) { if (scan.result != null && !isFormOpen) openForm("", null) }
+    LaunchedEffect(scanner?.result?.id) { if (scanner?.result != null && !isFormOpen) openForm("", null) }
     val currentOnRequestClear by rememberUpdatedState(onRequestClear)
     LaunchedEffect(requestedEditId) {
         if (requestedEditId != null) {
             openPlantingId = null
             openCropId = null
             openPacketId = null
-            scanViewModel.discard()
+            scanner?.discard()
             openForm("", requestedEditId)
             currentOnRequestClear()
         }
@@ -98,11 +91,11 @@ fun SeedsRoute(
             },
             modifier = modifier,
         )
-    } else if (isCameraOpen) {
-        ScanRoute(
+    } else if (scanner != null && isCameraOpen) {
+        scanner.Camera(
             toast = toast?.takeIf { it.isScanningAnother }?.let { savedPacketMessage(it) },
             onTypeIn = {
-                scanViewModel.discard()
+                scanner.discard()
                 if (!isFormOpen) openForm("", null)
             },
             modifier = modifier,
@@ -115,27 +108,27 @@ fun SeedsRoute(
             onClose = {
                 toast = null
                 isFormOpen = false
-                scanViewModel.discard()
+                scanner?.discard()
             },
             toast = toast?.takeIf { it.isAddingAnother }?.let { savedPacketMessage(it) },
             onSaveAndAddAnother = {
                 toast = it
-                scanViewModel.discard()
+                scanner?.discard()
             },
             onSave = {
                 toast = it
                 isFormOpen = false
-                scanViewModel.discard()
+                scanner?.discard()
             },
-            scan = scan.result,
+            scan = scanner?.result,
             onSaveAndScanAnother = {
                 toast = it
                 isFormOpen = false
-                scanViewModel.start(context.isCameraAllowed())
+                scanner?.start()
             },
-            onScanToFill = { scanViewModel.start(context.isCameraAllowed()) }.takeIf { canScan },
-            onRetake = { scanViewModel.retake(it, context.isCameraAllowed()) },
-            onScanAgain = { scanViewModel.scanAgain(context.isCameraAllowed()) },
+            onScanToFill = { scanner?.start() ?: Unit }.takeIf { canScan },
+            onRetake = { scanner?.retake(it) },
+            onScanAgain = { scanner?.scanAgain() },
             modifier = modifier,
         )
     } else {
@@ -145,7 +138,7 @@ fun SeedsRoute(
                 onQueryChange = viewModel::updateQuery,
                 onAddPacket = { openForm(it, null) },
                 canScan = canScan,
-                onScan = { scanViewModel.start(context.isCameraAllowed()) },
+                onScan = { scanner?.start() },
                 onOpenPacket = { openPacketId = it },
                 onOpenCrop = { openCropId = it },
                 toast = renamedTo?.let { stringResource(Res.string.packet_renamed_everywhere, it) }

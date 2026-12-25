@@ -5,7 +5,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import com.gardeningapp.GardenApplication
+import com.gardeningapp.AppContainer
 import com.gardeningapp.data.GardenRepository
 import com.gardeningapp.data.currentDate
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -42,10 +42,9 @@ class HistoryViewModel(repository: GardenRepository, private val currentDate: ()
     }
 
     companion object {
-        val Factory: ViewModelProvider.Factory = viewModelFactory {
+        fun factory(container: AppContainer): ViewModelProvider.Factory = viewModelFactory {
             initializer {
-                val app = checkNotNull(this[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY])
-                HistoryViewModel((app as GardenApplication).container.repository, ::currentDate)
+                HistoryViewModel(container.repository, ::currentDate)
             }
         }
     }

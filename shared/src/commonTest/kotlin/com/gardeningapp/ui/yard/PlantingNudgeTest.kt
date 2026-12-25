@@ -3,8 +3,8 @@ package com.gardeningapp.ui.yard
 import com.gardeningapp.data.Bed
 import com.gardeningapp.data.BedArea
 import com.gardeningapp.data.BedPlacement
+import kotlin.test.Test
 import kotlin.test.assertEquals
-import org.junit.Test
 
 class PlantingNudgeTest {
     private val upright = Bed(1, "Bed", rowCount = 8, columnCount = 4, placement = BedPlacement(0, 0))

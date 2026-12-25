@@ -18,6 +18,9 @@ spotless {
         ktlint(ktlintVersion).customRuleSets(
             listOf(libs.compose.rules.ktlint.get().toString()),
         )
+            // The routes build their view models from the container. Threading it through every nested sheet would
+            // add a parameter to each screen for one value. Spotless doesn't pass this on from .editorconfig.
+            .editorConfigOverride(mapOf("compose_allowed_composition_locals" to "LocalAppContainer"))
     }
     kotlinGradle {
         target("**/*.gradle.kts")

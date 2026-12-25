@@ -1,12 +1,12 @@
 package com.gardeningapp.ui.yard
 
 import androidx.compose.ui.geometry.Rect
+import kotlin.test.Test
 import kotlin.test.assertEquals
-import org.junit.Test
 
 class ExclusionBandTest {
     @Test
-    fun `the band is centered on the planting, across the whole width`() {
+    fun `the band is centered on the planting and across the whole width`() {
         assertEquals(Rect(0f, 400f, 1000f, 600f), exclusionBand(1000f, 2000f, centerY = 500f, height = 200f))
     }
 

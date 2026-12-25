@@ -14,11 +14,11 @@ import com.gardeningapp.shared.resources.date_tomorrow
 import com.gardeningapp.shared.resources.reminder_chip_next_saturday
 import com.gardeningapp.shared.resources.reminder_chip_next_week
 import com.gardeningapp.shared.resources.reminder_chip_saturday
+import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import kotlinx.datetime.LocalDate
-import org.junit.Test
 
 class EditReminderFormTest {
     /** A Monday. */
@@ -65,7 +65,7 @@ class EditReminderFormTest {
     }
 
     @Test
-    fun `on a Friday the coming Saturday is tomorrow, so it offers the one after`() {
+    fun `on a Friday the coming Saturday is tomorrow and so it offers the one after`() {
         val friday = LocalDate(2026, 7, 10)
 
         val choices = dayChoices(friday)

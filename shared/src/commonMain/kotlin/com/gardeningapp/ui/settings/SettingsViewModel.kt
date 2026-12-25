@@ -5,13 +5,12 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import com.gardeningapp.GardenApplication
+import com.gardeningapp.AppContainer
 import com.gardeningapp.data.AnimationSettings
 import com.gardeningapp.data.GardenUndo
 import com.gardeningapp.data.ReminderRepository
 import com.gardeningapp.data.ReminderType
 import com.gardeningapp.data.currentDate
-import com.gardeningapp.notifications.NotificationPermission
 import com.gardeningapp.notifications.NotificationStore
 import com.gardeningapp.shared.resources.Res
 import com.gardeningapp.shared.resources.reminder_message_deleted
@@ -181,16 +180,14 @@ class SettingsViewModel(
     }
 
     companion object {
-        val Factory: ViewModelProvider.Factory = viewModelFactory {
+        fun factory(container: AppContainer): ViewModelProvider.Factory = viewModelFactory {
             initializer {
-                val app = checkNotNull(this[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY])
-                val garden = app as GardenApplication
                 SettingsViewModel(
-                    reminders = garden.container.reminders,
-                    store = garden.container.notificationStore,
-                    isBlocked = { NotificationPermission.isBlocked(garden) },
+                    reminders = container.reminders,
+                    store = container.notificationStore,
+                    isBlocked = { container.notificationPermissions.isBlocked() },
                     currentDate = ::currentDate,
-                    animations = garden.container.animationSettings,
+                    animations = container.animationSettings,
                 )
             }
         }

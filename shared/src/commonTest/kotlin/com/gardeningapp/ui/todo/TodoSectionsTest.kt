@@ -8,6 +8,7 @@ import com.gardeningapp.data.Sowing
 import com.gardeningapp.data.minusDays
 import com.gardeningapp.data.plusDays
 import com.gardeningapp.ui.reminders.ReminderBook
+import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -15,7 +16,6 @@ import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.Month
 import kotlinx.datetime.YearMonth
-import org.junit.Test
 
 class TodoSectionsTest {
     /** A Monday. */
@@ -67,7 +67,7 @@ class TodoSectionsTest {
     ).map { it.heading }
 
     @Test
-    fun `Today comes first, then Earlier, then what is coming`() {
+    fun `Today comes first and then Earlier and then what is coming`() {
         val headings = headings(today.minusDays(1), today, today.plusDays(2), today.plusDays(8), today.plusDays(20))
 
         val expected = listOf(
@@ -91,7 +91,7 @@ class TodoSectionsTest {
     }
 
     @Test
-    fun `later months are named, and another year by its number`() {
+    fun `later months are named and and another year by its number`() {
         val december = LocalDate(2026, 12, 28)
 
         val sections = todoSections(
@@ -116,7 +116,7 @@ class TodoSectionsTest {
     }
 
     @Test
-    fun `different actions, days and custom names stay apart`() {
+    fun `different actions and days and custom names stay apart`() {
         val lines = todoLines(
             listOf(
                 entry(1, today),
@@ -179,7 +179,7 @@ class TodoSectionsTest {
     }
 
     @Test
-    fun `only reminders of To do are listed, soonest first`() {
+    fun `only reminders of To do are listed and soonest first`() {
         val growing = planting(1, planted = today.minusDays(40))
         val book = ReminderBook(
             mapOf(

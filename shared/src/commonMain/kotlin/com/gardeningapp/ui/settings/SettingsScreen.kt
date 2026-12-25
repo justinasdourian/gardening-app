@@ -14,7 +14,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -33,6 +32,7 @@ import com.gardeningapp.shared.resources.settings_reminders_off
 import com.gardeningapp.shared.resources.settings_reminders_on
 import com.gardeningapp.shared.resources.settings_version
 import com.gardeningapp.ui.components.MessageHost
+import com.gardeningapp.ui.components.appVersion
 import com.gardeningapp.ui.components.strokeIcon
 import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.theme.Spacing
@@ -108,8 +108,7 @@ private fun MainPage(state: SettingsUiState, callbacks: SettingsCallbacks) {
         isOn = state.isHarvestBasketOn,
         onToggle = callbacks.onToggleHarvestBasket,
     )
-    val context = LocalContext.current
-    val version = context.packageManager.getPackageInfo(context.packageName, 0).versionName.orEmpty()
+    val version = appVersion()
     TextRow(
         title = stringResource(Res.string.settings_about),
         line = stringResource(Res.string.settings_version, version),

@@ -36,8 +36,8 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.gardeningapp.R
 import com.gardeningapp.shared.resources.Res
+import com.gardeningapp.shared.resources.app_name
 import com.gardeningapp.shared.resources.heirloom_wordmark
 import com.gardeningapp.shared.resources.yard_empty_action
 import com.gardeningapp.shared.resources.yard_empty_body
@@ -96,7 +96,7 @@ fun WelcomeYard(start: WelcomeStart, onAddBedClick: () -> Unit, modifier: Modifi
 /** The mark over the wordmark, which TalkBack reads as one "Heirloom". */
 @Composable
 private fun Lockup(frame: WelcomeFrame) {
-    val name = androidx.compose.ui.res.stringResource(R.string.app_name)
+    val name = stringResource(Res.string.app_name)
     Column(
         modifier = Modifier.clearAndSetSemantics { contentDescription = name },
         horizontalAlignment = Alignment.CenterHorizontally,

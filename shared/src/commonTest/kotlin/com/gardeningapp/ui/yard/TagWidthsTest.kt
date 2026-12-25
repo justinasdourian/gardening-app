@@ -2,8 +2,8 @@ package com.gardeningapp.ui.yard
 
 import com.gardeningapp.data.Bed
 import com.gardeningapp.data.BedPlacement
+import kotlin.test.Test
 import kotlin.test.assertEquals
-import org.junit.Test
 
 class TagWidthsTest {
     /** At the largest font a character is about 14 pixels wide, and the calyx and padding take 27. */
@@ -49,7 +49,7 @@ class TagWidthsTest {
     }
 
     @Test
-    fun `a neighbor to the right limits the room, leaving a gap`() {
+    fun `a neighbor to the right limits the room and leaving a gap`() {
         val beds = listOf(bed(1, "Bed B", x = 0), bed(2, "Bed C", x = 10))
 
         assertEquals(96f, widths(beds).getValue(1))

@@ -7,11 +7,11 @@ import com.gardeningapp.data.ReminderType
 import com.gardeningapp.data.Sowing
 import com.gardeningapp.data.minusDays
 import com.gardeningapp.data.plusDays
+import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlinx.datetime.LocalDate
-import org.junit.Test
 
 class ReminderRowsTest {
     private val today = LocalDate(2026, 7, 6)
@@ -39,7 +39,7 @@ class ReminderRowsTest {
         Reminder(id = id, plantingId = 1, type = type, dueDate = due)
 
     @Test
-    fun `rows run soonest first, then ones without a date, and leave out types that are off`() {
+    fun `rows run soonest first and then ones without a date and and leave out types that are off`() {
         val book = book(
             reminder(1, ReminderType.Harvest),
             reminder(2, ReminderType.Thin, today.plusDays(1)),
@@ -71,7 +71,7 @@ class ReminderRowsTest {
     }
 
     @Test
-    fun `a plan due today is next, not a question`() {
+    fun `a plan due today is next and not a question`() {
         val plan = planting(planted = today, isPlanned = true)
 
         assertIs<TrayReminder.Next>(trayReminder(plan, book(reminder(1, ReminderType.Plant)), today))

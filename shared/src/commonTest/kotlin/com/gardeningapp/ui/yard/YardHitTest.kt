@@ -3,11 +3,11 @@ package com.gardeningapp.ui.yard
 import androidx.compose.ui.geometry.Offset
 import com.gardeningapp.data.Bed
 import com.gardeningapp.data.BedPlacement
+import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import org.junit.Test
 
 class YardHitTest {
     private val upright = Bed(1, "Upright", rowCount = 8, columnCount = 4, placement = BedPlacement(0, 0))
@@ -38,7 +38,7 @@ class YardHitTest {
     }
 
     @Test
-    fun `where beds touch, the ground wins over the neighbor's frame`() {
+    fun `where beds touch and the ground wins over the neighbor's frame`() {
         val neighbor = Bed(5, "Neighbor", rowCount = 8, columnCount = 4, placement = BedPlacement(4, 0))
 
         val hit =
@@ -78,7 +78,7 @@ class YardHitTest {
     }
 
     @Test
-    fun `where two tags overlap, the edited bed's tag wins`() {
+    fun `where two tags overlap and the edited bed's tag wins`() {
         val left = Bed(6, "Left", rowCount = 4, columnCount = 2, placement = BedPlacement(0, 20))
         val right = Bed(7, "Right", rowCount = 4, columnCount = 2, placement = BedPlacement(2, 20))
         val widths = mapOf(6L to 80f, 7L to 80f)

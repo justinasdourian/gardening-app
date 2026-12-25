@@ -1,6 +1,5 @@
 package com.gardeningapp.ui.yard
 
-import android.app.Activity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -13,12 +12,9 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.core.view.WindowCompat
 import com.gardeningapp.shared.resources.Res
 import com.gardeningapp.shared.resources.done
 import com.gardeningapp.shared.resources.edit_hint
@@ -31,6 +27,7 @@ import com.gardeningapp.shared.resources.yard_planted_count
 import com.gardeningapp.shared.resources.yard_summary_separator
 import com.gardeningapp.shared.resources.yard_title
 import com.gardeningapp.ui.components.SettingsButton
+import com.gardeningapp.ui.components.SystemBarIcons
 import com.gardeningapp.ui.components.toWholeNumber
 import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.theme.Spacing
@@ -49,7 +46,7 @@ fun YardHeader(
     onSettingsClick: () -> Unit = {},
 ) {
     val isEditing = state.mode is YardMode.Editing
-    WhiteStatusBarIcons(areWhite = !isEditing)
+    SystemBarIcons(areStatusIconsWhite = !isEditing)
     if (isEditing) {
         EditHeader(onDoneClick, modifier)
     } else {
@@ -113,19 +110,6 @@ private fun EditHeader(onDoneClick: () -> Unit, modifier: Modifier = Modifier) {
             )
         }
         Button(onClick = onDoneClick) { Text(stringResource(Res.string.done)) }
-    }
-}
-
-/** The app's status bar icons are dark. This turns them white for as long as it is shown with [areWhite]. */
-@Composable
-private fun WhiteStatusBarIcons(areWhite: Boolean) {
-    val view = LocalView.current
-    DisposableEffect(view, areWhite) {
-        // Previews and other hosts that aren't an activity have no status bar to change.
-        val window = (view.context as? Activity)?.window
-        val controller = window?.let { WindowCompat.getInsetsController(it, view) }
-        controller?.isAppearanceLightStatusBars = !areWhite
-        onDispose { controller?.isAppearanceLightStatusBars = true }
     }
 }
 

@@ -9,6 +9,7 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.gardeningapp.LocalAppContainer
 import com.gardeningapp.notifications.PlantingLink
 import com.gardeningapp.ui.components.HideTabBarWhile
 import com.gardeningapp.ui.harvests.HarvestCallbacks
@@ -32,7 +33,7 @@ fun YardRoute(
     link: PlantingLink?,
     onLinkOpen: () -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: YardViewModel = viewModel(factory = YardViewModel.Factory),
+    viewModel: YardViewModel = viewModel(factory = YardViewModel.factory(LocalAppContainer.current)),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     HideTabBarWhile(onTabBarHiddenProvide) { state.isTrayOpen }

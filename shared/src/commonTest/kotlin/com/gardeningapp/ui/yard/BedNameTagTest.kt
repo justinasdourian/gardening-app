@@ -1,7 +1,7 @@
 package com.gardeningapp.ui.yard
 
+import kotlin.test.Test
 import kotlin.test.assertEquals
-import org.junit.Test
 
 class BedNameTagTest {
     /** Every character is 10 wide, so widths are easy to reason about. */

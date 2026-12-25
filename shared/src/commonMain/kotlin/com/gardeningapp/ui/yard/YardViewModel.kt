@@ -5,7 +5,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import com.gardeningapp.GardenApplication
+import com.gardeningapp.AppContainer
 import com.gardeningapp.data.AnimationSettings
 import com.gardeningapp.data.BedPlacement
 import com.gardeningapp.data.GardenRepository
@@ -355,16 +355,14 @@ class YardViewModel(
     )
 
     companion object {
-        val Factory: ViewModelProvider.Factory = viewModelFactory {
+        fun factory(container: AppContainer): ViewModelProvider.Factory = viewModelFactory {
             initializer {
-                val app = checkNotNull(this[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY])
-                val garden = app as GardenApplication
                 YardViewModel(
-                    garden.container.repository,
-                    garden.container.seeds,
-                    garden.container.reminders,
+                    container.repository,
+                    container.seeds,
+                    container.reminders,
                     ::currentDate,
-                    garden.container.animationSettings,
+                    container.animationSettings,
                 )
             }
         }

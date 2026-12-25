@@ -3,7 +3,6 @@ package com.gardeningapp.ui.yard
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.systemGestureExclusion
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -27,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import com.gardeningapp.data.Bed
 import com.gardeningapp.data.BedAreas
 import com.gardeningapp.data.Planting
+import com.gardeningapp.ui.components.excludeSystemGestures
 import com.gardeningapp.ui.theme.GardenTheme
 import kotlin.math.roundToInt
 
@@ -135,7 +135,7 @@ private fun BackGestureExclusion(box: () -> Rect, modifier: Modifier = Modifier)
                 layout(constraints.maxWidth, constraints.maxHeight) { placeable.place(0, band.top.roundToInt()) }
             }
             .testTag(GESTURE_EXCLUSION_TAG)
-            .systemGestureExclusion(),
+            .excludeSystemGestures(),
     )
 }
 

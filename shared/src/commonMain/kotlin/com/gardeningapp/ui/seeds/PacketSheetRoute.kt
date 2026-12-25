@@ -13,6 +13,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.gardeningapp.LocalAppContainer
 import com.gardeningapp.shared.resources.Res
 import com.gardeningapp.shared.resources.packet_delete_body
 import com.gardeningapp.shared.resources.packet_delete_confirm
@@ -37,7 +38,7 @@ fun PacketSheetRoute(
     isReadOnly: Boolean = false,
     viewModel: PacketSheetViewModel = viewModel(
         key = "packet-sheet-$packetId",
-        factory = PacketSheetViewModel.factory(packetId),
+        factory = PacketSheetViewModel.factory(LocalAppContainer.current, packetId),
     ),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()

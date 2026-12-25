@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.gardeningapp.LocalAppContainer
 import com.gardeningapp.ui.components.BackHandler
 import com.gardeningapp.ui.seeds.PacketSheetRoute
 
@@ -23,7 +24,7 @@ fun HistoryRoute(
     tabTaps: Int,
     onEditPacket: (packetId: Long) -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: HistoryViewModel = viewModel(factory = HistoryViewModel.Factory),
+    viewModel: HistoryViewModel = viewModel(factory = HistoryViewModel.factory(LocalAppContainer.current)),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     LifecycleResumeEffect(viewModel) {

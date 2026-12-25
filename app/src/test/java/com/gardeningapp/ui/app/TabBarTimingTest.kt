@@ -2,6 +2,7 @@ package com.gardeningapp.ui.app
 
 import androidx.activity.ComponentActivity
 import androidx.compose.material3.Text
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.SemanticsNodeInteractionCollection
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelectable
@@ -12,6 +13,7 @@ import androidx.compose.ui.test.performClick
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.test.core.app.ApplicationProvider
 import com.gardeningapp.GardenApplication
+import com.gardeningapp.LocalAppContainer
 import com.gardeningapp.data.BedPlacement
 import com.gardeningapp.ui.seeds.SeedsRoute
 import com.gardeningapp.ui.theme.GardenTheme
@@ -39,29 +41,31 @@ class TabBarTimingTest {
 
     private fun show() {
         composeRule.setContent {
-            GardenTheme {
-                GardenApp(
-                    seeds = { onTabBarHiddenProvide, requestedEditId, onRequestClear ->
-                        SeedsRoute(onTabBarHiddenProvide, requestedEditId, onRequestClear)
-                    },
-                    garden = { onTabBarHiddenProvide, onOpenTodo, onOpenSettings ->
-                        val viewModel: YardViewModel = viewModel(factory = YardViewModel.Factory)
-                        yard = viewModel
-                        YardRoute(
-                            onTabBarHiddenProvide = onTabBarHiddenProvide,
-                            onLoad = {},
-                            welcomeStart = WelcomeStart.ShowEnd,
-                            onOpenTodo = onOpenTodo,
-                            onOpenSettings = onOpenSettings,
-                            link = null,
-                            onLinkOpen = {},
-                            viewModel = viewModel,
-                        )
-                    },
-                    todo = { _, _ -> Text("Reminders") },
-                    history = { _, _ -> Text("Past crops") },
-                    settings = {},
-                )
+            CompositionLocalProvider(LocalAppContainer provides app.container) {
+                GardenTheme {
+                    GardenApp(
+                        seeds = { onTabBarHiddenProvide, requestedEditId, onRequestClear ->
+                            SeedsRoute(onTabBarHiddenProvide, requestedEditId, onRequestClear)
+                        },
+                        garden = { onTabBarHiddenProvide, onOpenTodo, onOpenSettings ->
+                            val viewModel: YardViewModel = viewModel(factory = YardViewModel.factory(app.container))
+                            yard = viewModel
+                            YardRoute(
+                                onTabBarHiddenProvide = onTabBarHiddenProvide,
+                                onLoad = {},
+                                welcomeStart = WelcomeStart.ShowEnd,
+                                onOpenTodo = onOpenTodo,
+                                onOpenSettings = onOpenSettings,
+                                link = null,
+                                onLinkOpen = {},
+                                viewModel = viewModel,
+                            )
+                        },
+                        todo = { _, _ -> Text("Reminders") },
+                        history = { _, _ -> Text("Past crops") },
+                        settings = {},
+                    )
+                }
             }
         }
     }

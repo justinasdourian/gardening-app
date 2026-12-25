@@ -5,7 +5,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import com.gardeningapp.GardenApplication
+import com.gardeningapp.AppContainer
 import com.gardeningapp.data.PacketPlantedFromException
 import com.gardeningapp.data.SeedRepository
 import kotlinx.coroutines.flow.SharingStarted
@@ -31,10 +31,9 @@ class PacketSheetViewModel(private val seeds: SeedRepository, private val packet
     }
 
     companion object {
-        fun factory(packetId: Long): ViewModelProvider.Factory = viewModelFactory {
+        fun factory(container: AppContainer, packetId: Long): ViewModelProvider.Factory = viewModelFactory {
             initializer {
-                val app = checkNotNull(this[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY])
-                PacketSheetViewModel((app as GardenApplication).container.seeds, packetId)
+                PacketSheetViewModel(container.seeds, packetId)
             }
         }
     }

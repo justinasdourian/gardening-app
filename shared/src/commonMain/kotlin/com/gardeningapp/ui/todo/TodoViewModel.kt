@@ -5,7 +5,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import com.gardeningapp.GardenApplication
+import com.gardeningapp.AppContainer
 import com.gardeningapp.data.AnimationSettings
 import com.gardeningapp.data.GardenRepository
 import com.gardeningapp.data.ReminderRepository
@@ -210,17 +210,15 @@ class TodoViewModel(
     )
 
     companion object {
-        val Factory: ViewModelProvider.Factory = viewModelFactory {
+        fun factory(container: AppContainer): ViewModelProvider.Factory = viewModelFactory {
             initializer {
-                val app = checkNotNull(this[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY])
-                val garden = app as GardenApplication
                 TodoViewModel(
-                    repository = garden.container.repository,
-                    seeds = garden.container.seeds,
-                    reminderRepository = garden.container.reminders,
+                    repository = container.repository,
+                    seeds = container.seeds,
+                    reminderRepository = container.reminders,
                     currentDate = ::currentDate,
                     firstDayOfWeek = firstDayOfWeek(),
-                    animationSettings = garden.container.animationSettings,
+                    animationSettings = container.animationSettings,
                 )
             }
         }

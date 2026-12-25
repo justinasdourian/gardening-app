@@ -5,11 +5,11 @@ import androidx.compose.ui.unit.IntSize
 import com.gardeningapp.data.Bed
 import com.gardeningapp.data.BedArea
 import com.gardeningapp.data.BedPlacement
+import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import org.junit.Test
 
 class AreaDragSessionTest {
     private val bed = Bed(1, "Bed", rowCount = 8, columnCount = 4, placement = BedPlacement(0, 0))

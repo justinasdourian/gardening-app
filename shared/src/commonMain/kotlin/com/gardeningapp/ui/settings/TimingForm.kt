@@ -5,6 +5,7 @@ import com.gardeningapp.data.ReminderSettings
 import com.gardeningapp.data.ReminderType
 import com.gardeningapp.data.SavedReminder
 import com.gardeningapp.data.UsualReminder
+import com.gardeningapp.data.takeCodePoints
 
 private const val DEFAULT_EVERY_DAYS = 14
 
@@ -35,8 +36,7 @@ data class TimingForm(
 
     fun withTitle(title: String): TimingForm {
         val max = ReminderRepository.MAX_TITLE_LENGTH
-        val isShort = title.codePointCount(0, title.length) <= max
-        return copy(title = if (isShort) title else title.substring(0, title.offsetByCodePoints(0, max)))
+        return copy(title = title.takeCodePoints(max))
     }
 
     val savedEveryDays: Int? get() = everyDays.takeIf { isRepeating && canRepeat }

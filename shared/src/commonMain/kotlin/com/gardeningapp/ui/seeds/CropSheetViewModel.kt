@@ -5,7 +5,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import com.gardeningapp.GardenApplication
+import com.gardeningapp.AppContainer
 import com.gardeningapp.data.CropNameTakenException
 import com.gardeningapp.data.CropRepository
 import kotlinx.coroutines.flow.SharingStarted
@@ -35,10 +35,9 @@ class CropSheetViewModel(private val crops: CropRepository, private val cropId: 
     }
 
     companion object {
-        fun factory(cropId: Long): ViewModelProvider.Factory = viewModelFactory {
+        fun factory(container: AppContainer, cropId: Long): ViewModelProvider.Factory = viewModelFactory {
             initializer {
-                val app = checkNotNull(this[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY])
-                CropSheetViewModel((app as GardenApplication).container.repository.crops, cropId)
+                CropSheetViewModel(container.repository.crops, cropId)
             }
         }
     }

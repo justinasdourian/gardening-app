@@ -2,6 +2,7 @@ package com.gardeningapp.ui.scan
 
 import android.graphics.Bitmap
 import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -67,7 +68,7 @@ class ScanScreenTest {
     @Test
     fun `on the back the front photo can be retaken`() {
         val photo = Bitmap.createBitmap(48, 66, Bitmap.Config.ARGB_8888)
-        show(ScanStep.Capturing(PacketSide.Back), ScanThumbnails(front = photo))
+        show(ScanStep.Capturing(PacketSide.Back), ScanThumbnails(front = photo.asImageBitmap()))
 
         composeRule.onNodeWithText("Back of the packet").assertIsDisplayed()
         composeRule.onNodeWithContentDescription("Retake front photo").performClick()
@@ -78,7 +79,7 @@ class ScanScreenTest {
     @Test
     fun `while reading, both photos are shown`() {
         val photo = Bitmap.createBitmap(48, 66, Bitmap.Config.ARGB_8888)
-        show(ScanStep.Reading, ScanThumbnails(front = photo, back = photo))
+        show(ScanStep.Reading, ScanThumbnails(front = photo.asImageBitmap(), back = photo.asImageBitmap()))
 
         composeRule.onNodeWithContentDescription("Retake front photo").assertIsDisplayed()
         composeRule.onNodeWithContentDescription("Retake back photo").assertIsDisplayed()

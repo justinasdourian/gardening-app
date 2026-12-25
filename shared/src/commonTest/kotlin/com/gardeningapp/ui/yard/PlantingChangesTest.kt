@@ -2,9 +2,9 @@ package com.gardeningapp.ui.yard
 
 import com.gardeningapp.data.Planting
 import com.gardeningapp.data.plusDays
+import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
-import org.junit.Test
 
 class PlantingChangesTest {
     private val today = YardPreviewData.today

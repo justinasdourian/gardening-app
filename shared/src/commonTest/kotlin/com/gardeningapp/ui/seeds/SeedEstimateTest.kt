@@ -1,9 +1,9 @@
 package com.gardeningapp.ui.seeds
 
 import com.gardeningapp.data.SeedAmount
+import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
-import org.junit.Test
 
 class SeedEstimateTest {
     @Test
@@ -12,7 +12,7 @@ class SeedEstimateTest {
     }
 
     @Test
-    fun `some is half and low is a fifth, rounded to the nearest 5 from 20`() {
+    fun `some is half and low is a fifth and rounded to the nearest 5 from 20`() {
         assertEquals(SeedEstimate.About(15), seedEstimate(SeedAmount.Some, 30))
         assertEquals(SeedEstimate.About(10), seedEstimate(SeedAmount.Low, 50))
         assertEquals(SeedEstimate.About(25), seedEstimate(SeedAmount.Some, 49))

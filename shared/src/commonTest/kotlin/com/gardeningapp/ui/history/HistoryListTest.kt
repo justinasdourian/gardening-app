@@ -5,10 +5,10 @@ import com.gardeningapp.data.HistoryEntry
 import com.gardeningapp.data.Planting
 import com.gardeningapp.data.Sowing
 import com.gardeningapp.data.minusDays
+import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlinx.datetime.LocalDate
-import org.junit.Test
 
 class HistoryListTest {
     private val today = LocalDate(2027, 10, 4)
@@ -48,7 +48,7 @@ class HistoryListTest {
     private fun matches(query: String) = historyYears(entries, query, today).flatMap { it.items }.map { it.plantingId }
 
     @Test
-    fun `search matches part of a crop or variety, whatever the case and spacing`() {
+    fun `search matches part of a crop or variety and whatever the case and spacing`() {
         assertEquals(listOf(3L), matches("toma"))
         assertEquals(listOf(3L), matches("  cherokee   PURPLE "))
         assertEquals(listOf(2L), matches("snap  peas"))
@@ -62,7 +62,7 @@ class HistoryListTest {
     }
 
     @Test
-    fun `plantings sit under the year they went in, in the order given`() {
+    fun `plantings sit under the year they went in and in the order given`() {
         val years = historyYears(entries, "", today)
 
         assertEquals(listOf(2027, 2026), years.map { it.year })
@@ -70,7 +70,7 @@ class HistoryListTest {
     }
 
     @Test
-    fun `days in the ground run to the removal date, or to today while growing`() {
+    fun `days in the ground run to the removal date and or to today while growing`() {
         val planted = today.minusDays(30)
         val growing = entry(1, "Kale", planted = planted)
         val cleared = entry(2, "Bean", planted = planted, removed = today.minusDays(5))

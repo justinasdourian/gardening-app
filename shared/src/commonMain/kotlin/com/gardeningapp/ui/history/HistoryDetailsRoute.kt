@@ -12,6 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.gardeningapp.LocalAppContainer
 import com.gardeningapp.shared.resources.Res
 import com.gardeningapp.shared.resources.rename_crop_taken
 import com.gardeningapp.shared.resources.rename_name_title
@@ -38,7 +39,7 @@ fun HistoryDetailsRoute(
     modifier: Modifier = Modifier,
     viewModel: HistoryDetailsViewModel = viewModel(
         key = "history-details-$plantingId",
-        factory = HistoryDetailsViewModel.factory(plantingId),
+        factory = HistoryDetailsViewModel.factory(LocalAppContainer.current, plantingId),
     ),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()

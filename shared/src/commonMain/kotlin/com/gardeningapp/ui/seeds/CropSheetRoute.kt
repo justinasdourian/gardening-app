@@ -10,6 +10,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.gardeningapp.LocalAppContainer
 import com.gardeningapp.shared.resources.Res
 import com.gardeningapp.shared.resources.rename_crop_taken
 import com.gardeningapp.shared.resources.rename_name_title
@@ -30,7 +31,7 @@ fun CropSheetRoute(
     modifier: Modifier = Modifier,
     viewModel: CropSheetViewModel = viewModel(
         key = "crop-sheet-$cropId",
-        factory = CropSheetViewModel.factory(cropId),
+        factory = CropSheetViewModel.factory(LocalAppContainer.current, cropId),
     ),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
