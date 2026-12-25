@@ -53,6 +53,17 @@ jobs:
           xcodegen generate --spec iosApp/project.yml
       - name: Run the UI test
         run: bash scripts/test-ios.sh "${{ matrix.device }}" "${{ matrix.ios }}"
+      - name: "Once: a release build has no sample camera"
+        if: always() && matrix.shared-tests
+        run: |
+          xcodebuild build -quiet -project iosApp/iosApp.xcodeproj -scheme Heirloom -configuration Release \
+              -destination "generic/platform=iOS Simulator" -derivedDataPath iosApp/build/release
+          products=Build/Products
+          grep -rq SampleCamera "iosApp/build/derived/$products/Debug-iphonesimulator/Heirloom.app"
+          if grep -rq SampleCamera "iosApp/build/release/$products/Release-iphonesimulator/Heirloom.app"; then
+              echo "::error::The release app has the sample camera"; exit 1
+          fi
+          echo "::notice::The release app has no sample camera"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
