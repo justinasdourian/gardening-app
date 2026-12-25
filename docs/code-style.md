@@ -59,17 +59,14 @@ One name per concept, used the same way from the database to the UI. A new conce
 ## Structure
 
 - `data/` holds Room entities, DAOs, the database and the repositories. The UI uses only repositories, `Models.kt` and pure helpers, never entities or DAOs.
-- `shared/` is code for both phones ([iOS](decisions/ios.md)): `data/`, the reminder rules, the packet parser, every screen but scanning, and all text, fonts and drawings. `commonMain` is plain Kotlin, and `androidMain` and `iosMain` hold what differs. `AppContainer` holds what each phone's app hands the screens.
-- `app/` is the Android shell: the manifest, `MainActivity`, `GardenApplication`, the splash, alarms, notifications and scanning (`ui/scan/` and `data/scan/`).
-- `iosApp/` is the iPhone shell: a little Swift, its `Info.plist`, `project.yml` for XcodeGen and the simulator test.
-- In `shared/`'s `ui/`, `app/` holds the app shell: the tab bar and which tab is showing.
+- `shared/` is both phones' code ([iOS](decisions/ios.md)): data, rules, screens but scanning, text, fonts and drawings.
+- `app/` is the Android shell, with the splash, alarms, notifications and scanning. `iosApp/` is the iPhone's.
+- In `shared/`, `ui/app/` is the app shell, `ui/components/` what features share and `ui/theme/` colors and type.
 - `ui/<feature>/` has one package per feature. Each feature has:
   - `<Feature>Route`, the only composable that touches the view model.
   - `<Feature>Screen`, which is stateless and takes state and callbacks.
   - `<Feature>ViewModel`.
   - `<Feature>UiState`, the state classes the screen renders.
-- `ui/components/` holds composables used by several features, and `ui/theme/` the colors, type, spacing and shapes.
-- Screen tests are in `shared/`: `commonTest` for plain logic, `androidHostTest` for the rest. Tests that need the Android app, such as scanning and the splash, stay in `app/`.
 - One public class or composable per file, with the file named after it. Private helpers live in the file of their only user.
 - Soft limits are 300 lines per file and 40 lines per function. Past either, split first. Keep it whole only if splitting hurts readability, and say why in the PR.
 
