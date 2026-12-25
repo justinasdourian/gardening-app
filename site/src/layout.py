@@ -1,0 +1,130 @@
+"""The parts every page shares: the document head, header, footer, images and small components."""
+
+import re
+import struct
+
+from words import RELEASE_URL
+
+# Menu order. The labels come from copy.md, in the same order.
+MENU_PATHS = ["/garden-map/", "/seeds/", "/reminders/", "/harvests/", "/ai-assistance/", "/help/"]
+FOOTER_PATHS = [MENU_PATHS[:5], ["/help/", "/about/", "/privacy/"]]
+
+
+class Site:
+    def __init__(self, words, static):
+        self.words = words
+        self.static = static
+        self.origin = f"https://{words.domain}"
+
+    def img(self, name, alt="", cls="", lazy=True):
+        width, height = _size(self.static / "assets" / name)
+        cls_attr = f' class="{cls}"' if cls else ""
+        loading = ' loading="lazy"' if lazy else ""
+        return f'<img src="/assets/{name}" alt="{alt}" width="{width}" height="{height}"{cls_attr}{loading}>'
+
+    def cta(self, cls="btn full"):
+        return f'<a class="{cls}" href="{RELEASE_URL}">{self.words.html("cta")}</a>'
+
+    def page(self, path, title, description, body, head_extra=""):
+        url = self.origin + path
+        meta = f'<meta name="description" content="{description}">' if description else ""
+        if path == "/404.html":
+            meta += '\n<meta name="robots" content="noindex">'
+        else:
+            meta += f"""
+<link rel="canonical" href="{url}">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{title}">
+<meta property="og:description" content="{description}">
+<meta property="og:url" content="{url}">
+<meta property="og:image" content="{self.origin}/assets/garden.webp">"""
+        return _EMPTY.sub("", f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title}</title>
+{meta}
+<link rel="icon" href="/assets/mark-clean.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/site.css">{head_extra}
+</head>
+<body>
+{self._header(path)}
+{body}
+{self._footer()}
+</body>
+</html>
+""")
+
+    def _header(self, path):
+        labels = [label.strip() for label in self.words.raw("nav").split(" / ")]
+        if len(labels) != len(MENU_PATHS):
+            raise SystemExit(f"copy.md 'nav' needs {len(MENU_PATHS)} labels")
+        items = "".join(
+            f'<a href="{href}"{_current(href, path)}>{label}</a>' for label, href in zip(labels, MENU_PATHS)
+        )
+        return f"""<header class="w hd">
+<a class="home" href="/" aria-label="{self.words.plain("nav.logo.label")}">{self.img("mark-clean.svg", cls="mark", lazy=False)}{self.img("logo-stack.svg", cls="logo", lazy=False)}</a>
+<nav class="nav" aria-label="Main">{items}</nav>
+<a class="btn small" href="{RELEASE_URL}">{self.words.html("nav.button")}</a>
+</header>"""
+
+    def _footer(self):
+        columns = [part.split(", ") for part in self.words.raw("footer.links").split(" / ")]
+        if [len(c) for c in columns] != [len(c) for c in FOOTER_PATHS]:
+            raise SystemExit("copy.md 'footer.links' doesn't match the footer's pages")
+        links = "".join(
+            '<div class="col">' + "".join(f'<a href="{h}">{t}</a>' for t, h in zip(labels, paths)) + "</div>"
+            for labels, paths in zip(columns, FOOTER_PATHS)
+        )
+        return f"""<footer>
+<div class="w sprouts">{self.img("sprouts.svg")}</div>
+<div class="soil" aria-hidden="true"></div>
+<div class="w foot"><p>{self.words.html("footer.definition")}</p>{links}</div>
+</footer>"""
+
+
+def questions(pairs):
+    """pairs are (question, answer html, element id or None)."""
+    out = []
+    for question, answer, anchor in pairs:
+        anchor_attr = f' id="{anchor}"' if anchor else ""
+        if not question:
+            continue
+        out.append(f'<div class="qa"{anchor_attr}><h3>{question}</h3>{answer}</div>')
+    return "".join(out)
+
+
+# Elements that copy.md left without text.
+_EMPTY = re.compile(r'<(h1|h2|h3|p|li)(?: [^>]*)?></\1>\n?|<a class="more" [^>]*></a>')
+
+ARROW = (
+    '<svg width="36" height="26" viewBox="0 0 56 40" fill="none" stroke="currentColor" stroke-width="6" '
+    'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h46M34 5l16 15-16 15"/></svg>'
+)
+
+
+def next_link(label, href):
+    if not label:
+        return ""
+    return f'<div class="w"><a class="next" href="{href}"><span>{label}</span>{ARROW}</a></div>'
+
+
+def _current(href, path):
+    return ' aria-current="page"' if href == path else ""
+
+
+def _size(path):
+    """Pixel size of an SVG or WebP, so the page doesn't jump while images load."""
+    data = path.read_bytes()
+    if path.suffix == ".svg":
+        box = re.search(rb'viewBox="[-\d.]+ [-\d.]+ ([\d.]+) ([\d.]+)"', data)
+        return round(float(box[1])), round(float(box[2]))
+    chunk = data[12:16]
+    if chunk == b"VP8 ":
+        width, height = struct.unpack("<HH", data[26:30])
+        return width & 0x3FFF, height & 0x3FFF
+    if chunk == b"VP8L":
+        bits = int.from_bytes(data[21:25], "little")
+        return (bits & 0x3FFF) + 1, ((bits >> 14) & 0x3FFF) + 1
+    return int.from_bytes(data[24:27], "little") + 1, int.from_bytes(data[27:30], "little") + 1

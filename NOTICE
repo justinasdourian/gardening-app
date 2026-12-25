@@ -8,7 +8,7 @@ are not licensed for use as a name, logo or branding for other apps.
 Third-party material
 --------------------
 
-Gabarito font (app/src/main/res/font/gabarito_*.ttf)
+Gabarito font (app/src/main/res/font/gabarito_*.ttf, site/static/fonts/)
   Copyright 2023 The Gabarito Project Authors (https://github.com/naipefoundry/gabarito)
   Licensed under the SIL Open Font License, Version 1.1.
   Full text: app/src/main/assets/licenses/Gabarito-OFL.txt
