@@ -1,33 +1,106 @@
 package com.gardeningapp
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.window.ComposeUIViewController
 import com.gardeningapp.data.applicationSupportFolder
+import com.gardeningapp.data.currentDateTime
 import com.gardeningapp.data.openDevicePreferences
 import com.gardeningapp.data.openGardenDatabase
 import com.gardeningapp.data.openPreferences
+import com.gardeningapp.notifications.AppleNotifications
 import com.gardeningapp.notifications.IosNotificationPermissions
+import com.gardeningapp.notifications.IosReminderNotifications
+import com.gardeningapp.notifications.NotificationResponder
+import com.gardeningapp.notifications.PlantingLink
 import com.gardeningapp.ui.app.HeirloomApp
 import com.gardeningapp.ui.components.CropDrawings
 import com.gardeningapp.ui.yard.WelcomeStart
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
+import platform.UIKit.UIApplication
+import platform.UIKit.UIBackgroundTaskInvalid
 import platform.UIKit.UIViewController
 
-// Scanning comes in PR 8, so there is no scanner yet.
-private val container by lazy {
-    val folder = applicationSupportFolder()
-    // Read before the first screen needs them.
-    MainScope().launch(Dispatchers.Default) { CropDrawings.get() }
-    AppContainer(
-        database = openGardenDatabase(folder),
-        preferences = openPreferences(folder),
-        devicePreferences = openDevicePreferences(folder),
-        notificationPermissions = IosNotificationPermissions(),
-    )
+/**
+ * The one set of everything the screens and the notification buttons share, since the database must only be opened
+ * once. The Swift shell calls in through the functions below.
+ */
+private object IosApp {
+    /** A planting a notification asked for, until the map opens it. */
+    var link by mutableStateOf<PlantingLink?>(null)
+
+    var debugDelaySeconds = 0
+
+    private val phone by lazy { AppleNotifications(debugDelaySeconds) }
+
+    // Scanning comes in PR 8, so there is no scanner yet.
+    val container: AppContainer by lazy {
+        val folder = applicationSupportFolder()
+        // Read before the first screen needs them.
+        MainScope().launch(Dispatchers.IO) { CropDrawings.get() }
+        AppContainer(
+            database = openGardenDatabase(folder),
+            preferences = openPreferences(folder),
+            devicePreferences = openDevicePreferences(folder),
+            notificationPermissions = IosNotificationPermissions(phone) { notifications.sync() },
+        )
+    }
+
+    val notifications: IosReminderNotifications by lazy {
+        IosReminderNotifications(phone, { container }, ::currentDateTime, ::keepAwake)
+    }
+
+    // The center only holds its delegate weakly.
+    val responder by lazy { NotificationResponder(notifications) { link = it } }
+
+    private var isWatching = false
+
+    /** Keeps notifications in step while the app has a screen. */
+    fun watch() {
+        if (isWatching) return
+        isWatching = true
+        MainScope().launch { notifications.keepInSync() }
+    }
+
+    private fun keepAwake(): () -> Unit {
+        val application = UIApplication.sharedApplication
+        var task = UIBackgroundTaskInvalid
+        val end = {
+            if (task != UIBackgroundTaskInvalid) application.endBackgroundTask(task)
+            task = UIBackgroundTaskInvalid
+        }
+        task = application.beginBackgroundTaskWithName("reminders", end)
+        return end
+    }
+}
+
+/**
+ * Sets up the notification buttons. The app must call it before it finishes launching. [debugDelaySeconds] is zero
+ * outside tests, and above that shows scheduled notifications that soon.
+ */
+fun startNotifications(debugDelaySeconds: Int) {
+    IosApp.debugDelaySeconds = debugDelaySeconds
+    IosApp.responder.register()
 }
 
 /** The app, for the Swift shell to show. */
-fun gardenViewController(): UIViewController = ComposeUIViewController {
-    HeirloomApp(container, welcomeStart = WelcomeStart.Play)
+fun gardenViewController(): UIViewController {
+    IosApp.watch()
+    return ComposeUIViewController {
+        HeirloomApp(
+            container = IosApp.container,
+            welcomeStart = WelcomeStart.Play,
+            link = IosApp.link,
+            onLinkOpen = { IosApp.link = null },
+        )
+    }
+}
+
+/** The app came to the front, when the permission or the clock may have changed. */
+fun appDidBecomeActive() {
+    MainScope().launch { IosApp.notifications.onFront() }
 }

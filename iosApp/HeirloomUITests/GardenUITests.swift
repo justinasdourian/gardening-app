@@ -3,6 +3,8 @@ import XCTest
 /// Opens the empty garden, plants something, moves around the app and finds the planting after a restart.
 final class GardenUITests: XCTestCase {
     private let app = XCUIApplication()
+    /// The home screen, which shows notifications and Apple's permission question.
+    private let phone = XCUIApplication(bundleIdentifier: "com.apple.springboard")
 
     override func setUp() {
         continueAfterFailure = false
@@ -26,7 +28,8 @@ final class GardenUITests: XCTestCase {
         let bed = element("Zoom to Bed 1")
         saveScreenshot("02-bed")
 
-        addPlanting()
+        addPlanting(crop: "Tomato")
+        turnOnNotifications()
         saveScreenshot("05-planted")
 
         checkMapGestures(bed)
@@ -39,8 +42,94 @@ final class GardenUITests: XCTestCase {
         saveScreenshot("12-restarted")
     }
 
+    /// With the app closed: a planned planting's notification, Mark planted, Undo and a tap that opens it.
+    /// Runs after testFirstPlanting, which adds the bed and allows notifications.
+    func testReminderNotifications() {
+        // The debug app shows what it schedules this soon, instead of at 10 AM.
+        app.launchEnvironment["NOTIFY_AFTER_SECONDS"] = "8"
+        app.launch()
+        element("Zoom to Bed 1")
+        addPlanting(crop: "Basil", isTomorrow: true)
+        // Time to schedule it.
+        Thread.sleep(forTimeInterval: 2)
+        app.terminate()
+
+        pressAndHold(notification(containing: "Basil"))
+        saveScreenshot("13-buttons")
+        tapOnPhone("Mark planted")
+
+        openNotificationCenter()
+        let result = notification(containing: "Planted.")
+        saveScreenshot("14-marked")
+        pressAndHold(result)
+        tapOnPhone("Undo")
+
+        // Undo brings the reminder back quietly, to Notification Center.
+        let back = notification(containing: "Planned for")
+        saveScreenshot("15-undone")
+        app.terminate()
+        back.tap()
+        XCTAssertTrue(app.wait(for: .runningForeground, timeout: 30), "The tap didn't open the app")
+        element(containing: "Basil")
+        element(containing: "Planned")
+        saveScreenshot("16-opened")
+    }
+
+    private func turnOnNotifications() {
+        element("Turn on").tap()
+        tapOnPhone("Allow")
+    }
+
+    private func tapOnPhone(_ label: String) {
+        let button = phone.buttons[label]
+        XCTAssertTrue(button.waitForExistence(timeout: 30), "The phone never offered \(label)")
+        button.tap()
+    }
+
+    private func notification(containing text: String) -> XCUIElement {
+        let found = phone.descendants(matching: .any)
+            .matching(NSPredicate(format: "label CONTAINS %@", text))
+            .firstMatch
+        XCTAssertTrue(found.waitForExistence(timeout: 60), "No notification says \(text)")
+        return found
+    }
+
+    private func pressAndHold(_ notification: XCUIElement) {
+        notification.press(forDuration: 1.5)
+    }
+
+    private func openNotificationCenter() {
+        let top = phone.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.001))
+        top.press(forDuration: 0.1, thenDragTo: phone.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.8)))
+    }
+
+    /// Picks tomorrow in the form's date field.
+    private func pickTomorrow() {
+        let format = DateFormatter()
+        format.locale = Locale(identifier: "en_US")
+        // As the field shows today.
+        format.dateFormat = "MMM d, yyyy"
+        let today = format.string(from: Date())
+        let field = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label CONTAINS %@ OR value CONTAINS %@", today, today))
+            .firstMatch
+        scrolled(to: field, "the planting date").tap()
+        let tomorrow = Calendar.current.date(byAdding: .day, value: 1, to: Date()) ?? Date()
+        // As the calendar names a day.
+        format.dateFormat = "MMMM d, yyyy"
+        let day = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label CONTAINS %@", format.string(from: tomorrow)))
+            .firstMatch
+        if !day.waitForExistence(timeout: 5) {
+            element("Change to next month").tap()
+        }
+        XCTAssertTrue(day.waitForExistence(timeout: 10), "The calendar has no tomorrow")
+        day.tap()
+        element("OK").tap()
+    }
+
     /// A tap on open ground plants there when zoomed in, and zooms to the bed when not.
-    private func addPlanting() {
+    private func addPlanting(crop: String, isTomorrow: Bool = false) {
         let next = app.buttons["Next"]
         element("Open ground").tap()
         if !next.waitForExistence(timeout: 3) {
@@ -48,23 +137,25 @@ final class GardenUITests: XCTestCase {
         }
         element("Next").tap()
         element(containing: "e.g. Tomato").tap()
-        app.typeText("Tomato")
+        app.typeText(crop)
         // A new simulator's keyboard first explains swipe typing over itself.
         let tip = app.buttons["Continue"]
         if tip.waitForExistence(timeout: 3) {
             tip.tap()
         }
         saveScreenshot("03-form")
+        if isTomorrow {
+            pickTomorrow()
+        }
 
-        scrolled(to: "Planted").tap()
+        scrolled(to: app.buttons["Planted"], "Planted").tap()
         saveScreenshot("04-filled")
-        scrolled(to: "Save").tap()
+        scrolled(to: app.buttons["Save"], "Save").tap()
         XCTAssertTrue(app.buttons["Save"].waitForNonExistence(timeout: 10), "The form didn't close")
     }
 
-    /// The form's button, once the form is scrolled far enough to show it above the keyboard.
-    private func scrolled(to label: String) -> XCUIElement {
-        let button = app.buttons[label]
+    /// Part of the form, once it is scrolled far enough to show it above the keyboard.
+    private func scrolled(to button: XCUIElement, _ name: String) -> XCUIElement {
         let keyboard = app.keyboards.firstMatch
         for _ in 0..<5 {
             if button.waitForExistence(timeout: 2), !keyboard.exists || button.frame.maxY <= keyboard.frame.minY {
@@ -75,7 +166,7 @@ final class GardenUITests: XCTestCase {
                 forDuration: 0.05, thenDragTo: screenPoint(0.5, 0.25), withVelocity: .slow, thenHoldForDuration: 0.5
             )
         }
-        XCTFail("The form never showed \(label) above the keyboard")
+        XCTFail("The form never showed \(name) above the keyboard")
         return button
     }
 

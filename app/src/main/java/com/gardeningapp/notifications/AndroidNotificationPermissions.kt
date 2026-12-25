@@ -10,9 +10,9 @@ import androidx.compose.ui.platform.LocalContext
 
 /** [NotificationPermission] as the shared screens ask for it. */
 class AndroidNotificationPermissions(private val context: Context) : NotificationPermissions {
-    override fun canAsk(): Boolean = NotificationPermission.canAsk(context)
+    override suspend fun canAsk(): Boolean = NotificationPermission.canAsk(context)
 
-    override fun isBlocked(): Boolean = NotificationPermission.isBlocked(context)
+    override suspend fun isBlocked(): Boolean = NotificationPermission.isBlocked(context)
 
     @Composable
     override fun rememberRequest(onAnswer: () -> Unit): () -> Unit {
@@ -25,7 +25,7 @@ class AndroidNotificationPermissions(private val context: Context) : Notificatio
     }
 
     @Composable
-    override fun rememberOpenSettings(): () -> Unit {
+    override fun rememberOpenSettings(onReturn: () -> Unit): () -> Unit {
         // The screen's own context, so the settings page opens in the app's task.
         val screen = LocalContext.current
         return { screen.startActivity(NotificationPermission.settingsIntent(screen)) }

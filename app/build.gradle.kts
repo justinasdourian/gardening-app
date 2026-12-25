@@ -70,7 +70,7 @@ android {
         compose = true
     }
 
-    // The shared module's test helpers. PR 6 moves the screen tests that use them and removes this.
+    // The shared module's test helpers, for the tests still here.
     sourceSets.getByName("test").kotlin.directories.addAll(
         listOf("../shared/src/testHelpers/common/kotlin", "../shared/src/testHelpers/android/kotlin"),
     )

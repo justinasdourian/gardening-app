@@ -2,6 +2,13 @@
 
 The iPhone version, and the code it shares with Android. Newest first. Other areas: [decisions index](README.md).
 
+## 2026-12-25: Notifications on the iPhone
+
+- **The iPhone's schedule is Android's rules run forward** (`NotificationPlan.upcoming`): ask for the next alarm, add what a run then would post, and repeat up to 60. Rejected: a second set of date rules, which would drift.
+- **Days that have shown are counted at the next sync** (`AheadSchedule`), from the time the first scheduled one was due, since iOS shows them without running the app. One still in Notification Center is never scheduled again, which covers flying west before the app is opened.
+- **A UIKit app delegate and scene delegate** replace the SwiftUI app, so that the buttons are set up before launch finishes and can run with no screen. Rejected: a SwiftUI app with an adaptor, which keeps two lifecycles for one window.
+- **The buttons' handler is Kotlin,** behind `PhoneNotifications` where it touches Apple's notification center, which crashes in Kotlin's test runner.
+
 ## 2026-12-24: One shared app for Android and iPhone
 
 Justin asked for an iPhone version with every Android feature. Nobody in the household has an iPhone, so it is built and checked on a simulator for now. This replaces the 2026-12-05 decision to stay Android only. Details are in the [tech spec](../in-progress/ios/tech-spec.md).

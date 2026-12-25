@@ -2,7 +2,7 @@
 
 Status: Approved, in progress · Owner: Justin · Last updated: 2026-12-24 · [Review doc](https://claude.ai/artifact/6o25eZHjWBiLbeoqm4S1NN)
 
-The iPhone app can share nearly all of its code with the Android app, so each later feature is built once for both. It takes nine build PRs, and GitHub's Macs can build it and run it on a simulated iPhone for free. That gets us an app checked on a simulator. It won't be ready for the App Store until someone tries it on a real iPhone.
+The iPhone app can share nearly all of its code with the Android app, so each later feature is built once for both. It takes eleven build PRs, and GitHub's Macs can build it and run it on a simulated iPhone for free. That gets us an app checked on a simulator. It won't be ready for the App Store until someone tries it on a real iPhone.
 
 This covers everything in 1.4.0, the 439 crop drawings and the harvest basket. The first build PR proved the setup. The app itself hasn't moved yet.
 
@@ -130,7 +130,7 @@ The move is a bigger risk to people already using the Android app than to anyone
 
 ## Build plan
 
-PR 1 worked, and the rest is split into eight PRs. The two merges to `main` come once the whole app has moved, and once the iPhone version is finished. That is an exception to our usual one merge per feature, because a branch that moves every file goes stale quickly.
+PR 1 worked, and the rest is split into ten PRs. The two merges to `main` come once the whole app has moved, and once the iPhone version is finished. That is an exception to our usual one merge per feature, because a branch that moves every file goes stale quickly.
 
 | PR | What it does |
 | --- | --- |
@@ -142,15 +142,17 @@ PR 1 worked, and the rest is split into eight PRs. The two merges to `main` come
 | 6. Screens | Every screen except scanning moves, and the iPhone app opens to a working garden |
 | **First merge to `main`** | Android looks and works as it does now |
 | 7. iPhone notifications | Scheduling, the buttons and Undo |
-| 8. Scanning, launch and icon | The camera, Apple Vision, launch screen, app icon and backup |
-| 9. Check and polish | The scripted tour, fixes from it, README, release notes and docs |
+| 8a. Scanning | The camera and Apple Vision |
+| 8b. Launch and icon | The launch screen, the calyx pop, the app icon and the status bar |
+| 9a. Tour and fixes | The scripted tour, designer sign-off and the fixes from both |
+| 9b. Docs | README, release notes, docs, and the iPhone check on every later PR |
 | **Second merge to `main`** | The iPhone version is finished |
 
 - **During PRs 2 to 6,** no other app feature can be in progress. Small fixes to `main` are fine, and each PR starts by bringing them in.
 - **After PR 6:** an Android phone check, including an update from 1.4.1 that keeps the garden. Then Justin's OK for the first merge.
-- **After PR 9:** designer sign-off from the screenshots and video, Justin's own hands-on time, then his OK for the second merge.
-- **From the designer:** the app icon in the light, dark and tinted versions iPhones use, before PR 8.
-- **From the copywriter:** a pass on the README and release notes in PR 9.
+- **After PR 9b:** an Android phone check of reminders and scanning, Justin's own hands-on time, then his OK for the second merge.
+- **From the designer:** the app icon in the light, dark and tinted versions iPhones use, before PR 8b.
+- **From the copywriter:** a pass on the README and release notes before PR 9b.
 
 ## Tests
 

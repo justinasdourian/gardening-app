@@ -1,21 +1,40 @@
 import Shared
-import SwiftUI
+import UIKit
 
-// The shared framework has names such as Scene of its own.
+// A UIKit shell, so that the notification buttons are set up before launch finishes and work with no screen.
 @main
-struct HeirloomApp: SwiftUI.App {
-    var body: some SwiftUI.Scene {
-        WindowGroup {
-            SharedApp().ignoresSafeArea()
-        }
+final class AppDelegate: UIResponder, UIApplicationDelegate {
+    func application(
+        _ application: UIApplication,
+        didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
+    ) -> Bool {
+        var delay: Int32 = 0
+        #if DEBUG
+        // Lets the UI test see a notification without waiting for 10 AM.
+        delay = ProcessInfo.processInfo.environment["NOTIFY_AFTER_SECONDS"].flatMap(Int32.init) ?? 0
+        #endif
+        GardenViewControllerKt.startNotifications(debugDelaySeconds: delay)
+        return true
     }
 }
 
-/// The shared Compose app inside SwiftUI.
-private struct SharedApp: UIViewControllerRepresentable {
-    func makeUIViewController(context: Context) -> UIViewController {
-        GardenViewControllerKt.gardenViewController()
+// The shared framework has a Scene of its own, hence UIKit's full names.
+final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
+    var window: UIWindow?
+
+    func scene(
+        _ scene: UIKit.UIScene,
+        willConnectTo session: UISceneSession,
+        options connectionOptions: UIKit.UIScene.ConnectionOptions
+    ) {
+        guard let windowScene = scene as? UIWindowScene else { return }
+        let window = UIWindow(windowScene: windowScene)
+        window.rootViewController = GardenViewControllerKt.gardenViewController()
+        window.makeKeyAndVisible()
+        self.window = window
     }
 
-    func updateUIViewController(_ uiViewController: UIViewController, context: Context) {}
+    func sceneDidBecomeActive(_ scene: UIKit.UIScene) {
+        GardenViewControllerKt.appDidBecomeActive()
+    }
 }
