@@ -26,7 +26,8 @@ class DateTextIosTest {
             YearMonth(2026, 7).toTitle(locale),
             DayOfWeek.MONDAY.toShortName(locale),
             Month.JULY.toFullName(locale),
-            LocalTime(10, 0).toTimeOfDay(is24Hour, locale),
+            // Apple puts a narrow no-break space before AM. Android's test machine writes a plain one.
+            LocalTime(10, 0).toTimeOfDay(is24Hour, locale).replace('\u202F', ' '),
         )
     }
 
