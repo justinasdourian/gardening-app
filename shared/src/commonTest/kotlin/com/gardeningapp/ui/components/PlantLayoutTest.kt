@@ -1,13 +1,13 @@
 package com.gardeningapp.ui.components
 
+import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
-import org.junit.Test
 
 class PlantLayoutTest {
     @Test
-    fun `one plant has the whole area, drawn to its smaller side`() {
+    fun `one plant has the whole area drawn to its smaller side`() {
         val layout = PlantLayout.of(count = 1, width = 300f, height = 100f)
 
         assertEquals(100f, layout.cell)
@@ -81,7 +81,7 @@ class PlantLayoutTest {
     }
 
     @Test
-    fun `the middle plant of a row of four is one of the inner two, not the area's center`() {
+    fun `the middle plant of a row of four is one of the inner two not the area's center`() {
         val layout = PlantLayout.of(count = 4, width = 400f, height = 100f)
 
         val middle = layout.middleIndex(width = 400f, height = 100f)

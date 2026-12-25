@@ -1,6 +1,5 @@
 package com.gardeningapp.ui.history
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -12,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.gardeningapp.ui.components.BackHandler
 import com.gardeningapp.ui.seeds.PacketSheetRoute
 
 /**
@@ -35,7 +35,7 @@ fun HistoryRoute(
     var openedAtTabTaps by rememberSaveable { mutableIntStateOf(0) }
     // Details opened before the last press of the History tab are closed.
     val plantingId = openedId.takeIf { openedAtTabTaps == tabTaps }
-    BackHandler(enabled = plantingId != null) { openedId = null }
+    BackHandler(isEnabled = plantingId != null) { openedId = null }
     // Keeps the list's scroll position and search text while details are open.
     val listState = rememberSaveableStateHolder()
     if (plantingId == null) {

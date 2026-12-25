@@ -55,6 +55,11 @@ kotlin {
             implementation(libs.androidx.room.runtime)
             implementation(libs.androidx.datastore.preferences.core)
             implementation(libs.kotlinx.datetime)
+            implementation(libs.kotlinx.serialization.json)
+            // The screens use these, and stay in app/ until PR 6.
+            api(libs.lifecycle.runtime.compose)
+            api(libs.lifecycle.viewmodel.compose)
+            api(libs.navigationevent.compose)
         }
         // Only the iPhone uses the bundled SQLite, so the Android APK doesn't carry it.
         iosMain.dependencies {

@@ -1,21 +1,19 @@
 package com.gardeningapp.ui.components
 
-import androidx.test.core.app.ApplicationProvider
+import com.gardeningapp.ResourceTest
+import com.gardeningapp.testFile
+import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
-import org.junit.Test
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
 
-@RunWith(RobolectricTestRunner::class)
-class CropMatchingTest {
-    private val drawings = CropDrawings.get(ApplicationProvider.getApplicationContext())
+class CropMatchingTest : ResourceTest() {
+    private val drawings = CropDrawings.get()
 
     private fun drawingFor(crop: String, variety: String? = null) = drawings.find(crop, variety)?.name
 
     @Test
     fun `every listed crop and variety gets its drawing or a letter`() {
-        val table = requireNotNull(javaClass.getResource("/crops/crop-matches.tsv")).readText()
+        val table = testFile("crops/crop-matches.tsv")
         val cases = table.lineSequence()
             .filter { it.isNotEmpty() && !it.startsWith("#") }
             .map { it.split('\t') }
@@ -44,7 +42,7 @@ class CropMatchingTest {
     }
 
     @Test
-    fun `the seal letter is the whole first character, uppercased`() {
+    fun `the seal letter is the whole first character uppercased`() {
         assertEquals("H", sealLetter("  hosta"))
         assertEquals("🌶", sealLetter("🌶 hot ones"))
         assertEquals("", sealLetter(" "))

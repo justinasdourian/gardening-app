@@ -21,6 +21,8 @@ Justin asked for an iPhone version with every Android feature. Nobody in the hou
 
 **Engineering calls.**
 
+- **Back handling is JetBrains' `navigationevent-compose`,** behind our own `BackHandler`. Rejected: `ui-backhandler`, which Compose Multiplatform deprecated in 1.10. Android needs `activity` 1.12 or later for it.
+- **One `AppContainer` holds the repositories and settings,** and each phone's app owns one. Rejected: a dependency injection library, for one object that five lines build.
 - **XcodeGen makes the Xcode project** from `iosApp/project.yml`, and the generated project isn't committed. Rejected: committing Xcode's own project file, which is hard to edit safely without a Mac.
 - **Apple Vision reads packets on iPhones.** Rejected: ML Kit, which has no simulator build for current Macs, so we couldn't test it.
 - **iPhone notifications are scheduled ahead,** up to 60 at a time, because iPhones don't promise to wake an app at a set time.

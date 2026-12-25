@@ -1,6 +1,5 @@
 package com.gardeningapp.ui.seeds
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -22,6 +21,7 @@ import com.gardeningapp.shared.resources.packet_deleted
 import com.gardeningapp.shared.resources.packet_renamed_everywhere
 import com.gardeningapp.shared.resources.packet_saved
 import com.gardeningapp.shared.resources.packet_saved_year
+import com.gardeningapp.ui.components.BackHandler
 import com.gardeningapp.ui.components.HideTabBarWhile
 import com.gardeningapp.ui.history.HistoryDetailsRoute
 import com.gardeningapp.ui.scan.ScanRoute
@@ -85,7 +85,7 @@ fun SeedsRoute(
         }
     }
     val listState = rememberSaveableStateHolder()
-    BackHandler(enabled = openPlantingId != null) { openPlantingId = null }
+    BackHandler(isEnabled = openPlantingId != null) { openPlantingId = null }
     val plantingId = openPlantingId
     if (plantingId != null) {
         HistoryDetailsRoute(

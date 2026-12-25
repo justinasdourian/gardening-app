@@ -1,8 +1,8 @@
 package com.gardeningapp.ui.components
 
+import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
-import org.junit.Test
 
 class SeedDotsTest {
     private val cells = (0 until 100).flatMap { x -> (0 until 100).map { y -> x to y } }
@@ -14,7 +14,7 @@ class SeedDotsTest {
     }
 
     @Test
-    fun `dots stay in the middle of their cell, so they are spread evenly`() {
+    fun `dots stay in the middle of their cell so they are spread evenly`() {
         val inset = 0.15f * SeedDots.CELL_UNITS
 
         for ((x, y) in cells) {
@@ -26,7 +26,7 @@ class SeedDotsTest {
     }
 
     @Test
-    fun `every cell keeps its dot until cells get small, then they thin with the square of the zoom`() {
+    fun `every cell keeps its dot until cells get small then they thin with the square of the zoom`() {
         assertEquals(1f, SeedDots.share(cellPx = 20f, fullPx = 6f))
         assertEquals(1f, SeedDots.share(cellPx = 6f, fullPx = 6f))
         assertEquals(0.25f, SeedDots.share(cellPx = 3f, fullPx = 6f))

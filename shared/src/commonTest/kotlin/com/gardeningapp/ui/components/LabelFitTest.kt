@@ -1,7 +1,7 @@
 package com.gardeningapp.ui.components
 
+import kotlin.test.Test
 import kotlin.test.assertEquals
-import org.junit.Test
 
 class LabelFitTest {
     /** Every letter is 10 wide, and the crop is "Bean" at 40. */
@@ -55,7 +55,7 @@ class LabelFitTest {
     }
 
     @Test
-    fun `the basket takes room from the variety on the first line, but never from the crop`() {
+    fun `the basket takes room from the variety on the first line but never from the crop`() {
         fun chooseMarked(areaWidth: Float, areaHeight: Float = 60f) = LabelFit.choose(
             areaWidth = areaWidth,
             areaHeight = areaHeight,

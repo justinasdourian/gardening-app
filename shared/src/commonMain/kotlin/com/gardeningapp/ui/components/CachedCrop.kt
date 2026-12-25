@@ -1,6 +1,5 @@
 package com.gardeningapp.ui.components
 
-import android.util.LruCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Canvas
@@ -29,9 +28,7 @@ private data class CropImage(
     val soil: Color,
 )
 
-private val images = object : LruCache<CropImage, ImageBitmap>(CACHE_BYTES) {
-    override fun sizeOf(key: CropImage, value: ImageBitmap): Int = value.width * value.height * BYTES_PER_PIXEL
-}
+private val images = ByteLruCache<CropImage, ImageBitmap>(CACHE_BYTES) { it.width * it.height * BYTES_PER_PIXEL }
 
 /**
  * [drawCrop] through a bitmap, to the nearest pixel. The map draws the same icon once per plant, and a drawing can

@@ -1,6 +1,7 @@
 package com.gardeningapp.ui.components
 
 import android.content.Context
+import android.text.format.DateFormat
 import androidx.compose.ui.text.intl.Locale
 import androidx.test.core.app.ApplicationProvider
 import java.util.Locale as JavaLocale
@@ -43,7 +44,7 @@ class DayFirstDateTextTest {
             YearMonth(2026, 7).toTitle(locale),
             DayOfWeek.MONDAY.toShortName(locale),
             Month.JULY.toFullName(locale),
-            LocalTime(10, 0).toTimeOfDay(context, locale),
+            LocalTime(10, 0).toTimeOfDay(DateFormat.is24HourFormat(context), locale),
             5000.toWholeNumber(),
         )
     }

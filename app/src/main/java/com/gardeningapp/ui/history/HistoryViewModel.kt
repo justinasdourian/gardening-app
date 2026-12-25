@@ -45,7 +45,7 @@ class HistoryViewModel(repository: GardenRepository, private val currentDate: ()
         val Factory: ViewModelProvider.Factory = viewModelFactory {
             initializer {
                 val app = checkNotNull(this[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY])
-                HistoryViewModel((app as GardenApplication).repository, ::currentDate)
+                HistoryViewModel((app as GardenApplication).container.repository, ::currentDate)
             }
         }
     }

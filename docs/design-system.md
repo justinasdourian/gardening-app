@@ -60,7 +60,7 @@ The green star on top of a tomato is the one ornament. It appears in the app ico
 
 Each crop is drawn like a seed-packet illustration: one dark outline, flat color and at most one highlight. The tomato has none. They sit on the bed squares, over a pale wash of the crop's color.
 
-- 439 drawings, each with its own wash, all in `app/src/main/assets/crop-drawings.json`. A crop family (Pepper) has a plain drawing and others that a variety picks (Jalapeño). A row about a whole crop shows the plain one.
+- 439 drawings, each with its own wash, all in `shared/src/commonMain/composeResources/files/crop-drawings.json`. A crop family (Pepper) has a plain drawing and others that a variety picks (Jalapeño). A row about a whole crop shows the plain one.
 - Small spelling mistakes still find the crop. Any other crop gets a stamped seal with its first letter, on a Husk square (`#F4EAE6`).
 - Each planted square gets its drawing's wash behind the icon.
 

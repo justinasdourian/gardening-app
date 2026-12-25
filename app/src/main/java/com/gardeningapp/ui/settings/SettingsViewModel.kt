@@ -186,11 +186,11 @@ class SettingsViewModel(
                 val app = checkNotNull(this[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY])
                 val garden = app as GardenApplication
                 SettingsViewModel(
-                    reminders = garden.reminders,
-                    store = garden.notificationStore,
+                    reminders = garden.container.reminders,
+                    store = garden.container.notificationStore,
                     isBlocked = { NotificationPermission.isBlocked(garden) },
                     currentDate = ::currentDate,
-                    animations = garden.animationSettings,
+                    animations = garden.container.animationSettings,
                 )
             }
         }

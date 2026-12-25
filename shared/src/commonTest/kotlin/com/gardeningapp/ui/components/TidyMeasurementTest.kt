@@ -1,7 +1,7 @@
 package com.gardeningapp.ui.components
 
+import kotlin.test.Test
 import kotlin.test.assertEquals
-import org.junit.Test
 
 class TidyMeasurementTest {
     @Test
@@ -19,7 +19,7 @@ class TidyMeasurementTest {
     }
 
     @Test
-    fun `text already set, or with no measurement, is left alone`() {
+    fun `text already set or with no measurement is left alone`() {
         assertEquals("24–36 in", tidyMeasurement("24–36 in"))
         assertEquals("Just cover", tidyMeasurement("Just cover"))
         assertEquals("11/16 in", tidyMeasurement("11/16 in"))

@@ -1,6 +1,6 @@
 package com.gardeningapp.ui.components
 
-import java.text.Normalizer
+import com.gardeningapp.data.decomposed
 import kotlin.math.abs
 import kotlin.math.min
 
@@ -128,7 +128,7 @@ internal class CropMatcher(drawings: List<CropArt>) {
         val SEPARATORS = Regex("[^a-z0-9]+")
 
         /** [name] without case, accents or punctuation, each word made singular. */
-        fun normalized(name: String): String = Normalizer.normalize(name, Normalizer.Form.NFD)
+        fun normalized(name: String): String = decomposed(name)
             .replace(IGNORED, "")
             .lowercase()
             .replace(SEPARATORS, " ")

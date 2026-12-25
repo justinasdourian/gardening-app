@@ -38,7 +38,7 @@ class CropSheetViewModel(private val crops: CropRepository, private val cropId: 
         fun factory(cropId: Long): ViewModelProvider.Factory = viewModelFactory {
             initializer {
                 val app = checkNotNull(this[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY])
-                CropSheetViewModel((app as GardenApplication).repository.crops, cropId)
+                CropSheetViewModel((app as GardenApplication).container.repository.crops, cropId)
             }
         }
     }

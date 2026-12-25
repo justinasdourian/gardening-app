@@ -22,7 +22,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.unit.dp
@@ -130,7 +129,7 @@ internal fun LiftedPlanting(
     val paint = rememberPlantingPaint()
     val colors = GardenTheme.colors
     val blocked = MaterialTheme.colorScheme.error
-    val drawings = CropDrawings.get(LocalContext.current)
+    val drawings = CropDrawings.get()
     val planting = lift.target.plantingId?.let(state::plantingById)
     val look = remember(planting, drawings) { planting?.let { PlantingLook(it, drawings) } }
     Spacer(

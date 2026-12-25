@@ -179,7 +179,7 @@ class HistoryDetailsViewModel(
                 val app = checkNotNull(
                     this[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY],
                 ) as GardenApplication
-                HistoryDetailsViewModel(app.repository, app.seeds, plantingId, ::currentDate)
+                HistoryDetailsViewModel(app.container.repository, app.container.seeds, plantingId, ::currentDate)
             }
         }
     }

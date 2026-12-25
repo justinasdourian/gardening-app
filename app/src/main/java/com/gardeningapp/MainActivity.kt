@@ -49,7 +49,7 @@ class MainActivity : ComponentActivity() {
         // A recreated activity has already opened what it was started for.
         if (!isRecreation) link = intent.plantingLink()
         // Read behind the splash, so the first frame rarely has to.
-        lifecycleScope.launch(Dispatchers.IO) { CropDrawings.get(applicationContext) }
+        lifecycleScope.launch(Dispatchers.IO) { CropDrawings.get() }
         val notifications = (application as GardenApplication).notifications
         lifecycleScope.launch { notifications.keepInSync() }
         val launchedAt = SystemClock.elapsedRealtime()

@@ -92,7 +92,7 @@ class NotesEditorViewModel(private val repository: GardenRepository, private val
         fun factory(plantingId: Long): ViewModelProvider.Factory = viewModelFactory {
             initializer {
                 val app = checkNotNull(this[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY])
-                NotesEditorViewModel((app as GardenApplication).repository, plantingId)
+                NotesEditorViewModel((app as GardenApplication).container.repository, plantingId)
             }
         }
     }

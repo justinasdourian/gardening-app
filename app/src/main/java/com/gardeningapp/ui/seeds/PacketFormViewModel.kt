@@ -361,7 +361,7 @@ class PacketFormViewModel(
             initializer {
                 val app = checkNotNull(this[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY])
                 val garden = app as GardenApplication
-                PacketFormViewModel(garden.seeds, garden.repository.crops, ::currentDate, packetId)
+                PacketFormViewModel(garden.container.seeds, garden.container.repository.crops, ::currentDate, packetId)
             }
         }
     }

@@ -11,7 +11,6 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
-import androidx.test.core.app.ApplicationProvider
 import com.gardeningapp.ui.theme.CropPalette
 import kotlin.math.abs
 import kotlin.test.assertEquals
@@ -34,7 +33,7 @@ class DrawCropTest {
 
     @Test
     fun `every drawing draws planted and planned at every size`() {
-        for (art in CropDrawings.get(ApplicationProvider.getApplicationContext()).all) {
+        for (art in CropDrawings.get().all) {
             for (size in listOf(1, 24, 44, 200)) {
                 for (isPlanned in listOf(false, true)) {
                     draw(art, size, isPlanned)
@@ -80,7 +79,7 @@ class DrawCropTest {
 
     @Test
     fun `a cached icon looks the same as one drawn directly, the first time and after`() {
-        val art = requireNotNull(CropDrawings.get(ApplicationProvider.getApplicationContext()).find("Lantana", null))
+        val art = requireNotNull(CropDrawings.get().find("Lantana", null))
 
         for (isPlanned in listOf(false, true)) {
             val direct = draw(art, size = 96, isPlanned = isPlanned)

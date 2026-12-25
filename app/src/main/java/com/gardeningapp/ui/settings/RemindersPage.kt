@@ -7,7 +7,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -33,6 +32,7 @@ import com.gardeningapp.shared.resources.settings_plant_line_day
 import com.gardeningapp.shared.resources.settings_plant_line_off
 import com.gardeningapp.shared.resources.settings_reset
 import com.gardeningapp.shared.resources.settings_usual_heading
+import com.gardeningapp.ui.components.is24HourClock
 import com.gardeningapp.ui.components.toTimeOfDay
 import com.gardeningapp.ui.reminders.daysAfterPlanting
 import com.gardeningapp.ui.reminders.everyInline
@@ -97,7 +97,7 @@ private fun notificationsLine(state: SettingsUiState): String = when {
 
 /** 10 AM as the phone writes times. */
 @Composable
-private fun notificationTime(): String = NotificationPlan.TIME.toTimeOfDay(LocalContext.current, LocalLocale.current)
+private fun notificationTime(): String = NotificationPlan.TIME.toTimeOfDay(is24HourClock(), LocalLocale.current)
 
 @Composable
 private fun usualLine(usual: UsualReminder, kept: Int): String {

@@ -1,20 +1,17 @@
 package com.gardeningapp.ui.components
 
-import androidx.test.core.app.ApplicationProvider
+import com.gardeningapp.ResourceTest
+import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
-import org.junit.Test
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
 
 private const val SLACK = 0.25f
 
-@RunWith(RobolectricTestRunner::class)
-class CropDrawingsTest {
-    private val drawings = CropDrawings.get(ApplicationProvider.getApplicationContext())
+class CropDrawingsTest : ResourceTest() {
+    private val drawings = CropDrawings.get()
 
     @Test
-    fun `there are 439 drawings, each with its own name`() {
+    fun `there are 439 drawings and each has its own name`() {
         assertEquals(439, drawings.all.size)
         assertEquals(439, drawings.all.distinctBy { it.name.lowercase() }.size)
     }

@@ -30,7 +30,9 @@ class NotificationPromptViewModel(private val store: NotificationStore, canAsk: 
             initializer {
                 val app = checkNotNull(this[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY])
                 val garden = app as GardenApplication
-                NotificationPromptViewModel(garden.notificationStore) { NotificationPermission.canAsk(garden) }
+                NotificationPromptViewModel(garden.container.notificationStore) {
+                    NotificationPermission.canAsk(garden)
+                }
             }
         }
     }

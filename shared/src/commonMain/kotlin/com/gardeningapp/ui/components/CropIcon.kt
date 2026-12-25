@@ -12,7 +12,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.tooling.preview.Preview
@@ -48,7 +47,7 @@ private val DetailMinSize = 28.dp
  */
 @Composable
 fun CropIcon(cropName: String, variety: String?, isPlanned: Boolean, size: Dp, modifier: Modifier = Modifier) {
-    val drawings = CropDrawings.get(LocalContext.current)
+    val drawings = CropDrawings.get()
     val art = remember(drawings, cropName, variety) { drawings.find(cropName, variety) }
     val soil = GardenTheme.colors.soil
     val textMeasurer = rememberTextMeasurer()
