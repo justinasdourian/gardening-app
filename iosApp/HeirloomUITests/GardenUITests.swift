@@ -21,6 +21,8 @@ final class GardenUITests: XCTestCase {
 
         firstBed.tap()
         element("Add Bed 1 here").tap()
+        // A new bed opens for editing.
+        element("Done").tap()
         let bed = element("Zoom to Bed 1")
         saveScreenshot("02-bed")
 
