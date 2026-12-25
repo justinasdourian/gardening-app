@@ -54,14 +54,11 @@ final class GardenUITests: XCTestCase {
         Thread.sleep(forTimeInterval: 2)
         app.terminate()
 
-        pressAndHold(notification(containing: "Basil"))
-        saveScreenshot("13-buttons")
-        tapOnPhone("Mark planted")
+        choose("Mark planted", on: notification(containing: "Basil"), screenshot: "13-buttons")
 
         let result = inNotificationCenter(containing: "Planted.")
         saveScreenshot("14-marked")
-        pressAndHold(result)
-        tapOnPhone("Undo")
+        choose("Undo", on: result)
 
         // Undo brings the reminder back quietly, to Notification Center.
         let back = notification(containing: "Planned for")
@@ -150,8 +147,22 @@ final class GardenUITests: XCTestCase {
         return found
     }
 
-    private func pressAndHold(_ notification: XCUIElement) {
-        notification.press(forDuration: 1.5)
+    /// Presses and holds [notification] until its buttons show, then taps [label]. The phone ignores a press or a
+    /// tap while something is still sliding or growing into place, hence the pauses.
+    private func choose(_ label: String, on notification: XCUIElement, screenshot: String? = nil) {
+        let button = phone.buttons[label]
+        for _ in 0..<3 {
+            Thread.sleep(forTimeInterval: 2)
+            notification.press(forDuration: 1.5)
+            if button.waitForExistence(timeout: 10) {
+                break
+            }
+        }
+        Thread.sleep(forTimeInterval: 1)
+        if let screenshot {
+            saveScreenshot(screenshot)
+        }
+        tapOnPhone(label)
     }
 
     /// Pulls down Notification Center until it shows a notification that says [text]. The phone ignores the pull
