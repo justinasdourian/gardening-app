@@ -47,12 +47,12 @@ final class GardenUITests: XCTestCase {
     /// Runs after testFirstPlanting, which adds the bed and allows notifications.
     func testReminderNotifications() {
         // The debug app shows what it schedules this soon, instead of at 10 AM.
-        app.launchEnvironment["NOTIFY_AFTER_SECONDS"] = "8"
+        app.launchEnvironment["NOTIFY_AFTER_SECONDS"] = "12"
         app.launch()
         element("Zoom to Bed 1")
         addPlanting(crop: "Basil", isTomorrow: true)
-        // Time to schedule it.
-        Thread.sleep(forTimeInterval: 2)
+        // Time to schedule it, on a slow machine too, and still close the app before it shows.
+        Thread.sleep(forTimeInterval: 5)
         app.terminate()
 
         choose("Mark planted", on: notification(containing: "Basil"), screenshot: "13-buttons")
@@ -152,7 +152,7 @@ final class GardenUITests: XCTestCase {
 
     /// Opens [notification]'s buttons and taps [label]. The phone ignores a press or a tap while something is
     /// still sliding or growing into place, hence the pauses. In Notification Center a press can do nothing at
-    /// all, and there a swipe to the left offers the buttons under Options.
+    /// all, and there a swipe to the left offers View, which opens them. (Options there is the mute menu.)
     private func choose(_ label: String, on notification: XCUIElement, screenshot: String? = nil) {
         let button = phone.buttons[label]
         for attempt in 0..<4 where !button.exists {
@@ -161,9 +161,9 @@ final class GardenUITests: XCTestCase {
                 notification.press(forDuration: 1.5)
             } else {
                 notification.swipeLeft(velocity: .slow)
-                let options = phone.buttons["Options"]
-                if options.waitForExistence(timeout: 5) {
-                    options.tap()
+                let view = phone.buttons["View"]
+                if view.waitForExistence(timeout: 5) {
+                    view.tap()
                 }
             }
             _ = button.waitForExistence(timeout: 10)
