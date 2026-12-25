@@ -1,9 +1,10 @@
 import Shared
 import SwiftUI
 
+// The shared framework has names such as Scene of its own.
 @main
-struct HeirloomApp: App {
-    var body: some Scene {
+struct HeirloomApp: SwiftUI.App {
+    var body: some SwiftUI.Scene {
         WindowGroup {
             SharedApp().ignoresSafeArea()
         }
