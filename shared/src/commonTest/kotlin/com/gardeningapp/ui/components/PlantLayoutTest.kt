@@ -7,6 +7,16 @@ import kotlin.test.assertTrue
 
 class PlantLayoutTest {
     @Test
+    fun `marks near an icon are cleared and the rest stay`() {
+        val layout = PlantLayout.of(count = 9, width = 30f, height = 30f)
+
+        val left = layout.clearOf(PlantCenter(15f, 15f), distance = 11f)
+
+        // The middle and its four neighbors are within reach; the corners are not.
+        assertEquals(4, left.size)
+    }
+
+    @Test
     fun `one plant has the whole area drawn to its smaller side`() {
         val layout = PlantLayout.of(count = 1, width = 300f, height = 100f)
 

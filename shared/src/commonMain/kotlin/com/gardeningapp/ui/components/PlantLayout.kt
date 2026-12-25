@@ -17,6 +17,10 @@ class PlantLayout(val cellWidth: Float, val cellHeight: Float, val centers: List
         hypot(centers[it].x - width / 2, centers[it].y - height / 2)
     }
 
+    /** The plants more than [distance] from [spot], whose marks leave an icon there clear. */
+    fun clearOf(spot: PlantCenter, distance: Float): List<PlantCenter> =
+        centers.filter { hypot(it.x - spot.x, it.y - spot.y) > distance }
+
     companion object {
         /** The most plants laid out one by one. A planting with more still fills the area, with this many marks. */
         const val MAX_LAID_OUT = 400

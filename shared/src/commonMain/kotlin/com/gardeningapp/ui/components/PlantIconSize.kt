@@ -8,14 +8,14 @@ import kotlin.math.min
  * pixels in one dp.
  *
  * One rule for every planting: an icon takes its usual share of the room it has, is drawn up to 14 dp when that share
- * is smaller, and is never wider than the room. Under a label there is no icon once that would be under 8 dp.
+ * is smaller, and is never wider than the room. Under a label there is no icon once that would be under 10 dp.
  */
 object PlantIconSize {
     /** Up to this many plants always have an icon each. More than that turn into dots once their cells are small. */
     const val MOST_ALWAYS_EACH = 8
 
     /** Under a label, the smallest icon worth drawing: a planting with no room for it shows the label alone. */
-    const val SMALLEST_LABELED_DP = 8
+    const val SMALLEST_LABELED_DP = 10
 
     /** The icon small plantings and small cells are drawn up to, so far as they have the room. */
     private const val SMALLEST_DP = 14

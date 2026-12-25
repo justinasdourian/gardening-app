@@ -19,8 +19,8 @@ class PlantIconSizeTest {
             val sown = PlantIconSize.sown(side, hasLabel = true, dp = 1f)
             val planted = PlantIconSize.each(side, hasLabel = true, dp = 1f)
 
-            assertEquals(room >= 8, sown > 0f, "sown at $room")
-            assertEquals(room >= 8, planted > 0f, "planted at $room")
+            assertEquals(room >= 10, sown > 0f, "sown at $room")
+            assertEquals(room >= 10, planted > 0f, "planted at $room")
             assertTrue(sown <= side && planted <= side, "$room")
         }
     }
@@ -39,10 +39,10 @@ class PlantIconSizeTest {
     }
 
     @Test
-    fun `icons under 8 dp are left out under a label`() {
-        assertEquals(8f, PlantIconSize.each(cell = 8f, hasLabel = true, dp = 1f))
-        assertEquals(0f, PlantIconSize.each(cell = 7f, hasLabel = true, dp = 1f))
-        assertEquals(0f, PlantIconSize.amongDots(shorterSide = 7f, hasLabel = true, dp = 1f))
+    fun `icons under 10 dp are left out under a label`() {
+        assertEquals(10f, PlantIconSize.each(cell = 10f, hasLabel = true, dp = 1f))
+        assertEquals(0f, PlantIconSize.each(cell = 9f, hasLabel = true, dp = 1f))
+        assertEquals(0f, PlantIconSize.amongDots(shorterSide = 9f, hasLabel = true, dp = 1f))
     }
 
     @Test

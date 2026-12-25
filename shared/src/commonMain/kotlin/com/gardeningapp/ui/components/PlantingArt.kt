@@ -37,7 +37,9 @@ private val AreaCorner = 3.dp
 private val DotsBelowCell = 18.dp
 private val DetailMinIcon = 28.dp
 private val LabelPadding = 4.dp
-private val LabelStackRoom = 14.dp
+
+/** What a second line of label leaves free: the label's padding and the smallest icon under it. */
+private val LabelStackRoom = LabelPadding * 2 + PlantIconSize.SMALLEST_LABELED_DP.dp
 private val PlannedLine = 1.5.dp
 private val PlannedDash = 3.dp
 private val PlannedGap = 2.dp
@@ -124,7 +126,11 @@ fun DrawScope.drawPlanting(
     drawRoundRect(base, rect.topLeft, rect.size, corner)
     val basket = basketSide(look, rect, foot)
     val label = measureLabel(look, rect, paint, basket)
-    val body = if (label == null) rect else rect.copy(top = min(rect.bottom, rect.top + label.height))
+    val body = when {
+        label != null -> rect.copy(top = min(rect.bottom, rect.top + label.height))
+        basket > 0f && look.plantCount > 1 -> besideBasket(rect, basket)
+        else -> rect
+    }
     if (look.sowing == Sowing.Sown) {
         val dots = ground.takeUnless { look.isPlanned }
         val onScreen = dots?.let { SeedDotsOn(it, Rect(topLeft, size), visible) }
@@ -143,6 +149,12 @@ private fun DrawScope.basketSide(look: PlantingLook, rect: Rect, foot: Float): F
     if (!look.isHarvesting || rect.minDimension < BasketMinArea.toPx()) return 0f
     val side = (foot * BASKET_PER_FOOT).coerceIn(BasketMinSide.toPx(), BasketMaxSide.toPx())
     return min(side, rect.minDimension - 2 * BasketUnlabeled.toPx())
+}
+
+/** What an unlabeled planting leaves its plants: [rect] without the basket's end of its longer side. */
+private fun DrawScope.besideBasket(rect: Rect, side: Float): Rect {
+    val taken = side + BasketUnlabeled.toPx()
+    return if (rect.width >= rect.height) rect.copy(right = rect.right - taken) else rect.copy(top = rect.top + taken)
 }
 
 /** At the end of the label's first line, or a corner when the crop's name needs that room or there is no label. */
@@ -224,14 +236,15 @@ private fun DrawScope.drawPlants(
     if (layout.cell < DotsBelowCell.toPx() && look.plantCount > PlantIconSize.MOST_ALWAYS_EACH) {
         val dot = CropPalette.Line.copy(alpha = SEED_DOT_ALPHA * 2)
         val radius = max(1f, layout.cell * 0.3f)
-        // The icon takes the place of the plant nearest the middle.
+        // The icon takes the place of the plant nearest the middle, and clears the dots around it.
         val middle = layout.middleIndex(rect.width, rect.height)
-        layout.centers.forEachIndexed { index, center ->
-            if (index != middle) drawCircle(dot, radius, rect.topLeft + Offset(center.x, center.y))
-        }
         val icon = PlantIconSize.amongDots(rect.minDimension, hasLabel, density)
-        val spot = layout.centers[middle]
-        drawIcon(look, iconSpot(rect, spot, icon), icon, paint)
+        val spot = iconSpot(rect, layout.centers[middle], icon)
+        val iconCenter = PlantCenter(spot.x - rect.left, spot.y - rect.top)
+        for (center in layout.clearOf(iconCenter, icon * CLEAR_CIRCLE_PER_ICON / 2 + radius)) {
+            drawCircle(dot, radius, rect.topLeft + Offset(center.x, center.y))
+        }
+        drawIcon(look, spot, icon, paint)
         return
     }
     val icon = PlantIconSize.each(layout.cell, hasLabel, density)

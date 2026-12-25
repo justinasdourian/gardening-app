@@ -91,6 +91,34 @@ class PlantingArtTest {
     }
 
     @Test
+    fun `a planting that stacks its label keeps room for its icon`() {
+        givenPaint()
+        val look = look(Sowing.Sown, plantCount = 1, crop = "Carrot", variety = "Nantes Half Long")
+
+        for (height in 24..90) {
+            val pixels = render(look, Size(80f, height.toFloat()), foot = 96f)
+
+            // Two lines and their padding take 40; the text is at the left, the icon in the middle.
+            if (height >= 52) assertTrue(pixels.inked(fromX = 0.4f, toX = 0.6f, fromY = 40) > 0, "At $height")
+        }
+    }
+
+    @Test
+    fun `an unlabeled harvest basket leaves every plant showing`() {
+        givenPaint()
+        // A name too wide for the planting, so there is no label.
+        val name = "Tomatillo verde grande"
+        val harvested = look(Sowing.Planted, plantCount = 3, isHarvesting = true, name = name)
+        val growing = look(Sowing.Planted, plantCount = 3, name = name)
+
+        val beside = render(harvested, Size(90f, 40f), foot = 60f)
+        val alone = render(growing, Size(90f - BASKET_ROOM, 40f), foot = 60f)
+
+        val share = (88f - BASKET_ROOM) / 90f
+        assertEquals(alone.inked(0f, (88f - BASKET_ROOM) / (90f - BASKET_ROOM)), beside.inked(0f, share))
+    }
+
+    @Test
     fun `nothing is drawn outside a planting of any shape at any zoom`() {
         givenPaint()
         val looks = listOf(1, 4, 12, 60).map { look(Sowing.Planted, it, crop = "Corn") } +
@@ -113,9 +141,9 @@ class PlantingArtTest {
     /** A planting drawn with a clear margin around it. */
     private class Rendered(private val map: PixelMap, private val size: Size) {
         /** Pixels of the icons' dark lines between two shares of the planting's width. */
-        fun inked(fromX: Float, toX: Float): Int {
+        fun inked(fromX: Float, toX: Float, fromY: Int = 0): Int {
             val xs = (MARGIN + (size.width * fromX).toInt()) until (MARGIN + (size.width * toX).toInt())
-            val ys = MARGIN until MARGIN + size.height.toInt()
+            val ys = (MARGIN + fromY) until MARGIN + size.height.toInt()
             return xs.sumOf { x -> ys.count { y -> map[x, y].alpha > 0.9f && map[x, y].luminance() < 0.4f } }
         }
 
@@ -150,10 +178,12 @@ class PlantingArtTest {
         isPlanned: Boolean = false,
         crop: String = "Tomato",
         isHarvesting: Boolean = false,
+        variety: String? = null,
+        name: String = crop,
     ) = PlantingLook(
         id = 1,
-        cropName = crop,
-        variety = null,
+        cropName = name,
+        variety = variety,
         art = CropDrawings.get().find(crop, null),
         letter = crop.take(1),
         isPlanned = isPlanned,
@@ -172,6 +202,9 @@ class PlantingArtTest {
 
     private companion object {
         const val MARGIN = 40
+
+        /** A basket at 60 pixels to the foot, and its padding, at the test's density. */
+        const val BASKET_ROOM = 20f
 
         /** The shortest strip that holds a line of label text at the test's density, 1. */
         const val LABEL_HEIGHT_PX = 18f
