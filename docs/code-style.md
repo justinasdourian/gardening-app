@@ -59,8 +59,8 @@ One name per concept, used the same way from the database to the UI. A new conce
 ## Structure
 
 - `data/` holds Room entities, DAOs, the database and the repositories. The UI uses only repositories, `Models.kt` and pure helpers, never entities or DAOs.
-- `shared/` is both phones' code ([iOS](decisions/ios.md)): data, rules, screens but scanning, text, fonts and drawings.
-- `app/` is the Android shell, with the splash, alarms, notifications and scanning. `iosApp/` is the iPhone's.
+- `shared/` is both phones' code ([iOS](decisions/ios.md)): data, rules, screens, text, fonts and drawings.
+- `app/` is the Android shell, with the splash, alarms, notifications, CameraX and ML Kit. `iosApp/` is the iPhone's.
 - In `shared/`, `ui/app/` is the app shell, `ui/components/` what features share and `ui/theme/` colors and type.
 - `ui/<feature>/` has one package per feature. Each feature has:
   - `<Feature>Route`, the only composable that touches the view model.

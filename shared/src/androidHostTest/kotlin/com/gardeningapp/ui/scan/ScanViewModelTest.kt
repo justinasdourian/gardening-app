@@ -6,6 +6,7 @@ import com.gardeningapp.MainDispatcherRule
 import com.gardeningapp.data.DatabaseTestBase
 import com.gardeningapp.data.GardenRepository
 import com.gardeningapp.data.scan.OcrLine
+import com.gardeningapp.data.scan.PacketPhoto
 import com.gardeningapp.data.scan.PacketReader
 import java.io.IOException
 import java.time.Instant
@@ -48,8 +49,8 @@ class ScanViewModelTest : DatabaseTestBase() {
     fun createViewModel() {
         val reader = PacketReader { photo, degrees ->
             if (isReaderBroken) throw IOException("No model")
-            reads += photo.width to degrees
-            val side = if (photo.width == FRONT_WIDTH) front else back
+            reads += photo.bitmap.width to degrees
+            val side = if (photo.bitmap.width == FRONT_WIDTH) front else back
             side[degrees].orEmpty().mapIndexed { index, text -> OcrLine(text, 0, index * 100, 400, index * 100 + 40) }
         }
         viewModel = ScanViewModel(reader, GardenRepository(db, preferences).crops, clock)
@@ -59,7 +60,7 @@ class ScanViewModelTest : DatabaseTestBase() {
     @After
     fun clearViewModels() = viewModels.clear()
 
-    private fun photo(width: Int) = Bitmap.createBitmap(width, 800, Bitmap.Config.ARGB_8888)
+    private fun photo(width: Int) = PacketPhoto(Bitmap.createBitmap(width, 800, Bitmap.Config.ARGB_8888))
 
     private fun shootBothSides() {
         viewModel.capture(photo(FRONT_WIDTH))

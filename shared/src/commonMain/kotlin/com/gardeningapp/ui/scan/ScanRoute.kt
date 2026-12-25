@@ -1,15 +1,8 @@
 package com.gardeningapp.ui.scan
 
-import android.Manifest
-import android.graphics.Bitmap
-import androidx.activity.compose.LocalActivity
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.camera.core.ImageCapture
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -19,16 +12,13 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
-import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
+import com.gardeningapp.data.scan.PacketPhoto
 import com.gardeningapp.ui.components.BackHandler
 import com.gardeningapp.ui.theme.GardenTheme
 
@@ -39,17 +29,15 @@ import com.gardeningapp.ui.theme.GardenTheme
  */
 @Composable
 fun ScanRoute(
+    camera: PhoneCamera,
+    viewModel: ScanViewModel,
     onTypeIn: () -> Unit,
     modifier: Modifier = Modifier,
     toast: String? = null,
-    viewModel: ScanViewModel = viewModel(factory = ScanViewModel.Factory),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val context = LocalContext.current
     var isAnswered by rememberSaveable { mutableStateOf(false) }
-    val permission = rememberLauncherForActivityResult(
-        ActivityResultContracts.RequestPermission(),
-    ) {
+    val permission = camera.rememberPermission {
         isAnswered = true
         viewModel.updatePermission(it)
     }
@@ -58,11 +46,11 @@ fun ScanRoute(
     LaunchedEffect(step) {
         if (step == ScanStep.NeedsPermission && !isAsked) {
             isAsked = true
-            permission.launch(Manifest.permission.CAMERA)
+            permission.ask()
         }
     }
     LifecycleResumeEffect(viewModel) {
-        viewModel.updatePermission(context.isCameraAllowed())
+        viewModel.updatePermission(permission.isAllowed)
         onPauseOrDispose { }
     }
     // Opening over a form, such as Save and scan another, would otherwise leave its keyboard up.
@@ -78,13 +66,14 @@ fun ScanRoute(
         Surface(modifier = modifier.fillMaxSize(), color = GardenTheme.colors.cameraBackground) {}
     } else if (step == ScanStep.NeedsPermission) {
         ScanPermissionScreen(
-            onOpenSettings = { context.openAppSettings() },
+            onOpenSettings = permission::openSettings,
             onTypeIn = onTypeIn,
             onClose = viewModel::close,
             modifier = modifier,
         )
     } else {
         Camera(
+            camera = camera.rememberCamera(),
             state = state,
             toast = toast,
             onCapture = viewModel::capture,
@@ -100,8 +89,9 @@ fun ScanRoute(
 /** The camera itself, which only exists once it is allowed. */
 @Composable
 private fun Camera(
+    camera: PacketCamera,
     state: ScanUiState,
-    onCapture: (Bitmap) -> Unit,
+    onCapture: (PacketPhoto) -> Unit,
     onRetake: (PacketSide) -> Unit,
     onRetry: () -> Unit,
     onTypeIn: () -> Unit,
@@ -109,9 +99,6 @@ private fun Camera(
     modifier: Modifier = Modifier,
     toast: String? = null,
 ) {
-    val context = LocalContext.current
-    val camera = rememberPacketCamera()
-    val previewView = rememberPreviewView(camera)
     val haptics = LocalHapticFeedback.current
     var isShooting by remember { mutableStateOf(false) }
     var isHoldingStill by remember { mutableStateOf(false) }
@@ -119,10 +106,7 @@ private fun Camera(
     // The frame on screen as the picture was taken, shown as its thumbnail until the photo itself arrives.
     var frame by remember { mutableStateOf<Pair<PacketSide, ImageBitmap>?>(null) }
     var isFlashOn by rememberSaveable { mutableStateOf(false) }
-    LaunchedEffect(isFlashOn) {
-        camera.imageCaptureFlashMode = if (isFlashOn) ImageCapture.FLASH_MODE_ON else ImageCapture.FLASH_MODE_OFF
-    }
-    LightSystemBarIcons()
+    LaunchedEffect(camera, isFlashOn) { camera.isFlashOn = isFlashOn }
     ScanScreen(
         step = state.step,
         thumbnails = frame?.let { (side, bitmap) -> state.thumbnails.with(side, bitmap) } ?: state.thumbnails,
@@ -133,12 +117,11 @@ private fun Camera(
             isShooting = true
             isHoldingStill = true
             haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-            camera.takePacketPhoto(
-                context = context,
-                onExposed = {
+            camera.takePhoto(
+                onExposed = { shown ->
                     isHoldingStill = false
                     exposures++
-                    frame = previewView.bitmap?.let { side to it.asImageBitmap() }
+                    frame = shown?.let { side to it }
                 },
                 onPhoto = { photo ->
                     isShooting = false
@@ -154,27 +137,10 @@ private fun Camera(
         onRetry = onRetry,
         onTypeIn = onTypeIn,
         onClose = onClose,
-        preview = { CameraPreview(previewView, it) },
+        preview = { camera.Preview(it) },
         isHoldingStill = isHoldingStill,
         exposures = exposures,
         toast = toast,
         modifier = modifier,
     )
-}
-
-/** The camera is black, so the status and navigation bar icons turn light while it shows. */
-@Composable
-private fun LightSystemBarIcons() {
-    val window = LocalActivity.current?.window ?: return
-    DisposableEffect(window) {
-        val bars = WindowCompat.getInsetsController(window, window.decorView)
-        val wasStatusDark = bars.isAppearanceLightStatusBars
-        val wasNavigationDark = bars.isAppearanceLightNavigationBars
-        bars.isAppearanceLightStatusBars = false
-        bars.isAppearanceLightNavigationBars = false
-        onDispose {
-            bars.isAppearanceLightStatusBars = wasStatusDark
-            bars.isAppearanceLightNavigationBars = wasNavigationDark
-        }
-    }
 }

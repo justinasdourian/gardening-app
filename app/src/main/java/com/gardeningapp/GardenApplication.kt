@@ -7,10 +7,10 @@ import androidx.datastore.preferences.preferencesDataStore
 import com.gardeningapp.data.GardenDatabase
 import com.gardeningapp.data.build
 import com.gardeningapp.data.scan.MlKitPacketReader
-import com.gardeningapp.data.scan.PacketReader
 import com.gardeningapp.notifications.AndroidNotificationPermissions
 import com.gardeningapp.notifications.ReminderNotifications
-import com.gardeningapp.ui.scan.CameraScanning
+import com.gardeningapp.ui.scan.AndroidPhoneCamera
+import com.gardeningapp.ui.scan.PacketScanning
 import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -28,9 +28,9 @@ class GardenApplication : Application() {
     val container: AppContainer by lazy {
         // Outside Auto Backup, so a restored phone starts fresh.
         val device = PreferenceDataStoreFactory.create { File(noBackupFilesDir, "notifications.preferences_pb") }
-        AppContainer(database, appPreferences, device, AndroidNotificationPermissions(this), CameraScanning())
+        val scanning = PacketScanning(MlKitPacketReader(), AndroidPhoneCamera(this))
+        AppContainer(database, appPreferences, device, AndroidNotificationPermissions(this), scanning)
     }
-    val packetReader: PacketReader by lazy { MlKitPacketReader() }
 
     val notifications: ReminderNotifications by lazy {
         ReminderNotifications(this, container.repository, container.reminders, container.notificationStore)

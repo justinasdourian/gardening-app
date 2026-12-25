@@ -2,6 +2,14 @@
 
 The camera, the packet text parser, the scanned form and growing info. Newest first. Each entry records what we decided and why, so we don't relitigate it. Other areas: [decisions index](README.md).
 
+## 2026-12-25: Scanning on the iPhone
+
+**The screens are shared, and each phone brings its camera and reader** (`PhoneCamera`, `PacketCamera`, `CameraPermission`, `PacketReader`). `PacketPhoto` wraps each phone's own picture. Rejected: converting every photo to a shared bitmap, which would copy full-size photos twice.
+
+**The iPhone reads with Apple's Vision**, accurate and English, one read at a time. Its boxes are turned into the pixel boxes the parser already takes, so the parser's rules are unchanged. It runs on the simulators, but nobody has tried it on a real iPhone, and developers report it reads much worse on real phones in iOS 27. Rejected: ML Kit on the iPhone, which adds a large dependency and CocoaPods.
+
+**The debug app takes a sample camera in Swift**, since the simulator has none. Release builds don't have it.
+
 ## 2026-12-14: A scan uses the gardener's crop name
 
 **A scanned crop takes the name the gardener already has** when the two differ only in case, spaces, hyphens or a plural ending, so "TOMATO" on a packet fills in their "Tomatoes" and offers its varieties. Rejected: matching varieties but keeping the packet's spelling, which would file a second crop. A compound such as "Bush Bean" stays separate from "Bean".

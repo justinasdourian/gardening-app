@@ -9,6 +9,7 @@ import com.gardeningapp.data.currentDateTime
 import com.gardeningapp.data.openDevicePreferences
 import com.gardeningapp.data.openGardenDatabase
 import com.gardeningapp.data.openPreferences
+import com.gardeningapp.data.scan.ApplePacketReader
 import com.gardeningapp.notifications.AppleNotifications
 import com.gardeningapp.notifications.IosNotificationPermissions
 import com.gardeningapp.notifications.IosReminderNotifications
@@ -16,6 +17,10 @@ import com.gardeningapp.notifications.NotificationResponder
 import com.gardeningapp.notifications.PlantingLink
 import com.gardeningapp.ui.app.HeirloomApp
 import com.gardeningapp.ui.components.CropDrawings
+import com.gardeningapp.ui.scan.AvCameraSource
+import com.gardeningapp.ui.scan.IosCameraSource
+import com.gardeningapp.ui.scan.IosPhoneCamera
+import com.gardeningapp.ui.scan.PacketScanning
 import com.gardeningapp.ui.yard.WelcomeStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
@@ -35,9 +40,10 @@ private object IosApp {
 
     var debugDelaySeconds = 0
 
+    var cameraSource: IosCameraSource? = null
+
     private val phone by lazy { AppleNotifications(debugDelaySeconds) }
 
-    // Scanning comes in PR 8, so there is no scanner yet.
     val container: AppContainer by lazy {
         val folder = applicationSupportFolder()
         // Read before the first screen needs them.
@@ -47,6 +53,7 @@ private object IosApp {
             preferences = openPreferences(folder),
             devicePreferences = openDevicePreferences(folder),
             notificationPermissions = IosNotificationPermissions(phone) { notifications.sync() },
+            scanning = PacketScanning(ApplePacketReader(), IosPhoneCamera(cameraSource ?: AvCameraSource())),
         )
     }
 
@@ -85,6 +92,11 @@ private object IosApp {
 fun startNotifications(debugDelaySeconds: Int) {
     IosApp.debugDelaySeconds = debugDelaySeconds
     IosApp.responder.register()
+}
+
+/** Takes pictures from [source] instead of the camera. For the debug app's sample camera, before the app shows. */
+fun useCameraSource(source: IosCameraSource) {
+    IosApp.cameraSource = source
 }
 
 /** The app, for the Swift shell to show. */
