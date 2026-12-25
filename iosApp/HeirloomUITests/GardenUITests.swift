@@ -58,8 +58,7 @@ final class GardenUITests: XCTestCase {
         saveScreenshot("13-buttons")
         tapOnPhone("Mark planted")
 
-        openNotificationCenter()
-        let result = notification(containing: "Planted.")
+        let result = inNotificationCenter(containing: "Planted.")
         saveScreenshot("14-marked")
         pressAndHold(result)
         tapOnPhone("Undo")
@@ -98,9 +97,22 @@ final class GardenUITests: XCTestCase {
         notification.press(forDuration: 1.5)
     }
 
-    private func openNotificationCenter() {
+    /// Pulls down Notification Center until it shows a notification that says [text]. The phone ignores the pull
+    /// while a notification's buttons are still closing.
+    private func inNotificationCenter(containing text: String) -> XCUIElement {
+        let found = phone.descendants(matching: .any)
+            .matching(NSPredicate(format: "label CONTAINS %@", text))
+            .firstMatch
         let top = phone.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.001))
-        top.press(forDuration: 0.1, thenDragTo: phone.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.8)))
+        for _ in 0..<4 {
+            Thread.sleep(forTimeInterval: 3)
+            top.press(forDuration: 0.1, thenDragTo: phone.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.999)))
+            if found.waitForExistence(timeout: 10) {
+                break
+            }
+        }
+        XCTAssertTrue(found.exists, "No notification says \(text)")
+        return found
     }
 
     /// Picks tomorrow in the form's date field.
