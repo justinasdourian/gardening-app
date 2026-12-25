@@ -18,6 +18,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
@@ -115,7 +117,7 @@ private fun Camera(
     var isHoldingStill by remember { mutableStateOf(false) }
     var exposures by remember { mutableIntStateOf(0) }
     // The frame on screen as the picture was taken, shown as its thumbnail until the photo itself arrives.
-    var frame by remember { mutableStateOf<Pair<PacketSide, Bitmap>?>(null) }
+    var frame by remember { mutableStateOf<Pair<PacketSide, ImageBitmap>?>(null) }
     var isFlashOn by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(isFlashOn) {
         camera.imageCaptureFlashMode = if (isFlashOn) ImageCapture.FLASH_MODE_ON else ImageCapture.FLASH_MODE_OFF
@@ -136,7 +138,7 @@ private fun Camera(
                 onExposed = {
                     isHoldingStill = false
                     exposures++
-                    frame = previewView.bitmap?.let { side to it }
+                    frame = previewView.bitmap?.let { side to it.asImageBitmap() }
                 },
                 onPhoto = { photo ->
                     isShooting = false

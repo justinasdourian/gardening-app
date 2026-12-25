@@ -56,10 +56,14 @@ kotlin {
             implementation(libs.androidx.datastore.preferences.core)
             implementation(libs.kotlinx.datetime)
             implementation(libs.kotlinx.serialization.json)
-            // The screens use these, and stay in app/ until PR 6.
+            // The scan screen in app/ uses these too.
             api(libs.lifecycle.runtime.compose)
             api(libs.lifecycle.viewmodel.compose)
             api(libs.navigationevent.compose)
+        }
+        // The status bar icons are set through it.
+        androidMain.dependencies {
+            implementation(libs.androidx.core.ktx)
         }
         // Only the iPhone uses the bundled SQLite, so the Android APK doesn't carry it.
         iosMain.dependencies {
@@ -82,6 +86,8 @@ kotlin {
             implementation(libs.androidx.test.core)
             implementation(project.dependencies.platform(libs.androidx.compose.bom))
             implementation(libs.androidx.compose.ui.test.junit4)
+            // Its ComponentActivity is what gives the screens their back gesture.
+            implementation(libs.androidx.activity.compose)
             implementation(libs.androidx.compose.ui.test.manifest)
         }
     }

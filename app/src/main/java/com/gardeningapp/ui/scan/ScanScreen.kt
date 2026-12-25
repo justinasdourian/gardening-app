@@ -1,6 +1,5 @@
 package com.gardeningapp.ui.scan
 
-import android.graphics.Bitmap
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
@@ -35,7 +34,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.layout.ContentScale
@@ -333,9 +332,9 @@ private fun Shutter(isEnabled: Boolean, onClick: () -> Unit, modifier: Modifier 
 }
 
 @Composable
-private fun Thumbnail(photo: Bitmap, description: String, onClick: () -> Unit) {
+private fun Thumbnail(photo: ImageBitmap, description: String, onClick: () -> Unit) {
     Image(
-        bitmap = photo.asImageBitmap(),
+        bitmap = photo,
         contentDescription = description,
         contentScale = ContentScale.Crop,
         modifier = Modifier

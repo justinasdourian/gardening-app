@@ -1,19 +1,20 @@
 import Shared
 import SwiftUI
 
+// The shared framework has names such as Scene of its own.
 @main
-struct HeirloomApp: App {
-    var body: some Scene {
+struct HeirloomApp: SwiftUI.App {
+    var body: some SwiftUI.Scene {
         WindowGroup {
-            SharedScreen().ignoresSafeArea()
+            SharedApp().ignoresSafeArea()
         }
     }
 }
 
-/// The shared Compose screen inside SwiftUI.
-private struct SharedScreen: UIViewControllerRepresentable {
+/// The shared Compose app inside SwiftUI.
+private struct SharedApp: UIViewControllerRepresentable {
     func makeUIViewController(context: Context) -> UIViewController {
-        ProofViewControllerKt.proofViewController()
+        GardenViewControllerKt.gardenViewController()
     }
 
     func updateUIViewController(_ uiViewController: UIViewController, context: Context) {}

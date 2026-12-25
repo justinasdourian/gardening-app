@@ -39,11 +39,13 @@ Feature work branches from the feature branch that holds its approved docs, and 
 - Shared strings have no `%,d`: pass `count.toWholeNumber()`. A bare `Int` silently drops the separator.
 - Room writes schema JSON to `shared/schemas` during the build. Commit it, or CI fails.
 - `room-ktx` is merged into `room-runtime`. Don't add it.
-- In view model tests, wait for the exact state an action produces before asserting on it, not the first state that loosely matches. Before pushing, run each test class you added or changed 5 times (`1..5 | % { .\gradlew.bat -q testDebugUnitTest --tests "<class>" --rerun }`): races that pass once fail on CI's slower runners.
-- View model tests run coroutines on Room's threads, so a replaced lookup (such as type-ahead) can still overwrite a newer one, which the app's main thread rules out. Before the next action, wait for a state only the newest lookup writes.
-- After any failed run, the next Gradle run can fail with KSP "Number of loaded files in snapshots differs". It is a stale incremental cache, not your code: run the same command again.
-- Never pipe `scripts/check.ps1` from Git Bash (such as into `head`): the Gradle daemon holds the pipe open and the call hangs after the check ends. Redirect to a file and read that.
+- In view model tests, wait for the exact state an action produces, not one that loosely matches. Before pushing, run each test class you added or changed 5 times (`1..5 | % { .\gradlew.bat -q testDebugUnitTest --tests "<class>" --rerun }`): races that pass once fail on CI's slower runners.
+- View model tests run coroutines on Room's threads, so a replaced lookup (such as type-ahead) can overwrite a newer one, unlike the app. Before the next action, wait for a state only the newest lookup writes.
+- After a failed run, KSP can fail with "Number of loaded files in snapshots differs": a stale cache, so run again.
+- Never pipe `scripts/check.ps1` from Git Bash (such as into `head`): the Gradle daemon holds it open and the call hangs. Redirect to a file instead.
 - Robolectric can only make an `ImageBitmap` with `@GraphicsMode(GraphicsMode.Mode.NATIVE)` on the test class.
-- Under Robolectric, `captureToImage` of a `ModalBottomSheet` window is blank. To check what a sheet draws, capture its content composable.
-- A view model that watches a Room flow can still be resuming when a test ends, which fails a *later* test on CI with `IllegalStateException at TestMainDispatcher`. Clear test view models with `clearAndAwait()`, not `clear()`.
-- If lint on `shared` fails with `FileNotFoundException` for a generated `iosSimulatorArm64` file, the module's build folder is stale: run `gradlew :shared:clean`, then the check.
+- Under Robolectric, `captureToImage` of a `ModalBottomSheet` window is blank. Capture its content instead.
+- A view model watching a Room flow can resume after its test ends, failing a *later* one on CI with `IllegalStateException at TestMainDispatcher`. Clear test view models with `clearAndAwait()`, not `clear()`.
+- Lint on `shared` failing with `FileNotFoundException` for a generated `iosSimulatorArm64` file means a stale build folder: run `gradlew :shared:clean`.
+- After trying a schema change, a later build can copy stale output back into `shared/schemas`: run `gradlew :shared:clean` and check the diff.
+- In `iosApp/`, write `SwiftUI.App` and `SwiftUI.Scene`: the shared framework has a `Scene` too.

@@ -29,6 +29,18 @@ class NotificationStoreTest {
     }
 
     @Test
+    fun `an overdue alarm time with a fraction of a second is read and written back`() = runTest {
+        // An overdue alarm was set for the current time, which Java wrote to the microsecond.
+        device.edit { it[alarmKey] = "2026-12-24T10:05:33.123456" }
+
+        val read = store.armedAt()
+        store.setArmedAt(read)
+
+        assertEquals(LocalDateTime(2026, 12, 24, 10, 5, 33, 123_456_000), read)
+        assertEquals("2026-12-24T10:05:33.123456", device.data.first()[alarmKey])
+    }
+
+    @Test
     fun `the last notified day is stored as a plain date`() = runTest {
         store.setLastRun(LocalDate(2026, 12, 24))
 

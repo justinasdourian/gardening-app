@@ -1,6 +1,7 @@
 <resources>
 
     <!-- Yard map -->
+    <string name="app_name">Heirloom</string>
     <string name="yard_title">My garden</string>
     <string name="yard_no_beds">No beds yet</string>
     <string name="yard_loading" translatable="false"></string>
