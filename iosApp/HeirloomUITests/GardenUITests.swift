@@ -123,7 +123,9 @@ final class GardenUITests: XCTestCase {
 
     private func checkSamplePacket() {
         element(containing: "Filled in from your photos")
-        for value in ["Carrot", "Scarlet Nantes", "Quillmarrow", "2025", "400", "70", "7–14", "¼ in", "2 in"] {
+        // The packet's seed house is made up, so it isn't one the app knows and the source stays blank.
+        element(containing: "Couldn’t read the source")
+        for value in ["Carrot", "Scarlet Nantes", "2025", "400", "70", "7–14", "¼ in", "2 in"] {
             element(containing: value)
         }
     }
