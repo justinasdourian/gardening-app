@@ -50,8 +50,13 @@ class LabelFitTest {
     }
 
     @Test
+    fun `a short area gives up the padding above and below before the label`() {
+        assertEquals(LabelLayout.OneLine("Provider"), choose(areaWidth = 400f, areaHeight = 14f))
+    }
+
+    @Test
     fun `an area too short for a line of text shows no label`() {
-        assertEquals(LabelLayout.None, choose(areaWidth = 400f, areaHeight = 20f))
+        assertEquals(LabelLayout.None, choose(areaWidth = 400f, areaHeight = 13f))
     }
 
     @Test

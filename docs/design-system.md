@@ -67,10 +67,7 @@ Each crop is drawn like a seed-packet illustration: one dark outline, flat color
 - Icon line is Ink `#2A1A22`, highlights are white, and the letter seal is Gabarito 700 on Blush.
 - A planned crop is the same drawing as a dashed outline with no color, on bare soil. Front shapes hide the lines behind them, and the line is never heavier than 2. It fills in when planted. This replaces the dashed square border.
 - Sizes: 24 (lists), 32 (bed square), 40 to 48 (History rows), 60 to 72 (sheets). Under 32, the highlight and inner lines drop out.
-- Zoomed out, by the square's size on screen:
-  - **28 dp or more:** the full icon.
-  - **20 to 28 dp:** the icon without its highlight and inner lines.
-  - **Under 20 dp:** no icon. A planted square shows only its crop's wash. A planned square shows bare soil with a dashed inset outline: 1.5 dp, Plum Gray `#5E4D56`. This is the only place the dashed square survives. An empty square is plain soil.
+- On the map, how big an icon is, and when it is left out, follows "The label beats the icon" in [design decisions](decisions/design.md). Under 28 dp it drops the highlight and inner lines.
 
 ## Brand
 

@@ -20,8 +20,9 @@ object LabelFit {
     private const val MIN_VARIETY_LETTERS = 3
 
     /**
-     * The label for an area [areaWidth] by [areaHeight] pixels with [padding] kept clear on every side. The crop
-     * ([cropWidth]) is never cut, so without room for it there is no label. Then "Crop Variety" on one line; else the
+     * The label for an area [areaWidth] by [areaHeight] pixels with [padding] kept clear at the sides. Above and below,
+     * a short area gives up the padding before it gives up the label. The crop ([cropWidth]) is never cut, so without
+     * room for it there is no label. Then "Crop Variety" on one line; else the
      * crop over the variety when there is room for two lines and [stackRoom]; else one line with the variety cut to
      * fit. A variety that can't keep three letters is left out. [joinedWidth] measures the one-line label,
      * [varietyWidth] the variety alone. [markWidth] is kept free at the end of the first line when the crop leaves room
@@ -40,7 +41,7 @@ object LabelFit {
         markWidth: Float = 0f,
     ): LabelLayout {
         val room = areaWidth - 2 * padding
-        if (areaHeight < lineHeight + 2 * padding || cropWidth > room) return LabelLayout.None
+        if (areaHeight < lineHeight || cropWidth > room) return LabelLayout.None
         if (variety == null) return LabelLayout.OneLine(null)
         val firstLineRoom = if (cropWidth + markWidth <= room) room - markWidth else room
         if (joinedWidth(variety) <= firstLineRoom) return LabelLayout.OneLine(variety)
