@@ -34,7 +34,7 @@ class PacketSheetViewModel(private val seeds: SeedRepository, private val packet
         fun factory(packetId: Long): ViewModelProvider.Factory = viewModelFactory {
             initializer {
                 val app = checkNotNull(this[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY])
-                PacketSheetViewModel((app as GardenApplication).seeds, packetId)
+                PacketSheetViewModel((app as GardenApplication).container.seeds, packetId)
             }
         }
     }

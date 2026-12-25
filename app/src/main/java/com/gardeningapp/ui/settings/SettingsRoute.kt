@@ -1,6 +1,5 @@
 package com.gardeningapp.ui.settings
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -9,6 +8,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.gardeningapp.notifications.NotificationPermission
+import com.gardeningapp.ui.components.BackHandler
 
 /** Settings, wired to its view model. [onClose] goes back to the tab it was opened from. */
 @Composable

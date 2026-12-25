@@ -19,6 +19,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.gardeningapp.ui.theme.GardenTheme
 import kotlin.math.roundToInt
 
 private val BedSize = 160.dp
@@ -34,6 +35,8 @@ private const val MAX_ZOOM = 4f
 fun BedCanvas(modifier: Modifier = Modifier) {
     var zoom by remember { mutableFloatStateOf(1f) }
     var pan by remember { mutableStateOf(Offset.Zero) }
+    val soil = GardenTheme.colors.soil
+    val frame = GardenTheme.colors.bedFrame
     Canvas(
         modifier
             .clipToBounds()
@@ -50,8 +53,8 @@ fun BedCanvas(modifier: Modifier = Modifier) {
     ) {
         val side = BedSize.toPx() * zoom
         val topLeft = center + pan - Offset(side / 2, side / 2)
-        drawRect(Soil, topLeft, Size(side, side))
-        drawRect(Cedar, topLeft, Size(side, side), style = Stroke(FrameWidth.toPx() * zoom))
+        drawRect(soil, topLeft, Size(side, side))
+        drawRect(frame, topLeft, Size(side, side), style = Stroke(FrameWidth.toPx() * zoom))
     }
 }
 

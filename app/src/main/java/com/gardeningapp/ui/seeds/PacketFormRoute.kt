@@ -1,6 +1,5 @@
 package com.gardeningapp.ui.seeds
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -18,6 +17,7 @@ import com.gardeningapp.shared.resources.packet_form_discard_confirm
 import com.gardeningapp.shared.resources.packet_form_discard_edit_title
 import com.gardeningapp.shared.resources.packet_form_discard_keep
 import com.gardeningapp.shared.resources.packet_form_discard_title
+import com.gardeningapp.ui.components.BackHandler
 import com.gardeningapp.ui.scan.PacketSide
 import com.gardeningapp.ui.scan.ScanResult
 import org.jetbrains.compose.resources.stringResource

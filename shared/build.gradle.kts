@@ -55,6 +55,11 @@ kotlin {
             implementation(libs.androidx.room.runtime)
             implementation(libs.androidx.datastore.preferences.core)
             implementation(libs.kotlinx.datetime)
+            implementation(libs.kotlinx.serialization.json)
+            // The screens use these, and stay in app/ until PR 6.
+            api(libs.lifecycle.runtime.compose)
+            api(libs.lifecycle.viewmodel.compose)
+            api(libs.navigationevent.compose)
         }
         // Only the iPhone uses the bundled SQLite, so the Android APK doesn't carry it.
         iosMain.dependencies {
@@ -84,6 +89,8 @@ kotlin {
 
 // The iPhone's tests read the shared test files straight from the repo, which the simulator can see.
 tasks.withType<org.jetbrains.kotlin.gradle.targets.native.tasks.KotlinNativeSimulatorTest>().configureEach {
+    // Without this a failure on GitHub's Mac shows no message.
+    testLogging.exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
     environment(
         "SIMCTL_CHILD_TEST_RESOURCES",
         layout.projectDirectory.dir("src/commonTest/resources").asFile.path,

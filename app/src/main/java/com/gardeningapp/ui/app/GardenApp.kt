@@ -1,6 +1,5 @@
 package com.gardeningapp.ui.app
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
@@ -27,6 +26,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
+import com.gardeningapp.ui.components.BackHandler
 import com.gardeningapp.ui.theme.GardenTheme
 import org.jetbrains.compose.resources.stringResource
 
@@ -69,7 +69,7 @@ fun GardenApp(
             isSettingsOpen = false
         }
     }
-    BackHandler(enabled = tab != GardenTab.Garden) { tab = GardenTab.Garden }
+    BackHandler(isEnabled = tab != GardenTab.Garden) { tab = GardenTab.Garden }
     Scaffold(
         modifier = modifier,
         containerColor = MaterialTheme.colorScheme.background,

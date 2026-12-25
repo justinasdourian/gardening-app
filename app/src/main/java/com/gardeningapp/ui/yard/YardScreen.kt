@@ -1,6 +1,5 @@
 package com.gardeningapp.ui.yard
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
@@ -33,6 +32,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.gardeningapp.data.Bed
+import com.gardeningapp.ui.components.BackHandler
 import com.gardeningapp.ui.components.Message
 import com.gardeningapp.ui.components.MessageHost
 import com.gardeningapp.ui.harvests.AnimationAnchor
@@ -102,7 +102,7 @@ fun YardScreen(
     val next = nextReminderFor(state)
     var barHeight by remember { mutableStateOf(0.dp) }
     val barRoom = if (next == null) 0.dp else barHeight
-    BackHandler(enabled = state.selected != null || state.newPlanting != null) { plantingCallbacks.onDeselect() }
+    BackHandler(isEnabled = state.selected != null || state.newPlanting != null) { plantingCallbacks.onDeselect() }
     Scaffold(
         modifier = modifier.endOnTouch(state.animation, onAnimationFinish),
         containerColor = MaterialTheme.colorScheme.background,

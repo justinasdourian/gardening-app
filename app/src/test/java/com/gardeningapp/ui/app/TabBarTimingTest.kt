@@ -87,7 +87,7 @@ class TabBarTimingTest {
 
     @Test
     fun `the tab bar leaves and returns in the same frame as a bed's tray`() {
-        val bedId = runBlocking { app.repository.addBed("Herbs", 2, 5, BedPlacement(0, 0)) }
+        val bedId = runBlocking { app.container.repository.addBed("Herbs", 2, 5, BedPlacement(0, 0)) }
         show()
         composeRule.waitUntil(TIMEOUT_MILLIS) {
             composeRule.waitForIdle()

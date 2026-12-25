@@ -39,7 +39,7 @@ class HistoryRouteTest {
 
     @Before
     fun showHistory() {
-        val repository = ApplicationProvider.getApplicationContext<GardenApplication>().repository
+        val repository = ApplicationProvider.getApplicationContext<GardenApplication>().container.repository
         runBlocking {
             val bedId = repository.addBed("Back fence", 4, 4, BedPlacement(0, 0))
             repository.plantFoot(
@@ -130,9 +130,11 @@ class HistoryRouteTest {
     fun `the packet a planting came from opens over its details, on the History tab`() {
         val app = ApplicationProvider.getApplicationContext<GardenApplication>()
         runBlocking {
-            val packetId = app.seeds.addPacket(PacketDraft("Kale", "Dino", 2025, SeedAmount.Full, null, null, null))
-            val bedId = app.repository.addBed("Side", 4, 4, BedPlacement(10, 0))
-            app.repository.plantFoot(
+            val packetId = app.container.seeds.addPacket(
+                PacketDraft("Kale", "Dino", 2025, SeedAmount.Full, null, null, null),
+            )
+            val bedId = app.container.repository.addBed("Side", 4, 4, BedPlacement(10, 0))
+            app.container.repository.plantFoot(
                 bedId,
                 0,
                 0,

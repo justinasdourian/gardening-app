@@ -33,7 +33,7 @@ class SeedsViewModel(seeds: SeedRepository) : ViewModel() {
         val Factory: ViewModelProvider.Factory = viewModelFactory {
             initializer {
                 val app = checkNotNull(this[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY])
-                SeedsViewModel((app as GardenApplication).seeds)
+                SeedsViewModel((app as GardenApplication).container.seeds)
             }
         }
     }

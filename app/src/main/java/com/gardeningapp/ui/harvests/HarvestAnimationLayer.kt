@@ -127,7 +127,7 @@ private fun rememberSpritePainter(): SpritePainter {
     val textMeasurer = rememberTextMeasurer()
     val letterStyle = MaterialTheme.typography.headlineLarge.copy(fontWeight = FontWeight.Bold)
     return remember(context, density, layoutDirection, textMeasurer, letterStyle) {
-        SpritePainter(density, layoutDirection, CropDrawings.get(context), textMeasurer, letterStyle)
+        SpritePainter(density, layoutDirection, CropDrawings.get(), textMeasurer, letterStyle)
     }
 }
 

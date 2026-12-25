@@ -154,7 +154,7 @@ class ScanViewModel(private val reader: PacketReader, private val crops: CropRep
             initializer {
                 val app = checkNotNull(this[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY])
                 val garden = app as GardenApplication
-                ScanViewModel(garden.packetReader, garden.repository.crops, ::currentDate)
+                ScanViewModel(garden.packetReader, garden.container.repository.crops, ::currentDate)
             }
         }
     }

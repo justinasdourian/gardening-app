@@ -360,11 +360,11 @@ class YardViewModel(
                 val app = checkNotNull(this[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY])
                 val garden = app as GardenApplication
                 YardViewModel(
-                    garden.repository,
-                    garden.seeds,
-                    garden.reminders,
+                    garden.container.repository,
+                    garden.container.seeds,
+                    garden.container.reminders,
                     ::currentDate,
-                    garden.animationSettings,
+                    garden.container.animationSettings,
                 )
             }
         }

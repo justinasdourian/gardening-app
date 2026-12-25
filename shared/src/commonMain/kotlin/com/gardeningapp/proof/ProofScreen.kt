@@ -21,21 +21,33 @@ import com.gardeningapp.shared.resources.notification_permission_title
 import com.gardeningapp.shared.resources.notification_permission_yes
 import com.gardeningapp.shared.resources.plant_count
 import com.gardeningapp.shared.resources.yard_title
+import com.gardeningapp.ui.components.CropIcon
 import com.gardeningapp.ui.components.toWholeNumber
+import com.gardeningapp.ui.theme.GardenTheme
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 private val Gap = 12.dp
 private const val PLANT_COUNT = 1200
+private val IconSide = 40.dp
+
+/** Drawings to compare between the phones. Hosta has none, so it gets a letter seal. */
+private val Crops = listOf(
+    "Tomato" to null,
+    "Pepper" to "Jalapeño",
+    "Lantana" to null,
+    "Zinnia" to null,
+    "Hosta" to null,
+)
 
 /**
- * Shows that shared text, fonts, colors, data and gestures work on a phone. Later PRs delete it.
+ * Shows that shared text, fonts, colors, drawings, data and gestures work on a phone. Later PRs delete it.
  *
  * @param bedName the saved bed's name, or null before it is saved.
  */
 @Composable
 fun ProofScreen(bedName: String?, onSave: () -> Unit, onNotify: () -> Unit, modifier: Modifier = Modifier) {
-    ProofTheme {
+    GardenTheme {
         Surface(modifier.fillMaxSize()) {
             Column(Modifier.safeDrawingPadding().padding(Gap), verticalArrangement = Arrangement.spacedBy(Gap)) {
                 Text(stringResource(Res.string.yard_title), style = MaterialTheme.typography.headlineLarge)
@@ -45,6 +57,11 @@ fun ProofScreen(bedName: String?, onSave: () -> Unit, onNotify: () -> Unit, modi
                 Row(horizontalArrangement = Arrangement.spacedBy(Gap)) {
                     Button(onClick = onSave) { Text(stringResource(Res.string.form_save)) }
                     Button(onClick = onNotify) { Text(stringResource(Res.string.notification_permission_yes)) }
+                }
+                for (isPlanned in listOf(false, true)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(Gap)) {
+                        for ((name, variety) in Crops) CropIcon(name, variety, isPlanned, IconSide)
+                    }
                 }
                 BedCanvas(Modifier.fillMaxWidth().weight(1f))
             }

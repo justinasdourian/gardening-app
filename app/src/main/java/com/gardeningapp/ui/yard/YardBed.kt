@@ -10,7 +10,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
@@ -55,7 +54,7 @@ internal fun YardBed(
     val cropOutline = MaterialTheme.colorScheme.error
     val artPaint = rememberPlantingPaint()
     val paint = remember(colors, cropOutline, artPaint) { BedPaint(colors, artPaint, cropOutline) }
-    val drawings = CropDrawings.get(LocalContext.current)
+    val drawings = CropDrawings.get()
     val drawn = remember(plantings, drawings) {
         plantings.map { DrawnPlanting(PlantingLook(it, drawings), it.area) }
     }

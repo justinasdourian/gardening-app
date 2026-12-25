@@ -215,12 +215,12 @@ class TodoViewModel(
                 val app = checkNotNull(this[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY])
                 val garden = app as GardenApplication
                 TodoViewModel(
-                    repository = garden.repository,
-                    seeds = garden.seeds,
-                    reminderRepository = garden.reminders,
+                    repository = garden.container.repository,
+                    seeds = garden.container.seeds,
+                    reminderRepository = garden.container.reminders,
                     currentDate = ::currentDate,
                     firstDayOfWeek = firstDayOfWeek(),
-                    animationSettings = garden.animationSettings,
+                    animationSettings = garden.container.animationSettings,
                 )
             }
         }
