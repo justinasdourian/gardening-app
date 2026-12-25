@@ -15,14 +15,26 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
-import com.gardeningapp.R
 import com.gardeningapp.data.BedArea
 import com.gardeningapp.data.Harvest
 import com.gardeningapp.data.Planting
 import com.gardeningapp.data.ReminderType
+import com.gardeningapp.shared.resources.Res
+import com.gardeningapp.shared.resources.dismiss
+import com.gardeningapp.shared.resources.done
+import com.gardeningapp.shared.resources.harvest_log
+import com.gardeningapp.shared.resources.reminder_action_planted
+import com.gardeningapp.shared.resources.reminder_next
+import com.gardeningapp.shared.resources.reminder_plant_another_day
+import com.gardeningapp.shared.resources.reminder_plant_ask
+import com.gardeningapp.shared.resources.reminder_plant_yes
+import com.gardeningapp.shared.resources.tray_cancel_plan
+import com.gardeningapp.shared.resources.tray_clear
+import com.gardeningapp.shared.resources.tray_details
+import com.gardeningapp.shared.resources.tray_harvesting_since
+import com.gardeningapp.shared.resources.tray_last_harvest
 import com.gardeningapp.ui.components.MainOutlinedButton
 import com.gardeningapp.ui.components.outdentTextButton
 import com.gardeningapp.ui.harvests.lastHarvestDay
@@ -37,6 +49,7 @@ import com.gardeningapp.ui.reminders.shortDate
 import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.theme.Spacing
 import kotlinx.datetime.LocalDate
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * The tray over the map for the selected [planting]: what it is, when it went in, its size, and Details, Clear
@@ -80,7 +93,7 @@ fun SelectedPlantingTray(
             reminder?.let { TrayReminderRow(it, today, reminderCallbacks) }
             if (isHarvestNear) {
                 Button(onClick = onLogHarvestClick, modifier = Modifier.fillMaxWidth().padding(top = Spacing.Medium)) {
-                    Text(stringResource(R.string.harvest_log))
+                    Text(stringResource(Res.string.harvest_log))
                 }
             }
             FlowRow(
@@ -88,14 +101,14 @@ fun SelectedPlantingTray(
                 horizontalArrangement = Arrangement.spacedBy(Spacing.Small),
             ) {
                 if (!isHarvestNear && !planting.isPlanned) {
-                    TextButton(onClick = onLogHarvestClick) { Text(stringResource(R.string.harvest_log)) }
+                    TextButton(onClick = onLogHarvestClick) { Text(stringResource(Res.string.harvest_log)) }
                 }
-                TextButton(onClick = onDetailsClick) { Text(stringResource(R.string.tray_details)) }
+                TextButton(onClick = onDetailsClick) { Text(stringResource(Res.string.tray_details)) }
                 TextButton(onClick = onClearClick) {
-                    val label = if (planting.isPlanned) R.string.tray_cancel_plan else R.string.tray_clear
+                    val label = if (planting.isPlanned) Res.string.tray_cancel_plan else Res.string.tray_clear
                     Text(stringResource(label))
                 }
-                TextButton(onClick = onCloseClick) { Text(stringResource(R.string.dismiss)) }
+                TextButton(onClick = onCloseClick) { Text(stringResource(Res.string.dismiss)) }
             }
         }
     }
@@ -114,8 +127,8 @@ private fun DateLine(planting: Planting, lastHarvest: LocalDate?, today: LocalDa
         return
     }
     HarvestLine(
-        since = stringResource(R.string.tray_harvesting_since, shortDate(started, today)),
-        last = lastHarvest?.let { stringResource(R.string.tray_last_harvest, lastHarvestDay(it, today)) },
+        since = stringResource(Res.string.tray_harvesting_since, shortDate(started, today)),
+        last = lastHarvest?.let { stringResource(Res.string.tray_last_harvest, lastHarvestDay(it, today)) },
     )
 }
 
@@ -131,7 +144,7 @@ private fun TrayReminderRow(reminder: TrayReminder, today: LocalDate, callbacks:
         when (reminder) {
             is TrayReminder.Ask -> {
                 Text(
-                    text = stringResource(R.string.reminder_plant_ask, dayDate(reminder.plannedDate, today)),
+                    text = stringResource(Res.string.reminder_plant_ask, dayDate(reminder.plannedDate, today)),
                     style = MaterialTheme.typography.bodyLarge,
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -142,10 +155,10 @@ private fun TrayReminderRow(reminder: TrayReminder, today: LocalDate, callbacks:
                     MainOutlinedButton(
                         onClick = { callbacks.onPlantedOnPlan(reminder.reminderId, reminder.plannedDate) },
                     ) {
-                        Text(stringResource(R.string.reminder_plant_yes))
+                        Text(stringResource(Res.string.reminder_plant_yes))
                     }
                     TextButton(onClick = { callbacks.onAnotherDay(reminder.reminderId) }) {
-                        Text(stringResource(R.string.reminder_plant_another_day))
+                        Text(stringResource(Res.string.reminder_plant_another_day))
                     }
                 }
             }
@@ -160,14 +173,14 @@ private fun FlowRowScope.NextReminder(next: TrayReminder.Next, today: LocalDate,
     val reminder = next.row.reminder
     val date = next.row.date ?: return
     Text(
-        text = stringResource(R.string.reminder_next, reminderTitle(reminder), dayDate(date, today)),
+        text = stringResource(Res.string.reminder_next, reminderTitle(reminder), dayDate(date, today)),
         style = MaterialTheme.typography.bodyLarge,
     )
     // Log harvest takes the place of Start harvest here.
     if (next.canFinish && reminder.type != ReminderType.Harvest) {
         val label = when (reminder.type) {
-            ReminderType.Plant -> R.string.reminder_action_planted
-            else -> R.string.done
+            ReminderType.Plant -> Res.string.reminder_action_planted
+            else -> Res.string.done
         }
         MainOutlinedButton(onClick = { callbacks.onFinish(reminder.id) }) { Text(stringResource(label)) }
     }

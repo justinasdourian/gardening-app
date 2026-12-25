@@ -14,18 +14,28 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.gardeningapp.R
 import com.gardeningapp.data.BedPlacement
 import com.gardeningapp.data.GardenRepository
+import com.gardeningapp.shared.resources.Res
+import com.gardeningapp.shared.resources.add_bed_confirm
+import com.gardeningapp.shared.resources.add_bed_length
+import com.gardeningapp.shared.resources.add_bed_longer
+import com.gardeningapp.shared.resources.add_bed_narrower
+import com.gardeningapp.shared.resources.add_bed_note
+import com.gardeningapp.shared.resources.add_bed_overlap
+import com.gardeningapp.shared.resources.add_bed_shorter
+import com.gardeningapp.shared.resources.add_bed_title
+import com.gardeningapp.shared.resources.add_bed_wider
+import com.gardeningapp.shared.resources.add_bed_width
 import com.gardeningapp.ui.components.StepperField
 import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.theme.Spacing
+import org.jetbrains.compose.resources.stringResource
 
 private val WarningIconSize = 20.dp
 
@@ -51,29 +61,29 @@ fun AddBedPanel(
             modifier = Modifier.padding(Spacing.Large),
             verticalArrangement = Arrangement.spacedBy(Spacing.Medium),
         ) {
-            Text(text = stringResource(R.string.add_bed_title), style = MaterialTheme.typography.headlineSmall)
+            Text(text = stringResource(Res.string.add_bed_title), style = MaterialTheme.typography.headlineSmall)
             Row(horizontalArrangement = Arrangement.spacedBy(Spacing.Medium)) {
                 StepperField(
-                    label = stringResource(R.string.add_bed_width),
+                    label = stringResource(Res.string.add_bed_width),
                     value = adding.columnCount,
                     range = GardenRepository.BED_SIZE_RANGE,
-                    lessDescription = stringResource(R.string.add_bed_narrower),
-                    moreDescription = stringResource(R.string.add_bed_wider),
+                    lessDescription = stringResource(Res.string.add_bed_narrower),
+                    moreDescription = stringResource(Res.string.add_bed_wider),
                     onValueChange = { onSizeChange(it, adding.rowCount) },
                     modifier = Modifier.weight(1f),
                 )
                 StepperField(
-                    label = stringResource(R.string.add_bed_length),
+                    label = stringResource(Res.string.add_bed_length),
                     value = adding.rowCount,
                     range = GardenRepository.BED_SIZE_RANGE,
-                    lessDescription = stringResource(R.string.add_bed_shorter),
-                    moreDescription = stringResource(R.string.add_bed_longer),
+                    lessDescription = stringResource(Res.string.add_bed_shorter),
+                    moreDescription = stringResource(Res.string.add_bed_longer),
                     onValueChange = { onSizeChange(adding.columnCount, it) },
                     modifier = Modifier.weight(1f),
                 )
             }
             Text(
-                text = stringResource(R.string.add_bed_note),
+                text = stringResource(Res.string.add_bed_note),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -83,7 +93,7 @@ fun AddBedPanel(
                 enabled = canAdd && adding.name.isNotBlank() && !adding.isSaving,
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                Text(stringResource(R.string.add_bed_confirm, adding.name))
+                Text(stringResource(Res.string.add_bed_confirm, adding.name))
             }
         }
     }
@@ -108,7 +118,7 @@ private fun OverlapWarning() {
                 tint = GardenTheme.colors.noticeIcon,
                 modifier = Modifier.size(WarningIconSize),
             )
-            Text(text = stringResource(R.string.add_bed_overlap), style = MaterialTheme.typography.bodyMedium)
+            Text(text = stringResource(Res.string.add_bed_overlap), style = MaterialTheme.typography.bodyMedium)
         }
     }
 }

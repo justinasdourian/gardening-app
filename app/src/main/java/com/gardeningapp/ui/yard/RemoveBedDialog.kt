@@ -6,10 +6,15 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
-import com.gardeningapp.R
+import com.gardeningapp.shared.resources.Res
+import com.gardeningapp.shared.resources.cancel
+import com.gardeningapp.shared.resources.remove_body_archive
+import com.gardeningapp.shared.resources.remove_body_delete
+import com.gardeningapp.shared.resources.remove_confirm
+import com.gardeningapp.shared.resources.remove_title
 import com.gardeningapp.ui.theme.GardenTheme
+import org.jetbrains.compose.resources.stringResource
 
 /** Confirms removing an empty bed. The wording says whether its planting history is kept. */
 @Composable
@@ -23,14 +28,16 @@ fun RemoveBedDialog(
     AlertDialog(
         onDismissRequest = onCancel,
         modifier = modifier,
-        title = { Text(stringResource(R.string.remove_title, bedName)) },
-        text = { Text(stringResource(if (hasHistory) R.string.remove_body_archive else R.string.remove_body_delete)) },
+        title = { Text(stringResource(Res.string.remove_title, bedName)) },
+        text = {
+            Text(stringResource(if (hasHistory) Res.string.remove_body_archive else Res.string.remove_body_delete))
+        },
         confirmButton = {
             TextButton(onClick = onConfirm) {
-                Text(stringResource(R.string.remove_confirm), color = MaterialTheme.colorScheme.error)
+                Text(stringResource(Res.string.remove_confirm), color = MaterialTheme.colorScheme.error)
             }
         },
-        dismissButton = { TextButton(onClick = onCancel) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = { TextButton(onClick = onCancel) { Text(stringResource(Res.string.cancel)) } },
     )
 }
 

@@ -7,11 +7,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.gardeningapp.R
+import com.gardeningapp.shared.resources.Res
+import com.gardeningapp.shared.resources.yard_fit_all
 import com.gardeningapp.ui.theme.GardenTheme
+import org.jetbrains.compose.resources.stringResource
 
 /** The map's one button: zooms and pans to show every bed. Pinch and double-tap-and-drag do the rest of zooming. */
 @Composable
@@ -23,7 +24,7 @@ fun FitAllButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
         border = BorderStroke(width = 1.dp, color = MaterialTheme.colorScheme.outlineVariant),
     ) {
         IconButton(onClick = onClick) {
-            Icon(YardIcons.FitAll, contentDescription = stringResource(R.string.yard_fit_all))
+            Icon(YardIcons.FitAll, contentDescription = stringResource(Res.string.yard_fit_all))
         }
     }
 }

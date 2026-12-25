@@ -11,21 +11,23 @@ import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
-import com.gardeningapp.R
 import com.gardeningapp.data.Bed
 import com.gardeningapp.data.Planting
+import com.gardeningapp.shared.resources.Res
+import com.gardeningapp.shared.resources.yard_bed_description
+import com.gardeningapp.shared.resources.yard_zoom_to_bed
 import com.gardeningapp.ui.components.CropDrawings
 import com.gardeningapp.ui.components.PlantingLook
 import com.gardeningapp.ui.components.rememberPlantingPaint
 import com.gardeningapp.ui.theme.GardenTheme
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 
 /** Enough cached text layouts for the seal letters and a few names, so panning never re-measures. */
 private const val TEXT_CACHE_SIZE = 64
@@ -62,14 +64,14 @@ internal fun YardBed(
     val outlineColor = if (emphasis == BedEmphasis.Blocked) MaterialTheme.colorScheme.error else colors.selectedSquare
     val tagBackground = colors.mapBackground.copy(alpha = TAG_BACKGROUND_ALPHA)
     val description = pluralStringResource(
-        R.plurals.yard_bed_description,
+        Res.plurals.yard_bed_description,
         plantings.size,
         bed.name,
         bed.columnCount,
         bed.rowCount,
         plantings.size,
     )
-    val zoomLabel = stringResource(R.string.yard_zoom_to_bed, bed.name)
+    val zoomLabel = stringResource(Res.string.yard_zoom_to_bed, bed.name)
     Spacer(
         modifier = modifier
             .semantics {

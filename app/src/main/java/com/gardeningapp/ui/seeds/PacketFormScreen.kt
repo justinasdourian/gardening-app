@@ -27,16 +27,37 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.gardeningapp.R
 import com.gardeningapp.data.SeedAmount
 import com.gardeningapp.data.SeedRepository
+import com.gardeningapp.shared.resources.Res
+import com.gardeningapp.shared.resources.packet_form_amount
+import com.gardeningapp.shared.resources.packet_form_close
+import com.gardeningapp.shared.resources.packet_form_count
+import com.gardeningapp.shared.resources.packet_form_count_error
+import com.gardeningapp.shared.resources.packet_form_count_helper
+import com.gardeningapp.shared.resources.packet_form_count_hint
+import com.gardeningapp.shared.resources.packet_form_crop
+import com.gardeningapp.shared.resources.packet_form_crop_hint
+import com.gardeningapp.shared.resources.packet_form_crop_locked
+import com.gardeningapp.shared.resources.packet_form_notes
+import com.gardeningapp.shared.resources.packet_form_notes_hint
+import com.gardeningapp.shared.resources.packet_form_save_failed
+import com.gardeningapp.shared.resources.packet_form_source
+import com.gardeningapp.shared.resources.packet_form_source_hint
+import com.gardeningapp.shared.resources.packet_form_title_add
+import com.gardeningapp.shared.resources.packet_form_title_edit
+import com.gardeningapp.shared.resources.packet_form_variety
+import com.gardeningapp.shared.resources.packet_form_variety_hint
+import com.gardeningapp.shared.resources.packet_form_year
+import com.gardeningapp.shared.resources.packet_form_year_error
+import com.gardeningapp.shared.resources.packet_form_year_helper
+import com.gardeningapp.shared.resources.packet_form_year_hint
 import com.gardeningapp.ui.components.CropDropdownField
 import com.gardeningapp.ui.components.LabeledTextField
 import com.gardeningapp.ui.components.NameField
@@ -45,6 +66,7 @@ import com.gardeningapp.ui.components.strokeIcon
 import com.gardeningapp.ui.components.toWholeNumber
 import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.theme.Spacing
+import org.jetbrains.compose.resources.stringResource
 
 private val CloseIcon = strokeIcon("Close", "M6 6l12 12M18 6L6 18")
 private val NotesMinHeight = 96.dp
@@ -78,11 +100,15 @@ fun PacketFormScreen(
                     modifier = Modifier.padding(horizontal = Spacing.Small),
                 ) {
                     IconButton(onClick = onClose) {
-                        Icon(CloseIcon, contentDescription = stringResource(R.string.packet_form_close))
+                        Icon(CloseIcon, contentDescription = stringResource(Res.string.packet_form_close))
                     }
                     Text(
                         text = stringResource(
-                            if (state.isEditing) R.string.packet_form_title_edit else R.string.packet_form_title_add,
+                            if (state.isEditing) {
+                                Res.string.packet_form_title_edit
+                            } else {
+                                Res.string.packet_form_title_add
+                            },
                         ),
                         style = MaterialTheme.typography.headlineMedium,
                         fontWeight = FontWeight.Bold,
@@ -145,8 +171,8 @@ private fun PacketFields(
             LabeledTextField(
                 value = state.cropName,
                 onValueChange = {},
-                label = stringResource(R.string.packet_form_crop),
-                hint = stringResource(R.string.packet_form_crop_locked),
+                label = stringResource(Res.string.packet_form_crop),
+                hint = stringResource(Res.string.packet_form_crop_locked),
                 readOnly = true,
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -154,8 +180,8 @@ private fun PacketFields(
             CropDropdownField(
                 value = state.cropName,
                 onValueChange = onCropChange,
-                label = stringResource(R.string.packet_form_crop),
-                placeholder = stringResource(R.string.packet_form_crop_hint),
+                label = stringResource(Res.string.packet_form_crop),
+                placeholder = stringResource(Res.string.packet_form_crop_hint),
                 suggestions = state.cropSuggestions,
                 fieldModifier = Modifier.focusRequester(cropFocus),
             )
@@ -164,8 +190,8 @@ private fun PacketFields(
             NameField(
                 value = state.variety,
                 onValueChange = onVarietyChange,
-                label = stringResource(R.string.packet_form_variety),
-                placeholder = stringResource(R.string.packet_form_variety_hint),
+                label = stringResource(Res.string.packet_form_variety),
+                placeholder = stringResource(Res.string.packet_form_variety_hint),
                 suggestions = state.varietySuggestions,
                 imeAction = ImeAction.Next,
                 trailingIcon = addedTag(state.variety, state.added?.variety),
@@ -175,7 +201,7 @@ private fun PacketFields(
         YearAndCount(state, onYearChange, onCountChange, numbers)
         Column(verticalArrangement = Arrangement.spacedBy(Spacing.Small)) {
             Text(
-                text = stringResource(R.string.packet_form_amount),
+                text = stringResource(Res.string.packet_form_amount),
                 modifier = Modifier.padding(start = Spacing.ExtraSmall),
                 style = MaterialTheme.typography.labelMedium,
             )
@@ -184,8 +210,8 @@ private fun PacketFields(
         LabeledTextField(
             value = state.source,
             onValueChange = onSourceChange,
-            label = stringResource(R.string.packet_form_source),
-            placeholder = stringResource(R.string.packet_form_source_hint),
+            label = stringResource(Res.string.packet_form_source),
+            placeholder = stringResource(Res.string.packet_form_source_hint),
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
             trailingIcon = addedTag(state.source, state.added?.source),
             modifier = Modifier.fillMaxWidth(),
@@ -200,8 +226,8 @@ private fun PacketFields(
         LabeledTextField(
             value = state.notes,
             onValueChange = onNotesChange,
-            label = stringResource(R.string.packet_form_notes),
-            placeholder = stringResource(R.string.packet_form_notes_hint),
+            label = stringResource(Res.string.packet_form_notes),
+            placeholder = stringResource(Res.string.packet_form_notes_hint),
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
             lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = 3),
             trailingIcon = addedTag(state.notes, state.added?.notes),
@@ -209,7 +235,7 @@ private fun PacketFields(
         )
         if (state.isSaveFailed) {
             Text(
-                text = stringResource(R.string.packet_form_save_failed),
+                text = stringResource(Res.string.packet_form_save_failed),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.error,
             )
@@ -232,12 +258,12 @@ private fun YearAndCount(
         LabeledTextField(
             value = state.yearText,
             onValueChange = onYearChange,
-            label = stringResource(R.string.packet_form_year),
-            placeholder = stringResource(R.string.packet_form_year_hint),
+            label = stringResource(Res.string.packet_form_year),
+            placeholder = stringResource(Res.string.packet_form_year_hint),
             hint = if (state.isYearInvalid) {
-                stringResource(R.string.packet_form_year_error, state.yearRange.first, state.yearRange.last)
+                stringResource(Res.string.packet_form_year_error, state.yearRange.first, state.yearRange.last)
             } else {
-                stringResource(R.string.packet_form_year_helper)
+                stringResource(Res.string.packet_form_year_helper)
             },
             isError = state.isYearInvalid,
             trailingIcon = addedTag(state.yearText, state.added?.yearText),
@@ -249,13 +275,13 @@ private fun YearAndCount(
         LabeledTextField(
             value = state.countText,
             onValueChange = onCountChange,
-            label = stringResource(R.string.packet_form_count),
-            placeholder = stringResource(R.string.packet_form_count_hint),
+            label = stringResource(Res.string.packet_form_count),
+            placeholder = stringResource(Res.string.packet_form_count_hint),
             hint = if (state.isCountInvalid) {
                 val max = SeedRepository.SEED_COUNT_RANGE.last.toWholeNumber()
-                stringResource(R.string.packet_form_count_error, max)
+                stringResource(Res.string.packet_form_count_error, max)
             } else {
-                stringResource(R.string.packet_form_count_helper)
+                stringResource(Res.string.packet_form_count_helper)
             },
             isError = state.isCountInvalid,
             trailingIcon = addedTag(state.countText, state.added?.countText),

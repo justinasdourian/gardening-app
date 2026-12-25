@@ -6,8 +6,9 @@ import androidx.compose.material3.LocalContentColor
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.stringResource
-import com.gardeningapp.R
+import com.gardeningapp.shared.resources.Res
+import com.gardeningapp.shared.resources.settings
+import org.jetbrains.compose.resources.stringResource
 
 private val CogIcon = strokeIcon(
     "Settings",
@@ -23,6 +24,6 @@ private val CogIcon = strokeIcon(
 @Composable
 fun SettingsButton(onClick: () -> Unit, modifier: Modifier = Modifier, tint: Color = LocalContentColor.current) {
     IconButton(onClick = onClick, modifier = modifier) {
-        Icon(CogIcon, contentDescription = stringResource(R.string.settings), tint = tint)
+        Icon(CogIcon, contentDescription = stringResource(Res.string.settings), tint = tint)
     }
 }

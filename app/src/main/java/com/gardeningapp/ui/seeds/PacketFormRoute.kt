@@ -11,12 +11,16 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.gardeningapp.R
+import com.gardeningapp.shared.resources.Res
+import com.gardeningapp.shared.resources.packet_form_discard_confirm
+import com.gardeningapp.shared.resources.packet_form_discard_edit_title
+import com.gardeningapp.shared.resources.packet_form_discard_keep
+import com.gardeningapp.shared.resources.packet_form_discard_title
 import com.gardeningapp.ui.scan.PacketSide
 import com.gardeningapp.ui.scan.ScanResult
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * The Add packet form, or with a [packetId] the Edit packet form. [formKey] gives each opening its own view model, so a closed form never returns half
@@ -121,17 +125,18 @@ fun PacketFormRoute(
         )
     }
     if (isDiscardAsked) {
-        val title = if (state.isEditing) R.string.packet_form_discard_edit_title else R.string.packet_form_discard_title
+        val title =
+            if (state.isEditing) Res.string.packet_form_discard_edit_title else Res.string.packet_form_discard_title
         AlertDialog(
             onDismissRequest = { isDiscardAsked = false },
             title = { Text(stringResource(title)) },
             dismissButton = {
                 TextButton(onClick = { isDiscardAsked = false }) {
-                    Text(stringResource(R.string.packet_form_discard_keep))
+                    Text(stringResource(Res.string.packet_form_discard_keep))
                 }
             },
             confirmButton = {
-                TextButton(onClick = onClose) { Text(stringResource(R.string.packet_form_discard_confirm)) }
+                TextButton(onClick = onClose) { Text(stringResource(Res.string.packet_form_discard_confirm)) }
             },
         )
     }

@@ -17,14 +17,25 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalView
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.core.view.WindowCompat
-import com.gardeningapp.R
+import com.gardeningapp.shared.resources.Res
+import com.gardeningapp.shared.resources.done
+import com.gardeningapp.shared.resources.edit_hint
+import com.gardeningapp.shared.resources.edit_title
+import com.gardeningapp.shared.resources.yard_bed_count
+import com.gardeningapp.shared.resources.yard_loading
+import com.gardeningapp.shared.resources.yard_no_beds
+import com.gardeningapp.shared.resources.yard_planned_count
+import com.gardeningapp.shared.resources.yard_planted_count
+import com.gardeningapp.shared.resources.yard_summary_separator
+import com.gardeningapp.shared.resources.yard_title
 import com.gardeningapp.ui.components.SettingsButton
+import com.gardeningapp.ui.components.toWholeNumber
 import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.theme.Spacing
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * The bar across the top of the Garden screen: red with the yard's summary, or the tinted edit bar with Done.
@@ -69,7 +80,7 @@ private fun Title(summary: String, modifier: Modifier = Modifier) {
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
         Text(
-            text = stringResource(R.string.yard_title),
+            text = stringResource(Res.string.yard_title),
             style = MaterialTheme.typography.headlineLarge,
             color = MaterialTheme.colorScheme.onError,
             modifier = Modifier.alignByBaseline().padding(end = Spacing.Medium),
@@ -94,14 +105,14 @@ private fun EditHeader(onDoneClick: () -> Unit, modifier: Modifier = Modifier) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(modifier = Modifier.weight(1f)) {
-            Text(text = stringResource(R.string.edit_title), style = MaterialTheme.typography.titleLarge)
+            Text(text = stringResource(Res.string.edit_title), style = MaterialTheme.typography.titleLarge)
             Text(
-                text = stringResource(R.string.edit_hint),
+                text = stringResource(Res.string.edit_hint),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        Button(onClick = onDoneClick) { Text(stringResource(R.string.done)) }
+        Button(onClick = onDoneClick) { Text(stringResource(Res.string.done)) }
     }
 }
 
@@ -122,16 +133,18 @@ private fun WhiteStatusBarIcons(areWhite: Boolean) {
 @Composable
 private fun yardSummary(state: YardUiState): String {
     if (state.beds.isEmpty()) {
-        return stringResource(if (state.isLoaded) R.string.yard_no_beds else R.string.yard_loading)
+        return stringResource(if (state.isLoaded) Res.string.yard_no_beds else Res.string.yard_loading)
     }
     val parts = buildList {
-        add(pluralStringResource(R.plurals.yard_bed_count, state.beds.size, state.beds.size))
-        add(pluralStringResource(R.plurals.yard_planted_count, state.plantedCount, state.plantedCount))
+        add(pluralStringResource(Res.plurals.yard_bed_count, state.beds.size, state.beds.size))
+        val planted = state.plantedCount
+        add(pluralStringResource(Res.plurals.yard_planted_count, planted, planted.toWholeNumber()))
         if (state.plannedCount > 0) {
-            add(pluralStringResource(R.plurals.yard_planned_count, state.plannedCount, state.plannedCount))
+            val planned = state.plannedCount
+            add(pluralStringResource(Res.plurals.yard_planned_count, planned, planned.toWholeNumber()))
         }
     }
-    return parts.joinToString(stringResource(R.string.yard_summary_separator))
+    return parts.joinToString(stringResource(Res.string.yard_summary_separator))
 }
 
 @Preview

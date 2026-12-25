@@ -11,8 +11,10 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import com.gardeningapp.R
 import com.gardeningapp.data.BedPlacement
+import com.gardeningapp.shared.resources.Res
+import com.gardeningapp.shared.resources.message_bed_removed
+import com.gardeningapp.shared.resources.message_crop_cleared
 import com.gardeningapp.ui.components.Message
 import com.gardeningapp.ui.planting.PlantingCallbacks
 import com.gardeningapp.ui.theme.GardenTheme
@@ -44,7 +46,7 @@ class YardScreenTest {
                 if (isShown) {
                     YardScreen(
                         state = YardPreviewData.state.copy(
-                            message = Message(R.string.message_crop_cleared, listOf("Garlic")),
+                            message = Message(Res.string.message_crop_cleared, listOf("Garlic")),
                         ),
                         onMessageDismiss = { dismissals++ },
                         editCallbacks = BedEditCallbacks.None,
@@ -64,7 +66,7 @@ class YardScreenTest {
         assertEquals(1, dismissals)
     }
 
-    private val clearedMessage = Message(R.string.message_crop_cleared, listOf("Garlic"))
+    private val clearedMessage = Message(Res.string.message_crop_cleared, listOf("Garlic"))
 
     private fun bounds(text: String) = composeRule.onNodeWithText(text).getUnclippedBoundsInRoot()
 
@@ -82,7 +84,7 @@ class YardScreenTest {
     fun `a toast leaves the fit all button uncovered`() {
         // Long enough to fill the toast's width, so the text's right edge stands for the toast's.
         val message =
-            Message(R.string.message_bed_removed, listOf("The very long raised bed along the back fence by the shed"))
+            Message(Res.string.message_bed_removed, listOf("The very long raised bed along the back fence by the shed"))
         showYard(YardPreviewData.state.copy(message = message))
 
         val toast = bounds("The very long raised bed along the back fence by the shed removed.")

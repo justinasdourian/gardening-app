@@ -14,17 +14,18 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.gardeningapp.R
 import com.gardeningapp.data.Harvest
+import com.gardeningapp.shared.resources.Res
+import com.gardeningapp.shared.resources.harvest_edit
 import com.gardeningapp.ui.components.strokeIcon
 import com.gardeningapp.ui.reminders.dayDate
 import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.theme.Spacing
 import kotlinx.datetime.LocalDate
+import org.jetbrains.compose.resources.stringResource
 
 private val MinRowHeight = 48.dp
 private val ChevronIcon = strokeIcon("Open", "M9 6l6 6-6 6")
@@ -32,7 +33,7 @@ private val ChevronIcon = strokeIcon("Open", "M9 6l6 6-6 6")
 /** [harvests] in the order given, each with its day and her words. A tap edits one. */
 @Composable
 fun HarvestList(harvests: List<Harvest>, today: LocalDate, onEdit: (Harvest) -> Unit, modifier: Modifier = Modifier) {
-    val edit = stringResource(R.string.harvest_edit)
+    val edit = stringResource(Res.string.harvest_edit)
     Column(modifier = modifier.fillMaxWidth()) {
         for (harvest in harvests) {
             HorizontalDivider()

@@ -1,11 +1,11 @@
 package com.gardeningapp.ui.planting
 
-import androidx.annotation.StringRes
 import com.gardeningapp.data.LastTime
 import com.gardeningapp.data.ReminderType
 import com.gardeningapp.data.SeedAmount
 import com.gardeningapp.data.SeedPacket
 import kotlinx.datetime.LocalDate
+import org.jetbrains.compose.resources.StringResource
 
 /** What sits on top of the map: a planting's sheets and dialogs. Only one at a time. */
 sealed interface PlantingOverlay {
@@ -36,7 +36,7 @@ sealed interface PlantingOverlay {
         /** The earliest it can have come out: her Start harvest day or her last logged harvest, or null. */
         val earliestDate: LocalDate? = null,
         val hasHarvests: Boolean = false,
-        @StringRes val errorRes: Int? = null,
+        val errorRes: StringResource? = null,
         /** False when she asked from a To do line, so keeping the plan just closes. */
         val returnsToDetails: Boolean = true,
     ) : PlantingOverlay

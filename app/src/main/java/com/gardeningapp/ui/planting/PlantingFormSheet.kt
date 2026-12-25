@@ -31,17 +31,31 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionOnScreen
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.gardeningapp.R
 import com.gardeningapp.data.BedArea
 import com.gardeningapp.data.CropSuggestion
 import com.gardeningapp.data.Sowing
 import com.gardeningapp.data.minusDays
+import com.gardeningapp.shared.resources.Res
+import com.gardeningapp.shared.resources.cancel
+import com.gardeningapp.shared.resources.form_crop
+import com.gardeningapp.shared.resources.form_crop_placeholder
+import com.gardeningapp.shared.resources.form_date_planned
+import com.gardeningapp.shared.resources.form_date_planned_tomorrow
+import com.gardeningapp.shared.resources.form_fewer_plants
+import com.gardeningapp.shared.resources.form_more_plants
+import com.gardeningapp.shared.resources.form_planting_date
+import com.gardeningapp.shared.resources.form_plants
+import com.gardeningapp.shared.resources.form_save
+import com.gardeningapp.shared.resources.form_subtitle
+import com.gardeningapp.shared.resources.form_title_edit
+import com.gardeningapp.shared.resources.form_title_plant
+import com.gardeningapp.shared.resources.form_variety
+import com.gardeningapp.shared.resources.form_variety_placeholder
+import com.gardeningapp.shared.resources.notes_title
 import com.gardeningapp.ui.components.CropDropdownField
 import com.gardeningapp.ui.components.DateField
 import com.gardeningapp.ui.components.GardenSheetProperties
@@ -49,11 +63,14 @@ import com.gardeningapp.ui.components.LabeledTextField
 import com.gardeningapp.ui.components.NameField
 import com.gardeningapp.ui.components.StepperField
 import com.gardeningapp.ui.components.relativeDay
+import com.gardeningapp.ui.components.toWholeNumber
 import com.gardeningapp.ui.seeds.SeedsPreviewData
 import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.theme.Spacing
 import kotlinx.coroutines.delay
 import kotlinx.datetime.LocalDate
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 
 private val StepperWidth = 148.dp
 
@@ -151,8 +168,8 @@ private fun PlantingFormContent(
         CropDropdownField(
             value = form.cropName,
             onValueChange = onCropNameChange,
-            label = stringResource(R.string.form_crop),
-            placeholder = stringResource(R.string.form_crop_placeholder),
+            label = stringResource(Res.string.form_crop),
+            placeholder = stringResource(Res.string.form_crop_placeholder),
             suggestions = form.cropSuggestions,
         )
         if (form.cropName.isNotBlank()) {
@@ -166,8 +183,8 @@ private fun PlantingFormContent(
         NameField(
             value = form.variety,
             onValueChange = onVarietyChange,
-            label = stringResource(R.string.form_variety),
-            placeholder = stringResource(R.string.form_variety_placeholder),
+            label = stringResource(Res.string.form_variety),
+            placeholder = stringResource(Res.string.form_variety_placeholder),
             suggestions = form.varietySuggestions,
             imeAction = ImeAction.Done,
         )
@@ -176,17 +193,17 @@ private fun PlantingFormContent(
         Row(horizontalArrangement = Arrangement.spacedBy(Spacing.Large), verticalAlignment = Alignment.Top) {
             if (form.hasPlantCount) {
                 StepperField(
-                    label = stringResource(R.string.form_plants),
+                    label = stringResource(Res.string.form_plants),
                     value = form.plantCount,
                     range = 1..Int.MAX_VALUE,
-                    lessDescription = stringResource(R.string.form_fewer_plants),
-                    moreDescription = stringResource(R.string.form_more_plants),
+                    lessDescription = stringResource(Res.string.form_fewer_plants),
+                    moreDescription = stringResource(Res.string.form_more_plants),
                     onValueChange = onPlantCountChange,
                     modifier = Modifier.width(StepperWidth),
                 )
             }
             DateField(
-                label = stringResource(R.string.form_planting_date),
+                label = stringResource(Res.string.form_planting_date),
                 date = form.plantedDate,
                 onDateChange = onPlantedDateChange,
                 hint = plantingDateHint(form.plantedDate, today),
@@ -197,7 +214,7 @@ private fun PlantingFormContent(
         LabeledTextField(
             value = form.notes,
             onValueChange = onNotesChange,
-            label = stringResource(R.string.notes_title),
+            label = stringResource(Res.string.notes_title),
             modifier = Modifier.fillMaxWidth(),
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
             lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = NOTES_MIN_LINES),
@@ -207,8 +224,8 @@ private fun PlantingFormContent(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(Spacing.Small, Alignment.End),
         ) {
-            TextButton(onClick = onCancel) { Text(stringResource(R.string.cancel)) }
-            Button(onClick = onSave, enabled = form.canSave) { Text(stringResource(R.string.form_save)) }
+            TextButton(onClick = onCancel) { Text(stringResource(Res.string.cancel)) }
+            Button(onClick = onSave, enabled = form.canSave) { Text(stringResource(Res.string.form_save)) }
         }
     }
 }
@@ -217,13 +234,13 @@ private fun PlantingFormContent(
 @Composable
 private fun FormTitle(form: PlantingForm) {
     if (form.isEditing) {
-        Text(text = stringResource(R.string.form_title_edit), style = MaterialTheme.typography.headlineSmall)
+        Text(text = stringResource(Res.string.form_title_edit), style = MaterialTheme.typography.headlineSmall)
         return
     }
     Column {
-        Text(text = stringResource(R.string.form_title_plant), style = MaterialTheme.typography.headlineSmall)
+        Text(text = stringResource(Res.string.form_title_plant), style = MaterialTheme.typography.headlineSmall)
         Text(
-            text = stringResource(R.string.form_subtitle, form.bedName, areaSizeText(form.drawnArea)),
+            text = stringResource(Res.string.form_subtitle, form.bedName, areaSizeText(form.drawnArea)),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -235,8 +252,8 @@ private fun FormTitle(form: PlantingForm) {
 private fun plantingDateHint(plantedDate: LocalDate, today: LocalDate): String {
     val daysAhead = daysBetween(today, plantedDate)
     return when {
-        daysAhead == 1 -> stringResource(R.string.form_date_planned_tomorrow)
-        daysAhead > 1 -> pluralStringResource(R.plurals.form_date_planned, daysAhead, daysAhead)
+        daysAhead == 1 -> stringResource(Res.string.form_date_planned_tomorrow)
+        daysAhead > 1 -> pluralStringResource(Res.plurals.form_date_planned, daysAhead, daysAhead.toWholeNumber())
         else -> relativeDay(plantedDate, today)
     }
 }

@@ -8,11 +8,13 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.gardeningapp.R
+import com.gardeningapp.shared.resources.Res
+import com.gardeningapp.shared.resources.rename_crop_taken
+import com.gardeningapp.shared.resources.rename_name_title
 import com.gardeningapp.ui.components.RenameDialog
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * The sheet for crop [cropId]. [onCropRename] is called with the new name after a rename. [onOpenPacket] and
@@ -46,12 +48,12 @@ fun CropSheetRoute(
     )
     if (isRenaming) {
         RenameDialog(
-            title = stringResource(R.string.rename_name_title, details.name),
+            title = stringResource(Res.string.rename_name_title, details.name),
             packetCount = details.packets,
             plantingCount = details.plantings,
             currentName = details.name,
             takenNames = state.cropNames,
-            takenErrorRes = R.string.rename_crop_taken,
+            takenErrorRes = Res.string.rename_crop_taken,
             onRename = { name ->
                 isRenaming = false
                 viewModel.rename(name) { onCropRename(name) }

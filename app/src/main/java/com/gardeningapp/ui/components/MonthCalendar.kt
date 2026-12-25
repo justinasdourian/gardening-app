@@ -21,8 +21,6 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLocale
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.disabled
@@ -33,9 +31,14 @@ import androidx.compose.ui.text.intl.Locale
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.gardeningapp.R
 import com.gardeningapp.data.minusMonths
 import com.gardeningapp.data.plusMonths
+import com.gardeningapp.shared.resources.Res
+import com.gardeningapp.shared.resources.a11y_todo_day_none
+import com.gardeningapp.shared.resources.a11y_todo_day_reminders
+import com.gardeningapp.shared.resources.a11y_todo_day_today
+import com.gardeningapp.shared.resources.a11y_todo_next_month
+import com.gardeningapp.shared.resources.a11y_todo_previous_month
 import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.theme.Spacing
 import kotlinx.datetime.DayOfWeek
@@ -43,6 +46,8 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.YearMonth
 import kotlinx.datetime.isoDayNumber
 import kotlinx.datetime.onDay
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 
 private val DayHeight = 44.dp
 private val TodayRing = 2.dp
@@ -103,12 +108,12 @@ private fun MonthHeader(month: YearMonth, onMonthChange: (YearMonth) -> Unit) {
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Arrow("‹", stringResource(R.string.a11y_todo_previous_month)) { onMonthChange(month.minusMonths(1)) }
+        Arrow("‹", stringResource(Res.string.a11y_todo_previous_month)) { onMonthChange(month.minusMonths(1)) }
         Text(
             text = month.toTitle(LocalLocale.current),
             style = MaterialTheme.typography.titleMedium,
         )
-        Arrow("›", stringResource(R.string.a11y_todo_next_month)) { onMonthChange(month.plusMonths(1)) }
+        Arrow("›", stringResource(Res.string.a11y_todo_next_month)) { onMonthChange(month.plusMonths(1)) }
     }
 }
 
@@ -148,11 +153,11 @@ private fun Day(
 ) {
     val colors = MaterialTheme.colorScheme
     val date = day.toDayDate(withYear = false)
-    val named = if (isToday) stringResource(R.string.a11y_todo_day_today, date) else date
+    val named = if (isToday) stringResource(Res.string.a11y_todo_day_today, date) else date
     val description = when {
         marks == null -> named
-        marks.isEmpty() -> stringResource(R.string.a11y_todo_day_none, named)
-        else -> pluralStringResource(R.plurals.a11y_todo_day_reminders, marks.size, named, marks.size)
+        marks.isEmpty() -> stringResource(Res.string.a11y_todo_day_none, named)
+        else -> pluralStringResource(Res.plurals.a11y_todo_day_reminders, marks.size, named, marks.size)
     }
     val shape = if (marks == null) CircleShape else MaterialTheme.shapes.medium
     val base = Modifier

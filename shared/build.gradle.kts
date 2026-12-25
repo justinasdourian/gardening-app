@@ -97,6 +97,8 @@ room {
 
 compose.resources {
     packageOfResClass = "com.gardeningapp.shared.resources"
+    // The screens in app/ read this text and these fonts until they move here.
+    publicResClass = true
 }
 
 dependencies {

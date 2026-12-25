@@ -4,7 +4,6 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.lifecycle.ViewModelStore
 import com.gardeningapp.MainDispatcherRule
-import com.gardeningapp.R
 import com.gardeningapp.clearAndAwait
 import com.gardeningapp.data.AnimationSettings
 import com.gardeningapp.data.BedPlacement
@@ -17,6 +16,11 @@ import com.gardeningapp.data.ReminderRepository
 import com.gardeningapp.data.SeedRepository
 import com.gardeningapp.data.minusDays
 import com.gardeningapp.data.plantFoot
+import com.gardeningapp.shared.resources.Res
+import com.gardeningapp.shared.resources.message_crop_cleared
+import com.gardeningapp.shared.resources.message_harvest_deleted
+import com.gardeningapp.shared.resources.message_harvest_logged
+import com.gardeningapp.shared.resources.message_harvest_updated
 import com.gardeningapp.ui.components.Message
 import com.gardeningapp.ui.harvests.HarvestSheet
 import com.gardeningapp.ui.planting.PlantingOverlay
@@ -30,6 +34,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
+import org.jetbrains.compose.resources.StringResource
 import org.junit.After
 import org.junit.Before
 import org.junit.Rule
@@ -74,7 +79,7 @@ class YardHarvestTest : DatabaseTestBase() {
 
     private suspend fun awaitState(predicate: (YardUiState) -> Boolean) = viewModel.uiState.first(predicate)
 
-    private suspend fun awaitMessage(textRes: Int): Message =
+    private suspend fun awaitMessage(textRes: StringResource): Message =
         requireNotNull(awaitState { it.message?.textRes == textRes }.message)
 
     private fun form() = assertIs<HarvestSheet.Open>(viewModel.uiState.value.harvestSheet).form
@@ -126,17 +131,17 @@ class YardHarvestTest : DatabaseTestBase() {
         viewModel.harvests.edit(harvest)
         viewModel.harvests.changeDetails("Sweet")
         viewModel.harvests.save()
-        awaitMessage(R.string.message_harvest_updated)
+        awaitMessage(Res.string.message_harvest_updated)
         val afterEdit = viewModel.uiState.value.animation
         viewModel.harvests.edit(harvest)
         viewModel.harvests.delete()
-        awaitMessage(R.string.message_harvest_deleted)
+        awaitMessage(Res.string.message_harvest_deleted)
         val afterDelete = viewModel.uiState.value.animation
         openSheet()
         viewModel.harvests.save()
         awaitAnimation()
 
-        viewModel.undo(awaitMessage(R.string.message_harvest_logged))
+        viewModel.undo(awaitMessage(Res.string.message_harvest_logged))
 
         assertNull(afterEdit)
         assertNull(afterDelete)
@@ -149,7 +154,7 @@ class YardHarvestTest : DatabaseTestBase() {
         openSheet()
         viewModel.harvests.save()
 
-        awaitMessage(R.string.message_harvest_logged)
+        awaitMessage(Res.string.message_harvest_logged)
         advanceUntilIdle()
 
         assertNull(viewModel.uiState.value.animation)
@@ -177,7 +182,7 @@ class YardHarvestTest : DatabaseTestBase() {
         val state = failing.uiState.first { it.message != null }
         advanceUntilIdle()
 
-        assertEquals(R.string.message_harvest_logged, state.message?.textRes)
+        assertEquals(Res.string.message_harvest_logged, state.message?.textRes)
         assertNull(failing.uiState.value.animation)
     }
 
@@ -187,7 +192,7 @@ class YardHarvestTest : DatabaseTestBase() {
         val day = form().date
         viewModel.harvests.changeDetails("A big bowl")
         viewModel.harvests.save()
-        val message = awaitMessage(R.string.message_harvest_logged)
+        val message = awaitMessage(Res.string.message_harvest_logged)
         val saved = awaitState { it.harvests[id] != null }.harvests.getValue(id).single()
         viewModel.undo(message)
 
@@ -202,7 +207,7 @@ class YardHarvestTest : DatabaseTestBase() {
         openSheet()
         viewModel.harvests.setClearing(true)
         viewModel.harvests.save()
-        val message = awaitMessage(R.string.message_crop_cleared)
+        val message = awaitMessage(Res.string.message_crop_cleared)
         val cleared = awaitState { it.plantingById(id) == null }
         viewModel.undo(message)
 
@@ -218,7 +223,7 @@ class YardHarvestTest : DatabaseTestBase() {
         viewModel.harvests.setClearing(true)
         viewModel.harvests.changeDate(today.minusDays(2))
         viewModel.harvests.save()
-        awaitMessage(R.string.message_harvest_logged)
+        awaitMessage(Res.string.message_harvest_logged)
 
         val state = awaitState { it.harvests[id]?.size == 2 }
         assertEquals(null, state.plantingById(id)?.removedDate)
@@ -233,14 +238,14 @@ class YardHarvestTest : DatabaseTestBase() {
         awaitState { it.harvestSheet is HarvestSheet.Open }
         viewModel.harvests.changeDetails("Sweet")
         viewModel.harvests.save()
-        awaitMessage(R.string.message_harvest_updated)
+        awaitMessage(Res.string.message_harvest_updated)
         // The list is read separately from the banner, so wait for it too.
         awaitState { it.harvests[id]?.single()?.details == "Sweet" }
         viewModel.harvests.edit(harvest)
         viewModel.harvests.askDelete()
         val asking = awaitState { (it.harvestSheet as? HarvestSheet.Open)?.isConfirmingDelete == true }
         viewModel.harvests.delete()
-        awaitMessage(R.string.message_harvest_deleted)
+        awaitMessage(Res.string.message_harvest_deleted)
 
         assertEquals("Sweet", asking.harvests.getValue(id).single().details)
         awaitState { it.harvests[id] == null && it.plantingById(id)?.harvestStartedDate == null }

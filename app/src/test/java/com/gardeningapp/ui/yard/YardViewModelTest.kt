@@ -2,7 +2,6 @@ package com.gardeningapp.ui.yard
 
 import androidx.lifecycle.ViewModelStore
 import com.gardeningapp.MainDispatcherRule
-import com.gardeningapp.R
 import com.gardeningapp.clearAndAwait
 import com.gardeningapp.data.AnimationSettings
 import com.gardeningapp.data.BedArea
@@ -18,6 +17,11 @@ import com.gardeningapp.data.historyAt
 import com.gardeningapp.data.minusDays
 import com.gardeningapp.data.plantFoot
 import com.gardeningapp.notifications.PlantingLink
+import com.gardeningapp.shared.resources.Res
+import com.gardeningapp.shared.resources.error_bed_name_taken
+import com.gardeningapp.shared.resources.message_bed_added
+import com.gardeningapp.shared.resources.message_bed_overlap
+import com.gardeningapp.shared.resources.message_no_room_to_rotate
 import com.gardeningapp.ui.planting.PlantingOverlay
 import com.gardeningapp.ui.planting.form
 import com.gardeningapp.ui.reminders.ReminderSheet
@@ -142,7 +146,7 @@ class YardViewModelTest : DatabaseTestBase() {
         assertEquals(2, added.columnCount)
         assertEquals(BedPlacement(12, 14), added.placement)
         assertEquals((state.mode as YardMode.Editing).bedId, added.id)
-        assertEquals(R.string.message_bed_added, state.message?.textRes)
+        assertEquals(Res.string.message_bed_added, state.message?.textRes)
         assertEquals("Bed 2", state.message?.args?.single())
     }
 
@@ -267,7 +271,7 @@ class YardViewModelTest : DatabaseTestBase() {
         viewModel.dropBed()
 
         val state = awaitState { it.message != null && (it.mode as? YardMode.Editing)?.drag == null }
-        assertEquals(R.string.message_bed_overlap, state.message?.textRes)
+        assertEquals(Res.string.message_bed_overlap, state.message?.textRes)
         assertEquals(BedPlacement(0, 0), state.beds.first { it.id == bedId }.placement)
     }
 
@@ -291,7 +295,7 @@ class YardViewModelTest : DatabaseTestBase() {
         viewModel.rotateBed()
 
         val state = awaitState { it.message != null }
-        assertEquals(R.string.message_no_room_to_rotate, state.message?.textRes)
+        assertEquals(Res.string.message_no_room_to_rotate, state.message?.textRes)
         assertEquals(0, state.beds.first { it.id == bedId }.placement.quarterTurns)
     }
 
@@ -307,7 +311,7 @@ class YardViewModelTest : DatabaseTestBase() {
 
         val rename =
             assertIs<Overlay.RenameBed>(awaitState { (it.overlay as? Overlay.RenameBed)?.errorRes != null }.overlay)
-        assertEquals(R.string.error_bed_name_taken, rename.errorRes)
+        assertEquals(Res.string.error_bed_name_taken, rename.errorRes)
     }
 
     @Test

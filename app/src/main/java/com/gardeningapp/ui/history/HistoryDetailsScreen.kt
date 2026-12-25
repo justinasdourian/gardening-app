@@ -23,17 +23,37 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.gardeningapp.R
 import com.gardeningapp.data.Harvest
 import com.gardeningapp.data.HistoryEntry
 import com.gardeningapp.data.Planting
 import com.gardeningapp.data.SeedPacket
 import com.gardeningapp.data.Sowing
+import com.gardeningapp.shared.resources.Res
+import com.gardeningapp.shared.resources.details_no_variety
+import com.gardeningapp.shared.resources.details_planted
+import com.gardeningapp.shared.resources.details_plants
+import com.gardeningapp.shared.resources.details_seeds
+import com.gardeningapp.shared.resources.details_seeds_value
+import com.gardeningapp.shared.resources.details_sown
+import com.gardeningapp.shared.resources.history_back
+import com.gardeningapp.shared.resources.history_bed
+import com.gardeningapp.shared.resources.history_came_out
+import com.gardeningapp.shared.resources.history_days
+import com.gardeningapp.shared.resources.history_grew_for
+import com.gardeningapp.shared.resources.history_growing_for
+import com.gardeningapp.shared.resources.history_same_day
+import com.gardeningapp.shared.resources.history_still_growing
+import com.gardeningapp.shared.resources.history_undo_clear
+import com.gardeningapp.shared.resources.notes_add
+import com.gardeningapp.shared.resources.notes_edit
+import com.gardeningapp.shared.resources.notes_hint
+import com.gardeningapp.shared.resources.notes_title
+import com.gardeningapp.shared.resources.plant_count
+import com.gardeningapp.shared.resources.rename_content_description
+import com.gardeningapp.shared.resources.tab_history
 import com.gardeningapp.ui.components.CropIcon
 import com.gardeningapp.ui.components.DetailRow
 import com.gardeningapp.ui.components.Message
@@ -41,10 +61,13 @@ import com.gardeningapp.ui.components.MessageHost
 import com.gardeningapp.ui.components.outdentTextButton
 import com.gardeningapp.ui.components.strokeIcon
 import com.gardeningapp.ui.components.toDisplayString
+import com.gardeningapp.ui.components.toWholeNumber
 import com.gardeningapp.ui.planting.daysBetween
 import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.theme.Spacing
 import kotlinx.datetime.LocalDate
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 
 private val CropIconSize = 72.dp
 private val BackIcon = strokeIcon("Back", "M19 12H5M11 6l-6 6 6 6")
@@ -91,7 +114,7 @@ fun HistoryDetailsScreen(
                         Facts(entry, today, seedPacket, onOpenPacket)
                         onUndoClear?.let {
                             TextButton(onClick = it, modifier = Modifier.outdentTextButton()) {
-                                Text(stringResource(R.string.history_undo_clear))
+                                Text(stringResource(Res.string.history_undo_clear))
                             }
                         }
                         HorizontalDivider()
@@ -113,9 +136,9 @@ private fun BackHeader(onBack: () -> Unit) {
         horizontalArrangement = Arrangement.spacedBy(Spacing.ExtraSmall),
     ) {
         IconButton(onClick = onBack) {
-            Icon(BackIcon, contentDescription = stringResource(R.string.history_back))
+            Icon(BackIcon, contentDescription = stringResource(Res.string.history_back))
         }
-        Text(stringResource(R.string.tab_history), style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(Res.string.tab_history), style = MaterialTheme.typography.titleMedium)
     }
 }
 
@@ -126,7 +149,7 @@ private fun CropHeading(planting: Planting, onRenameCrop: (() -> Unit)?, onRenam
         Column {
             NameLine(planting.cropName, MaterialTheme.typography.headlineSmall, planting.cropName, onRenameCrop)
             NameLine(
-                text = planting.variety ?: stringResource(R.string.details_no_variety),
+                text = planting.variety ?: stringResource(Res.string.details_no_variety),
                 style = MaterialTheme.typography.titleMedium,
                 name = planting.variety.orEmpty(),
                 onRename = onRenameVariety,
@@ -151,7 +174,7 @@ private fun NameLine(
             IconButton(onClick = onRename) {
                 Icon(
                     PencilIcon,
-                    contentDescription = stringResource(R.string.rename_content_description, name),
+                    contentDescription = stringResource(Res.string.rename_content_description, name),
                     modifier = Modifier.size(PencilSize),
                 )
             }
@@ -165,30 +188,38 @@ private fun Facts(entry: HistoryEntry, today: LocalDate, seedPacket: SeedPacket?
     val removed = planting.removedDate
     val days = daysBetween(planting.plantedDate, removed ?: today)
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.Medium)) {
-        DetailRow(stringResource(R.string.history_bed), entry.bedName)
+        DetailRow(stringResource(Res.string.history_bed), entry.bedName)
         planting.plantCount?.let {
             DetailRow(
-                label = stringResource(R.string.details_plants),
-                value = pluralStringResource(R.plurals.plant_count, it, it),
+                label = stringResource(Res.string.details_plants),
+                value = pluralStringResource(Res.plurals.plant_count, it, it.toWholeNumber()),
             )
         }
         DetailRow(
             label = stringResource(
-                if (planting.sowing == Sowing.Sown) R.string.details_sown else R.string.details_planted,
+                if (planting.sowing == Sowing.Sown) Res.string.details_sown else Res.string.details_planted,
             ),
             value = planting.plantedDate.toDisplayString(),
         )
         HarvestRow(planting, today)
         DetailRow(
-            label = stringResource(R.string.history_came_out),
-            value = removed?.toDisplayString() ?: stringResource(R.string.history_still_growing),
+            label = stringResource(Res.string.history_came_out),
+            value = removed?.toDisplayString() ?: stringResource(Res.string.history_still_growing),
         )
         DetailRow(
-            label = stringResource(if (removed == null) R.string.history_growing_for else R.string.history_grew_for),
+            label = stringResource(
+                if (removed ==
+                    null
+                ) {
+                    Res.string.history_growing_for
+                } else {
+                    Res.string.history_grew_for
+                },
+            ),
             value = if (removed != null && days == 0) {
-                stringResource(R.string.history_same_day)
+                stringResource(Res.string.history_same_day)
             } else {
-                pluralStringResource(R.plurals.history_days, days, days)
+                pluralStringResource(Res.plurals.history_days, days, days.toWholeNumber())
             },
         )
         seedPacket?.let { SeedsRow(it, onOpenPacket) }
@@ -204,8 +235,8 @@ private fun SeedsRow(packet: SeedPacket, onClick: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         DetailRow(
-            label = stringResource(R.string.details_seeds),
-            value = packet.year?.let { stringResource(R.string.details_seeds_value, name, it) } ?: name,
+            label = stringResource(Res.string.details_seeds),
+            value = packet.year?.let { stringResource(Res.string.details_seeds_value, name, it) } ?: name,
             modifier = Modifier.weight(1f),
         )
         Icon(ChevronIcon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -217,17 +248,17 @@ private fun Notes(notes: String?, onNotesClick: () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.Small)) {
         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(
-                text = stringResource(R.string.notes_title),
+                text = stringResource(Res.string.notes_title),
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.weight(1f),
             )
             TextButton(onClick = onNotesClick) {
-                Text(stringResource(if (notes == null) R.string.notes_add else R.string.notes_edit))
+                Text(stringResource(if (notes == null) Res.string.notes_add else Res.string.notes_edit))
             }
         }
         if (notes == null) {
             Text(
-                text = stringResource(R.string.notes_hint),
+                text = stringResource(Res.string.notes_hint),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

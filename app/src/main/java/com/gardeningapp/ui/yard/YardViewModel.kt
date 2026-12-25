@@ -6,7 +6,6 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.gardeningapp.GardenApplication
-import com.gardeningapp.R
 import com.gardeningapp.data.AnimationSettings
 import com.gardeningapp.data.BedPlacement
 import com.gardeningapp.data.GardenRepository
@@ -17,6 +16,8 @@ import com.gardeningapp.data.SeedRepository
 import com.gardeningapp.data.YardCell
 import com.gardeningapp.data.currentDate
 import com.gardeningapp.notifications.PlantingLink
+import com.gardeningapp.shared.resources.Res
+import com.gardeningapp.shared.resources.message_add_bed_tip
 import com.gardeningapp.ui.components.Message
 import com.gardeningapp.ui.components.MessageUndo
 import com.gardeningapp.ui.harvests.HarvestAnimation
@@ -221,7 +222,7 @@ class YardViewModel(
                 it.overlay == Overlay.None && it.message == null
         }
         repository.markAddBedTipSeen()
-        message.value = Message(R.string.message_add_bed_tip)
+        message.value = Message(Res.string.message_add_bed_tip)
     }
 
     /**

@@ -1,24 +1,33 @@
 package com.gardeningapp.ui.yard
 
-import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.onClick
-import com.gardeningapp.R
 import com.gardeningapp.data.AreaEdge
 import com.gardeningapp.data.Bed
 import com.gardeningapp.data.BedArea
 import com.gardeningapp.data.BedAreas
 import com.gardeningapp.data.BedPoint
 import com.gardeningapp.data.Planting
+import com.gardeningapp.shared.resources.Res
+import com.gardeningapp.shared.resources.a11y_move_to_bed
+import com.gardeningapp.shared.resources.add_bed_longer
+import com.gardeningapp.shared.resources.add_bed_narrower
+import com.gardeningapp.shared.resources.add_bed_shorter
+import com.gardeningapp.shared.resources.add_bed_wider
+import com.gardeningapp.shared.resources.closeup_move_down
+import com.gardeningapp.shared.resources.closeup_move_left
+import com.gardeningapp.shared.resources.closeup_move_right
+import com.gardeningapp.shared.resources.closeup_move_up
 import com.gardeningapp.ui.planting.plantingDescription
 import kotlinx.datetime.LocalDate
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
 
 /** One inch in bed units: the step of every screen-reader move and resize. */
 private const val STEP = 8
@@ -27,15 +36,15 @@ private const val STEP = 8
  * What a screen reader can do to the selected planting instead of dragging it: move it a step as the bed is drawn, or
  * make it narrower, wider, shorter or longer by a step. Both follow the bed as drawn, like the size it reads out.
  */
-enum class PlantingNudge(@StringRes val labelRes: Int) {
-    MoveUp(R.string.closeup_move_up),
-    MoveDown(R.string.closeup_move_down),
-    MoveLeft(R.string.closeup_move_left),
-    MoveRight(R.string.closeup_move_right),
-    Narrower(R.string.add_bed_narrower),
-    Wider(R.string.add_bed_wider),
-    Shorter(R.string.add_bed_shorter),
-    Longer(R.string.add_bed_longer),
+enum class PlantingNudge(val labelRes: StringResource) {
+    MoveUp(Res.string.closeup_move_up),
+    MoveDown(Res.string.closeup_move_down),
+    MoveLeft(Res.string.closeup_move_left),
+    MoveRight(Res.string.closeup_move_right),
+    Narrower(Res.string.add_bed_narrower),
+    Wider(Res.string.add_bed_wider),
+    Shorter(Res.string.add_bed_shorter),
+    Longer(Res.string.add_bed_longer),
     ;
 
     val isMove: Boolean get() = this <= MoveRight
@@ -90,7 +99,7 @@ internal fun PlantingNode(
 ) {
     val description = plantingDescription(planting, drawnArea, today)
     val labels = PlantingNudge.entries.associateWith { stringResource(it.labelRes) }
-    val bedLabels = otherBeds.map { it.id to stringResource(R.string.a11y_move_to_bed, it.name) }
+    val bedLabels = otherBeds.map { it.id to stringResource(Res.string.a11y_move_to_bed, it.name) }
     Box(
         modifier = modifier.clearAndSetSemantics {
             contentDescription = description

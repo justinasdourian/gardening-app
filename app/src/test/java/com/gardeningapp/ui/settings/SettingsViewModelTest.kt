@@ -2,7 +2,6 @@ package com.gardeningapp.ui.settings
 
 import androidx.lifecycle.ViewModelStore
 import com.gardeningapp.MainDispatcherRule
-import com.gardeningapp.R
 import com.gardeningapp.clearAndAwait
 import com.gardeningapp.data.AnimationSettings
 import com.gardeningapp.data.BedArea
@@ -17,6 +16,8 @@ import com.gardeningapp.data.Sowing
 import com.gardeningapp.data.UsualReminder
 import com.gardeningapp.data.plusDays
 import com.gardeningapp.notifications.NotificationStore
+import com.gardeningapp.shared.resources.Res
+import com.gardeningapp.shared.resources.reminder_message_type_off_none
 import java.time.ZoneOffset
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -82,7 +83,7 @@ class SettingsViewModelTest : DatabaseTestBase() {
 
         val message = requireNotNull(awaitState { it.message != null }.message)
 
-        assertEquals(R.string.reminder_message_type_off_none, message.textRes)
+        assertEquals(Res.string.reminder_message_type_off_none, message.textRes)
         awaitState { it.usual[ReminderType.Thin]?.isOn == false }
         viewModel.undo(message)
         awaitState { it.usual[ReminderType.Thin]?.isOn == true }

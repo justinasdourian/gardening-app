@@ -11,13 +11,21 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.gardeningapp.R
+import com.gardeningapp.shared.resources.Res
+import com.gardeningapp.shared.resources.packet_scope_and
+import com.gardeningapp.shared.resources.packet_scope_body
+import com.gardeningapp.shared.resources.packet_scope_everywhere
+import com.gardeningapp.shared.resources.packet_scope_just_this
+import com.gardeningapp.shared.resources.packet_scope_other_packets
+import com.gardeningapp.shared.resources.packet_scope_plantings
+import com.gardeningapp.shared.resources.packet_scope_title
+import com.gardeningapp.ui.components.toWholeNumber
 import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.theme.Spacing
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 
 private val OutlineWidth = 1.5.dp
 
@@ -33,19 +41,19 @@ fun VarietyScopeDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         modifier = modifier,
-        title = { Text(stringResource(R.string.packet_scope_title, prompt.from)) },
-        text = { Text(stringResource(R.string.packet_scope_body, prompt.from, usedOn(prompt), prompt.to)) },
+        title = { Text(stringResource(Res.string.packet_scope_title, prompt.from)) },
+        text = { Text(stringResource(Res.string.packet_scope_body, prompt.from, usedOn(prompt), prompt.to)) },
         confirmButton = {
             Column(verticalArrangement = Arrangement.spacedBy(Spacing.Small)) {
                 Button(onClick = onEverywhere, modifier = Modifier.fillMaxWidth()) {
-                    Text(stringResource(R.string.packet_scope_everywhere))
+                    Text(stringResource(Res.string.packet_scope_everywhere))
                 }
                 OutlinedButton(
                     onClick = onJustThisPacket,
                     modifier = Modifier.fillMaxWidth(),
                     border = BorderStroke(OutlineWidth, MaterialTheme.colorScheme.primary),
                 ) {
-                    Text(stringResource(R.string.packet_scope_just_this))
+                    Text(stringResource(Res.string.packet_scope_just_this))
                 }
             }
         },
@@ -56,10 +64,10 @@ fun VarietyScopeDialog(
 @Composable
 private fun usedOn(prompt: VarietyScopePrompt): String {
     val packets = prompt.otherPackets.takeIf { it > 0 }
-        ?.let { pluralStringResource(R.plurals.packet_scope_other_packets, it, it) }
+        ?.let { pluralStringResource(Res.plurals.packet_scope_other_packets, it, it.toWholeNumber()) }
     val plantings = prompt.plantings.takeIf { it > 0 }
-        ?.let { pluralStringResource(R.plurals.packet_scope_plantings, it, it) }
-    return listOfNotNull(packets, plantings).joinToString(stringResource(R.string.packet_scope_and))
+        ?.let { pluralStringResource(Res.plurals.packet_scope_plantings, it, it.toWholeNumber()) }
+    return listOfNotNull(packets, plantings).joinToString(stringResource(Res.string.packet_scope_and))
 }
 
 @Preview

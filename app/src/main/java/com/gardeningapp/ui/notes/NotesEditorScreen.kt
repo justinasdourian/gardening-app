@@ -24,17 +24,25 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
-import com.gardeningapp.R
 import com.gardeningapp.data.GardenRepository
+import com.gardeningapp.shared.resources.Res
+import com.gardeningapp.shared.resources.notes_close
+import com.gardeningapp.shared.resources.notes_counter
+import com.gardeningapp.shared.resources.notes_hint
+import com.gardeningapp.shared.resources.notes_placeholder
+import com.gardeningapp.shared.resources.notes_save
+import com.gardeningapp.shared.resources.notes_subtitle
+import com.gardeningapp.shared.resources.notes_subtitle_with_variety
+import com.gardeningapp.shared.resources.notes_title
 import com.gardeningapp.ui.components.LabeledTextField
 import com.gardeningapp.ui.components.toWholeNumber
 import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.theme.Spacing
 import com.gardeningapp.ui.yard.YardIcons
+import org.jetbrains.compose.resources.stringResource
 
 /** The full-screen notes editor for one planting. Save and close do the same thing: save, then leave. */
 @Composable
@@ -60,10 +68,10 @@ private fun NotesEditorHeader(state: NotesEditorUiState, onClose: () -> Unit) {
         horizontalArrangement = Arrangement.spacedBy(Spacing.ExtraSmall),
     ) {
         IconButton(onClick = onClose) {
-            Icon(YardIcons.Close, contentDescription = stringResource(R.string.notes_close))
+            Icon(YardIcons.Close, contentDescription = stringResource(Res.string.notes_close))
         }
         Column(modifier = Modifier.weight(1f)) {
-            Text(stringResource(R.string.notes_title), style = MaterialTheme.typography.headlineSmall)
+            Text(stringResource(Res.string.notes_title), style = MaterialTheme.typography.headlineSmall)
             Text(
                 text = subtitle(state),
                 style = MaterialTheme.typography.bodyMedium,
@@ -73,15 +81,15 @@ private fun NotesEditorHeader(state: NotesEditorUiState, onClose: () -> Unit) {
             )
         }
         Button(onClick = onClose, enabled = state.isLoaded) {
-            Text(stringResource(R.string.notes_save))
+            Text(stringResource(Res.string.notes_save))
         }
     }
 }
 
 @Composable
 private fun subtitle(state: NotesEditorUiState): String = state.variety
-    ?.let { stringResource(R.string.notes_subtitle_with_variety, state.cropName, it, state.bedName) }
-    ?: stringResource(R.string.notes_subtitle, state.cropName, state.bedName)
+    ?.let { stringResource(Res.string.notes_subtitle_with_variety, state.cropName, it, state.bedName) }
+    ?: stringResource(Res.string.notes_subtitle, state.cropName, state.bedName)
 
 @Composable
 private fun NotesEditorBody(state: NotesEditorUiState, onDraftChange: (String) -> Unit, modifier: Modifier = Modifier) {
@@ -91,8 +99,8 @@ private fun NotesEditorBody(state: NotesEditorUiState, onDraftChange: (String) -
         LabeledTextField(
             value = state.draft,
             onValueChange = onDraftChange,
-            label = stringResource(R.string.notes_title),
-            placeholder = stringResource(R.string.notes_placeholder),
+            label = stringResource(Res.string.notes_title),
+            placeholder = stringResource(Res.string.notes_placeholder),
             isLabelVisible = false,
             isError = state.errorRes != null,
             keyboardOptions = KeyboardOptions(
@@ -104,7 +112,7 @@ private fun NotesEditorBody(state: NotesEditorUiState, onDraftChange: (String) -
         state.errorRes?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.error) }
         Row(horizontalArrangement = Arrangement.spacedBy(Spacing.Large)) {
             Text(
-                text = stringResource(R.string.notes_hint),
+                text = stringResource(Res.string.notes_hint),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.weight(1f),
@@ -112,7 +120,7 @@ private fun NotesEditorBody(state: NotesEditorUiState, onDraftChange: (String) -
             if (state.isCounterShown) {
                 Text(
                     text = stringResource(
-                        R.string.notes_counter,
+                        Res.string.notes_counter,
                         state.characterCount.toWholeNumber(),
                         GardenRepository.MAX_NOTES_LENGTH.toWholeNumber(),
                     ),

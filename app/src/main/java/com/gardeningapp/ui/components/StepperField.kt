@@ -5,13 +5,15 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
-import com.gardeningapp.R
+import com.gardeningapp.shared.resources.Res
+import com.gardeningapp.shared.resources.form_minus
+import com.gardeningapp.shared.resources.form_plus
 import com.gardeningapp.ui.theme.GardenTheme
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * A whole number with − and + buttons, drawn as an outlined field so it lines up with text and date
@@ -39,7 +41,7 @@ fun StepperField(
                 enabled = value > range.first,
                 modifier = Modifier.semantics { contentDescription = lessDescription },
             ) {
-                Text(stringResource(R.string.form_minus), style = MaterialTheme.typography.titleLarge)
+                Text(stringResource(Res.string.form_minus), style = MaterialTheme.typography.titleLarge)
             }
         },
         trailingIcon = {
@@ -48,7 +50,7 @@ fun StepperField(
                 enabled = value < range.last,
                 modifier = Modifier.semantics { contentDescription = moreDescription },
             ) {
-                Text(stringResource(R.string.form_plus), style = MaterialTheme.typography.titleLarge)
+                Text(stringResource(Res.string.form_plus), style = MaterialTheme.typography.titleLarge)
             }
         },
         modifier = modifier,

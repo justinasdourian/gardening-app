@@ -1,6 +1,5 @@
 package com.gardeningapp.ui.yard
 
-import com.gardeningapp.R
 import com.gardeningapp.data.Bed
 import com.gardeningapp.data.BedLimitException
 import com.gardeningapp.data.BedNameTakenException
@@ -9,6 +8,12 @@ import com.gardeningapp.data.BedPlacement
 import com.gardeningapp.data.GardenRepository
 import com.gardeningapp.data.YardCell
 import com.gardeningapp.data.YardGeometry
+import com.gardeningapp.shared.resources.Res
+import com.gardeningapp.shared.resources.error_add_bed_failed
+import com.gardeningapp.shared.resources.error_bed_name_taken
+import com.gardeningapp.shared.resources.message_bed_added
+import com.gardeningapp.shared.resources.message_bed_overlap
+import com.gardeningapp.shared.resources.message_no_room_to_rotate
 import com.gardeningapp.ui.components.Message
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -102,7 +107,7 @@ class BedEditor(
             try {
                 val id = repository.addBed(adding.name, adding.rowCount, adding.columnCount, adding.placement)
                 mode.value = YardMode.Editing(id)
-                message.value = Message(R.string.message_bed_added, listOf(adding.name))
+                message.value = Message(Res.string.message_bed_added, listOf(adding.name))
             } catch (e: BedLimitException) {
                 // Another change filled the yard while the panel was open.
                 mode.value = YardMode.Garden
@@ -146,10 +151,10 @@ class BedEditor(
                 if (drag.isValid) {
                     repository.placeBed(editing.bedId, drag.placement)
                 } else {
-                    message.value = Message(R.string.message_bed_overlap)
+                    message.value = Message(Res.string.message_bed_overlap)
                 }
             } catch (e: BedOverlapException) {
-                message.value = Message(R.string.message_bed_overlap)
+                message.value = Message(Res.string.message_bed_overlap)
             } finally {
                 // Cleared only after the save, so the bed doesn't flick back to its old spot first.
                 mode.update { if (it is YardMode.Editing) it.copy(drag = null) else it }
@@ -162,7 +167,7 @@ class BedEditor(
         val turned = YardGeometry.rotateClockwise(bed.rowCount, bed.columnCount, bed.placement)
         val footprint = YardGeometry.footprint(bed.rowCount, bed.columnCount, turned)
         if (beds().any { it.id != bed.id && it.footprint.overlaps(footprint) }) {
-            message.value = Message(R.string.message_no_room_to_rotate)
+            message.value = Message(Res.string.message_no_room_to_rotate)
             return
         }
         scope.launch { repository.placeBed(bed.id, turned) }
@@ -188,7 +193,7 @@ class BedEditor(
                 overlay.value = Overlay.None
             } catch (e: BedNameTakenException) {
                 overlay.update {
-                    if (it is Overlay.RenameBed) it.copy(errorRes = R.string.error_bed_name_taken) else it
+                    if (it is Overlay.RenameBed) it.copy(errorRes = Res.string.error_bed_name_taken) else it
                 }
             } catch (e: IllegalStateException) {
                 // The bed was archived or removed while the dialog was open, so there is nothing to rename.
@@ -206,7 +211,7 @@ class BedEditor(
 
     private fun failAdd() {
         updateAdding { it.copy(isSaving = false) }
-        message.value = Message(R.string.error_add_bed_failed)
+        message.value = Message(Res.string.error_add_bed_failed)
     }
 
     private fun loadDefaultName() {

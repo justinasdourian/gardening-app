@@ -10,17 +10,24 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
-import com.gardeningapp.R
 import com.gardeningapp.data.DayRange
 import com.gardeningapp.data.GrowingInfo
+import com.gardeningapp.shared.resources.Res
+import com.gardeningapp.shared.resources.packet_form_days_to_emerge
+import com.gardeningapp.shared.resources.packet_form_days_to_maturity
+import com.gardeningapp.shared.resources.packet_form_depth
+import com.gardeningapp.shared.resources.packet_form_growing_title
+import com.gardeningapp.shared.resources.packet_form_spacing
+import com.gardeningapp.shared.resources.packet_sheet_growing_none
+import com.gardeningapp.shared.resources.packet_sheet_growing_none_read_only
 import com.gardeningapp.ui.components.tidyMeasurement
 import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.theme.Spacing
+import org.jetbrains.compose.resources.stringResource
 
 /** A packet's growing info as rows, or a line saying how to add it. */
 @Composable
@@ -28,7 +35,11 @@ internal fun PacketGrowingInfo(growing: GrowingInfo, modifier: Modifier = Modifi
     if (growing.isEmpty) {
         Text(
             text = stringResource(
-                if (isReadOnly) R.string.packet_sheet_growing_none_read_only else R.string.packet_sheet_growing_none,
+                if (isReadOnly) {
+                    Res.string.packet_sheet_growing_none_read_only
+                } else {
+                    Res.string.packet_sheet_growing_none
+                },
             ),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -37,14 +48,14 @@ internal fun PacketGrowingInfo(growing: GrowingInfo, modifier: Modifier = Modifi
         return
     }
     val rows = listOf(
-        R.string.packet_form_days_to_maturity to growing.daysToMaturity?.format(),
-        R.string.packet_form_days_to_emerge to growing.daysToEmerge?.format(),
-        R.string.packet_form_depth to growing.plantingDepth?.let(::tidyMeasurement),
-        R.string.packet_form_spacing to growing.spacing?.let(::tidyMeasurement),
+        Res.string.packet_form_days_to_maturity to growing.daysToMaturity?.format(),
+        Res.string.packet_form_days_to_emerge to growing.daysToEmerge?.format(),
+        Res.string.packet_form_depth to growing.plantingDepth?.let(::tidyMeasurement),
+        Res.string.packet_form_spacing to growing.spacing?.let(::tidyMeasurement),
     )
     Column(modifier = modifier) {
         Text(
-            text = stringResource(R.string.packet_form_growing_title),
+            text = stringResource(Res.string.packet_form_growing_title),
             style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.SemiBold,
         )

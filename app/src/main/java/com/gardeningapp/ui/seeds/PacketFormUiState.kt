@@ -1,10 +1,17 @@
 package com.gardeningapp.ui.seeds
 
-import androidx.annotation.StringRes
-import com.gardeningapp.R
 import com.gardeningapp.data.CropSuggestion
 import com.gardeningapp.data.SeedAmount
 import com.gardeningapp.data.SeedPacket
+import com.gardeningapp.shared.resources.Res
+import com.gardeningapp.shared.resources.scan_field_days_to_emerge
+import com.gardeningapp.shared.resources.scan_field_days_to_maturity
+import com.gardeningapp.shared.resources.scan_field_depth
+import com.gardeningapp.shared.resources.scan_field_source
+import com.gardeningapp.shared.resources.scan_field_spacing
+import com.gardeningapp.shared.resources.scan_field_variety
+import com.gardeningapp.shared.resources.scan_field_year
+import org.jetbrains.compose.resources.StringResource
 
 /**
  * The Add or Edit packet form. Year and count stay text while typed; they're checked on Save. [isCropLocked] is
@@ -46,14 +53,14 @@ data class PacketFormUiState(
 }
 
 /** The fields a scan is expected to find, apart from the crop. Most packets print no seed count. */
-enum class ScanField(@param:StringRes val labelRes: Int) {
-    Variety(R.string.scan_field_variety),
-    Year(R.string.scan_field_year),
-    Source(R.string.scan_field_source),
-    DaysToMaturity(R.string.scan_field_days_to_maturity),
-    DaysToEmerge(R.string.scan_field_days_to_emerge),
-    PlantingDepth(R.string.scan_field_depth),
-    Spacing(R.string.scan_field_spacing),
+enum class ScanField(val labelRes: StringResource) {
+    Variety(Res.string.scan_field_variety),
+    Year(Res.string.scan_field_year),
+    Source(Res.string.scan_field_source),
+    DaysToMaturity(Res.string.scan_field_days_to_maturity),
+    DaysToEmerge(Res.string.scan_field_days_to_emerge),
+    PlantingDepth(Res.string.scan_field_depth),
+    Spacing(Res.string.scan_field_spacing),
 }
 
 /** What the last scan left blank, for the lines above the form. */

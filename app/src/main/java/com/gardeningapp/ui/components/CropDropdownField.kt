@@ -29,7 +29,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.tooling.preview.Preview
@@ -38,10 +37,12 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupProperties
-import com.gardeningapp.R
 import com.gardeningapp.data.CropSuggestion
+import com.gardeningapp.shared.resources.Res
+import com.gardeningapp.shared.resources.form_crop_packets
 import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.theme.Spacing
+import org.jetbrains.compose.resources.pluralStringResource
 
 private val RowHeight = 48.dp
 private val MenuShadow = 8.dp
@@ -156,9 +157,9 @@ private fun CropRow(suggestion: CropSuggestion, onPick: () -> Unit, modifier: Mo
         if (suggestion.packetsOnHand > 0) {
             Text(
                 text = pluralStringResource(
-                    R.plurals.form_crop_packets,
+                    Res.plurals.form_crop_packets,
                     suggestion.packetsOnHand,
-                    suggestion.packetsOnHand,
+                    suggestion.packetsOnHand.toWholeNumber(),
                 ),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,

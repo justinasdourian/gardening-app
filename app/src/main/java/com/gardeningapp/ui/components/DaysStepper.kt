@@ -19,7 +19,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
@@ -27,9 +26,14 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.gardeningapp.R
+import com.gardeningapp.shared.resources.Res
+import com.gardeningapp.shared.resources.a11y_reminder_fewer_days
+import com.gardeningapp.shared.resources.a11y_reminder_more_days
+import com.gardeningapp.shared.resources.form_minus
+import com.gardeningapp.shared.resources.form_plus
 import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.theme.Spacing
+import org.jetbrains.compose.resources.stringResource
 
 private val FieldWidth = 88.dp
 private const val MAX_DIGITS = 3
@@ -67,8 +71,8 @@ fun DaysStepper(
         typed = null
         if (number != null && number < min) onType(min)
     }
-    val fewer = stringResource(R.string.a11y_reminder_fewer_days)
-    val more = stringResource(R.string.a11y_reminder_more_days)
+    val fewer = stringResource(Res.string.a11y_reminder_fewer_days)
+    val more = stringResource(Res.string.a11y_reminder_more_days)
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(Spacing.ExtraSmall)) {
         Text(label, style = MaterialTheme.typography.labelMedium)
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -77,7 +81,7 @@ fun DaysStepper(
                 onLess()
             }
             IconButton(onClick = less, modifier = Modifier.semantics { contentDescription = fewer }) {
-                Text(stringResource(R.string.form_minus), style = MaterialTheme.typography.titleLarge)
+                Text(stringResource(Res.string.form_minus), style = MaterialTheme.typography.titleLarge)
             }
             LabeledTextField(
                 value = typed ?: days?.toString().orEmpty(),
@@ -101,7 +105,7 @@ fun DaysStepper(
                 onMore()
             }
             IconButton(onClick = add, modifier = Modifier.semantics { contentDescription = more }) {
-                Text(stringResource(R.string.form_plus), style = MaterialTheme.typography.titleLarge)
+                Text(stringResource(Res.string.form_plus), style = MaterialTheme.typography.titleLarge)
             }
             unit?.let { Text(it, style = MaterialTheme.typography.bodyLarge) }
         }

@@ -13,10 +13,15 @@ import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.gardeningapp.R
+import com.gardeningapp.shared.resources.Res
+import com.gardeningapp.shared.resources.packet_added
+import com.gardeningapp.shared.resources.packet_added_year
+import com.gardeningapp.shared.resources.packet_deleted
+import com.gardeningapp.shared.resources.packet_renamed_everywhere
+import com.gardeningapp.shared.resources.packet_saved
+import com.gardeningapp.shared.resources.packet_saved_year
 import com.gardeningapp.ui.components.HideTabBarWhile
 import com.gardeningapp.ui.history.HistoryDetailsRoute
 import com.gardeningapp.ui.scan.ScanRoute
@@ -25,6 +30,7 @@ import com.gardeningapp.ui.scan.ScanViewModel
 import com.gardeningapp.ui.scan.hasCamera
 import com.gardeningapp.ui.scan.isCameraAllowed
 import kotlinx.coroutines.delay
+import org.jetbrains.compose.resources.stringResource
 
 private const val TOAST_MILLIS = 3_600L
 
@@ -142,8 +148,8 @@ fun SeedsRoute(
                 onScan = { scanViewModel.start(context.isCameraAllowed()) },
                 onOpenPacket = { openPacketId = it },
                 onOpenCrop = { openCropId = it },
-                toast = renamedTo?.let { stringResource(R.string.packet_renamed_everywhere, it) }
-                    ?: deletedName?.let { stringResource(R.string.packet_deleted, it) }
+                toast = renamedTo?.let { stringResource(Res.string.packet_renamed_everywhere, it) }
+                    ?: deletedName?.let { stringResource(Res.string.packet_deleted, it) }
                     ?: toast?.takeUnless { it.isAddingAnother || it.isScanningAnother }
                         ?.let { savedPacketMessage(it) },
                 modifier = modifier,
@@ -184,10 +190,10 @@ fun SeedsRoute(
 private fun savedPacketMessage(saved: SavedPacket): String {
     val isSaved = saved.isScanningAnother || saved.isEdit || saved.isAddingAnother
     return when {
-        saved.isRenamedEverywhere -> stringResource(R.string.packet_renamed_everywhere, saved.name)
-        isSaved && saved.year != null -> stringResource(R.string.packet_saved_year, saved.name, saved.year.toString())
-        isSaved -> stringResource(R.string.packet_saved, saved.name)
-        saved.year == null -> stringResource(R.string.packet_added, saved.name)
-        else -> stringResource(R.string.packet_added_year, saved.name, saved.year.toString())
+        saved.isRenamedEverywhere -> stringResource(Res.string.packet_renamed_everywhere, saved.name)
+        isSaved && saved.year != null -> stringResource(Res.string.packet_saved_year, saved.name, saved.year.toString())
+        isSaved -> stringResource(Res.string.packet_saved, saved.name)
+        saved.year == null -> stringResource(Res.string.packet_added, saved.name)
+        else -> stringResource(Res.string.packet_added_year, saved.name, saved.year.toString())
     }
 }

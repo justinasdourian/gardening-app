@@ -10,12 +10,31 @@ import androidx.core.app.NotificationManagerCompat
 import com.gardeningapp.R
 import com.gardeningapp.data.Reminder
 import com.gardeningapp.data.ReminderType
+import com.gardeningapp.shared.resources.Res
+import com.gardeningapp.shared.resources.notification_channel
+import com.gardeningapp.shared.resources.notification_fertilize
+import com.gardeningapp.shared.resources.notification_harvest
+import com.gardeningapp.shared.resources.notification_harvest_ahead
+import com.gardeningapp.shared.resources.notification_later
+import com.gardeningapp.shared.resources.notification_plant
+import com.gardeningapp.shared.resources.notification_plant_ahead
+import com.gardeningapp.shared.resources.notification_thin
+import com.gardeningapp.shared.resources.notification_title
+import com.gardeningapp.shared.resources.reminder_mark_done
+import com.gardeningapp.shared.resources.reminder_mark_planted
+import com.gardeningapp.shared.resources.reminder_start_harvest
+import com.gardeningapp.shared.resources.todo_group_title
+import com.gardeningapp.shared.resources.todo_group_title_custom
+import com.gardeningapp.shared.resources.todo_group_title_plant
+import com.gardeningapp.shared.resources.undo
 import com.gardeningapp.ui.components.toDayDate
 import com.gardeningapp.ui.components.toShortDate
 import com.gardeningapp.ui.planting.displayName
 import com.gardeningapp.ui.reminders.labelRes
 import java.util.concurrent.TimeUnit
 import kotlinx.datetime.LocalDate
+import org.jetbrains.compose.resources.getPluralString
+import org.jetbrains.compose.resources.getString
 
 private const val REMINDER_TAG = "reminder"
 private const val GROUP_TAG = "group"
@@ -32,7 +51,7 @@ class ReminderNotifier(private val context: Context) {
     private val intents = NotificationIntents(context)
 
     /** One notification each, and a summary over two or more of the same action on the same day. */
-    fun post(items: List<DueNotification>, today: LocalDate, isSilent: Boolean = false) {
+    suspend fun post(items: List<DueNotification>, today: LocalDate, isSilent: Boolean = false) {
         if (items.isEmpty()) return
         createChannel()
         val groups = items.groupBy { groupKey(it.reminder, it.due) }
@@ -46,7 +65,7 @@ class ReminderNotifier(private val context: Context) {
     }
 
     /** Replaces a reminder's notification with what a button did, offering Undo for 5 minutes. */
-    fun showResult(item: DueNotification, text: String, undo: Bundle?) {
+    suspend fun showResult(item: DueNotification, text: String, undo: Bundle?) {
         createChannel()
         cancel(item.reminder.id)
         val builder = builder(item)
@@ -55,7 +74,7 @@ class ReminderNotifier(private val context: Context) {
             .setSilent(true)
             .setContentIntent(intents.open(item.reminder.id, item.planting.id))
         undo?.let {
-            builder.addAction(0, context.getString(R.string.undo), intents.undo(item.reminder.id, it))
+            builder.addAction(0, getString(Res.string.undo), intents.undo(item.reminder.id, it))
         }
         show(RESULT_TAG, item.reminder.id.toInt(), builder.build())
     }
@@ -92,12 +111,17 @@ class ReminderNotifier(private val context: Context) {
         }
     }
 
-    private fun reminder(item: DueNotification, today: LocalDate, group: String?, isSilent: Boolean): Notification {
+    private suspend fun reminder(
+        item: DueNotification,
+        today: LocalDate,
+        group: String?,
+        isSilent: Boolean,
+    ): Notification {
         val (reminder, planting) = item
         val action = when (reminder.type) {
-            ReminderType.Plant -> R.string.reminder_mark_planted
-            ReminderType.Harvest -> R.string.reminder_start_harvest
-            else -> R.string.reminder_mark_done
+            ReminderType.Plant -> Res.string.reminder_mark_planted
+            ReminderType.Harvest -> Res.string.reminder_start_harvest
+            else -> Res.string.reminder_mark_done
         }
         return builder(item)
             .setContentText(body(item, today))
@@ -106,37 +130,37 @@ class ReminderNotifier(private val context: Context) {
             .setSilent(isSilent)
             .setGroup(group)
             .addExtras(Bundle().apply { putString(EXTRA_DUE, item.due.toString()) })
-            .addAction(0, context.getString(action), intents.done(reminder.id, item.due))
-            .addAction(0, context.getString(R.string.notification_later), intents.later(reminder.id, planting.id))
+            .addAction(0, getString(action), intents.done(reminder.id, item.due))
+            .addAction(0, getString(Res.string.notification_later), intents.later(reminder.id, planting.id))
             .build()
     }
 
-    private fun builder(item: DueNotification): NotificationCompat.Builder =
+    private suspend fun builder(item: DueNotification): NotificationCompat.Builder =
         NotificationCompat.Builder(context, CHANNEL)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(
-                context.getString(R.string.notification_title, item.planting.displayName, item.bedName),
+                getString(Res.string.notification_title, item.planting.displayName, item.bedName),
             )
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
             .setOnlyAlertOnce(true)
 
-    private fun summary(key: String, group: List<DueNotification>): Notification {
+    private suspend fun summary(key: String, group: List<DueNotification>): Notification {
         val reminder = group.first().reminder
         val count = group.size
         val title = when (reminder.type) {
-            ReminderType.Plant -> context.resources.getQuantityString(R.plurals.todo_group_title_plant, count, count)
+            ReminderType.Plant -> getPluralString(Res.plurals.todo_group_title_plant, count, count)
 
-            ReminderType.Custom -> context.resources.getQuantityString(
-                R.plurals.todo_group_title_custom,
+            ReminderType.Custom -> getPluralString(
+                Res.plurals.todo_group_title_custom,
                 count,
                 reminder.title.orEmpty(),
                 count,
             )
 
-            else -> context.resources.getQuantityString(
-                R.plurals.todo_group_title,
+            else -> getPluralString(
+                Res.plurals.todo_group_title,
                 count,
-                context.getString(reminder.type.labelRes),
+                getString(reminder.type.labelRes),
                 count,
             )
         }
@@ -154,25 +178,25 @@ class ReminderNotifier(private val context: Context) {
     }
 
     /** "On the day" wording is only for the day itself; early and caught-up ones name the date. */
-    private fun body(item: DueNotification, today: LocalDate): String {
+    private suspend fun body(item: DueNotification, today: LocalDate): String {
         val due = item.due
         val withYear = due.year != today.year
         return when (item.reminder.type) {
             ReminderType.Plant -> if (due == today) {
-                context.getString(R.string.notification_plant)
+                getString(Res.string.notification_plant)
             } else {
-                context.getString(R.string.notification_plant_ahead, due.toDayDate(withYear))
+                getString(Res.string.notification_plant_ahead, due.toDayDate(withYear))
             }
 
             ReminderType.Harvest -> if (due == today) {
-                context.getString(R.string.notification_harvest)
+                getString(Res.string.notification_harvest)
             } else {
-                context.getString(R.string.notification_harvest_ahead, due.toShortDate(withYear))
+                getString(Res.string.notification_harvest_ahead, due.toShortDate(withYear))
             }
 
-            ReminderType.Thin -> context.getString(R.string.notification_thin)
+            ReminderType.Thin -> getString(Res.string.notification_thin)
 
-            ReminderType.Fertilize -> context.getString(R.string.notification_fertilize)
+            ReminderType.Fertilize -> getString(Res.string.notification_fertilize)
 
             ReminderType.Custom -> item.reminder.title.orEmpty()
         }
@@ -181,9 +205,9 @@ class ReminderNotifier(private val context: Context) {
     private fun groupKey(reminder: Reminder, due: LocalDate) =
         "${reminder.type.stored}:${reminder.title.orEmpty()}:$due"
 
-    private fun createChannel() {
+    private suspend fun createChannel() {
         val channel = NotificationChannelCompat.Builder(CHANNEL, NotificationManagerCompat.IMPORTANCE_DEFAULT)
-            .setName(context.getString(R.string.notification_channel))
+            .setName(getString(Res.string.notification_channel))
             .build()
         manager.createNotificationChannel(channel)
     }

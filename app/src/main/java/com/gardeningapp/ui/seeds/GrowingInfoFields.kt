@@ -11,15 +11,26 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
-import com.gardeningapp.R
 import com.gardeningapp.data.DayRange
+import com.gardeningapp.shared.resources.Res
+import com.gardeningapp.shared.resources.packet_form_days_error
+import com.gardeningapp.shared.resources.packet_form_days_to_emerge
+import com.gardeningapp.shared.resources.packet_form_days_to_emerge_hint
+import com.gardeningapp.shared.resources.packet_form_days_to_maturity
+import com.gardeningapp.shared.resources.packet_form_days_to_maturity_hint
+import com.gardeningapp.shared.resources.packet_form_depth
+import com.gardeningapp.shared.resources.packet_form_depth_hint
+import com.gardeningapp.shared.resources.packet_form_growing_body
+import com.gardeningapp.shared.resources.packet_form_growing_title
+import com.gardeningapp.shared.resources.packet_form_spacing
+import com.gardeningapp.shared.resources.packet_form_spacing_hint
 import com.gardeningapp.ui.components.LabeledTextField
 import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.theme.Spacing
+import org.jetbrains.compose.resources.stringResource
 
 /** From this font scale up each pair stacks, as Year and Seeds in packet do. */
 private const val STACK_FROM_FONT_SCALE = 1.5f
@@ -37,12 +48,12 @@ fun GrowingInfoFields(
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(Spacing.Large)) {
         Column(modifier = Modifier.padding(start = Spacing.ExtraSmall)) {
             Text(
-                text = stringResource(R.string.packet_form_growing_title),
+                text = stringResource(Res.string.packet_form_growing_title),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
             )
             Text(
-                text = stringResource(R.string.packet_form_growing_body),
+                text = stringResource(Res.string.packet_form_growing_body),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -50,8 +61,8 @@ fun GrowingInfoFields(
         val maturity: @Composable (Modifier) -> Unit = {
             DaysField(
                 value = text.daysToMaturity,
-                label = stringResource(R.string.packet_form_days_to_maturity),
-                placeholder = stringResource(R.string.packet_form_days_to_maturity_hint),
+                label = stringResource(Res.string.packet_form_days_to_maturity),
+                placeholder = stringResource(Res.string.packet_form_days_to_maturity_hint),
                 isError = isMaturityInvalid,
                 onValueChange = { typed -> onChange(GrowingField.DaysToMaturity, typed) },
                 trailingIcon = addedTag(text.daysToMaturity, added?.daysToMaturity),
@@ -61,8 +72,8 @@ fun GrowingInfoFields(
         val emerge: @Composable (Modifier) -> Unit = {
             DaysField(
                 value = text.daysToEmerge,
-                label = stringResource(R.string.packet_form_days_to_emerge),
-                placeholder = stringResource(R.string.packet_form_days_to_emerge_hint),
+                label = stringResource(Res.string.packet_form_days_to_emerge),
+                placeholder = stringResource(Res.string.packet_form_days_to_emerge_hint),
                 isError = isEmergeInvalid,
                 onValueChange = { typed -> onChange(GrowingField.DaysToEmerge, typed) },
                 trailingIcon = addedTag(text.daysToEmerge, added?.daysToEmerge),
@@ -73,8 +84,8 @@ fun GrowingInfoFields(
             LabeledTextField(
                 value = text.plantingDepth,
                 onValueChange = { typed -> onChange(GrowingField.PlantingDepth, typed) },
-                label = stringResource(R.string.packet_form_depth),
-                placeholder = stringResource(R.string.packet_form_depth_hint),
+                label = stringResource(Res.string.packet_form_depth),
+                placeholder = stringResource(Res.string.packet_form_depth_hint),
                 trailingIcon = addedTag(text.plantingDepth, added?.plantingDepth),
                 modifier = it,
             )
@@ -83,8 +94,8 @@ fun GrowingInfoFields(
             LabeledTextField(
                 value = text.spacing,
                 onValueChange = { typed -> onChange(GrowingField.Spacing, typed) },
-                label = stringResource(R.string.packet_form_spacing),
-                placeholder = stringResource(R.string.packet_form_spacing_hint),
+                label = stringResource(Res.string.packet_form_spacing),
+                placeholder = stringResource(Res.string.packet_form_spacing_hint),
                 trailingIcon = addedTag(text.spacing, added?.spacing),
                 modifier = it,
             )
@@ -123,7 +134,7 @@ private fun DaysField(
         label = label,
         placeholder = placeholder,
         hint = if (isError) {
-            stringResource(R.string.packet_form_days_error, DayRange.DAYS.first, DayRange.DAYS.last)
+            stringResource(Res.string.packet_form_days_error, DayRange.DAYS.first, DayRange.DAYS.last)
         } else {
             null
         },

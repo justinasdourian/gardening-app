@@ -1,7 +1,6 @@
 package com.gardeningapp.notifications
 
 import android.content.Context
-import com.gardeningapp.R
 import com.gardeningapp.data.AreaOverlapException
 import com.gardeningapp.data.GardenRepository
 import com.gardeningapp.data.GardenUndo
@@ -11,6 +10,11 @@ import com.gardeningapp.data.ReminderType
 import com.gardeningapp.data.minusDays
 import com.gardeningapp.data.toBundle
 import com.gardeningapp.data.toGardenUndo
+import com.gardeningapp.shared.resources.Res
+import com.gardeningapp.shared.resources.notification_done
+import com.gardeningapp.shared.resources.notification_harvest_started
+import com.gardeningapp.shared.resources.notification_planted
+import com.gardeningapp.shared.resources.reminder_message_save_failed
 import java.time.ZonedDateTime
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.collectLatest
@@ -23,6 +27,7 @@ import kotlinx.datetime.atTime
 import kotlinx.datetime.toJavaLocalDateTime
 import kotlinx.datetime.toKotlinLocalDate
 import kotlinx.datetime.toKotlinLocalDateTime
+import org.jetbrains.compose.resources.getString
 
 /**
  * Keeps the phone in step with the reminders: the alarm, what is showing, and what the notification buttons do. One
@@ -76,9 +81,9 @@ class ReminderNotifications(
             notifier.showResult(item, doneText(item), undo.toBundle())
         } catch (e: IllegalArgumentException) {
             // A day now before the planted date, after flying west.
-            notifier.showResult(item, context.getString(R.string.reminder_message_save_failed), undo = null)
+            notifier.showResult(item, getString(Res.string.reminder_message_save_failed), undo = null)
         } catch (e: IllegalStateException) {
-            notifier.showResult(item, context.getString(R.string.reminder_message_save_failed), undo = null)
+            notifier.showResult(item, getString(Res.string.reminder_message_save_failed), undo = null)
         }
         syncLocked()
     }
@@ -164,11 +169,11 @@ class ReminderNotifications(
         return DueNotification(reminder, planting, snapshot.bedNames[planting.bedId].orEmpty(), due)
     }
 
-    private fun doneText(item: DueNotification): String = context.getString(
+    private suspend fun doneText(item: DueNotification): String = getString(
         when (item.reminder.type) {
-            ReminderType.Plant -> R.string.notification_planted
-            ReminderType.Harvest -> R.string.notification_harvest_started
-            else -> R.string.notification_done
+            ReminderType.Plant -> Res.string.notification_planted
+            ReminderType.Harvest -> Res.string.notification_harvest_started
+            else -> Res.string.notification_done
         },
     )
 }

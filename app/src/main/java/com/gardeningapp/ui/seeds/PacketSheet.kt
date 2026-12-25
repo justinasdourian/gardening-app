@@ -30,17 +30,27 @@ import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.gardeningapp.R
 import com.gardeningapp.data.PacketDetails
 import com.gardeningapp.data.SeedAmount
 import com.gardeningapp.data.SeedPacket
+import com.gardeningapp.shared.resources.Res
+import com.gardeningapp.shared.resources.packet_sheet_amount_description
+import com.gardeningapp.shared.resources.packet_sheet_delete
+import com.gardeningapp.shared.resources.packet_sheet_edit
+import com.gardeningapp.shared.resources.packet_sheet_estimate_about
+import com.gardeningapp.shared.resources.packet_sheet_estimate_all
+import com.gardeningapp.shared.resources.packet_sheet_estimate_none
+import com.gardeningapp.shared.resources.packet_sheet_estimate_none_read_only
+import com.gardeningapp.shared.resources.packet_sheet_facts_seeds
+import com.gardeningapp.shared.resources.packet_sheet_keeps_history
+import com.gardeningapp.shared.resources.packet_sheet_notes
+import com.gardeningapp.shared.resources.packet_sheet_used_up
+import com.gardeningapp.shared.resources.seeds_no_variety
 import com.gardeningapp.ui.components.CropIcon
 import com.gardeningapp.ui.components.GardenSheetProperties
 import com.gardeningapp.ui.components.SeedAmountIcon
@@ -48,8 +58,11 @@ import com.gardeningapp.ui.components.Tag
 import com.gardeningapp.ui.components.TagKind
 import com.gardeningapp.ui.components.labelRes
 import com.gardeningapp.ui.components.strokeIcon
+import com.gardeningapp.ui.components.toWholeNumber
 import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.theme.Spacing
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 
 private val CropIconSize = 40.dp
 private val ActionHeight = 44.dp
@@ -115,12 +128,12 @@ private fun PacketActions(canDelete: Boolean, onEdit: () -> Unit, onDelete: () -
             ) {
                 Icon(PencilIcon, contentDescription = null, modifier = Modifier.size(EditIconSize))
                 Spacer(Modifier.width(Spacing.Small))
-                Text(stringResource(R.string.packet_sheet_edit), fontWeight = FontWeight.SemiBold)
+                Text(stringResource(Res.string.packet_sheet_edit), fontWeight = FontWeight.SemiBold)
             }
             if (canDelete) {
                 TextButton(onClick = onDelete) {
                     Text(
-                        text = stringResource(R.string.packet_sheet_delete),
+                        text = stringResource(Res.string.packet_sheet_delete),
                         color = MaterialTheme.colorScheme.error,
                     )
                 }
@@ -128,7 +141,7 @@ private fun PacketActions(canDelete: Boolean, onEdit: () -> Unit, onDelete: () -
         }
         if (!canDelete) {
             Text(
-                text = stringResource(R.string.packet_sheet_keeps_history),
+                text = stringResource(Res.string.packet_sheet_keeps_history),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -146,7 +159,7 @@ private fun PacketHeader(packet: SeedPacket, isReadOnly: Boolean) {
             CropIcon(packet.cropName, packet.variety, isPlanned = false, size = CropIconSize)
             Column {
                 Text(
-                    text = packet.variety ?: stringResource(R.string.seeds_no_variety),
+                    text = packet.variety ?: stringResource(Res.string.seeds_no_variety),
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.Bold,
                 )
@@ -177,7 +190,7 @@ private fun PacketFacts(packet: SeedPacket) {
         AmountPill(packet.amount)
         Tag(packetYearText(packet.year), TagKind.Count)
         packet.seedCount?.let {
-            Tag(pluralStringResource(R.plurals.packet_sheet_facts_seeds, it, it), TagKind.Count)
+            Tag(pluralStringResource(Res.plurals.packet_sheet_facts_seeds, it, it.toWholeNumber()), TagKind.Count)
         }
         packet.source?.let { Tag(it, TagKind.Count) }
     }
@@ -187,7 +200,7 @@ private fun PacketFacts(packet: SeedPacket) {
 @Composable
 private fun AmountPill(amount: SeedAmount) {
     val word = stringResource(amount.labelRes)
-    val description = stringResource(R.string.packet_sheet_amount_description, word)
+    val description = stringResource(Res.string.packet_sheet_amount_description, word)
     Row(
         modifier = Modifier
             .background(MaterialTheme.colorScheme.surfaceContainer, CircleShape)
@@ -207,17 +220,22 @@ internal fun estimateLine(packet: SeedPacket, isReadOnly: Boolean = false): Stri
     val count = packet.seedCount
     val estimate = seedEstimate(packet.amount, count)
     return when {
-        packet.isUsedUp -> stringResource(R.string.packet_sheet_used_up)
+        packet.isUsedUp -> stringResource(Res.string.packet_sheet_used_up)
 
         count == null -> stringResource(
             // A read-only sheet has no way to add one, so it doesn't ask.
-            if (isReadOnly) R.string.packet_sheet_estimate_none_read_only else R.string.packet_sheet_estimate_none,
+            if (isReadOnly) Res.string.packet_sheet_estimate_none_read_only else Res.string.packet_sheet_estimate_none,
         )
 
         estimate is SeedEstimate.About ->
-            pluralStringResource(R.plurals.packet_sheet_estimate_about, count, estimate.count, count)
+            pluralStringResource(
+                Res.plurals.packet_sheet_estimate_about,
+                count,
+                estimate.count.toWholeNumber(),
+                count.toWholeNumber(),
+            )
 
-        else -> pluralStringResource(R.plurals.packet_sheet_estimate_all, count, count)
+        else -> pluralStringResource(Res.plurals.packet_sheet_estimate_all, count, count.toWholeNumber())
     }
 }
 
@@ -225,7 +243,7 @@ internal fun estimateLine(packet: SeedPacket, isReadOnly: Boolean = false): Stri
 private fun Notes(notes: String) {
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.Small)) {
         Text(
-            text = stringResource(R.string.packet_sheet_notes),
+            text = stringResource(Res.string.packet_sheet_notes),
             style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.SemiBold,
         )

@@ -2,7 +2,6 @@ package com.gardeningapp.ui.yard
 
 import androidx.lifecycle.ViewModelStore
 import com.gardeningapp.MainDispatcherRule
-import com.gardeningapp.R
 import com.gardeningapp.clearAndAwait
 import com.gardeningapp.data.AnimationSettings
 import com.gardeningapp.data.BedArea
@@ -18,6 +17,14 @@ import com.gardeningapp.data.historyAt
 import com.gardeningapp.data.minusDays
 import com.gardeningapp.data.plantFoot
 import com.gardeningapp.data.plusDays
+import com.gardeningapp.shared.resources.Res
+import com.gardeningapp.shared.resources.error_areas_overlap
+import com.gardeningapp.shared.resources.error_cancel_plan_failed
+import com.gardeningapp.shared.resources.error_move_failed
+import com.gardeningapp.shared.resources.error_resize_failed
+import com.gardeningapp.shared.resources.message_areas_overlap
+import com.gardeningapp.shared.resources.message_crop_added
+import com.gardeningapp.shared.resources.message_crop_cleared
 import com.gardeningapp.ui.components.Message
 import com.gardeningapp.ui.planting.PlantingForm
 import com.gardeningapp.ui.planting.PlantingOverlay
@@ -216,7 +223,7 @@ class YardPlantingTest : DatabaseTestBase() {
         assertEquals("Provider", planting.variety)
         assertEquals(9, planting.plantCount)
         assertEquals(today, planting.plantedDate)
-        assertEquals(Message(R.string.message_crop_added, listOf("Bean")), awaitState { it.message != null }.message)
+        assertEquals(Message(Res.string.message_crop_added, listOf("Bean")), awaitState { it.message != null }.message)
         assertNull(awaitState { !it.isTrayOpen }.newPlanting)
     }
 
@@ -312,7 +319,7 @@ class YardPlantingTest : DatabaseTestBase() {
         viewModel.editor.confirmClear()
 
         val message = awaitState { it.message != null }.message
-        assertEquals(R.string.message_crop_cleared, message?.textRes)
+        assertEquals(Res.string.message_crop_cleared, message?.textRes)
         assertEquals(listOf("Garlic"), message?.args)
         assertNotNull(message?.undo)
         assertNull(awaitState { it.plantings.isEmpty() && it.selected == null }.selected)
@@ -417,7 +424,7 @@ class YardPlantingTest : DatabaseTestBase() {
         viewModel.editor.confirmClear()
 
         val state = awaitState { (it.plantingOverlay as? PlantingOverlay.Clear)?.errorRes != null }
-        assertEquals(R.string.error_cancel_plan_failed, (state.plantingOverlay as PlantingOverlay.Clear).errorRes)
+        assertEquals(Res.string.error_cancel_plan_failed, (state.plantingOverlay as PlantingOverlay.Clear).errorRes)
         assertNull(repo.historyAt(bedId, 7, 0).single().removedDate)
     }
 
@@ -509,7 +516,7 @@ class YardPlantingTest : DatabaseTestBase() {
         viewModel.editor.save()
 
         val form = awaitForm { it.errorRes != null }
-        assertEquals(R.string.error_areas_overlap, form.errorRes)
+        assertEquals(Res.string.error_areas_overlap, form.errorRes)
         assertTrue(form.canSave)
     }
 
@@ -566,7 +573,7 @@ class YardPlantingTest : DatabaseTestBase() {
         viewModel.mover.resize(id, BedArea(0, 0, 144, 96))
 
         val state = awaitState { it.message != null && it.plantingById(id)?.area == BedArea.foot(0, 0) }
-        assertEquals(Message(R.string.message_areas_overlap), state.message)
+        assertEquals(Message(Res.string.message_areas_overlap), state.message)
     }
 
     @Test
@@ -576,7 +583,7 @@ class YardPlantingTest : DatabaseTestBase() {
         viewModel.mover.resize(id, BedArea(0, 0, 4 * 96 + 96, 96))
 
         val state = awaitState { it.message != null }
-        assertEquals(Message(R.string.error_resize_failed, listOf("Kale")), state.message)
+        assertEquals(Message(Res.string.error_resize_failed, listOf("Kale")), state.message)
     }
 
     @Test
@@ -607,7 +614,7 @@ class YardPlantingTest : DatabaseTestBase() {
         viewModel.mover.move(id, bedId, BedArea.foot(0, 1))
 
         val state = awaitState { it.message != null && it.plantingById(id)?.area == BedArea.foot(0, 0) }
-        assertEquals(Message(R.string.message_areas_overlap), state.message)
+        assertEquals(Message(Res.string.message_areas_overlap), state.message)
     }
 
     @Test
@@ -617,7 +624,7 @@ class YardPlantingTest : DatabaseTestBase() {
         viewModel.mover.move(id, bedId, BedArea.foot(0, 9))
 
         val state = awaitState { it.message != null }
-        assertEquals(Message(R.string.error_move_failed, listOf("Kale")), state.message)
+        assertEquals(Message(Res.string.error_move_failed, listOf("Kale")), state.message)
     }
 
     @Test

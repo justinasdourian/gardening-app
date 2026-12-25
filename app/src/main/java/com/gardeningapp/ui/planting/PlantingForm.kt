@@ -1,12 +1,12 @@
 package com.gardeningapp.ui.planting
 
-import androidx.annotation.StringRes
 import com.gardeningapp.data.BedArea
 import com.gardeningapp.data.CropNames
 import com.gardeningapp.data.CropSuggestion
 import com.gardeningapp.data.SeedPacket
 import com.gardeningapp.data.Sowing
 import kotlinx.datetime.LocalDate
+import org.jetbrains.compose.resources.StringResource
 
 /** The plant and edit form. */
 data class PlantingForm(
@@ -37,7 +37,7 @@ data class PlantingForm(
     /** [area] as drawn on the map, which differs when the bed is turned. It is what the form reads out. */
     val drawnArea: BedArea = area,
     val isSaving: Boolean = false,
-    @StringRes val errorRes: Int? = null,
+    val errorRes: StringResource? = null,
 ) {
     val isEditing: Boolean get() = editingPlantingId != null
     val canSave: Boolean get() = cropName.isNotBlank() && sowing != null && !isSaving

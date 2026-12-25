@@ -15,18 +15,21 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
-import com.gardeningapp.R
 import com.gardeningapp.data.Harvest
 import com.gardeningapp.data.plusDays
+import com.gardeningapp.shared.resources.Res
+import com.gardeningapp.shared.resources.harvest_heading
+import com.gardeningapp.shared.resources.harvest_log
+import com.gardeningapp.shared.resources.harvest_show_all
 import com.gardeningapp.ui.components.outdentTextButton
 import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.theme.Spacing
 import kotlinx.datetime.LocalDate
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 
 /** How many harvests show before "Show all". */
 private const val SHOWN = 3
@@ -51,18 +54,18 @@ fun HarvestSection(
             itemVerticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                text = stringResource(R.string.harvest_heading),
+                text = stringResource(Res.string.harvest_heading),
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.semantics { heading() },
             )
-            TextButton(onClick = onLog) { Text(stringResource(R.string.harvest_log)) }
+            TextButton(onClick = onLog) { Text(stringResource(Res.string.harvest_log)) }
         }
         if (harvests.isNotEmpty()) {
             HarvestList(if (isShowingAll) newestFirst else newestFirst.take(SHOWN), today, onEdit)
         }
         if (harvests.size > SHOWN && !isShowingAll) {
             TextButton(onClick = { isShowingAll = true }, modifier = Modifier.outdentTextButton()) {
-                Text(pluralStringResource(R.plurals.harvest_show_all, harvests.size, harvests.size))
+                Text(pluralStringResource(Res.plurals.harvest_show_all, harvests.size, harvests.size))
             }
         }
     }

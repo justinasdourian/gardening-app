@@ -11,10 +11,14 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.gardeningapp.R
+import com.gardeningapp.shared.resources.Res
+import com.gardeningapp.shared.resources.packet_delete_body
+import com.gardeningapp.shared.resources.packet_delete_confirm
+import com.gardeningapp.shared.resources.packet_delete_keep
+import com.gardeningapp.shared.resources.packet_delete_title
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * The sheet for packet [packetId]. [onDelete] is called with the packet's name once it is deleted, after which
@@ -56,10 +60,10 @@ fun PacketSheetRoute(
         val name = listOfNotNull(packet.variety ?: packet.cropName, packet.year).joinToString(" ")
         AlertDialog(
             onDismissRequest = { isDeleteAsked = false },
-            title = { Text(stringResource(R.string.packet_delete_title)) },
-            text = { Text(stringResource(R.string.packet_delete_body, name)) },
+            title = { Text(stringResource(Res.string.packet_delete_title)) },
+            text = { Text(stringResource(Res.string.packet_delete_body, name)) },
             dismissButton = {
-                TextButton(onClick = { isDeleteAsked = false }) { Text(stringResource(R.string.packet_delete_keep)) }
+                TextButton(onClick = { isDeleteAsked = false }) { Text(stringResource(Res.string.packet_delete_keep)) }
             },
             confirmButton = {
                 TextButton(
@@ -68,7 +72,7 @@ fun PacketSheetRoute(
                         onDelete(name)
                         viewModel.delete()
                     },
-                ) { Text(stringResource(R.string.packet_delete_confirm)) }
+                ) { Text(stringResource(Res.string.packet_delete_confirm)) }
             },
         )
     }

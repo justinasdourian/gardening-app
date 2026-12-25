@@ -6,7 +6,6 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.gardeningapp.GardenApplication
-import com.gardeningapp.R
 import com.gardeningapp.data.AreaOverlapException
 import com.gardeningapp.data.BedAreas
 import com.gardeningapp.data.CropDetails
@@ -18,6 +17,10 @@ import com.gardeningapp.data.SeedPacket
 import com.gardeningapp.data.SeedRepository
 import com.gardeningapp.data.VarietyNameTakenException
 import com.gardeningapp.data.currentDate
+import com.gardeningapp.shared.resources.Res
+import com.gardeningapp.shared.resources.message_clear_undone
+import com.gardeningapp.shared.resources.reminder_message_save_failed
+import com.gardeningapp.shared.resources.reminder_message_undo_failed
 import com.gardeningapp.ui.components.Message
 import com.gardeningapp.ui.components.MessageUndo
 import com.gardeningapp.ui.harvests.HarvestEditor
@@ -108,12 +111,12 @@ class HistoryDetailsViewModel(
         viewModelScope.launch {
             try {
                 val undo = repository.undoClear(plantingId)
-                message.value = Message(R.string.message_clear_undone, name, undo)
+                message.value = Message(Res.string.message_clear_undone, name, undo)
             } catch (_: AreaOverlapException) {
                 // Something claimed the ground since the button was drawn.
-                message.value = Message(R.string.reminder_message_undo_failed, name)
+                message.value = Message(Res.string.reminder_message_undo_failed, name)
             } catch (_: IllegalStateException) {
-                message.value = Message(R.string.reminder_message_save_failed)
+                message.value = Message(Res.string.reminder_message_save_failed)
             }
         }
     }

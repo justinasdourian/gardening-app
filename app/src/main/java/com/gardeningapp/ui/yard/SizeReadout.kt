@@ -8,13 +8,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.layout.layout
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import com.gardeningapp.R
 import com.gardeningapp.data.BedArea
+import com.gardeningapp.shared.resources.Res
+import com.gardeningapp.shared.resources.form_subtitle
 import com.gardeningapp.ui.planting.areaSizeText
 import com.gardeningapp.ui.theme.Spacing
 import kotlin.math.roundToInt
+import org.jetbrains.compose.resources.stringResource
 
 private val ReadoutGap = 8.dp
 
@@ -43,7 +44,7 @@ internal fun SizeReadout(area: BedArea, box: () -> Rect, modifier: Modifier = Mo
     ) {
         val size = areaSizeText(area)
         Text(
-            text = if (bedName == null) size else stringResource(R.string.form_subtitle, bedName, size),
+            text = if (bedName == null) size else stringResource(Res.string.form_subtitle, bedName, size),
             style = MaterialTheme.typography.labelLarge,
             modifier = Modifier.padding(horizontal = Spacing.Medium, vertical = Spacing.Small),
         )

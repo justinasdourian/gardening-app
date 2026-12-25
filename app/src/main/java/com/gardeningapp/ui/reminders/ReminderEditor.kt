@@ -1,6 +1,5 @@
 package com.gardeningapp.ui.reminders
 
-import com.gardeningapp.R
 import com.gardeningapp.data.GardenUndo
 import com.gardeningapp.data.LastTime
 import com.gardeningapp.data.Planting
@@ -10,6 +9,23 @@ import com.gardeningapp.data.ReminderSchedule
 import com.gardeningapp.data.ReminderType
 import com.gardeningapp.data.Sowing
 import com.gardeningapp.data.UsualReminder
+import com.gardeningapp.shared.resources.Res
+import com.gardeningapp.shared.resources.message_harvest_start_updated
+import com.gardeningapp.shared.resources.reminder_message_added
+import com.gardeningapp.shared.resources.reminder_message_cleared
+import com.gardeningapp.shared.resources.reminder_message_deleted
+import com.gardeningapp.shared.resources.reminder_message_done
+import com.gardeningapp.shared.resources.reminder_message_harvest_deleted
+import com.gardeningapp.shared.resources.reminder_message_harvest_started
+import com.gardeningapp.shared.resources.reminder_message_harvest_updated
+import com.gardeningapp.shared.resources.reminder_message_moved
+import com.gardeningapp.shared.resources.reminder_message_not_done
+import com.gardeningapp.shared.resources.reminder_message_plan_moved
+import com.gardeningapp.shared.resources.reminder_message_planted
+import com.gardeningapp.shared.resources.reminder_message_save_failed
+import com.gardeningapp.shared.resources.reminder_message_skipped_last
+import com.gardeningapp.shared.resources.reminder_message_updated
+import com.gardeningapp.shared.resources.reminder_type_harvest
 import com.gardeningapp.ui.components.Message
 import com.gardeningapp.ui.components.MessageArg
 import com.gardeningapp.ui.planting.displayName
@@ -95,7 +111,7 @@ class ReminderEditor(
     fun save() {
         val form = currentForm()?.takeIf { it.canSave } ?: return
         val planting = plantingAt(form.plantingId) ?: run {
-            message.value = Message(R.string.reminder_message_save_failed)
+            message.value = Message(Res.string.reminder_message_save_failed)
             return
         }
         change { it.copy(isSaving = true) }
@@ -148,7 +164,7 @@ class ReminderEditor(
     /** Empties Earlier in To do. Nothing is marked done. */
     fun clearEarlier() = attempt {
         val undo = reminders.clearEarlier(today())
-        message.value = Message(R.string.reminder_message_cleared, undo = undo)
+        message.value = Message(Res.string.reminder_message_cleared, undo = undo)
     }
 
     fun askDay(reminderId: Long, isCalendarShown: Boolean) {
@@ -209,7 +225,7 @@ class ReminderEditor(
         attempt {
             val undo = reminders.markNotDone(reminder.id)
             dismiss()
-            message.value = Message(R.string.reminder_message_not_done, listOf(reminder.titleArg), undo)
+            message.value = Message(Res.string.reminder_message_not_done, listOf(reminder.titleArg), undo)
         }
     }
 
@@ -220,7 +236,7 @@ class ReminderEditor(
         attempt {
             val undo = reminders.skip(reminder.id, today())
             dismiss()
-            message.value = Message(R.string.reminder_message_skipped_last, listOf(reminder.titleArg, skipped), undo)
+            message.value = Message(Res.string.reminder_message_skipped_last, listOf(reminder.titleArg, skipped), undo)
         }
     }
 
@@ -240,9 +256,9 @@ class ReminderEditor(
         attempt {
             val undo = reminders.delete(reminder.id)
             message.value = if (reminder.type == ReminderType.Harvest) {
-                Message(R.string.reminder_message_harvest_deleted, undo = undo)
+                Message(Res.string.reminder_message_harvest_deleted, undo = undo)
             } else {
-                Message(R.string.reminder_message_deleted, listOf(reminder.titleArg), undo)
+                Message(Res.string.reminder_message_deleted, listOf(reminder.titleArg), undo)
             }
         }
     }
@@ -283,9 +299,9 @@ class ReminderEditor(
         val after = current(reminderId)
         val next = after.dueDate.takeIf { after.everyDays != null && !after.isFinished }
         message.value = if (next == null) {
-            Message(R.string.reminder_message_updated, listOf(after.titleArg), undo)
+            Message(Res.string.reminder_message_updated, listOf(after.titleArg), undo)
         } else {
-            Message(R.string.reminder_message_moved, listOf(after.titleArg, next), undo)
+            Message(Res.string.reminder_message_moved, listOf(after.titleArg, next), undo)
         }
     }
 
@@ -293,19 +309,23 @@ class ReminderEditor(
         val undo = reminders.setHarvestStarted(plantingId, day, today())
         dismiss()
         message.value = if (day == null) {
-            Message(R.string.reminder_message_not_done, listOf(MessageArg.Text(R.string.reminder_type_harvest)), undo)
+            Message(
+                Res.string.reminder_message_not_done,
+                listOf(MessageArg.Text(Res.string.reminder_type_harvest)),
+                undo,
+            )
         } else {
-            Message(R.string.message_harvest_start_updated, undo = undo)
+            Message(Res.string.message_harvest_start_updated, undo = undo)
         }
     }
 
     private fun doneMessage(reminder: Reminder, planting: Planting, undo: GardenUndo): Message = when (reminder.type) {
         ReminderType.Plant ->
-            Message(R.string.reminder_message_planted, listOf(planting.displayName), undo)
+            Message(Res.string.reminder_message_planted, listOf(planting.displayName), undo)
 
-        ReminderType.Harvest -> Message(R.string.reminder_message_harvest_started, undo = undo)
+        ReminderType.Harvest -> Message(Res.string.reminder_message_harvest_started, undo = undo)
 
-        else -> Message(R.string.reminder_message_done, listOf(reminder.titleArg), undo)
+        else -> Message(Res.string.reminder_message_done, listOf(reminder.titleArg), undo)
     }
 
     private fun savedMessage(form: EditReminderForm, planting: Planting, undo: GardenUndo): Message {
@@ -320,17 +340,17 @@ class ReminderEditor(
             due
         }
         return when {
-            form.original == null -> Message(R.string.reminder_message_added, listOf(title, timing), undo)
+            form.original == null -> Message(Res.string.reminder_message_added, listOf(title, timing), undo)
 
             due == form.originalDate && form.type == ReminderType.Harvest ->
-                Message(R.string.reminder_message_harvest_updated, undo = undo)
+                Message(Res.string.reminder_message_harvest_updated, undo = undo)
 
-            due == form.originalDate -> Message(R.string.reminder_message_updated, listOf(title), undo)
+            due == form.originalDate -> Message(Res.string.reminder_message_updated, listOf(title), undo)
 
             form.type == ReminderType.Plant ->
-                Message(R.string.reminder_message_plan_moved, listOf(planting.displayName, due), undo)
+                Message(Res.string.reminder_message_plan_moved, listOf(planting.displayName, due), undo)
 
-            else -> Message(R.string.reminder_message_moved, listOf(title, timing), undo)
+            else -> Message(Res.string.reminder_message_moved, listOf(title, timing), undo)
         }
     }
 
@@ -361,6 +381,6 @@ class ReminderEditor(
 
     private fun fail(onFailure: () -> Unit) {
         onFailure()
-        message.value = Message(R.string.reminder_message_save_failed)
+        message.value = Message(Res.string.reminder_message_save_failed)
     }
 }

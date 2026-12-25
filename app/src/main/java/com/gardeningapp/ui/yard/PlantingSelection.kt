@@ -1,11 +1,12 @@
 package com.gardeningapp.ui.yard
 
-import com.gardeningapp.R
 import com.gardeningapp.data.Bed
 import com.gardeningapp.data.BedArea
 import com.gardeningapp.data.BedAreas
 import com.gardeningapp.data.BedPoint
 import com.gardeningapp.data.Planting
+import com.gardeningapp.shared.resources.Res
+import com.gardeningapp.shared.resources.message_areas_overlap
 import com.gardeningapp.ui.components.Message
 import com.gardeningapp.ui.planting.PlantingEditor
 import com.gardeningapp.ui.planting.PlantingOverlay
@@ -89,7 +90,7 @@ class PlantingSelection(
 
     /** A planting was dropped on another one, so it went back. */
     fun refuseDrop() {
-        message.value = Message(R.string.message_areas_overlap)
+        message.value = Message(Res.string.message_areas_overlap)
     }
 
     /** Opens the form for the new planting. */

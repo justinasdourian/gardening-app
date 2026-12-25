@@ -12,19 +12,24 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.gardeningapp.R
 import com.gardeningapp.data.SeedPacket
+import com.gardeningapp.shared.resources.Res
+import com.gardeningapp.shared.resources.packet_form_duplicate
+import com.gardeningapp.shared.resources.packet_form_duplicate_description
+import com.gardeningapp.shared.resources.packet_form_duplicate_year
+import com.gardeningapp.shared.resources.packet_form_duplicates
+import com.gardeningapp.shared.resources.packet_form_duplicates_description
 import com.gardeningapp.ui.components.strokeIcon
 import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.theme.Spacing
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 
 private val ChevronIcon = strokeIcon("Open", "M9 6l6 6-6 6")
 private val MinHeight = 48.dp
@@ -40,12 +45,12 @@ internal fun DuplicateHint(matches: List<SeedPacket>, onClick: () -> Unit, modif
     val year = first.year
     val isList = matches.size > 1
     val text = when {
-        isList -> pluralStringResource(R.plurals.packet_form_duplicates, matches.size, matches.size, name)
-        year != null -> stringResource(R.string.packet_form_duplicate_year, year.toString(), name)
-        else -> stringResource(R.string.packet_form_duplicate, name)
+        isList -> pluralStringResource(Res.plurals.packet_form_duplicates, matches.size, matches.size, name)
+        year != null -> stringResource(Res.string.packet_form_duplicate_year, year.toString(), name)
+        else -> stringResource(Res.string.packet_form_duplicate, name)
     }
     val descriptionRes =
-        if (isList) R.string.packet_form_duplicates_description else R.string.packet_form_duplicate_description
+        if (isList) Res.string.packet_form_duplicates_description else Res.string.packet_form_duplicate_description
     val description = stringResource(descriptionRes, text)
     val colors = GardenTheme.colors
     Surface(

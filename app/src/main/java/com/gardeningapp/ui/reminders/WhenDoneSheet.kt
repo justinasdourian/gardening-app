@@ -9,17 +9,26 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
-import com.gardeningapp.R
 import com.gardeningapp.data.Planting
 import com.gardeningapp.data.Reminder
 import com.gardeningapp.data.ReminderSchedule
 import com.gardeningapp.data.ReminderType
+import com.gardeningapp.shared.resources.Res
+import com.gardeningapp.shared.resources.date_today
+import com.gardeningapp.shared.resources.reminder_mark_not_done
+import com.gardeningapp.shared.resources.reminder_plant_another_day
+import com.gardeningapp.shared.resources.reminder_when_done
+import com.gardeningapp.shared.resources.reminder_when_harvest
+import com.gardeningapp.shared.resources.reminder_when_last_done
+import com.gardeningapp.shared.resources.reminder_when_planned_day
+import com.gardeningapp.shared.resources.reminder_when_planted
+import com.gardeningapp.shared.resources.reminder_when_reminder_day
 import com.gardeningapp.ui.components.MainOutlinedButton
 import com.gardeningapp.ui.components.MonthCalendar
 import com.gardeningapp.ui.components.ReminderSheetFrame
 import kotlinx.datetime.LocalDate
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 
 /** Asks which day something happened. One tap on a day finishes it. [reminder] is null for the harvest start. */
 @Composable
@@ -59,7 +68,7 @@ fun WhenDoneSheet(
         }
         val hasLog = picker.kind == DayKind.HarvestStart && planting.firstHarvestDate != null
         if (picker.kind != DayKind.Finish && !hasLog) {
-            TextButton(onClick = callbacks.onMarkNotDone) { Text(stringResource(R.string.reminder_mark_not_done)) }
+            TextButton(onClick = callbacks.onMarkNotDone) { Text(stringResource(Res.string.reminder_mark_not_done)) }
         }
     }
 }
@@ -76,11 +85,11 @@ private fun ColumnScope.LikelyDays(
     val due = ReminderSchedule.dueOn(reminder, planting, today)
     val isPlan = reminder.type == ReminderType.Plant
     if (due != null && due < today && (isPlan || due >= earliest)) {
-        val note = if (isPlan) R.string.reminder_when_planned_day else R.string.reminder_when_reminder_day
+        val note = if (isPlan) Res.string.reminder_when_planned_day else Res.string.reminder_when_reminder_day
         Day(dayDate(due, today), stringResource(note)) { callbacks.onPickDay(due) }
     }
-    Day(dayDate(today, today), stringResource(R.string.date_today)) { callbacks.onPickDay(today) }
-    Day(stringResource(R.string.reminder_plant_another_day), note = null, onClick = callbacks.onShowCalendar)
+    Day(dayDate(today, today), stringResource(Res.string.date_today)) { callbacks.onPickDay(today) }
+    Day(stringResource(Res.string.reminder_plant_another_day), note = null, onClick = callbacks.onShowCalendar)
 }
 
 @Composable
@@ -96,13 +105,13 @@ private fun Day(label: String, note: String?, onClick: () -> Unit) {
 @Composable
 private fun pickerTitle(kind: DayKind, reminder: Reminder?, count: Int): String = when {
     kind == DayKind.HarvestStart || reminder?.type == ReminderType.Harvest ->
-        stringResource(R.string.reminder_when_harvest)
+        stringResource(Res.string.reminder_when_harvest)
 
-    reminder?.type == ReminderType.Plant -> pluralStringResource(R.plurals.reminder_when_planted, count)
+    reminder?.type == ReminderType.Plant -> pluralStringResource(Res.plurals.reminder_when_planted, count)
 
-    kind == DayKind.Correct && reminder?.everyDays != null -> stringResource(R.string.reminder_when_last_done)
+    kind == DayKind.Correct && reminder?.everyDays != null -> stringResource(Res.string.reminder_when_last_done)
 
-    else -> stringResource(R.string.reminder_when_done)
+    else -> stringResource(Res.string.reminder_when_done)
 }
 
 private fun shownDay(kind: DayKind, planting: Planting, reminder: Reminder?): LocalDate? = when (kind) {

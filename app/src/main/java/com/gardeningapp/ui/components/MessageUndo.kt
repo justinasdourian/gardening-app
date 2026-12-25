@@ -1,8 +1,10 @@
 package com.gardeningapp.ui.components
 
-import com.gardeningapp.R
 import com.gardeningapp.data.AreaOverlapException
 import com.gardeningapp.data.UndoRepository
+import com.gardeningapp.shared.resources.Res
+import com.gardeningapp.shared.resources.reminder_message_save_failed
+import com.gardeningapp.shared.resources.reminder_message_undo_failed
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
@@ -22,9 +24,9 @@ class MessageUndo(
                 undos.undo(undo)
                 undo.clearedPlantingId?.let { onReturned(it) }
             } catch (e: AreaOverlapException) {
-                message.value = Message(R.string.reminder_message_undo_failed, shown.args.take(1))
+                message.value = Message(Res.string.reminder_message_undo_failed, shown.args.take(1))
             } catch (e: IllegalStateException) {
-                message.value = Message(R.string.reminder_message_save_failed)
+                message.value = Message(Res.string.reminder_message_save_failed)
             }
         }
     }

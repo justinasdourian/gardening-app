@@ -1,6 +1,5 @@
 package com.gardeningapp.ui.planting
 
-import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.AlertDialog
@@ -9,12 +8,18 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
-import com.gardeningapp.R
+import com.gardeningapp.shared.resources.Res
+import com.gardeningapp.shared.resources.cancel_plan_body_none
+import com.gardeningapp.shared.resources.cancel_plan_body_reminders
+import com.gardeningapp.shared.resources.cancel_plan_confirm
+import com.gardeningapp.shared.resources.cancel_plan_keep
+import com.gardeningapp.shared.resources.cancel_plan_title
 import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.theme.Spacing
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * Clears a planned planting. It never went in the ground, so there is no removal date to ask for:
@@ -25,7 +30,7 @@ fun CancelPlanDialog(
     name: String,
     bedName: String,
     reminderCount: Int,
-    @StringRes errorRes: Int?,
+    errorRes: StringResource?,
     onConfirm: () -> Unit,
     onCancel: () -> Unit,
     modifier: Modifier = Modifier,
@@ -34,7 +39,7 @@ fun CancelPlanDialog(
         onDismissRequest = onCancel,
         modifier = modifier,
         containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-        title = { Text(stringResource(R.string.cancel_plan_title)) },
+        title = { Text(stringResource(Res.string.cancel_plan_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(Spacing.Large)) {
                 Text(text = body(name, bedName, reminderCount), color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -43,20 +48,20 @@ fun CancelPlanDialog(
         },
         confirmButton = {
             TextButton(onClick = onConfirm) {
-                Text(stringResource(R.string.cancel_plan_confirm), color = MaterialTheme.colorScheme.error)
+                Text(stringResource(Res.string.cancel_plan_confirm), color = MaterialTheme.colorScheme.error)
             }
         },
         dismissButton = {
-            TextButton(onClick = onCancel) { Text(stringResource(R.string.cancel_plan_keep)) }
+            TextButton(onClick = onCancel) { Text(stringResource(Res.string.cancel_plan_keep)) }
         },
     )
 }
 
 @Composable
 private fun body(name: String, bedName: String, reminderCount: Int): String = if (reminderCount == 0) {
-    stringResource(R.string.cancel_plan_body_none, name, bedName)
+    stringResource(Res.string.cancel_plan_body_none, name, bedName)
 } else {
-    pluralStringResource(R.plurals.cancel_plan_body_reminders, reminderCount, name, bedName, reminderCount)
+    pluralStringResource(Res.plurals.cancel_plan_body_reminders, reminderCount, name, bedName, reminderCount)
 }
 
 @Preview

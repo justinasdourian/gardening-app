@@ -16,16 +16,21 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import com.gardeningapp.R
 import com.gardeningapp.data.ReminderType
+import com.gardeningapp.shared.resources.Res
+import com.gardeningapp.shared.resources.a11y_todo_group_planting
+import com.gardeningapp.shared.resources.a11y_todo_see
+import com.gardeningapp.shared.resources.todo_mark_n_done
+import com.gardeningapp.shared.resources.todo_mark_n_planted
+import com.gardeningapp.shared.resources.todo_start_n_harvests
 import com.gardeningapp.ui.planting.displayName
 import com.gardeningapp.ui.theme.Spacing
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 
 private val TickRowHeight = 56.dp
 
@@ -54,7 +59,7 @@ fun GroupActions(line: TodoLine, unticked: Set<Long>, callbacks: TodoCallbacks, 
 private fun TickRow(entry: TodoEntry, isTicked: Boolean, canTick: Boolean, callbacks: TodoCallbacks) {
     val name = entry.planting.displayName
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        val checkbox = stringResource(R.string.a11y_todo_group_planting, name, entry.bedName)
+        val checkbox = stringResource(Res.string.a11y_todo_group_planting, name, entry.bedName)
         val base = Modifier.weight(1f).heightIn(min = TickRowHeight)
         val row = if (canTick) {
             base.toggleable(value = isTicked, role = Role.Checkbox) { callbacks.onTick(entry.reminder.id) }
@@ -77,7 +82,7 @@ private fun TickRow(entry: TodoEntry, isTicked: Boolean, canTick: Boolean, callb
                 )
             }
         }
-        val see = stringResource(R.string.a11y_todo_see, name)
+        val see = stringResource(Res.string.a11y_todo_see, name)
         IconButton(
             onClick = { callbacks.onSeePlanting(entry.planting.id) },
             modifier = Modifier.semantics { contentDescription = see },
@@ -90,9 +95,9 @@ private fun TickRow(entry: TodoEntry, isTicked: Boolean, canTick: Boolean, callb
 @Composable
 private fun allLabel(type: ReminderType, count: Int): String {
     val plurals = when (type) {
-        ReminderType.Plant -> R.plurals.todo_mark_n_planted
-        ReminderType.Harvest -> R.plurals.todo_start_n_harvests
-        else -> R.plurals.todo_mark_n_done
+        ReminderType.Plant -> Res.plurals.todo_mark_n_planted
+        ReminderType.Harvest -> Res.plurals.todo_start_n_harvests
+        else -> Res.plurals.todo_mark_n_done
     }
     return pluralStringResource(plurals, count, count)
 }

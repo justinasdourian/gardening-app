@@ -14,13 +14,17 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.gardeningapp.R
+import com.gardeningapp.shared.resources.Res
+import com.gardeningapp.shared.resources.dismiss
+import com.gardeningapp.shared.resources.highlight_empty
+import com.gardeningapp.shared.resources.highlight_remaining
+import com.gardeningapp.shared.resources.remove_confirm
 import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.theme.Spacing
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 
 private val BannerMinHeight = 48.dp
 
@@ -52,20 +56,20 @@ fun HighlightBanner(
             Icon(YardIcons.Notice, contentDescription = null, tint = GardenTheme.colors.noticeIcon)
             Text(
                 text = if (remaining > 0) {
-                    pluralStringResource(R.plurals.highlight_remaining, remaining, remaining, bedName)
+                    pluralStringResource(Res.plurals.highlight_remaining, remaining, remaining, bedName)
                 } else {
-                    stringResource(R.string.highlight_empty, bedName)
+                    stringResource(Res.string.highlight_empty, bedName)
                 },
                 style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier.weight(1f),
             )
             if (remaining == 0) {
                 TextButton(onClick = onRemoveClick) {
-                    Text(stringResource(R.string.remove_confirm), color = MaterialTheme.colorScheme.error)
+                    Text(stringResource(Res.string.remove_confirm), color = MaterialTheme.colorScheme.error)
                 }
             }
             IconButton(onClick = onDismissClick) {
-                Icon(YardIcons.Close, contentDescription = stringResource(R.string.dismiss))
+                Icon(YardIcons.Close, contentDescription = stringResource(Res.string.dismiss))
             }
         }
     }

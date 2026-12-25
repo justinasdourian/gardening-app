@@ -2,7 +2,6 @@ package com.gardeningapp.ui.yard
 
 import androidx.lifecycle.ViewModelStore
 import com.gardeningapp.MainDispatcherRule
-import com.gardeningapp.R
 import com.gardeningapp.clearAndAwait
 import com.gardeningapp.data.AnimationSettings
 import com.gardeningapp.data.BedPlacement
@@ -11,6 +10,8 @@ import com.gardeningapp.data.GardenRepository
 import com.gardeningapp.data.ReminderRepository
 import com.gardeningapp.data.SeedRepository
 import com.gardeningapp.data.YardCell
+import com.gardeningapp.shared.resources.Res
+import com.gardeningapp.shared.resources.message_add_bed_tip
 import java.time.ZoneOffset
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -60,7 +61,7 @@ class YardAddBedTipTest : DatabaseTestBase() {
 
         val state = openYard(repo).uiState.first { it.message != null }
 
-        assertEquals(R.string.message_add_bed_tip, state.message?.textRes)
+        assertEquals(Res.string.message_add_bed_tip, state.message?.textRes)
         assertTrue(repo.hasSeenAddBedTip.first())
     }
 
@@ -91,7 +92,7 @@ class YardAddBedTipTest : DatabaseTestBase() {
         viewModel.dismissMessage()
         viewModel.finishEditing()
 
-        val state = viewModel.uiState.first { it.message?.textRes == R.string.message_add_bed_tip }
+        val state = viewModel.uiState.first { it.message?.textRes == Res.string.message_add_bed_tip }
         assertEquals(YardMode.Garden, state.mode)
     }
 }

@@ -30,12 +30,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.gardeningapp.R
 import com.gardeningapp.data.Harvest
 import com.gardeningapp.data.LastTime
 import com.gardeningapp.data.Planting
@@ -43,6 +40,25 @@ import com.gardeningapp.data.ReminderType
 import com.gardeningapp.data.SeedPacket
 import com.gardeningapp.data.Sowing
 import com.gardeningapp.data.plusDays
+import com.gardeningapp.shared.resources.Res
+import com.gardeningapp.shared.resources.date_range
+import com.gardeningapp.shared.resources.date_range_same_month
+import com.gardeningapp.shared.resources.details_cancel_plan
+import com.gardeningapp.shared.resources.details_clear
+import com.gardeningapp.shared.resources.details_depth
+import com.gardeningapp.shared.resources.details_edit
+import com.gardeningapp.shared.resources.details_no_variety
+import com.gardeningapp.shared.resources.details_planned_for
+import com.gardeningapp.shared.resources.details_planned_sow
+import com.gardeningapp.shared.resources.details_planted_on
+import com.gardeningapp.shared.resources.details_sown_on
+import com.gardeningapp.shared.resources.details_spacing
+import com.gardeningapp.shared.resources.history_growing
+import com.gardeningapp.shared.resources.plant_count
+import com.gardeningapp.shared.resources.tray_harvesting_since
+import com.gardeningapp.shared.resources.tray_packet_line
+import com.gardeningapp.shared.resources.tray_packet_line_no_source
+import com.gardeningapp.shared.resources.tray_sprout_line
 import com.gardeningapp.ui.components.CropIcon
 import com.gardeningapp.ui.components.GardenSheetProperties
 import com.gardeningapp.ui.components.HarvestBasket
@@ -52,6 +68,7 @@ import com.gardeningapp.ui.components.outdentTextButton
 import com.gardeningapp.ui.components.relativeDay
 import com.gardeningapp.ui.components.tidyMeasurement
 import com.gardeningapp.ui.components.toDisplayString
+import com.gardeningapp.ui.components.toWholeNumber
 import com.gardeningapp.ui.harvests.HarvestCallbacks
 import com.gardeningapp.ui.harvests.HarvestSection
 import com.gardeningapp.ui.reminders.ReminderCallbacks
@@ -64,6 +81,8 @@ import com.gardeningapp.ui.theme.Spacing
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.YearMonth
 import kotlinx.datetime.yearMonth
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 
 private val CropIconSize = 64.dp
 
@@ -156,7 +175,7 @@ private fun PlantingDetails(
             Column {
                 Text(planting.cropName, style = MaterialTheme.typography.headlineSmall)
                 Text(
-                    text = planting.variety ?: stringResource(R.string.details_no_variety),
+                    text = planting.variety ?: stringResource(Res.string.details_no_variety),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -183,11 +202,11 @@ private fun PlantingDetails(
         ) {
             TextButton(onClick = onClearClick, modifier = Modifier.outdentTextButton()) {
                 Text(
-                    text = stringResource(if (isPlanned) R.string.details_cancel_plan else R.string.details_clear),
+                    text = stringResource(if (isPlanned) Res.string.details_cancel_plan else Res.string.details_clear),
                     color = MaterialTheme.colorScheme.error,
                 )
             }
-            Button(onClick = onEditClick) { Text(stringResource(R.string.details_edit)) }
+            Button(onClick = onEditClick) { Text(stringResource(Res.string.details_edit)) }
         }
     }
 }
@@ -200,10 +219,10 @@ private fun PlantingTags(planting: Planting, today: LocalDate, onHarvestClick: (
     val date = planting.plantedDate.toDisplayString()
     val kind = if (isPlanned) TagKind.Plan else TagKind.Date
     val dateText = when {
-        planting.sowing == Sowing.Sown && isPlanned -> R.string.details_planned_sow
-        planting.sowing == Sowing.Sown -> R.string.details_sown_on
-        isPlanned -> R.string.details_planned_for
-        else -> R.string.details_planted_on
+        planting.sowing == Sowing.Sown && isPlanned -> Res.string.details_planned_sow
+        planting.sowing == Sowing.Sown -> Res.string.details_sown_on
+        isPlanned -> Res.string.details_planned_for
+        else -> Res.string.details_planted_on
     }
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(Spacing.Small),
@@ -213,7 +232,9 @@ private fun PlantingTags(planting: Planting, today: LocalDate, onHarvestClick: (
         Tag(stringResource(dateText, date), kind)
         Tag(relativeDay(planting.plantedDate, today), kind)
         if (planting.sowing == Sowing.Planted) {
-            planting.plantCount?.let { Tag(pluralStringResource(R.plurals.plant_count, it, it), TagKind.Count) }
+            planting.plantCount?.let {
+                Tag(pluralStringResource(Res.plurals.plant_count, it, it.toWholeNumber()), TagKind.Count)
+            }
         }
     }
 }
@@ -229,7 +250,7 @@ private fun StateTag(planting: Planting, today: LocalDate, onHarvestClick: (plan
         planting.isPlanned -> Unit
 
         started != null -> Tag(
-            text = stringResource(R.string.tray_harvesting_since, shortDate(started, today)),
+            text = stringResource(Res.string.tray_harvesting_since, shortDate(started, today)),
             kind = TagKind.Growing,
             // Only her own start day can be corrected here. A logged harvest is edited instead.
             modifier = if (planting.ownHarvestStartDate == started) {
@@ -240,7 +261,7 @@ private fun StateTag(planting: Planting, today: LocalDate, onHarvestClick: (plan
             leading = { HarvestBasket() },
         )
 
-        else -> Tag(stringResource(R.string.history_growing), TagKind.Growing)
+        else -> Tag(stringResource(Res.string.history_growing), TagKind.Growing)
     }
 }
 
@@ -252,14 +273,14 @@ private fun PlantingSource(planting: Planting, bedName: String, packet: SeedPack
         Text(
             text = when {
                 packet == null -> bedName
-                source == null -> stringResource(R.string.tray_packet_line_no_source, bedName)
-                else -> stringResource(R.string.tray_packet_line, bedName, source)
+                source == null -> stringResource(Res.string.tray_packet_line_no_source, bedName)
+                else -> stringResource(Res.string.tray_packet_line, bedName, source)
             },
             style = MaterialTheme.typography.bodyLarge,
         )
         sproutDates(planting, packet, today)?.let {
             Text(
-                text = stringResource(R.string.tray_sprout_line, it),
+                text = stringResource(Res.string.tray_sprout_line, it),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -279,9 +300,9 @@ private fun sproutDates(planting: Planting, packet: SeedPacket?, today: LocalDat
         first == last -> shortDate(first, today)
 
         first.yearMonth == last.yearMonth ->
-            stringResource(R.string.date_range_same_month, shortDate(first, today), last.day.toString())
+            stringResource(Res.string.date_range_same_month, shortDate(first, today), last.day.toString())
 
-        else -> stringResource(R.string.date_range, shortDate(first, today), shortDate(last, today))
+        else -> stringResource(Res.string.date_range, shortDate(first, today), shortDate(last, today))
     }
 }
 
@@ -289,8 +310,8 @@ private fun sproutDates(planting: Planting, packet: SeedPacket?, today: LocalDat
 @Composable
 private fun GrowingFacts(packet: SeedPacket) {
     val facts = listOfNotNull(
-        packet.growing.spacing?.let { stringResource(R.string.details_spacing, tidyMeasurement(it)) },
-        packet.growing.plantingDepth?.let { stringResource(R.string.details_depth, tidyMeasurement(it)) },
+        packet.growing.spacing?.let { stringResource(Res.string.details_spacing, tidyMeasurement(it)) },
+        packet.growing.plantingDepth?.let { stringResource(Res.string.details_depth, tidyMeasurement(it)) },
     )
     if (facts.isNotEmpty()) Text(facts.joinToString(" · "), style = MaterialTheme.typography.bodyMedium)
 }

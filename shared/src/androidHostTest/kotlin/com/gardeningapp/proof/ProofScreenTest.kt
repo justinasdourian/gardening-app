@@ -17,7 +17,7 @@ class ProofScreenTest {
     fun `the screen reads shared text, plurals and fonts`() {
         compose.setContent { ProofScreen(bedName = "Back fence", onSave = {}, onNotify = {}) }
 
-        compose.onNodeWithText("Heirloom").assertIsDisplayed()
+        compose.onNodeWithText("My garden").assertIsDisplayed()
         compose.onNodeWithText("1,200 plants").assertIsDisplayed()
         compose.onNodeWithText("Turn on").assertIsDisplayed()
     }

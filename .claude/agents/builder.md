@@ -36,6 +36,7 @@ Feature work branches from the feature branch that holds its approved docs, and 
 
 - `shared`'s `commonTest` also compiles for iPhones: no `org.junit`, commas in test names or JVM-only calls such as `MutableMap.merge`.
 - Kotlin warnings are errors, so deprecated Compose APIs fail the build. With Compose BOM 2026.11, use `rememberBottomSheetState(initialValue = SheetValue.Hidden, enabledValues = ...)`, not `rememberModalBottomSheetState`, and `androidx.compose.ui.test.junit4.v2.createComposeRule`.
+- Shared strings have no `%,d`. A count shown with a thousands separator goes into `%1$s` as `count.toWholeNumber()`; a bare `Int` fills it without the separator and nothing fails.
 - Room writes schema JSON to `shared/schemas` during the build. Commit it, or CI fails.
 - `room-ktx` is merged into `room-runtime`. Don't add it.
 - In view model tests, wait for the exact state an action produces before asserting on it, not the first state that loosely matches. Before pushing, run each test class you added or changed 5 times (`1..5 | % { .\gradlew.bat -q testDebugUnitTest --tests "<class>" --rerun }`): races that pass once fail on CI's slower runners.

@@ -14,18 +14,25 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.gardeningapp.R
 import com.gardeningapp.data.SeedPacket
+import com.gardeningapp.shared.resources.Res
+import com.gardeningapp.shared.resources.seeds_estimate_about
+import com.gardeningapp.shared.resources.seeds_estimate_total
+import com.gardeningapp.shared.resources.seeds_meta
+import com.gardeningapp.shared.resources.seeds_no_variety
+import com.gardeningapp.shared.resources.seeds_no_year
+import com.gardeningapp.shared.resources.seeds_used_up
 import com.gardeningapp.ui.components.SeedAmountIcon
 import com.gardeningapp.ui.components.labelRes
+import com.gardeningapp.ui.components.toWholeNumber
 import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.theme.Spacing
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 
 /** Left of a packet row lines up with the crop's name, past its icon. */
 private val RowStart = 72.dp
@@ -70,7 +77,7 @@ private fun PacketDetails(packet: SeedPacket, modifier: Modifier = Modifier) {
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                text = packet.variety ?: stringResource(R.string.seeds_no_variety),
+                text = packet.variety ?: stringResource(Res.string.seeds_no_variety),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
                 color = if (packet.variety ==
@@ -100,7 +107,7 @@ private fun PacketDetails(packet: SeedPacket, modifier: Modifier = Modifier) {
 private fun UsedUpTag() {
     Surface(shape = CircleShape, color = MaterialTheme.colorScheme.surfaceContainer) {
         Text(
-            text = stringResource(R.string.seeds_used_up),
+            text = stringResource(Res.string.seeds_used_up),
             style = MaterialTheme.typography.labelMedium,
             fontWeight = FontWeight.SemiBold,
             modifier = Modifier.padding(horizontal = Spacing.Medium, vertical = Spacing.ExtraSmall),
@@ -126,10 +133,22 @@ private fun PacketAmount(packet: SeedPacket, alignment: Alignment.Horizontal) {
         }
         when (val estimate = seedEstimate(packet.amount, packet.seedCount)) {
             is SeedEstimate.Total ->
-                EstimateText(pluralStringResource(R.plurals.seeds_estimate_total, estimate.count, estimate.count))
+                EstimateText(
+                    pluralStringResource(
+                        Res.plurals.seeds_estimate_total,
+                        estimate.count,
+                        estimate.count.toWholeNumber(),
+                    ),
+                )
 
             is SeedEstimate.About ->
-                EstimateText(pluralStringResource(R.plurals.seeds_estimate_about, estimate.count, estimate.count))
+                EstimateText(
+                    pluralStringResource(
+                        Res.plurals.seeds_estimate_about,
+                        estimate.count,
+                        estimate.count.toWholeNumber(),
+                    ),
+                )
 
             null -> Unit
         }
@@ -160,9 +179,9 @@ private fun PacketRowPreview() {
 private fun packetMeta(packet: SeedPacket): String {
     val year = packetYearText(packet.year)
     val source = packet.source ?: return year
-    return stringResource(R.string.seeds_meta, year, source)
+    return stringResource(Res.string.seeds_meta, year, source)
 }
 
 /** "2024", or "No year". */
 @Composable
-internal fun packetYearText(year: Int?): String = year?.toString() ?: stringResource(R.string.seeds_no_year)
+internal fun packetYearText(year: Int?): String = year?.toString() ?: stringResource(Res.string.seeds_no_year)
