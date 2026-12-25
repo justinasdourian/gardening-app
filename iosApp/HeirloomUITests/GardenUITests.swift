@@ -70,7 +70,10 @@ final class GardenUITests: XCTestCase {
             if button.waitForExistence(timeout: 2), !keyboard.exists || button.frame.maxY <= keyboard.frame.minY {
                 return button
             }
-            screenPoint(0.5, 0.5).press(forDuration: 0.05, thenDragTo: screenPoint(0.5, 0.2))
+            // Held at the end, so the form isn't still coasting when the button is tapped.
+            screenPoint(0.5, 0.5).press(
+                forDuration: 0.05, thenDragTo: screenPoint(0.5, 0.25), withVelocity: .slow, thenHoldForDuration: 0.5
+            )
         }
         XCTFail("The form never showed \(label) above the keyboard")
         return button
@@ -82,7 +85,8 @@ final class GardenUITests: XCTestCase {
             screenPoint(0.5, 0.2).tap()
         }
         let beforePinch = bed.frame
-        app.pinch(withScale: 0.6, velocity: -1)
+        // Inward, since the map already shows the whole garden.
+        app.pinch(withScale: 1.3, velocity: 1)
         XCTAssertNotEqual(beforePinch, bed.frame, "The pinch didn't zoom the map")
         saveScreenshot("06-pinched")
 
