@@ -2,6 +2,7 @@ package com.gardeningapp.ui.components
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 class PlantIconSizeTest {
     @Test
@@ -11,8 +12,17 @@ class PlantIconSizeTest {
     }
 
     @Test
-    fun `a narrow sown body under a label has no icon`() {
-        assertEquals(0f, PlantIconSize.sown(shorterSide = 20f, hasLabel = true, dp = 1f))
+    fun `sown and planted plantings of one size keep or lose the icon together`() {
+        for (room in 1..100) {
+            val side = room.toFloat()
+
+            val sown = PlantIconSize.sown(side, hasLabel = true, dp = 1f)
+            val planted = PlantIconSize.each(side, hasLabel = true, dp = 1f)
+
+            assertEquals(room >= 8, sown > 0f, "sown at $room")
+            assertEquals(room >= 8, planted > 0f, "planted at $room")
+            assertTrue(sown <= side && planted <= side, "$room")
+        }
     }
 
     @Test
@@ -21,20 +31,24 @@ class PlantIconSizeTest {
     }
 
     @Test
-    fun `a plant's icon under 14 dp is left out under a label`() {
-        assertEquals(0f, PlantIconSize.each(cell = 20f, shorterSide = 20f, hasLabel = true, dp = 1f))
-        assertEquals(31f, PlantIconSize.each(cell = 50f, shorterSide = 50f, hasLabel = true, dp = 1f))
+    fun `a plant's icon fills a small cell without outgrowing it`() {
+        assertEquals(14f, PlantIconSize.each(cell = 20f, hasLabel = true, dp = 1f))
+        assertEquals(31f, PlantIconSize.each(cell = 50f, hasLabel = true, dp = 1f))
+        assertEquals(10f, PlantIconSize.each(cell = 10f, hasLabel = false, dp = 1f))
+        assertEquals(5f, PlantIconSize.each(cell = 5f, hasLabel = false, dp = 1f))
     }
 
     @Test
-    fun `a plant's icon with no label is at least 14 dp or the shorter side`() {
-        assertEquals(14f, PlantIconSize.each(cell = 20f, shorterSide = 20f, hasLabel = false, dp = 1f))
-        assertEquals(10f, PlantIconSize.each(cell = 10f, shorterSide = 10f, hasLabel = false, dp = 1f))
+    fun `icons under 8 dp are left out under a label`() {
+        assertEquals(8f, PlantIconSize.each(cell = 8f, hasLabel = true, dp = 1f))
+        assertEquals(0f, PlantIconSize.each(cell = 7f, hasLabel = true, dp = 1f))
+        assertEquals(0f, PlantIconSize.amongDots(shorterSide = 7f, hasLabel = true, dp = 1f))
     }
 
     @Test
-    fun `the icon among dots never outgrows an unlabeled planting`() {
+    fun `the icon among dots never outgrows its planting`() {
         assertEquals(10f, PlantIconSize.amongDots(shorterSide = 10f, hasLabel = false, dp = 1f))
+        assertEquals(10f, PlantIconSize.amongDots(shorterSide = 10f, hasLabel = true, dp = 1f))
         assertEquals(14f, PlantIconSize.amongDots(shorterSide = 20f, hasLabel = false, dp = 1f))
     }
 }

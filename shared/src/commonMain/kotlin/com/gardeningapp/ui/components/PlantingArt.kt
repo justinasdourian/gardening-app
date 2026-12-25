@@ -141,7 +141,8 @@ fun DrawScope.drawPlanting(
 /** The side of the planting's basket, or 0 when it has none or is too small for one. */
 private fun DrawScope.basketSide(look: PlantingLook, rect: Rect, foot: Float): Float {
     if (!look.isHarvesting || rect.minDimension < BasketMinArea.toPx()) return 0f
-    return (foot * BASKET_PER_FOOT).coerceIn(BasketMinSide.toPx(), BasketMaxSide.toPx())
+    val side = (foot * BASKET_PER_FOOT).coerceIn(BasketMinSide.toPx(), BasketMaxSide.toPx())
+    return min(side, rect.minDimension - 2 * BasketUnlabeled.toPx())
 }
 
 /** At the end of the label's first line, or a corner when the crop's name needs that room or there is no label. */
@@ -150,7 +151,7 @@ private fun DrawScope.basketSpot(rect: Rect, label: MeasuredLabel?, side: Float)
 
     label.hasMarkRoom -> Offset(
         rect.right - BasketInLineEnd.toPx() - side,
-        rect.top + label.padding + (label.firstLineHeight - side) / 2,
+        max(rect.top, rect.top + label.verticalPadding + (label.firstLineHeight - side) / 2),
     )
 
     else -> Offset(rect.right - BasketCorner.toPx() - side, rect.bottom - BasketCorner.toPx() - side)
@@ -216,9 +217,11 @@ private fun DrawScope.drawPlants(
     paint: PlantingPaint,
     visible: Rect,
 ) {
-    if (rect.height <= 0f) return
+    // Under a label, plants with no room for even the smallest icon are left out, dots and all.
+    val smallest = if (hasLabel) PlantIconSize.SMALLEST_LABELED_DP.dp.toPx() else 0f
+    if (rect.height <= 0f || rect.minDimension < smallest) return
     val layout = PlantLayout.of(look.plantCount, rect.width, rect.height)
-    if (layout.cell < DotsBelowCell.toPx() && look.plantCount > 1) {
+    if (layout.cell < DotsBelowCell.toPx() && look.plantCount > PlantIconSize.MOST_ALWAYS_EACH) {
         val dot = CropPalette.Line.copy(alpha = SEED_DOT_ALPHA * 2)
         val radius = max(1f, layout.cell * 0.3f)
         // The icon takes the place of the plant nearest the middle.
@@ -231,7 +234,7 @@ private fun DrawScope.drawPlants(
         drawIcon(look, iconSpot(rect, spot, icon), icon, paint)
         return
     }
-    val icon = PlantIconSize.each(layout.cell, rect.minDimension, hasLabel, density)
+    val icon = PlantIconSize.each(layout.cell, hasLabel, density)
     for (center in layout.centers) {
         val at = rect.topLeft + Offset(center.x, center.y)
         // A drawing can have dozens of shapes, so plants off screen are skipped.
@@ -279,17 +282,18 @@ private fun DrawScope.drawIcon(look: PlantingLook, center: Offset, side: Float, 
 private class MeasuredLabel(
     val rect: Rect,
     val lines: List<TextLayoutResult>,
-    val padding: Float,
+    private val padding: Float,
+    val verticalPadding: Float,
     /** Whether the first line leaves room for the basket after it. */
     val hasMarkRoom: Boolean,
 ) {
     val firstLineHeight: Float = lines.first().size.height.toFloat()
-    val height: Float = lines.sumOf { it.size.height } + 2 * padding
+    val height: Float = lines.sumOf { it.size.height } + 2 * verticalPadding
 
     fun draw(scope: DrawScope, base: Color, corner: CornerRadius) {
         with(scope) {
             drawRoundRect(base, rect.topLeft, Size(rect.width, min(rect.height, height)), corner)
-            var top = rect.top + padding
+            var top = rect.top + verticalPadding
             for (line in lines) {
                 drawText(line, topLeft = Offset(rect.left + padding, top))
                 top += line.size.height
@@ -326,7 +330,8 @@ private fun DrawScope.measureLabel(
         is LabelLayout.Stacked -> listOf(crop, measure(labelText(paint, crop = null, choice.variety)))
     }
     val hasMarkRoom = crop.size.width + markWidth <= rect.width - 2 * padding
-    return MeasuredLabel(rect, lines, padding, hasMarkRoom)
+    val spare = (rect.height - lines.sumOf { it.size.height }) / 2
+    return MeasuredLabel(rect, lines, padding, spare.coerceIn(0f, padding), hasMarkRoom)
 }
 
 private fun labelText(paint: PlantingPaint, crop: String?, variety: String?): AnnotatedString = buildAnnotatedString {

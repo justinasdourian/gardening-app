@@ -49,3 +49,4 @@ Feature work branches from the feature branch that holds its approved docs, and 
 - Lint on `shared` failing with `FileNotFoundException` for a generated `iosSimulatorArm64` file means a stale build folder: run `gradlew :shared:clean`.
 - After trying a schema change, a later build can copy stale output back into `shared/schemas`: run `gradlew :shared:clean` and check the diff.
 - In `iosApp/`, write `SwiftUI.App` and `SwiftUI.Scene`: the shared framework has a `Scene` too.
+- A canvas test with text: draw at `compose.density`, the density `rememberTextMeasurer` measures at, or labels and icons disagree in size.
