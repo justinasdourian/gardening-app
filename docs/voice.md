@@ -1,6 +1,6 @@
 # Voice
 
-How Heirloom's copy sounds, for every string the gardener sees: screens, dialogs, messages, screen-reader text, the store listing, the README and release notes. Approved by Justin on 2026-12-14 ([review doc](https://claude.ai/artifact/KszfjAmF5CbJr5et5LaXTu)). We write for the primary persona in [personas/](personas/README.md).
+How Heirloom's copy sounds, for every string the gardener sees: screens, dialogs, messages, screen-reader text, the store listing, the README and release notes. Approved by Justin on 2026-12-14 ([review doc](https://claude.ai/artifact/KszfjAmF5CbJr5et5LaXTu)). The strings are in `shared/src/commonMain/composeResources/values/strings.xml`. We write for the primary persona in [personas/](personas/README.md).
 
 **Brand promise:** Heirloom keeps track of your garden: what's planted, what seeds you have, and what grew well. Short form, for the store, README and trailer: *Keep track of everything you grow.* Revisit when the app covers more than beds and seeds.
 

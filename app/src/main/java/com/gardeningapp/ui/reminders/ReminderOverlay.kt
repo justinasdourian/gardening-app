@@ -2,13 +2,15 @@ package com.gardeningapp.ui.reminders
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
-import com.gardeningapp.R
 import com.gardeningapp.data.Bed
 import com.gardeningapp.data.Planting
+import com.gardeningapp.shared.resources.Res
+import com.gardeningapp.shared.resources.todo_group_title_custom
+import com.gardeningapp.shared.resources.todo_row_place
 import com.gardeningapp.ui.planting.displayName
 import kotlinx.datetime.LocalDate
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 
 /** Shows the sheet or dialog for [sheet], or nothing. [message] is shown on whatever sheet is open. */
 @Composable
@@ -31,14 +33,14 @@ fun ReminderOverlay(
     }
     val planting = plantingById(plantingId) ?: return
     val bedName = bedById(planting.bedId)?.name.orEmpty()
-    var subtitle = stringResource(R.string.todo_row_place, planting.displayName, bedName)
+    var subtitle = stringResource(Res.string.todo_row_place, planting.displayName, bedName)
     // A group line's day is asked once, for all of them.
     val group = (sheet as? ReminderSheet.PickDay)?.groupIds.orEmpty()
     var earliest = planting.plantedDate
     if (group.isNotEmpty()) {
         val first = book.byId(group.first()) ?: return
         subtitle = pluralStringResource(
-            R.plurals.todo_group_title_custom,
+            Res.plurals.todo_group_title_custom,
             group.size,
             reminderTitle(first),
             group.size,

@@ -10,15 +10,19 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.onLongClick
-import com.gardeningapp.R
 import com.gardeningapp.data.Bed
+import com.gardeningapp.shared.resources.Res
+import com.gardeningapp.shared.resources.bed_add_planting
+import com.gardeningapp.shared.resources.bed_open_ground
+import com.gardeningapp.shared.resources.yard_edit_bed
+import com.gardeningapp.shared.resources.yard_zoom_to_bed
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * Screen-reader nodes for the beds: each name, which zooms to its bed and holds to edit it, and, while a foot is big
@@ -79,8 +83,8 @@ internal fun BedNodes(
 
 @Composable
 private fun OpenGroundNode(onAdd: () -> Unit, modifier: Modifier = Modifier) {
-    val description = stringResource(R.string.bed_open_ground)
-    val addLabel = stringResource(R.string.bed_add_planting)
+    val description = stringResource(Res.string.bed_open_ground)
+    val addLabel = stringResource(Res.string.bed_add_planting)
     Box(
         modifier = modifier.clearAndSetSemantics {
             contentDescription = description
@@ -100,8 +104,8 @@ private fun OpenGroundNode(onAdd: () -> Unit, modifier: Modifier = Modifier) {
 
 @Composable
 private fun BedNameNode(name: String, onZoom: () -> Unit, onEdit: () -> Unit, modifier: Modifier = Modifier) {
-    val zoomLabel = stringResource(R.string.yard_zoom_to_bed, name)
-    val editLabel = stringResource(R.string.yard_edit_bed, name)
+    val zoomLabel = stringResource(Res.string.yard_zoom_to_bed, name)
+    val editLabel = stringResource(Res.string.yard_edit_bed, name)
     Box(
         modifier = modifier.clearAndSetSemantics {
             contentDescription = zoomLabel

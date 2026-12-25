@@ -23,11 +23,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
-import com.gardeningapp.R
+import com.gardeningapp.shared.resources.Res
+import com.gardeningapp.shared.resources.tab_todo
+import com.gardeningapp.shared.resources.todo_calendar
+import com.gardeningapp.shared.resources.todo_list
 import com.gardeningapp.ui.components.Message
 import com.gardeningapp.ui.components.MessageHost
 import com.gardeningapp.ui.components.SettingsButton
@@ -45,6 +47,7 @@ import com.gardeningapp.ui.reminders.ReminderOverlay
 import com.gardeningapp.ui.reminders.ReminderSheet
 import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.theme.Spacing
+import org.jetbrains.compose.resources.stringResource
 
 /** Keeps the Add a packet view models opened here apart from the Garden tab's. */
 private const val PACKET_KEY_BASE = 2_000_000
@@ -143,7 +146,7 @@ private fun Header(view: TodoView, onViewChange: (TodoView) -> Unit, onOpenSetti
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                text = stringResource(R.string.tab_todo),
+                text = stringResource(Res.string.tab_todo),
                 style = MaterialTheme.typography.headlineLarge,
                 modifier = Modifier.weight(1f).padding(horizontal = Spacing.ExtraSmall).semantics { heading() },
             )
@@ -157,7 +160,7 @@ private fun Header(view: TodoView, onViewChange: (TodoView) -> Unit, onOpenSetti
                     shape = SegmentedButtonDefaults.itemShape(index, TodoView.entries.size),
                     icon = {},
                 ) {
-                    val label = if (option == TodoView.List) R.string.todo_list else R.string.todo_calendar
+                    val label = if (option == TodoView.List) Res.string.todo_list else Res.string.todo_calendar
                     Text(stringResource(label))
                 }
             }

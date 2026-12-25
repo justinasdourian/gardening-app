@@ -1,6 +1,5 @@
 package com.gardeningapp.ui.planting
 
-import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -28,21 +27,33 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.gardeningapp.R
 import com.gardeningapp.data.Planting
+import com.gardeningapp.shared.resources.Res
+import com.gardeningapp.shared.resources.cancel
+import com.gardeningapp.shared.resources.clear_body
+import com.gardeningapp.shared.resources.clear_body_harvests
+import com.gardeningapp.shared.resources.clear_confirm
+import com.gardeningapp.shared.resources.clear_date_hint
+import com.gardeningapp.shared.resources.clear_removal_date
+import com.gardeningapp.shared.resources.clear_title
+import com.gardeningapp.shared.resources.notes_hint
+import com.gardeningapp.shared.resources.notes_optional_label
+import com.gardeningapp.shared.resources.notes_placeholder
 import com.gardeningapp.ui.components.CropIcon
 import com.gardeningapp.ui.components.DateField
 import com.gardeningapp.ui.components.GardenSheetProperties
 import com.gardeningapp.ui.components.LabeledTextField
 import com.gardeningapp.ui.components.relativeDay
+import com.gardeningapp.ui.components.toWholeNumber
 import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.theme.Spacing
 import kotlinx.datetime.LocalDate
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 
 private val CropIconSize = 40.dp
 private const val NOTES_MIN_LINES = 5
@@ -56,7 +67,7 @@ fun ClearSquareSheet(
     latestDate: LocalDate,
     notes: String,
     today: LocalDate,
-    @StringRes errorRes: Int?,
+    errorRes: StringResource?,
     onRemovedDateChange: (LocalDate) -> Unit,
     onNotesChange: (String) -> Unit,
     onNotesLeave: () -> Unit,
@@ -105,7 +116,7 @@ internal fun ClearSquareContent(
     latestDate: LocalDate,
     notes: String,
     today: LocalDate,
-    @StringRes errorRes: Int?,
+    errorRes: StringResource?,
     onRemovedDateChange: (LocalDate) -> Unit,
     onNotesChange: (String) -> Unit,
     onNotesLeave: () -> Unit,
@@ -122,7 +133,7 @@ internal fun ClearSquareContent(
     ) {
         ClearHeading(planting.cropName, planting.variety, hasHarvests)
         DateField(
-            label = stringResource(R.string.clear_removal_date),
+            label = stringResource(Res.string.clear_removal_date),
             date = removedDate,
             onDateChange = onRemovedDateChange,
             modifier = Modifier.fillMaxWidth(),
@@ -136,9 +147,9 @@ internal fun ClearSquareContent(
         LabeledTextField(
             value = notes,
             onValueChange = onNotesChange,
-            label = stringResource(R.string.notes_optional_label),
-            placeholder = stringResource(R.string.notes_placeholder),
-            hint = stringResource(R.string.notes_hint),
+            label = stringResource(Res.string.notes_optional_label),
+            placeholder = stringResource(Res.string.notes_placeholder),
+            hint = stringResource(Res.string.notes_hint),
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
             lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = NOTES_MIN_LINES),
             modifier = Modifier.fillMaxWidth().onFocusChanged {
@@ -151,12 +162,12 @@ internal fun ClearSquareContent(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(Spacing.Small, Alignment.End),
         ) {
-            TextButton(onClick = onCancel) { Text(stringResource(R.string.cancel)) }
+            TextButton(onClick = onCancel) { Text(stringResource(Res.string.cancel)) }
             Button(
                 onClick = onConfirm,
                 colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
             ) {
-                Text(stringResource(R.string.clear_confirm))
+                Text(stringResource(Res.string.clear_confirm))
             }
         }
     }
@@ -167,10 +178,10 @@ private fun ClearHeading(cropName: String, variety: String?, hasHarvests: Boolea
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.Large)) {
         CropIcon(cropName, variety, isPlanned = false, size = CropIconSize)
         Column {
-            Text(stringResource(R.string.clear_title), style = MaterialTheme.typography.headlineSmall)
+            Text(stringResource(Res.string.clear_title), style = MaterialTheme.typography.headlineSmall)
             Text(
                 text = stringResource(
-                    if (hasHarvests) R.string.clear_body_harvests else R.string.clear_body,
+                    if (hasHarvests) Res.string.clear_body_harvests else Res.string.clear_body,
                     cropName.lowercase(),
                 ),
                 style = MaterialTheme.typography.bodyMedium,
@@ -184,7 +195,12 @@ private fun ClearHeading(cropName: String, variety: String?, hasHarvests: Boolea
 @Composable
 private fun removalDateHint(plantedDate: LocalDate, removedDate: LocalDate, today: LocalDate): String {
     val daysInGround = daysBetween(plantedDate, removedDate)
-    return pluralStringResource(R.plurals.clear_date_hint, daysInGround, relativeDay(removedDate, today), daysInGround)
+    return pluralStringResource(
+        Res.plurals.clear_date_hint,
+        daysInGround,
+        relativeDay(removedDate, today),
+        daysInGround.toWholeNumber(),
+    )
 }
 
 @Preview

@@ -15,19 +15,29 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
-import com.gardeningapp.R
 import com.gardeningapp.data.ReminderType
 import com.gardeningapp.data.UsualReminder
+import com.gardeningapp.shared.resources.Res
+import com.gardeningapp.shared.resources.a11y_settings_back
+import com.gardeningapp.shared.resources.settings
+import com.gardeningapp.shared.resources.settings_about
+import com.gardeningapp.shared.resources.settings_animations
+import com.gardeningapp.shared.resources.settings_harvest_basket
+import com.gardeningapp.shared.resources.settings_harvest_basket_line
+import com.gardeningapp.shared.resources.settings_reminders
+import com.gardeningapp.shared.resources.settings_reminders_off
+import com.gardeningapp.shared.resources.settings_reminders_on
+import com.gardeningapp.shared.resources.settings_version
 import com.gardeningapp.ui.components.MessageHost
 import com.gardeningapp.ui.components.strokeIcon
 import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.theme.Spacing
 import kotlinx.datetime.LocalDate
+import org.jetbrains.compose.resources.stringResource
 
 private val BackIcon = strokeIcon("SettingsBack", "M15 5l-7 7 7 7")
 
@@ -47,7 +57,7 @@ fun SettingsScreen(state: SettingsUiState, callbacks: SettingsCallbacks, modifie
         },
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
-            val title = if (state.page == SettingsPage.Main) R.string.settings else R.string.settings_reminders
+            val title = if (state.page == SettingsPage.Main) Res.string.settings else Res.string.settings_reminders
             Header(stringResource(title), callbacks.onBack)
             Column(
                 Modifier
@@ -71,7 +81,7 @@ private fun Header(title: String, onBack: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         IconButton(onClick = onBack) {
-            Icon(BackIcon, contentDescription = stringResource(R.string.a11y_settings_back))
+            Icon(BackIcon, contentDescription = stringResource(Res.string.a11y_settings_back))
         }
         Text(
             text = title,
@@ -85,24 +95,24 @@ private fun Header(title: String, onBack: () -> Unit) {
 @Composable
 private fun MainPage(state: SettingsUiState, callbacks: SettingsCallbacks) {
     val notifications =
-        if (state.isSwitchOn) R.string.settings_reminders_on else R.string.settings_reminders_off
+        if (state.isSwitchOn) Res.string.settings_reminders_on else Res.string.settings_reminders_off
     LinkRow(
-        title = stringResource(R.string.settings_reminders),
+        title = stringResource(Res.string.settings_reminders),
         line = stringResource(notifications),
         onClick = callbacks.onOpenReminders,
     )
-    Heading(stringResource(R.string.settings_animations))
+    Heading(stringResource(Res.string.settings_animations))
     ToggleRow(
-        title = stringResource(R.string.settings_harvest_basket),
-        line = stringResource(R.string.settings_harvest_basket_line),
+        title = stringResource(Res.string.settings_harvest_basket),
+        line = stringResource(Res.string.settings_harvest_basket_line),
         isOn = state.isHarvestBasketOn,
         onToggle = callbacks.onToggleHarvestBasket,
     )
     val context = LocalContext.current
     val version = context.packageManager.getPackageInfo(context.packageName, 0).versionName.orEmpty()
     TextRow(
-        title = stringResource(R.string.settings_about),
-        line = stringResource(R.string.settings_version, version),
+        title = stringResource(Res.string.settings_about),
+        line = stringResource(Res.string.settings_version, version),
         modifier = Modifier.padding(top = Spacing.ExtraLarge),
     )
 }

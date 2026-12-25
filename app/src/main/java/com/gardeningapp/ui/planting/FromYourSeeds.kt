@@ -17,21 +17,30 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.gardeningapp.R
 import com.gardeningapp.data.SeedPacket
+import com.gardeningapp.shared.resources.Res
+import com.gardeningapp.shared.resources.form_from_seeds
+import com.gardeningapp.shared.resources.form_new_packet
+import com.gardeningapp.shared.resources.form_packet_amount_estimate
+import com.gardeningapp.shared.resources.form_packet_clear
+import com.gardeningapp.shared.resources.form_packet_meta
+import com.gardeningapp.shared.resources.form_packet_title
+import com.gardeningapp.shared.resources.seeds_estimate_about
+import com.gardeningapp.shared.resources.seeds_no_variety
 import com.gardeningapp.ui.components.labelRes
 import com.gardeningapp.ui.components.strokeIcon
+import com.gardeningapp.ui.components.toWholeNumber
 import com.gardeningapp.ui.seeds.SeedEstimate
 import com.gardeningapp.ui.seeds.SeedsPreviewData
 import com.gardeningapp.ui.seeds.seedEstimate
 import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.theme.Spacing
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 
 private val RowMinHeight = 56.dp
 private val SelectedBorder = 2.dp
@@ -53,7 +62,7 @@ fun FromYourSeeds(
 ) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(Spacing.Small)) {
         Text(
-            text = stringResource(R.string.form_from_seeds),
+            text = stringResource(Res.string.form_from_seeds),
             style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.SemiBold,
         )
@@ -67,7 +76,7 @@ fun FromYourSeeds(
             }
             AssistChip(
                 onClick = onNewPacketClick,
-                label = { Text(stringResource(R.string.form_new_packet)) },
+                label = { Text(stringResource(Res.string.form_new_packet)) },
                 leadingIcon = { Icon(PlusIcon, contentDescription = null) },
                 modifier = Modifier.heightIn(min = ChipMinHeight),
             )
@@ -79,7 +88,7 @@ fun FromYourSeeds(
 @Composable
 private fun PickedPacket(packet: SeedPacket, onClear: () -> Unit) {
     val name = packet.variety ?: packet.cropName
-    val title = packet.year?.let { stringResource(R.string.form_packet_title, name, it.toString()) } ?: name
+    val title = packet.year?.let { stringResource(Res.string.form_packet_title, name, it.toString()) } ?: name
     Surface(
         shape = CircleShape,
         color = MaterialTheme.colorScheme.primaryContainer,
@@ -88,7 +97,7 @@ private fun PickedPacket(packet: SeedPacket, onClear: () -> Unit) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = Spacing.Large)) {
             Text(text = title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
             IconButton(onClick = onClear) {
-                Icon(CloseIcon, contentDescription = stringResource(R.string.form_packet_clear, name))
+                Icon(CloseIcon, contentDescription = stringResource(Res.string.form_packet_clear, name))
             }
         }
     }
@@ -110,7 +119,7 @@ private fun PacketChoice(packet: SeedPacket, onClick: () -> Unit) {
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = packet.variety ?: stringResource(R.string.seeds_no_variety),
+                    text = packet.variety ?: stringResource(Res.string.seeds_no_variety),
                     style = MaterialTheme.typography.bodyLarge,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface,
@@ -136,13 +145,13 @@ private fun packetMeta(packet: SeedPacket): String {
         level
     } else {
         stringResource(
-            R.string.form_packet_amount_estimate,
+            Res.string.form_packet_amount_estimate,
             level,
-            pluralStringResource(R.plurals.seeds_estimate_about, estimate.count, estimate.count),
+            pluralStringResource(Res.plurals.seeds_estimate_about, estimate.count, estimate.count.toWholeNumber()),
         )
     }
     val year = packet.year ?: return amount
-    return stringResource(R.string.form_packet_meta, year.toString(), amount)
+    return stringResource(Res.string.form_packet_meta, year.toString(), amount)
 }
 
 @Preview(showBackground = true)

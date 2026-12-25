@@ -28,7 +28,7 @@ From the [Heirloom tech spec](../shipped/heirloom/tech-spec.md). The rebrand cha
 
 From the [restyle tech spec](../shipped/restyle/tech-spec.md). The restyle changes no data.
 
-- **Gabarito ships as five static TTFs** in `res/font`. Downloadable Google Fonts were rejected because they need Play services, load late and break previews. One variable font would be smaller, but weight handling is less predictable in previews and Robolectric.
+- **Gabarito ships as five static TTFs** in `shared/src/commonMain/composeResources/font`. Downloadable Google Fonts were rejected because they need Play services, load late and break previews. One variable font would be smaller, but weight handling is less predictable in previews and Robolectric.
 - **Crop icons are path layers drawn by our own `drawCrop`.** Vector drawables can't dash a stroke for planned crops, can't drop detail layers at small sizes and don't draw on the yard canvas.
 - **A crop finds its drawing by exact name, plural, last word, then a short alias list.** Exact match only would give "Cherry tomato" and "Peas" letter seals.
 - **The app keeps `com.gardeningapp`** under the new name. A new `applicationId` installs as a second app and leaves the garden behind.

@@ -16,13 +16,23 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLocale
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import com.gardeningapp.R
+import com.gardeningapp.shared.resources.Res
+import com.gardeningapp.shared.resources.date_today
+import com.gardeningapp.shared.resources.todo_clear_reminders
+import com.gardeningapp.shared.resources.todo_empty
+import com.gardeningapp.shared.resources.todo_empty_action
+import com.gardeningapp.shared.resources.todo_empty_no_reminders
+import com.gardeningapp.shared.resources.todo_no_harvest_date
+import com.gardeningapp.shared.resources.todo_section_earlier
+import com.gardeningapp.shared.resources.todo_section_later_in
+import com.gardeningapp.shared.resources.todo_section_next_week
+import com.gardeningapp.shared.resources.todo_section_this_week
 import com.gardeningapp.ui.components.toFullName
 import com.gardeningapp.ui.theme.Spacing
 import kotlinx.datetime.Month
+import org.jetbrains.compose.resources.stringResource
 
 /** The sections of the list, then the harvests with no date, or what to say when there is nothing. */
 fun LazyListScope.todoList(state: TodoUiState, callbacks: TodoCallbacks) {
@@ -59,18 +69,18 @@ private fun Heading(heading: TodoHeading, onClearEarlier: () -> Unit) {
             modifier = Modifier.padding(vertical = Spacing.Small).semantics { heading() },
         )
         if (heading == TodoHeading.Earlier) {
-            TextButton(onClick = onClearEarlier) { Text(stringResource(R.string.todo_clear_reminders)) }
+            TextButton(onClick = onClearEarlier) { Text(stringResource(Res.string.todo_clear_reminders)) }
         }
     }
 }
 
 @Composable
 private fun headingText(heading: TodoHeading): String = when (heading) {
-    TodoHeading.Today -> stringResource(R.string.date_today)
-    TodoHeading.Earlier -> stringResource(R.string.todo_section_earlier)
-    TodoHeading.ThisWeek -> stringResource(R.string.todo_section_this_week)
-    TodoHeading.NextWeek -> stringResource(R.string.todo_section_next_week)
-    is TodoHeading.LaterThisMonth -> stringResource(R.string.todo_section_later_in, monthName(heading.month))
+    TodoHeading.Today -> stringResource(Res.string.date_today)
+    TodoHeading.Earlier -> stringResource(Res.string.todo_section_earlier)
+    TodoHeading.ThisWeek -> stringResource(Res.string.todo_section_this_week)
+    TodoHeading.NextWeek -> stringResource(Res.string.todo_section_next_week)
+    is TodoHeading.LaterThisMonth -> stringResource(Res.string.todo_section_later_in, monthName(heading.month))
     is TodoHeading.LaterMonth -> monthName(heading.month)
     is TodoHeading.Year -> heading.year.toString()
 }
@@ -85,7 +95,7 @@ private fun UndatedRow(harvest: UndatedHarvest, onEdit: (Long) -> Unit) {
         modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.Small, vertical = Spacing.ExtraSmall),
     ) {
         Text(
-            text = stringResource(R.string.todo_no_harvest_date, harvest.name),
+            text = stringResource(Res.string.todo_no_harvest_date, harvest.name),
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.weight(1f),
@@ -100,11 +110,11 @@ private fun Empty(hasPlantings: Boolean, onGoToGarden: () -> Unit) {
         modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.ExtraLarge, vertical = Spacing.ExtraExtraLarge),
         verticalArrangement = Arrangement.spacedBy(Spacing.Large),
     ) {
-        val text = if (hasPlantings) R.string.todo_empty_no_reminders else R.string.todo_empty
+        val text = if (hasPlantings) Res.string.todo_empty_no_reminders else Res.string.todo_empty
         Text(stringResource(text), style = MaterialTheme.typography.bodyLarge)
         if (!hasPlantings) {
             Button(onClick = onGoToGarden, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.todo_empty_action))
+                Text(stringResource(Res.string.todo_empty_action))
             }
         }
     }

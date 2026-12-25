@@ -19,15 +19,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
-import com.gardeningapp.R
+import com.gardeningapp.shared.resources.Res
+import com.gardeningapp.shared.resources.cancel
+import com.gardeningapp.shared.resources.ok
 import com.gardeningapp.ui.theme.GardenTheme
 import kotlin.time.Instant
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.toLocalDateTime
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * A read-only text field showing a calendar date. Tapping it opens a date picker. [hint], if any, sits
@@ -94,11 +96,11 @@ private fun PickDateDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
             TextButton(onClick = { state.selectedDateMillis?.let { onPick(utcMillisToDate(it)) } ?: onDismiss() }) {
-                Text(stringResource(R.string.ok))
+                Text(stringResource(Res.string.ok))
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
+            TextButton(onClick = onDismiss) { Text(stringResource(Res.string.cancel)) }
         },
     ) {
         DatePicker(state = state)

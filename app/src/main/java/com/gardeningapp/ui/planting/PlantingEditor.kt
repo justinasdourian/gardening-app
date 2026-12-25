@@ -1,6 +1,5 @@
 package com.gardeningapp.ui.planting
 
-import com.gardeningapp.R
 import com.gardeningapp.data.AreaOverlapException
 import com.gardeningapp.data.Bed
 import com.gardeningapp.data.BedArea
@@ -17,6 +16,14 @@ import com.gardeningapp.data.SeedRepository
 import com.gardeningapp.data.Sowing
 import com.gardeningapp.data.earliestClearDate
 import com.gardeningapp.data.limitNotes
+import com.gardeningapp.shared.resources.Res
+import com.gardeningapp.shared.resources.error_areas_overlap
+import com.gardeningapp.shared.resources.error_cancel_plan_failed
+import com.gardeningapp.shared.resources.error_clear_failed
+import com.gardeningapp.shared.resources.error_save_failed
+import com.gardeningapp.shared.resources.message_crop_added
+import com.gardeningapp.shared.resources.message_crop_cleared
+import com.gardeningapp.shared.resources.reminder_message_plan_canceled
 import com.gardeningapp.ui.components.Message
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -25,6 +32,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
+import org.jetbrains.compose.resources.StringResource
 
 /**
  * The planting half of the map: opening plantings, the plant and edit form, and clearing. It moves
@@ -194,14 +202,14 @@ class PlantingEditor(
                 val savedId = savePlanting(form)
                 val editing = form.editingPlantingId
                 if (editing == null) {
-                    message.value = Message(R.string.message_crop_added, listOf(CropNames.clean(form.cropName)))
+                    message.value = Message(Res.string.message_crop_added, listOf(CropNames.clean(form.cropName)))
                     onPlanted()
                 }
                 overlay.value = editing?.let { PlantingOverlay.Details(it) } ?: afterNew(savedId)
             } catch (e: AreaOverlapException) {
-                failSave(R.string.error_areas_overlap)
+                failSave(Res.string.error_areas_overlap)
             } catch (e: IllegalArgumentException) {
-                failSave(R.string.error_save_failed)
+                failSave(Res.string.error_save_failed)
             }
         }
     }
@@ -270,10 +278,10 @@ class PlantingEditor(
                 if (clear.isCancelingPlan) {
                     val undo = repository.cancelPlan(planting.id)
                     val name = listOf(planting.displayName)
-                    message.value = Message(R.string.reminder_message_plan_canceled, name, undo)
+                    message.value = Message(Res.string.reminder_message_plan_canceled, name, undo)
                 } else {
                     val undo = repository.clearSquare(planting.id, clear.removedDate, clear.notes)
-                    message.value = Message(R.string.message_crop_cleared, listOf(planting.cropName), undo)
+                    message.value = Message(Res.string.message_crop_cleared, listOf(planting.cropName), undo)
                 }
                 overlay.value = PlantingOverlay.None
             } catch (e: IllegalArgumentException) {
@@ -285,8 +293,8 @@ class PlantingEditor(
         }
     }
 
-    private val PlantingOverlay.Clear.failureRes: Int
-        get() = if (isCancelingPlan) R.string.error_cancel_plan_failed else R.string.error_clear_failed
+    private val PlantingOverlay.Clear.failureRes: StringResource
+        get() = if (isCancelingPlan) Res.string.error_cancel_plan_failed else Res.string.error_clear_failed
 
     private suspend fun afterNew(plantingId: Long): PlantingOverlay = repository.getPlanting(plantingId)
         ?.let { followUp.after(it, isShowingDetails = false) }
@@ -343,7 +351,7 @@ class PlantingEditor(
         }
     }
 
-    private fun failSave(errorRes: Int) = updateForm { it.copy(isSaving = false, errorRes = errorRes) }
+    private fun failSave(errorRes: StringResource) = updateForm { it.copy(isSaving = false, errorRes = errorRes) }
 
     /** Replaces in-flight lookups, so suggestions always match the latest text. */
     private fun loadSuggestions() {

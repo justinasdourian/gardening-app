@@ -11,17 +11,21 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import com.gardeningapp.R
 import com.gardeningapp.data.LastTime
 import com.gardeningapp.data.Planting
 import com.gardeningapp.data.ReminderType
+import com.gardeningapp.shared.resources.Res
+import com.gardeningapp.shared.resources.a11y_tray_reminders_add
+import com.gardeningapp.shared.resources.tray_notify_planting
+import com.gardeningapp.shared.resources.tray_reminders_add
+import com.gardeningapp.shared.resources.tray_reminders_heading
 import com.gardeningapp.ui.components.SwitchRow
 import com.gardeningapp.ui.theme.Spacing
 import kotlinx.datetime.LocalDate
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * A planting's reminders with Add and the notification switch. [lastTimes] are shown once, right after planting.
@@ -43,16 +47,16 @@ fun ReminderList(
             itemVerticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                text = stringResource(R.string.tray_reminders_heading),
+                text = stringResource(Res.string.tray_reminders_heading),
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.semantics { heading() },
             )
-            val add = stringResource(R.string.a11y_tray_reminders_add)
+            val add = stringResource(Res.string.a11y_tray_reminders_add)
             TextButton(
                 onClick = { callbacks.onAdd(planting.id) },
                 modifier = Modifier.semantics { contentDescription = add },
             ) {
-                Text(stringResource(R.string.tray_reminders_add))
+                Text(stringResource(Res.string.tray_reminders_add))
             }
         }
         lastTimes.forEach { (type, lastTime) -> LastTimeLine(type, lastTime) }
@@ -64,7 +68,7 @@ fun ReminderList(
             )
         }
         SwitchRow(
-            label = stringResource(R.string.tray_notify_planting),
+            label = stringResource(Res.string.tray_notify_planting),
             isOn = planting.isNotifying,
             onChange = { callbacks.onNotifyChange(planting.id, it) },
         )

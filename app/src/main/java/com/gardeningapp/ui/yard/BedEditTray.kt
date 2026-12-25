@@ -21,15 +21,24 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.gardeningapp.R
 import com.gardeningapp.data.Bed
+import com.gardeningapp.shared.resources.Res
+import com.gardeningapp.shared.resources.tray_empty
+import com.gardeningapp.shared.resources.tray_planted
+import com.gardeningapp.shared.resources.tray_remove
+import com.gardeningapp.shared.resources.tray_rename
+import com.gardeningapp.shared.resources.tray_rotate
+import com.gardeningapp.shared.resources.tray_size
+import com.gardeningapp.shared.resources.yard_planned_count
+import com.gardeningapp.shared.resources.yard_summary_separator
+import com.gardeningapp.ui.components.toWholeNumber
 import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.theme.Spacing
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 
 private val ActionMinWidth = 72.dp
 
@@ -78,11 +87,11 @@ fun BedEditTray(
                 )
             }
             Row(horizontalArrangement = Arrangement.spacedBy(Spacing.ExtraSmall)) {
-                TrayAction(YardIcons.Rotate, stringResource(R.string.tray_rotate), onRotateClick)
-                TrayAction(YardIcons.Rename, stringResource(R.string.tray_rename), onRenameClick)
+                TrayAction(YardIcons.Rotate, stringResource(Res.string.tray_rotate), onRotateClick)
+                TrayAction(YardIcons.Rename, stringResource(Res.string.tray_rename), onRenameClick)
                 TrayAction(
                     YardIcons.Delete,
-                    stringResource(R.string.tray_remove),
+                    stringResource(Res.string.tray_remove),
                     onRemoveClick,
                     color = MaterialTheme.colorScheme.error,
                 )
@@ -114,19 +123,19 @@ private fun TrayAction(
 /** "4 × 8 ft · 7 planted · 1 planned", or "4 × 8 ft · Empty". */
 @Composable
 private fun trayDetails(bed: Bed, counts: BedCounts): String {
-    val size = stringResource(R.string.tray_size, bed.columnCount, bed.rowCount)
+    val size = stringResource(Res.string.tray_size, bed.columnCount, bed.rowCount)
     val crops = if (counts.isEmpty) {
-        stringResource(R.string.tray_empty)
+        stringResource(Res.string.tray_empty)
     } else {
-        pluralStringResource(R.plurals.tray_planted, counts.planted, counts.planted) +
+        pluralStringResource(Res.plurals.tray_planted, counts.planted, counts.planted.toWholeNumber()) +
             if (counts.planned > 0) {
-                stringResource(R.string.yard_summary_separator) +
-                    pluralStringResource(R.plurals.yard_planned_count, counts.planned, counts.planned)
+                stringResource(Res.string.yard_summary_separator) +
+                    pluralStringResource(Res.plurals.yard_planned_count, counts.planned, counts.planned.toWholeNumber())
             } else {
                 ""
             }
     }
-    return listOf(size, crops).joinToString(stringResource(R.string.yard_summary_separator))
+    return listOf(size, crops).joinToString(stringResource(Res.string.yard_summary_separator))
 }
 
 @Preview

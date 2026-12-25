@@ -5,14 +5,53 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
-import com.gardeningapp.R
 import com.gardeningapp.data.GardenUndo
 import com.gardeningapp.data.Reminder
 import com.gardeningapp.data.ReminderType
+import com.gardeningapp.shared.resources.Res
+import com.gardeningapp.shared.resources.allPluralStringResources
+import com.gardeningapp.shared.resources.allStringResources
+import com.gardeningapp.shared.resources.error_add_bed_failed
+import com.gardeningapp.shared.resources.error_areas_overlap
+import com.gardeningapp.shared.resources.error_move_failed
+import com.gardeningapp.shared.resources.error_resize_failed
+import com.gardeningapp.shared.resources.message_add_bed_tip
+import com.gardeningapp.shared.resources.message_areas_overlap
+import com.gardeningapp.shared.resources.message_bed_added
+import com.gardeningapp.shared.resources.message_bed_overlap
+import com.gardeningapp.shared.resources.message_bed_removed
+import com.gardeningapp.shared.resources.message_clear_undone
+import com.gardeningapp.shared.resources.message_crop_added
+import com.gardeningapp.shared.resources.message_crop_cleared
+import com.gardeningapp.shared.resources.message_harvest_deleted
+import com.gardeningapp.shared.resources.message_harvest_logged
+import com.gardeningapp.shared.resources.message_harvest_start_updated
+import com.gardeningapp.shared.resources.message_harvest_updated
+import com.gardeningapp.shared.resources.message_no_room_to_rotate
+import com.gardeningapp.shared.resources.reminder_message_added
+import com.gardeningapp.shared.resources.reminder_message_cleared
+import com.gardeningapp.shared.resources.reminder_message_deleted
+import com.gardeningapp.shared.resources.reminder_message_done
+import com.gardeningapp.shared.resources.reminder_message_harvest_deleted
+import com.gardeningapp.shared.resources.reminder_message_harvest_started
+import com.gardeningapp.shared.resources.reminder_message_harvest_updated
+import com.gardeningapp.shared.resources.reminder_message_moved
+import com.gardeningapp.shared.resources.reminder_message_not_done
+import com.gardeningapp.shared.resources.reminder_message_plan_canceled
+import com.gardeningapp.shared.resources.reminder_message_plan_moved
+import com.gardeningapp.shared.resources.reminder_message_planted
+import com.gardeningapp.shared.resources.reminder_message_save_failed
+import com.gardeningapp.shared.resources.reminder_message_skipped_last
+import com.gardeningapp.shared.resources.reminder_message_type_off_none
+import com.gardeningapp.shared.resources.reminder_message_type_on_none
+import com.gardeningapp.shared.resources.reminder_message_undo_failed
+import com.gardeningapp.shared.resources.reminder_message_updated
+import com.gardeningapp.shared.resources.reminder_type_thin
 import com.gardeningapp.ui.reminders.groupDoneMessage
 import com.gardeningapp.ui.theme.GardenTheme
 import kotlin.test.assertEquals
 import kotlinx.datetime.LocalDate
+import org.jetbrains.compose.resources.StringResource
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -30,7 +69,7 @@ class MessageHostTest {
     private var message by mutableStateOf<Message?>(null)
 
     private val undo = GardenUndo.NOTHING
-    private val thin = MessageArg.Text(R.string.reminder_type_thin)
+    private val thin = MessageArg.Text(Res.string.reminder_type_thin)
     private val date = LocalDate(2026, 4, 5)
 
     private fun show() {
@@ -68,67 +107,66 @@ class MessageHostTest {
         assertEquals(messageResources(), samples.map { (shown, _) -> shown.resource() }.toSet())
     }
 
-    private fun Message.resource() = if (pluralsRes != 0) pluralsRes else textRes
+    private fun Message.resource(): Any = requireNotNull(pluralsRes ?: textRes)
 
     /** Every string and plural named like a message, less the errors that are shown inline instead. */
-    private fun messageResources(): Set<Int> {
+    private fun messageResources(): Set<Any> {
         val inline = setOf("error_notes_save_failed", "error_save_failed", "error_bed_name_taken") +
             setOf("error_cancel_plan_failed", "error_clear_failed")
-        return listOf(R.string::class.java, R.plurals::class.java)
-            .flatMap { it.fields.toList() }
-            .filter { field -> listOf("message_", "reminder_message_", "error_").any(field.name::startsWith) }
-            .filterNot { it.name in inline }
-            .map { it.getInt(null) }
+        return (Res.allStringResources + Res.allPluralStringResources)
+            .filterKeys { name -> listOf("message_", "reminder_message_", "error_").any(name::startsWith) }
+            .filterKeys { it !in inline }
+            .values
             .toSet()
     }
 
-    private fun text(textRes: Int, vararg args: Any) = Message(textRes, args.toList(), undo)
+    private fun text(textRes: StringResource, vararg args: Any) = Message(textRes, args.toList(), undo)
 
     private fun samples(): List<Pair<Message, String>> =
         gardenSamples() + reminderSamples() + groupSamples() + switchSamples()
 
     private fun gardenSamples() = listOf(
-        text(R.string.message_add_bed_tip) to "To add a bed, press and hold open ground.",
-        text(R.string.message_bed_added, "Bed 1") to "Bed 1 added.",
-        text(R.string.message_bed_overlap) to "Beds can’t overlap.",
-        text(R.string.message_areas_overlap) to "Plantings can’t overlap.",
-        text(R.string.message_clear_undone, "Music Garlic") to "Music Garlic put back in the garden.",
-        text(R.string.message_bed_removed, "Bed 1") to "Bed 1 removed.",
-        text(R.string.message_no_room_to_rotate) to "No room to rotate here.",
-        text(R.string.message_crop_cleared, "Tomato") to "Tomato cleared.",
-        text(R.string.message_crop_added, "Tomato") to "Tomato added.",
-        text(R.string.message_harvest_logged) to "Harvest logged.",
-        text(R.string.message_harvest_updated) to "Harvest updated.",
-        text(R.string.message_harvest_deleted) to "Harvest deleted.",
-        text(R.string.message_harvest_start_updated) to "Harvest start date updated.",
-        text(R.string.error_areas_overlap) to
+        text(Res.string.message_add_bed_tip) to "To add a bed, press and hold open ground.",
+        text(Res.string.message_bed_added, "Bed 1") to "Bed 1 added.",
+        text(Res.string.message_bed_overlap) to "Beds can’t overlap.",
+        text(Res.string.message_areas_overlap) to "Plantings can’t overlap.",
+        text(Res.string.message_clear_undone, "Music Garlic") to "Music Garlic put back in the garden.",
+        text(Res.string.message_bed_removed, "Bed 1") to "Bed 1 removed.",
+        text(Res.string.message_no_room_to_rotate) to "No room to rotate here.",
+        text(Res.string.message_crop_cleared, "Tomato") to "Tomato cleared.",
+        text(Res.string.message_crop_added, "Tomato") to "Tomato added.",
+        text(Res.string.message_harvest_logged) to "Harvest logged.",
+        text(Res.string.message_harvest_updated) to "Harvest updated.",
+        text(Res.string.message_harvest_deleted) to "Harvest deleted.",
+        text(Res.string.message_harvest_start_updated) to "Harvest start date updated.",
+        text(Res.string.error_areas_overlap) to
             "Plantings can’t overlap. Move it to open ground, or make it smaller.",
-        text(R.string.error_add_bed_failed) to "Couldn’t add the bed. Check the name and try again.",
-        text(R.string.error_resize_failed, "Tomato") to "Couldn’t change the size of the Tomato. Try again.",
-        text(R.string.error_move_failed, "Tomato") to "Couldn’t move the Tomato. Try again.",
+        text(Res.string.error_add_bed_failed) to "Couldn’t add the bed. Check the name and try again.",
+        text(Res.string.error_resize_failed, "Tomato") to "Couldn’t change the size of the Tomato. Try again.",
+        text(Res.string.error_move_failed, "Tomato") to "Couldn’t move the Tomato. Try again.",
     )
 
     private fun reminderSamples() = listOf(
-        text(R.string.reminder_message_done, thin) to "Thin marked done.",
-        text(R.string.reminder_message_planted, "Tomato") to "Tomato planted.",
-        text(R.string.reminder_message_harvest_started) to "Harvest started.",
-        text(R.string.reminder_message_moved, thin, MessageArg.DaysAfterPlanting(21, isSown = true)) to
+        text(Res.string.reminder_message_done, thin) to "Thin marked done.",
+        text(Res.string.reminder_message_planted, "Tomato") to "Tomato planted.",
+        text(Res.string.reminder_message_harvest_started) to "Harvest started.",
+        text(Res.string.reminder_message_moved, thin, MessageArg.DaysAfterPlanting(21, isSown = true)) to
             "Thin moved to 21 days after sowing.",
-        text(R.string.reminder_message_plan_moved, "Tomato", date) to "Tomato moved to Sun, Apr 5.",
-        text(R.string.reminder_message_updated, thin) to "Thin updated.",
-        text(R.string.reminder_message_harvest_updated) to "Harvest reminder updated.",
-        text(R.string.reminder_message_added, "Water", MessageArg.DaysAfterPlanting(1, isSown = false)) to
+        text(Res.string.reminder_message_plan_moved, "Tomato", date) to "Tomato moved to Sun, Apr 5.",
+        text(Res.string.reminder_message_updated, thin) to "Thin updated.",
+        text(Res.string.reminder_message_harvest_updated) to "Harvest reminder updated.",
+        text(Res.string.reminder_message_added, "Water", MessageArg.DaysAfterPlanting(1, isSown = false)) to
             "Water added for 1 day after planting.",
-        text(R.string.reminder_message_skipped_last, "Water", LocalDate(2027, 4, 5)) to
+        text(Res.string.reminder_message_skipped_last, "Water", LocalDate(2027, 4, 5)) to
             "Water skipped for Mon, Apr 5, 2027.",
-        text(R.string.reminder_message_deleted, thin) to "Thin deleted.",
-        text(R.string.reminder_message_harvest_deleted) to "Harvest reminder deleted.",
-        text(R.string.reminder_message_not_done, thin) to "Thin marked not done.",
-        text(R.string.reminder_message_plan_canceled, "Tomato") to "Plan for Tomato canceled.",
-        text(R.string.reminder_message_undo_failed, "Tomato") to
+        text(Res.string.reminder_message_deleted, thin) to "Thin deleted.",
+        text(Res.string.reminder_message_harvest_deleted) to "Harvest reminder deleted.",
+        text(Res.string.reminder_message_not_done, thin) to "Thin marked not done.",
+        text(Res.string.reminder_message_plan_canceled, "Tomato") to "Plan for Tomato canceled.",
+        text(Res.string.reminder_message_undo_failed, "Tomato") to
             "There’s no room to bring Tomato back. Add it again on open ground.",
-        text(R.string.reminder_message_save_failed) to "Couldn’t save your change. Try again.",
-        text(R.string.reminder_message_cleared) to "Earlier reminders cleared.",
+        text(Res.string.reminder_message_save_failed) to "Couldn’t save your change. Try again.",
+        text(Res.string.reminder_message_cleared) to "Earlier reminders cleared.",
     )
 
     private fun groupSamples() = listOf(
@@ -140,7 +178,7 @@ class MessageHostTest {
     )
 
     private fun switchSamples() = listOf(
-        text(R.string.reminder_message_type_on_none, thin) to "Thin reminders are on.",
-        text(R.string.reminder_message_type_off_none, thin) to "Thin reminders are off.",
+        text(Res.string.reminder_message_type_on_none, thin) to "Thin reminders are on.",
+        text(Res.string.reminder_message_type_off_none, thin) to "Thin reminders are off.",
     )
 }

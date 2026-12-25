@@ -17,16 +17,37 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import com.gardeningapp.R
 import com.gardeningapp.data.ReminderRepository
 import com.gardeningapp.data.ReminderSource
 import com.gardeningapp.data.ReminderType
 import com.gardeningapp.data.Sowing
 import com.gardeningapp.data.plusDays
+import com.gardeningapp.shared.resources.Res
+import com.gardeningapp.shared.resources.details_cancel_plan
+import com.gardeningapp.shared.resources.packet_form_days_to_maturity
+import com.gardeningapp.shared.resources.reminder_add
+import com.gardeningapp.shared.resources.reminder_around
+import com.gardeningapp.shared.resources.reminder_delete
+import com.gardeningapp.shared.resources.reminder_field_name
+import com.gardeningapp.shared.resources.reminder_from_packet
+import com.gardeningapp.shared.resources.reminder_label_days_after_planting
+import com.gardeningapp.shared.resources.reminder_label_days_after_sowing
+import com.gardeningapp.shared.resources.reminder_last_done
+import com.gardeningapp.shared.resources.reminder_mark_done
+import com.gardeningapp.shared.resources.reminder_mark_planted
+import com.gardeningapp.shared.resources.reminder_mode_after
+import com.gardeningapp.shared.resources.reminder_mode_date
+import com.gardeningapp.shared.resources.reminder_no_date_yet
+import com.gardeningapp.shared.resources.reminder_remind_me
+import com.gardeningapp.shared.resources.reminder_save
+import com.gardeningapp.shared.resources.reminder_skip
+import com.gardeningapp.shared.resources.reminder_start_harvest
+import com.gardeningapp.shared.resources.reminder_use_packet
+import com.gardeningapp.shared.resources.reminder_use_usual
+import com.gardeningapp.shared.resources.reminder_usual_timing
 import com.gardeningapp.ui.components.DateChip
 import com.gardeningapp.ui.components.DaysStepper
 import com.gardeningapp.ui.components.LabeledTextField
@@ -36,6 +57,7 @@ import com.gardeningapp.ui.components.ReminderSheetFrame
 import com.gardeningapp.ui.components.SwitchRow
 import com.gardeningapp.ui.theme.Spacing
 import kotlinx.datetime.daysUntil
+import org.jetbrains.compose.resources.stringResource
 
 /** Adds or edits one reminder. [subtitle] names the planting and its bed. */
 @Composable
@@ -74,7 +96,7 @@ private fun SaveButton(form: EditReminderForm, isTypingValid: Boolean, onSave: (
         enabled = form.canSave && isTypingValid,
         modifier = Modifier.fillMaxWidth().padding(top = Spacing.Medium),
     ) {
-        Text(stringResource(if (form.original == null) R.string.reminder_add else R.string.reminder_save))
+        Text(stringResource(if (form.original == null) Res.string.reminder_add else Res.string.reminder_save))
     }
 }
 
@@ -91,13 +113,13 @@ private fun ColumnScope.EditFields(
             onValueChange = { text ->
                 change { it.copy(title = text.limitedTo(ReminderRepository.MAX_TITLE_LENGTH)) }
             },
-            label = stringResource(R.string.reminder_field_name),
+            label = stringResource(Res.string.reminder_field_name),
             modifier = Modifier.fillMaxWidth(),
         )
         if (!form.isRelative) {
             Choices(
-                first = stringResource(R.string.reminder_mode_after),
-                second = stringResource(R.string.reminder_mode_date),
+                first = stringResource(Res.string.reminder_mode_after),
+                second = stringResource(Res.string.reminder_mode_date),
                 isSecond = form.isFixedDate,
                 onPick = { isDate -> change { it.withMode(isDate) } },
             )
@@ -125,12 +147,12 @@ private fun Timing(form: EditReminderForm, change: ((EditReminderForm) -> EditRe
         val due = form.due
         Text(
             text = when {
-                due == null -> stringResource(R.string.reminder_no_date_yet)
+                due == null -> stringResource(Res.string.reminder_no_date_yet)
 
                 form.isRelative -> daysAfterPlanting(form.days ?: 0, form.sowing)
 
                 form.type == ReminderType.Harvest ->
-                    stringResource(R.string.reminder_around, dayDate(due, form.today))
+                    stringResource(Res.string.reminder_around, dayDate(due, form.today))
 
                 else -> dayDate(due, form.today)
             },
@@ -153,13 +175,13 @@ private fun Source(
     val isPacket = form.startingSource == ReminderSource.Packet
     if (form.days == startingDays) {
         Text(
-            text = stringResource(if (isPacket) R.string.reminder_from_packet else R.string.reminder_usual_timing),
+            text = stringResource(if (isPacket) Res.string.reminder_from_packet else Res.string.reminder_usual_timing),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     } else {
         TextButton(onClick = { change { it.withDue(it.plantedDate.plusDays(startingDays)) } }) {
-            Text(stringResource(if (isPacket) R.string.reminder_use_packet else R.string.reminder_use_usual))
+            Text(stringResource(if (isPacket) Res.string.reminder_use_packet else Res.string.reminder_use_usual))
         }
     }
 }
@@ -188,9 +210,9 @@ private fun Counted(
     onValidChange: (Boolean) -> Unit,
 ) {
     val label = when {
-        form.type == ReminderType.Harvest -> R.string.packet_form_days_to_maturity
-        form.sowing == Sowing.Sown -> R.string.reminder_label_days_after_sowing
-        else -> R.string.reminder_label_days_after_planting
+        form.type == ReminderType.Harvest -> Res.string.packet_form_days_to_maturity
+        form.sowing == Sowing.Sown -> Res.string.reminder_label_days_after_sowing
+        else -> Res.string.reminder_label_days_after_planting
     }
     DaysStepper(
         label = stringResource(label),
@@ -209,7 +231,7 @@ private fun Counted(
 private fun More(form: EditReminderForm, callbacks: ReminderCallbacks, onIntervalValidChange: (Boolean) -> Unit) {
     if (form.type == ReminderType.Harvest) {
         SwitchRow(
-            label = stringResource(R.string.reminder_remind_me),
+            label = stringResource(Res.string.reminder_remind_me),
             isOn = form.isReminding,
             onChange = { isOn -> callbacks.onFormChange { it.copy(isReminding = isOn) } },
         )
@@ -218,7 +240,7 @@ private fun More(form: EditReminderForm, callbacks: ReminderCallbacks, onInterva
     val reminder = form.original ?: return
     reminder.lastDoneDate?.let {
         LineButton(
-            label = stringResource(R.string.reminder_last_done),
+            label = stringResource(Res.string.reminder_last_done),
             value = dayDate(it, form.today),
             onClick = { callbacks.onLastDoneClick(reminder.id) },
         )
@@ -229,7 +251,7 @@ private fun More(form: EditReminderForm, callbacks: ReminderCallbacks, onInterva
                 Text(stringResource(finishLabel(form)))
             }
         }
-        if (form.canSkip) TextButton(onClick = callbacks.onSkip) { Text(stringResource(R.string.reminder_skip)) }
+        if (form.canSkip) TextButton(onClick = callbacks.onSkip) { Text(stringResource(Res.string.reminder_skip)) }
         if (form.canDelete) Delete(form, callbacks)
     }
 }
@@ -241,7 +263,7 @@ private fun Delete(form: EditReminderForm, callbacks: ReminderCallbacks) {
         onClick = { if (isPlan) callbacks.onCancelPlanClick(form.plantingId) else callbacks.onDeleteClick() },
     ) {
         Text(
-            text = stringResource(if (isPlan) R.string.details_cancel_plan else R.string.reminder_delete),
+            text = stringResource(if (isPlan) Res.string.details_cancel_plan else Res.string.reminder_delete),
             // Delete turns red in its confirm dialog. Canceling a plan is red here.
             color = if (isPlan) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
         )
@@ -249,9 +271,9 @@ private fun Delete(form: EditReminderForm, callbacks: ReminderCallbacks) {
 }
 
 private fun finishLabel(form: EditReminderForm) = when (form.type) {
-    ReminderType.Plant -> R.string.reminder_mark_planted
-    ReminderType.Harvest -> R.string.reminder_start_harvest
-    else -> R.string.reminder_mark_done
+    ReminderType.Plant -> Res.string.reminder_mark_planted
+    ReminderType.Harvest -> Res.string.reminder_start_harvest
+    else -> Res.string.reminder_mark_done
 }
 
 private fun String.limitedTo(codePoints: Int): String =

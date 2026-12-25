@@ -6,8 +6,9 @@ import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollTo
-import com.gardeningapp.R
 import com.gardeningapp.data.GardenUndo
+import com.gardeningapp.shared.resources.Res
+import com.gardeningapp.shared.resources.reminder_message_moved
 import com.gardeningapp.ui.planting.PlantingDetailsSheet
 import com.gardeningapp.ui.planting.PlantingPreviewData
 import com.gardeningapp.ui.theme.GardenTheme
@@ -31,7 +32,7 @@ class SheetMessageTest {
 
     private val today = LocalDate(2026, 4, 1)
     private val message = Message(
-        R.string.reminder_message_moved,
+        Res.string.reminder_message_moved,
         listOf("Harvest", LocalDate(2026, 4, 4)),
         undo = GardenUndo.NOTHING,
     )

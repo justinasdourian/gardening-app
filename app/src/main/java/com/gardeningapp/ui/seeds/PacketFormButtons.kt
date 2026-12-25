@@ -14,13 +14,16 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.gardeningapp.R
+import com.gardeningapp.shared.resources.Res
+import com.gardeningapp.shared.resources.packet_form_save
+import com.gardeningapp.shared.resources.packet_form_save_another
+import com.gardeningapp.shared.resources.packet_form_save_scan_another
 import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.theme.Spacing
+import org.jetbrains.compose.resources.stringResource
 
 private val ButtonHeight = 48.dp
 private val OutlineWidth = 1.5.dp
@@ -50,13 +53,13 @@ internal fun PacketFormButtons(
             modifier = buttonModifier.heightIn(min = ButtonHeight),
             border = BorderStroke(OutlineWidth, outlineColor),
         ) {
-            val label = if (isScanned) R.string.packet_form_save_scan_another else R.string.packet_form_save_another
+            val label = if (isScanned) Res.string.packet_form_save_scan_another else Res.string.packet_form_save_another
             Text(stringResource(label), fontWeight = FontWeight.SemiBold)
         }
     }
     val save: @Composable (Modifier) -> Unit = { buttonModifier ->
         Button(onClick = onSave, enabled = canSave, modifier = buttonModifier.heightIn(min = ButtonHeight)) {
-            Text(stringResource(R.string.packet_form_save), fontWeight = FontWeight.SemiBold)
+            Text(stringResource(Res.string.packet_form_save), fontWeight = FontWeight.SemiBold)
         }
     }
     if (onSaveAndAddAnother == null) {

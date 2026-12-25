@@ -31,18 +31,23 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.gardeningapp.R
+import com.gardeningapp.shared.resources.Res
+import com.gardeningapp.shared.resources.heirloom_wordmark
+import com.gardeningapp.shared.resources.yard_empty_action
+import com.gardeningapp.shared.resources.yard_empty_body
+import com.gardeningapp.shared.resources.yard_empty_title
 import com.gardeningapp.ui.components.HeirloomMark
 import com.gardeningapp.ui.components.rememberIsReducedMotion
 import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.theme.Spacing
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 
 private val WelcomeMarkWidth = 120.dp
 private val WelcomeMarkHeight = 110.dp
@@ -91,14 +96,14 @@ fun WelcomeYard(start: WelcomeStart, onAddBedClick: () -> Unit, modifier: Modifi
 /** The mark over the wordmark, which TalkBack reads as one "Heirloom". */
 @Composable
 private fun Lockup(frame: WelcomeFrame) {
-    val name = stringResource(R.string.app_name)
+    val name = androidx.compose.ui.res.stringResource(R.string.app_name)
     Column(
         modifier = Modifier.clearAndSetSemantics { contentDescription = name },
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         HeirloomMark(Modifier.size(WelcomeMarkWidth, WelcomeMarkHeight).alpha(frame.markAlpha))
         Image(
-            painter = painterResource(R.drawable.heirloom_wordmark),
+            painter = painterResource(Res.drawable.heirloom_wordmark),
             contentDescription = null,
             modifier = Modifier
                 .width(WordmarkWidth)
@@ -123,16 +128,16 @@ private fun Invitation(rise: Float, onAddBedClick: () -> Unit) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(Spacing.Medium),
     ) {
-        Text(text = stringResource(R.string.yard_empty_title), style = MaterialTheme.typography.titleLarge)
+        Text(text = stringResource(Res.string.yard_empty_title), style = MaterialTheme.typography.titleLarge)
         Text(
-            text = stringResource(R.string.yard_empty_body),
+            text = stringResource(Res.string.yard_empty_body),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
         )
         Button(onClick = onAddBedClick, enabled = rise > 0f, modifier = Modifier.padding(top = Spacing.Small)) {
             Icon(YardIcons.Add, contentDescription = null, modifier = Modifier.padding(end = Spacing.Small))
-            Text(stringResource(R.string.yard_empty_action))
+            Text(stringResource(Res.string.yard_empty_action))
         }
     }
 }

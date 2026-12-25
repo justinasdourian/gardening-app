@@ -8,7 +8,8 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
-import com.gardeningapp.R
+import com.gardeningapp.shared.resources.Res
+import com.gardeningapp.shared.resources.rename_crop_taken
 import com.gardeningapp.ui.theme.GardenTheme
 import kotlin.test.assertEquals
 import org.junit.Rule
@@ -32,7 +33,7 @@ class RenameDialogTest {
                     plantingCount = 0,
                     currentName = "Pepper",
                     takenNames = listOf("Tomato"),
-                    takenErrorRes = R.string.rename_crop_taken,
+                    takenErrorRes = Res.string.rename_crop_taken,
                     onRename = { renamedTo = it },
                     onDismiss = {},
                 )

@@ -20,11 +20,12 @@ import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import com.gardeningapp.R
+import com.gardeningapp.shared.resources.Res
+import com.gardeningapp.shared.resources.dismiss
 import com.gardeningapp.ui.theme.Spacing
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * The bottom sheet all reminder sheets share: a title with Close, scrolling [content], a [footer] that stays on screen
@@ -81,6 +82,6 @@ private fun SheetTitle(title: String, subtitle: String, onClose: () -> Unit) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        TextButton(onClick = onClose) { Text(stringResource(R.string.dismiss)) }
+        TextButton(onClick = onClose) { Text(stringResource(Res.string.dismiss)) }
     }
 }

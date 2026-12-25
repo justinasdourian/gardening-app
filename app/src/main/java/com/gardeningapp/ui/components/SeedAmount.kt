@@ -1,6 +1,5 @@
 package com.gardeningapp.ui.components
 
-import androidx.annotation.StringRes
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -14,9 +13,14 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.gardeningapp.R
 import com.gardeningapp.data.SeedAmount
+import com.gardeningapp.shared.resources.Res
+import com.gardeningapp.shared.resources.seeds_amount_empty
+import com.gardeningapp.shared.resources.seeds_amount_full
+import com.gardeningapp.shared.resources.seeds_amount_low
+import com.gardeningapp.shared.resources.seeds_amount_some
 import com.gardeningapp.ui.theme.GardenTheme
+import org.jetbrains.compose.resources.StringResource
 
 private val SeedWidth = 6.dp
 private val SeedHeight = 10.dp
@@ -25,13 +29,12 @@ private const val SEED_TILT_DEGREES = -25f
 private const val SEED_COUNT = 3
 
 /** The level word for [amount], such as "Some". */
-@get:StringRes
-val SeedAmount.labelRes: Int
+val SeedAmount.labelRes: StringResource
     get() = when (this) {
-        SeedAmount.Full -> R.string.seeds_amount_full
-        SeedAmount.Some -> R.string.seeds_amount_some
-        SeedAmount.Low -> R.string.seeds_amount_low
-        SeedAmount.Empty -> R.string.seeds_amount_empty
+        SeedAmount.Full -> Res.string.seeds_amount_full
+        SeedAmount.Some -> Res.string.seeds_amount_some
+        SeedAmount.Low -> Res.string.seeds_amount_low
+        SeedAmount.Empty -> Res.string.seeds_amount_empty
     }
 
 private val SeedAmount.filledSeeds: Int

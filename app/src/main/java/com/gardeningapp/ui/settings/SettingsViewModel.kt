@@ -6,7 +6,6 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.gardeningapp.GardenApplication
-import com.gardeningapp.R
 import com.gardeningapp.data.AnimationSettings
 import com.gardeningapp.data.GardenUndo
 import com.gardeningapp.data.ReminderRepository
@@ -14,6 +13,11 @@ import com.gardeningapp.data.ReminderType
 import com.gardeningapp.data.currentDate
 import com.gardeningapp.notifications.NotificationPermission
 import com.gardeningapp.notifications.NotificationStore
+import com.gardeningapp.shared.resources.Res
+import com.gardeningapp.shared.resources.reminder_message_deleted
+import com.gardeningapp.shared.resources.reminder_message_save_failed
+import com.gardeningapp.shared.resources.reminder_message_type_off_none
+import com.gardeningapp.shared.resources.reminder_message_type_on_none
 import com.gardeningapp.ui.components.Message
 import com.gardeningapp.ui.components.MessageArg
 import com.gardeningapp.ui.reminders.labelRes
@@ -142,7 +146,7 @@ class SettingsViewModel(
         local.update { it.copy(dialog = SettingsDialog.None, sheet = null) }
         attempt {
             val undo = reminders.settings.deleteSaved(dialog.savedId)
-            say(Message(R.string.reminder_message_deleted, listOf(dialog.title), undo))
+            say(Message(Res.string.reminder_message_deleted, listOf(dialog.title), undo))
         }
     }
 
@@ -157,7 +161,7 @@ class SettingsViewModel(
     }
 
     private fun typeMessage(type: ReminderType, isOn: Boolean, undo: GardenUndo): Message {
-        val textRes = if (isOn) R.string.reminder_message_type_on_none else R.string.reminder_message_type_off_none
+        val textRes = if (isOn) Res.string.reminder_message_type_on_none else Res.string.reminder_message_type_off_none
         return Message(textRes, listOf(MessageArg.Text(type.labelRes)), undo)
     }
 
@@ -169,9 +173,9 @@ class SettingsViewModel(
             try {
                 block()
             } catch (e: IllegalArgumentException) {
-                say(Message(R.string.reminder_message_save_failed))
+                say(Message(Res.string.reminder_message_save_failed))
             } catch (e: IllegalStateException) {
-                say(Message(R.string.reminder_message_save_failed))
+                say(Message(Res.string.reminder_message_save_failed))
             }
         }
     }

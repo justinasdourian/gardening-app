@@ -17,14 +17,18 @@ import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
-import com.gardeningapp.R
+import com.gardeningapp.shared.resources.Res
+import com.gardeningapp.shared.resources.notification_permission_body
+import com.gardeningapp.shared.resources.notification_permission_no
+import com.gardeningapp.shared.resources.notification_permission_title
+import com.gardeningapp.shared.resources.notification_permission_yes
 import com.gardeningapp.ui.components.GardenSheetProperties
 import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.theme.Spacing
+import org.jetbrains.compose.resources.stringResource
 
 /** "Turn on notifications?" Closing the sheet counts as Not now. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -54,16 +58,16 @@ private fun Content(onTurnOn: () -> Unit, onDismiss: () -> Unit) {
         verticalArrangement = Arrangement.spacedBy(Spacing.Large),
     ) {
         Text(
-            text = stringResource(R.string.notification_permission_title),
+            text = stringResource(Res.string.notification_permission_title),
             style = MaterialTheme.typography.headlineSmall,
             modifier = Modifier.semantics { heading() },
         )
-        Text(stringResource(R.string.notification_permission_body), style = MaterialTheme.typography.bodyLarge)
+        Text(stringResource(Res.string.notification_permission_body), style = MaterialTheme.typography.bodyLarge)
         Button(onClick = onTurnOn, modifier = Modifier.fillMaxWidth()) {
-            Text(stringResource(R.string.notification_permission_yes))
+            Text(stringResource(Res.string.notification_permission_yes))
         }
         TextButton(onClick = onDismiss, modifier = Modifier.align(Alignment.CenterHorizontally)) {
-            Text(stringResource(R.string.notification_permission_no))
+            Text(stringResource(Res.string.notification_permission_no))
         }
     }
 }

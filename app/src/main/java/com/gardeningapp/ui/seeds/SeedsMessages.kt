@@ -18,14 +18,22 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.gardeningapp.R
 import com.gardeningapp.data.CropNames
+import com.gardeningapp.shared.resources.Res
+import com.gardeningapp.shared.resources.seeds_empty_action
+import com.gardeningapp.shared.resources.seeds_empty_body
+import com.gardeningapp.shared.resources.seeds_empty_scan
+import com.gardeningapp.shared.resources.seeds_empty_title
+import com.gardeningapp.shared.resources.seeds_empty_type
+import com.gardeningapp.shared.resources.seeds_no_match_action
+import com.gardeningapp.shared.resources.seeds_no_match_body
+import com.gardeningapp.shared.resources.seeds_no_match_title
 import com.gardeningapp.ui.components.HeirloomMark
 import com.gardeningapp.ui.theme.Spacing
+import org.jetbrains.compose.resources.stringResource
 
 private val MessageMargin = 32.dp
 private val ButtonHeight = 48.dp
@@ -39,18 +47,18 @@ internal val SeedsToastBottom = 84.dp
 @Composable
 internal fun NoSeedsYet(canScan: Boolean, onScan: () -> Unit, onAdd: () -> Unit, modifier: Modifier = Modifier) {
     CenteredMessage(
-        title = stringResource(R.string.seeds_empty_title),
+        title = stringResource(Res.string.seeds_empty_title),
         icon = { HeirloomMark() },
-        body = stringResource(R.string.seeds_empty_body),
+        body = stringResource(Res.string.seeds_empty_body),
         modifier = modifier.padding(top = Spacing.ExtraExtraLarge),
     ) {
         Button(onClick = if (canScan) onScan else onAdd, modifier = Modifier.heightIn(min = ButtonHeight)) {
-            val label = if (canScan) R.string.seeds_empty_scan else R.string.seeds_empty_action
+            val label = if (canScan) Res.string.seeds_empty_scan else Res.string.seeds_empty_action
             Text(stringResource(label), fontWeight = FontWeight.SemiBold)
         }
         if (canScan) {
             TextButton(onClick = onAdd, modifier = Modifier.heightIn(min = ButtonHeight)) {
-                Text(stringResource(R.string.seeds_empty_type), fontWeight = FontWeight.SemiBold)
+                Text(stringResource(Res.string.seeds_empty_type), fontWeight = FontWeight.SemiBold)
             }
         }
     }
@@ -61,8 +69,8 @@ internal fun NoSeedsYet(canScan: Boolean, onScan: () -> Unit, onAdd: () -> Unit,
 internal fun NoSeedsMatch(query: String, onAdd: () -> Unit, modifier: Modifier = Modifier) {
     val typed = CropNames.clean(query)
     CenteredMessage(
-        title = stringResource(R.string.seeds_no_match_title, typed),
-        body = stringResource(R.string.seeds_no_match_body),
+        title = stringResource(Res.string.seeds_no_match_title, typed),
+        body = stringResource(Res.string.seeds_no_match_body),
         modifier = modifier.padding(top = MessageMargin),
     ) {
         OutlinedButton(
@@ -72,7 +80,7 @@ internal fun NoSeedsMatch(query: String, onAdd: () -> Unit, modifier: Modifier =
             colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.primary),
         ) {
             Text(
-                text = stringResource(R.string.seeds_no_match_action, typed.replaceFirstChar { it.uppercase() }),
+                text = stringResource(Res.string.seeds_no_match_action, typed.replaceFirstChar { it.uppercase() }),
                 fontWeight = FontWeight.SemiBold,
             )
         }

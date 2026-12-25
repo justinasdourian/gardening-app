@@ -16,11 +16,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.gardeningapp.shared.resources.Res
-import com.gardeningapp.shared.resources.app_name
 import com.gardeningapp.shared.resources.form_save
 import com.gardeningapp.shared.resources.notification_permission_title
 import com.gardeningapp.shared.resources.notification_permission_yes
 import com.gardeningapp.shared.resources.plant_count
+import com.gardeningapp.shared.resources.yard_title
+import com.gardeningapp.ui.components.toWholeNumber
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -37,8 +38,8 @@ fun ProofScreen(bedName: String?, onSave: () -> Unit, onNotify: () -> Unit, modi
     ProofTheme {
         Surface(modifier.fillMaxSize()) {
             Column(Modifier.safeDrawingPadding().padding(Gap), verticalArrangement = Arrangement.spacedBy(Gap)) {
-                Text(stringResource(Res.string.app_name), style = MaterialTheme.typography.headlineLarge)
-                Text(pluralStringResource(Res.plurals.plant_count, PLANT_COUNT, formatCount(PLANT_COUNT)))
+                Text(stringResource(Res.string.yard_title), style = MaterialTheme.typography.headlineLarge)
+                Text(pluralStringResource(Res.plurals.plant_count, PLANT_COUNT, PLANT_COUNT.toWholeNumber()))
                 Text(bedName.orEmpty())
                 Text(stringResource(Res.string.notification_permission_title))
                 Row(horizontalArrangement = Arrangement.spacedBy(Gap)) {

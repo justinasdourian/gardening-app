@@ -1,10 +1,15 @@
 package com.gardeningapp.ui.harvests
 
-import com.gardeningapp.R
 import com.gardeningapp.data.Harvest
 import com.gardeningapp.data.HarvestRepository
 import com.gardeningapp.data.Planting
 import com.gardeningapp.data.limitNotes
+import com.gardeningapp.shared.resources.Res
+import com.gardeningapp.shared.resources.message_crop_cleared
+import com.gardeningapp.shared.resources.message_harvest_deleted
+import com.gardeningapp.shared.resources.message_harvest_logged
+import com.gardeningapp.shared.resources.message_harvest_updated
+import com.gardeningapp.shared.resources.reminder_message_save_failed
 import com.gardeningapp.ui.components.Message
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -65,14 +70,14 @@ class HarvestEditor(
         dismiss()
         attempt {
             val undo = repository.delete(id)
-            message.value = Message(R.string.message_harvest_deleted, undo = undo)
+            message.value = Message(Res.string.message_harvest_deleted, undo = undo)
         }
     }
 
     fun save() {
         val form = (sheet.value as? HarvestSheet.Open)?.form?.takeUnless { it.isSaving } ?: return
         val planting = plantingAt(form.plantingId) ?: run {
-            message.value = Message(R.string.reminder_message_save_failed)
+            message.value = Message(Res.string.reminder_message_save_failed)
             return
         }
         val isClearing = form.willClear(planting, harvestsOf(planting.id))
@@ -80,18 +85,18 @@ class HarvestEditor(
         attempt(onFailure = { updateForm { it.copy(isSaving = false) } }) {
             val saved = when {
                 form.harvestId != null -> Message(
-                    R.string.message_harvest_updated,
+                    Res.string.message_harvest_updated,
                     undo = repository.edit(form.harvestId, form.date, form.details, today()),
                 )
 
                 isClearing -> Message(
-                    R.string.message_crop_cleared,
+                    Res.string.message_crop_cleared,
                     listOf(planting.cropName),
                     repository.logAndClear(planting.id, form.date, form.details, today()),
                 )
 
                 else -> Message(
-                    R.string.message_harvest_logged,
+                    Res.string.message_harvest_logged,
                     undo = repository.log(planting.id, form.date, form.details, today()),
                 )
             }
@@ -123,6 +128,6 @@ class HarvestEditor(
 
     private fun fail(onFailure: () -> Unit) {
         onFailure()
-        message.value = Message(R.string.reminder_message_save_failed)
+        message.value = Message(Res.string.reminder_message_save_failed)
     }
 }

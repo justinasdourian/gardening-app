@@ -2,7 +2,6 @@ package com.gardeningapp.ui.todo
 
 import androidx.lifecycle.ViewModelStore
 import com.gardeningapp.MainDispatcherRule
-import com.gardeningapp.R
 import com.gardeningapp.clearAndAwait
 import com.gardeningapp.data.AnimationSettings
 import com.gardeningapp.data.BedArea
@@ -18,6 +17,11 @@ import com.gardeningapp.data.SeedRepository
 import com.gardeningapp.data.Sowing
 import com.gardeningapp.data.minusDays
 import com.gardeningapp.data.plusDays
+import com.gardeningapp.shared.resources.Res
+import com.gardeningapp.shared.resources.reminder_message_cleared
+import com.gardeningapp.shared.resources.reminder_message_harvest_deleted
+import com.gardeningapp.shared.resources.reminder_message_n_thinned
+import com.gardeningapp.shared.resources.reminder_message_plan_canceled
 import com.gardeningapp.ui.components.Message
 import com.gardeningapp.ui.harvests.HarvestSheet
 import com.gardeningapp.ui.planting.PlantingOverlay
@@ -128,7 +132,7 @@ class TodoViewModelTest : DatabaseTestBase() {
         awaitState { it.unticked.isNotEmpty() }
 
         viewModel.finishGroup(lines().single())
-        val message = awaitMessage { it.pluralsRes == R.plurals.reminder_message_n_thinned }
+        val message = awaitMessage { it.pluralsRes == Res.plurals.reminder_message_n_thinned }
 
         assertEquals(2, message.quantity)
         awaitState { thin(first).isFinished && thin(second).isFinished && !thin(third).isFinished }
@@ -158,7 +162,7 @@ class TodoViewModelTest : DatabaseTestBase() {
         awaitState { state -> state.sections.any { it.heading == TodoHeading.Earlier } }
 
         viewModel.reminders.clearEarlier()
-        val message = awaitMessage { it.textRes == R.string.reminder_message_cleared }
+        val message = awaitMessage { it.textRes == Res.string.reminder_message_cleared }
         awaitState { state -> state.sections.none { it.heading == TodoHeading.Earlier } }
 
         assertEquals(null, thin(late).lastDoneDate)
@@ -194,7 +198,7 @@ class TodoViewModelTest : DatabaseTestBase() {
         viewModel.cancelPlan(plan.id)
         awaitState { it.plantingOverlay is PlantingOverlay.Clear }
         viewModel.editor.confirmClear()
-        val message = awaitMessage { it.textRes == R.string.reminder_message_plan_canceled }
+        val message = awaitMessage { it.textRes == Res.string.reminder_message_plan_canceled }
 
         awaitState { it.plantingById(plan.id) == null && !it.hasPlantings }
         viewModel.undo(message)
@@ -222,7 +226,7 @@ class TodoViewModelTest : DatabaseTestBase() {
         awaitState { it.reminderSheet is ReminderSheet.ConfirmDelete }
         viewModel.reminders.confirmDelete()
 
-        awaitMessage { it.textRes == R.string.reminder_message_harvest_deleted }
+        awaitMessage { it.textRes == Res.string.reminder_message_harvest_deleted }
     }
 
     @Test

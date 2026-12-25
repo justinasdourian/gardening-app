@@ -18,11 +18,21 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardCapitalization
-import com.gardeningapp.R
 import com.gardeningapp.data.Harvest
 import com.gardeningapp.data.Planting
+import com.gardeningapp.shared.resources.Res
+import com.gardeningapp.shared.resources.details_clear
+import com.gardeningapp.shared.resources.form_save
+import com.gardeningapp.shared.resources.harvest_clear_note
+import com.gardeningapp.shared.resources.harvest_delete
+import com.gardeningapp.shared.resources.harvest_details
+import com.gardeningapp.shared.resources.harvest_details_placeholder
+import com.gardeningapp.shared.resources.harvest_edit
+import com.gardeningapp.shared.resources.harvest_log
+import com.gardeningapp.shared.resources.harvest_save_and_clear
+import com.gardeningapp.shared.resources.harvest_when
+import com.gardeningapp.shared.resources.todo_row_place
 import com.gardeningapp.ui.components.DateField
 import com.gardeningapp.ui.components.LabeledTextField
 import com.gardeningapp.ui.components.ReminderSheetFrame
@@ -32,6 +42,7 @@ import com.gardeningapp.ui.components.relativeDay
 import com.gardeningapp.ui.planting.displayName
 import com.gardeningapp.ui.theme.Spacing
 import kotlinx.datetime.LocalDate
+import org.jetbrains.compose.resources.stringResource
 
 private const val DETAILS_MIN_LINES = 2
 
@@ -49,15 +60,15 @@ fun LogHarvestSheet(
 ) {
     val isClearing = form.willClear(planting, harvests)
     ReminderSheetFrame(
-        title = stringResource(if (form.isEditing) R.string.harvest_edit else R.string.harvest_log),
-        subtitle = stringResource(R.string.todo_row_place, planting.displayName, bedName),
+        title = stringResource(if (form.isEditing) Res.string.harvest_edit else Res.string.harvest_log),
+        subtitle = stringResource(Res.string.todo_row_place, planting.displayName, bedName),
         onDismiss = callbacks.onDismiss,
         message = message,
         modifier = modifier,
         footer = { SaveButton(form.isSaving, isClearing, callbacks.onSave) },
     ) {
         DateField(
-            label = stringResource(R.string.harvest_when),
+            label = stringResource(Res.string.harvest_when),
             date = form.date,
             onDateChange = callbacks.onDateChange,
             modifier = Modifier.fillMaxWidth(),
@@ -68,8 +79,8 @@ fun LogHarvestSheet(
         LabeledTextField(
             value = form.details,
             onValueChange = callbacks.onDetailsChange,
-            label = stringResource(R.string.harvest_details),
-            placeholder = stringResource(R.string.harvest_details_placeholder),
+            label = stringResource(Res.string.harvest_details),
+            placeholder = stringResource(Res.string.harvest_details_placeholder),
             modifier = Modifier.fillMaxWidth(),
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
             lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = DETAILS_MIN_LINES),
@@ -77,7 +88,7 @@ fun LogHarvestSheet(
         if (form.offersClear(planting, harvests)) ClearSwitch(isClearing, callbacks.onClearingChange)
         if (form.isEditing) {
             TextButton(onClick = callbacks.onDeleteClick, modifier = Modifier.outdentTextButton()) {
-                Text(stringResource(R.string.harvest_delete))
+                Text(stringResource(Res.string.harvest_delete))
             }
         }
     }
@@ -89,10 +100,10 @@ fun LogHarvestSheet(
 private fun ClearSwitch(isOn: Boolean, onChange: (Boolean) -> Unit) {
     val requester = remember { BringIntoViewRequester() }
     Column(Modifier.bringIntoViewRequester(requester)) {
-        SwitchRow(label = stringResource(R.string.details_clear), isOn = isOn, onChange = onChange)
+        SwitchRow(label = stringResource(Res.string.details_clear), isOn = isOn, onChange = onChange)
         if (isOn) {
             Text(
-                text = stringResource(R.string.harvest_clear_note),
+                text = stringResource(Res.string.harvest_clear_note),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -119,6 +130,6 @@ private fun SaveButton(isSaving: Boolean, isClearing: Boolean, onClick: () -> Un
         colors = colors,
         modifier = Modifier.fillMaxWidth().padding(top = Spacing.Medium),
     ) {
-        Text(stringResource(if (isClearing) R.string.harvest_save_and_clear else R.string.form_save))
+        Text(stringResource(if (isClearing) Res.string.harvest_save_and_clear else Res.string.form_save))
     }
 }

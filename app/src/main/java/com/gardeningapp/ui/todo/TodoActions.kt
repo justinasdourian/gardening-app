@@ -1,6 +1,5 @@
 package com.gardeningapp.ui.todo
 
-import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -20,14 +19,24 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import com.gardeningapp.R
 import com.gardeningapp.data.ReminderType
+import com.gardeningapp.shared.resources.Res
+import com.gardeningapp.shared.resources.a11y_todo_row_button
+import com.gardeningapp.shared.resources.a11y_todo_see
+import com.gardeningapp.shared.resources.details_edit
+import com.gardeningapp.shared.resources.done
+import com.gardeningapp.shared.resources.reminder_action_planted
+import com.gardeningapp.shared.resources.reminder_delete
+import com.gardeningapp.shared.resources.reminder_start_harvest
+import com.gardeningapp.shared.resources.todo_see_planting
+import com.gardeningapp.shared.resources.tray_cancel_plan
 import com.gardeningapp.ui.components.strokeIcon
 import com.gardeningapp.ui.planting.displayName
 import com.gardeningapp.ui.theme.Spacing
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
 
 private val CheckIcon = strokeIcon("Done", "M5 12.5l4.5 4.5L19 7.5")
 private val EditIcon = strokeIcon("Edit", "M4 20l1-4.5L16 4.5l3.5 3.5L8.5 19 4 20zM14 6.5l3.5 3.5")
@@ -46,8 +55,8 @@ fun SingleActions(entry: TodoEntry, callbacks: TodoCallbacks, modifier: Modifier
         ActionButton(doLabel(reminder.type), name, CheckIcon, onFinish, slot, isPrimary = true)
     }
     val rest: @Composable (Modifier) -> Unit = { slot ->
-        ActionButton(R.string.details_edit, name, EditIcon, { callbacks.onEdit(reminder.id) }, slot)
-        val removeRes = if (isPlan) R.string.tray_cancel_plan else R.string.reminder_delete
+        ActionButton(Res.string.details_edit, name, EditIcon, { callbacks.onEdit(reminder.id) }, slot)
+        val removeRes = if (isPlan) Res.string.tray_cancel_plan else Res.string.reminder_delete
         val onRemove = {
             if (isPlan) callbacks.onCancelPlan(entry.planting.id) else callbacks.onDelete(reminder.id)
         }
@@ -67,12 +76,12 @@ fun SingleActions(entry: TodoEntry, callbacks: TodoCallbacks, modifier: Modifier
             if (!isStacked) finish(slot)
             rest(slot)
         }
-        val see = stringResource(R.string.a11y_todo_see, name)
+        val see = stringResource(Res.string.a11y_todo_see, name)
         TextButton(
             onClick = { callbacks.onSeePlanting(entry.planting.id) },
             modifier = Modifier.fillMaxWidth().semantics { contentDescription = see },
         ) {
-            Text(stringResource(R.string.todo_see_planting), Modifier.weight(1f))
+            Text(stringResource(Res.string.todo_see_planting), Modifier.weight(1f))
             Text("›", style = MaterialTheme.typography.titleLarge)
         }
     }
@@ -80,7 +89,7 @@ fun SingleActions(entry: TodoEntry, callbacks: TodoCallbacks, modifier: Modifier
 
 @Composable
 private fun ActionButton(
-    @StringRes labelRes: Int,
+    labelRes: StringResource,
     name: String,
     icon: ImageVector,
     onClick: () -> Unit,
@@ -88,7 +97,7 @@ private fun ActionButton(
     isPrimary: Boolean = false,
 ) {
     val label = stringResource(labelRes)
-    val description = stringResource(R.string.a11y_todo_row_button, label, name)
+    val description = stringResource(Res.string.a11y_todo_row_button, label, name)
     val described = modifier.semantics { contentDescription = description }
     val content: @Composable () -> Unit = {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -111,9 +120,8 @@ private fun ActionButton(
     }
 }
 
-@StringRes
-private fun doLabel(type: ReminderType): Int = when (type) {
-    ReminderType.Plant -> R.string.reminder_action_planted
-    ReminderType.Harvest -> R.string.reminder_start_harvest
-    else -> R.string.done
+private fun doLabel(type: ReminderType): StringResource = when (type) {
+    ReminderType.Plant -> Res.string.reminder_action_planted
+    ReminderType.Harvest -> Res.string.reminder_start_harvest
+    else -> Res.string.done
 }

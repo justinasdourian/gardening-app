@@ -19,18 +19,20 @@ import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.gardeningapp.R
 import com.gardeningapp.data.SeedPacket
+import com.gardeningapp.shared.resources.Res
+import com.gardeningapp.shared.resources.matching_packets_order
+import com.gardeningapp.shared.resources.matching_packets_title
 import com.gardeningapp.ui.components.CropIcon
 import com.gardeningapp.ui.components.GardenSheetProperties
 import com.gardeningapp.ui.components.SeedAmountIcon
 import com.gardeningapp.ui.components.labelRes
 import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.theme.Spacing
+import org.jetbrains.compose.resources.stringResource
 
 private val CropIconSize = 40.dp
 
@@ -79,12 +81,12 @@ private fun MatchingPackets(
             CropIcon(first.cropName, first.variety, isPlanned = false, size = CropIconSize)
             Column {
                 Text(
-                    text = stringResource(R.string.matching_packets_title, first.variety ?: first.cropName),
+                    text = stringResource(Res.string.matching_packets_title, first.variety ?: first.cropName),
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
                 )
                 Text(
-                    text = stringResource(R.string.matching_packets_order),
+                    text = stringResource(Res.string.matching_packets_order),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

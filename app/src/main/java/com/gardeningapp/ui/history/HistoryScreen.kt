@@ -17,16 +17,22 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.gardeningapp.R
+import com.gardeningapp.shared.resources.Res
+import com.gardeningapp.shared.resources.history_empty_body
+import com.gardeningapp.shared.resources.history_empty_title
+import com.gardeningapp.shared.resources.history_no_match_body
+import com.gardeningapp.shared.resources.history_no_match_title
+import com.gardeningapp.shared.resources.history_search
+import com.gardeningapp.shared.resources.tab_history
 import com.gardeningapp.ui.components.HeirloomMark
 import com.gardeningapp.ui.components.SearchField
 import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.theme.Spacing
+import org.jetbrains.compose.resources.stringResource
 
 private val YearRuleThickness = 2.dp
 private val MessageMargin = 32.dp
@@ -46,11 +52,11 @@ fun HistoryScreen(
                 verticalArrangement = Arrangement.spacedBy(Spacing.Medium),
             ) {
                 Text(
-                    text = stringResource(R.string.tab_history),
+                    text = stringResource(Res.string.tab_history),
                     style = MaterialTheme.typography.headlineLarge,
                     modifier = Modifier.padding(horizontal = Spacing.ExtraSmall),
                 )
-                if (state.hasHistory) SearchField(state.query, onQueryChange, stringResource(R.string.history_search))
+                if (state.hasHistory) SearchField(state.query, onQueryChange, stringResource(Res.string.history_search))
             }
             when {
                 !state.isLoaded -> Unit
@@ -92,8 +98,8 @@ private fun YearHeading(year: Int) {
 @Composable
 private fun ColumnScope.NothingGrown() {
     CenteredMessage(
-        title = stringResource(R.string.history_empty_title),
-        body = stringResource(R.string.history_empty_body),
+        title = stringResource(Res.string.history_empty_title),
+        body = stringResource(Res.string.history_empty_body),
         modifier = Modifier.weight(1f),
     ) {
         HeirloomMark()
@@ -103,8 +109,8 @@ private fun ColumnScope.NothingGrown() {
 @Composable
 private fun NoMatch(query: String) {
     CenteredMessage(
-        title = stringResource(R.string.history_no_match_title, query.trim()),
-        body = stringResource(R.string.history_no_match_body),
+        title = stringResource(Res.string.history_no_match_title, query.trim()),
+        body = stringResource(Res.string.history_no_match_body),
         modifier = Modifier.padding(top = MessageMargin),
     )
 }

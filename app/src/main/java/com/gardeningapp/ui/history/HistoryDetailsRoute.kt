@@ -9,17 +9,20 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.gardeningapp.R
+import com.gardeningapp.shared.resources.Res
+import com.gardeningapp.shared.resources.rename_crop_taken
+import com.gardeningapp.shared.resources.rename_name_title
+import com.gardeningapp.shared.resources.rename_variety_taken
 import com.gardeningapp.ui.components.MessageHost
 import com.gardeningapp.ui.components.RenameDialog
 import com.gardeningapp.ui.harvests.HarvestCallbacks
 import com.gardeningapp.ui.harvests.HarvestOverlay
 import com.gardeningapp.ui.harvests.HarvestSheet
 import com.gardeningapp.ui.notes.NotesEditorRoute
+import org.jetbrains.compose.resources.stringResource
 
 private enum class Renaming { Crop, Variety }
 
@@ -105,12 +108,12 @@ private fun RenameDialogs(
         null -> Unit
 
         Renaming.Crop -> RenameDialog(
-            title = stringResource(R.string.rename_name_title, crop.name),
+            title = stringResource(Res.string.rename_name_title, crop.name),
             packetCount = crop.packets,
             plantingCount = crop.plantings,
             currentName = crop.name,
             takenNames = state.cropNames,
-            takenErrorRes = R.string.rename_crop_taken,
+            takenErrorRes = Res.string.rename_crop_taken,
             onRename = {
                 onClose()
                 onRenameCrop(it)
@@ -121,12 +124,12 @@ private fun RenameDialogs(
         Renaming.Variety -> {
             val variety = state.variety ?: return
             RenameDialog(
-                title = stringResource(R.string.rename_name_title, variety.name),
+                title = stringResource(Res.string.rename_name_title, variety.name),
                 packetCount = variety.packets,
                 plantingCount = variety.plantings,
                 currentName = planting.variety.orEmpty(),
                 takenNames = crop.varieties.map { it.name },
-                takenErrorRes = R.string.rename_variety_taken,
+                takenErrorRes = Res.string.rename_variety_taken,
                 onRename = {
                     onClose()
                     onRenameVariety(it)

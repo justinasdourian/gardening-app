@@ -22,20 +22,27 @@ import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.gardeningapp.R
 import com.gardeningapp.data.CropDetails
 import com.gardeningapp.data.CropVariety
+import com.gardeningapp.shared.resources.Res
+import com.gardeningapp.shared.resources.crop_sheet_hint
+import com.gardeningapp.shared.resources.crop_sheet_plantings
+import com.gardeningapp.shared.resources.crop_sheet_usage_separator
+import com.gardeningapp.shared.resources.crop_sheet_varieties
+import com.gardeningapp.shared.resources.rename_content_description
+import com.gardeningapp.shared.resources.seeds_packet_count
 import com.gardeningapp.ui.components.CropIcon
 import com.gardeningapp.ui.components.GardenSheetProperties
 import com.gardeningapp.ui.components.strokeIcon
+import com.gardeningapp.ui.components.toWholeNumber
 import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.theme.Spacing
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 
 private val CropIconSize = 48.dp
 private val RowHeight = 56.dp
@@ -76,7 +83,7 @@ fun CropSheet(
         ) {
             CropHeader(details, onRename)
             Text(
-                text = stringResource(R.string.crop_sheet_hint),
+                text = stringResource(Res.string.crop_sheet_hint),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -106,7 +113,7 @@ private fun CropHeader(details: CropDetails, onRename: () -> Unit) {
             )
         }
         IconButton(onClick = onRename) {
-            Icon(PencilIcon, contentDescription = stringResource(R.string.rename_content_description, details.name))
+            Icon(PencilIcon, contentDescription = stringResource(Res.string.rename_content_description, details.name))
         }
     }
 }
@@ -119,7 +126,7 @@ private fun Varieties(
 ) {
     Column {
         Text(
-            text = stringResource(R.string.crop_sheet_varieties),
+            text = stringResource(Res.string.crop_sheet_varieties),
             style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.SemiBold,
             modifier = Modifier.padding(bottom = Spacing.ExtraSmall),
@@ -169,10 +176,12 @@ private fun VarietyRow(variety: CropVariety, onClick: () -> Unit) {
 @Composable
 private fun usageText(packets: Int, plantings: Int): String {
     val parts = listOfNotNull(
-        packets.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.seeds_packet_count, it, it) },
-        plantings.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.crop_sheet_plantings, it, it) },
+        packets.takeIf { it > 0 }?.let { pluralStringResource(Res.plurals.seeds_packet_count, it, it.toWholeNumber()) },
+        plantings.takeIf {
+            it > 0
+        }?.let { pluralStringResource(Res.plurals.crop_sheet_plantings, it, it.toWholeNumber()) },
     )
-    return parts.joinToString(stringResource(R.string.crop_sheet_usage_separator))
+    return parts.joinToString(stringResource(Res.string.crop_sheet_usage_separator))
 }
 
 @Preview

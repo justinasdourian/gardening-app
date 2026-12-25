@@ -12,13 +12,15 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
-import com.gardeningapp.R
 import com.gardeningapp.data.CropNames
+import com.gardeningapp.shared.resources.Res
+import com.gardeningapp.shared.resources.seeds_search
+import com.gardeningapp.shared.resources.tab_seeds
 import com.gardeningapp.ui.components.SearchField
 import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.theme.Spacing
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * Every packet on hand, with search above the list. [onOpenPacket] opens a packet's sheet. [onAddPacket] opens the Add packet form with a crop already
@@ -44,12 +46,12 @@ fun SeedsScreen(
                     verticalArrangement = Arrangement.spacedBy(Spacing.Medium),
                 ) {
                     Text(
-                        text = stringResource(R.string.tab_seeds),
+                        text = stringResource(Res.string.tab_seeds),
                         style = MaterialTheme.typography.headlineLarge,
                         modifier = Modifier.padding(horizontal = Spacing.ExtraSmall),
                     )
                     if (state.hasPackets) {
-                        SearchField(state.query, onQueryChange, stringResource(R.string.seeds_search))
+                        SearchField(state.query, onQueryChange, stringResource(Res.string.seeds_search))
                     }
                 }
                 when {

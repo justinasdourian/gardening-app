@@ -15,15 +15,18 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.gardeningapp.R
+import com.gardeningapp.shared.resources.Res
+import com.gardeningapp.shared.resources.seeds_add_by_typing
+import com.gardeningapp.shared.resources.seeds_add_packet
+import com.gardeningapp.shared.resources.seeds_scan
 import com.gardeningapp.ui.components.ScanIcon
 import com.gardeningapp.ui.components.strokeIcon
 import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.theme.Spacing
+import org.jetbrains.compose.resources.stringResource
 
 private val PlusIcon = strokeIcon("Add", "M12 5v14M5 12h14")
 private val ButtonHeight = 52.dp
@@ -49,7 +52,7 @@ internal fun PacketButtons(canScan: Boolean, onScan: () -> Unit, onType: () -> U
         ) {
             Icon(if (canScan) ScanIcon else PlusIcon, contentDescription = null)
             Text(
-                text = stringResource(if (canScan) R.string.seeds_scan else R.string.seeds_add_packet),
+                text = stringResource(if (canScan) Res.string.seeds_scan else Res.string.seeds_add_packet),
                 fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.padding(start = Spacing.Small),
             )
@@ -64,7 +67,7 @@ internal fun PacketButtons(canScan: Boolean, onScan: () -> Unit, onType: () -> U
                 containerColor = MaterialTheme.colorScheme.surface,
                 contentColor = MaterialTheme.colorScheme.primary,
             ) {
-                Icon(PlusIcon, contentDescription = stringResource(R.string.seeds_add_by_typing))
+                Icon(PlusIcon, contentDescription = stringResource(Res.string.seeds_add_by_typing))
             }
         }
     }

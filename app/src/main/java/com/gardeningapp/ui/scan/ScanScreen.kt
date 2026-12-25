@@ -41,7 +41,6 @@ import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.toggleableState
@@ -50,11 +49,26 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.gardeningapp.R
+import com.gardeningapp.shared.resources.Res
+import com.gardeningapp.shared.resources.scan_back_hint
+import com.gardeningapp.shared.resources.scan_back_title
+import com.gardeningapp.shared.resources.scan_close
+import com.gardeningapp.shared.resources.scan_flash
+import com.gardeningapp.shared.resources.scan_front_hint
+import com.gardeningapp.shared.resources.scan_front_title
+import com.gardeningapp.shared.resources.scan_hold_still
+import com.gardeningapp.shared.resources.scan_reading
+import com.gardeningapp.shared.resources.scan_retake_back
+import com.gardeningapp.shared.resources.scan_retake_front
+import com.gardeningapp.shared.resources.scan_step
+import com.gardeningapp.shared.resources.scan_step_description
+import com.gardeningapp.shared.resources.scan_take_photo
 import com.gardeningapp.ui.components.strokeIcon
 import com.gardeningapp.ui.seeds.SeedsToast
 import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.theme.Spacing
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
 
 /** Marks the framing guide for tests, which read its size. */
 internal const val FRAME_TAG = "frame"
@@ -145,11 +159,11 @@ private fun CameraHeader(side: PacketSide, onClose: () -> Unit) {
     val number = side.ordinal + 1
     val count = PacketSide.entries.size
     val isStacked = LocalDensity.current.fontScale >= STACK_FROM_FONT_SCALE
-    val description = stringResource(R.string.scan_step_description, number, count)
+    val description = stringResource(Res.string.scan_step_description, number, count)
     val title: @Composable () -> Unit = {
         Text(
             text = stringResource(
-                if (side == PacketSide.Front) R.string.scan_front_title else R.string.scan_back_title,
+                if (side == PacketSide.Front) Res.string.scan_front_title else Res.string.scan_back_title,
             ),
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.SemiBold,
@@ -157,7 +171,7 @@ private fun CameraHeader(side: PacketSide, onClose: () -> Unit) {
     }
     val progress: @Composable () -> Unit = {
         Text(
-            text = stringResource(R.string.scan_step, number, count),
+            text = stringResource(Res.string.scan_step, number, count),
             style = MaterialTheme.typography.bodyMedium,
             color = GardenTheme.colors.onCameraVariant,
             modifier = Modifier.semantics { contentDescription = description },
@@ -165,7 +179,7 @@ private fun CameraHeader(side: PacketSide, onClose: () -> Unit) {
     }
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = Spacing.Small)) {
         IconButton(onClick = onClose) {
-            Icon(CloseIcon, contentDescription = stringResource(R.string.scan_close))
+            Icon(CloseIcon, contentDescription = stringResource(Res.string.scan_close))
         }
         if (isStacked) {
             Column(modifier = Modifier.padding(vertical = Spacing.Small)) {
@@ -210,9 +224,9 @@ private fun Blink(exposures: Int) {
 @Composable
 private fun Hint(side: PacketSide, isHoldingStill: Boolean, modifier: Modifier = Modifier) {
     val hint = when {
-        isHoldingStill -> R.string.scan_hold_still
-        side == PacketSide.Front -> R.string.scan_front_hint
-        else -> R.string.scan_back_hint
+        isHoldingStill -> Res.string.scan_hold_still
+        side == PacketSide.Front -> Res.string.scan_front_hint
+        else -> Res.string.scan_back_hint
     }
     Text(
         text = stringResource(hint),
@@ -253,7 +267,7 @@ private fun ReadingOverlay() {
     ) {
         LinearProgressIndicator(color = colors.onCamera, trackColor = colors.onCameraVariant.copy(alpha = HINT_SCRIM))
         Text(
-            text = stringResource(R.string.scan_reading),
+            text = stringResource(Res.string.scan_reading),
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.SemiBold,
         )
@@ -277,10 +291,10 @@ private fun CameraControls(
             modifier = Modifier.align(Alignment.CenterStart),
         ) {
             thumbnails.front?.let {
-                Thumbnail(it, stringResource(R.string.scan_retake_front)) { onRetake(PacketSide.Front) }
+                Thumbnail(it, stringResource(Res.string.scan_retake_front)) { onRetake(PacketSide.Front) }
             }
             thumbnails.back?.let {
-                Thumbnail(it, stringResource(R.string.scan_retake_back)) { onRetake(PacketSide.Back) }
+                Thumbnail(it, stringResource(Res.string.scan_retake_back)) { onRetake(PacketSide.Back) }
             }
         }
         Shutter(isShutterEnabled, onShutter, Modifier.align(Alignment.Center))
@@ -293,7 +307,7 @@ private fun CameraControls(
         ) {
             Icon(
                 FlashIcon,
-                contentDescription = stringResource(R.string.scan_flash),
+                contentDescription = stringResource(Res.string.scan_flash),
                 tint = if (isFlashOn) colors.noticeIcon else colors.onCamera,
             )
         }
@@ -303,7 +317,7 @@ private fun CameraControls(
 @Composable
 private fun Shutter(isEnabled: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val colors = GardenTheme.colors
-    val description = stringResource(R.string.scan_take_photo)
+    val description = stringResource(Res.string.scan_take_photo)
     val fill = if (isEnabled) colors.onCamera else colors.onCameraVariant
     Box(
         modifier = modifier

@@ -92,7 +92,7 @@ One name per concept, used the same way from the database to the UI. A new conce
 - State is hoisted. Only the `Route` collects view model state. Everything below takes plain state and `onX` callbacks, so it can be previewed and tested in isolation.
 - Every public composable that emits UI takes `modifier: Modifier = Modifier` as its first optional parameter and applies it to its root.
 - Styling comes from the theme: `MaterialTheme.colorScheme`, `MaterialTheme.typography`, the app's extra colors (such as soil and bed frame), and `Spacing`. Outside `ui/theme`, there are no hex colors or `.sp` values. A one-off component dimension is a named private constant, not an inline number.
-- User-facing text lives in `res/values/strings.xml`, with `<plurals>` for counts. View models expose `@StringRes` ids or small sealed types for messages, never exception text.
+- User-facing text lives in `shared/src/commonMain/composeResources/values/strings.xml`, with `<plurals>` for counts. Placeholders are numbered (`%1$s`). View models expose `StringResource` ids or small sealed types for messages, never exception text.
 - Every screen and component has a `@Preview` with realistic data.
 - View models expose one `StateFlow<…UiState>` and public action functions. There are no test-only or `internal` copies of actions.
 

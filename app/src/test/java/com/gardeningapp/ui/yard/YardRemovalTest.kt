@@ -2,7 +2,6 @@ package com.gardeningapp.ui.yard
 
 import androidx.lifecycle.ViewModelStore
 import com.gardeningapp.MainDispatcherRule
-import com.gardeningapp.R
 import com.gardeningapp.clearAndAwait
 import com.gardeningapp.data.AnimationSettings
 import com.gardeningapp.data.BedPlacement
@@ -14,6 +13,8 @@ import com.gardeningapp.data.YardCell
 import com.gardeningapp.data.minusDays
 import com.gardeningapp.data.plantFoot
 import com.gardeningapp.data.plusDays
+import com.gardeningapp.shared.resources.Res
+import com.gardeningapp.shared.resources.message_bed_removed
 import com.gardeningapp.ui.components.Message
 import java.time.ZoneOffset
 import kotlin.test.assertEquals
@@ -101,7 +102,7 @@ class YardRemovalTest : DatabaseTestBase() {
         val state = awaitState { it.beds.isEmpty() && it.message != null }
         assertEquals(YardMode.Garden, state.mode)
         assertEquals(Overlay.None, state.overlay)
-        assertEquals(Message(R.string.message_bed_removed, listOf("Bed 1")), state.message)
+        assertEquals(Message(Res.string.message_bed_removed, listOf("Bed 1")), state.message)
     }
 
     @Test
@@ -114,7 +115,7 @@ class YardRemovalTest : DatabaseTestBase() {
         viewModel.confirmRemoving()
 
         val state = awaitState { it.beds.isEmpty() && it.message != null }
-        assertEquals(Message(R.string.message_bed_removed, listOf("Bed 1")), state.message)
+        assertEquals(Message(Res.string.message_bed_removed, listOf("Bed 1")), state.message)
     }
 
     @Test

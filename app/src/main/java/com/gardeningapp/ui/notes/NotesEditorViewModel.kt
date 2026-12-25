@@ -6,9 +6,10 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.gardeningapp.GardenApplication
-import com.gardeningapp.R
 import com.gardeningapp.data.GardenRepository
 import com.gardeningapp.data.limitNotes
+import com.gardeningapp.shared.resources.Res
+import com.gardeningapp.shared.resources.error_notes_save_failed
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -84,7 +85,7 @@ class NotesEditorViewModel(private val repository: GardenRepository, private val
     }
 
     private fun failSave() {
-        state.update { it.copy(errorRes = R.string.error_notes_save_failed) }
+        state.update { it.copy(errorRes = Res.string.error_notes_save_failed) }
     }
 
     companion object {

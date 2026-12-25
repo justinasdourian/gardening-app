@@ -1,6 +1,5 @@
 package com.gardeningapp.ui.reminders
 
-import com.gardeningapp.R
 import com.gardeningapp.data.BedArea
 import com.gardeningapp.data.Planting
 import com.gardeningapp.data.Reminder
@@ -10,6 +9,11 @@ import com.gardeningapp.data.Sowing
 import com.gardeningapp.data.minusDays
 import com.gardeningapp.data.plusDays
 import com.gardeningapp.data.plusMonths
+import com.gardeningapp.shared.resources.Res
+import com.gardeningapp.shared.resources.date_tomorrow
+import com.gardeningapp.shared.resources.reminder_chip_next_saturday
+import com.gardeningapp.shared.resources.reminder_chip_next_week
+import com.gardeningapp.shared.resources.reminder_chip_saturday
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
@@ -54,7 +58,7 @@ class EditReminderFormTest {
         assertFalse(form.canSave)
         assertFalse(form.isCounted)
         assertEquals(
-            listOf(R.string.date_tomorrow, R.string.reminder_chip_saturday, R.string.reminder_chip_next_week),
+            listOf(Res.string.date_tomorrow, Res.string.reminder_chip_saturday, Res.string.reminder_chip_next_week),
             form.choices.map { it.labelRes },
         )
         assertTrue(form.withDue(today.plusDays(1)).canSave)
@@ -67,7 +71,7 @@ class EditReminderFormTest {
         val choices = dayChoices(friday)
 
         assertEquals(LocalDate(2026, 7, 18), choices[1].date)
-        assertEquals(R.string.reminder_chip_next_saturday, choices[1].labelRes)
+        assertEquals(Res.string.reminder_chip_next_saturday, choices[1].labelRes)
     }
 
     @Test

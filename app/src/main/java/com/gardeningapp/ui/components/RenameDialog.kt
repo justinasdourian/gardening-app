@@ -1,6 +1,5 @@
 package com.gardeningapp.ui.components
 
-import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -14,15 +13,24 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.tooling.preview.Preview
-import com.gardeningapp.R
 import com.gardeningapp.data.CropNames
+import com.gardeningapp.shared.resources.Res
+import com.gardeningapp.shared.resources.cancel
+import com.gardeningapp.shared.resources.crop_sheet_plantings
+import com.gardeningapp.shared.resources.rename_and
+import com.gardeningapp.shared.resources.rename_confirm
+import com.gardeningapp.shared.resources.rename_crop_taken
+import com.gardeningapp.shared.resources.rename_name_body
+import com.gardeningapp.shared.resources.rename_new_name
+import com.gardeningapp.shared.resources.seeds_packet_count
 import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.theme.Spacing
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * Asks for a new name for a crop or variety that [packetCount] packets and [plantingCount] plantings use.
@@ -37,7 +45,7 @@ fun RenameDialog(
     plantingCount: Int,
     currentName: String,
     takenNames: List<String>,
-    @StringRes takenErrorRes: Int,
+    takenErrorRes: StringResource,
     onRename: (name: String) -> Unit,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
@@ -57,7 +65,7 @@ fun RenameDialog(
                 LabeledTextField(
                     value = name,
                     onValueChange = { name = it },
-                    label = stringResource(R.string.rename_new_name),
+                    label = stringResource(Res.string.rename_new_name),
                     keyboardOptions = KeyboardOptions(
                         capitalization = KeyboardCapitalization.Words,
                         imeAction = ImeAction.Done,
@@ -70,10 +78,10 @@ fun RenameDialog(
         },
         confirmButton = {
             TextButton(onClick = { onRename(CropNames.clean(name)) }, enabled = canRename) {
-                Text(stringResource(R.string.rename_confirm))
+                Text(stringResource(Res.string.rename_confirm))
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.cancel)) } },
     )
 }
 
@@ -87,7 +95,7 @@ private fun RenameDialogPreview() {
             plantingCount = 3,
             currentName = "Pepper",
             takenNames = listOf("Tomato"),
-            takenErrorRes = R.string.rename_crop_taken,
+            takenErrorRes = Res.string.rename_crop_taken,
             onRename = {},
             onDismiss = {},
         )
@@ -98,8 +106,10 @@ private fun RenameDialogPreview() {
 @Composable
 private fun renameBody(packets: Int, plantings: Int): String {
     val parts = listOfNotNull(
-        packets.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.seeds_packet_count, it, it) },
-        plantings.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.crop_sheet_plantings, it, it) },
+        packets.takeIf { it > 0 }?.let { pluralStringResource(Res.plurals.seeds_packet_count, it, it.toWholeNumber()) },
+        plantings.takeIf {
+            it > 0
+        }?.let { pluralStringResource(Res.plurals.crop_sheet_plantings, it, it.toWholeNumber()) },
     )
-    return stringResource(R.string.rename_name_body, parts.joinToString(stringResource(R.string.rename_and)))
+    return stringResource(Res.string.rename_name_body, parts.joinToString(stringResource(Res.string.rename_and)))
 }

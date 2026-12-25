@@ -15,10 +15,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
-import com.gardeningapp.R
+import com.gardeningapp.shared.resources.Res
+import com.gardeningapp.shared.resources.reminder_days_after_planting
+import com.gardeningapp.shared.resources.reminder_days_after_sowing
+import com.gardeningapp.shared.resources.undo
 import kotlinx.datetime.LocalDate
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * Shows [message] in a snackbar, then reports it through [onDismiss]. Pass the message to one host at a time: the one
@@ -34,7 +37,7 @@ fun MessageHost(
 ) {
     val hostState = remember { SnackbarHostState() }
     val text = message?.let { messageText(it, today) }
-    val undoLabel = stringResource(R.string.undo)
+    val undoLabel = stringResource(Res.string.undo)
     val currentDismiss by rememberUpdatedState(onDismiss)
     val currentUndo by rememberUpdatedState(onUndo)
     var showing by remember { mutableStateOf<Message?>(null) }
@@ -61,10 +64,10 @@ fun MessageHost(
 @Composable
 private fun messageText(message: Message, today: LocalDate): String {
     val args = message.args.map { formatArg(it, today) }
-    return if (message.pluralsRes != 0) {
+    return if (message.pluralsRes != null) {
         pluralStringResource(message.pluralsRes, message.quantity, *args.toTypedArray())
     } else {
-        stringResource(message.textRes, *args.toTypedArray())
+        stringResource(requireNotNull(message.textRes) { "A message has text or plurals" }, *args.toTypedArray())
     }
 }
 
@@ -75,7 +78,7 @@ private fun formatArg(arg: Any, today: LocalDate): Any = when (arg) {
     is MessageArg.Text -> stringResource(arg.textRes)
 
     is MessageArg.DaysAfterPlanting -> pluralStringResource(
-        if (arg.isSown) R.plurals.reminder_days_after_sowing else R.plurals.reminder_days_after_planting,
+        if (arg.isSown) Res.plurals.reminder_days_after_sowing else Res.plurals.reminder_days_after_planting,
         arg.days,
         arg.days,
     )

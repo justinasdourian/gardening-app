@@ -1,9 +1,10 @@
 package com.gardeningapp.ui.yard
 
-import com.gardeningapp.R
 import com.gardeningapp.data.Bed
 import com.gardeningapp.data.BedNotEmptyException
 import com.gardeningapp.data.GardenRepository
+import com.gardeningapp.shared.resources.Res
+import com.gardeningapp.shared.resources.message_bed_removed
 import com.gardeningapp.ui.components.Message
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -59,7 +60,7 @@ class BedRemover(
                 repository.removeBed(bed.id, today())
                 overlay.value = Overlay.None
                 mode.value = YardMode.Garden
-                message.value = Message(R.string.message_bed_removed, listOf(bed.name))
+                message.value = Message(Res.string.message_bed_removed, listOf(bed.name))
             } catch (e: BedNotEmptyException) {
                 // A crop was planned in between, so the answer to "is it empty?" changed.
                 overlay.value = Overlay.RemoveBlocked(bed.id)

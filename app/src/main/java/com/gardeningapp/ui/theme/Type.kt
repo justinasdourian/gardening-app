@@ -1,50 +1,61 @@
 package com.gardeningapp.ui.theme
 
 import androidx.compose.material3.Typography
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
-import com.gardeningapp.R
-
-private val Gabarito = FontFamily(
-    Font(R.font.gabarito_regular, FontWeight.Normal),
-    Font(R.font.gabarito_medium, FontWeight.Medium),
-    Font(R.font.gabarito_semibold, FontWeight.SemiBold),
-    Font(R.font.gabarito_bold, FontWeight.Bold),
-)
+import com.gardeningapp.shared.resources.Res
+import com.gardeningapp.shared.resources.gabarito_bold
+import com.gardeningapp.shared.resources.gabarito_medium
+import com.gardeningapp.shared.resources.gabarito_regular
+import com.gardeningapp.shared.resources.gabarito_semibold
+import org.jetbrains.compose.resources.Font
 
 private val Material = Typography()
 
 /** Gabarito in every Material slot, with the design system's roles in the slots that carry them. */
-internal val GardenTypography = Typography(
-    displayLarge = Material.displayLarge.inGabarito(),
-    displayMedium = Material.displayMedium.inGabarito(),
-    displaySmall = Material.displaySmall.inGabarito(),
+@Composable
+internal fun gardenTypography(): Typography {
+    // Shared fonts load only in a composable.
+    val gabarito = FontFamily(
+        Font(Res.font.gabarito_regular, FontWeight.Normal),
+        Font(Res.font.gabarito_medium, FontWeight.Medium),
+        Font(Res.font.gabarito_semibold, FontWeight.SemiBold),
+        Font(Res.font.gabarito_bold, FontWeight.Bold),
+    )
+    return remember(gabarito) { typography(gabarito) }
+}
+
+private fun typography(gabarito: FontFamily) = Typography(
+    displayLarge = Material.displayLarge.with(gabarito),
+    displayMedium = Material.displayMedium.with(gabarito),
+    displaySmall = Material.displaySmall.with(gabarito),
     // Screen title.
-    headlineLarge = Material.headlineLarge.inGabarito().copy(fontSize = 32.sp, fontWeight = FontWeight.Bold),
-    headlineMedium = Material.headlineMedium.inGabarito(),
+    headlineLarge = Material.headlineLarge.with(gabarito).copy(fontSize = 32.sp, fontWeight = FontWeight.Bold),
+    headlineMedium = Material.headlineMedium.with(gabarito),
     // Crop name.
-    headlineSmall = Material.headlineSmall.inGabarito().copy(fontSize = 26.sp, fontWeight = FontWeight.Bold),
-    titleLarge = Material.titleLarge.inGabarito(),
+    headlineSmall = Material.headlineSmall.with(gabarito).copy(fontSize = 26.sp, fontWeight = FontWeight.Bold),
+    titleLarge = Material.titleLarge.with(gabarito),
     // Variety.
-    titleMedium = Material.titleMedium.inGabarito().copy(fontSize = 17.sp, fontWeight = FontWeight.Medium),
-    titleSmall = Material.titleSmall.inGabarito(),
+    titleMedium = Material.titleMedium.with(gabarito).copy(fontSize = 17.sp, fontWeight = FontWeight.Medium),
+    titleSmall = Material.titleSmall.with(gabarito),
     // Body.
-    bodyLarge = Material.bodyLarge.inGabarito().copy(fontSize = 16.sp, fontWeight = FontWeight.Normal),
+    bodyLarge = Material.bodyLarge.with(gabarito).copy(fontSize = 16.sp, fontWeight = FontWeight.Normal),
     // Detail.
-    bodyMedium = Material.bodyMedium.inGabarito().copy(fontSize = 14.sp, fontWeight = FontWeight.Normal),
-    bodySmall = Material.bodySmall.inGabarito(),
+    bodyMedium = Material.bodyMedium.with(gabarito).copy(fontSize = 14.sp, fontWeight = FontWeight.Normal),
+    bodySmall = Material.bodySmall.with(gabarito),
     // Button.
-    labelLarge = Material.labelLarge.inGabarito().copy(fontSize = 16.sp, fontWeight = FontWeight.SemiBold),
+    labelLarge = Material.labelLarge.with(gabarito).copy(fontSize = 16.sp, fontWeight = FontWeight.SemiBold),
     // Field label.
-    labelMedium = Material.labelMedium.inGabarito().copy(
+    labelMedium = Material.labelMedium.with(gabarito).copy(
         fontSize = 14.sp,
         lineHeight = 20.sp,
         fontWeight = FontWeight.SemiBold,
     ),
-    labelSmall = Material.labelSmall.inGabarito(),
+    labelSmall = Material.labelSmall.with(gabarito),
 )
 
-private fun TextStyle.inGabarito() = copy(fontFamily = Gabarito, letterSpacing = 0.sp)
+private fun TextStyle.with(gabarito: FontFamily) = copy(fontFamily = gabarito, letterSpacing = 0.sp)

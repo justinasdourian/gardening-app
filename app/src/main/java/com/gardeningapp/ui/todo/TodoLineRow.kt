@@ -17,7 +17,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLocale
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.collapse
 import androidx.compose.ui.semantics.expand
@@ -25,13 +24,16 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.gardeningapp.R
+import com.gardeningapp.shared.resources.Res
+import com.gardeningapp.shared.resources.a11y_todo_group_hide
+import com.gardeningapp.shared.resources.a11y_todo_group_show
 import com.gardeningapp.ui.components.CropIcon
 import com.gardeningapp.ui.components.toShortDate
 import com.gardeningapp.ui.components.toShortName
 import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.theme.Spacing
 import kotlinx.datetime.LocalDate
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * From this font scale up, the date goes above the text, the crop's drawing gives way, and the main action takes its
@@ -87,7 +89,7 @@ fun TodoLineRow(
 private fun Head(line: TodoLine, isOpen: Boolean?, today: LocalDate, showDate: Boolean, onClick: () -> Unit) {
     val isStacked = LocalDensity.current.fontScale >= STACKED_FONT_SCALE
     val clickLabel = if (line.isGroup) {
-        stringResource(if (isOpen == true) R.string.a11y_todo_group_hide else R.string.a11y_todo_group_show)
+        stringResource(if (isOpen == true) Res.string.a11y_todo_group_hide else Res.string.a11y_todo_group_show)
     } else {
         null
     }

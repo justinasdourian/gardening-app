@@ -13,19 +13,23 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
-import com.gardeningapp.R
 import com.gardeningapp.data.HistoryEntry
 import com.gardeningapp.data.PacketDetails
 import com.gardeningapp.data.Sowing
+import com.gardeningapp.shared.resources.Res
+import com.gardeningapp.shared.resources.history_growing
+import com.gardeningapp.shared.resources.packet_sheet_planted
+import com.gardeningapp.shared.resources.packet_sheet_planted_from
+import com.gardeningapp.shared.resources.packet_sheet_sown
 import com.gardeningapp.ui.components.Tag
 import com.gardeningapp.ui.components.TagKind
 import com.gardeningapp.ui.components.strokeIcon
 import com.gardeningapp.ui.components.toDisplayString
 import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.theme.Spacing
+import org.jetbrains.compose.resources.stringResource
 
 private val ChevronIcon = strokeIcon("Open", "M9 6l6 6-6 6")
 
@@ -42,7 +46,7 @@ internal fun PlantedFrom(
     if (details.plantedFrom.isEmpty()) return
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(Spacing.Small)) {
         Text(
-            text = stringResource(R.string.packet_sheet_planted_from),
+            text = stringResource(Res.string.packet_sheet_planted_from),
             style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.SemiBold,
         )
@@ -68,14 +72,20 @@ private fun PlantedFromRow(entry: HistoryEntry, onClick: (() -> Unit)?, modifier
             Text(text = entry.bedName, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
             Text(
                 text = stringResource(
-                    if (planting.sowing == Sowing.Sown) R.string.packet_sheet_sown else R.string.packet_sheet_planted,
+                    if (planting.sowing ==
+                        Sowing.Sown
+                    ) {
+                        Res.string.packet_sheet_sown
+                    } else {
+                        Res.string.packet_sheet_planted
+                    },
                     planting.plantedDate.toDisplayString(),
                 ),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        if (planting.isActive) Tag(stringResource(R.string.history_growing), TagKind.Growing)
+        if (planting.isActive) Tag(stringResource(Res.string.history_growing), TagKind.Growing)
         if (onClick != null) {
             Icon(ChevronIcon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }

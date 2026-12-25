@@ -25,7 +25,7 @@ private val GardenShapes = Shapes(
 fun GardenTheme(content: @Composable () -> Unit) {
     MaterialTheme(
         colorScheme = GardenColorScheme,
-        typography = GardenTypography,
+        typography = gardenTypography(),
         shapes = GardenShapes,
         content = content,
     )

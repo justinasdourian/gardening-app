@@ -1,7 +1,7 @@
 package com.gardeningapp.ui.notes
 
-import androidx.annotation.StringRes
 import com.gardeningapp.data.notesLength
+import org.jetbrains.compose.resources.StringResource
 
 data class NotesEditorUiState(
     val isLoaded: Boolean = false,
@@ -11,7 +11,7 @@ data class NotesEditorUiState(
     /** The notes as last saved, so leaving only writes when something changed. */
     val savedNotes: String = "",
     val draft: String = "",
-    @StringRes val errorRes: Int? = null,
+    val errorRes: StringResource? = null,
     /** The editor has nothing left to do, so whoever shows it should close it. */
     val isFinished: Boolean = false,
 ) {

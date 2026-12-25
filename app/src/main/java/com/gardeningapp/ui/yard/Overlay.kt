@@ -1,12 +1,11 @@
 package com.gardeningapp.ui.yard
-
-import androidx.annotation.StringRes
+import org.jetbrains.compose.resources.StringResource
 
 /** What sits on top of the map. Only one at a time, so sheets and selection can't disagree. */
 sealed interface Overlay {
     data object None : Overlay
 
-    data class RenameBed(val bedId: Long, val name: String, @StringRes val errorRes: Int? = null) : Overlay
+    data class RenameBed(val bedId: Long, val name: String, val errorRes: StringResource? = null) : Overlay
 
     /** Asks to remove an empty bed. [hasHistory] decides whether the bed is archived or deleted. */
     data class RemoveBed(val bedId: Long, val hasHistory: Boolean) : Overlay

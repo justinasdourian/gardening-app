@@ -25,10 +25,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import com.gardeningapp.ui.theme.GardenTheme
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * The app shell: the selected tab's screen over the tab bar. A tab that is switched away from keeps its saved

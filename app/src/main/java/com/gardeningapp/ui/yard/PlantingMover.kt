@@ -1,11 +1,13 @@
 package com.gardeningapp.ui.yard
 
-import androidx.annotation.StringRes
-import com.gardeningapp.R
 import com.gardeningapp.data.AreaOverlapException
 import com.gardeningapp.data.BedArea
 import com.gardeningapp.data.GardenRepository
 import com.gardeningapp.data.Planting
+import com.gardeningapp.shared.resources.Res
+import com.gardeningapp.shared.resources.error_move_failed
+import com.gardeningapp.shared.resources.error_resize_failed
+import com.gardeningapp.shared.resources.message_areas_overlap
 import com.gardeningapp.ui.components.Message
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -14,6 +16,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
+import org.jetbrains.compose.resources.StringResource
 
 /** How long a saved area is held on screen while the plantings list catches up with it. */
 private const val SETTLE_MILLIS = 500L
@@ -37,13 +40,13 @@ class PlantingMover(
 
     fun resize(plantingId: Long, area: BedArea) {
         val bedId = plantingAt(plantingId)?.bedId ?: return
-        save(plantingId, PlantingSpot(bedId, area), R.string.error_resize_failed)
+        save(plantingId, PlantingSpot(bedId, area), Res.string.error_resize_failed)
     }
 
     fun move(plantingId: Long, bedId: Long, area: BedArea) =
-        save(plantingId, PlantingSpot(bedId, area), R.string.error_move_failed)
+        save(plantingId, PlantingSpot(bedId, area), Res.string.error_move_failed)
 
-    private fun save(plantingId: Long, spot: PlantingSpot, @StringRes failedRes: Int) {
+    private fun save(plantingId: Long, spot: PlantingSpot, failedRes: StringResource) {
         val planting = plantingAt(plantingId) ?: return
         pending.update { it + (plantingId to spot) }
         scope.launch {
@@ -55,7 +58,7 @@ class PlantingMover(
                     }
                 }
             } catch (e: AreaOverlapException) {
-                message.value = Message(R.string.message_areas_overlap)
+                message.value = Message(Res.string.message_areas_overlap)
             } catch (e: IllegalArgumentException) {
                 message.value = Message(failedRes, listOf(planting.cropName))
             } catch (e: IllegalStateException) {

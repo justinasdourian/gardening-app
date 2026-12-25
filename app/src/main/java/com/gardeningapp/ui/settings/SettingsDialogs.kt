@@ -6,8 +6,16 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
-import com.gardeningapp.R
+import com.gardeningapp.shared.resources.Res
+import com.gardeningapp.shared.resources.reminder_delete
+import com.gardeningapp.shared.resources.reminder_delete_keep
+import com.gardeningapp.shared.resources.settings_delete_custom_body
+import com.gardeningapp.shared.resources.settings_delete_custom_title
+import com.gardeningapp.shared.resources.settings_reset_body
+import com.gardeningapp.shared.resources.settings_reset_confirm
+import com.gardeningapp.shared.resources.settings_reset_keep
+import com.gardeningapp.shared.resources.settings_reset_title
+import org.jetbrains.compose.resources.stringResource
 
 /** Asks before resetting the usual reminders or deleting one from her list. */
 @Composable
@@ -16,20 +24,20 @@ internal fun SettingsDialogs(dialog: SettingsDialog, callbacks: SettingsCallback
         SettingsDialog.None -> Unit
 
         SettingsDialog.Reset -> Confirm(
-            title = stringResource(R.string.settings_reset_title),
-            body = stringResource(R.string.settings_reset_body),
-            keep = stringResource(R.string.settings_reset_keep),
-            confirm = stringResource(R.string.settings_reset_confirm),
+            title = stringResource(Res.string.settings_reset_title),
+            body = stringResource(Res.string.settings_reset_body),
+            keep = stringResource(Res.string.settings_reset_keep),
+            confirm = stringResource(Res.string.settings_reset_confirm),
             onKeep = callbacks.onDismissDialog,
             onConfirm = callbacks.onConfirmReset,
             modifier = modifier,
         )
 
         is SettingsDialog.DeleteCustom -> Confirm(
-            title = stringResource(R.string.settings_delete_custom_title, dialog.title),
-            body = stringResource(R.string.settings_delete_custom_body),
-            keep = stringResource(R.string.reminder_delete_keep),
-            confirm = stringResource(R.string.reminder_delete),
+            title = stringResource(Res.string.settings_delete_custom_title, dialog.title),
+            body = stringResource(Res.string.settings_delete_custom_body),
+            keep = stringResource(Res.string.reminder_delete_keep),
+            confirm = stringResource(Res.string.reminder_delete),
             onKeep = callbacks.onDismissDialog,
             onConfirm = callbacks.onConfirmDelete,
             modifier = modifier,

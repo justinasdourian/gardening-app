@@ -19,13 +19,18 @@ import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.gardeningapp.R
 import com.gardeningapp.data.SeedAmount
 import com.gardeningapp.data.SeedPacket
+import com.gardeningapp.shared.resources.Res
+import com.gardeningapp.shared.resources.amount_left_skip
+import com.gardeningapp.shared.resources.amount_left_title
+import com.gardeningapp.shared.resources.amount_left_was_before
+import com.gardeningapp.shared.resources.form_packet_title
+import com.gardeningapp.shared.resources.form_save
+import com.gardeningapp.shared.resources.seeds_no_variety
 import com.gardeningapp.ui.components.CropIcon
 import com.gardeningapp.ui.components.GardenSheetProperties
 import com.gardeningapp.ui.components.SeedAmountPicker
@@ -35,6 +40,7 @@ import com.gardeningapp.ui.seeds.estimateLine
 import com.gardeningapp.ui.seeds.packetYearText
 import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.theme.Spacing
+import org.jetbrains.compose.resources.stringResource
 
 /** The icon's tinted tile is 48 dp; [CropIcon] sizes the drawing, and its tile is this much larger. */
 private val TileSize = 48.dp
@@ -71,13 +77,13 @@ fun AmountLeftSheet(
                 .padding(bottom = Spacing.ExtraLarge),
             verticalArrangement = Arrangement.spacedBy(Spacing.Large),
         ) {
-            Text(text = stringResource(R.string.amount_left_title), style = MaterialTheme.typography.headlineSmall)
+            Text(text = stringResource(Res.string.amount_left_title), style = MaterialTheme.typography.headlineSmall)
             PacketSummary(packet)
             SeedAmountPicker(selected = selected, onSelect = onSelect)
             Text(
                 text = if (packet.seedCount == null && selected != SeedAmount.Empty) {
                     // A count can't be added from here, so say what the packet was instead.
-                    stringResource(R.string.amount_left_was_before, stringResource(packet.amount.labelRes))
+                    stringResource(Res.string.amount_left_was_before, stringResource(packet.amount.labelRes))
                 } else {
                     estimateLine(packet.copy(amount = selected))
                 },
@@ -89,8 +95,8 @@ fun AmountLeftSheet(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                TextButton(onClick = onSkip) { Text(stringResource(R.string.amount_left_skip)) }
-                Button(onClick = onSave) { Text(stringResource(R.string.form_save)) }
+                TextButton(onClick = onSkip) { Text(stringResource(Res.string.amount_left_skip)) }
+                Button(onClick = onSave) { Text(stringResource(Res.string.form_save)) }
             }
         }
     }
@@ -110,8 +116,8 @@ private fun PacketSummary(packet: SeedPacket) {
         Column {
             Text(
                 text = stringResource(
-                    R.string.form_packet_title,
-                    packet.variety ?: stringResource(R.string.seeds_no_variety),
+                    Res.string.form_packet_title,
+                    packet.variety ?: stringResource(Res.string.seeds_no_variety),
                     packet.cropName,
                 ),
                 style = MaterialTheme.typography.titleMedium,

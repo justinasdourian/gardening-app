@@ -22,17 +22,26 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.gardeningapp.R
+import com.gardeningapp.shared.resources.Res
+import com.gardeningapp.shared.resources.packet_form_scan_again
+import com.gardeningapp.shared.resources.packet_form_scan_filled
+import com.gardeningapp.shared.resources.packet_form_scan_list_more
+import com.gardeningapp.shared.resources.packet_form_scan_list_two
+import com.gardeningapp.shared.resources.packet_form_scan_no_crop
+import com.gardeningapp.shared.resources.packet_form_scan_retake
+import com.gardeningapp.shared.resources.packet_form_scan_unread
+import com.gardeningapp.shared.resources.scan_retake_back
+import com.gardeningapp.shared.resources.scan_retake_front
 import com.gardeningapp.ui.components.strokeIcon
 import com.gardeningapp.ui.scan.PacketSide
 import com.gardeningapp.ui.scan.ScanThumbnails
 import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.theme.Spacing
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 
 internal val InfoIcon = strokeIcon("Info", "M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 1 0 0-17zM12 11v5M12 8v.01")
 private val PhotoWidth = 44.dp
@@ -54,10 +63,10 @@ fun ScanSummary(
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(Spacing.Medium)) {
         PhotoStrip(thumbnails, onRetake, onScanAgain)
         val warnings = buildList {
-            if (report.isCropMissing) add(stringResource(R.string.packet_form_scan_no_crop))
+            if (report.isCropMissing) add(stringResource(Res.string.packet_form_scan_no_crop))
             if (report.unread.isNotEmpty()) {
                 val names = joined(report.unread.map { stringResource(it.labelRes) })
-                add(pluralStringResource(R.plurals.packet_form_scan_unread, report.unread.size, names))
+                add(pluralStringResource(Res.plurals.packet_form_scan_unread, report.unread.size, names))
             }
         }
         if (warnings.isNotEmpty()) Notice(warnings)
@@ -68,9 +77,9 @@ fun ScanSummary(
 @Composable
 private fun joined(names: List<String>): String {
     var text = names.last()
-    if (names.size > 1) text = stringResource(R.string.packet_form_scan_list_two, names[names.size - 2], text)
+    if (names.size > 1) text = stringResource(Res.string.packet_form_scan_list_two, names[names.size - 2], text)
     for (name in names.dropLast(2).asReversed()) {
-        text = stringResource(R.string.packet_form_scan_list_more, name, text)
+        text = stringResource(Res.string.packet_form_scan_list_more, name, text)
     }
     return text
 }
@@ -80,18 +89,18 @@ private fun PhotoStrip(thumbnails: ScanThumbnails, onRetake: (PacketSide) -> Uni
     val photos: @Composable () -> Unit = {
         Row(horizontalArrangement = Arrangement.spacedBy(Spacing.Small)) {
             thumbnails.front?.let {
-                Photo(it, stringResource(R.string.scan_retake_front)) { onRetake(PacketSide.Front) }
+                Photo(it, stringResource(Res.string.scan_retake_front)) { onRetake(PacketSide.Front) }
             }
             thumbnails.back?.let {
-                Photo(it, stringResource(R.string.scan_retake_back)) { onRetake(PacketSide.Back) }
+                Photo(it, stringResource(Res.string.scan_retake_back)) { onRetake(PacketSide.Back) }
             }
         }
     }
     val note: @Composable (Modifier) -> Unit = { modifier ->
         Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(Spacing.ExtraSmall)) {
-            Text(stringResource(R.string.packet_form_scan_filled), style = MaterialTheme.typography.bodyMedium)
+            Text(stringResource(Res.string.packet_form_scan_filled), style = MaterialTheme.typography.bodyMedium)
             Text(
-                text = stringResource(R.string.packet_form_scan_retake),
+                text = stringResource(Res.string.packet_form_scan_retake),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -99,7 +108,7 @@ private fun PhotoStrip(thumbnails: ScanThumbnails, onRetake: (PacketSide) -> Uni
     }
     val again: @Composable () -> Unit = {
         TextButton(onClick = onScanAgain) {
-            Text(stringResource(R.string.packet_form_scan_again), fontWeight = FontWeight.SemiBold)
+            Text(stringResource(Res.string.packet_form_scan_again), fontWeight = FontWeight.SemiBold)
         }
     }
     Surface(shape = MaterialTheme.shapes.large, color = GardenTheme.colors.quietPanel) {

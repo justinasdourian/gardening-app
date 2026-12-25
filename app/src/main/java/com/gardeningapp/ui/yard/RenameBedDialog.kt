@@ -1,6 +1,5 @@
 package com.gardeningapp.ui.yard
 
-import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardOptions
@@ -9,20 +8,26 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.tooling.preview.Preview
-import com.gardeningapp.R
+import com.gardeningapp.shared.resources.Res
+import com.gardeningapp.shared.resources.add_bed_name
+import com.gardeningapp.shared.resources.cancel
+import com.gardeningapp.shared.resources.rename_body
+import com.gardeningapp.shared.resources.rename_save
+import com.gardeningapp.shared.resources.rename_title
 import com.gardeningapp.ui.components.LabeledTextField
 import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.theme.Spacing
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
 
 /** Asks for a new name for a bed. */
 @Composable
 fun RenameBedDialog(
     name: String,
-    @StringRes errorRes: Int?,
+    errorRes: StringResource?,
     onNameChange: (String) -> Unit,
     onConfirm: () -> Unit,
     onCancel: () -> Unit,
@@ -31,14 +36,14 @@ fun RenameBedDialog(
     AlertDialog(
         onDismissRequest = onCancel,
         modifier = modifier,
-        title = { Text(stringResource(R.string.rename_title)) },
+        title = { Text(stringResource(Res.string.rename_title)) },
         text = {
             Column(verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(Spacing.Medium)) {
-                Text(stringResource(R.string.rename_body))
+                Text(stringResource(Res.string.rename_body))
                 LabeledTextField(
                     value = name,
                     onValueChange = onNameChange,
-                    label = stringResource(R.string.add_bed_name),
+                    label = stringResource(Res.string.add_bed_name),
                     keyboardOptions = KeyboardOptions(
                         capitalization = KeyboardCapitalization.Words,
                         imeAction = ImeAction.Done,
@@ -50,9 +55,11 @@ fun RenameBedDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = onConfirm, enabled = name.isNotBlank()) { Text(stringResource(R.string.rename_save)) }
+            TextButton(onClick = onConfirm, enabled = name.isNotBlank()) {
+                Text(stringResource(Res.string.rename_save))
+            }
         },
-        dismissButton = { TextButton(onClick = onCancel) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = { TextButton(onClick = onCancel) { Text(stringResource(Res.string.cancel)) } },
     )
 }
 

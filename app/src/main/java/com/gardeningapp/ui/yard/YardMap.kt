@@ -26,7 +26,6 @@ import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
@@ -36,14 +35,16 @@ import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
-import com.gardeningapp.R
 import com.gardeningapp.data.Bed
 import com.gardeningapp.data.BedPlacement
 import com.gardeningapp.data.YardRect
+import com.gardeningapp.shared.resources.Res
+import com.gardeningapp.shared.resources.yard_add_bed_action
 import com.gardeningapp.ui.theme.GardenColors
 import com.gardeningapp.ui.theme.GardenTheme
 import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.stringResource
 
 /** The closest framing beds goes on its own. Pinching goes on to one foot across the map's width. */
 private val FitCapZoom = 72.dp
@@ -104,7 +105,7 @@ fun YardMap(
     val slideBack = rememberSlideBack(mode)
     val colors = GardenTheme.colors
     val isEditing = mode is YardMode.Editing
-    val addBedLabel = stringResource(R.string.yard_add_bed_action)
+    val addBedLabel = stringResource(Res.string.yard_add_bed_action)
     val currentEdit by rememberUpdatedState(editCallbacks)
     val closeUp = with(LocalDensity.current) { CloseUpZoom.toPx() }
     val isCloseUp by remember(viewport, closeUp) { derivedStateOf { viewport.zoom >= closeUp } }

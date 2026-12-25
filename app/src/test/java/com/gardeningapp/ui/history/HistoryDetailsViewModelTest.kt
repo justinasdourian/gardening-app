@@ -2,7 +2,6 @@ package com.gardeningapp.ui.history
 
 import androidx.lifecycle.ViewModelStore
 import com.gardeningapp.MainDispatcherRule
-import com.gardeningapp.R
 import com.gardeningapp.clearAndAwait
 import com.gardeningapp.data.BedPlacement
 import com.gardeningapp.data.DatabaseTestBase
@@ -12,6 +11,9 @@ import com.gardeningapp.data.SeedAmount
 import com.gardeningapp.data.SeedRepository
 import com.gardeningapp.data.currentDate
 import com.gardeningapp.data.plantFoot
+import com.gardeningapp.shared.resources.Res
+import com.gardeningapp.shared.resources.message_clear_undone
+import com.gardeningapp.shared.resources.message_harvest_deleted
 import com.gardeningapp.ui.harvests.HarvestSheet
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -124,7 +126,7 @@ class HistoryDetailsViewModelTest : DatabaseTestBase() {
         val back = viewModel.uiState.first { it.message != null && it.entry?.planting?.removedDate == null }
         viewModel.undo(requireNotNull(back.message))
 
-        assertEquals(R.string.message_clear_undone, back.message.textRes)
+        assertEquals(Res.string.message_clear_undone, back.message.textRes)
         assertEquals(listOf("Sungold Tomato"), back.message.args)
         assertFalse(back.canUndoClear)
         viewModel.uiState.first { it.canUndoClear && it.message == null }
@@ -175,7 +177,7 @@ class HistoryDetailsViewModelTest : DatabaseTestBase() {
         viewModel.harvests.delete()
 
         val state = viewModel.uiState.first {
-            it.harvests.isEmpty() && it.message?.textRes == R.string.message_harvest_deleted
+            it.harvests.isEmpty() && it.message?.textRes == Res.string.message_harvest_deleted
         }
         assertEquals(LocalDate(2027, 6, 1), state.entry?.planting?.removedDate)
     }
