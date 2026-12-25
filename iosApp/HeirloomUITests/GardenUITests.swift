@@ -16,6 +16,26 @@ final class GardenUITests: XCTestCase {
         saveScreenshot("last-screen")
     }
 
+    func testAppleReader() {
+        let repo = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent()
+        let results = ProcessInfo.processInfo.environment["SHOTS_DIR"] ?? NSTemporaryDirectory()
+        let output = URL(fileURLWithPath: results).appendingPathComponent("vision.txt")
+        app.launchEnvironment["SPIKE_FOLDER"] = repo.appendingPathComponent("shared/src/commonTest/resources/scan").path
+        app.launchEnvironment["SPIKE_OUTPUT"] = output.path
+        app.launch()
+
+        let limit = Date().addingTimeInterval(180)
+        var text = ""
+        while !text.contains("DONE"), Date() < limit {
+            Thread.sleep(forTimeInterval: 2)
+            text = (try? String(contentsOf: output, encoding: .utf8)) ?? ""
+        }
+
+        print(text)
+        XCTAssertTrue(text.contains("DONE") && text.contains("Scarlet"), "Apple's reader said: \(text)")
+    }
+
     func testFirstPlanting() {
         app.launch()
         let firstBed = element("Add your first bed")

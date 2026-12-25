@@ -14,6 +14,12 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
         delay = ProcessInfo.processInfo.environment["NOTIFY_AFTER_SECONDS"].flatMap(Int32.init) ?? 0
         #endif
         GardenViewControllerKt.startNotifications(debugDelaySeconds: delay)
+        #if DEBUG
+        let environment = ProcessInfo.processInfo.environment
+        if let folder = environment["SPIKE_FOLDER"], let output = environment["SPIKE_OUTPUT"] {
+            VisionSpikeKt.spikeReadSamples(folder: folder, output: output)
+        }
+        #endif
         return true
     }
 }
