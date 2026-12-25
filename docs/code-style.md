@@ -66,7 +66,7 @@ One name per concept, used the same way from the database to the UI. A new conce
   - `<Feature>Screen`, which is stateless and takes state and callbacks.
   - `<Feature>ViewModel`.
   - `<Feature>UiState`, the state classes the screen renders.
-- `ui/components/` holds composables used by more than one feature. `ui/theme/` holds colors, type, spacing and shapes. Both are in `shared/`; the features move there in iOS PR 6.
+- In `shared/`: `ui/components/`, composables used by several features, and `ui/theme/`, the colors, type, spacing and shapes.
 - One public class or composable per file, with the file named after it. Private helpers live in the file of their only user.
 - Soft limits are 300 lines per file and 40 lines per function. Past either, split first. Keep it whole only if splitting hurts readability, and say why in the PR.
 
