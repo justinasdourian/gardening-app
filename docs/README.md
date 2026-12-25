@@ -76,7 +76,8 @@ Design sources (`*.dc.html`) run 5 to 50 KB each. Open one only to port a drawin
 | `.claude/skills/` | Repeatable jobs: design-proposal, tech-spec, ship-pr, verify-on-phone |
 | `scripts/check.ps1` | The quiet local build check |
 | `scripts/test-ios.sh` | Runs the iPhone UI test on GitHub's Mac |
-| `scripts/merge-feature-pr.ps1` | Merges a PR into a feature branch, never `main` |
+| `scripts/merge-feature-pr.ps1` | Merges a PR into a feature branch, never `main`, once every check passes |
+| `scripts/test-merge-feature-pr.ps1` | Tests the merge script against sample `gh` output |
 | `scripts/create-release-key.ps1` | Creates the release signing key (Justin runs it) |
 | `scripts/check-docs.py` | The docs layout check that CI runs |
 | `scripts/compare-gardens.py` | Compares the app's data before and after an update |
