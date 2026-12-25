@@ -65,8 +65,7 @@ final class GardenUITests: XCTestCase {
         let back = notification(containing: "Planned for")
         saveScreenshot("15-undone")
         app.terminate()
-        back.tap()
-        XCTAssertTrue(app.wait(for: .runningForeground, timeout: 30), "The tap didn't open the app")
+        open(back)
         element(containing: "Basil")
         element(containing: "Planned")
         saveScreenshot("16-opened")
@@ -114,6 +113,21 @@ final class GardenUITests: XCTestCase {
             saveScreenshot(screenshot)
         }
         tapOnPhone(label)
+    }
+
+    /// Taps [notification] until the app opens. There the first tap may only unfold the pile it is on, or on
+    /// iOS 18 slide it aside to offer Open.
+    private func open(_ notification: XCUIElement) {
+        notification.tap()
+        for _ in 0..<2 where !app.wait(for: .runningForeground, timeout: 10) {
+            let open = phone.buttons["Open"]
+            if open.exists {
+                open.tap()
+            } else {
+                notification.tap()
+            }
+        }
+        XCTAssertTrue(app.wait(for: .runningForeground, timeout: 30), "The tap didn't open the app")
     }
 
     /// Pulls down Notification Center until it shows a notification that says [text]. The phone ignores the pull
