@@ -131,9 +131,12 @@ final class GardenUITests: XCTestCase {
     /// A tap on open ground plants there when zoomed in, and zooms to the bed when not.
     private func addPlanting(crop: String, isTomorrow: Bool = false) {
         let next = app.buttons["Next"]
-        element("Open ground").tap()
+        // Tomorrow's goes higher up, clear of the planting the first test left in the middle of the bed.
+        let height = isTomorrow ? 0.25 : 0.5
+        let ground = element("Open ground").coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: height))
+        ground.tap()
         if !next.waitForExistence(timeout: 3) {
-            element("Open ground").tap()
+            ground.tap()
         }
         element("Next").tap()
         element(containing: "e.g. Tomato").tap()
