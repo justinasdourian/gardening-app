@@ -2,11 +2,11 @@
   "formatVersion": 1,
   "database": {
     "version": 8,
-    "identityHash": "9bc6503992db0698e44f209adbee79d6",
+    "identityHash": "19f1869a94703e44965e1a6fe3f12e82",
     "entities": [
       {
         "tableName": "beds",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `name` TEXT NOT NULL, `rowCount` INTEGER NOT NULL, `columnCount` INTEGER NOT NULL, `yardX` INTEGER NOT NULL, `yardY` INTEGER NOT NULL, `quarterTurns` INTEGER NOT NULL, `archivedDate` TEXT, `throwawayColumn` INTEGER NOT NULL)",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `name` TEXT NOT NULL, `rowCount` INTEGER NOT NULL, `columnCount` INTEGER NOT NULL, `yardX` INTEGER NOT NULL, `yardY` INTEGER NOT NULL, `quarterTurns` INTEGER NOT NULL, `archivedDate` TEXT)",
         "fields": [
           {
             "fieldPath": "id",
@@ -54,12 +54,6 @@
             "fieldPath": "archivedDate",
             "columnName": "archivedDate",
             "affinity": "TEXT"
-          },
-          {
-            "fieldPath": "throwawayColumn",
-            "columnName": "throwawayColumn",
-            "affinity": "INTEGER",
-            "notNull": true
           }
         ],
         "primaryKey": {
@@ -703,7 +697,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '9bc6503992db0698e44f209adbee79d6')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '19f1869a94703e44965e1a6fe3f12e82')"
     ]
   }
 }
