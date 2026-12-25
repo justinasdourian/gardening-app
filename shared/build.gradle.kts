@@ -89,6 +89,8 @@ kotlin {
 
 // The iPhone's tests read the shared test files straight from the repo, which the simulator can see.
 tasks.withType<org.jetbrains.kotlin.gradle.targets.native.tasks.KotlinNativeSimulatorTest>().configureEach {
+    // Without this a failure on GitHub's Mac shows no message.
+    testLogging.exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
     environment(
         "SIMCTL_CHILD_TEST_RESOURCES",
         layout.projectDirectory.dir("src/commonTest/resources").asFile.path,
