@@ -34,11 +34,16 @@ One file per area, newest first. Log a decision in the file for the area it chan
 | [decisions/project.md](decisions/project.md) | Stack, conventions, CI, signing, releases, roles, docs layout (6 KB) |
 | [decisions/design.md](decisions/design.md) | Approved design calls for the seed features (5 KB) |
 | [decisions/design-garden.md](decisions/design-garden.md) | Earlier design calls for the map, screens and restyle (7 KB) |
+| [decisions/ios.md](decisions/ios.md) | The iPhone version and the code it shares with Android (2 KB) |
 | [decisions/identity.md](decisions/identity.md) | Brand name, voice, mark, palette and the design system's look (5 KB) |
 
 ## In progress
 
-No feature is in progress right now. An approved feature's docs live on its feature branch in `in-progress/<feature>/`: `prd.md`, `tech-spec.md` and `design/`.
+An approved feature's docs live on its feature branch in `in-progress/<feature>/`: `prd.md`, `tech-spec.md` and `design/`.
+
+| Feature | Docs |
+| --- | --- |
+| iPhone version | [tech spec](in-progress/ios/tech-spec.md) |
 
 ## Shipped
 
@@ -70,7 +75,9 @@ Design sources (`*.dc.html`) run 5 to 50 KB each. Open one only to port a drawin
 | `.claude/agents/` | Roles: designer, copywriter, architect, builder, organizer |
 | `.claude/skills/` | Repeatable jobs: design-proposal, tech-spec, ship-pr, verify-on-phone |
 | `scripts/check.ps1` | The quiet local build check |
+| `scripts/test-ios.sh` | Runs the iPhone UI test on GitHub's Mac |
 | `scripts/merge-feature-pr.ps1` | Merges a PR into a feature branch, never `main`, once every check passes |
 | `scripts/test-merge-feature-pr.ps1` | Tests the merge script against sample `gh` output |
 | `scripts/create-release-key.ps1` | Creates the release signing key (Justin runs it) |
 | `scripts/check-docs.py` | The docs layout check that CI runs |
+| `scripts/compare-gardens.py` | Compares the app's data before and after an update |

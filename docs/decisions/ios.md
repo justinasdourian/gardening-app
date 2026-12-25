@@ -1,0 +1,31 @@
+# iOS decisions
+
+The iPhone version, and the code it shares with Android. Newest first. Other areas: [decisions index](README.md).
+
+## 2026-12-24: One shared app for Android and iPhone
+
+Justin asked for an iPhone version with every Android feature. Nobody in the household has an iPhone, so it is built and checked on a simulator for now. This replaces the 2026-12-05 decision to stay Android only. Details are in the [tech spec](../in-progress/ios/tech-spec.md).
+
+**Decision.** The data, rules and screens move into one shared project, using Kotlin Multiplatform and Compose Multiplatform. Each phone keeps a thin shell. A later feature is built once.
+
+- Rejected: shared data with SwiftUI screens. It rewrites about 24,000 lines of screens, and every later screen is built twice.
+- Rejected: a separate Swift app. It rewrites about 29,500 lines and their tests, and everything is built twice.
+- Rejected: Flutter or React Native. They replace an app that has already shipped.
+
+**Justin's calls.**
+
+- The build starts after the harvest basket and before online crop timing, because it moves nearly every file.
+- The iPhone app keeps the Heirloom look, with iPhone habits such as swiping from the left edge to go back. Rejected: a native iPhone look, which means designing every screen twice.
+- The iPhone job may use GitHub Actions for repeated test runs, since a Windows laptop can't run the simulator. Every other check still runs locally first.
+- The website keeps "An iPhone version is coming soon."
+
+**Engineering calls.**
+
+- **Scanning is an optional part of the `AppContainer`** (`Scanning`). Without one the Scan buttons are hidden, which is how the iPhone runs until it can scan. Android's camera and ML Kit stay in `app/`.
+- **Routes read the `AppContainer` from a composition local.** Rejected: passing it through every screen that can open a sheet, and view model factories that reach for the Android `Application`.
+- **Back handling is JetBrains' `navigationevent-compose`,** behind our own `BackHandler`. Rejected: `ui-backhandler`, which Compose Multiplatform deprecated in 1.10. Android needs `activity` 1.12 or later for it.
+- **One `AppContainer` holds the repositories and settings,** and each phone's app owns one. Rejected: a dependency injection library, for one object that five lines build.
+- **XcodeGen makes the Xcode project** from `iosApp/project.yml`, and the generated project isn't committed. Rejected: committing Xcode's own project file, which is hard to edit safely without a Mac.
+- **Apple Vision reads packets on iPhones.** Rejected: ML Kit, which has no simulator build for current Macs, so we couldn't test it.
+- **iPhone notifications are scheduled ahead,** up to 60 at a time, because iPhones don't promise to wake an app at a set time.
+- **Two merges to `main`,** once the whole app has moved to `shared/` (PR 6) and once the iPhone version is finished (PR 9). Rejected: our usual single merge, because a branch that moves every file goes stale quickly.

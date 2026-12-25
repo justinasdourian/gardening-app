@@ -2,6 +2,7 @@ package com.gardeningapp.ui.history
 
 import androidx.activity.ComponentActivity
 import androidx.compose.material3.Text
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.junit4.StateRestorationTester
@@ -13,14 +14,17 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.test.core.app.ApplicationProvider
 import com.gardeningapp.GardenApplication
+import com.gardeningapp.LocalAppContainer
 import com.gardeningapp.data.BedPlacement
 import com.gardeningapp.data.PacketDraft
 import com.gardeningapp.data.SeedAmount
+import com.gardeningapp.data.currentDate
+import com.gardeningapp.data.minusDays
 import com.gardeningapp.data.plantFoot
 import com.gardeningapp.ui.app.GardenApp
 import com.gardeningapp.ui.theme.GardenTheme
-import java.time.LocalDate
 import kotlinx.coroutines.runBlocking
+import kotlinx.datetime.LocalDate
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -37,7 +41,8 @@ class HistoryRouteTest {
 
     @Before
     fun showHistory() {
-        val repository = ApplicationProvider.getApplicationContext<GardenApplication>().repository
+        val container = ApplicationProvider.getApplicationContext<GardenApplication>().container
+        val repository = container.repository
         runBlocking {
             val bedId = repository.addBed("Back fence", 4, 4, BedPlacement(0, 0))
             repository.plantFoot(
@@ -46,19 +51,21 @@ class HistoryRouteTest {
                 0,
                 "Kale",
                 "Lacinato",
-                plantedDate = LocalDate.now().minusDays(5),
+                plantedDate = currentDate().minusDays(5),
                 seedPacketId = null,
             )
         }
         restoration.setContent {
-            GardenTheme {
-                GardenApp(
-                    seeds = { _, _, _ -> Text("Seeds list") },
-                    garden = { _, _, _ -> Text("Map") },
-                    todo = { _, _ -> Text("Reminders") },
-                    history = { tabTaps, onEditPacket -> HistoryRoute(tabTaps, onEditPacket) },
-                    settings = {},
-                )
+            CompositionLocalProvider(LocalAppContainer provides container) {
+                GardenTheme {
+                    GardenApp(
+                        seeds = { _, _, _ -> Text("Seeds list") },
+                        garden = { _, _, _ -> Text("Map") },
+                        todo = { _, _ -> Text("Reminders") },
+                        history = { tabTaps, onEditPacket -> HistoryRoute(tabTaps, onEditPacket) },
+                        settings = {},
+                    )
+                }
             }
         }
         pressTab("History")
@@ -128,15 +135,17 @@ class HistoryRouteTest {
     fun `the packet a planting came from opens over its details, on the History tab`() {
         val app = ApplicationProvider.getApplicationContext<GardenApplication>()
         runBlocking {
-            val packetId = app.seeds.addPacket(PacketDraft("Kale", "Dino", 2025, SeedAmount.Full, null, null, null))
-            val bedId = app.repository.addBed("Side", 4, 4, BedPlacement(10, 0))
-            app.repository.plantFoot(
+            val packetId = app.container.seeds.addPacket(
+                PacketDraft("Kale", "Dino", 2025, SeedAmount.Full, null, null, null),
+            )
+            val bedId = app.container.repository.addBed("Side", 4, 4, BedPlacement(10, 0))
+            app.container.repository.plantFoot(
                 bedId,
                 0,
                 0,
                 "Kale",
                 "Dino",
-                plantedDate = LocalDate.now().minusDays(2),
+                plantedDate = currentDate().minusDays(2),
                 seedPacketId = packetId,
             )
         }

@@ -1,16 +1,20 @@
 package com.gardeningapp.notifications
 
 import android.content.Context
-import com.gardeningapp.R
 import com.gardeningapp.data.AreaOverlapException
 import com.gardeningapp.data.GardenRepository
 import com.gardeningapp.data.GardenUndo
 import com.gardeningapp.data.Reminder
 import com.gardeningapp.data.ReminderRepository
 import com.gardeningapp.data.ReminderType
+import com.gardeningapp.data.minusDays
 import com.gardeningapp.data.toBundle
 import com.gardeningapp.data.toGardenUndo
-import java.time.LocalDate
+import com.gardeningapp.shared.resources.Res
+import com.gardeningapp.shared.resources.notification_done
+import com.gardeningapp.shared.resources.notification_harvest_started
+import com.gardeningapp.shared.resources.notification_planted
+import com.gardeningapp.shared.resources.reminder_message_save_failed
 import java.time.ZonedDateTime
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.collectLatest
@@ -18,6 +22,12 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.atTime
+import kotlinx.datetime.toJavaLocalDateTime
+import kotlinx.datetime.toKotlinLocalDate
+import kotlinx.datetime.toKotlinLocalDateTime
+import org.jetbrains.compose.resources.getString
 
 /**
  * Keeps the phone in step with the reminders: the alarm, what is showing, and what the notification buttons do. One
@@ -44,14 +54,14 @@ class ReminderNotifications(
 
     /** The alarm rang: posts what is due. */
     suspend fun run() = mutex.withLock {
-        val time = now().toLocalDateTime()
+        val time = now().toLocalDateTime().toKotlinLocalDateTime()
         val last = store.lastRun()
         val snapshot = snapshots().first()
         // Before posting: a repeat's new round would otherwise update the old notification, which stays quiet.
-        removeStale(snapshot, time.toLocalDate())
-        notifier.post(NotificationPlan.toPost(snapshot, last, time), time.toLocalDate())
+        removeStale(snapshot, time.date)
+        notifier.post(NotificationPlan.toPost(snapshot, last, time), time.date)
         val upTo = NotificationPlan.dayUpTo(time)
-        store.setLastRun(if (last == null) upTo else maxOf(last, upTo).coerceAtMost(time.toLocalDate()))
+        store.setLastRun(if (last == null) upTo else maxOf(last, upTo).coerceAtMost(time.date))
         store.setArmedAt(null)
         syncLocked()
     }
@@ -60,7 +70,7 @@ class ReminderNotifications(
      * Mark done, Mark planted or Start harvest, tapped on a notification that spoke of [posted]: records today.
      */
     suspend fun markDone(reminderId: Long, posted: LocalDate) = mutex.withLock {
-        val today = now().toLocalDate()
+        val today = now().toLocalDate().toKotlinLocalDate()
         val item = itemFor(reminderId, today)?.takeUnless { isAnsweredSince(it.reminder, posted) }
         if (item == null) {
             notifier.cancel(reminderId)
@@ -71,16 +81,16 @@ class ReminderNotifications(
             notifier.showResult(item, doneText(item), undo.toBundle())
         } catch (e: IllegalArgumentException) {
             // A day now before the planted date, after flying west.
-            notifier.showResult(item, context.getString(R.string.reminder_message_save_failed), undo = null)
+            notifier.showResult(item, getString(Res.string.reminder_message_save_failed), undo = null)
         } catch (e: IllegalStateException) {
-            notifier.showResult(item, context.getString(R.string.reminder_message_save_failed), undo = null)
+            notifier.showResult(item, getString(Res.string.reminder_message_save_failed), undo = null)
         }
         syncLocked()
     }
 
     /** Undo on a result notification. The reminder's notification comes back, quietly. */
     suspend fun undo(reminderId: Long, undo: GardenUndo) = mutex.withLock {
-        val today = now().toLocalDate()
+        val today = now().toLocalDate().toKotlinLocalDate()
         try {
             reminders.undos.undo(undo)
             notifier.cancelResult(reminderId)
@@ -99,13 +109,13 @@ class ReminderNotifications(
 
     private suspend fun syncLocked() {
         val time = now()
-        val local = time.toLocalDateTime()
-        val today = local.toLocalDate()
+        val local = time.toLocalDateTime().toKotlinLocalDateTime()
+        val today = local.date
         val snapshot = snapshots().first()
         val last = store.lastRun() ?: today.minusDays(1).also { store.setLastRun(it) }
         removeStale(snapshot, today)
         val next = NotificationPlan.nextAlarm(snapshot, last, store.armedAt(), local)
-        if (next == null) alarms.cancel() else alarms.set(next.atZone(time.zone).toInstant())
+        if (next == null) alarms.cancel() else alarms.set(next.toJavaLocalDateTime().atZone(time.zone).toInstant())
         store.setArmedAt(next)
         skipQuietDays(snapshot, last, today)
     }
@@ -159,11 +169,11 @@ class ReminderNotifications(
         return DueNotification(reminder, planting, snapshot.bedNames[planting.bedId].orEmpty(), due)
     }
 
-    private fun doneText(item: DueNotification): String = context.getString(
+    private suspend fun doneText(item: DueNotification): String = getString(
         when (item.reminder.type) {
-            ReminderType.Plant -> R.string.notification_planted
-            ReminderType.Harvest -> R.string.notification_harvest_started
-            else -> R.string.notification_done
+            ReminderType.Plant -> Res.string.notification_planted
+            ReminderType.Harvest -> Res.string.notification_harvest_started
+            else -> Res.string.notification_done
         },
     )
 }

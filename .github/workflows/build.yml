@@ -44,16 +44,18 @@ jobs:
         # local builds are unaffected. setup-gradle persists both between runs.
         run: >
           ./gradlew --continue --build-cache --configuration-cache --configuration-cache-problems=warn
-          spotlessCheck assembleDebug lintDebug testDebugUnitTest
+          spotlessCheck assembleDebug lintDebug testDebugUnitTest :shared:testAndroidHostTest
+          :shared:compileKotlinIosArm64 :shared:compileTestKotlinIosArm64
+          :shared:compileKotlinIosSimulatorArm64 :shared:compileTestKotlinIosSimulatorArm64
       - name: Check Room schemas are committed
         if: always()
-        # Room exports each schema version to app/schemas during the build. Migrations and
+        # Room exports each schema version to shared/schemas during the build. Migrations and
         # migration tests depend on those files, so a schema change must commit them.
         run: |
-          if [ -n "$(git status --porcelain app/schemas)" ]; then
-            echo "::error::Room schema changed but app/schemas is not committed:"
-            git status --porcelain app/schemas
-            for f in $(git ls-files --others --modified app/schemas); do echo "--- $f"; cat "$f"; done
+          if [ -n "$(git status --porcelain shared/schemas)" ]; then
+            echo "::error::Room schema changed but shared/schemas is not committed:"
+            git status --porcelain shared/schemas
+            for f in $(git ls-files --others --modified shared/schemas); do echo "--- $f"; cat "$f"; done
             exit 1
           fi
       - uses: actions/upload-artifact@v4
@@ -62,6 +64,7 @@ jobs:
           name: test-reports
           path: |
             app/build/reports/tests/
+            shared/build/reports/tests/
             app/build/reports/lint-results-debug.html
       - uses: actions/upload-artifact@v4
         with:

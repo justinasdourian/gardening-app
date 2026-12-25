@@ -60,17 +60,14 @@ The green star on top of a tomato is the one ornament. It appears in the app ico
 
 Each crop is drawn like a seed-packet illustration: one dark outline, flat color and at most one highlight. The tomato has none. They sit on the bed squares, over a pale wash of the crop's color.
 
-- 439 drawings, each with its own wash, all in `app/src/main/assets/crop-drawings.json`. A crop family (Pepper) has a plain drawing and others that a variety picks (Jalapeño). A row about a whole crop shows the plain one.
+- 439 drawings, each with its own wash, all in `shared/src/commonMain/composeResources/files/crop-drawings.json`. A crop family (Pepper) has a plain drawing and others that a variety picks (Jalapeño). A row about a whole crop shows the plain one.
 - Small spelling mistakes still find the crop. Any other crop gets a stamped seal with its first letter, on a Husk square (`#F4EAE6`).
 - Each planted square gets its drawing's wash behind the icon.
 
 - Icon line is Ink `#2A1A22`, highlights are white, and the letter seal is Gabarito 700 on Blush.
 - A planned crop is the same drawing as a dashed outline with no color, on bare soil. Front shapes hide the lines behind them, and the line is never heavier than 2. It fills in when planted. This replaces the dashed square border.
 - Sizes: 24 (lists), 32 (bed square), 40 to 48 (History rows), 60 to 72 (sheets). Under 32, the highlight and inner lines drop out.
-- Zoomed out, by the square's size on screen:
-  - **28 dp or more:** the full icon.
-  - **20 to 28 dp:** the icon without its highlight and inner lines.
-  - **Under 20 dp:** no icon. A planted square shows only its crop's wash. A planned square shows bare soil with a dashed inset outline: 1.5 dp, Plum Gray `#5E4D56`. This is the only place the dashed square survives. An empty square is plain soil.
+- On the map, how big an icon is, and when it is left out, follows "The label beats the icon" in [design decisions](decisions/design.md). Under 28 dp it drops the highlight and inner lines.
 
 ## Brand
 

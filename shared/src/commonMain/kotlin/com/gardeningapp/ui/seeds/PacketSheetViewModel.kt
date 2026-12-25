@@ -1,0 +1,40 @@
+package com.gardeningapp.ui.seeds
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import com.gardeningapp.AppContainer
+import com.gardeningapp.data.PacketPlantedFromException
+import com.gardeningapp.data.SeedRepository
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+
+class PacketSheetViewModel(private val seeds: SeedRepository, private val packetId: Long) : ViewModel() {
+    val uiState: StateFlow<PacketSheetUiState> = seeds.observePacketDetails(packetId)
+        .map { PacketSheetUiState(details = it, isLoaded = true) }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, PacketSheetUiState())
+
+    /** Deletes the packet unless something went in the ground from it, in which case the sheet stays as it is. */
+    fun delete() {
+        viewModelScope.launch {
+            try {
+                seeds.deletePacket(packetId)
+            } catch (_: PacketPlantedFromException) {
+                // The sheet only offers Delete when nothing was planted, so this is a stale tap after planting.
+            }
+        }
+    }
+
+    companion object {
+        fun factory(container: AppContainer, packetId: Long): ViewModelProvider.Factory = viewModelFactory {
+            initializer {
+                PacketSheetViewModel(container.seeds, packetId)
+            }
+        }
+    }
+}

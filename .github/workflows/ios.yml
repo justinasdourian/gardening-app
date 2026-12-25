@@ -1,0 +1,61 @@
+name: iOS
+
+# No pull_request trigger: every push would then run twice.
+on:
+  push:
+    branches: [claude/ios, "claude/ios-**"]
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  simulator:
+    name: ${{ matrix.device }}, iOS ${{ matrix.ios }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-26
+            xcode: "26.4.1"
+            device: iPhone 17
+            ios: "26.4"
+            shared-tests: true
+          - runner: macos-15
+            xcode: "26.3"
+            device: iPhone SE (3rd generation)
+            ios: "18"
+            shared-tests: false
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          # By default only the default branch writes the cache, and this job never runs there.
+          cache-read-only: false
+      - uses: actions/cache@v4
+        with:
+          path: ~/.konan
+          key: konan-${{ matrix.runner }}-${{ hashFiles('gradle/libs.versions.toml') }}
+      - name: Select Xcode
+        run: sudo xcode-select -s /Applications/Xcode_${{ matrix.xcode }}.app
+      - name: Test the shared code
+        if: matrix.shared-tests
+        run: ./gradlew :shared:iosSimulatorArm64Test
+      - name: Generate the Xcode project
+        run: |
+          brew install xcodegen
+          xcodegen generate --spec iosApp/project.yml
+      - name: Run the UI test
+        run: bash scripts/test-ios.sh "${{ matrix.device }}" "${{ matrix.ios }}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ios-${{ matrix.ios }}
+          path: iosApp/build/results/
+          retention-days: 7

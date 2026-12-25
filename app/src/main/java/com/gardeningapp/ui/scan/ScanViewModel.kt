@@ -1,6 +1,7 @@
 package com.gardeningapp.ui.scan
 
 import android.graphics.Bitmap
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.core.graphics.scale
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
@@ -10,13 +11,12 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.gardeningapp.GardenApplication
 import com.gardeningapp.data.CropRepository
 import com.gardeningapp.data.SeedRepository
+import com.gardeningapp.data.currentDate
 import com.gardeningapp.data.scan.PacketReader
 import com.gardeningapp.data.scan.PacketScanner
 import com.gardeningapp.data.scan.PacketTextParser
 import com.gardeningapp.data.scan.ScannedPacket
 import com.gardeningapp.data.scan.SideText
-import java.time.Clock
-import java.time.LocalDate
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -25,6 +25,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.datetime.LocalDate
 
 /** A thumbnail's longer side, enough for the form's photo strip on a dense screen. */
 private const val THUMBNAIL_PIXELS = 240
@@ -33,8 +34,9 @@ private const val THUMBNAIL_PIXELS = 240
  * One packet's scan: a photo of each side, read on the phone. Full photos are dropped as soon as they are read.
  * The text and thumbnails stay in memory until [discard], so one side can be retaken. Nothing is stored.
  */
-class ScanViewModel(private val reader: PacketReader, private val crops: CropRepository, clock: Clock) : ViewModel() {
-    private val years = SeedRepository.MIN_YEAR..(LocalDate.now(clock).year + 1)
+class ScanViewModel(private val reader: PacketReader, private val crops: CropRepository, currentDate: () -> LocalDate) :
+    ViewModel() {
+    private val years = SeedRepository.MIN_YEAR..(currentDate().year + 1)
     private val state = MutableStateFlow(ScanUiState())
     val uiState: StateFlow<ScanUiState> = state.asStateFlow()
 
@@ -80,7 +82,7 @@ class ScanViewModel(private val reader: PacketReader, private val crops: CropRep
         val next = missingSide()
         state.update {
             it.copy(
-                thumbnails = it.thumbnails.with(side, thumbnail(photo)),
+                thumbnails = it.thumbnails.with(side, thumbnail(photo).asImageBitmap()),
                 step = if (next == null) ScanStep.Reading else ScanStep.Capturing(next),
             )
         }
@@ -153,7 +155,7 @@ class ScanViewModel(private val reader: PacketReader, private val crops: CropRep
             initializer {
                 val app = checkNotNull(this[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY])
                 val garden = app as GardenApplication
-                ScanViewModel(garden.packetReader, garden.repository.crops, Clock.systemDefaultZone())
+                ScanViewModel(garden.packetReader, garden.container.repository.crops, ::currentDate)
             }
         }
     }

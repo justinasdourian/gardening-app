@@ -1,8 +1,6 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
-    alias(libs.plugins.ksp)
-    alias(libs.plugins.room)
 }
 
 // The release workflow passes -PappVersion=X.Y.Z. versionCode follows from it, so a later release always
@@ -72,6 +70,11 @@ android {
         compose = true
     }
 
+    // The shared module's test helpers. PR 6 moves the screen tests that use them and removes this.
+    sourceSets.getByName("test").kotlin.directories.addAll(
+        listOf("../shared/src/testHelpers/common/kotlin", "../shared/src/testHelpers/android/kotlin"),
+    )
+
     testOptions {
         // Robolectric needs merged resources so Compose UI tests can resolve strings.
         unitTests.isIncludeAndroidResources = true
@@ -90,22 +93,19 @@ kotlin {
     }
 }
 
-room {
-    schemaDirectory("$projectDir/schemas")
-}
-
 dependencies {
+    implementation(project(":shared"))
+    implementation(libs.compose.multiplatform.resources)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.core.splashscreen)
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.androidx.lifecycle.runtime.ktx)
-    implementation(libs.androidx.lifecycle.runtime.compose)
-    implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.camera.camera2)
     implementation(libs.androidx.camera.lifecycle)
     implementation(libs.androidx.camera.view)
     implementation(libs.mlkit.text.recognition)
+    implementation(libs.kotlinx.datetime)
 
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.ui)
@@ -115,7 +115,6 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.test.manifest)
 
     implementation(libs.androidx.room.runtime)
-    ksp(libs.androidx.room.compiler)
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlin.test.junit)

@@ -20,14 +20,8 @@ import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.lifecycleScope
 import com.gardeningapp.notifications.PlantingLink
 import com.gardeningapp.notifications.plantingLink
-import com.gardeningapp.ui.app.GardenApp
-import com.gardeningapp.ui.app.GardenTabContent
+import com.gardeningapp.ui.app.HeirloomApp
 import com.gardeningapp.ui.components.CropDrawings
-import com.gardeningapp.ui.history.HistoryRoute
-import com.gardeningapp.ui.seeds.SeedsRoute
-import com.gardeningapp.ui.settings.SettingsRoute
-import com.gardeningapp.ui.theme.GardenTheme
-import com.gardeningapp.ui.todo.TodoRoute
 import com.gardeningapp.ui.yard.WelcomeStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -49,7 +43,7 @@ class MainActivity : ComponentActivity() {
         // A recreated activity has already opened what it was started for.
         if (!isRecreation) link = intent.plantingLink()
         // Read behind the splash, so the first frame rarely has to.
-        lifecycleScope.launch(Dispatchers.IO) { CropDrawings.get(applicationContext) }
+        lifecycleScope.launch(Dispatchers.IO) { CropDrawings.get() }
         val notifications = (application as GardenApplication).notifications
         lifecycleScope.launch { notifications.keepInSync() }
         val launchedAt = SystemClock.elapsedRealtime()
@@ -85,33 +79,15 @@ class MainActivity : ComponentActivity() {
             statusBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT),
             navigationBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT),
         )
+        val container = (application as GardenApplication).container
         setContent {
-            GardenTheme {
-                GardenApp(
-                    seeds = { onTabBarHiddenProvide, requestedEditId, onRequestClear ->
-                        SeedsRoute(
-                            onTabBarHiddenProvide = onTabBarHiddenProvide,
-                            requestedEditId = requestedEditId,
-                            onRequestClear = onRequestClear,
-                        )
-                    },
-                    garden = { onTabBarHiddenProvide, onOpenTodo, onOpenSettings ->
-                        GardenTabContent(
-                            onTabBarHiddenProvide = onTabBarHiddenProvide,
-                            onLoad = { isYardLoaded = true },
-                            welcomeStart = welcomeStart,
-                            onOpenTodo = onOpenTodo,
-                            onOpenSettings = onOpenSettings,
-                            link = link,
-                            onLinkOpen = { link = null },
-                        )
-                    },
-                    todo = { onGoToGarden, onOpenSettings -> TodoRoute(onGoToGarden, onOpenSettings) },
-                    history = { tabTaps, onEditPacket -> HistoryRoute(tabTaps, onEditPacket) },
-                    settings = { onClose -> SettingsRoute(onClose) },
-                    isOpeningPlanting = link != null,
-                )
-            }
+            HeirloomApp(
+                container = container,
+                welcomeStart = welcomeStart,
+                onYardLoad = { isYardLoaded = true },
+                link = link,
+                onLinkOpen = { link = null },
+            )
         }
     }
 
