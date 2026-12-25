@@ -13,6 +13,7 @@ final class GardenUITests: XCTestCase {
     override func tearDown() {
         // What was on screen at the end, to explain a failure.
         write(Data(app.debugDescription.utf8), to: "last-screen.txt")
+        write(Data(phone.debugDescription.utf8), to: "last-phone-screen.txt")
         saveScreenshot("last-screen")
     }
 
@@ -149,16 +150,23 @@ final class GardenUITests: XCTestCase {
         return found
     }
 
-    /// Presses and holds [notification] until its buttons show, then taps [label]. The phone ignores a press or a
-    /// tap while something is still sliding or growing into place, hence the pauses.
+    /// Opens [notification]'s buttons and taps [label]. The phone ignores a press or a tap while something is
+    /// still sliding or growing into place, hence the pauses. In Notification Center a press can do nothing at
+    /// all, and there a swipe to the left offers the buttons under Options.
     private func choose(_ label: String, on notification: XCUIElement, screenshot: String? = nil) {
         let button = phone.buttons[label]
-        for _ in 0..<3 {
+        for attempt in 0..<4 where !button.exists {
             Thread.sleep(forTimeInterval: 2)
-            notification.press(forDuration: 1.5)
-            if button.waitForExistence(timeout: 10) {
-                break
+            if attempt % 2 == 0 {
+                notification.press(forDuration: 1.5)
+            } else {
+                notification.swipeLeft(velocity: .slow)
+                let options = phone.buttons["Options"]
+                if options.waitForExistence(timeout: 5) {
+                    options.tap()
+                }
             }
+            _ = button.waitForExistence(timeout: 10)
         }
         Thread.sleep(forTimeInterval: 1)
         if let screenshot {
