@@ -32,10 +32,15 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         options connectionOptions: UIKit.UIScene.ConnectionOptions
     ) {
         guard let windowScene = scene as? UIWindowScene else { return }
-        let window = UIWindow(windowScene: windowScene)
+        window = UIWindow(windowScene: windowScene)
+    }
+
+    // A notification button wakes the app without showing it, and the scene connects all the same. Building the
+    // screens then holds up the button's work, long enough for iOS to stop the app first.
+    func sceneWillEnterForeground(_ scene: UIKit.UIScene) {
+        guard let window, window.rootViewController == nil else { return }
         window.rootViewController = GardenViewControllerKt.gardenViewController()
         window.makeKeyAndVisible()
-        self.window = window
     }
 
     func sceneDidBecomeActive(_ scene: UIKit.UIScene) {

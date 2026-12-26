@@ -8,8 +8,11 @@ import com.gardeningapp.shared.resources.reminder_mark_planted
 import com.gardeningapp.shared.resources.reminder_start_harvest
 import com.gardeningapp.shared.resources.undo
 import kotlinx.cinterop.ObjCSignatureOverride
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.getString
 import platform.UserNotifications.UNNotification
 import platform.UserNotifications.UNNotificationAction
@@ -31,10 +34,12 @@ private const val UNDO = "undo"
 
 /**
  * What iOS calls when a notification is tapped, or arrives while the app is open. [onOpen] shows a planting. It must
- * be set as the center's delegate before launch finishes, and the center doesn't keep it alive.
+ * be set as the center's delegate before launch finishes, and the center doesn't keep it alive. [keepAwake] asks iOS
+ * for time to finish and returns what gives it back.
  */
 internal class NotificationResponder(
     private val notifications: IosReminderNotifications,
+    private val keepAwake: () -> () -> Unit,
     private val onOpen: (PlantingLink) -> Unit,
 ) : NSObject(),
     UNUserNotificationCenterDelegateProtocol {
@@ -71,17 +76,30 @@ internal class NotificationResponder(
     ) {
         val tapped = didReceiveNotificationResponse.notification.request.toNotification()
         val action = didReceiveNotificationResponse.actionIdentifier
-        MainScope().launch {
-            if (tapped != null) {
-                when (action) {
-                    DONE -> notifications.markDone(tapped)
-                    UNDO -> notifications.undo(tapped)
-                    LATER -> onOpen(PlantingLink(tapped.plantingId, tapped.reminderId))
-                    UNNotificationDefaultActionIdentifier -> onOpen(PlantingLink(tapped.plantingId))
+        // Asked for now, not when the work starts: iOS soon slows an app it woke for a button to a crawl, and may
+        // stop it with the tap still waiting its turn.
+        val release = keepAwake()
+        // Written down before the work is handed on, which can outlast the time iOS gives.
+        val button = when (action) {
+            DONE -> Tap.Button.Done
+            UNDO -> Tap.Button.Undo
+            else -> null
+        }
+        if (tapped != null && button != null) notifications.keep(button, tapped)
+        // Off the main thread, which iOS can keep busy for longer than a woken app has.
+        CoroutineScope(Dispatchers.Default).launch {
+            if (tapped != null && button != null) notifications.answerKept()
+            withContext(Dispatchers.Main) {
+                if (tapped != null) {
+                    when (action) {
+                        LATER -> onOpen(PlantingLink(tapped.plantingId, tapped.reminderId))
+                        UNNotificationDefaultActionIdentifier -> onOpen(PlantingLink(tapped.plantingId))
+                    }
                 }
+                // Only now may iOS put the app back to sleep.
+                withCompletionHandler()
+                release()
             }
-            // Only now may iOS put the app back to sleep.
-            withCompletionHandler()
         }
     }
 

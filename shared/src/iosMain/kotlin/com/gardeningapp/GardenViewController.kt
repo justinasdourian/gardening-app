@@ -11,12 +11,14 @@ import com.gardeningapp.data.openGardenDatabase
 import com.gardeningapp.data.openPreferences
 import com.gardeningapp.data.scan.ApplePacketReader
 import com.gardeningapp.notifications.AppleNotifications
+import com.gardeningapp.notifications.DefaultsKeptTaps
 import com.gardeningapp.notifications.IosNotificationPermissions
 import com.gardeningapp.notifications.IosReminderNotifications
 import com.gardeningapp.notifications.NotificationResponder
 import com.gardeningapp.notifications.PlantingLink
 import com.gardeningapp.ui.app.HeirloomApp
 import com.gardeningapp.ui.components.CropDrawings
+import com.gardeningapp.ui.components.Lock
 import com.gardeningapp.ui.scan.AvCameraSource
 import com.gardeningapp.ui.scan.IosCameraSource
 import com.gardeningapp.ui.scan.IosPhoneCamera
@@ -46,8 +48,6 @@ private object IosApp {
 
     val container: AppContainer by lazy {
         val folder = applicationSupportFolder()
-        // Read before the first screen needs them.
-        MainScope().launch(Dispatchers.IO) { CropDrawings.get() }
         AppContainer(
             database = openGardenDatabase(folder),
             preferences = openPreferences(folder),
@@ -58,11 +58,11 @@ private object IosApp {
     }
 
     val notifications: IosReminderNotifications by lazy {
-        IosReminderNotifications(phone, { container }, ::currentDateTime, ::keepAwake)
+        IosReminderNotifications(phone, DefaultsKeptTaps(), { container }, ::currentDateTime, ::keepAwake)
     }
 
     // The center only holds its delegate weakly.
-    val responder by lazy { NotificationResponder(notifications) { link = it } }
+    val responder by lazy { NotificationResponder(notifications, ::keepAwake) { link = it } }
 
     private var isWatching = false
 
@@ -75,12 +75,16 @@ private object IosApp {
 
     private fun keepAwake(): () -> Unit {
         val application = UIApplication.sharedApplication
+        // iOS's call that time is up, on the main thread, and the work, on another, may both end it.
+        val lock = Lock()
         var task = UIBackgroundTaskInvalid
         val end = {
-            if (task != UIBackgroundTaskInvalid) application.endBackgroundTask(task)
-            task = UIBackgroundTaskInvalid
+            lock.withLock {
+                if (task != UIBackgroundTaskInvalid) application.endBackgroundTask(task)
+                task = UIBackgroundTaskInvalid
+            }
         }
-        task = application.beginBackgroundTaskWithName("reminders", end)
+        lock.withLock { task = application.beginBackgroundTaskWithName("reminders", end) }
         return end
     }
 }
@@ -101,6 +105,8 @@ fun useCameraSource(source: IosCameraSource) {
 
 /** The app, for the Swift shell to show. */
 fun gardenViewController(): UIViewController {
+    // Read before the first screen needs them. Not earlier: a notification button has no use for them.
+    MainScope().launch(Dispatchers.IO) { CropDrawings.get() }
     IosApp.watch()
     return ComposeUIViewController {
         HeirloomApp(

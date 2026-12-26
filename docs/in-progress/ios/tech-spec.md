@@ -60,6 +60,7 @@ The build can finish without one. A public release shouldn't.
 - **Whether the map, basket and pops run smoothly.**
 - **VoiceOver, vibration, and use outdoors with one hand.**
 - **iCloud backup and restore.**
+- **Notification buttons with the app closed and the phone locked.** Tap Mark planted and time the reply.
 
 A public release would need a borrowed or used iPhone, and an Apple Developer Program membership, listed at $99 a year (not checked on Apple's site). From April 2027, Apple also requires apps to be [built with the iOS 27 tools](https://www.macobserver.com/news/april-2027-sdk-requirement-five-platforms/). None of that is part of this build.
 

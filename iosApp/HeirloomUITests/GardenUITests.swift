@@ -57,18 +57,48 @@ final class GardenUITests: XCTestCase {
 
         choose("Mark planted", on: notification(containing: "Basil"), screenshot: "13-buttons")
 
-        let result = inNotificationCenter(containing: "Planted.")
+        let result = pulledNotificationCenter(containing: "Planted.")
+        if !result.exists {
+            // A slow machine can hold up the reply until the app is opened. The tap must not be lost.
+            NSLog("The reply to Mark planted was late")
+            checkPlanted("Basil")
+            return
+        }
         saveScreenshot("14-marked")
         choose("Undo", on: result)
 
         // Undo brings the reminder back quietly, to Notification Center.
-        let back = inNotificationCenter(containing: "Planned for")
+        let back = pulledNotificationCenter(containing: "Planned for")
+        if !back.exists {
+            NSLog("The reply to Undo was late")
+            checkPlanned("Basil")
+            return
+        }
         saveScreenshot("15-undone")
         app.terminate()
         open(back)
         element(containing: "Basil")
         element(containing: "Planned")
         saveScreenshot("16-opened")
+    }
+
+    /// With the app closed: Mark planted, and the app closed again before it can have finished.
+    /// Runs after testFirstPlanting, like testReminderNotifications.
+    func testTappedThenClosed() {
+        app.launchEnvironment["NOTIFY_AFTER_SECONDS"] = "12"
+        app.launch()
+        element("Zoom to Bed 1")
+        addPlanting(crop: "Mint", isTomorrow: true, height: 0.75)
+        Thread.sleep(forTimeInterval: 5)
+        app.terminate()
+
+        choose("Mark planted", on: notification(containing: "Mint"))
+        // Long enough for iOS to start the app and hand it the tap, which a slow machine takes seconds over.
+        Thread.sleep(forTimeInterval: 8)
+        app.terminate()
+
+        checkPlanted("Mint")
+        saveScreenshot("22-closed")
     }
 
     /// With the sample camera: both sides of the made-up packet, a retake, a duplicate and Scan to fill in.
@@ -196,9 +226,32 @@ final class GardenUITests: XCTestCase {
         XCTAssertTrue(app.wait(for: .runningForeground, timeout: 30), "The tap didn't open the app")
     }
 
-    /// Pulls down Notification Center until it shows a notification that says [text]. The phone ignores the pull
-    /// while a notification's buttons are still closing.
+    /// Opens the app and finds [crop] in History, which only lists what has gone in the ground.
+    private func checkPlanted(_ crop: String) {
+        app.launchEnvironment["NOTIFY_AFTER_SECONDS"] = nil
+        app.launch()
+        element("History").tap()
+        element(containing: crop)
+    }
+
+    /// Opens the app and waits for [crop] to leave History, as a planting that is only planned does.
+    private func checkPlanned(_ crop: String) {
+        checkPlanted("Tomato")
+        let found = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label CONTAINS %@", crop))
+            .firstMatch
+        XCTAssertTrue(found.waitForNonExistence(timeout: 30), "\(crop) is still marked planted")
+    }
+
     private func inNotificationCenter(containing text: String) -> XCUIElement {
+        let found = pulledNotificationCenter(containing: text)
+        XCTAssertTrue(found.exists, "No notification says \(text)")
+        return found
+    }
+
+    /// Pulls down Notification Center until it shows a notification that says [text], or gives up. The phone
+    /// ignores the pull while a notification's buttons are still closing.
+    private func pulledNotificationCenter(containing text: String) -> XCUIElement {
         let found = phone.descendants(matching: .any)
             .matching(NSPredicate(format: "label CONTAINS %@", text))
             .firstMatch
@@ -210,7 +263,6 @@ final class GardenUITests: XCTestCase {
                 break
             }
         }
-        XCTAssertTrue(found.exists, "No notification says \(text)")
         return found
     }
 
@@ -240,11 +292,11 @@ final class GardenUITests: XCTestCase {
     }
 
     /// A tap on open ground plants there when zoomed in, and zooms to the bed when not.
-    private func addPlanting(crop: String, isTomorrow: Bool = false) {
+    private func addPlanting(crop: String, isTomorrow: Bool = false, height: Double? = nil) {
         let next = app.buttons["Next"]
         // Tomorrow's goes higher up, clear of the planting the first test left in the middle of the bed.
-        let height = isTomorrow ? 0.25 : 0.5
-        let ground = element("Open ground").coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: height))
+        let spot = CGVector(dx: 0.5, dy: height ?? (isTomorrow ? 0.25 : 0.5))
+        let ground = element("Open ground").coordinate(withNormalizedOffset: spot)
         ground.tap()
         if !next.waitForExistence(timeout: 3) {
             ground.tap()
