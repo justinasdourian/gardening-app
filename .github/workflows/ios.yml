@@ -24,6 +24,7 @@ jobs:
             runner: macos-26
             xcode: "26.4.1"
             ios: "26.4"
+            shared-tests: true
           - device: iPhone SE (3rd generation)
             runner: macos-15
             xcode: "26.3"

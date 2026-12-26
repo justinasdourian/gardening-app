@@ -25,6 +25,7 @@ import kotlinx.datetime.atTime
 class IosReminderNotificationsTest : ResourceTest() {
     private val folder = temporaryFolder()
     private val phone = FakePhoneNotifications()
+    private val kept = FakeKeptTaps()
 
     // The repositories check dates against the real day, so the tests use it too.
     private val today = currentDate()
@@ -37,7 +38,7 @@ class IosReminderNotificationsTest : ResourceTest() {
         private val database = openGardenDatabase(folder)
         private val files = testContainer(folder, database)
         val container: AppContainer = files.container
-        val notifications = IosReminderNotifications(phone, { container }, { time }, { {} })
+        val notifications = IosReminderNotifications(phone, kept, { container }, { time }, { {} })
 
         suspend fun close() {
             files.close()
@@ -78,6 +79,11 @@ class IosReminderNotificationsTest : ResourceTest() {
         .first { it.plantingId == plantingId && it.type == ReminderType.Thin }
 
     private fun thins() = phone.scheduled.values.filter { it.category == ReminderCategory.Task }
+
+    private suspend fun IosReminderNotifications.tap(button: Tap.Button, tapped: IosNotification) {
+        keep(button, tapped)
+        answerKept()
+    }
 
     @Test
     fun `changing one reminder leaves the others scheduled as they were`() = runBlocking {
@@ -137,14 +143,14 @@ class IosReminderNotificationsTest : ResourceTest() {
         val tapped = shownThin()
 
         val marking = launch()
-        marking.notifications.markDone(tapped)
+        marking.notifications.tap(Tap.Button.Done, tapped)
 
         val result = phone.showing.values.single()
         assertEquals("Marked done.", result.body)
         assertEquals(today, marking.thin(tapped.plantingId).lastDoneDate)
 
         val undoing = launch()
-        undoing.notifications.undo(result)
+        undoing.notifications.tap(Tap.Button.Undo, result)
 
         assertNull(undoing.thin(tapped.plantingId).lastDoneDate)
         val back = phone.showing.values.single()
@@ -157,8 +163,8 @@ class IosReminderNotificationsTest : ResourceTest() {
         val tapped = shownThin()
         val app = launch()
 
-        app.notifications.markDone(tapped)
-        app.notifications.markDone(tapped)
+        app.notifications.tap(Tap.Button.Done, tapped)
+        app.notifications.tap(Tap.Button.Done, tapped)
 
         assertEquals(listOf(IosNotification.resultId(tapped.reminderId)), phone.showing.keys.toList())
         assertEquals(today, app.thin(tapped.plantingId).lastDoneDate)
@@ -170,7 +176,7 @@ class IosReminderNotificationsTest : ResourceTest() {
         val app = launch()
         app.container.repository.clearSquare(tapped.plantingId, today, notes = null)
 
-        app.notifications.markDone(tapped)
+        app.notifications.tap(Tap.Button.Done, tapped)
 
         assertEquals(emptyMap(), phone.showing)
     }
@@ -179,7 +185,7 @@ class IosReminderNotificationsTest : ResourceTest() {
     fun `results come down when the app comes to the front`() = runBlocking {
         val tapped = shownThin()
         val app = launch()
-        app.notifications.markDone(tapped)
+        app.notifications.tap(Tap.Button.Done, tapped)
 
         app.notifications.onFront()
 
@@ -187,11 +193,24 @@ class IosReminderNotificationsTest : ResourceTest() {
     }
 
     @Test
+    fun `a tap the app was stopped before answering is done when it is next opened`() = runBlocking {
+        val tapped = shownThin()
+        launch().notifications.keep(Tap.Button.Done, tapped)
+
+        val app = launch()
+        app.notifications.onFront()
+
+        assertEquals(today, app.thin(tapped.plantingId).lastDoneDate)
+        assertEquals(listOf(IosNotification.resultId(tapped.reminderId)), phone.showing.keys.toList())
+        assertEquals(emptyList(), kept.all())
+    }
+
+    @Test
     fun `a database that won't open says it couldn't save`() = runBlocking {
         val tapped = shownThin()
-        val broken = IosReminderNotifications(phone, { error("No database") }, { time }, { {} })
+        val broken = IosReminderNotifications(phone, kept, { error("No database") }, { time }, { {} })
 
-        broken.markDone(tapped)
+        broken.tap(Tap.Button.Done, tapped)
 
         val result = phone.showing.getValue(IosNotification.resultId(tapped.reminderId))
         assertEquals("Couldn’t save your change. Try again.", result.body)

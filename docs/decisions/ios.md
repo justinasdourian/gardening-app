@@ -2,6 +2,16 @@
 
 The iPhone version, and the code it shares with Android. Newest first. Other areas: [decisions index](README.md).
 
+## 2026-12-26: A notification button's tap is never lost
+
+A tap on Mark planted sometimes did nothing on the simulator. iOS woke the closed app, the app built its screens although nobody could see them, and iOS slowed it to a crawl and could stop it before the tap was handled.
+
+- **The tap is written down the moment it arrives** (`KeptTaps`), and removed once answered. One left over is answered when the app next comes to the front, dated the day it was tapped.
+- **The screens are built when the app is first shown,** not when a button wakes it.
+- **The app asks iOS for time as soon as the tap arrives,** not when the work gets its turn.
+- Rejected: answering on the main thread before returning to iOS. The first read of the database could hang the app.
+- A simulated iPhone can still take about 26 seconds over a tap, while iOS holds a woken app to a crawl. That is left alone: the app can't change it.
+
 ## 2026-12-25: Notifications on the iPhone
 
 - **The iPhone's schedule is Android's rules run forward** (`NotificationPlan.upcoming`): ask for the next alarm, add what a run then would post, and repeat up to 60. Rejected: a second set of date rules, which would drift.

@@ -79,12 +79,18 @@ internal class NotificationResponder(
         // stop it with the tap still waiting its turn.
         val release = keepAwake()
         NSLog("HLDBG received $action tapped=${tapped?.id}")
+        // Written down before the wait for the main thread, which can outlast the time iOS gives.
+        val button = when (action) {
+            DONE -> Tap.Button.Done
+            UNDO -> Tap.Button.Undo
+            else -> null
+        }
+        if (tapped != null && button != null) notifications.keep(button, tapped)
         MainScope().launch {
             NSLog("HLDBG handling $action")
             if (tapped != null) {
                 when (action) {
-                    DONE -> notifications.markDone(tapped)
-                    UNDO -> notifications.undo(tapped)
+                    DONE, UNDO -> notifications.answerKept()
                     LATER -> onOpen(PlantingLink(tapped.plantingId, tapped.reminderId))
                     UNNotificationDefaultActionIdentifier -> onOpen(PlantingLink(tapped.plantingId))
                 }

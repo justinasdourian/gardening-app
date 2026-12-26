@@ -11,6 +11,7 @@ import com.gardeningapp.data.openGardenDatabase
 import com.gardeningapp.data.openPreferences
 import com.gardeningapp.data.scan.ApplePacketReader
 import com.gardeningapp.notifications.AppleNotifications
+import com.gardeningapp.notifications.DefaultsKeptTaps
 import com.gardeningapp.notifications.IosNotificationPermissions
 import com.gardeningapp.notifications.IosReminderNotifications
 import com.gardeningapp.notifications.NotificationResponder
@@ -58,7 +59,7 @@ private object IosApp {
     }
 
     val notifications: IosReminderNotifications by lazy {
-        IosReminderNotifications(phone, { container }, ::currentDateTime, ::keepAwake)
+        IosReminderNotifications(phone, DefaultsKeptTaps(), { container }, ::currentDateTime, ::keepAwake)
     }
 
     // The center only holds its delegate weakly.

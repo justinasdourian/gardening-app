@@ -18,11 +18,12 @@ import platform.Foundation.NSLog
 
 /**
  * Keeps an iPhone in step with the reminders: what is scheduled, what is showing, and what the notification buttons
- * do. One runs at a time. [container] is read when needed, so that a database that won't open is caught, and
+ * do. One runs at a time. [kept] holds taps until they are answered. [container] is read when needed, so that a database that won't open is caught, and
  * [keepAwake] asks iOS for time to finish and returns what gives it back.
  */
 internal class IosReminderNotifications(
     private val phone: PhoneNotifications,
+    private val kept: KeptTaps,
     private val container: () -> AppContainer,
     private val now: () -> LocalDateTime,
     private val keepAwake: () -> () -> Unit,
@@ -40,16 +41,37 @@ internal class IosReminderNotifications(
     /** The app came to the front: what the buttons said comes down. */
     suspend fun onFront() = locked {
         phone.removeDelivered(phone.delivered().map { it.id }.filter { it.startsWith(IosNotification.RESULT) })
+        // After the clearing, so what an unanswered tap comes to stays for her to see.
+        answerKeptLocked()
         syncLocked()
     }
 
-    /** Mark done, Mark planted or Start harvest, tapped on [tapped]. */
-    suspend fun markDone(tapped: IosNotification) = answer(tapped) {
+    /**
+     * Writes down a button tapped on [tapped]. Call it as soon as iOS hands the tap over, before anything iOS could
+     * stop the app during, then [answerKept].
+     */
+    fun keep(button: Tap.Button, tapped: IosNotification) = kept.add(Tap(button, tapped, now()))
+
+    /** Does what the kept taps ask, oldest first. */
+    suspend fun answerKept() = locked { answerKeptLocked() }
+
+    private suspend fun answerKeptLocked() {
+        for (tap in kept.all()) {
+            when (tap.button) {
+                Tap.Button.Done -> markDone(tap.notification, tap.at.date)
+                Tap.Button.Undo -> undo(tap.notification)
+            }
+            kept.remove(tap)
+        }
+    }
+
+    /** Mark done, Mark planted or Start harvest, recorded on [day], when it was tapped. */
+    private suspend fun markDone(tapped: IosNotification, day: LocalDate) = answer(tapped) {
         NSLog("HLDBG markDone locked")
         val time = now()
         // Counts what has shown before the answer changes what was due.
         ahead().settle(actions().snapshots().first(), time)
-        val result = actions().markDone(tapped.reminderId, tapped.due, time.date)
+        val result = actions().markDone(tapped.reminderId, tapped.due, day)
         NSLog("HLDBG outcome ${result::class.simpleName}")
         when (val outcome = result) {
             DoneOutcome.Answered -> removeShowing(tapped.reminderId)
@@ -67,7 +89,7 @@ internal class IosReminderNotifications(
     }
 
     /** Undo, tapped on the result [tapped]. The reminder's notification comes back, quietly. */
-    suspend fun undo(tapped: IosNotification) = answer(tapped) {
+    private suspend fun undo(tapped: IosNotification) = answer(tapped) {
         val undo = tapped.undo ?: return@answer
         val today = now().date
         val item = actions().undo(tapped.reminderId, gardenUndoFromJson(undo), today)
@@ -160,7 +182,7 @@ internal class IosReminderNotifications(
     }
 
     /** Runs what a button does. Whatever goes wrong, she is told rather than the app crashing. */
-    private suspend fun answer(tapped: IosNotification, block: suspend () -> Unit) = locked {
+    private suspend fun answer(tapped: IosNotification, block: suspend () -> Unit) {
         try {
             block()
         } catch (e: CancellationException) {
