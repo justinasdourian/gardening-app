@@ -62,7 +62,7 @@ private object IosApp {
     }
 
     // The center only holds its delegate weakly.
-    val responder by lazy { NotificationResponder(notifications) { link = it } }
+    val responder by lazy { NotificationResponder(notifications, ::keepAwake) { link = it } }
 
     private var isWatching = false
 

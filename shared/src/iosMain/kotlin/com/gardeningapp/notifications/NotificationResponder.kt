@@ -32,10 +32,12 @@ private const val UNDO = "undo"
 
 /**
  * What iOS calls when a notification is tapped, or arrives while the app is open. [onOpen] shows a planting. It must
- * be set as the center's delegate before launch finishes, and the center doesn't keep it alive.
+ * be set as the center's delegate before launch finishes, and the center doesn't keep it alive. [keepAwake] asks iOS
+ * for time to finish and returns what gives it back.
  */
 internal class NotificationResponder(
     private val notifications: IosReminderNotifications,
+    private val keepAwake: () -> () -> Unit,
     private val onOpen: (PlantingLink) -> Unit,
 ) : NSObject(),
     UNUserNotificationCenterDelegateProtocol {
@@ -73,6 +75,9 @@ internal class NotificationResponder(
     ) {
         val tapped = didReceiveNotificationResponse.notification.request.toNotification()
         val action = didReceiveNotificationResponse.actionIdentifier
+        // Asked for now, not when the work starts: iOS soon slows an app it woke for a button to a crawl, and may
+        // stop it with the tap still waiting its turn.
+        val release = keepAwake()
         NSLog("HLDBG received $action tapped=${tapped?.id}")
         MainScope().launch {
             NSLog("HLDBG handling $action")
@@ -87,6 +92,7 @@ internal class NotificationResponder(
             // Only now may iOS put the app back to sleep.
             NSLog("HLDBG done $action")
             withCompletionHandler()
+            release()
         }
     }
 
