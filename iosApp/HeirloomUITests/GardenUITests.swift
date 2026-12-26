@@ -62,7 +62,7 @@ final class GardenUITests: XCTestCase {
         choose("Undo", on: result)
 
         // Undo brings the reminder back quietly, to Notification Center.
-        let back = notification(containing: "Planned for")
+        let back = inNotificationCenter(containing: "Planned for")
         saveScreenshot("15-undone")
         app.terminate()
         open(back)
@@ -174,17 +174,24 @@ final class GardenUITests: XCTestCase {
         tapOnPhone(label)
     }
 
-    /// Taps [notification] until the app opens. There the first tap may only unfold the pile it is on, or on
-    /// iOS 18 slide it aside to offer Open.
+    /// Opens the app from [notification]. A tap there may only unfold the pile it is on or slide it aside, so
+    /// this swipes it right, which goes all the way to Open, and takes an Open that is left showing.
     private func open(_ notification: XCUIElement) {
-        notification.tap()
-        for _ in 0..<2 where !app.wait(for: .runningForeground, timeout: 10) {
-            let open = phone.buttons["Open"]
+        for attempt in 0..<4 where app.state != .runningForeground {
+            Thread.sleep(forTimeInterval: 2)
+            notification.swipeRight(velocity: .fast)
+            if app.wait(for: .runningForeground, timeout: 10) {
+                break
+            }
+            write(Data(phone.debugDescription.utf8), to: "open-\(attempt).txt")
+            saveScreenshot("open-\(attempt)")
+            let open = phone.descendants(matching: .any)["Open"].firstMatch
             if open.exists {
                 open.tap()
             } else {
                 notification.tap()
             }
+            _ = app.wait(for: .runningForeground, timeout: 10)
         }
         XCTAssertTrue(app.wait(for: .runningForeground, timeout: 30), "The tap didn't open the app")
     }
