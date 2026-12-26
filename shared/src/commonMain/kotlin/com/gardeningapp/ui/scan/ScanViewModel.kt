@@ -1,17 +1,10 @@
 package com.gardeningapp.ui.scan
 
-import android.graphics.Bitmap
-import androidx.compose.ui.graphics.asImageBitmap
-import androidx.core.graphics.scale
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
-import androidx.lifecycle.viewmodel.initializer
-import androidx.lifecycle.viewmodel.viewModelFactory
-import com.gardeningapp.GardenApplication
 import com.gardeningapp.data.CropRepository
 import com.gardeningapp.data.SeedRepository
-import com.gardeningapp.data.currentDate
+import com.gardeningapp.data.scan.PacketPhoto
 import com.gardeningapp.data.scan.PacketReader
 import com.gardeningapp.data.scan.PacketScanner
 import com.gardeningapp.data.scan.PacketTextParser
@@ -41,7 +34,7 @@ class ScanViewModel(private val reader: PacketReader, private val crops: CropRep
     val uiState: StateFlow<ScanUiState> = state.asStateFlow()
 
     /** A side is a new [photo] waiting to be read, or the [text] read from an earlier one. */
-    private data class Side(val photo: Bitmap? = null, val text: SideText? = null)
+    private data class Side(val photo: PacketPhoto? = null, val text: SideText? = null)
 
     private val sides = mutableMapOf<PacketSide, Side>()
     private var reading: Job? = null
@@ -76,13 +69,13 @@ class ScanViewModel(private val reader: PacketReader, private val crops: CropRep
         }
     }
 
-    fun capture(photo: Bitmap) {
+    fun capture(photo: PacketPhoto) {
         val side = (state.value.step as? ScanStep.Capturing)?.side ?: return
         sides[side] = Side(photo = photo)
         val next = missingSide()
         state.update {
             it.copy(
-                thumbnails = it.thumbnails.with(side, thumbnail(photo).asImageBitmap()),
+                thumbnails = it.thumbnails.with(side, photo.thumbnail(THUMBNAIL_PIXELS)),
                 step = if (next == null) ScanStep.Reading else ScanStep.Capturing(next),
             )
         }
@@ -131,32 +124,14 @@ class ScanViewModel(private val reader: PacketReader, private val crops: CropRep
     } catch (e: CancellationException) {
         throw e
     } catch (_: Exception) {
-        // ML Kit reports failures as plain exceptions, and the gardener's remedy is the same for all of them.
+        // Each phone's reader reports failures its own way, and the gardener's remedy is the same for all of them.
         ScannedPacket()
     }
 
-    private suspend fun textOf(side: PacketSide, read: suspend (Bitmap) -> SideText): SideText {
+    private suspend fun textOf(side: PacketSide, read: suspend (PacketPhoto) -> SideText): SideText {
         val current = requireNotNull(sides[side]) { "No photo of the $side" }
         val text = current.text ?: read(requireNotNull(current.photo) { "The $side was never read" })
         sides[side] = Side(text = text)
         return text
-    }
-
-    private fun thumbnail(photo: Bitmap): Bitmap {
-        val scale = THUMBNAIL_PIXELS.toFloat() / maxOf(photo.width, photo.height)
-        if (scale >= 1f) return photo
-        val width = (photo.width * scale).toInt().coerceAtLeast(1)
-        val height = (photo.height * scale).toInt().coerceAtLeast(1)
-        return photo.scale(width, height)
-    }
-
-    companion object {
-        val Factory: ViewModelProvider.Factory = viewModelFactory {
-            initializer {
-                val app = checkNotNull(this[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY])
-                val garden = app as GardenApplication
-                ScanViewModel(garden.packetReader, garden.container.repository.crops, ::currentDate)
-            }
-        }
     }
 }

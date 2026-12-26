@@ -71,6 +71,65 @@ final class GardenUITests: XCTestCase {
         saveScreenshot("16-opened")
     }
 
+    /// With the sample camera: both sides of the made-up packet, a retake, a duplicate and Scan to fill in.
+    /// Runs last, so the Seeds tab starts empty.
+    func testScanningAPacket() {
+        app.launchEnvironment["SCAN_SAMPLES"] = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("shared/src/commonTest/resources/scan").path
+        app.launch()
+        element("Seeds").tap()
+        element("Scan your first packet").tap()
+        element("Take photo").tap()
+        element(containing: "Back of the packet")
+        saveScreenshot("17-camera")
+        element("Take photo").tap()
+        checkSamplePacket()
+        saveScreenshot("18-scanned")
+
+        // The sample camera starts again at the front each time it opens.
+        element("Retake front photo").tap()
+        element("Take photo").tap()
+        checkSamplePacket()
+        scrolled(to: app.buttons["Save"], "Save").tap()
+        element(containing: "Scarlet Nantes")
+        saveScreenshot("19-saved")
+
+        element("Scan a packet").tap()
+        element("Take photo").tap()
+        element(containing: "Back of the packet")
+        element("Take photo").tap()
+        element(containing: "You already have")
+        saveScreenshot("20-duplicate")
+        element("Close").tap()
+        if app.buttons["Discard"].waitForExistence(timeout: 3) {
+            app.buttons["Discard"].tap()
+        }
+
+        element(containing: "Scarlet Nantes").tap()
+        element("Edit packet").tap()
+        element(containing: "Scan to fill in").tap()
+        element("Take photo").tap()
+        element(containing: "Back of the packet")
+        // Closing partway goes back to the form as it was.
+        element("Close").tap()
+        element(containing: "Scan to fill in").tap()
+        element("Take photo").tap()
+        element(containing: "Back of the packet")
+        element("Take photo").tap()
+        element(containing: "fill in any blank fields")
+        saveScreenshot("21-filled")
+    }
+
+    private func checkSamplePacket() {
+        element(containing: "Filled in from your photos")
+        // The packet's seed house is made up, so it isn't one the app knows and the source stays blank.
+        element(containing: "Couldn’t read the source")
+        for value in ["Carrot", "Scarlet Nantes", "2025", "400", "70", "7–14", "¼ in", "2 in"] {
+            element(containing: value)
+        }
+    }
+
     private func turnOnNotifications() {
         element("Turn on").tap()
         tapOnPhone("Allow")

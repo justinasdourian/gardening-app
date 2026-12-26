@@ -12,6 +12,10 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
         #if DEBUG
         // Lets the UI test see a notification without waiting for 10 AM.
         delay = ProcessInfo.processInfo.environment["NOTIFY_AFTER_SECONDS"].flatMap(Int32.init) ?? 0
+        // The simulator has no camera, so the UI test scans pictures from a folder.
+        if let folder = ProcessInfo.processInfo.environment["SCAN_SAMPLES"] {
+            GardenViewControllerKt.useCameraSource(source: SampleCameraSource(folder: folder))
+        }
         #endif
         GardenViewControllerKt.startNotifications(debugDelaySeconds: delay)
         return true
