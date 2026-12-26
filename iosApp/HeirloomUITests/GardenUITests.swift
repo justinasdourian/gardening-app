@@ -19,12 +19,17 @@ final class GardenUITests: XCTestCase {
 
     func testFirstPlanting() {
         app.launch()
+        saveScreenshot("00-launch")
         let firstBed = element("Add your first bed")
+        // The welcome is still writing itself in.
+        Thread.sleep(forTimeInterval: 3)
         saveScreenshot("01-empty")
 
         firstBed.tap()
         element("Add Bed 1 here").tap()
         // A new bed opens for editing.
+        element("Done")
+        saveScreenshot("02a-editing")
         element("Done").tap()
         let bed = element("Zoom to Bed 1")
         saveScreenshot("02-bed")
@@ -33,6 +38,7 @@ final class GardenUITests: XCTestCase {
         turnOnNotifications()
         saveScreenshot("05-planted")
 
+        checkNotes()
         checkMapGestures(bed)
         checkTabsAndSettings()
 
@@ -41,6 +47,8 @@ final class GardenUITests: XCTestCase {
         element("History").tap()
         element(containing: "Tomato")
         saveScreenshot("12-restarted")
+
+        checkHomeScreenIcon()
     }
 
     /// With the app closed: a planned planting's notification, Mark planted, Undo and a tap that opens it.
@@ -357,6 +365,43 @@ final class GardenUITests: XCTestCase {
         XCTAssertNotEqual(beforeEdge, bed.frame, "A drag from the left edge didn't pan the map")
         XCTAssertTrue(app.buttons["Settings"].exists, "A drag from the left edge left the map")
         saveScreenshot("07-dragged")
+    }
+
+    /// The planting's sheet over the map, then its full-screen notes, for the status bar over each.
+    private func checkNotes() {
+        if !app.buttons["Details"].exists {
+            element(containing: "Tomato, ").tap()
+        }
+        element("Details").tap()
+        let card = element(containing: "Add notes")
+        saveScreenshot("05b-sheet")
+        if !card.isHittable {
+            app.swipeUp()
+        }
+        card.tap()
+        let close = element("Close")
+        saveScreenshot("05c-notes")
+        close.tap()
+        XCTAssertTrue(close.waitForNonExistence(timeout: 10), "The notes didn't close")
+        screenPoint(0.5, 0.08).tap()
+        XCTAssertTrue(card.waitForNonExistence(timeout: 10), "The sheet didn't close")
+    }
+
+    /// The icon and its name, in both appearances. A new app may land on a later page.
+    private func checkHomeScreenIcon() {
+        XCUIDevice.shared.press(.home)
+        let icon = phone.icons["Heirloom"]
+        for _ in 0..<4 where !icon.isHittable {
+            Thread.sleep(forTimeInterval: 1)
+            phone.swipeLeft()
+        }
+        XCTAssertTrue(icon.waitForExistence(timeout: 10), "The home screen has no Heirloom")
+        Thread.sleep(forTimeInterval: 2)
+        saveScreenshot("23-home")
+        XCUIDevice.shared.appearance = .dark
+        Thread.sleep(forTimeInterval: 3)
+        saveScreenshot("24-home-dark")
+        XCUIDevice.shared.appearance = .light
     }
 
     private func checkTabsAndSettings() {

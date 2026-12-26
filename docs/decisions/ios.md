@@ -2,6 +2,10 @@
 
 The iPhone version, and the code it shares with Android. Newest first. Other areas: [decisions index](README.md).
 
+## 2026-12-26: One status bar for every screen
+
+On an iPhone, screens and dialogs share a window, and iOS asks its root controller how the status bar looks. A Swift parent of the Compose controller answers, and each `SystemBarIcons` claims it: the newest shown wins (`StatusIconClaims`). Rejected: Compose's own controller setting, which is deprecated.
+
 ## 2026-12-26: A notification button's tap is never lost
 
 A tap on Mark planted sometimes did nothing on the simulator. iOS woke the closed app, the app built its screens although nobody could see them, and iOS slowed it to a crawl and could stop it before the tap was handled.

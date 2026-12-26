@@ -39,11 +39,35 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     // screens then holds up the button's work, long enough for iOS to stop the app first.
     func sceneWillEnterForeground(_ scene: UIKit.UIScene) {
         guard let window, window.rootViewController == nil else { return }
-        window.rootViewController = GardenViewControllerKt.gardenViewController()
+        window.rootViewController = RootViewController()
         window.makeKeyAndVisible()
     }
 
     func sceneDidBecomeActive(_ scene: UIKit.UIScene) {
         GardenViewControllerKt.appDidBecomeActive()
+    }
+}
+
+// iOS asks the window's root controller how the status bar looks, so this one holds the screens and answers.
+final class RootViewController: UIViewController {
+    private var areStatusIconsWhite = false
+
+    override var preferredStatusBarStyle: UIStatusBarStyle {
+        areStatusIconsWhite ? .lightContent : .darkContent
+    }
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        // Behind the screens until their first frame, so the launch screen's color doesn't flash away.
+        view.backgroundColor = UIColor(named: "LaunchBackground")
+        let screens = GardenViewControllerKt.gardenViewController { [weak self] areWhite in
+            self?.areStatusIconsWhite = areWhite.boolValue
+            self?.setNeedsStatusBarAppearanceUpdate()
+        }
+        addChild(screens)
+        screens.view.frame = view.bounds
+        screens.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        view.addSubview(screens.view)
+        screens.didMove(toParent: self)
     }
 }
