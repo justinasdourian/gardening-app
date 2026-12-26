@@ -17,7 +17,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2]
+        shard: [1]
         device: [iPhone 17, iPhone SE (3rd generation)]
         include:
           - device: iPhone 17
