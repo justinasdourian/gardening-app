@@ -8,8 +8,11 @@ import com.gardeningapp.shared.resources.reminder_mark_planted
 import com.gardeningapp.shared.resources.reminder_start_harvest
 import com.gardeningapp.shared.resources.undo
 import kotlinx.cinterop.ObjCSignatureOverride
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.getString
 import platform.Foundation.NSLog
 import platform.UserNotifications.UNNotification
@@ -79,26 +82,29 @@ internal class NotificationResponder(
         // stop it with the tap still waiting its turn.
         val release = keepAwake()
         NSLog("HLDBG received $action tapped=${tapped?.id}")
-        // Written down before the wait for the main thread, which can outlast the time iOS gives.
+        // Written down before the work is handed on, which can outlast the time iOS gives.
         val button = when (action) {
             DONE -> Tap.Button.Done
             UNDO -> Tap.Button.Undo
             else -> null
         }
         if (tapped != null && button != null) notifications.keep(button, tapped)
-        MainScope().launch {
+        // Off the main thread, which iOS can keep busy for longer than a woken app has.
+        CoroutineScope(Dispatchers.Default).launch {
             NSLog("HLDBG handling $action")
-            if (tapped != null) {
-                when (action) {
-                    DONE, UNDO -> notifications.answerKept()
-                    LATER -> onOpen(PlantingLink(tapped.plantingId, tapped.reminderId))
-                    UNNotificationDefaultActionIdentifier -> onOpen(PlantingLink(tapped.plantingId))
+            if (tapped != null && button != null) notifications.answerKept()
+            withContext(Dispatchers.Main) {
+                if (tapped != null) {
+                    when (action) {
+                        LATER -> onOpen(PlantingLink(tapped.plantingId, tapped.reminderId))
+                        UNNotificationDefaultActionIdentifier -> onOpen(PlantingLink(tapped.plantingId))
+                    }
                 }
+                // Only now may iOS put the app back to sleep.
+                NSLog("HLDBG done $action")
+                withCompletionHandler()
+                release()
             }
-            // Only now may iOS put the app back to sleep.
-            NSLog("HLDBG done $action")
-            withCompletionHandler()
-            release()
         }
     }
 

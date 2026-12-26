@@ -1,5 +1,6 @@
 package com.gardeningapp.notifications
 
+import com.gardeningapp.ui.components.Lock
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import platform.Foundation.NSUserDefaults
@@ -20,11 +21,16 @@ private const val UNDO = "undo"
  * of the notification, not how it looked.
  */
 internal class DefaultsKeptTaps(private val defaults: NSUserDefaults = NSUserDefaults.standardUserDefaults) : KeptTaps {
-    override fun add(tap: Tap) = save(all() + tap)
+    // A tap is added on the main thread while another is removed off it, and each rewrites the whole list.
+    private val lock = Lock()
 
-    override fun all(): List<Tap> = defaults.arrayForKey(KEY).orEmpty().mapNotNull { (it as? Map<*, *>)?.toTap() }
+    override fun add(tap: Tap) = lock.withLock { save(all() + tap) }
 
-    override fun remove(tap: Tap) = save(all() - tap)
+    override fun all(): List<Tap> = lock.withLock {
+        defaults.arrayForKey(KEY).orEmpty().mapNotNull { (it as? Map<*, *>)?.toTap() }
+    }
+
+    override fun remove(tap: Tap) = lock.withLock { save(all() - tap) }
 
     private fun save(taps: List<Tap>) = defaults.setObject(taps.map { it.toValues() }, KEY)
 

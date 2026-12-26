@@ -9,8 +9,9 @@ A tap on Mark planted sometimes did nothing on the simulator. iOS woke the close
 - **The tap is written down the moment it arrives** (`KeptTaps`), and removed once answered. One left over is answered when the app next comes to the front, dated the day it was tapped.
 - **The screens are built when the app is first shown,** not when a button wakes it.
 - **The app asks iOS for time as soon as the tap arrives,** not when the work gets its turn.
+- **The work runs off the main thread, and reads nothing it doesn't need,** such as the crop drawings. iOS holds a woken app to a crawl, and one too slow is suspended with the work unfinished.
 - Rejected: answering on the main thread before returning to iOS. The first read of the database could hang the app.
-- A simulated iPhone can still take about 26 seconds over a tap, while iOS holds a woken app to a crawl. That is left alone: the app can't change it.
+- A simulated iPhone on a busy Mac can still take about 26 seconds over a tap, or not reply until the app is next opened. The tap is kept either way. Nobody has timed a real iPhone.
 
 ## 2026-12-25: Notifications on the iPhone
 

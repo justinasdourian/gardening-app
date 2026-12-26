@@ -3,6 +3,10 @@ package com.gardeningapp.notifications
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.atTime
 import platform.Foundation.NSUserDefaults
@@ -44,5 +48,20 @@ class DefaultsKeptTapsTest {
 
         assertEquals(listOf(first, second), read)
         assertEquals(listOf(second), DefaultsKeptTaps(defaults).all())
+    }
+
+    @Test
+    fun `taps added while others are removed are all kept`() = runBlocking {
+        val kept = DefaultsKeptTaps(defaults)
+        val answered = (1L..50L).map { tap(Tap.Button.Done, reminderId = it) }
+        val added = (51L..100L).map { tap(Tap.Button.Done, reminderId = it) }
+        answered.forEach { kept.add(it) }
+
+        coroutineScope {
+            launch(Dispatchers.Default) { answered.forEach { kept.remove(it) } }
+            launch(Dispatchers.Default) { added.forEach { kept.add(it) } }
+        }
+
+        assertEquals(added, kept.all())
     }
 }

@@ -31,7 +31,8 @@ for i in $(seq 1 10); do
     if TEST_RUNNER_SHOTS_DIR="$out" xcodebuild test-without-building "${common[@]}" \
         -destination "platform=iOS Simulator,id=$id" \
         -only-testing:HeirloomUITests/GardenUITests/testFirstPlanting \
-        -only-testing:HeirloomUITests/GardenUITests/testReminderNotifications >"$out/xcodebuild.log" 2>&1; then
+        -only-testing:HeirloomUITests/GardenUITests/testReminderNotifications \
+        -only-testing:HeirloomUITests/GardenUITests/testTappedThenClosed >"$out/xcodebuild.log" 2>&1; then
         passed=yes
     else
         passed=no
@@ -41,6 +42,7 @@ for i in $(seq 1 10); do
         >"$out/device.log" 2>&1
     echo "=== run $i passed=$passed"
     grep -E "HLDBG" "$out/device.log" | cut -c1-200
+    grep -E "was late" "$out/xcodebuild.log"
     if [ $passed = no ]; then
         fails=$((fails + 1))
         grep -E "error:" "$out/xcodebuild.log"
