@@ -8,6 +8,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
         _ application: UIApplication,
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
     ) -> Bool {
+        NSLog("HLDBG launch state=%d", application.applicationState.rawValue)
         var delay: Int32 = 0
         #if DEBUG
         // Lets the UI test see a notification without waiting for 10 AM.
@@ -31,6 +32,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         willConnectTo session: UISceneSession,
         options connectionOptions: UIKit.UIScene.ConnectionOptions
     ) {
+        NSLog("HLDBG scene connects")
         guard let windowScene = scene as? UIWindowScene else { return }
         let window = UIWindow(windowScene: windowScene)
         window.rootViewController = GardenViewControllerKt.gardenViewController()

@@ -14,6 +14,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import org.jetbrains.compose.resources.getString
+import platform.Foundation.NSLog
 
 /**
  * Keeps an iPhone in step with the reminders: what is scheduled, what is showing, and what the notification buttons
@@ -44,10 +45,13 @@ internal class IosReminderNotifications(
 
     /** Mark done, Mark planted or Start harvest, tapped on [tapped]. */
     suspend fun markDone(tapped: IosNotification) = answer(tapped) {
+        NSLog("HLDBG markDone locked")
         val time = now()
         // Counts what has shown before the answer changes what was due.
         ahead().settle(actions().snapshots().first(), time)
-        when (val outcome = actions().markDone(tapped.reminderId, tapped.due, time.date)) {
+        val result = actions().markDone(tapped.reminderId, tapped.due, time.date)
+        NSLog("HLDBG outcome ${result::class.simpleName}")
+        when (val outcome = result) {
             DoneOutcome.Answered -> removeShowing(tapped.reminderId)
 
             is DoneOutcome.Done -> showResult(
@@ -163,6 +167,7 @@ internal class IosReminderNotifications(
             throw e
         } catch (e: Throwable) {
             println("A notification button failed: $e")
+            NSLog("HLDBG failed ${e::class.simpleName}")
             phone.add(
                 tapped.copy(
                     id = IosNotification.resultId(tapped.reminderId),

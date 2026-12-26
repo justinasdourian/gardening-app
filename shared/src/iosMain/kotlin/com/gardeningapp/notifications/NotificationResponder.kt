@@ -11,6 +11,7 @@ import kotlinx.cinterop.ObjCSignatureOverride
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.getString
+import platform.Foundation.NSLog
 import platform.UserNotifications.UNNotification
 import platform.UserNotifications.UNNotificationAction
 import platform.UserNotifications.UNNotificationActionOptionForeground
@@ -41,6 +42,7 @@ internal class NotificationResponder(
     fun register() {
         val center = UNUserNotificationCenter.currentNotificationCenter()
         center.delegate = this
+        NSLog("HLDBG delegate set")
         MainScope().launch { center.setNotificationCategories(categories()) }
     }
 
@@ -71,7 +73,9 @@ internal class NotificationResponder(
     ) {
         val tapped = didReceiveNotificationResponse.notification.request.toNotification()
         val action = didReceiveNotificationResponse.actionIdentifier
+        NSLog("HLDBG received $action tapped=${tapped?.id}")
         MainScope().launch {
+            NSLog("HLDBG handling $action")
             if (tapped != null) {
                 when (action) {
                     DONE -> notifications.markDone(tapped)
@@ -81,6 +85,7 @@ internal class NotificationResponder(
                 }
             }
             // Only now may iOS put the app back to sleep.
+            NSLog("HLDBG done $action")
             withCompletionHandler()
         }
     }
