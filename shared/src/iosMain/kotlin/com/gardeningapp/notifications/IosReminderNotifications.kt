@@ -14,12 +14,11 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import org.jetbrains.compose.resources.getString
-import platform.Foundation.NSLog
 
 /**
  * Keeps an iPhone in step with the reminders: what is scheduled, what is showing, and what the notification buttons
- * do. One runs at a time. [kept] holds taps until they are answered. [container] is read when needed, so that a database that won't open is caught, and
- * [keepAwake] asks iOS for time to finish and returns what gives it back.
+ * do. One runs at a time. [kept] holds taps until they are
+ * answered. [container] is read when needed, so that a database that won't open is caught, and [keepAwake] asks iOS for time to finish and returns what gives it back.
  */
 internal class IosReminderNotifications(
     private val phone: PhoneNotifications,
@@ -67,13 +66,10 @@ internal class IosReminderNotifications(
 
     /** Mark done, Mark planted or Start harvest, recorded on [day], when it was tapped. */
     private suspend fun markDone(tapped: IosNotification, day: LocalDate) = answer(tapped) {
-        NSLog("HLDBG markDone locked")
         val time = now()
         // Counts what has shown before the answer changes what was due.
         ahead().settle(actions().snapshots().first(), time)
-        val result = actions().markDone(tapped.reminderId, tapped.due, day)
-        NSLog("HLDBG outcome ${result::class.simpleName}")
-        when (val outcome = result) {
+        when (val outcome = actions().markDone(tapped.reminderId, tapped.due, day)) {
             DoneOutcome.Answered -> removeShowing(tapped.reminderId)
 
             is DoneOutcome.Done -> showResult(
@@ -189,7 +185,6 @@ internal class IosReminderNotifications(
             throw e
         } catch (e: Throwable) {
             println("A notification button failed: $e")
-            NSLog("HLDBG failed ${e::class.simpleName}")
             phone.add(
                 tapped.copy(
                     id = IosNotification.resultId(tapped.reminderId),

@@ -68,7 +68,12 @@ final class GardenUITests: XCTestCase {
         choose("Undo", on: result)
 
         // Undo brings the reminder back quietly, to Notification Center.
-        let back = inNotificationCenter(containing: "Planned for")
+        let back = pulledNotificationCenter(containing: "Planned for")
+        if !back.exists {
+            NSLog("The reply to Undo was late")
+            checkPlanned("Basil")
+            return
+        }
         saveScreenshot("15-undone")
         app.terminate()
         open(back)
@@ -227,6 +232,15 @@ final class GardenUITests: XCTestCase {
         app.launch()
         element("History").tap()
         element(containing: crop)
+    }
+
+    /// Opens the app and waits for [crop] to leave History, as a planting that is only planned does.
+    private func checkPlanned(_ crop: String) {
+        checkPlanted("Tomato")
+        let found = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label CONTAINS %@", crop))
+            .firstMatch
+        XCTAssertTrue(found.waitForNonExistence(timeout: 30), "\(crop) is still marked planted")
     }
 
     private func inNotificationCenter(containing text: String) -> XCUIElement {

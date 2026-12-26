@@ -14,7 +14,6 @@ import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.getString
-import platform.Foundation.NSLog
 import platform.UserNotifications.UNNotification
 import platform.UserNotifications.UNNotificationAction
 import platform.UserNotifications.UNNotificationActionOptionForeground
@@ -47,7 +46,6 @@ internal class NotificationResponder(
     fun register() {
         val center = UNUserNotificationCenter.currentNotificationCenter()
         center.delegate = this
-        NSLog("HLDBG delegate set")
         MainScope().launch { center.setNotificationCategories(categories()) }
     }
 
@@ -81,7 +79,6 @@ internal class NotificationResponder(
         // Asked for now, not when the work starts: iOS soon slows an app it woke for a button to a crawl, and may
         // stop it with the tap still waiting its turn.
         val release = keepAwake()
-        NSLog("HLDBG received $action tapped=${tapped?.id}")
         // Written down before the work is handed on, which can outlast the time iOS gives.
         val button = when (action) {
             DONE -> Tap.Button.Done
@@ -91,7 +88,6 @@ internal class NotificationResponder(
         if (tapped != null && button != null) notifications.keep(button, tapped)
         // Off the main thread, which iOS can keep busy for longer than a woken app has.
         CoroutineScope(Dispatchers.Default).launch {
-            NSLog("HLDBG handling $action")
             if (tapped != null && button != null) notifications.answerKept()
             withContext(Dispatchers.Main) {
                 if (tapped != null) {
@@ -101,7 +97,6 @@ internal class NotificationResponder(
                     }
                 }
                 // Only now may iOS put the app back to sleep.
-                NSLog("HLDBG done $action")
                 withCompletionHandler()
                 release()
             }
