@@ -379,10 +379,11 @@ final class GardenUITests: XCTestCase {
             app.swipeUp()
         }
         card.tap()
-        let close = element("Close")
+        // Save closes them too. The map's tray behind has a Close of its own, so Close can't say they're gone.
+        let save = element("Save")
         saveScreenshot("05c-notes")
-        close.tap()
-        XCTAssertTrue(close.waitForNonExistence(timeout: 10), "The notes didn't close")
+        save.tap()
+        XCTAssertTrue(save.waitForNonExistence(timeout: 10), "The notes didn't close")
         screenPoint(0.5, 0.08).tap()
         XCTAssertTrue(card.waitForNonExistence(timeout: 10), "The sheet didn't close")
     }
