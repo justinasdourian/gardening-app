@@ -33,11 +33,14 @@ import kotlinx.datetime.LocalDate
 class SettingsViewModel(
     private val reminders: ReminderRepository,
     private val store: NotificationStore,
-    private val isBlocked: () -> Boolean,
+    private val isBlocked: suspend () -> Boolean,
     private val currentDate: () -> LocalDate,
     private val animations: AnimationSettings,
 ) : ViewModel() {
-    private val local = MutableStateFlow(SettingsUiState(today = currentDate(), isBlocked = isBlocked()))
+    private val local = MutableStateFlow(SettingsUiState(today = currentDate()))
+
+    /** Null until the phone has answered, which an iPhone takes a moment to do. */
+    private val blocked = MutableStateFlow<Boolean?>(null)
 
     private val data = combine(
         store.isOn,
@@ -58,23 +61,31 @@ class SettingsViewModel(
         )
     }
 
-    val uiState: StateFlow<SettingsUiState> = combine(data, local, animations.isHarvestBasketOn) {
+    val uiState: StateFlow<SettingsUiState> = combine(data, local, blocked, animations.isHarvestBasketOn) {
             data,
             local,
+            isBlocked,
             isHarvestBasketOn,
         ->
         data.copy(
+            isLoaded = isBlocked != null,
             isHarvestBasketOn = isHarvestBasketOn,
             page = local.page,
-            isBlocked = local.isBlocked,
+            isBlocked = isBlocked == true,
             sheet = local.sheet,
             dialog = local.dialog,
             message = local.message,
         )
     }.stateIn(viewModelScope, SharingStarted.Eagerly, local.value)
 
+    init {
+        refresh()
+    }
+
     /** Re-reads the phone's settings, which she may have changed while away. */
-    fun refresh() = local.update { it.copy(isBlocked = isBlocked()) }
+    fun refresh() {
+        viewModelScope.launch { blocked.value = isBlocked() }
+    }
 
     fun show(page: SettingsPage) = local.update { it.copy(page = page) }
 
