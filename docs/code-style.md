@@ -1,6 +1,6 @@
 # Code style
 
-Code should be easy for the next reader to change, and that reader may be us in a year. Every rule here follows from that. If a machine can check a rule, CI checks it. The rest is enforced in review.
+Code should be easy for the next reader to change, who may be us in a year. Every rule follows from that. CI checks what a machine can, and review enforces the rest.
 
 ## Glossary
 
@@ -42,7 +42,7 @@ One name per concept, used the same way from the database to the UI. A new conce
 | Round | One occurrence of a repeating reminder. An unmarked round gives way to the next. |
 | Usual timing | Her default days for a built-in reminder type, used for new plantings. |
 | Dismissed | Taken out of To do by Clear reminders, without being marked done. |
-| Kept tap | A notification button's tap, written down until the app has done what it asked (iPhone). |
+| Kept tap | A notification button's tap, written down until answered (iPhone). |
 | Harvesting | A planting she has started picking from, by logging a harvest or tapping Start harvest. |
 | Harvest | One logged picking: a day and optional details. |
 | Harvest animation | What plays after a harvest is logged: the basket filling, or a pop. |
