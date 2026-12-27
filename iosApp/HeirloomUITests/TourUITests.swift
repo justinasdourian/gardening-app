@@ -1,0 +1,544 @@
+import XCTest
+
+/// Walks every screen on a sample garden, for people to look over. `scripts/test-ios.sh ... tour` runs it,
+/// and only the tour's workflow does. Parts run in name order, and each starts from the same garden.
+final class TourUITests: TourCase {
+    /// A fresh install: the welcome, the empty screens, her first bed, planting and harvest.
+    func testA_EmptyAndFirstHarvest() {
+        begin("empty", isEmpty: true)
+        shot("welcome", audit: false)
+        find("Add your first bed")
+        pause(3)
+        shot("garden")
+        tap("Seeds")
+        find("Add your first packet")
+        shot("seeds")
+        tap("To do")
+        shot("todo")
+        tap("History")
+        shot("history")
+        tap("Garden")
+        tap("Settings")
+        find("About Heirloom")
+        shot("settings")
+        swipeBack()
+
+        tap("Add your first bed")
+        find("Add Bed 1 here")
+        shot("add-bed")
+        tap("Add Bed 1 here")
+        find("Done")
+        shot("new-bed-editing")
+        tap("Done")
+        find("Zoom to Bed 1")
+        shot("one-empty-bed")
+
+        plant("Tomato", on: "Open ground", method: "Planted", shots: false)
+        answerPrompt(allow: false)
+        tap("Settings")
+        find("About Heirloom")
+        shot("settings-blocked")
+        swipeBack()
+
+        select("Tomato")
+        logHarvest()
+        for moment in 1...4 {
+            shot("first-basket-\(moment)", audit: false)
+            pause(0.6)
+        }
+        pause(4)
+        shot("after-first-harvest")
+    }
+
+    func testB_Garden() {
+        begin("garden")
+        find("Zoom to Tomato bed")
+        shot("map")
+        drag(from: (0.5, 0.6), to: (0.65, 0.68))
+        shot("panned")
+        app.pinch(withScale: 1.8, velocity: 1)
+        shot("zoomed")
+        tap("Fit all beds")
+        pause(1)
+        tap("Zoom to Herb box")
+        pause(1)
+        shot("small-plantings")
+        app.pinch(withScale: 2.0, velocity: 1)
+        pause(1)
+        shot("small-plantings-close")
+        tap("Fit all beds")
+        pause(1)
+
+        // Press and hold open ground, above the beds.
+        point(0.8, 0.17).press(forDuration: 1.2)
+        shot("add-bed")
+        find("here")?.tap()
+        shot("bed-added")
+        drag(from: (0.8, 0.17), to: (0.8, 0.22))
+        tap("Rotate")
+        shot("bed-moved-turned")
+        tap("Rename")
+        shot("rename")
+        type(" Pots", into: "Bed 6")
+        tap("Save")
+        shot("renamed")
+        tap("Remove")
+        shot("remove-dialog")
+        tapLast("Remove")
+        shot("removed")
+
+        press("Zoom to Tomato bed")
+        find("Remove")
+        shot("edit-planted-bed")
+        tap("Remove")
+        shot("cant-remove")
+        tap("Show plantings")
+        shot("highlight")
+    }
+
+    func testC_Plantings() {
+        begin("plantings")
+        tap("Zoom to Root bed")
+        pause(1)
+        newPlanting(below: "Bean, Provider")
+        shot("new-size")
+        dragPlanting()
+        shot("new-moved")
+        finishPlanting("Turnip", method: "Sown")
+        answerPrompt(allow: false)
+        shot("sown")
+
+        newPlanting(beside: "Turnip")
+        finishPlanting("Onion", method: "Planted")
+        shot("planted")
+
+        newPlanting(beside: "Onion")
+        tap("Next")
+        type("Leek", into: "e.g. Tomato")
+        hideKeyboard()
+        pickTomorrow()
+        shot("planned-form")
+        scrollAndTap("Save")
+        shot("planned")
+
+        select("Leek")
+        shot("planned-tray")
+        tap("Cancel plan")
+        shot("cancel-dialog")
+        tapLast("Cancel plan")
+        shot("canceled")
+
+        tap("Fit all beds")
+        pause(1)
+        tap("Zoom to Salad bed")
+        pause(1)
+        select("Kale")
+        shot("tray")
+        find("Kale, Lacinato")?.press(forDuration: 1.2, thenDragTo: point(0.6, 0.8))
+        shot("moved-off-bed")
+        select("Kale")
+        tap("Clear")
+        shot("clear-sheet")
+        tapLast("Clear")
+        shot("cleared")
+        tap("Undo")
+        shot("clear-undone")
+
+        tap("Fit all beds")
+        pause(1)
+        tap("Zoom to Tomato bed")
+        pause(1)
+        select("Cherokee Purple")
+        tap("Details")
+        shot("details")
+        swipeUp()
+        shot("details-scrolled")
+        tap("Edit notes")
+        shot("notes")
+        app.typeText(" Stake it sooner.")
+        shot("notes-typed")
+        tapLast("Save")
+        shot("notes-saved")
+        scrollAndTap("Edit")
+        shot("edit-planting")
+    }
+
+    func testD_Seeds() {
+        app.launchEnvironment["SCAN_SAMPLES"] = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("shared/src/commonTest/resources/scan").path
+        begin("seeds")
+        tap("Seeds")
+        find("Scan a packet")
+        shot("list")
+        type("carr", into: "Search seeds")
+        shot("search")
+        type("zzz", into: "Search seeds")
+        shot("search-nothing")
+        type("", into: "Search seeds")
+        hideKeyboard()
+
+        tap("Cherokee Purple")
+        find("Edit packet")
+        shot("packet")
+        swipeUp()
+        shot("packet-scrolled")
+        tap("Edit packet")
+        shot("packet-edit")
+        swipeUp()
+        shot("packet-edit-scrolled")
+        tap("Close")
+        closeSheet()
+
+        tap("Open Tomato")
+        shot("crop-sheet")
+        tap("Rename Tomato")
+        type(" plants", into: "Tomato")
+        shot("crop-rename")
+        tapLast("Rename")
+        shot("crop-renamed")
+        closeSheet()
+
+        type("Lettuce", into: "Search seeds")
+        hideKeyboard()
+        tap("Buttercrunch")
+        scroll(to: "Delete packet")
+        shot("packet-used-up")
+        tap("Delete packet")
+        shot("delete-dialog")
+        tapLast("Delete")
+        shot("deleted")
+        type("", into: "Search seeds")
+        hideKeyboard()
+
+        scan()
+    }
+
+    func testE_Todo() {
+        begin("todo")
+        tap("To do")
+        find("Clear reminders")
+        shot("list")
+        swipeUp()
+        shot("list-scrolled")
+        swipeDown()
+        tap("Calendar")
+        shot("calendar")
+        tap("Next month")
+        shot("calendar-next-month")
+        tap("Previous month")
+        tap("List")
+
+        tap("Show plantings")
+        shot("group-open")
+        tap("Thin 2 plantings")
+        shot("group-row")
+        closeSheet()
+        tap("Mark 2 done")
+        shot("group-done")
+        tap("Undo")
+        shot("group-undone")
+
+        tap("Pinch off flowers")
+        shot("reminder-sheet")
+        scrollAndTap("Next week")
+        shot("remind-later")
+        scrollAndTap("Save")
+        shot("moved-later")
+
+        tap("Check for cabbage worms")
+        shot("own-reminder")
+        scrollAndTap("Mark done")
+        shot("marked-done")
+
+        tap("Clear reminders")
+        shot("cleared-earlier")
+
+        tap("Garden")
+        tap("Zoom to Tomato bed")
+        pause(1)
+        select("Basil")
+        tap("Details")
+        scrollAndTap("Add a reminder")
+        shot("add-reminder")
+        scrollAndTap("New reminder")
+        type("Mulch", into: "Reminder")
+        shot("new-reminder")
+        scrollAndTap("Add reminder")
+        shot("reminder-added")
+    }
+
+    func testF_Harvests() {
+        begin("harvests")
+        tap("Zoom to Tomato bed")
+        pause(1)
+        select("Zucchini")
+        shot("tray")
+        logHarvest(details: "Three small ones", shots: true)
+        for moment in 1...4 {
+            shot("pop-\(moment)", audit: false)
+            pause(0.5)
+        }
+        pause(3)
+        shot("logged")
+
+        tap("Fit all beds")
+        pause(1)
+        tap("Zoom to Herb box")
+        pause(1)
+        shot("narrow-baskets")
+        app.pinch(withScale: 2.0, velocity: 1)
+        pause(1)
+        shot("narrow-baskets-close")
+
+        tap("Fit all beds")
+        pause(1)
+        tap("Zoom to Tomato bed")
+        pause(1)
+        select("Cherokee Purple")
+        tap("Details")
+        scroll(to: "Log harvest")
+        shot("harvest-list")
+        tap("First one, and dinner")
+        shot("harvest-edit")
+        type(" Again.", into: "First one")
+        scrollAndTap("Save")
+        shot("harvest-edited")
+        tap("First one, and dinner")
+        scrollAndTap("Delete harvest")
+        shot("harvest-delete-dialog")
+        tapLast("Delete")
+        shot("harvest-deleted")
+        closeSheet()
+
+        tap("History")
+        find("Search crops")
+        shot("history")
+        swipeUp()
+        shot("history-scrolled")
+        type("Beet", into: "Search crops")
+        hideKeyboard()
+        tap("Beet")
+        shot("history-details")
+        scrollAndTap("Undo clear")
+        shot("clear-undone")
+    }
+
+    func testG_Settings() {
+        begin("settings")
+        tap("Settings")
+        find("About Heirloom")
+        shot("top")
+        swipeUp()
+        shot("bottom")
+        swipeDown()
+        tap("Off in your phone")
+        pause(2)
+        shot("phone-settings", audit: false)
+        app.activate()
+        for type in ["Plant", "Harvest", "Thin", "Fertilize"] {
+            timing(of: type)
+        }
+        scroll(to: "Check for cabbage worms")
+        tap("Check for cabbage worms")
+        shot("own-reminder")
+        closeSheet()
+        scrollAndTap("Reset to app defaults")
+        shot("reset-dialog")
+        tap("Keep mine")
+        scroll(to: "About Heirloom")
+        shot("about")
+        scroll(to: "Harvest basket")
+        tap("Harvest basket")
+        shot("basket-off")
+        swipeBack()
+        tap("Zoom to Tomato bed")
+        pause(1)
+        select("Zucchini")
+        logHarvest()
+        shot("harvest-without-basket")
+    }
+
+    func testH_Phone() {
+        begin("phone")
+        find("Zoom to Tomato bed")
+        XCUIDevice.shared.orientation = .landscapeLeft
+        pause(2)
+        shot("landscape-map")
+        tap("Zoom to Tomato bed")
+        pause(1)
+        select("Cherokee Purple")
+        shot("landscape-tray")
+        tap("Details")
+        shot("landscape-details")
+        scrollAndTap("Edit")
+        shot("landscape-form")
+        swipeUp()
+        shot("landscape-form-scrolled")
+        XCUIDevice.shared.orientation = .portrait
+        pause(2)
+        shot("back-to-portrait")
+
+        XCUIDevice.shared.press(.home)
+        pause(2)
+        app.activate()
+        shot("from-background")
+        app.terminate()
+        app.launch()
+        find("Zoom to Tomato bed")
+        shot("after-closing")
+    }
+
+    /// The script turns Reduce Motion on before this one.
+    func testI_ReducedMotion() {
+        begin("motion", isEmpty: true)
+        shot("welcome", audit: false)
+        pause(3)
+        shot("empty-garden", audit: false)
+        begin("motion")
+        tap("Zoom to Tomato bed")
+        pause(1)
+        select("Zucchini")
+        logHarvest()
+        for moment in 1...3 {
+            shot("pop-\(moment)", audit: false)
+            pause(0.5)
+        }
+    }
+
+    // MARK: Steps used by more than one part
+
+    private func select(_ crop: String) {
+        find(crop + ", ")?.tap()
+        if !isShown("Details") {
+            find(crop + ", ")?.tap()
+        }
+    }
+
+    private func answerPrompt(allow: Bool) {
+        guard isShown("Turn on notifications", wait: 5) else { return }
+        shot("notification-prompt")
+        tap("Turn on")
+        let button = phone.buttons[allow ? "Allow" : "Don’t Allow"]
+        if button.waitForExistence(timeout: 20) {
+            button.tap()
+        } else {
+            XCTFail("The phone never asked about notifications")
+        }
+    }
+
+    /// Adds a 1-foot or smaller planting to open ground and saves it.
+    private func plant(_ crop: String, on ground: String, method: String, shots: Bool) {
+        let spot = find(ground)?.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        spot?.tap()
+        if !isShown("Next") {
+            spot?.tap()
+        }
+        finishPlanting(crop, method: method)
+    }
+
+    /// Starts a planting on the ground under [neighbor].
+    private func newPlanting(below neighbor: String) {
+        guard let above = find(neighbor) else { return }
+        let spot = above.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 1.3))
+        spot.tap()
+        if !isShown("Next") {
+            spot.tap()
+        }
+    }
+
+    /// Starts a planting on the ground to the right of [neighbor].
+    private func newPlanting(beside neighbor: String) {
+        guard let left = find(neighbor + ", ") else { return }
+        let spot = left.coordinate(withNormalizedOffset: CGVector(dx: 1.5, dy: 0.5))
+        spot.tap()
+        if !isShown("Next") {
+            spot.tap()
+        }
+    }
+
+    private func dragPlanting() {
+        let outline = find("New planting")
+        outline?.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).press(
+            forDuration: 1.0, thenDragTo: point(0.6, 0.5)
+        )
+    }
+
+    private func finishPlanting(_ crop: String, method: String) {
+        tap("Next")
+        find("e.g. Tomato")
+        shot("form-\(crop.lowercased())")
+        type(crop, into: "e.g. Tomato")
+        hideKeyboard()
+        scrollAndTap(method)
+        scrollAndTap("Save")
+    }
+
+    /// Picks tomorrow in the form's date field.
+    private func pickTomorrow() {
+        let format = DateFormatter()
+        format.locale = Locale(identifier: "en_US")
+        format.dateFormat = "MMM d, yyyy"
+        scrollAndTap(format.string(from: Date()))
+        let tomorrow = Calendar.current.date(byAdding: .day, value: 1, to: Date()) ?? Date()
+        format.dateFormat = "MMMM d, yyyy"
+        shot("date-picker")
+        if !isShown(format.string(from: tomorrow), wait: 5) {
+            tap("Change to next month")
+        }
+        tap(format.string(from: tomorrow))
+        tap("OK")
+    }
+
+    private func logHarvest(details: String? = nil, shots: Bool = false) {
+        if !isShown("Log harvest") {
+            tap("Details")
+        }
+        scrollAndTap("Log harvest")
+        if shots {
+            shot("harvest-form")
+        }
+        if let details {
+            type(details, into: "e.g. a big bowl")
+            hideKeyboard()
+        }
+        scrollAndTap("Save")
+    }
+
+    private func scan() {
+        tap("Scan a packet")
+        shot("camera-front", audit: false)
+        tap("Take photo")
+        find("Back of the packet")
+        shot("camera-back")
+        tap("Take photo")
+        find("Filled in from your photos")
+        shot("scanned")
+        swipeUp()
+        shot("scanned-duplicate")
+        swipeUp()
+        shot("scanned-bottom")
+        tap("Close")
+        shot("discard-dialog")
+        tap("Discard")
+
+        tap("Scarlet Nantes")
+        tap("Edit packet")
+        scrollAndTap("Scan to fill in")
+        tap("Take photo")
+        find("Back of the packet")
+        tap("Take photo")
+        find("blank field")
+        shot("scan-to-fill")
+    }
+
+    private func timing(of type: String) {
+        let row = elements(containing: type).firstMatch
+        if !row.waitForExistence(timeout: 3) || !row.isHittable {
+            swipeUp()
+        }
+        row.tap()
+        shot("timing-\(type.lowercased())")
+        closeSheet()
+    }
+}
