@@ -74,7 +74,7 @@ final class TourUITests: TourCase {
         drag(from: (0.5, 0.7), to: (0.5, 0.3))
         point(0.5, 0.68).press(forDuration: 1.2)
         shot("add-bed")
-        tap("Add Bed 6 here")
+        tap("Add Bed")
         shot("bed-added")
         drag(from: (0.5, 0.65), to: (0.6, 0.7))
         tap("Rotate")
@@ -102,8 +102,7 @@ final class TourUITests: TourCase {
 
     func testC_Plantings() {
         begin("plantings")
-        tap("Zoom to Root bed")
-        pause(1)
+        zoom(to: "Root bed", showing: "Bean")
         let spot = newPlanting(below: "Bean, Provider")
         shot("new-size")
         spot?.press(forDuration: 1.0, thenDragTo: spot?.withOffset(CGVector(dx: 70, dy: 0)) ?? point(0.5, 0.5))
@@ -111,10 +110,13 @@ final class TourUITests: TourCase {
         finishPlanting("Turnip", method: "Sown")
         answerPrompt(allow: false)
         shot("sown")
+        // Saving leaves the new planting at the map's top edge, so frame the bed again.
+        zoom(to: "Root bed", showing: "Turnip")
 
         newPlanting(beside: "Turnip")
         finishPlanting("Onion", method: "Planted")
         shot("planted")
+        zoom(to: "Root bed", showing: "Onion")
 
         newPlanting(beside: "Onion")
         tap("Next")
@@ -123,6 +125,7 @@ final class TourUITests: TourCase {
         shot("planned-form")
         scrollAndTap("Save")
         shot("planned")
+        zoom(to: "Root bed", showing: "Leek")
 
         select("Leek")
         shot("planned-tray")
@@ -131,10 +134,7 @@ final class TourUITests: TourCase {
         tapLast("Cancel plan")
         shot("canceled")
 
-        tap("Fit all beds")
-        pause(1)
-        tap("Zoom to Salad bed")
-        pause(1)
+        zoom(to: "Salad bed", showing: "Kale")
         select("Kale")
         shot("tray")
         find("Kale, Lacinato")?.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).press(
@@ -149,10 +149,7 @@ final class TourUITests: TourCase {
         tap("Undo")
         shot("clear-undone")
 
-        tap("Fit all beds")
-        pause(1)
-        tap("Zoom to Tomato bed")
-        pause(1)
+        zoom(to: "Tomato bed", showing: "Cherokee Purple")
         select("Cherokee Purple")
         tap("Details")
         shot("details")
@@ -174,7 +171,7 @@ final class TourUITests: TourCase {
             .appendingPathComponent("shared/src/commonTest/resources/scan").path
         begin("seeds")
         tap("Seeds")
-        find("Scan a packet")
+        find("Cherokee Purple")
         shot("list")
         type("carr", into: "Search seeds")
         shot("search")
@@ -236,15 +233,13 @@ final class TourUITests: TourCase {
         tap("Previous month")
         tap("List")
 
-        tap("Show plantings")
-        shot("group-open")
         tap("Thin 2 plantings")
-        shot("group-row")
-        closeSheet()
+        shot("group-open")
         tap("Mark 2 done")
         shot("group-done")
         tap("Undo")
         shot("group-undone")
+        tap("Thin 2 plantings")
 
         tap("Pinch off flowers")
         shot("reminder-sheet")
@@ -252,18 +247,19 @@ final class TourUITests: TourCase {
         shot("remind-later")
         scrollAndTap("Save")
         shot("moved-later")
+        scrollToTop()
 
         tap("Check for cabbage worms")
         shot("own-reminder")
         scrollAndTap("Mark done")
         shot("marked-done")
+        scrollToTop()
 
         tap("Clear reminders")
         shot("cleared-earlier")
 
         tap("Garden")
-        tap("Zoom to Tomato bed")
-        pause(1)
+        zoom(to: "Tomato bed", showing: "Basil")
         select("Basil")
         tap("Details")
         scrollAndTap("Add a reminder")
@@ -277,8 +273,7 @@ final class TourUITests: TourCase {
 
     func testF_Harvests() {
         begin("harvests")
-        tap("Zoom to Tomato bed")
-        pause(1)
+        zoom(to: "Tomato bed", showing: "Zucchini")
         select("Zucchini")
         shot("tray")
         logHarvest(details: "Three small ones", shots: true)
@@ -289,19 +284,15 @@ final class TourUITests: TourCase {
         pause(3)
         shot("logged")
 
-        tap("Fit all beds")
-        pause(1)
-        tap("Zoom to Herb box")
-        pause(1)
+        // The tray covers Fit all beds.
+        tap("Close")
+        zoom(to: "Herb box", showing: "Parsley")
         shot("narrow-baskets")
         app.pinch(withScale: 2.0, velocity: 1)
         pause(1)
         shot("narrow-baskets-close")
 
-        tap("Fit all beds")
-        pause(1)
-        tap("Zoom to Tomato bed")
-        pause(1)
+        zoom(to: "Tomato bed", showing: "Cherokee Purple")
         select("Cherokee Purple")
         tap("Details")
         scroll(to: "Log harvest")
@@ -362,8 +353,7 @@ final class TourUITests: TourCase {
         tap("Harvest basket")
         shot("basket-off")
         swipeBack()
-        tap("Zoom to Tomato bed")
-        pause(1)
+        zoom(to: "Tomato bed", showing: "Zucchini")
         select("Zucchini")
         logHarvest()
         shot("harvest-without-basket")
@@ -372,12 +362,14 @@ final class TourUITests: TourCase {
     func testH_Phone() {
         begin("phone")
         find("Zoom to Tomato bed")
-        XCUIDevice.shared.orientation = .landscapeLeft
-        pause(2)
+        turn(.landscapeLeft)
         shot("landscape-map")
-        tap("Zoom to Tomato bed")
-        pause(1)
+        turn(.portrait)
+        shot("back-to-portrait")
+
+        zoom(to: "Tomato bed", showing: "Cherokee Purple")
         select("Cherokee Purple")
+        turn(.landscapeLeft)
         shot("landscape-tray")
         tap("Details")
         shot("landscape-details")
@@ -385,9 +377,8 @@ final class TourUITests: TourCase {
         shot("landscape-form")
         swipeUp()
         shot("landscape-form-scrolled")
-        XCUIDevice.shared.orientation = .portrait
-        pause(2)
-        shot("back-to-portrait")
+        turn(.portrait)
+        shot("form-back-to-portrait")
 
         XCUIDevice.shared.press(.home)
         pause(2)
@@ -406,8 +397,7 @@ final class TourUITests: TourCase {
         pause(3)
         shot("empty-garden", audit: false)
         begin("motion")
-        tap("Zoom to Tomato bed")
-        pause(1)
+        zoom(to: "Tomato bed", showing: "Zucchini")
         select("Zucchini")
         logHarvest()
         for moment in 1...3 {
@@ -423,6 +413,25 @@ final class TourUITests: TourCase {
         if !isShown("Details") {
             find(crop + ", ")?.tap()
         }
+    }
+
+    /// Frames [bed], then pinches closer until [crop]'s planting can be tapped, as large text needs.
+    private func zoom(to bed: String, showing crop: String) {
+        if isShown("Fit all beds", wait: 1) {
+            tap("Fit all beds")
+            pause(1)
+        }
+        tap("Zoom to " + bed)
+        pause(1)
+        for _ in 0..<2 where !isShown(crop + ", ", wait: 2) {
+            app.pinch(withScale: 1.6, velocity: 1)
+            pause(1)
+        }
+    }
+
+    private func turn(_ orientation: UIDeviceOrientation) {
+        XCUIDevice.shared.orientation = orientation
+        pause(2)
     }
 
     private func answerPrompt(allow: Bool) {
@@ -520,8 +529,7 @@ final class TourUITests: TourCase {
         swipeUp()
         shot("scanned-bottom")
         tap("Close")
-        shot("discard-dialog")
-        tap("Discard")
+        shot("scan-closed")
 
         tap("Scarlet Nantes")
         tap("Edit packet")

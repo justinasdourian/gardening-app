@@ -198,6 +198,12 @@ class TourCase: XCTestCase {
         drag(from: (0.5, 0.4), to: (0.5, 0.8))
     }
 
+    func scrollToTop() {
+        for _ in 0..<3 {
+            swipeDown()
+        }
+    }
+
     func point(_ x: Double, _ y: Double) -> XCUICoordinate {
         app.coordinate(withNormalizedOffset: CGVector(dx: x, dy: y))
     }

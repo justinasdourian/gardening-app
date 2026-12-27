@@ -1,9 +1,12 @@
 package com.gardeningapp.ui.seeds
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
@@ -23,7 +26,7 @@ class SeedsScreenTest {
     private var opened: Long? = null
     private var openedCrop: Long? = null
 
-    private fun show(state: SeedsUiState) {
+    private fun show(state: SeedsUiState, canScan: Boolean = false) {
         added = null
         opened = null
         openedCrop = null
@@ -35,6 +38,7 @@ class SeedsScreenTest {
                     onAddPacket = { added = it },
                     onOpenCrop = { openedCrop = it },
                     onOpenPacket = { opened = it },
+                    canScan = canScan,
                 )
             }
         }
@@ -69,6 +73,21 @@ class SeedsScreenTest {
         composeRule.onNodeWithText("Add a packet").performClick()
 
         assertEquals("", added)
+    }
+
+    @Test
+    fun `leaving the search for a scan or a packet puts the keyboard away`() {
+        show(SeedsPreviewData.state, canScan = true)
+
+        listOf(
+            composeRule.onNodeWithText("Scan a packet"),
+            composeRule.onNodeWithContentDescription("Add a packet by typing"),
+            composeRule.onNodeWithText("Sungold"),
+        ).forEach { next ->
+            composeRule.onNodeWithText("Search seeds").performClick().assertIsFocused()
+            next.performClick()
+            composeRule.onNodeWithText("Search seeds").assertIsNotFocused()
+        }
     }
 
     @Test
