@@ -392,12 +392,16 @@ final class GardenUITests: XCTestCase {
     private func checkHomeScreenIcon() {
         XCUIDevice.shared.press(.home)
         let icon = phone.icons["Heirloom"]
-        for _ in 0..<4 where !icon.isHittable {
-            Thread.sleep(forTimeInterval: 1)
+        XCTAssertTrue(icon.waitForExistence(timeout: 30), "The home screen has no Heirloom")
+        // By where it is: isHittable says no for an icon in plain view, and the swipes end up past it.
+        for _ in 0..<3 {
+            Thread.sleep(forTimeInterval: 2)
+            if phone.frame.contains(icon.frame) {
+                break
+            }
             phone.swipeLeft()
         }
-        XCTAssertTrue(icon.waitForExistence(timeout: 10), "The home screen has no Heirloom")
-        Thread.sleep(forTimeInterval: 2)
+        XCTAssertTrue(phone.frame.contains(icon.frame), "Heirloom's icon isn't on screen")
         saveScreenshot("23-home")
         XCUIDevice.shared.appearance = .dark
         Thread.sleep(forTimeInterval: 3)
