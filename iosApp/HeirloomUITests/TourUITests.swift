@@ -17,11 +17,12 @@ final class TourUITests: TourCase {
         shot("todo")
         tap("History")
         shot("history")
-        tap("Garden")
+        tap("To do")
         tap("Settings")
         find("About Heirloom")
         shot("settings")
         swipeBack()
+        tap("Garden")
 
         tap("Add your first bed")
         find("Add Bed 1 here")
@@ -69,24 +70,27 @@ final class TourUITests: TourCase {
         tap("Fit all beds")
         pause(1)
 
-        // Press and hold open ground, above the beds.
-        point(0.8, 0.17).press(forDuration: 1.2)
+        // Press and hold open ground, below the beds once the map is pushed up.
+        drag(from: (0.5, 0.7), to: (0.5, 0.3))
+        point(0.5, 0.68).press(forDuration: 1.2)
         shot("add-bed")
-        find("here")?.tap()
+        tap("Add Bed 6 here")
         shot("bed-added")
-        drag(from: (0.8, 0.17), to: (0.8, 0.22))
+        drag(from: (0.5, 0.65), to: (0.6, 0.7))
         tap("Rotate")
         shot("bed-moved-turned")
         tap("Rename")
         shot("rename")
-        type(" Pots", into: "Bed 6")
-        tap("Save")
+        append(" Pots")
+        tapLast("Save")
         shot("renamed")
         tap("Remove")
         shot("remove-dialog")
         tapLast("Remove")
         shot("removed")
 
+        tap("Fit all beds")
+        pause(1)
         press("Zoom to Tomato bed")
         find("Remove")
         shot("edit-planted-bed")
@@ -100,9 +104,9 @@ final class TourUITests: TourCase {
         begin("plantings")
         tap("Zoom to Root bed")
         pause(1)
-        newPlanting(below: "Bean, Provider")
+        let spot = newPlanting(below: "Bean, Provider")
         shot("new-size")
-        dragPlanting()
+        spot?.press(forDuration: 1.0, thenDragTo: spot?.withOffset(CGVector(dx: 70, dy: 0)) ?? point(0.5, 0.5))
         shot("new-moved")
         finishPlanting("Turnip", method: "Sown")
         answerPrompt(allow: false)
@@ -115,7 +119,6 @@ final class TourUITests: TourCase {
         newPlanting(beside: "Onion")
         tap("Next")
         type("Leek", into: "e.g. Tomato")
-        hideKeyboard()
         pickTomorrow()
         shot("planned-form")
         scrollAndTap("Save")
@@ -157,7 +160,7 @@ final class TourUITests: TourCase {
         shot("details-scrolled")
         tap("Edit notes")
         shot("notes")
-        app.typeText(" Stake it sooner.")
+        append(" Stake it sooner.")
         shot("notes-typed")
         tapLast("Save")
         shot("notes-saved")
@@ -175,10 +178,10 @@ final class TourUITests: TourCase {
         shot("list")
         type("carr", into: "Search seeds")
         shot("search")
-        type("zzz", into: "Search seeds")
+        retype("zzz")
         shot("search-nothing")
-        type("", into: "Search seeds")
-        hideKeyboard()
+        retype("")
+        submit()
 
         tap("Cherokee Purple")
         find("Edit packet")
@@ -195,14 +198,14 @@ final class TourUITests: TourCase {
         tap("Open Tomato")
         shot("crop-sheet")
         tap("Rename Tomato")
-        type(" plants", into: "Tomato")
+        append(" plants")
         shot("crop-rename")
         tapLast("Rename")
         shot("crop-renamed")
         closeSheet()
 
         type("Lettuce", into: "Search seeds")
-        hideKeyboard()
+        submit()
         tap("Buttercrunch")
         scroll(to: "Delete packet")
         shot("packet-used-up")
@@ -210,8 +213,10 @@ final class TourUITests: TourCase {
         shot("delete-dialog")
         tapLast("Delete")
         shot("deleted")
-        type("", into: "Search seeds")
-        hideKeyboard()
+        // The keyboard is put away, so tap the search field again before clearing it.
+        append(" ")
+        retype("")
+        submit()
 
         scan()
     }
@@ -303,7 +308,7 @@ final class TourUITests: TourCase {
         shot("harvest-list")
         tap("First one, and dinner")
         shot("harvest-edit")
-        type(" Again.", into: "First one")
+        append(" Again.")
         scrollAndTap("Save")
         shot("harvest-edited")
         tap("First one, and dinner")
@@ -319,8 +324,8 @@ final class TourUITests: TourCase {
         swipeUp()
         shot("history-scrolled")
         type("Beet", into: "Search crops")
-        hideKeyboard()
-        tap("Beet")
+        submit()
+        tap("Chioggia")
         shot("history-details")
         scrollAndTap("Undo clear")
         shot("clear-undone")
@@ -331,13 +336,18 @@ final class TourUITests: TourCase {
         tap("Settings")
         find("About Heirloom")
         shot("top")
+        tap("Reminders")
+        find("Usual reminders")
+        shot("reminders")
         swipeUp()
-        shot("bottom")
+        shot("reminders-bottom")
         swipeDown()
-        tap("Off in your phone")
-        pause(2)
-        shot("phone-settings", audit: false)
-        app.activate()
+        if isShown("Off in your phone") {
+            tap("Off in your phone")
+            pause(2)
+            shot("phone-settings", audit: false)
+            app.activate()
+        }
         for type in ["Plant", "Harvest", "Thin", "Fertilize"] {
             timing(of: type)
         }
@@ -348,9 +358,7 @@ final class TourUITests: TourCase {
         scrollAndTap("Reset to app defaults")
         shot("reset-dialog")
         tap("Keep mine")
-        scroll(to: "About Heirloom")
-        shot("about")
-        scroll(to: "Harvest basket")
+        swipeBack()
         tap("Harvest basket")
         shot("basket-off")
         swipeBack()
@@ -439,31 +447,24 @@ final class TourUITests: TourCase {
         finishPlanting(crop, method: method)
     }
 
-    /// Starts a planting on the ground under [neighbor].
-    private func newPlanting(below neighbor: String) {
-        guard let above = find(neighbor) else { return }
-        let spot = above.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 1.3))
-        spot.tap()
-        if !isShown("Next") {
-            spot.tap()
-        }
+    /// Starts a planting on the ground under [neighbor], and says where it tapped.
+    @discardableResult
+    private func newPlanting(below neighbor: String) -> XCUICoordinate? {
+        startPlanting(at: find(neighbor)?.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 1.3)))
     }
 
     /// Starts a planting on the ground to the right of [neighbor].
     private func newPlanting(beside neighbor: String) {
-        guard let left = find(neighbor + ", ") else { return }
-        let spot = left.coordinate(withNormalizedOffset: CGVector(dx: 1.5, dy: 0.5))
-        spot.tap()
-        if !isShown("Next") {
-            spot.tap()
-        }
+        startPlanting(at: find(neighbor + ", ")?.coordinate(withNormalizedOffset: CGVector(dx: 1.5, dy: 0.5)))
     }
 
-    private func dragPlanting() {
-        let outline = find("New planting")
-        outline?.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).press(
-            forDuration: 1.0, thenDragTo: point(0.6, 0.5)
-        )
+    @discardableResult
+    private func startPlanting(at spot: XCUICoordinate?) -> XCUICoordinate? {
+        spot?.tap()
+        if !isShown("Next") {
+            spot?.tap()
+        }
+        return spot
     }
 
     private func finishPlanting(_ crop: String, method: String) {
@@ -471,7 +472,6 @@ final class TourUITests: TourCase {
         find("e.g. Tomato")
         shot("form-\(crop.lowercased())")
         type(crop, into: "e.g. Tomato")
-        hideKeyboard()
         scrollAndTap(method)
         scrollAndTap("Save")
     }
@@ -502,7 +502,6 @@ final class TourUITests: TourCase {
         }
         if let details {
             type(details, into: "e.g. a big bowl")
-            hideKeyboard()
         }
         scrollAndTap("Save")
     }

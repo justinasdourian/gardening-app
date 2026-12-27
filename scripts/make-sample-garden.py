@@ -91,10 +91,10 @@ class Garden:
 def fill(garden):
     tomatoes = garden.bed("Tomato bed", 8, 4, 0, 0)
     salad = garden.bed("Salad bed", 4, 4, 5, 0)
-    roots = garden.bed("Root bed", 6, 4, 5, 5)
+    roots = garden.bed("Root bed", 8, 4, 5, 5)
     herbs = garden.bed("Herb box", 2, 4, 0, 9)
     # Ten feet by two on screen, because it is turned.
-    fence = garden.bed("Fence row", 10, 2, 0, 12, turns=1)
+    fence = garden.bed("Fence row", 10, 2, 0, 14, turns=1)
 
     cherokee = garden.packet(
         "Tomato", "Cherokee Purple", "SOME", year=date.today().year - 1, count=50, source="Seed swap",
@@ -151,6 +151,10 @@ def fill(garden):
                                  harvestStartedDate=day(-95), clearedBedName="Root bed")
     garden.planting(salad, "Spinach", None, (2, 1.5, 2, 2.5), day(-20), removed=day(-20), isPlanned=1,
                     isCanceled=1, clearedBedName="Salad bed")
+
+    # Cleared from ground that is still open, so Undo clear can put it back.
+    garden.planting(roots, "Beet", "Chioggia", (0, 6, 4, 2), day(-95), removed=day(-7), clearedBedName="Root bed",
+                    notes="Sweet and striped.")
 
     # Ten harvests, so the next one she logs pops instead of filling the first basket.
     for planting, offset, details in [

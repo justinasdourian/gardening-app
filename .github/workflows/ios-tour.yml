@@ -16,7 +16,7 @@ jobs:
     if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[tour]')
     name: ${{ matrix.device }}, iOS ${{ matrix.ios }}, ${{ matrix.text }} text
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 45
+    timeout-minutes: 75
     strategy:
       fail-fast: false
       matrix:
@@ -83,6 +83,10 @@ jobs:
         run: |
           brew install xcodegen
           xcodegen generate --spec iosApp/project.yml
+      - name: Give Gradle more memory, which a release build of the shared framework needs
+        run: |
+          mkdir -p ~/.gradle
+          echo "org.gradle.jvmargs=-Xmx4g -Dfile.encoding=UTF-8" >> ~/.gradle/gradle.properties
       - name: Build
         run: >
           xcodebuild build -project iosApp/iosApp.xcodeproj -scheme Heirloom -configuration Release

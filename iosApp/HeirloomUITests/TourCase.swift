@@ -66,6 +66,10 @@ class TourCase: XCTestCase {
 
     /// Saves the screen as the next step of this part and, with [audit], checks it for accessibility.
     func shot(_ name: String, audit: Bool = true) {
+        // Whatever the last step opened has finished sliding or fading in.
+        if audit {
+            pause(0.7)
+        }
         shots += 1
         let number = String(format: "%02d", shots)
         saveScreenshot("\(part)-\(number)-\(name)")
@@ -115,15 +119,26 @@ class TourCase: XCTestCase {
 
     /// The first thing that says exactly [label], or else one that contains it, waited for.
     @discardableResult
-    func find(_ label: String, wait: TimeInterval = 15) -> XCUIElement? {
+    func find(_ label: String, wait: TimeInterval = 10) -> XCUIElement? {
         let exact = elements(label).firstMatch
-        if exact.waitForExistence(timeout: 2) {
-            return exact
-        }
         let partial = elements(containing: label).firstMatch
-        if partial.waitForExistence(timeout: wait) {
-            return partial
-        }
+        let deadline = Date().addingTimeInterval(wait)
+        repeat {
+            if exact.exists {
+                return exact
+            }
+            if partial.exists {
+                return partial
+            }
+            // The app offers notifications when it likes, over whatever the tour is looking for.
+            if !label.hasPrefix("Turn on") {
+                let later = app.buttons["Not now"]
+                if later.exists {
+                    later.tap()
+                }
+            }
+            pause(0.5)
+        } while Date() < deadline
         miss(label)
         return nil
     }
@@ -168,7 +183,8 @@ class TourCase: XCTestCase {
                !keyboard.exists || found.frame.maxY <= keyboard.frame.minY {
                 return found
             }
-            swipeUp()
+            // Higher than swipeUp(), so the drag starts above the keyboard.
+            drag(from: (0.5, 0.45), to: (0.5, 0.22))
         }
         return find(label, wait: 1)
     }
@@ -192,26 +208,43 @@ class TourCase: XCTestCase {
         )
     }
 
-    /// Types into the field that says [label], clearing what it holds first.
+    /// Taps the field that says [label] and types over what it holds.
     func type(_ text: String, into label: String) {
         guard let field = find(label) else { return }
         field.tap()
-        if let old = field.value as? String, !old.isEmpty, old != field.placeholderValue {
-            field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: old.count + 2))
+        retype(text)
+    }
+
+    /// Replaces what the focused field holds with [text].
+    func retype(_ text: String) {
+        app.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 40) + text)
+        dismissKeyboardTip()
+    }
+
+    /// Adds [text] to the field being edited, or else the last one on screen.
+    func append(_ text: String) {
+        let fields = app.descendants(matching: .any).matching(
+            NSPredicate(format: "elementType == %d OR elementType == %d",
+                        XCUIElement.ElementType.textField.rawValue, XCUIElement.ElementType.textView.rawValue)
+        )
+        if !app.keyboards.firstMatch.exists, fields.count > 0 {
+            fields.element(boundBy: fields.count - 1).tap()
         }
         app.typeText(text)
-        // A new simulator's keyboard first explains swipe typing over itself.
+        dismissKeyboardTip()
+    }
+
+    /// A new simulator's keyboard first explains swipe typing over itself.
+    private func dismissKeyboardTip() {
         let tip = app.buttons["Continue"]
-        if tip.waitForExistence(timeout: 2) {
+        if tip.waitForExistence(timeout: 1) {
             tip.tap()
         }
     }
 
-    /// Puts the keyboard away, where it covers what comes next.
-    func hideKeyboard() {
-        if app.keyboards.firstMatch.exists {
-            point(0.5, 0.12).tap()
-        }
+    /// Presses the keyboard's return key, which puts a search field's keyboard away.
+    func submit() {
+        app.typeText("\n")
     }
 
     /// Closes a sheet or a page by the iPhone's swipe from the left edge.
