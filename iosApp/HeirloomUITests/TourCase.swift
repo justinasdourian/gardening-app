@@ -84,18 +84,45 @@ class TourCase: XCTestCase {
         XCTAssertNoThrow(try XCUIScreen.main.screenshot().pngRepresentation.write(to: url))
     }
 
-    /// Apple's audit of the screen [name]. What it finds is written to `audit.txt`.
+    /// Apple's audit of the screen [name]. What it finds is written to `audit.txt` and fails the run, except what
+    /// [reasonToLeaveOut] names, which goes to `audit-left-out.txt`.
     private func check(_ name: String) {
         guard audited.insert(name).inserted else { return }
         do {
             try app.performAccessibilityAudit(for: .all) { issue in
-                self.note("audit.txt", "\(self.part) \(name): \(issue.compactDescription) | "
-                    + "\(issue.element?.label ?? "no element") | \(issue.element?.frame ?? .zero)")
+                let found = "\(self.part) \(name): \(issue.compactDescription) | "
+                    + "\(issue.element?.label ?? "no element") | \(issue.element?.frame ?? .zero)"
+                guard let reason = self.reasonToLeaveOut(issue) else {
+                    self.note("audit.txt", found)
+                    return false
+                }
+                self.note("audit-left-out.txt", found + " | " + reason)
                 return true
             }
         } catch {
             note("audit.txt", "\(part) \(name): the audit didn't run: \(error)")
         }
+    }
+
+    private func reasonToLeaveOut(_ issue: XCUIAccessibilityAuditIssue) -> String? {
+        guard let element = issue.element, element.exists, !element.frame.isEmpty else {
+            return "Apple names no element, so there is nothing to change. Seen on text painted on the map."
+        }
+        let keyboard = app.keyboards.firstMatch
+        if keyboard.exists, element.frame.maxY > keyboard.frame.minY - 60 {
+            return "Part of Apple's keyboard and its suggestions"
+        }
+        guard issue.auditType == .hitRegion else { return nil }
+        let label = element.label
+        if label.hasPrefix("Zoom to ") || label == "Open ground" || label.hasSuffix(" inches")
+            || label.contains(" inches, ") || label.contains(" feet, ") {
+            return "On the map, where things are drawn at its zoom and pinching makes them bigger"
+        }
+        // A whole target is 44 points, so one this short is mostly off the screen.
+        if element.frame.height < 20 {
+            return "Cut off by the edge of a list or the screen"
+        }
+        return nil
     }
 
     private func note(_ file: String, _ line: String) {
