@@ -2,6 +2,13 @@
 
 Brand name, voice, mark, palette and the look of the design system, plus how the dev build is told apart. Newest first. The engineering for the same brand is in [theme.md](theme.md). Design calls for screens are in [design.md](design.md). Other areas: [decisions index](README.md).
 
+## 2026-12-25: iPhone icon and launch picture
+
+- **The dark icon has no outer outline.** Ink disappears on Apple's dark background, so the body's red runs to the outline's edge. The calyx is a brighter green (`#7DB23F`) and fills its star. Rejected: keeping Ink, which loses the outline and stem, and a pale green edge, which looks like a sticker and is busy at small sizes.
+- **The tinted icon has a white calyx on a gray body,** so the calyx takes the brightest tint. Rejected: Android's one-color silhouette, which gives up the difference between body and calyx, and a light body with a dark calyx, which hides the stem. An orange tint can still look like a pumpkin.
+- **The tomato fills 72% of the icon's width,** a little more than Android's 69%, because the rounded square leaves more room than a circle.
+- **The launch picture copies Android's splash exactly:** a 160 pt circle and the same pivot.
+
 ## 2026-12-23: No white highlight on the tomato
 
 The mark and the tomato crop icon have no white highlight. Justin found the streak annoying and approved the drawing without it. Nothing else in either drawing changes, and other crops keep their highlights.

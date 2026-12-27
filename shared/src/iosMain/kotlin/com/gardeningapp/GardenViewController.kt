@@ -16,14 +16,14 @@ import com.gardeningapp.notifications.IosNotificationPermissions
 import com.gardeningapp.notifications.IosReminderNotifications
 import com.gardeningapp.notifications.NotificationResponder
 import com.gardeningapp.notifications.PlantingLink
-import com.gardeningapp.ui.app.HeirloomApp
+import com.gardeningapp.ui.app.LaunchedApp
 import com.gardeningapp.ui.components.CropDrawings
 import com.gardeningapp.ui.components.Lock
+import com.gardeningapp.ui.components.StatusIconClaims
 import com.gardeningapp.ui.scan.AvCameraSource
 import com.gardeningapp.ui.scan.IosCameraSource
 import com.gardeningapp.ui.scan.IosPhoneCamera
 import com.gardeningapp.ui.scan.PacketScanning
-import com.gardeningapp.ui.yard.WelcomeStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.MainScope
@@ -103,15 +103,19 @@ fun useCameraSource(source: IosCameraSource) {
     IosApp.cameraSource = source
 }
 
-/** The app, for the Swift shell to show. */
-fun gardenViewController(): UIViewController {
+/**
+ * The app, for the Swift shell to show. The shell owns the status bar, and hears through [onStatusIconsChange]
+ * when its icons should turn white or dark again.
+ */
+fun gardenViewController(onStatusIconsChange: (areWhite: Boolean) -> Unit): UIViewController {
     // Read before the first screen needs them. Not earlier: a notification button has no use for them.
     MainScope().launch(Dispatchers.IO) { CropDrawings.get() }
     IosApp.watch()
+    val claims = StatusIconClaims(onStatusIconsChange)
     return ComposeUIViewController {
-        HeirloomApp(
+        LaunchedApp(
             container = IosApp.container,
-            welcomeStart = WelcomeStart.Play,
+            claims = claims,
             link = IosApp.link,
             onLinkOpen = { IosApp.link = null },
         )

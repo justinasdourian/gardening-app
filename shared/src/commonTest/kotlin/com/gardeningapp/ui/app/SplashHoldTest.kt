@@ -1,4 +1,4 @@
-package com.gardeningapp
+package com.gardeningapp.ui.app
 
 import kotlin.test.Test
 import kotlin.test.assertFalse
@@ -32,7 +32,7 @@ class SplashHoldTest {
     }
 
     @Test
-    fun `a recreated activity is never held, even if the yard never loads`() {
+    fun `a recreated activity is never held even if the yard never loads`() {
         assertTrue(isSplashDone(isRecreation = true, isYardLoaded = false, elapsedMillis = 0, isReducedMotion = false))
     }
 }
