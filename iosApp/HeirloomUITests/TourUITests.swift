@@ -134,7 +134,9 @@ final class TourUITests: TourCase {
         pause(1)
         select("Kale")
         shot("tray")
-        find("Kale, Lacinato")?.press(forDuration: 1.2, thenDragTo: point(0.6, 0.8))
+        find("Kale, Lacinato")?.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).press(
+            forDuration: 1.2, thenDragTo: point(0.6, 0.8)
+        )
         shot("moved-off-bed")
         select("Kale")
         tap("Clear")
