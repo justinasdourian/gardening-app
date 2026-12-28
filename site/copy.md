@@ -23,12 +23,9 @@ Launch copy for all nine pages. Round 3, approved by Justin 2026-12-28, checked 
 | nav.logo.label (screen reader) | Heirloom Garden Planner home |
 | footer.definition | Heirloom Garden Planner is an Android app for home gardeners. |
 | footer.links | Garden map, Seeds, Reminders, Harvests, AI assistance / Help, About, Privacy |
-| footer.cookies | Cookie settings |
-| consent.label (screen reader) | Cookie settings |
-| consent.text | Can this website use Google Analytics cookies to see how people use it? |
-| consent.link | Privacy policy |
+| consent.label (screen reader) | Cookie notice |
+| consent.text | This website uses cookies to understand how users interact with our site. |
 | consent.accept | Accept |
-| consent.decline | Decline |
 | cta | Download for Android |
 | get.h2 | Get Heirloom |
 | get.android.h3 | Android |
@@ -387,23 +384,33 @@ If you email the developer, the developer receives your email address and what y
 
 **This website**
 
-This website uses Google Analytics, a service from Google, to see how people find and use it. The app doesn’t use it. Google Analytics records:
+This website uses an analytics provider to see how people find and use it. The app doesn’t use it. The analytics provider records:
 
 - The pages you visit, and how you got here, such as from a search or another site.
 - Your approximate location (city and country), and your device and browser type.
 - What you do on a page, such as scrolling, tapping links or tapping “Download for Android”.
 
-Google uses your IP address to work out your approximate location, and says it doesn’t store the address. Google processes this information for the developer, under [[Google’s privacy policy → https://policies.google.com/privacy]]. It isn’t used for ads. Google Analytics deletes information about individual visitors after 14 months.
+Your IP address is used to work out your approximate location, but the analytics provider doesn’t store it. The developer uses this information to understand how people use the website. It isn’t used for ads. The analytics provider keeps this information for the developer, and deletes what it has about individual visitors after 14 months.
 
-Google Analytics uses cookies to tell visits apart. Their names start with “_ga”, and they last up to 13 months.
+The hosting company, which runs the servers for this website, receives your IP address and browser type when you visit. It uses them to deliver the pages and protect the site.
 
-In the European Union, the European Economic Area, the UK, Switzerland, Canada and their territories, or if your location is unknown, nothing from Google loads unless you accept. Everywhere else, Google Analytics loads when you arrive. You can change your choice at any time with the “Cookie settings” link at the bottom of every page. Your choice is saved in your browser for 6 months.
+**Cookies**
 
-To know whether to ask you, the page asks Cloudflare which country you’re in. Cloudflare, the company that hosts this website, receives technical details such as your IP address and browser type when you visit. It uses them to deliver the pages and protect the site from attacks, under [[its own privacy policy → https://www.cloudflare.com/privacypolicy/]].
+Cookies are small files that a website saves in your browser. This website uses analytics cookies to understand how people use it. They load when you arrive and last up to 13 months.
+
+A notice tells you about the cookies. Tapping “Accept” hides the notice, and your browser remembers that you accepted it. It doesn’t change which cookies are used.
+
+**How to manage cookies**
+
+You can block cookies or delete them at any time in your browser’s settings.
 
 **Sharing**
 
-The developer doesn’t sell your information or share it with anyone, unless the law requires it. Google processes this website’s visit information for the developer, as described above.
+The developer doesn’t sell your information or share it with anyone, unless the law requires it. The exceptions are the analytics provider and the hosting company, which receive information about visits to this website, as described above.
+
+**Other websites**
+
+This website links to other websites, such as GitHub. This policy doesn’t cover them, so read their own privacy policies.
 
 **Security**
 
@@ -412,6 +419,23 @@ Android keeps Heirloom’s data separate, so other apps can’t read it. This we
 **Keeping and deleting your information**
 
 Heirloom keeps your information on your phone until you delete it. To delete all of it, uninstall the app or clear its storage in your phone’s settings. If Android has backed up your garden, you also need to delete that backup from your Google account.
+
+**Your data protection rights**
+
+Depending on where you live, you may have the right to:
+
+- **Access:** Ask for a copy of the information the developer has about you.
+- **Correction:** Ask for wrong or incomplete information to be fixed.
+- **Erasure:** Ask for your information to be deleted.
+- **Restriction:** Ask for limits on how your information is used.
+- **Objection:** Object to how your information is used.
+- **Portability:** Ask for your information to be sent to you or to another organization.
+
+To use any of these rights, email support@heirloomgarden.app. The developer will reply within one month. You can also complain to your local data protection authority.
+
+**California privacy rights**
+
+If you live in California, you have the right to know what personal information is collected about you, to have it deleted and to have it corrected. You won’t be treated differently for using these rights. The developer doesn’t sell or share personal information, as California law defines those words. To make a request, email support@heirloomgarden.app.
 
 **Children**
 
@@ -478,12 +502,12 @@ Until then, the footer, leads and descriptions keep “an Android app”, becaus
 
 On 2026-12-28 he approved the button “Download for Android” and the email promises in the privacy policy (used only to reply and fix problems, deleted on request).
 
-The Google Analytics text (the “This website” and “Sharing” sections, footer.cookies and the consent rows) is waiting for his approval.
+The cookie notice (the consent rows) and the new privacy policy text are waiting for his approval. The new text is the sections “This website”, “Cookies”, “How to manage cookies”, “Sharing”, “Other websites”, “Your data protection rights” and “California privacy rights”.
 
 **To check in the build**
 
 1. Email to support@heirloomgarden.app reaches Justin. He tested this on 2026-12-28.
-2. The host’s name and policy, and that the site loads nothing from other companies except Google Analytics, fonts included. Where the site has to ask first, nothing from Google loads and no Google cookies are set before the visitor taps Accept. Google Analytics matches the privacy policy: cookies last 13 months at most, visitor-level data is deleted after 14 months, and Google Signals and ad personalization are off.
+2. The site loads nothing from other companies except Google Analytics, fonts included. Google Analytics loads when a visitor arrives, everywhere. “Accept” only hides the notice, and the browser remembers it. Google Analytics matches the privacy policy: cookies last 13 months at most, visitor-level data is deleted after 14 months, and Google Signals and ad personalization are off. The hosting company uses IP addresses and browser types only as the policy says.
 3. An update from the GitHub version to the Play version keeps the garden.
 4. Restoring a garden to a new phone from Google backup. Help doesn’t mention this because it hasn’t been tested. Once it has, add a “How do I move my garden to a new phone?” question.
 5. The release that adds AI assistance changes the AI assistance page, home.ai, home.faq.2, help.offline, reminders.faq.1 and Privacy. If the plan changes before then, check the AI assistance page against it, mainly ai.b.body and ai.faq.2.a. The release that adds purchases or ads changes home.facts, help.price and Privacy.

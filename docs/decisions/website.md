@@ -2,15 +2,15 @@
 
 The website for Heirloom Garden Planner, in `site/`. Newest first. Each entry records what we decided and why. Other areas: [decisions index](README.md).
 
-## 2026-12-28: Google Analytics, behind a consent banner
+## 2026-12-28: Google Analytics, with an Accept-only cookie notice
 
-Justin chose Google Analytics 4 over Cloudflare Web Analytics, which sets no cookies and needs no banner, to follow a visitor's path and measure ads later. `site/static/consent.js` does all of it, and `analytics_id` in `site/site.json` turns it on: empty means no analytics, banner or settings link.
+Justin chose Google Analytics 4 over Cloudflare Web Analytics, which sets no cookies, to follow a visitor's path and measure ads later. `site/static/consent.js` does all of it, and `analytics_id` in `site/site.json` turns it on: empty means no analytics or notice.
 
-- **Nothing from Google loads until consent** where we ask (Google's "basic" consent mode). The alternative, loading the tag with consent denied so it sends cookieless pings, is rejected because it contacts Google before the visitor answers.
-- **The page reads the country from `/cdn-cgi/trace`,** which Cloudflare serves on every site it hosts. It asks in the EU, EEA, UK, Switzerland, Canada (Quebec needs consent and a country code can't single it out), their territories, and when the lookup fails. Alternatives: `request.cf.country` in the Worker, rejected because every page would then run through the Worker; asking everyone, rejected because most visitors don't need to be asked.
-- **The banner sits above the header,** not fixed to the bottom, so it never covers the download button.
-- **Only the live domain loads the tag,** so previews and local builds show the banner and send nothing.
-- **Google Signals and ad personalization are off.** Cookies last 13 months, the choice 6. The privacy policy also says visitor-level data is kept 14 months, which is a setting in the Analytics account.
+- **Analytics loads on arrival, everywhere,** and the notice only offers "Accept" (Justin, 2026-12-28). Alternative: ask first where the law requires it, with a decline button, built and then dropped at his call for simplicity. EU and UK rules generally require consent before analytics cookies, so revisit before marketing there.
+- **The privacy policy says "analytics provider" and "hosting company",** not their names (Justin). Google Analytics' terms ask sites to disclose that they use it.
+- **The notice is fixed to the bottom,** and the page gets the same room below it so it never hides the footer.
+- **Only the live domain loads the tag,** so previews and local builds show the notice and send nothing.
+- **Google Signals and ad personalization are off.** Cookies last 13 months. The policy says visitor-level data is kept 14 months, which is a setting in the Analytics account.
 
 ## 2026-12-28: Direct download under a fixed file name
 
