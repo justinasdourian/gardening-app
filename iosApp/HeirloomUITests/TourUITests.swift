@@ -124,6 +124,8 @@ final class TourUITests: TourCase {
         // Dragging the first one right left its place free again.
         newPlanting(below: "Bean, Provider")
         finishPlanting("Onion", method: "Planted")
+        // The map pans to the new planting once the form and keyboard have gone.
+        pause(1)
         shot("planted")
         zoom(to: "Root bed", showing: "Onion")
 

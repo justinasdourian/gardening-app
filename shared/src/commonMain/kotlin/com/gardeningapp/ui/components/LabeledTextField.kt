@@ -1,6 +1,7 @@
 package com.gardeningapp.ui.components
 
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.KeyboardActionHandler
@@ -78,8 +79,14 @@ fun LabeledTextField(
             }
         }
     }
-    // An iPhone leaves a field that was off screen at its old text size, so a new size builds the field anew.
-    key(LocalDensity.current.fontScale) {
+    // An iPhone leaves a field that was off screen at its old text size, so a new size builds the field anew. The one
+    // being typed in is on screen and keeps its keyboard: it waits until she leaves it.
+    val source = interactionSource ?: remember { MutableInteractionSource() }
+    val isFocused by source.collectIsFocusedAsState()
+    val fontScale = LocalDensity.current.fontScale
+    val builtAt = remember { floatArrayOf(fontScale) }
+    if (!isFocused) builtAt[0] = fontScale
+    key(builtAt[0]) {
         OutlinedTextField(
             state = state,
             modifier = modifier,
@@ -100,7 +107,7 @@ fun LabeledTextField(
             isError = isError,
             keyboardOptions = keyboardOptions,
             lineLimits = lineLimits,
-            interactionSource = interactionSource,
+            interactionSource = source,
             onKeyboardAction = onDone?.let { done ->
                 KeyboardActionHandler { performDefaultAction ->
                     done()
