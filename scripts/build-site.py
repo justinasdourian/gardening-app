@@ -2,6 +2,7 @@
 # Builds the website from site/ into build/site, and with --serve shows it on this computer.
 # Needs only Python. Run from anywhere:
 #   python scripts/build-site.py                 build
+#   python scripts/build-site.py --release       build, and fail if a fact is still missing
 #   python scripts/build-site.py --serve         build, then serve on http://localhost:8765
 #   python scripts/build-site.py --serve --lan   also reachable from a phone on the same Wi-Fi
 import argparse
@@ -136,9 +137,14 @@ def _wifi_address():
 if __name__ == "__main__":
     options = argparse.ArgumentParser(description="Build the website, and optionally serve it.")
     options.add_argument("--serve", action="store_true")
+    options.add_argument("--release", action="store_true", help="fail if a page still has a missing fact")
     options.add_argument("--lan", action="store_true", help="with --serve, let devices on this network connect")
     options.add_argument("--port", type=int, default=8765)
     args = options.parse_args()
     build()
+    if args.release:
+        missing = [str(p.relative_to(OUT)) for p in OUT.rglob("*.html") if "<mark>" in p.read_text(encoding="utf-8")]
+        if missing:
+            raise SystemExit(f"Still missing a fact (see the [brackets] in site/copy.md): {', '.join(missing)}")
     if args.serve:
         serve(args.port, args.lan)

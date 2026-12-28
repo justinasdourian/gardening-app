@@ -1,0 +1,14 @@
+# Sent by Cloudflare with every file. no-transform stops Cloudflare rewriting pages, so it can't
+# hide the email address or add its analytics script.
+# The Google addresses are for Google Analytics, which static/consent.js loads.
+/*
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
+  Content-Security-Policy: default-src 'none'; script-src 'self' https://www.googletagmanager.com; connect-src 'self' https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com https://*.google.com; style-src 'self'; img-src 'self' https://www.googletagmanager.com https://*.google-analytics.com; font-src 'self'; media-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+  Strict-Transport-Security: max-age=31536000
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+
+# The preview addresses stay out of search engines.
+https://:worker.:subdomain.workers.dev/*
+  X-Robots-Tag: noindex
