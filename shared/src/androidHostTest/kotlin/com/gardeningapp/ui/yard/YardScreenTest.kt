@@ -27,6 +27,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 @RunWith(RobolectricTestRunner::class)
@@ -294,5 +295,14 @@ class YardScreenTest {
         composeRule.onNodeWithText("Rename bed").assertIsDisplayed()
         composeRule.onNodeWithText("Pick a name you’ll recognize, such as Back fence.").assertIsDisplayed()
         composeRule.onNodeWithText("Save").assertIsDisplayed()
+    }
+
+    @Test
+    @Config(qualifiers = "w375dp-h667dp", fontScale = 2f)
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun `the Add button stays on screen on a small phone at the largest text`() {
+        showYard(YardPreviewData.state.copy(mode = adding))
+
+        composeRule.onNodeWithText("Add Bed 4 here").assertIsDisplayed()
     }
 }

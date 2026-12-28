@@ -1,13 +1,17 @@
 package com.gardeningapp.ui.notes
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.height
 import com.gardeningapp.ui.theme.GardenTheme
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -73,5 +77,13 @@ class NotesEditorScreenTest {
         show(state.copy(draft = "a".repeat(4_612)))
 
         composeRule.onNodeWithText("4,612 / 5,000").assertIsDisplayed()
+    }
+
+    @Test
+    @Config(qualifiers = "w360dp-h440dp", fontScale = 2f)
+    fun `at the largest text a scrolling field still fills what shows`() {
+        show(state)
+
+        assertTrue(composeRule.onNodeWithText("Sweet").getUnclippedBoundsInRoot().height > 200.dp)
     }
 }
