@@ -482,7 +482,11 @@ final class TourUITests: TourCase {
     /// when it never can.
     private func lookAround(for crop: String) -> Bool {
         let planting = elements(containing: crop + ", ").firstMatch
-        var isFound: Bool { planting.waitForExistence(timeout: 2) && planting.isHittable }
+        // A sliver at the edge of the map is listed too, and a tap on it goes to whatever covers it.
+        var isFound: Bool {
+            planting.waitForExistence(timeout: 2) && planting.isHittable
+                && min(planting.frame.width, planting.frame.height) >= 40
+        }
         if isFound { return true }
         // Each drag starts where the last one left the map: above, below, back, then left, right and back.
         let drags: [(Double, Double)] = [(0, 0.25), (0, -0.25), (0, -0.25), (0, 0.25),
@@ -525,16 +529,17 @@ final class TourUITests: TourCase {
     /// Starts a planting on the ground under [neighbor], and says where it tapped.
     @discardableResult
     private func newPlanting(below neighbor: String) -> XCUICoordinate? {
-        startPlanting(at: find(neighbor)?.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 1.3)))
-    }
-
-    @discardableResult
-    private func startPlanting(at spot: XCUICoordinate?) -> XCUICoordinate? {
-        spot?.tap()
-        if !app.buttons["Next"].waitForExistence(timeout: 3) {
-            spot?.tap()
+        var spot: XCUICoordinate? {
+            find(neighbor)?.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 1.3))
         }
-        return spot
+        let first = spot
+        first?.tap()
+        if app.buttons["Next"].waitForExistence(timeout: 3) { return first }
+        // A tap on a bed seen from far off frames it instead, which moves the neighbor.
+        pause(1)
+        let second = spot
+        second?.tap()
+        return second
     }
 
     private func finishPlanting(_ crop: String, method: String) {
