@@ -23,7 +23,6 @@ Launch copy for all nine pages. Round 3, approved by Justin 2026-12-28, checked 
 | nav.logo.label (screen reader) | Heirloom Garden Planner home |
 | footer.definition | Heirloom Garden Planner is an Android app for home gardeners. |
 | footer.links | Garden map, Seeds, Reminders, Harvests, AI assistance / Help, About, Privacy |
-| footer.cookies | Cookie settings |
 | consent.label (screen reader) | Cookie notice |
 | consent.text | This website uses cookies to understand how users interact with our site. |
 | consent.link | Privacy policy |
@@ -408,7 +407,7 @@ Your choice is saved in your browser for 6 months.
 
 **How to manage cookies**
 
-To change your choice at any time, use the “Cookie settings” link at the bottom of every page. You can also block or delete cookies in your browser’s settings.
+You can block or delete cookies at any time in your browser’s settings. Deleting this website’s data there also clears your choice, so the notice appears again.
 
 **Sharing**
 
@@ -513,7 +512,7 @@ He also approved the cookie notice with “Accept” and “No thanks”, asking
 **To check in the build**
 
 1. Email to support@heirloomgarden.app reaches Justin. He tested this on 2026-12-28.
-2. The site loads nothing from other companies except Google Analytics, fonts included. In the EU, EEA, UK, Switzerland, Canada and their territories, or if the location is unknown, nothing from Google loads and no Google cookies are set until the visitor taps “Accept”. Elsewhere, Google Analytics loads on arrival, and “No thanks” turns it off and deletes its cookies. The choice is saved for 6 months, and “Cookie settings” on every page reopens the banner to change it. Google Analytics matches the privacy policy: cookies last 13 months at most, visitor-level data is deleted after 14 months, and Google Signals and ad personalization are off. The hosting company uses IP addresses and browser types only as the policy says.
+2. The site loads nothing from other companies except Google Analytics, fonts included. In the EU, EEA, UK, Switzerland, Canada and their territories, or if the location is unknown, nothing from Google loads and no Google cookies are set until the visitor taps “Accept”. Elsewhere, Google Analytics loads on arrival, and “No thanks” turns it off and deletes its cookies. The choice is saved for 6 months. Google Analytics matches the privacy policy: cookies last 13 months at most, visitor-level data is deleted after 14 months, and Google Signals and ad personalization are off. The hosting company uses IP addresses and browser types only as the policy says.
 3. An update from the GitHub version to the Play version keeps the garden.
 4. Restoring a garden to a new phone from Google backup. Help doesn’t mention this because it hasn’t been tested. Once it has, add a “How do I move my garden to a new phone?” question.
 5. The release that adds AI assistance changes the AI assistance page, home.ai, home.faq.2, help.offline, reminders.faq.1 and Privacy. If the plan changes before then, check the AI assistance page against it, mainly ai.b.body and ai.faq.2.a. The release that adds purchases or ads changes home.facts, help.price and Privacy.

@@ -13,10 +13,8 @@
     "GI GG JE IM AI BM VG KY FK MS PN SH TC GS IO XX T1").split(" "));
 
   const banner = document.getElementById("consent");
-  const settings = document.getElementById("cookie-settings");
   let loaded = false;
   let chosen = false;
-  let reopened = false;
 
   function gtag() {
     window.dataLayer.push(arguments);
@@ -107,17 +105,8 @@
     chosen = true;
     save(choice);
     show(false);
-    if (reopened) settings.focus();
-    reopened = false;
     if (choice === "granted") start();
     else stop();
-  });
-
-  settings.hidden = false;
-  settings.addEventListener("click", () => {
-    reopened = true;
-    show(true);
-    banner.focus();
   });
 
   addEventListener("resize", makeRoom);

@@ -74,7 +74,7 @@ class Site:
         if not self.analytics_id:
             return ""
         words = self.words
-        return f"""<div id="consent" class="consent" role="region" aria-label="{words.plain("consent.label")}" tabindex="-1" hidden>
+        return f"""<div id="consent" class="consent" role="region" aria-label="{words.plain("consent.label")}" hidden>
 <div class="w"><p>{words.html("consent.text")} <a href="/privacy/#this-website">{words.html("consent.link")}</a></p>
 <div class="choices"><button type="button" class="accept" data-consent="granted">{words.html("consent.accept")}</button>
 <button type="button" class="decline" data-consent="denied">{words.html("consent.decline")}</button></div></div>
@@ -109,13 +109,10 @@ class Site:
         columns = [part.split(", ") for part in self.words.raw("footer.links").split(" / ")]
         if [len(c) for c in columns] != [len(c) for c in FOOTER_PATHS]:
             raise SystemExit("copy.md 'footer.links' doesn't match the footer's pages")
-        cols = [
-            "".join(f'<a href="{h}">{t}</a>' for t, h in zip(labels, paths))
+        links = "".join(
+            '<div class="col">' + "".join(f'<a href="{h}">{t}</a>' for t, h in zip(labels, paths)) + "</div>"
             for labels, paths in zip(columns, FOOTER_PATHS)
-        ]
-        if self.analytics_id:
-            cols[-1] += f'<button type="button" id="cookie-settings" hidden>{self.words.html("footer.cookies")}</button>'
-        links = "".join(f'<div class="col">{col}</div>' for col in cols)
+        )
         return f"""<footer>
 {self._get()}
 <div class="soil" aria-hidden="true"></div>

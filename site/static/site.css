@@ -160,7 +160,6 @@ video{display:block;box-sizing:border-box;width:300px;max-width:100%;height:auto
 .col a{color:var(--ink);display:flex;align-items:center;min-height:32px}
 
 /* cookie banner */
-.col button{font:inherit;color:var(--ink);background:none;border:0;padding:0;min-height:32px;text-align:left;text-decoration:underline;text-underline-offset:.18em;cursor:pointer}
 .consent{position:fixed;left:0;right:0;bottom:0;z-index:2;background:var(--soil);border-top:3px solid var(--cedar)}
 .consent .w{display:flex;align-items:center;justify-content:space-between;gap:32px;padding-top:18px;padding-bottom:18px}
 .consent p{max-width:none;font-size:13px;line-height:1.4}
@@ -170,7 +169,7 @@ video{display:block;box-sizing:border-box;width:300px;max-width:100%;height:auto
 .accept{min-height:32px;padding:0 20px;border:0;border-radius:16px;background:var(--plum);color:#fff}
 .accept:hover{background:var(--ink)}
 .choices .decline{min-height:28px;padding:0 8px;border:0;background:none;color:var(--plum);font-weight:500;text-decoration:underline;text-underline-offset:.18em}
-.consent:focus-visible,.choices button:focus-visible,.col button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.choices button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 
 @media(max-width:1040px){
   .nav{order:3;flex-basis:100%}
