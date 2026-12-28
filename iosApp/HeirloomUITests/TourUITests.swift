@@ -169,6 +169,7 @@ final class TourUITests: TourCase {
         shot("notes-typed")
         tapLast("Save")
         shot("notes-saved")
+        tap("Details")
         scrollAndTap("Edit")
         shot("edit-planting")
     }
@@ -190,7 +191,8 @@ final class TourUITests: TourCase {
         submit()
 
         scrollAndTap("Cherokee Purple")
-        find("Edit packet")
+        // Edit packet is under the fold at the largest text, where iOS doesn't list it yet.
+        find("Days to maturity")
         shot("packet")
         swipeUp()
         shot("packet-scrolled")
@@ -216,7 +218,7 @@ final class TourUITests: TourCase {
         tap("Buttercrunch")
         scroll(to: "Delete packet")
         shot("packet-used-up")
-        tap("Delete packet")
+        scrollAndTap("Delete packet")
         shot("delete-dialog")
         tapLast("Delete")
         shot("deleted")
@@ -231,7 +233,8 @@ final class TourUITests: TourCase {
     func testE_Todo() {
         begin("todo")
         tap("To do")
-        find("Today")
+        find("Calendar")
+        pause(1)
         shot("list")
         swipeUp()
         shot("list-scrolled")
@@ -249,7 +252,8 @@ final class TourUITests: TourCase {
         shot("group-done")
         tap("Undo")
         shot("group-undone")
-        tap("Thin 2 plantings")
+        scrollToTop()
+        scrollAndTap("Thin 2 plantings")
 
         scrollAndTap("Pinch off flowers")
         shot("reminder-sheet")
@@ -401,6 +405,13 @@ final class TourUITests: TourCase {
         app.launch()
         find("Zoom to Tomato bed")
         shot("after-closing")
+
+        app.terminate()
+        XCUIDevice.shared.orientation = .landscapeLeft
+        app.launch()
+        pause(3)
+        shot("opened-sideways", audit: false)
+        turn(.portrait)
     }
 
     /// The script turns Reduce Motion on before this one.
@@ -433,8 +444,17 @@ final class TourUITests: TourCase {
         // Opening the app again frames every bed, from wherever the map was left.
         app.terminate()
         app.launch()
+        let names = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Zoom to "))
+        for name in names.allElementsBoundByIndex {
+            note("zoom-frames.txt", "\(part) \(bed): \(name.label) \(name.frame)")
+        }
         tap("Zoom to " + bed)
         pause(1)
+        // A tall bed's top can be above the map where the largest text leaves it little room.
+        if !isShown(crop + ", ", wait: 2) {
+            drag(from: (0.5, 0.35), to: (0.5, 0.6))
+            pause(1)
+        }
         for _ in 0..<2 where !isShown(crop + ", ", wait: 2) {
             app.pinch(withScale: 1.6, velocity: 1)
             pause(1)

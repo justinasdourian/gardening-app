@@ -8,7 +8,7 @@ class TourCase: XCTestCase {
     /// The home screen, which shows Apple's permission question.
     let phone = XCUIApplication(bundleIdentifier: "com.apple.springboard")
     private let environment = ProcessInfo.processInfo.environment
-    private var part = ""
+    private(set) var part = ""
     private var shots = 0
     private var audited = Set<String>()
 
@@ -122,6 +122,17 @@ class TourCase: XCTestCase {
         if keyboard.exists, element.frame.maxY > keyboard.frame.minY - 60 {
             return "Part of Apple's keyboard and its suggestions"
         }
+        if issue.auditType == .sufficientElementDescription, element.label.isEmpty {
+            if element.frame.height < 10 {
+                return "A sliver of a row, the rest of which is off the screen"
+            }
+            let named = app.buttons.allElementsBoundByIndex.contains {
+                !$0.label.isEmpty && $0.frame.origin == element.frame.origin
+            }
+            if named {
+                return "A box around a button that is named, as Material's date picker draws its buttons"
+            }
+        }
         guard issue.auditType == .hitRegion else { return nil }
         if element.frame.width >= 44, element.frame.height >= 44 {
             return "At least 44 points each way, Apple's own size for something to tap"
@@ -138,7 +149,7 @@ class TourCase: XCTestCase {
         return nil
     }
 
-    private func note(_ file: String, _ line: String) {
+    func note(_ file: String, _ line: String) {
         guard let folder = environment["SHOTS_DIR"] else { return }
         let url = URL(fileURLWithPath: folder).appendingPathComponent(file)
         let old = (try? String(contentsOf: url, encoding: .utf8)) ?? ""
@@ -201,8 +212,12 @@ class TourCase: XCTestCase {
     /// Taps the button that says exactly [label], where other things on screen hold the same word.
     func tapButton(_ label: String) {
         // A button with an icon reads as "what it acts on, label".
-        let button = app.buttons.matching(NSPredicate(format: "label == %@ OR label ENDSWITH %@", label, ", " + label))
-            .firstMatch
+        // Or as "label: what it acts on" on iOS 18.
+        let named = NSPredicate(
+            format: "label == %@ OR label ENDSWITH %@ OR label BEGINSWITH %@",
+            label, ", " + label, label + ": "
+        )
+        let button = app.buttons.matching(named).firstMatch
         if button.waitForExistence(timeout: 10) {
             button.tap()
         } else {
