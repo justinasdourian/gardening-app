@@ -1,0 +1,60 @@
+# Publishes the website (site/) to Cloudflare. A pull request that changes it gets the preview.
+# A change on main goes to heirloomgarden.app.
+name: Website
+
+on:
+  push:
+    branches: [main]
+    paths: &paths [site/**, scripts/build-site.py, scripts/check-site.py, .github/workflows/website.yml]
+  pull_request:
+    paths: *paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: website-${{ github.ref == 'refs/heads/main' && 'production' || 'preview' }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    # A pull request from a fork has no secrets.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      PRODUCTION: ${{ github.ref == 'refs/heads/main' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build
+        run: python3 scripts/build-site.py ${{ env.PRODUCTION == 'true' && '--release' || '' }}
+      - name: Publish
+        shell: bash
+        working-directory: site
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_SEND_METRICS: "false"
+        run: |
+          env_flag=$([ "$PRODUCTION" = true ] && echo production || echo "")
+          if ! npx --yes wrangler@4.177.0 deploy --env="$env_flag" 2>&1 | tee ../build/deploy.log; then
+            echo "::error title=Publish failed::$(grep -v '^\s*$' ../build/deploy.log | tail -15 | sed 's/%/%25/g' | sed -z 's/\n/%0A/g')"
+            exit 1
+          fi
+      - name: Check the published site
+        shell: bash
+        run: |
+          if [ "$PRODUCTION" = true ]; then
+            url=https://heirloomgarden.app
+          else
+            url=$(grep -oE 'https://[a-z0-9.-]+\.workers\.dev' build/deploy.log | head -1)
+          fi
+          echo "::notice title=Published::$url"
+          result=0
+          python3 scripts/check-site.py "$url" > build/check-site.log || result=$?
+          echo "::notice title=Check::$(sed -z 's/\n/%0A/g' build/check-site.log)"
+          exit $result
