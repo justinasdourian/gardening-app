@@ -508,7 +508,7 @@ Until then, the footer, leads and descriptions keep “an Android app”, becaus
 
 On 2026-12-28 he approved the button “Download for Android” and the email promises in the privacy policy (used only to reply and fix problems, deleted on request).
 
-He also approved the cookie notice with “Accept” and “No thanks”, asking first only in some places. The new privacy policy text is waiting for his approval. The new text is the sections “This website”, “Cookies”, “How to manage cookies”, “Sharing”, “Other websites”, “Your data protection rights” and “California privacy rights”.
+On 2026-12-28 he also approved the cookie banner and the privacy policy’s website text.
 
 **To check in the build**
 
