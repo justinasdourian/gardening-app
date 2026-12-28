@@ -267,7 +267,8 @@ final class TourUITests: TourCase {
         tap("Thin 2 plantings")
         shot("group-open")
         scrollAndTap("Mark 2 done")
-        shot("group-done")
+        // An audit would outlast the message that holds Undo.
+        shot("group-done", audit: false)
         tap("Undo")
         shot("group-undone")
         scrollToTop()
@@ -469,6 +470,8 @@ final class TourUITests: TourCase {
         // Opening the app again frames every bed, from wherever the map was left.
         app.terminate()
         app.launch()
+        // A name tapped while the launch screen still covers the map frames nothing.
+        pause(3)
         let names = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Zoom to "))
         for name in names.allElementsBoundByIndex {
             note("zoom-frames.txt", "\(part) \(bed): \(name.label) \(name.frame)")
@@ -502,6 +505,10 @@ final class TourUITests: TourCase {
         for (x, y) in drags {
             drag(from: (0.5 - x / 2, 0.47 - y / 2), to: (0.5 + x / 2, 0.47 + y / 2))
             pause(1)
+            // On a slow Mac a drag can land as a tap, and the tray it opens covers the map.
+            if app.buttons["Close"].exists {
+                app.buttons["Close"].tap()
+            }
             if isFound { return true }
         }
         return false
@@ -541,7 +548,8 @@ final class TourUITests: TourCase {
             find(neighbor)?.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 1.3))
         }
         // At large text the next reminder's bar lies over the foot of the map, and a tap on it opens To do.
-        let bar = elements(containing: "Today · ").firstMatch
+        // The bar is read as one sentence, not by the words it shows.
+        let bar = elements(containing: "this week. Next: ").firstMatch
         for _ in 0..<3 {
             guard bar.exists, let y = spot?.screenPoint.y, y > bar.frame.minY - 10 else { break }
             drag(from: (0.5, 0.55), to: (0.5, 0.4))
@@ -607,7 +615,8 @@ final class TourUITests: TourCase {
         find("Back of the packet")
         shot("camera-back")
         tap("Take photo")
-        find("Filled in from your photos")
+        // Reading two photos can take a slow Mac longer than the usual wait.
+        find("Filled in from your photos", wait: 30)
         shot("scanned")
         swipeUp()
         shot("scanned-duplicate")
