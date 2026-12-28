@@ -123,7 +123,7 @@ final class TourUITests: TourCase {
         shot("planted")
         zoom(to: "Root bed", showing: "Onion")
 
-        newPlanting(beside: "Turnip", by: 1.2)
+        newPlanting(below: "Turnip, ")
         tapButton("Next")
         type("Leek", into: "e.g. Tomato")
         scrollAndTap("Planted")
@@ -471,11 +471,6 @@ final class TourUITests: TourCase {
     @discardableResult
     private func newPlanting(below neighbor: String) -> XCUICoordinate? {
         startPlanting(at: find(neighbor)?.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 1.3)))
-    }
-
-    /// Starts a planting on the ground to the right of [neighbor].
-    private func newPlanting(beside neighbor: String, by widths: Double) {
-        startPlanting(at: find(neighbor + ", ")?.coordinate(withNormalizedOffset: CGVector(dx: widths, dy: 0.5)))
     }
 
     @discardableResult

@@ -6,6 +6,7 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import com.gardeningapp.shared.resources.Res
@@ -16,6 +17,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
 class RenameDialogTest {
@@ -62,6 +64,14 @@ class RenameDialogTest {
 
         composeRule.onNodeWithText("You already have a crop called Tomato. Pick another name.").assertIsDisplayed()
         composeRule.onNodeWithText("Rename").assertIsNotEnabled()
+    }
+
+    @Test
+    @Config(qualifiers = "w320dp-h240dp", fontScale = 2f)
+    fun `the name can be reached where a keyboard leaves the dialog little room`() {
+        show()
+
+        composeRule.onNodeWithText("New name").performScrollTo().assertIsDisplayed()
     }
 
     @Test
