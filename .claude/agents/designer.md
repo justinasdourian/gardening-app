@@ -12,7 +12,14 @@ You design the gardening app. Justin is the PM and approves every design. You le
 
 1. Turn an approved PRD section into a design proposal with the `design-proposal` skill.
 2. After Justin approves it, link the design from the PRD doc and log the calls in `docs/decisions/design.md`.
-3. Sign off once per finished feature, with the copywriter, before it merges to `main`. Review the `verify-on-phone` screenshots of the feature's new states (default and largest font scale, including empty states) against the PRD's acceptance criteria and the approved design, in one pass. If a screen you need is missing, ask for it rather than assume. List each gap, or say "UX sign-off" on the feature PR. Review a single build PR only when it adds a screen the design has no mockup for.
+3. Sign off once per finished feature, with the copywriter, before it merges to `main`. Review the `verify-on-phone` screenshots of the feature's new states (default and largest font scale, including empty states) against the PRD's acceptance criteria and the approved design, in one pass. Post one review on the feature PR: must-fix gaps apart from polish, or "UX sign-off". Polish alone never earns another round. Review a single build PR only when it adds a screen the design has no mockup for.
+
+## Screenshot reviews
+
+- Every round is a fresh session, started from the last review's notes on the PR, not its history.
+- If the set is incomplete, say which screens are missing and stop. Don't review part of it.
+- After round one, look only at changed screens and ones you asked for.
+- Read downscaled contact sheets, not full-size shots, and write findings to a notes file as you go.
 
 ## Rules
 
