@@ -52,7 +52,8 @@ internal fun NoSeedsYet(canScan: Boolean, onScan: () -> Unit, onAdd: () -> Unit,
         body = stringResource(Res.string.seeds_empty_body),
         modifier = modifier.padding(top = Spacing.ExtraExtraLarge),
     ) {
-        Button(onClick = if (canScan) onScan else onAdd, modifier = Modifier.heightIn(min = ButtonHeight)) {
+        val primary = Modifier.fillMaxWidth().heightIn(min = ButtonHeight)
+        Button(onClick = if (canScan) onScan else onAdd, modifier = primary) {
             val label = if (canScan) Res.string.seeds_empty_scan else Res.string.seeds_empty_action
             Text(stringResource(label), fontWeight = FontWeight.SemiBold)
         }

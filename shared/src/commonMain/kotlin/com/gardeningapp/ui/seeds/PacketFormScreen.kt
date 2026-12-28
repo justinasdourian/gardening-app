@@ -2,6 +2,7 @@ package com.gardeningapp.ui.seeds
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -31,6 +32,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.gardeningapp.data.SeedAmount
@@ -253,7 +255,10 @@ private fun YearAndCount(
     onCountChange: (String) -> Unit,
     numbers: KeyboardOptions,
 ) {
-    val isStacked = LocalDensity.current.fontScale >= STACK_FROM_FONT_SCALE
+    val isLargeText = LocalDensity.current.fontScale >= STACK_FROM_FONT_SCALE
+    val countLabel = stringResource(Res.string.packet_form_count)
+    val labelStyle = MaterialTheme.typography.labelMedium
+    val textMeasurer = rememberTextMeasurer()
     val year: @Composable (Modifier) -> Unit = { modifier ->
         LabeledTextField(
             value = state.yearText,
@@ -275,7 +280,7 @@ private fun YearAndCount(
         LabeledTextField(
             value = state.countText,
             onValueChange = onCountChange,
-            label = stringResource(Res.string.packet_form_count),
+            label = countLabel,
             placeholder = stringResource(Res.string.packet_form_count_hint),
             hint = if (state.isCountInvalid) {
                 val max = SeedRepository.SEED_COUNT_RANGE.last.toWholeNumber()
@@ -289,15 +294,20 @@ private fun YearAndCount(
             modifier = modifier,
         )
     }
-    if (isStacked) {
-        Column(verticalArrangement = Arrangement.spacedBy(Spacing.Large)) {
-            year(Modifier.fillMaxWidth())
-            count(Modifier.fillMaxWidth())
-        }
-    } else {
-        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.Medium)) {
-            year(Modifier.weight(1f))
-            count(Modifier.weight(1f))
+    BoxWithConstraints {
+        // A label that wraps would push its box below the other's, so then they stack too.
+        val half = constraints.maxWidth - with(LocalDensity.current) { Spacing.Medium.roundToPx() }
+        val isStacked = isLargeText || textMeasurer.measure(countLabel, labelStyle).size.width > half / 2
+        if (isStacked) {
+            Column(verticalArrangement = Arrangement.spacedBy(Spacing.Large)) {
+                year(Modifier.fillMaxWidth())
+                count(Modifier.fillMaxWidth())
+            }
+        } else {
+            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.Medium)) {
+                year(Modifier.weight(1f))
+                count(Modifier.weight(1f))
+            }
         }
     }
 }

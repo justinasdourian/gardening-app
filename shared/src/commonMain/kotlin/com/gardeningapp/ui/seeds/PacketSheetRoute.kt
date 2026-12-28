@@ -1,6 +1,7 @@
 package com.gardeningapp.ui.seeds
 
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -73,7 +74,7 @@ fun PacketSheetRoute(
                         onDelete(name)
                         viewModel.delete()
                     },
-                ) { Text(stringResource(Res.string.packet_delete_confirm)) }
+                ) { Text(stringResource(Res.string.packet_delete_confirm), color = MaterialTheme.colorScheme.error) }
             },
         )
     }

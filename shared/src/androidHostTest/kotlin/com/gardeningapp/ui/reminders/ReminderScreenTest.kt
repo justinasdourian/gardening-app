@@ -155,7 +155,7 @@ class ReminderScreenTest {
     }
 
     @Test
-    fun `the tray scrolls to Details where the screen is too short for all of it`() {
+    fun `the tray keeps its buttons on screen where there is no room for all of it`() {
         composeRule.setContent {
             GardenTheme {
                 SelectedPlantingTray(
@@ -165,14 +165,16 @@ class ReminderScreenTest {
                     onDetailsClick = {},
                     onClearClick = {},
                     onCloseClick = {},
-                    modifier = Modifier.height(120.dp),
+                    modifier = Modifier.height(180.dp),
                     reminder = TrayReminder.Next(ReminderRow(thin, thin.dueDate), canFinish = true),
                     isHarvestNear = true,
                 )
             }
         }
 
-        composeRule.onNodeWithText("Details").performScrollTo().assertIsDisplayed()
+        listOf("Log harvest", "Details", "Clear", "Close").forEach {
+            composeRule.onNodeWithText(it).assertIsDisplayed()
+        }
     }
 
     @Test

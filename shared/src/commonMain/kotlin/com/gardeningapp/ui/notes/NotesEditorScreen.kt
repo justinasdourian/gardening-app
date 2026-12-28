@@ -115,7 +115,12 @@ private fun NotesEditorBody(state: NotesEditorUiState, onDraftChange: (String) -
             modifier = (if (isShort) Modifier.verticalScroll(scroll) else Modifier).padding(Spacing.Large),
             verticalArrangement = Arrangement.spacedBy(Spacing.Small),
         ) {
-            val fieldHeight = if (isShort) Modifier.height(ShortFieldHeight) else Modifier.weight(1f)
+            // Scrolling, the field still fills what shows, so a note keeps its first line when there is room for it.
+            val fieldHeight = if (isShort) {
+                Modifier.height(maxOf(ShortFieldHeight, this@BoxWithConstraints.maxHeight - Spacing.Large * 2))
+            } else {
+                Modifier.weight(1f)
+            }
             LabeledTextField(
                 value = state.draft,
                 onValueChange = onDraftChange,

@@ -76,18 +76,23 @@ class SeedsScreenTest {
     }
 
     @Test
-    fun `leaving the search for a scan or a packet puts the keyboard away`() {
+    fun `leaving the search for a packet puts the keyboard away`() {
+        show(SeedsPreviewData.state, canScan = true)
+        composeRule.onNodeWithText("Search seeds").performClick().assertIsFocused()
+
+        composeRule.onNodeWithText("Sungold").performClick()
+
+        composeRule.onNodeWithText("Search seeds").assertIsNotFocused()
+    }
+
+    @Test
+    fun `the floating buttons stay off the results while searching`() {
         show(SeedsPreviewData.state, canScan = true)
 
-        listOf(
-            composeRule.onNodeWithText("Scan a packet"),
-            composeRule.onNodeWithContentDescription("Add a packet by typing"),
-            composeRule.onNodeWithText("Sungold"),
-        ).forEach { next ->
-            composeRule.onNodeWithText("Search seeds").performClick().assertIsFocused()
-            next.performClick()
-            composeRule.onNodeWithText("Search seeds").assertIsNotFocused()
-        }
+        composeRule.onNodeWithText("Search seeds").performClick()
+
+        composeRule.onNodeWithText("Scan a packet").assertDoesNotExist()
+        composeRule.onNodeWithContentDescription("Add a packet by typing").assertDoesNotExist()
     }
 
     @Test

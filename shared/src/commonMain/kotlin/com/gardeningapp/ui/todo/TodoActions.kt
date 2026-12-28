@@ -1,9 +1,6 @@
 package com.gardeningapp.ui.todo
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -32,6 +29,7 @@ import com.gardeningapp.shared.resources.reminder_delete
 import com.gardeningapp.shared.resources.reminder_start_harvest
 import com.gardeningapp.shared.resources.todo_see_planting
 import com.gardeningapp.shared.resources.tray_cancel_plan
+import com.gardeningapp.ui.components.FitRow
 import com.gardeningapp.ui.components.strokeIcon
 import com.gardeningapp.ui.planting.displayName
 import com.gardeningapp.ui.theme.Spacing
@@ -43,7 +41,6 @@ private val EditIcon = strokeIcon("Edit", "M4 20l1-4.5L16 4.5l3.5 3.5L8.5 19 4 2
 private val DeleteIcon = strokeIcon("Delete", "M6 6l12 12M18 6L6 18")
 
 /** What she can do with one reminder: finish it, edit it, take it away or open its planting. */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SingleActions(entry: TodoEntry, callbacks: TodoCallbacks, modifier: Modifier = Modifier) {
     val reminder = entry.reminder
@@ -68,13 +65,9 @@ fun SingleActions(entry: TodoEntry, callbacks: TodoCallbacks, modifier: Modifier
             finish(Modifier.fillMaxWidth())
             Spacer(Modifier.height(Spacing.Small))
         }
-        FlowRow(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(Spacing.Small),
-        ) {
-            val slot = if (isStacked) Modifier else Modifier.weight(1f)
-            if (!isStacked) finish(slot)
-            rest(slot)
+        FitRow(spacing = Spacing.Small, modifier = Modifier.fillMaxWidth()) {
+            if (!isStacked) finish(Modifier)
+            rest(Modifier)
         }
         val see = stringResource(Res.string.a11y_todo_see, name)
         TextButton(

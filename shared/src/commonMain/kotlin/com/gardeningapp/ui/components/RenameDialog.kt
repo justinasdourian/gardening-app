@@ -62,9 +62,10 @@ fun RenameDialog(
         modifier = modifier,
         title = { Text(title) },
         text = {
+            val scroll = rememberScrollState()
             // Scrolls, or a field crashes where the keyboard leaves the dialog too little height for it.
             Column(
-                modifier = Modifier.verticalScroll(rememberScrollState()),
+                modifier = Modifier.verticalScroll(scroll),
                 verticalArrangement = Arrangement.spacedBy(Spacing.Medium),
             ) {
                 Text(renameBody(packetCount, plantingCount))
@@ -78,7 +79,7 @@ fun RenameDialog(
                     ),
                     isError = taken != null,
                     hint = taken?.let { stringResource(takenErrorRes, it) },
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().keepInViewWhileFocused(scroll),
                 )
             }
         },

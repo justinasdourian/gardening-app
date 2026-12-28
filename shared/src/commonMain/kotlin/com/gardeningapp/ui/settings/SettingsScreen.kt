@@ -31,15 +31,13 @@ import com.gardeningapp.shared.resources.settings_reminders
 import com.gardeningapp.shared.resources.settings_reminders_off
 import com.gardeningapp.shared.resources.settings_reminders_on
 import com.gardeningapp.shared.resources.settings_version
+import com.gardeningapp.ui.components.ChevronLeft
 import com.gardeningapp.ui.components.MessageHost
 import com.gardeningapp.ui.components.appVersion
-import com.gardeningapp.ui.components.strokeIcon
 import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.theme.Spacing
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
-
-private val BackIcon = strokeIcon("SettingsBack", "M15 5l-7 7 7 7")
 
 /** Settings: the list of pages, or the Reminders page, with whichever sheet or dialog [state] calls for. */
 @Composable
@@ -81,7 +79,7 @@ private fun Header(title: String, onBack: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         IconButton(onClick = onBack) {
-            Icon(BackIcon, contentDescription = stringResource(Res.string.a11y_settings_back))
+            Icon(ChevronLeft, contentDescription = stringResource(Res.string.a11y_settings_back))
         }
         Text(
             text = title,

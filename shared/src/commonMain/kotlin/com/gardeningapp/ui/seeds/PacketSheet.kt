@@ -113,13 +113,15 @@ fun PacketSheet(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun PacketActions(canDelete: Boolean, onEdit: () -> Unit, onDelete: () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.Large)) {
-        Row(
+        // Delete drops under Edit when their labels don't fit side by side.
+        FlowRow(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
+            itemVerticalAlignment = Alignment.CenterVertically,
         ) {
             OutlinedButton(
                 onClick = onEdit,

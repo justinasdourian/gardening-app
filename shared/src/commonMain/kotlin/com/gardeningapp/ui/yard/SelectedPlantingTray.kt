@@ -5,7 +5,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.FlowRowScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -19,6 +21,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import com.gardeningapp.data.BedArea
 import com.gardeningapp.data.Harvest
 import com.gardeningapp.data.Planting
@@ -38,7 +41,6 @@ import com.gardeningapp.shared.resources.tray_details
 import com.gardeningapp.shared.resources.tray_harvesting_since
 import com.gardeningapp.shared.resources.tray_last_harvest
 import com.gardeningapp.ui.components.MainOutlinedButton
-import com.gardeningapp.ui.components.outdentTextButton
 import com.gardeningapp.ui.harvests.lastHarvestDay
 import com.gardeningapp.ui.planting.PlantingPreviewData
 import com.gardeningapp.ui.planting.areaSizeText
@@ -52,6 +54,9 @@ import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.theme.Spacing
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
+
+private val ActionPadding = 8.dp
+private const val NO_BREAK_SPACE = '\u00A0'
 
 /**
  * The tray over the map for the selected [planting]: what it is, when it went in, its size, and Details, Clear
@@ -102,21 +107,27 @@ fun SelectedPlantingTray(
                 }
             }
             FlowRow(
-                modifier = Modifier.fillMaxWidth().padding(top = Spacing.Small).outdentTextButton(),
-                horizontalArrangement = Arrangement.spacedBy(Spacing.Small),
+                modifier = Modifier.fillMaxWidth().padding(top = Spacing.Small).offset(x = -ActionPadding),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.ExtraSmall),
             ) {
                 if (!isHarvestNear && !planting.isPlanned) {
-                    TextButton(onClick = onLogHarvestClick) { Text(stringResource(Res.string.harvest_log)) }
+                    CardAction(onClick = onLogHarvestClick) { Text(stringResource(Res.string.harvest_log)) }
                 }
-                TextButton(onClick = onDetailsClick) { Text(stringResource(Res.string.tray_details)) }
-                TextButton(onClick = onClearClick) {
+                CardAction(onClick = onDetailsClick) { Text(stringResource(Res.string.tray_details)) }
+                CardAction(onClick = onClearClick) {
                     val label = if (planting.isPlanned) Res.string.tray_cancel_plan else Res.string.tray_clear
                     Text(stringResource(label))
                 }
-                TextButton(onClick = onCloseClick) { Text(stringResource(Res.string.dismiss)) }
+                CardAction(onClick = onCloseClick) { Text(stringResource(Res.string.dismiss)) }
             }
         }
     }
+}
+
+/** A text button with less room at its sides, so four fit on a small phone's card. */
+@Composable
+private fun CardAction(onClick: () -> Unit, label: @Composable () -> Unit) {
+    TextButton(onClick = onClick, contentPadding = PaddingValues(horizontal = ActionPadding)) { label() }
 }
 
 /** When it went in, or once she's picking, since when and the last time she logged. */
@@ -178,7 +189,12 @@ private fun FlowRowScope.NextReminder(next: TrayReminder.Next, today: LocalDate,
     val reminder = next.row.reminder
     val date = next.row.date ?: return
     Text(
-        text = stringResource(Res.string.reminder_next, reminderTitle(reminder), dayDate(date, today)),
+        // The date stays on one line.
+        text = stringResource(
+            Res.string.reminder_next,
+            reminderTitle(reminder),
+            dayDate(date, today).replace(' ', NO_BREAK_SPACE),
+        ),
         style = MaterialTheme.typography.bodyLarge,
     )
     // Log harvest takes the place of Start harvest here.
