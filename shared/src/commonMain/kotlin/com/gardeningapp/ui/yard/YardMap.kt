@@ -21,6 +21,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.onSizeChanged
@@ -29,6 +30,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
@@ -63,6 +65,9 @@ private val FitTopInset = 44.dp
 private val FitBottomInset = 72.dp
 
 private const val SLIDE_BACK_MILLIS = 280
+
+/** A map this many times as wide as it is tall is a sideways phone's. */
+private const val WIDE_MAP_RATIO = 1.5f
 
 /** The smallest rectangle holding every bed, or null for an empty yard. */
 fun List<Bed>.bounds(): YardRect? = map { it.footprint }.reduceOrNull(YardRect::union)
@@ -181,7 +186,9 @@ private fun FrameBeds(bounds: YardRect?, viewport: YardViewport, bottomCover: Dp
         val isNewCover = framedCover != null && framedCover != bottomCover
         framedCover = bottomCover
         with(density) {
-            val bottom = maxOf(FitBottomInset, bottomCover + Spacing.Small)
+            // Sideways the fit button sits beside the beds rather than under them.
+            val isWide = viewport.size.width > viewport.size.height * WIDE_MAP_RATIO
+            val bottom = maxOf(if (isWide) FitSideInset else FitBottomInset, bottomCover + Spacing.Small)
             val insets = Rect(FitSideInset.toPx(), FitTopInset.toPx(), FitSideInset.toPx(), bottom.toPx())
             val footAcross = viewport.size.width.toFloat()
             viewport.configure(bounds, maxZoom = footAcross, insets = insets, fitCap = FitCapZoom.toPx())
@@ -240,6 +247,7 @@ private fun BedLayer(
         derivedStateOf { tagWidthsOf(beds, viewport.zoom, editing?.bedId) }
     }
     val colors = GardenTheme.colors
+    val namesOnTop = rememberNamesOnTop(beds, editing?.bedId, viewport) { tagWidths.getValue(it) }
     Layout(
         content = {
             for (bed in beds) {
@@ -262,7 +270,12 @@ private fun BedLayer(
                 )
             }
         },
-        modifier = Modifier.fillMaxSize().drawAroundBeds(beds, editing?.bedId, viewport, colors),
+        modifier = Modifier.fillMaxSize()
+            .drawWithContent {
+                drawContent()
+                namesOnTop()
+            }
+            .drawAroundBeds(beds, editing?.bedId, viewport, colors),
     ) { measurables, constraints ->
         val zoom = viewport.zoom
         val placeables = measurables.mapIndexed { index, measurable ->
@@ -286,6 +299,34 @@ private fun BedLayer(
                 if (isInView(drawnAt, IntSize(constraints.maxWidth, constraints.maxHeight), margin)) {
                     placeable.place(x, y, zIndex = if (beds[index].id == editing?.bedId) 1f else 0f)
                 }
+            }
+        }
+    }
+}
+
+/**
+ * While a bed is edited it is lifted above the others, and so is its outline. This draws their names again, over it.
+ */
+@Composable
+private fun rememberNamesOnTop(
+    beds: List<Bed>,
+    editedBedId: Long?,
+    viewport: YardViewport,
+    tagWidth: (bedId: Long) -> Float,
+): DrawScope.() -> Unit {
+    val textMeasurer = rememberTextMeasurer(cacheSize = beds.size)
+    val style = bedNameStyle()
+    val colors = GardenTheme.colors
+    val background = colors.mapBackground.copy(alpha = TAG_BACKGROUND_ALPHA)
+    return draw@{
+        if (editedBedId == null) return@draw
+        val frame = framePadding(viewport.zoom, MinFramePadding.toPx())
+        for (bed in beds) {
+            if (bed.id == editedBedId) continue
+            val corner = viewport.offset +
+                Offset(bed.footprint.left * viewport.zoom, bed.footprint.top * viewport.zoom)
+            translate(corner.x, corner.y - frame) {
+                drawBedNameTag(bed.name, tagWidth(bed.id), textMeasurer, style, background, colors.calyx)
             }
         }
     }

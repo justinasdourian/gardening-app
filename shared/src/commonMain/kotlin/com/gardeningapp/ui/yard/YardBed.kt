@@ -34,7 +34,7 @@ import org.jetbrains.compose.resources.stringResource
 
 /** Enough cached text layouts for the seal letters and a few names, so panning never re-measures. */
 private const val TEXT_CACHE_SIZE = 64
-private const val TAG_BACKGROUND_ALPHA = 0.9f
+internal const val TAG_BACKGROUND_ALPHA = 0.9f
 private const val BLOCKED_ALPHA = 0.7f
 private const val MAX_NAME_SCALE = 1.3f
 

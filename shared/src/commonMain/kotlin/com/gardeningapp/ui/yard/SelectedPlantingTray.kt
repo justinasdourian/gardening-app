@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.FlowRowScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
@@ -19,6 +18,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -56,6 +56,9 @@ import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
 
 private val ActionPadding = 8.dp
+
+/** From this font scale up the buttons stay under what scrolls. */
+private const val PIN_FROM_FONT_SCALE = 1.5f
 private const val NO_BREAK_SPACE = '\u00A0'
 
 /**
@@ -79,6 +82,8 @@ fun SelectedPlantingTray(
     isHarvestNear: Boolean = false,
     onLogHarvestClick: () -> Unit = {},
 ) {
+    // At large text the card scrolls, and a button that scrolled with it would be cut in half.
+    val isPinned = LocalDensity.current.fontScale >= PIN_FROM_FONT_SCALE
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
@@ -99,11 +104,22 @@ fun SelectedPlantingTray(
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                reminder?.let { TrayReminderRow(it, today, reminderCallbacks) }
+                reminder?.let { TrayReminderRow(it, today, reminderCallbacks, hasButtons = !isPinned) }
             }
-            if (isHarvestNear) {
-                Button(onClick = onLogHarvestClick, modifier = Modifier.fillMaxWidth().padding(top = Spacing.Medium)) {
-                    Text(stringResource(Res.string.harvest_log))
+            val pinned = reminder?.takeIf { isPinned }
+            if (pinned != null || isHarvestNear) {
+                // Side by side where there is width for both, as sideways, which saves height.
+                FlowRow(
+                    modifier = Modifier.fillMaxWidth().padding(top = Spacing.Small),
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.Small),
+                    itemVerticalAlignment = Alignment.CenterVertically,
+                ) {
+                    pinned?.let { ReminderButtons(it, reminderCallbacks) }
+                    if (isHarvestNear) {
+                        Button(onClick = onLogHarvestClick, modifier = Modifier.weight(1f)) {
+                            Text(stringResource(Res.string.harvest_log))
+                        }
+                    }
                 }
             }
             FlowRow(
@@ -151,7 +167,12 @@ private fun DateLine(planting: Planting, lastHarvest: LocalDate?, today: LocalDa
 /** The next reminder with a button to finish it, or the question about a plan whose day has passed. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun TrayReminderRow(reminder: TrayReminder, today: LocalDate, callbacks: ReminderCallbacks) {
+private fun TrayReminderRow(
+    reminder: TrayReminder,
+    today: LocalDate,
+    callbacks: ReminderCallbacks,
+    hasButtons: Boolean,
+) {
     FlowRow(
         modifier = Modifier.fillMaxWidth().padding(top = Spacing.Small),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -164,46 +185,61 @@ private fun TrayReminderRow(reminder: TrayReminder, today: LocalDate, callbacks:
                     style = MaterialTheme.typography.bodyLarge,
                     modifier = Modifier.fillMaxWidth(),
                 )
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(Spacing.Small),
-                    itemVerticalAlignment = Alignment.CenterVertically,
-                ) {
-                    MainOutlinedButton(
-                        onClick = { callbacks.onPlantedOnPlan(reminder.reminderId, reminder.plannedDate) },
+                if (hasButtons) {
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.Small),
+                        itemVerticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Text(stringResource(Res.string.reminder_plant_yes))
-                    }
-                    TextButton(onClick = { callbacks.onAnotherDay(reminder.reminderId) }) {
-                        Text(stringResource(Res.string.reminder_plant_another_day))
+                        ReminderButtons(reminder, callbacks)
                     }
                 }
             }
 
-            is TrayReminder.Next -> NextReminder(reminder, today, callbacks)
+            is TrayReminder.Next -> {
+                NextReminderText(reminder, today)
+                if (hasButtons) ReminderButtons(reminder, callbacks)
+            }
         }
     }
 }
 
 @Composable
-private fun FlowRowScope.NextReminder(next: TrayReminder.Next, today: LocalDate, callbacks: ReminderCallbacks) {
-    val reminder = next.row.reminder
+private fun NextReminderText(next: TrayReminder.Next, today: LocalDate) {
     val date = next.row.date ?: return
     Text(
         // The date stays on one line.
         text = stringResource(
             Res.string.reminder_next,
-            reminderTitle(reminder),
+            reminderTitle(next.row.reminder),
             dayDate(date, today).replace(' ', NO_BREAK_SPACE),
         ),
         style = MaterialTheme.typography.bodyLarge,
     )
-    // Log harvest takes the place of Start harvest here.
-    if (next.canFinish && reminder.type != ReminderType.Harvest) {
-        val label = when (reminder.type) {
-            ReminderType.Plant -> Res.string.reminder_action_planted
-            else -> Res.string.done
+}
+
+/** What answers the reminder: that she planted or another day, or that it is done. */
+@Composable
+private fun ReminderButtons(reminder: TrayReminder, callbacks: ReminderCallbacks) {
+    when (reminder) {
+        is TrayReminder.Ask -> {
+            MainOutlinedButton(onClick = { callbacks.onPlantedOnPlan(reminder.reminderId, reminder.plannedDate) }) {
+                Text(stringResource(Res.string.reminder_plant_yes))
+            }
+            TextButton(onClick = { callbacks.onAnotherDay(reminder.reminderId) }) {
+                Text(stringResource(Res.string.reminder_plant_another_day))
+            }
         }
-        MainOutlinedButton(onClick = { callbacks.onFinish(reminder.id) }) { Text(stringResource(label)) }
+
+        is TrayReminder.Next -> {
+            val next = reminder.row.reminder
+            // Log harvest takes the place of Start harvest here.
+            if (reminder.row.date == null || !reminder.canFinish || next.type == ReminderType.Harvest) return
+            val label = when (next.type) {
+                ReminderType.Plant -> Res.string.reminder_action_planted
+                else -> Res.string.done
+            }
+            MainOutlinedButton(onClick = { callbacks.onFinish(next.id) }) { Text(stringResource(label)) }
+        }
     }
 }
 

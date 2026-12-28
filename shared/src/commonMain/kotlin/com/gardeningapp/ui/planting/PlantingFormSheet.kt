@@ -31,6 +31,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionOnScreen
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.tooling.preview.Preview
@@ -189,28 +190,7 @@ private fun PlantingFormContent(
             imeAction = ImeAction.Done,
         )
         SowingField(sowing = form.sowing, onSowingChange = onSowingChange)
-        // Top-aligned so the hint under the date never pushes the two boxes out of line.
-        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.Large), verticalAlignment = Alignment.Top) {
-            if (form.hasPlantCount) {
-                StepperField(
-                    label = stringResource(Res.string.form_plants),
-                    value = form.plantCount,
-                    range = 1..Int.MAX_VALUE,
-                    lessDescription = stringResource(Res.string.form_fewer_plants),
-                    moreDescription = stringResource(Res.string.form_more_plants),
-                    onValueChange = onPlantCountChange,
-                    modifier = Modifier.width(StepperWidth),
-                )
-            }
-            DateField(
-                label = stringResource(Res.string.form_planting_date),
-                date = form.plantedDate,
-                onDateChange = onPlantedDateChange,
-                hint = plantingDateHint(form.plantedDate, today),
-                latestDate = form.latestDate,
-                modifier = Modifier.weight(1f),
-            )
-        }
+        PlantsAndDate(form, today, onPlantCountChange, onPlantedDateChange)
         LabeledTextField(
             value = form.notes,
             onValueChange = onNotesChange,
@@ -244,6 +224,53 @@ private fun FormTitle(form: PlantingForm) {
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+    }
+}
+
+/** From this font scale up the date gets the whole width, so it shows its year. */
+private const val STACK_FROM_FONT_SCALE = 1.5f
+
+@Composable
+private fun PlantsAndDate(
+    form: PlantingForm,
+    today: LocalDate,
+    onPlantCountChange: (Int) -> Unit,
+    onPlantedDateChange: (LocalDate) -> Unit,
+) {
+    val plants: @Composable () -> Unit = {
+        if (form.hasPlantCount) {
+            StepperField(
+                label = stringResource(Res.string.form_plants),
+                value = form.plantCount,
+                range = 1..Int.MAX_VALUE,
+                lessDescription = stringResource(Res.string.form_fewer_plants),
+                moreDescription = stringResource(Res.string.form_more_plants),
+                onValueChange = onPlantCountChange,
+                modifier = Modifier.width(StepperWidth),
+            )
+        }
+    }
+    val date: @Composable (Modifier) -> Unit = { modifier ->
+        DateField(
+            label = stringResource(Res.string.form_planting_date),
+            date = form.plantedDate,
+            onDateChange = onPlantedDateChange,
+            hint = plantingDateHint(form.plantedDate, today),
+            latestDate = form.latestDate,
+            modifier = modifier,
+        )
+    }
+    if (LocalDensity.current.fontScale >= STACK_FROM_FONT_SCALE) {
+        Column(verticalArrangement = Arrangement.spacedBy(Spacing.Medium)) {
+            plants()
+            date(Modifier.fillMaxWidth())
+        }
+    } else {
+        // Top-aligned so the hint under the date never pushes the two boxes out of line.
+        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.Large), verticalAlignment = Alignment.Top) {
+            plants()
+            date(Modifier.weight(1f))
+        }
     }
 }
 

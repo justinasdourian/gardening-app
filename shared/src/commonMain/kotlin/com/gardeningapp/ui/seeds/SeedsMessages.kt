@@ -53,7 +53,12 @@ internal fun NoSeedsYet(canScan: Boolean, onScan: () -> Unit, onAdd: () -> Unit,
         modifier = modifier.padding(top = Spacing.ExtraExtraLarge),
     ) {
         val primary = Modifier.fillMaxWidth().heightIn(min = ButtonHeight)
-        Button(onClick = if (canScan) onScan else onAdd, modifier = primary) {
+        Button(
+            onClick = if (canScan) onScan else onAdd,
+            modifier = primary,
+            // Less at the sides than usual, so its words fit on a small phone at large text.
+            contentPadding = PaddingValues(horizontal = Spacing.Small, vertical = Spacing.Small),
+        ) {
             val label = if (canScan) Res.string.seeds_empty_scan else Res.string.seeds_empty_action
             Text(stringResource(label), fontWeight = FontWeight.SemiBold)
         }
@@ -72,7 +77,7 @@ internal fun NoSeedsMatch(query: String, onAdd: () -> Unit, modifier: Modifier =
     CenteredMessage(
         title = stringResource(Res.string.seeds_no_match_title, typed),
         body = stringResource(Res.string.seeds_no_match_body),
-        modifier = modifier.padding(top = MessageMargin),
+        modifier = modifier.padding(top = MessageMargin, bottom = Spacing.Large),
     ) {
         OutlinedButton(
             onClick = onAdd,

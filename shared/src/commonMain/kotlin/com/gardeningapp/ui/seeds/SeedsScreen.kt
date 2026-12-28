@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -91,7 +93,12 @@ fun SeedsScreen(
                     !state.hasPackets -> NoSeedsYet(canScan, scan, onAdd = { addPacket("") })
 
                     state.list.crops.isEmpty() && state.query.isNotBlank() ->
-                        NoSeedsMatch(state.query, onAdd = { addPacket(CropNames.clean(state.query)) })
+                        NoSeedsMatch(
+                            query = state.query,
+                            onAdd = { addPacket(CropNames.clean(state.query)) },
+                            // The keyboard is up, and large text takes the offer below what it leaves.
+                            modifier = Modifier.verticalScroll(rememberScrollState()),
+                        )
 
                     else -> SeedsList(state.list, openPacket, openCrop)
                 }

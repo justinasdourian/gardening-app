@@ -2,7 +2,6 @@ package com.gardeningapp.ui.seeds
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -27,6 +26,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -34,6 +34,7 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import com.gardeningapp.data.SeedAmount
 import com.gardeningapp.data.SeedRepository
@@ -72,6 +73,9 @@ import org.jetbrains.compose.resources.stringResource
 
 private val CloseIcon = strokeIcon("Close", "M6 6l12 12M18 6L6 18")
 private val NotesMinHeight = 96.dp
+
+/** The room a field keeps at each side of the label over it. */
+private val LabelPadding = 4.dp
 
 /** The full-screen Add or Edit packet form. Everything but the crop is optional. */
 @Composable
@@ -294,19 +298,28 @@ private fun YearAndCount(
             modifier = modifier,
         )
     }
-    BoxWithConstraints {
+    // Laid out without BoxWithConstraints: inside its subcomposition, a phone's fields kept a stale text size.
+    val labelWidth = textMeasurer.measure(countLabel, labelStyle).size.width
+    Layout(
+        content = {
+            year(Modifier.fillMaxWidth())
+            count(Modifier.fillMaxWidth())
+        },
+    ) { measurables, constraints ->
+        val gap = Spacing.Medium.roundToPx()
+        val half = (constraints.maxWidth - gap) / 2
         // A label that wraps would push its box below the other's, so then they stack too.
-        val half = constraints.maxWidth - with(LocalDensity.current) { Spacing.Medium.roundToPx() }
-        val isStacked = isLargeText || textMeasurer.measure(countLabel, labelStyle).size.width > half / 2
-        if (isStacked) {
-            Column(verticalArrangement = Arrangement.spacedBy(Spacing.Large)) {
-                year(Modifier.fillMaxWidth())
-                count(Modifier.fillMaxWidth())
-            }
-        } else {
-            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.Medium)) {
-                year(Modifier.weight(1f))
-                count(Modifier.weight(1f))
+        val isStacked = isLargeText || labelWidth + LabelPadding.roundToPx() * 2 > half
+        val width = if (isStacked) constraints.maxWidth else half
+        val fields = measurables.map { it.measure(Constraints(minWidth = width, maxWidth = width)) }
+        val between = Spacing.Large.roundToPx()
+        val height = if (isStacked) fields.sumOf { it.height } + between else fields.maxOf { it.height }
+        layout(constraints.maxWidth, height) {
+            var x = 0
+            var y = 0
+            fields.forEach {
+                it.placeRelative(x, y)
+                if (isStacked) y += it.height + between else x += it.width + gap
             }
         }
     }

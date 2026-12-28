@@ -24,6 +24,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -111,6 +112,11 @@ private fun NotesEditorBody(state: NotesEditorUiState, onDraftChange: (String) -
     BoxWithConstraints(modifier = modifier) {
         val isShort = maxHeight < ShortBodyHeight * LocalDensity.current.fontScale
         val scroll = rememberScrollState()
+        // The field fills what shows, so a new height, as after turning the phone, starts from its first line.
+        LaunchedEffect(maxHeight) {
+            withFrameNanos {}
+            scroll.scrollTo(0)
+        }
         Column(
             modifier = (if (isShort) Modifier.verticalScroll(scroll) else Modifier).padding(Spacing.Large),
             verticalArrangement = Arrangement.spacedBy(Spacing.Small),

@@ -31,21 +31,26 @@ internal fun CenterAfterChange(state: YardUiState, viewport: YardViewport, botto
     }
     val isAsking = overlay.form != null || overlay is PlantingOverlay.Clear
     val isStillThere = changing?.planId?.let { state.plantingById(it) != null } ?: false
-    LaunchedEffect(changing, isAsking, state.newPlanting != null, isStillThere, viewport.size, bottomCover) {
+    // Areas don't overlap, so a planting on just this ground is the one she saved.
+    val isSaved = changing?.let { change ->
+        change.planId == null && state.plantings[change.bedId].orEmpty().any { it.area == change.area }
+    } ?: false
+    LaunchedEffect(changing, isAsking, state.newPlanting != null, isStillThere, isSaved, viewport.size, bottomCover) {
         val change = changing ?: return@LaunchedEffect
         if (isAsking) return@LaunchedEffect
-        val isDropped = if (change.planId == null) {
-            // Its outline is still there, so the form closed without saving.
-            state.newPlanting != null
-        } else {
-            (overlay as? PlantingOverlay.Details)?.plantingId == change.planId
+        if (change.planId == null) {
+            // The form can close a moment before the outline goes and the planting arrives, in either order. One
+            // closed without saving leaves the outline, and waits here until it is saved or forgotten.
+            if (state.newPlanting != null) return@LaunchedEffect
+            if (!isSaved) return@LaunchedEffect
+        } else if ((overlay as? PlantingOverlay.Details)?.plantingId == change.planId) {
+            changing = null
+            return@LaunchedEffect
         }
-        if (!isDropped) {
-            // A canceled plan leaves the map a moment after its dialog does.
-            if (isStillThere) return@LaunchedEffect
-            val bed = state.bedById(change.bedId) ?: return@LaunchedEffect
-            viewport.animateToMiddle(feetOf(bed, change.area), bottomCover)
-        }
+        // A canceled plan leaves the map a moment after its dialog does.
+        if (isStillThere) return@LaunchedEffect
+        val bed = state.bedById(change.bedId) ?: return@LaunchedEffect
+        viewport.animateToMiddle(feetOf(bed, change.area), bottomCover)
         changing = null
     }
 }

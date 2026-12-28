@@ -24,6 +24,7 @@ import com.gardeningapp.ui.planting.PlantingPreviewData
 import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.yard.SelectedPlantingTray
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -46,6 +47,30 @@ class ReminderScreenTest {
         startingDays = 21,
         source = ReminderSource.Usual,
     )
+
+    @Test
+    @Config(qualifiers = "w375dp-h667dp", fontScale = 2f)
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun `at large text Done stays whole under a card that scrolls`() {
+        composeRule.setContent {
+            GardenTheme {
+                SelectedPlantingTray(
+                    planting = garlic,
+                    drawnArea = garlic.area,
+                    today = today,
+                    onDetailsClick = {},
+                    onClearClick = {},
+                    onCloseClick = {},
+                    modifier = Modifier.height(330.dp),
+                    reminder = TrayReminder.Next(ReminderRow(thin, thin.dueDate), canFinish = true),
+                    isHarvestNear = true,
+                )
+            }
+        }
+
+        val done = composeRule.onNodeWithText("Done").assertIsDisplayed().getBoundsInRoot()
+        assertTrue(done.bottom - done.top >= 40.dp, "Done shows ${done.bottom - done.top} of its height")
+    }
 
     @Test
     fun `the planting lists its reminders and opens one`() {

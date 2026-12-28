@@ -5,6 +5,7 @@ import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -15,6 +16,7 @@ import com.gardeningapp.data.Sowing
 import com.gardeningapp.ui.seeds.SeedsPreviewData
 import com.gardeningapp.ui.theme.GardenTheme
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -69,6 +71,21 @@ class PlantingFormSheetTest {
             }
         }
         composeRule.waitForIdle()
+    }
+
+    @Test
+    @Config(qualifiers = "w400dp-h900dp", fontScale = 2f)
+    fun `at large text the planting date goes under Plants, with the whole width`() {
+        show(form(sowing = Sowing.Planted))
+
+        val plants = composeRule.onNodeWithContentDescription(
+            "More plants",
+        ).performScrollTo().getUnclippedBoundsInRoot()
+        val date = composeRule.onNodeWithText("Planting date", substring = true).getUnclippedBoundsInRoot()
+        assertTrue(
+            date.top >= plants.bottom,
+            "the date starts at ${date.top}, beside Plants ending at ${plants.bottom}",
+        )
     }
 
     @Test
