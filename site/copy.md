@@ -1,28 +1,38 @@
 # Website launch copy
 
-Launch copy for all nine pages, final draft for Justin’s review, 2026-12-23. Two copywriters cut and rewrote the first draft after he said it over-explained. Checked against app version 1.4.0 and `docs/voice.md`.
+Launch copy for all nine pages. Round 3, approved by Justin 2026-12-28, checked against app version 1.4.1. Two copywriters cut and rewrote the first draft after he said it over-explained.
 
 ## How to use this file
 
 - **Names.** The public name is “Heirloom Garden Planner” (Justin, 2026-12-23). Use it in titles, descriptions, the footer, Privacy and the lead on Home, About and the feature pages. After the first mention on a page, the app is “Heirloom”, which is also its name on the phone.
-- **Definition.** “Heirloom Garden Planner is an Android app for home gardeners.” is in the footer of every page, in most page descriptions and at the start of Home. Each feature page opens with one sentence that gives the full name, says it’s an Android app and says what that feature does. Don’t put the definition in front of that.
+- **Definition.** “Heirloom Garden Planner is an Android app for home gardeners.” is in the footer of every page, in most page descriptions and at the start of Home. About opens with Justin’s own sentence, which names no phone, so it stays the same when the iPhone version is out. Each feature page opens with one sentence that gives the full name, says it’s an Android app and says what that feature does. Don’t put the definition in front of that.
 - **Length.** A feature section is one or two sentences. Say what the gardener gets, and leave out anything the picture beside it shows or the app explains. Steps go in Help.
 - **Empty text.** A key with no text is a line cut from the page. Leave out its heading or space too.
 - **Placeholders.** Text in [square brackets] is missing a fact. Show the brackets in the design. Nothing in brackets can go live.
+- **Domain and contact.** The site is at heirloomgarden.app and the contact address is support@heirloomgarden.app (Justin, 2026-12-28). Make the address an email link.
 - **Links** are written as [[link text → page]].
 - **Sharing.** The preview shown when someone shares a page uses that page’s title and description.
-- **Buttons before Google Play.** “Download on GitHub” opens the latest release. The last section has the words to change when the Play listing is live.
+- **Buttons before Google Play.** “Download for Android” downloads the app file from GitHub. The last section has the words to change when the Play listing is live.
 
 ## Every page
 
 | Key | Text |
 |---|---|
-| nav | Garden map / Seeds / Reminders / Harvests / AI assistance / Help |
+| nav | Garden map / Seeds / Reminders / Harvests / Help |
 | nav.button | Get the app |
 | nav.logo.label (screen reader) | Heirloom Garden Planner home |
 | footer.definition | Heirloom Garden Planner is an Android app for home gardeners. |
 | footer.links | Garden map, Seeds, Reminders, Harvests, AI assistance / Help, About, Privacy |
-| cta | Download on GitHub |
+| cta | Download for Android |
+| get.h2 | Get Heirloom |
+| get.android.h3 | Android |
+| get.android.body | Heirloom is free and works on phones with Android 8 or later. |
+| get.android.link | How to install Heirloom |
+| get.iphone.h3 | iPhone |
+| get.iphone.body | An iPhone version is coming soon. |
+| get.qr.h3 (computers only) | Continue on your phone |
+| get.qr.body | Scan this code with your phone to see how to install Heirloom. |
+| get.qr.alt (screen reader) | QR code for the steps to install Heirloom |
 
 ## Home
 
@@ -49,6 +59,8 @@ Launch copy for all nine pages, final draft for Justin’s review, 2026-12-23. T
 | home.harvests.h2 | Look up what grew well |
 | home.harvests.body | Log your harvests and add notes as you go. Next spring, you can compare your tomatoes before you choose which to plant again. |
 | home.harvests.link | More about harvests |
+| home.varieties.h2 | See each crop drawn on the map |
+| home.varieties.body | Heirloom has 439 drawings of vegetables, herbs, fruit and flowers. The variety you enter can change which one you see. |
 | home.ai.h2 | AI assistance |
 | home.ai.body | A future version of Heirloom will suggest when to thin, fertilize and harvest each crop, even when the packet doesn’t say. |
 | home.ai.link | More about AI assistance |
@@ -56,7 +68,7 @@ Launch copy for all nine pages, final draft for Justin’s review, 2026-12-23. T
 | home.who.body |  |
 | home.faq.h2 | Common questions |
 | home.faq.1.q | Who is Heirloom for? |
-| home.faq.1.a | It’s for people who grow vegetables, herbs and fruit in garden beds at home. You can use it for any crop, not only heirloom varieties. It isn’t designed for farms or houseplants. |
+| home.faq.1.a | It’s for people who grow vegetables, herbs, fruit or flowers in garden beds at home. You can use it for any crop, not only heirloom varieties. It isn’t designed for farms or houseplants. |
 | home.faq.2.q | Does Heirloom work without a signal? |
 | home.faq.2.a | Yes. The whole app works offline, including packet scanning. |
 | home.faq.3.q | Where is my garden saved? |
@@ -73,6 +85,7 @@ Launch copy for all nine pages, final draft for Justin’s review, 2026-12-23. T
 | to do crop | Reminders for this week, such as harvesting one tomato plant and tying up the stems of another |
 | history search crop | Three tomato varieties from 2026, with their dates and notes |
 | trailer (screen-reader label) | Heirloom trailer, no sound |
+| varieties (drawing) | Six tomatoes, each drawn differently: Sungold, Green Zebra, Cherokee Purple, San Marzano, Brandywine and Yellow Pear |
 
 ## Garden map
 
@@ -90,6 +103,8 @@ Launch copy for all nine pages, final draft for Justin’s review, 2026-12-23. T
 | map.c.body | Add a crop with a future date, and it will hold its place in the bed. Mark it planted when it goes in the ground. |
 | map.c.label.1 | Planned |
 | map.c.label.2 | Planted |
+| map.d.h2 | Tell your crops apart |
+| map.d.body | The variety you enter can change a crop’s drawing, so a jalapeño looks different from a habanero. |
 | map.faq.h2 | Questions about the garden map |
 | map.faq.1.q | What size beds can I add? |
 | map.faq.1.a | Beds are rectangles, and each side can be 1 to 10 feet long. You can add up to 20. |
@@ -107,6 +122,7 @@ Launch copy for all nine pages, final draft for Justin’s review, 2026-12-23. T
 | new-planting | A new planting in a bed, with handles on each side and its size, 23 by 13 inches |
 | move-planting | A kale planting being dragged from one bed to another |
 | planned pea (drawing) | A pea planting shown twice, first as a dashed outline and then in full color |
+| peppers (drawing) | Three pepper plantings, each drawn differently: Jalapeño, Shishito and Habanero |
 
 ## Seeds
 
@@ -182,6 +198,11 @@ Launch copy for all nine pages, final draft for Justin’s review, 2026-12-23. T
 | harvests.lead | Heirloom Garden Planner is an Android app that keeps your harvests, planting dates and notes. Look back at them when you choose what to grow next year. |
 | harvests.a.h2 | Log a harvest when you pick |
 | harvests.a.body | Heirloom fills in the date, and you can add a few words about what you picked. |
+| harvests.d.h2 | Fill a basket as you harvest |
+| harvests.d.body | When you log a harvest, the crop jumps into a basket that fills up over ten harvests. You can turn this off in Settings, under Animations. |
+| harvests.d.label.1 | 1 harvest |
+| harvests.d.label.2 | 5 harvests |
+| harvests.d.label.3 | 10 harvests |
 | harvests.b.h2 | See how long a harvest lasted |
 | harvests.b.body | Open a past planting to see every harvest you logged. When you plant that variety again, Heirloom tells you how many days it took to start harvesting last time. |
 | harvests.c.h2 | Compare varieties before you plant |
@@ -193,7 +214,7 @@ Launch copy for all nine pages, final draft for Justin’s review, 2026-12-23. T
 | harvests.faq.2.a | You clear it from the map. Its dates, notes and harvests stay in History. |
 | harvests.faq.3.q |  |
 | harvests.faq.3.a |  |
-| harvests.next | Next: How to install Heirloom (links to Help, install) |
+| harvests.next |  |
 
 **Alt text**
 
@@ -201,6 +222,7 @@ Launch copy for all nine pages, final draft for Justin’s review, 2026-12-23. T
 |---|---|
 | history (top) | History list of crops planted in 2026, most of them being harvested |
 | log-harvest | Log harvest form with the date and the words “First one, and dinner was all from our garden” |
+| baskets (drawing) | Three baskets of tomatoes, after 1, 5 and 10 harvests |
 | harvest-history | A Cherokee Purple tomato in History, with its notes and five harvests from July to October |
 | history-search | History searched for tomato, showing three varieties with their dates and notes |
 
@@ -210,7 +232,7 @@ This feature isn’t built, and its [draft plan](https://claude.ai/artifact/HKk2
 
 | Key | Text |
 |---|---|
-| ai.nav (menu and footer) | AI assistance |
+| ai.nav (footer) | AI assistance |
 | ai.title | AI assistance, coming soon: Heirloom Garden Planner |
 | ai.desc | A future version of Heirloom Garden Planner, an Android app for home gardeners, will use AI to suggest when to thin, fertilize and harvest. |
 | ai.tag | Coming soon |
@@ -230,7 +252,7 @@ This feature isn’t built, and its [draft plan](https://claude.ai/artifact/HKk2
 | ai.faq.2.a | The app will send the crop, the variety, whether you sowed seed or set out plants, and your growing zone if you’ve chosen one. It will also send a random ID, which helps prevent overuse. Your beds, dates, notes and photos will stay on your phone. |
 | ai.faq.3.q | Will the suggestions always be right? |
 | ai.faq.3.a | No. AI can make mistakes. Treat a suggestion as an estimate, and check your plants before you harvest. |
-| ai.next | Next: How to install Heirloom (links to Help, install) |
+| ai.next |  |
 
 ## Help
 
@@ -248,10 +270,10 @@ This feature isn’t built, and its [draft plan](https://claude.ai/artifact/HKk2
 | help.phones.q | Which phones does Heirloom work on? |
 | help.phones.a | Heirloom works on phones with Android 8 or later. An iPhone version is coming soon. |
 | help.install.q | How do I install Heirloom? |
-| help.install.1 | On your Android phone, tap [[Download on GitHub]]. You don’t need a GitHub account. |
-| help.install.2 | Under Assets, tap the file that ends in “.apk”. |
-| help.install.3 | When it has downloaded, open it. |
-| help.install.4 | If Android asks, allow your browser to install apps. Then tap Install. On your phone, the app is called Heirloom. |
+| help.install.1 | On your Android phone, tap [[Download for Android]]. |
+| help.install.2 | When the file has downloaded, open it. |
+| help.install.3 | If Android asks, allow your browser to install apps. Then tap Install. On your phone, the app is called Heirloom. |
+| help.install.4 |  |
 | help.install.note | Android may show a warning or offer to scan the app, because it didn’t come from Google Play. |
 | help.name.q |  |
 | help.name.a |  |
@@ -287,7 +309,7 @@ This feature isn’t built, and its [draft plan](https://claude.ai/artifact/HKk2
 | help.metric.q | Can I use metric measurements? |
 | help.metric.a | No. Beds are measured in feet and plantings in inches. |
 | help.varieties.q | Is Heirloom only for heirloom varieties? |
-| help.varieties.a | No. You can use it for any vegetables, herbs or fruit you grow in garden beds. |
+| help.varieties.a | No. You can use it for any vegetables, herbs, fruit or flowers you grow in garden beds. |
 | help.notifications.q | Why am I not getting notifications? |
 | help.notifications.a | Tap the gear at the top of the Garden or To do tab and check that notifications are on. Each planting also has its own setting, under Details. Notifications arrive around 10 AM, only on days when something is due. |
 | help.undo.q | I cleared a planting by mistake. Can I get it back? |
@@ -313,8 +335,8 @@ The four group headings above (Getting the app, Your garden data, Using Heirloom
 | about.h1 | About Heirloom |
 | about.lead | Heirloom Garden Planner is a home garden planning and tracking app made by Justin Asdourian. |
 | about.why.h2 | How Heirloom started |
-| about.why.1 | Heirloom started when Justin observed all of the different spreadsheets and notebooks his wife was using to track their home garden. Keeping track of what seeds she had, what performed well, remembering when to plant each new crop, what to start indoors and when to transplant it outside--every step of the way was completely manual and growing in complexity. There had to be a better way to keep all of it straight. |
-| about.why.2 | Heirloom was created to keep all of a home gardener's learnings and decisions in one easy-to-access place. |
+| about.why.1 | Heirloom started when Justin observed all the different spreadsheets and notebooks his wife was using to track their home garden. She had to keep track of what seeds she had, what performed well, when to plant each new crop, what to start indoors and when to transplant it outside. Every step of the way was completely manual and growing in complexity. There had to be a better way to keep it all straight. |
+| about.why.2 | Heirloom was created to keep all of a home gardener’s learnings and decisions in one easy-to-access place. |
 | about.code.h2 | The code is public |
 | about.code.body | You can read Heirloom’s code on GitHub and use it for personal, noncommercial projects. |
 | about.code.link | See the code on GitHub (opens https://github.com/justinasdourian/gardening-app) |
@@ -359,7 +381,7 @@ If you email the developer, the developer receives your email address and what y
 
 **This website**
 
-This website doesn’t set cookies or track you. [Cloudflare], the company that hosts it, receives technical details such as your IP address and browser type when you visit. It uses them to deliver the pages and protect the site from attacks, under [[its own privacy policy → [hosting company’s policy]]].
+This website doesn’t set cookies or track you. Cloudflare, the company that hosts it, receives technical details such as your IP address and browser type when you visit. It uses them to deliver the pages and protect the site from attacks, under [[its own privacy policy → https://www.cloudflare.com/privacypolicy/]].
 
 **Sharing**
 
@@ -383,7 +405,7 @@ This policy will be updated before the app or website starts to handle your info
 
 **Contact**
 
-Email Justin Asdourian at hello@[domain] with questions about this policy or your information.
+Email Justin Asdourian at support@heirloomgarden.app with questions about this policy or your information.
 
 ## Page not found
 
@@ -400,21 +422,35 @@ Email Justin Asdourian at hello@[domain] with questions about this policy or you
 |---|---|
 | cta, nav.button target | Get it on Google Play |
 | home.facts | Remove the link “How to install Heirloom”. |
-| harvests.next, ai.next | Next: Help |
+| get.android.link | Remove it. |
+| get.qr.body | Scan this code with your phone to get Heirloom. |
 | help.install (replaces the steps and note) | On your Android phone, tap [[Get it on Google Play]], then tap Install. On your phone, the app is called Heirloom. |
 | help.update.a1 | Google Play can update Heirloom for you. If you installed Heirloom from GitHub, install the Google Play version over it to keep your garden. Don’t uninstall Heirloom first, because that deletes your garden. |
 | Privacy, Downloading the app, first sentence | Heirloom is available from Google Play. |
 
+## Words to change if there is a public TestFlight link
+
+TestFlight is Apple’s app for trying apps before they reach the App Store. This is only for a public link that Justin has approved. The footer, leads and descriptions still say “an Android app”.
+
+| Where | Text |
+|---|---|
+| get.iphone.body | You can try the iPhone version early with Apple’s TestFlight app. |
+| get.iphone (button) | Try it on iPhone |
+| home.ios | You can also [[try the iPhone version → the Get Heirloom section]] while it’s being tested. |
+| help.phones.a | Heirloom works on phones with Android 8 or later. A test version for iPhone is also available. |
+| Privacy | Add what TestFlight shares with the developer, and that backups on iPhone go to iCloud. |
+
 ## Words to change when the iPhone version is out
 
-Until then, the footer, leads and descriptions keep “an Android app”, because that’s what people can download. The iPhone version is mentioned only in home.ios and help.phones.a, with no date. Nothing on the site should look like an App Store button.
+Until then, the footer, leads and descriptions keep “an Android app”, because that’s what people can download. The iPhone version is mentioned only in home.ios, get.iphone.body and help.phones.a, with no date. Nothing on the site should look like an App Store button.
 
 | Where | Text |
 |---|---|
 | footer.definition, home.lead and page descriptions | Heirloom Garden Planner is an app for home gardeners, for Android and iPhone. |
-| Feature page leads, about.lead | Change “an Android app” to “an app for Android and iPhone”. |
+| Feature page leads | Change “an Android app” to “an app for Android and iPhone”. |
 | Page titles, help.desc | Remove “Android” or “for Android”. |
 | home.ios | Remove it and add an App Store button. |
+| get.iphone.body | Say which iPhones it works on, and add an App Store button. |
 | home.facts, help.phones.a | Say which iPhones it works on. |
 | Help (installing, updating, saving, deleting) and Privacy | Add the iPhone answers. |
 
@@ -422,13 +458,12 @@ Until then, the footer, leads and descriptions keep “an Android app”, becaus
 
 **From Justin**
 
-1. Why he started the app (about.why.1), and whether about.why.2 is right.
-2. The domain, which also sets the contact address.
-3. The email promises in the privacy policy: used only to reply and fix problems, and deleted on request.
+Nothing is open. On 2026-12-28 he approved the button “Download for Android” and the email promises in the privacy policy (used only to reply and fix problems, deleted on request).
 
 **To check in the build**
 
-1. The host’s name and policy, and that the site sets no cookies and loads nothing from other companies, fonts included. If analytics are added, “track you” has to change.
-2. An update from the GitHub version to the Play version keeps the garden.
-3. Restoring a garden to a new phone from Google backup. Help doesn’t mention this because it hasn’t been tested. Once it has, add a “How do I move my garden to a new phone?” question.
-4. The release that adds AI assistance changes the AI assistance page, home.ai, home.faq.2, help.offline, reminders.faq.1 and Privacy. If the plan changes before then, check the AI assistance page against it, mainly ai.b.body and ai.faq.2.a. The release that adds purchases or ads changes home.facts, help.price and Privacy.
+1. Email to support@heirloomgarden.app reaches Justin. He tested this on 2026-12-28.
+2. The host’s name and policy, and that the site sets no cookies and loads nothing from other companies, fonts included. If analytics are added, “track you” has to change.
+3. An update from the GitHub version to the Play version keeps the garden.
+4. Restoring a garden to a new phone from Google backup. Help doesn’t mention this because it hasn’t been tested. Once it has, add a “How do I move my garden to a new phone?” question.
+5. The release that adds AI assistance changes the AI assistance page, home.ai, home.faq.2, help.offline, reminders.faq.1 and Privacy. If the plan changes before then, check the AI assistance page against it, mainly ai.b.body and ai.faq.2.a. The release that adds purchases or ads changes home.facts, help.price and Privacy.

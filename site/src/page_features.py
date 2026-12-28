@@ -2,29 +2,31 @@
 
 from layout import next_link, questions
 
-# copy section prefix -> (path, alt-text section, tint, hero art, hero screen, its alt row, three pictures, next)
+# copy section prefix -> (path, alt-text section, tint, hero art, hero screen, its alt row,
+#                         (copy part, picture, alt row, width) in page order, next)
 FEATURES = {
     "map": ("/garden-map/", "Garden map", "tint-map", "beds.svg", "garden.webp", "garden (top)",
-            [("c-size.webp", "new-planting", "w340"), ("c-move.webp", "move-planting", "w340"),
-             ("planned.svg", "planned pea (drawing)", "w412")], "/seeds/"),
+            [("a", "c-size.webp", "new-planting", "w340"), ("d", "peppers.svg", "peppers (drawing)", "w480"),
+             ("b", "c-move.webp", "move-planting", "w340"), ("c", "planned.svg", "planned pea (drawing)", "w412")],
+            "/seeds/"),
     "seeds": ("/seeds/", "Seeds", "tint-seeds", "rack.svg", "seeds.webp", "seeds (top)",
-              [("c-scan.webp", "packet scan crop", "w360"), ("twins.svg", "two packets (drawing)", "w400"),
-               ("c-form.webp", "planting form crop", "w380")], "/reminders/"),
+              [("a", "c-scan.webp", "packet scan crop", "w360"), ("b", "twins.svg", "two packets (drawing)", "w400"),
+               ("c", "c-form.webp", "planting form crop", "w380")], "/reminders/"),
     "reminders": ("/reminders/", "Reminders", "tint-reminders", "tasks.svg", "todo.webp", "todo (top)",
-                  [("c-timing.webp", "reminder", "w280"), ("c-notif.webp", "notification", "w440"),
-                   ("c-cal.webp", "calendar", "w340")], "/harvests/"),
+                  [("a", "c-timing.webp", "reminder", "w280"), ("b", "c-notif.webp", "notification", "w440"),
+                   ("c", "c-cal.webp", "calendar", "w340")], "/harvests/"),
     "harvests": ("/harvests/", "Harvests", "tint-harvests", "basket.svg", "history.webp", "history (top)",
-                 [("c-log.webp", "log-harvest", "w340"), ("c-hist.webp", "harvest-history", "w340"),
-                  ("c-search.webp", "history-search", "w440")], "/help/#install"),
+                 [("a", "c-log.webp", "log-harvest", "w340"), ("d", "baskets.svg", "baskets (drawing)", "w540"),
+                  ("b", "c-hist.webp", "harvest-history", "w340"), ("c", "c-search.webp", "history-search", "w440")],
+                 "/help/#install"),
 }
 
 
 def feature(site, key):
     path, section, tint, art, hero, hero_alt, pictures, next_path = FEATURES[key]
     words = site.words
-    kept = [(part, picture) for part, picture in zip("abc", pictures) if _has_section(words, key, part)]
-    rows = "".join(_row(site, key, part, section, tint, picture, i % 2 == 0)
-                   for i, (part, picture) in enumerate(kept))
+    kept = [picture for picture in pictures if _has_section(words, key, picture[0])]
+    rows = "".join(_row(site, key, section, tint, picture, i % 2 == 0) for i, picture in enumerate(kept))
     body = f"""<div class="band {tint}"><div class="w hero">
 <div class="intro">
 <h1>{words.html(f"{key}.h1")}</h1>
@@ -60,7 +62,7 @@ def assistance(site):
 </div></div>
 <div class="soil" aria-hidden="true"></div>
 <main>
-<div class="w stack first-block">
+<div class="w stack first-block roomy">
 <div class="three">{columns}</div>
 {_faq(site, "ai")}
 </div>
@@ -73,8 +75,8 @@ def _has_section(words, key, part):
     return bool(words.html(f"{key}.{part}.h2") or words.html(f"{key}.{part}.body"))
 
 
-def _row(site, key, part, section, tint, picture, flip):
-    name, alt_row, width = picture
+def _row(site, key, section, tint, picture, flip):
+    part, name, alt_row, width = picture
     words = site.words
     cls = f"screen {width}" if name.endswith(".webp") else width
     art = f'<div class="panel {tint}">{site.img(name, words.alt(section, alt_row), cls=cls)}</div>'

@@ -77,7 +77,7 @@ def _answer(words, key, keys):
     """A help answer: one paragraph (.a), several (.a1, .a2) or numbered steps (.1, .2 and an optional .note)."""
     steps = [k for k in keys if re.fullmatch(rf"{re.escape(key)}\.\d+", k)]
     if steps:
-        items = "".join(f"<li><span>{words.html(k)}</span></li>" for k in steps)
+        items = "".join(f"<li><span>{words.html(k)}</span></li>" for k in steps if words.html(k))
         note = f"<p>{words.html(f'{key}.note')}</p>" if words.has(f"{key}.note") else ""
         return f'<div class="steps"><ol>{items}</ol>{note}</div>'
     answers = [k for k in keys if re.fullmatch(rf"{re.escape(key)}\.a\d*", k)]

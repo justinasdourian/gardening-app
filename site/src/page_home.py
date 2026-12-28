@@ -33,8 +33,9 @@ def home(site):
 <div class="soil tall" aria-hidden="true"></div>
 <main>
 <div class="w first-block"><div class="bed">{plots}</div></div>
-{_assistance(site)}
+{_varieties(site)}
 {_trailer(site)}
+{_assistance(site)}
 {_questions(site)}
 </main>"""
     return site.page("/", words.plain("home.title"), words.plain("home.desc"), body, _structured_data(site))
@@ -48,6 +49,21 @@ def _plot(site, key, href, picture, alt, classes):
     return f"""<section class="plot {classes}">
 <div class="words"><h2>{heading}</h2><p>{text}</p><a class="more" href="{href}">{words.html(f"home.{key}.link")}</a></div>
 {site.img(picture, words.alt(*alt), cls="screen")}
+</section>"""
+
+
+def _varieties(site):
+    words = site.words
+    heading, text = words.html("home.varieties.h2"), words.html("home.varieties.body")
+    if not heading and not text:
+        return ""
+    alt = words.alt("Home", "varieties (drawing)")
+    return f"""<section class="varieties">
+<div class="w"><h2>{heading}</h2><p class="lead">{text}</p>
+<div class="row desktop">{site.img("varieties.svg", alt)}</div>
+<div class="row phone-only">{site.img("varieties-s.svg", alt)}</div>
+</div>
+<div class="soil" aria-hidden="true"></div>
 </section>"""
 
 

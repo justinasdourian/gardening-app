@@ -7,8 +7,9 @@ A row with no text is a line cut from the page. In the text, [[label]] and [[lab
 import html
 import re
 
-RELEASE_URL = "https://github.com/justinasdourian/gardening-app/releases/latest"
-# Link targets copy.md may name in plain words. The main button's label also works, and means the latest release.
+# release.yml attaches the app under this name, so the address works for every version.
+DOWNLOAD_URL = "https://github.com/justinasdourian/gardening-app/releases/latest/download/heirloom.apk"
+# Link targets copy.md may name in plain words. The main button's label also works, and means the app download.
 PAGE_TARGETS = {"Help, install": "/help/#install"}
 
 _LINK = re.compile(r"\[\[((?:[^\[\]→])+?)(?: → (https://[^\]]+|\[[^\]]+\]|[^\[\]]+))?\]\]")
@@ -81,7 +82,7 @@ class Words:
             if target.startswith("["):
                 return f"{label} {target}"
             if target == self._text.get("cta"):
-                href = RELEASE_URL
+                href = DOWNLOAD_URL
             else:
                 href = target if target.startswith("https://") else PAGE_TARGETS.get(target)
             if not href:
@@ -91,9 +92,8 @@ class Words:
 
         text = _LINK.sub(keep, text)
         text = _PLACEHOLDER.sub(r'<mark>[\1]</mark>', text)
-        if not self.domain.startswith("["):
-            email = re.escape(f"hello@{self.domain}")
-            text = re.sub(email, lambda m: f'<a href="mailto:{m[0]}">{m[0]}</a>', text)
+        email = re.escape(f"support@{self.domain}")
+        text = re.sub(email, lambda m: f'<a href="mailto:{m[0]}">{m[0]}</a>', text)
         text = re.sub(r"\*\*(.*?)\*\*", r"<strong>\1</strong>", text)
         return re.sub(r"\x00(\d+)\x00", lambda m: links[int(m[1])], text)
 
