@@ -30,6 +30,7 @@ import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
@@ -42,6 +43,7 @@ import com.gardeningapp.shared.resources.Res
 import com.gardeningapp.shared.resources.yard_add_bed_action
 import com.gardeningapp.ui.theme.GardenColors
 import com.gardeningapp.ui.theme.GardenTheme
+import com.gardeningapp.ui.theme.Spacing
 import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
@@ -82,10 +84,12 @@ fun YardMap(
     editCallbacks: BedEditCallbacks,
     plantingCallbacks: PlantingMapCallbacks,
     modifier: Modifier = Modifier,
+    /** How much of the map's bottom the reminder bar covers, which framing every bed keeps clear. */
+    bottomCover: Dp = 0.dp,
 ) {
     val beds = state.beds
     val mode = state.mode
-    FrameBeds(beds.bounds(), viewport)
+    FrameBeds(beds.bounds(), viewport, bottomCover)
     val zoomToBed = rememberZoomToBed(viewport)
     val areaDrag = rememberAreaDrag(state, viewport, plantingCallbacks)
     val motion = rememberPlantingMotion(
@@ -161,9 +165,10 @@ private fun rememberZoomToBed(viewport: YardViewport): (Bed) -> Unit {
 
 /** Keeps the zoom limits current, and frames the beds the first time there are any. */
 @Composable
-private fun FrameBeds(bounds: YardRect?, viewport: YardViewport) {
+private fun FrameBeds(bounds: YardRect?, viewport: YardViewport, bottomCover: Dp) {
     val density = LocalDensity.current
-    LaunchedEffect(bounds, viewport.size) {
+    var framedCover by remember { mutableStateOf<Dp?>(null) }
+    LaunchedEffect(bounds, viewport.size, bottomCover) {
         if (viewport.size == IntSize.Zero) return@LaunchedEffect
         if (bounds == null) {
             // An empty yard starts over: the first bed added gets framed. Until then the zoom is a readable
@@ -172,12 +177,16 @@ private fun FrameBeds(bounds: YardRect?, viewport: YardViewport) {
             viewport.hasFitted = false
             return@LaunchedEffect
         }
+        // The bar is measured after the first frame, so a map still showing every bed shows them again above it.
+        val isNewCover = framedCover != null && framedCover != bottomCover
+        framedCover = bottomCover
         with(density) {
-            val insets = Rect(FitSideInset.toPx(), FitTopInset.toPx(), FitSideInset.toPx(), FitBottomInset.toPx())
+            val bottom = maxOf(FitBottomInset, bottomCover + Spacing.Small)
+            val insets = Rect(FitSideInset.toPx(), FitTopInset.toPx(), FitSideInset.toPx(), bottom.toPx())
             val footAcross = viewport.size.width.toFloat()
             viewport.configure(bounds, maxZoom = footAcross, insets = insets, fitCap = FitCapZoom.toPx())
         }
-        if (!viewport.hasFitted) {
+        if (!viewport.hasFitted || (isNewCover && viewport.isFramingAll)) {
             viewport.jumpToFitAll(bounds)
             viewport.hasFitted = true
         }

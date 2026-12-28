@@ -3,6 +3,7 @@ package com.gardeningapp.ui.yard
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -19,6 +20,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.positionOnScreen
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.gardeningapp.data.BedAreas
@@ -33,6 +35,9 @@ import com.gardeningapp.ui.theme.Spacing
 /** Room kept between the planting and the edge of the map or the tray when panning it into view. */
 private val PlantingMargin = 16.dp
 
+/** The most of the map a selected planting's card takes on an upright screen. */
+private const val CARD_SHARE = 0.6f
+
 /**
  * The tray of the new planting or the selected one, at the bottom of the map. The map pans the planting above the
  * tray, and above the form while it is open. [formTop] is where the form's top is, in screen pixels, once known.
@@ -46,6 +51,8 @@ internal fun BoxScope.PlantingTrays(
     formTop: Float?,
     onHeightChange: (Dp) -> Unit,
     harvestCallbacks: HarvestCallbacks = HarvestCallbacks.None,
+    room: MapRoom = MapRoom(),
+    messageHeight: Int = 0,
 ) {
     val new = state.newPlanting
     val selected = state.selected
@@ -65,15 +72,30 @@ internal fun BoxScope.PlantingTrays(
         new,
         isFormOpen,
         formCover,
-        trayHeight > 0,
+        // The card grows and shrinks with what it has to say, and the planting must stay clear of it.
+        trayHeight,
         viewport.size,
         isCarrying,
     ) {
         if (trayHeight == 0 || isCarrying) return@LaunchedEffect
         val margin = with(density) { PlantingMargin.toPx() }
         if (isFormOpen && formCover == null) return@LaunchedEffect
-        val covered = formCover ?: trayHeight.toFloat()
+        val covered = formCover ?: (trayHeight + room.bottom + messageHeight)
         viewport.animateIntoView(viewport.shownPartOf(feetOf(bed, area), margin), covered, margin)
+    }
+    // A message sits on top of the card, so the planting moves up out from under it too.
+    LaunchedEffect(messageHeight) {
+        if (messageHeight == 0 || trayHeight == 0 || isCarrying || isFormOpen) return@LaunchedEffect
+        val margin = with(density) { PlantingMargin.toPx() }
+        val covered = trayHeight + room.bottom + messageHeight
+        viewport.animateIntoView(viewport.shownPartOf(feetOf(bed, area), margin), covered, margin)
+    }
+    val window = LocalWindowInfo.current.containerSize
+    // Upright, the card leaves the planting room above it, and scrolls what it says instead of growing past that.
+    val maxHeight = if (window.height > window.width) {
+        Modifier.heightIn(max = with(density) { (viewport.size.height * CARD_SHARE).toDp() })
+    } else {
+        Modifier
     }
     val modifier = Modifier
         .align(Alignment.BottomCenter)
@@ -101,7 +123,7 @@ internal fun BoxScope.PlantingTrays(
             onDetailsClick = callbacks.onDetailsClick,
             onClearClick = callbacks.onClearClick,
             onCloseClick = callbacks.onDeselect,
-            modifier = modifier,
+            modifier = modifier.then(maxHeight),
             harvests = state.harvests[selected.id].orEmpty(),
             isHarvestNear = isHarvestNear(
                 selected,

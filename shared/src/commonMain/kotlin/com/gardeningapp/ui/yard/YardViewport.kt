@@ -36,8 +36,7 @@ class YardViewport(
     offset: Offset = Offset.Zero,
     hasFitted: Boolean = false,
     size: IntSize = IntSize.Zero,
-    /** Whether the map was showing every bed when it was saved, which the zoom limits can't tell until configured. */
-    private var wasShowingAll: Boolean? = null,
+    isFramingAll: Boolean = false,
 ) {
     var zoom: Float by mutableFloatStateOf(zoom)
         private set
@@ -54,33 +53,34 @@ class YardViewport(
     /** False until the map has framed the beds for the first time. */
     var hasFitted: Boolean by mutableStateOf(hasFitted)
 
+    /**
+     * True from framing every bed until she zooms or pans, or something else moves the map. Zoom alone can't tell:
+     * a map panned at the fit-all zoom is no longer showing her beds.
+     */
+    var isFramingAll: Boolean = isFramingAll
+        private set
+
     private var limits = 1f..1f
 
-    /** The zoom that frames every bed plus [FIT_ALL_MARGIN_FEET]. It's above [minZoom] for a small yard. */
-    private var fitAllZoom = 1f
     private var fitInsets = Rect.Zero
 
     /** The closest that framing every bed, or one, goes on its own. Pinching goes past it. */
     private var fitCap = Float.MAX_VALUE
 
     /**
-     * Records a new map size. A map that showed every bed shows them all again in the new shape, and any other
-     * view keeps the same yard point at the middle of the map, so rotating doesn't throw the view off.
+     * Records a new map size. A map still framing every bed frames them again in the new shape, and any other view
+     * keeps the same yard point at the middle of the map, so rotating or larger text doesn't throw the view off.
      */
     fun resizeTo(newSize: IntSize) {
         val old = size
-        val showedAll = wasShowingAll ?: isShowingAll()
-        wasShowingAll = null
         size = newSize
         if (old == IntSize.Zero || old == newSize) return
-        if (showedAll) {
+        if (isFramingAll) {
             hasFitted = false
         } else {
             offset += Offset((newSize.width - old.width) / 2f, (newSize.height - old.height) / 2f)
         }
     }
-
-    private fun isShowingAll() = zoom in fitAllZoom / SHOWING_ALL_TOLERANCE..fitAllZoom * SHOWING_ALL_TOLERANCE
 
     /** The smallest zoom allowed: the one that shows [MIN_VISIBLE_YARD_FEET] of yard, or every bed if that's wider. */
     val minZoom: Float get() = limits.start
@@ -94,7 +94,7 @@ class YardViewport(
     fun configure(bounds: YardRect, maxZoom: Float, insets: Rect, fitCap: Float = maxZoom) {
         fitInsets = insets
         this.fitCap = fitCap
-        fitAllZoom = rawFitZoom(bounds.inflate(FIT_ALL_MARGIN_FEET)).coerceAtMost(minOf(fitCap, maxZoom))
+        val fitAllZoom = rawFitZoom(bounds.inflate(FIT_ALL_MARGIN_FEET)).coerceAtMost(minOf(fitCap, maxZoom))
         val roomZoom = minOf(room().width, room().height) / MIN_VISIBLE_YARD_FEET
         limits = minOf(fitAllZoom, roomZoom).coerceAtMost(maxZoom)..maxZoom
         if (zoom !in limits) zoom = zoom.coerceIn(limits)
@@ -106,7 +106,7 @@ class YardViewport(
      */
     fun showEmptyYard(zoom: Float) {
         limits = zoom..zoom
-        fitAllZoom = zoom
+        isFramingAll = false
         this.zoom = zoom
         offset = Offset(size.width / 2f, size.height / 2f)
     }
@@ -126,6 +126,7 @@ class YardViewport(
     /** Pans by [pan] and zooms by [zoomFactor] about [centroid], both in map pixels. */
     fun transformBy(centroid: Offset, pan: Offset, zoomFactor: Float) {
         val newZoom = (zoom * zoomFactor).coerceIn(limits)
+        isFramingAll = false
         offset = centroid - (centroid - offset) * (newZoom / zoom) + pan
         zoom = newZoom
     }
@@ -135,6 +136,13 @@ class YardViewport(
         val (newZoom, newOffset) = fitFor(rect.inflate(FIT_ALL_MARGIN_FEET))
         zoom = newZoom
         offset = newOffset
+        isFramingAll = true
+    }
+
+    /** Frames every bed in [rect], plus [FIT_ALL_MARGIN_FEET], as the fit button does. */
+    suspend fun animateToFitAll(rect: YardRect) {
+        animateToFit(rect, FIT_ALL_MARGIN_FEET)
+        isFramingAll = true
     }
 
     /**
@@ -159,16 +167,53 @@ class YardViewport(
 
     /**
      * Pans, without zooming, until [rect] is inside the map, [margin] pixels from its edges and clear of the
-     * [bottomInset] pixels something covers at the bottom. A [rect] too tall for that room keeps its top in view.
+     * [topInset] and [bottomInset] pixels something covers. A [rect] too tall for that room keeps its top in view.
      */
-    suspend fun animateIntoView(rect: YardRect, bottomInset: Float, margin: Float) = animateIntoView(
-        Rect(rect.left.toFloat(), rect.top.toFloat(), rect.right.toFloat(), rect.bottom.toFloat()),
-        bottomInset,
-        margin,
-    )
+    suspend fun animateIntoView(rect: YardRect, bottomInset: Float, margin: Float, topInset: Float = 0f) =
+        animateIntoView(rect.toFeet(), bottomInset, margin, topInset)
 
     /** Like the [YardRect] one, for a [rect] in feet that needn't be whole, such as a planting's. */
-    suspend fun animateIntoView(rect: Rect, bottomInset: Float, margin: Float) {
+    suspend fun animateIntoView(rect: Rect, bottomInset: Float, margin: Float, topInset: Float = 0f) {
+        val shift = shiftIntoView(rect, zoom, offset, bottomInset, margin, topInset)
+        if (shift != Offset.Zero) animateTo(zoom, offset + shift)
+    }
+
+    /**
+     * Like [animateIntoView], but zooms out when [rect] is too big for the room, past [minZoom] if it must, so all
+     * of it shows.
+     */
+    suspend fun animateWholeIntoView(rect: YardRect, bottomInset: Float, margin: Float, topInset: Float = 0f) {
+        val roomWidth = size.width - 2 * margin
+        val roomHeight = size.height - topInset - bottomInset - 2 * margin
+        val newZoom = minOf(zoom, roomWidth / rect.width, roomHeight / rect.height)
+        if (newZoom <= 0f || newZoom >= zoom) return animateIntoView(rect, bottomInset, margin, topInset)
+        limits = minOf(limits.start, newZoom)..limits.endInclusive
+        val kept = Offset(size.width / 2f, size.height / 2f).let { it - (it - offset) * (newZoom / zoom) }
+        animateTo(newZoom, kept + shiftIntoView(rect.toFeet(), newZoom, kept, bottomInset, margin, topInset))
+    }
+
+    /** Frames [rect] inside [insets], as close as framing every bed goes. */
+    suspend fun animateToFitWithin(rect: YardRect, insets: Rect) {
+        val room = Rect(insets.left, insets.top, size.width - insets.right, size.height - insets.bottom)
+        val newZoom = minOf(room.width / rect.width, room.height / rect.height, fitCap).coerceIn(limits)
+        animateTo(newZoom, room.center - rect.toFeet().center * newZoom)
+    }
+
+    /** Moves [rect], in feet, to the middle of the map above the [bottomInset] pixels something covers. */
+    suspend fun animateToMiddle(rect: Rect, bottomInset: Float) {
+        val middle = Offset(size.width / 2f, (size.height - bottomInset) / 2f)
+        animateTo(zoom, middle - rect.center * zoom)
+    }
+
+    /** How far to pan a view at [zoom] and [offset] to bring [rect] into the room [animateIntoView] describes. */
+    private fun shiftIntoView(
+        rect: Rect,
+        zoom: Float,
+        offset: Offset,
+        bottomInset: Float,
+        margin: Float,
+        topInset: Float,
+    ): Offset {
         val left = offset.x + rect.left * zoom
         val right = offset.x + rect.right * zoom
         val top = offset.y + rect.top * zoom
@@ -180,11 +225,14 @@ class YardViewport(
         val shiftY = when {
             bottom > size.height - bottomInset - margin -> size.height - bottomInset - margin - bottom
             else -> 0f
-        }.let { if (top + it < margin) margin - top else it }
-        if (shiftX != 0f || shiftY != 0f) animateTo(zoom, offset + Offset(shiftX, shiftY))
+        }.let { if (top + it < topInset + margin) topInset + margin - top else it }
+        return Offset(shiftX, shiftY)
     }
 
+    private fun YardRect.toFeet() = Rect(left.toFloat(), top.toFloat(), right.toFloat(), bottom.toFloat())
+
     private suspend fun animateTo(targetZoom: Float, targetOffset: Offset, millis: Int = ANIMATION_MILLIS) {
+        isFramingAll = false
         val startZoom = zoom
         val startOffset = offset
         animate(0f, 1f, animationSpec = tween(millis)) { progress, _ ->
@@ -219,9 +267,6 @@ class YardViewport(
         /** Framing a bed counts as zooming in only when it grows the bed by more than this factor. */
         private const val ZOOM_IN_THRESHOLD = 1.05f
 
-        /** A zoom this close to the fit-all one still counts as showing every bed. */
-        private const val SHOWING_ALL_TOLERANCE = 1.01f
-
         private const val CENTER_LIMIT = YardGeometry.MAX_COORDINATE / 2
 
         val Saver: Saver<YardViewport, Any> = listSaver(
@@ -233,7 +278,7 @@ class YardViewport(
                     it.hasFitted,
                     it.size.width,
                     it.size.height,
-                    it.isShowingAll(),
+                    it.isFramingAll,
                 )
             },
             restore = {
@@ -242,7 +287,7 @@ class YardViewport(
                     offset = Offset(it[1] as Float, it[2] as Float),
                     hasFitted = it[3] as Boolean,
                     size = IntSize(it[4] as Int, it[5] as Int),
-                    wasShowingAll = it[6] as Boolean,
+                    isFramingAll = it[6] as Boolean,
                 )
             },
         )

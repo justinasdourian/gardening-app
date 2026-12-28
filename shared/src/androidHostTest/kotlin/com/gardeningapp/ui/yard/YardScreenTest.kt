@@ -3,6 +3,7 @@ package com.gardeningapp.ui.yard
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -11,6 +12,8 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipe
 import com.gardeningapp.data.BedPlacement
 import com.gardeningapp.shared.resources.Res
 import com.gardeningapp.shared.resources.message_bed_removed
@@ -174,6 +177,20 @@ class YardScreenTest {
         composeRule.onNodeWithContentDescription("Wider").performClick()
 
         assertEquals(listOf(5 to 8), resizes)
+    }
+
+    @Test
+    fun `dragging on the add a bed card leaves the map where it is`() {
+        showYard(YardPreviewData.state.copy(mode = adding))
+        val bed = composeRule.onNodeWithContentDescription("Garlic bed, 4 by 8 feet, 7 plantings")
+        val before = bed.getUnclippedBoundsInRoot()
+
+        composeRule.onNodeWithText("Add a bed").performTouchInput { swipe(center, center + Offset(60f, -80f)) }
+        composeRule.onNodeWithContentDescription("Wider").performTouchInput {
+            swipe(center, center + Offset(60f, -80f))
+        }
+
+        assertEquals(before, bed.getUnclippedBoundsInRoot())
     }
 
     @Test

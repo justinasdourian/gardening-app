@@ -10,12 +10,16 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.dp
 import com.gardeningapp.data.Bed
 import com.gardeningapp.data.Planting
 import com.gardeningapp.shared.resources.Res
@@ -32,6 +36,7 @@ import org.jetbrains.compose.resources.stringResource
 private const val TEXT_CACHE_SIZE = 64
 private const val TAG_BACKGROUND_ALPHA = 0.9f
 private const val BLOCKED_ALPHA = 0.7f
+private const val MAX_NAME_SCALE = 1.3f
 
 /**
  * One bed, drawn on a single canvas whatever its size, so the map stays about 20 nodes instead of up to 2,000.
@@ -104,7 +109,22 @@ internal fun YardBed(
 
 /** Bed names, which the map also needs for the height of the tags it takes touches on. */
 @Composable
-internal fun bedNameStyle(): TextStyle = MaterialTheme.typography.labelLarge.copy(
-    color = MaterialTheme.colorScheme.onSurface,
-    fontWeight = FontWeight.Bold,
-)
+internal fun bedNameStyle(): TextStyle {
+    val style = MaterialTheme.typography.labelLarge
+    // The map's room doesn't grow with her text size, so names stop growing before they stop fitting.
+    val (fontSize, lineHeight) = with(LocalDensity.current) {
+        cappedAt(style.fontSize, MAX_NAME_SCALE) to cappedAt(style.lineHeight, MAX_NAME_SCALE)
+    }
+    return style.copy(
+        color = MaterialTheme.colorScheme.onSurface,
+        fontWeight = FontWeight.Bold,
+        fontSize = fontSize,
+        lineHeight = lineHeight,
+    )
+}
+
+/** This size, but no more than [scale] times what it is at the default text size. */
+private fun Density.cappedAt(size: TextUnit, scale: Float): TextUnit {
+    val cap = (size.value * scale).dp
+    return if (size.toDp() > cap) cap.toSp() else size
+}

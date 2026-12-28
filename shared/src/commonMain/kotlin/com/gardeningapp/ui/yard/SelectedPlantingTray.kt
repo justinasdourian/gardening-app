@@ -80,20 +80,22 @@ fun SelectedPlantingTray(
         color = MaterialTheme.colorScheme.surface,
         shadowElevation = Spacing.Small,
     ) {
-        // Scrolls where the screen is too short for all of it, as with a phone held sideways.
-        Column(modifier = Modifier.verticalScroll(rememberScrollState()).padding(Spacing.Large)) {
-            Text(
-                text = planting.variety?.let { "${planting.cropName} · $it" } ?: planting.cropName,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
-            )
-            DateLine(planting, harvests.lastOrNull()?.date, today)
-            Text(
-                text = areaSizeText(drawnArea),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            reminder?.let { TrayReminderRow(it, today, reminderCallbacks) }
+        Column(modifier = Modifier.padding(Spacing.Large)) {
+            // What it says scrolls where there isn't room for all of it, and the buttons stay under it.
+            Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
+                Text(
+                    text = planting.variety?.let { "${planting.cropName} · $it" } ?: planting.cropName,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                )
+                DateLine(planting, harvests.lastOrNull()?.date, today)
+                Text(
+                    text = areaSizeText(drawnArea),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                reminder?.let { TrayReminderRow(it, today, reminderCallbacks) }
+            }
             if (isHarvestNear) {
                 Button(onClick = onLogHarvestClick, modifier = Modifier.fillMaxWidth().padding(top = Spacing.Medium)) {
                     Text(stringResource(Res.string.harvest_log))
