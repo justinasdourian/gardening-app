@@ -166,7 +166,7 @@ final class TourUITests: TourCase {
         shot("details")
         swipeUp()
         shot("details-scrolled")
-        tap("Edit notes")
+        scrollAndTap("Edit notes")
         shot("notes")
         append(" Stake it sooner.")
         shot("notes-typed")
@@ -174,8 +174,7 @@ final class TourUITests: TourCase {
         shot("notes-saved")
         tap("Details")
         // Edit is at the foot of the details, and "Edit notes" above it would answer to the same word.
-        swipeUp()
-        swipeUp()
+        scroll(to: "Clear planting")
         tapButton("Edit")
         shot("edit-planting")
     }
@@ -460,15 +459,16 @@ final class TourUITests: TourCase {
         }
         tap("Zoom to " + bed)
         pause(1)
-        // The largest text leaves the map little room, so a tall bed runs off it.
-        // Look above where the bed was framed, then back, then below.
+        // On a small phone the largest text leaves the map so little room that a framed bed is too far off
+        // to have its plantings read, so pinch closer first.
+        for _ in 0..<2 where !isShown(crop + ", ", wait: 2) {
+            app.pinch(withScale: 1.6, velocity: 1)
+            pause(1)
+        }
+        // A tall bed then runs off the map: look above where it was framed, then back, then below.
         let looks = [(0.35, 0.6), (0.6, 0.35), (0.6, 0.35)]
         for (start, end) in looks where !isShown(crop + ", ", wait: 2) {
             drag(from: (0.5, start), to: (0.5, end))
-            pause(1)
-        }
-        for _ in 0..<2 where !isShown(crop + ", ", wait: 2) {
-            app.pinch(withScale: 1.6, velocity: 1)
             pause(1)
         }
     }
