@@ -45,6 +45,9 @@ jobs:
             echo "::error title=Publish failed::$(grep -v '^\s*$' ../build/deploy.log | tail -15 | sed 's/%/%25/g' | sed -z 's/\n/%0A/g')"
             exit 1
           fi
+          if [ "$PRODUCTION" = true ]; then
+            npx --yes wrangler@4.177.0 deploy -c www/wrangler.jsonc
+          fi
       - name: Check the published site
         shell: bash
         run: |

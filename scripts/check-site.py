@@ -69,6 +69,21 @@ def check_page(base, url, links):
             links.append(target)
 
 
+def check_www(base):
+    """www forwards to the same page without it. Its certificate can take a few minutes the first time."""
+    url = base.replace("://", "://www.") + "/help/?from=www"
+    for _ in range(36):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "heirloom-site-check"}),
+                                        timeout=30) as response:
+                if response.url != base + "/help/?from=www":
+                    problems.append(f"www: ends at {response.url}")
+                return
+        except OSError:
+            time.sleep(5)
+    problems.append("www: no answer")
+
+
 def main(base):
     base = base.rstrip("/")
     wait_for(base + "/")
@@ -91,6 +106,9 @@ def main(base):
     status, _, body = get(download[1].decode(), {"Range": "bytes=0-1"}) if download else (0, None, b"")
     if status not in (200, 206) or body[:2] != b"PK":
         problems.append(f"download button: {status}, not an app file")
+
+    if urlsplit(base).hostname == "heirloomgarden.app":
+        check_www(base)
 
     print("\n".join(problems))
     print(f"{'FAIL' if problems else 'PASS'}: {len(seen)} addresses, {len(problems)} problems")

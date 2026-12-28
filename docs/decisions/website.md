@@ -2,6 +2,10 @@
 
 The website for Heirloom Garden Planner, in `site/`. Newest first. Each entry records what we decided and why. Other areas: [decisions index](README.md).
 
+## 2026-12-28: www forwards to the bare domain
+
+`site/www/` is a second, tiny Worker that redirects `www.heirloomgarden.app` to the same page on `heirloomgarden.app`. Alternatives: serve the site on both, rejected because Analytics only runs on the bare domain; redirect inside the site's Worker, rejected because every file would then pass through code and count against the free plan's daily limit.
+
 ## 2026-12-28: "View on GitHub" under every download button
 
 The app installs from outside an app store, so each download button has a link to the source under it, to let a gardener see what they are installing. Alternative: link the release page, rejected because it shows files, not the code.
