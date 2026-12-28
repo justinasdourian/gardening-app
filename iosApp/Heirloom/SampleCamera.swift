@@ -3,19 +3,23 @@ import Shared
 import UIKit
 
 // The simulator has no camera. This one shows and returns the two sample pictures in a folder, front then back.
+// `isRefused` stands in for her having turned the camera down.
 final class SampleCameraSource: NSObject, IosCameraSource {
     private let folder: String
 
-    init(folder: String) {
+    private let isRefused: Bool
+
+    init(folder: String, isRefused: Bool) {
         self.folder = folder
+        self.isRefused = isRefused
     }
 
     var hasCamera: Bool { true }
 
-    var isAllowed: Bool { true }
+    var isAllowed: Bool { !isRefused }
 
     func ask(onAnswer: @escaping (KotlinBoolean) -> Void) {
-        onAnswer(KotlinBoolean(bool: true))
+        onAnswer(KotlinBoolean(bool: !isRefused))
     }
 
     func openCamera() -> IosCamera {

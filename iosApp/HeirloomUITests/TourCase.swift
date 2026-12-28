@@ -123,15 +123,16 @@ class TourCase: XCTestCase {
             return "Part of Apple's keyboard and its suggestions"
         }
         if issue.auditType == .sufficientElementDescription, element.label.isEmpty {
+            let middle = CGPoint(x: element.frame.midX, y: element.frame.midY)
             if element.frame.height < 10 {
                 return "A sliver of a row, the rest of which is off the screen"
             }
             let named = app.buttons.allElementsBoundByIndex.contains {
                 !$0.label.isEmpty
-                    && ($0.frame.origin == element.frame.origin || $0.frame.contains(element.frame))
+                    && ($0.frame.origin == element.frame.origin || $0.frame.contains(middle))
             }
             if named {
-                return "A box on or inside a button that is named, as Material's date picker draws its buttons"
+                return "A box on or under a button that is named: a date picker's button, or a row scrolled away"
             }
         }
         guard issue.auditType == .hitRegion else { return nil }

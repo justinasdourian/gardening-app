@@ -590,17 +590,13 @@ final class TourUITests: TourCase {
         shot("scan-to-fill")
     }
 
-    /// Without the sample camera, the phone asks for the real one. Says no, to see what the app says then.
+    /// The sample camera turned down, to see what the app says then.
     private func refuseCamera() {
         app.terminate()
-        app.launchEnvironment["SCAN_SAMPLES"] = nil
+        app.launchEnvironment["SCAN_REFUSED"] = "1"
         app.launch()
         tap("Seeds")
         tap("Scan a packet")
-        let refuse = phone.buttons["Don’t Allow"]
-        if refuse.waitForExistence(timeout: 10) {
-            refuse.tap()
-        }
         pause(1)
         shot("camera-refused")
     }
