@@ -23,9 +23,11 @@ Launch copy for all nine pages. Round 3, approved by Justin 2026-12-28, checked 
 | nav.logo.label (screen reader) | Heirloom Garden Planner home |
 | footer.definition | Heirloom Garden Planner is an Android app for home gardeners. |
 | footer.links | Garden map, Seeds, Reminders, Harvests, AI assistance / Help, About, Privacy |
+| footer.cookies | Cookie settings |
 | consent.label (screen reader) | Cookie notice |
 | consent.text | This website uses cookies to understand how users interact with our site. |
 | consent.accept | Accept |
+| consent.decline | No thanks |
 | cta | Download for Android |
 | get.h2 | Get Heirloom |
 | get.android.h3 | Android |
@@ -384,7 +386,7 @@ If you email the developer, the developer receives your email address and what y
 
 **This website**
 
-This website uses an analytics provider to see how people find and use it. The app doesn’t use it. Our analytics provider is Google Analytics. It records:
+This website uses an analytics provider to see how people find and use it. The app doesn’t use it. Our analytics provider is Google Analytics. When analytics is on, it records:
 
 - The pages you visit, and how you got here, such as from a search or another site.
 - Your approximate location (city and country), and your device and browser type.
@@ -392,17 +394,19 @@ This website uses an analytics provider to see how people find and use it. The a
 
 Your IP address is used to work out your approximate location, but the analytics provider doesn’t store it. The developer uses this information to understand how people use the website. It isn’t used for ads. The analytics provider keeps this information for the developer, and deletes what it has about individual visitors after 14 months.
 
-The hosting company, which runs the servers for this website, receives your IP address and browser type when you visit. It uses them to deliver the pages and protect the site.
+The hosting company, which runs the servers for this website, receives your IP address and browser type when you visit. It uses them to deliver the pages and protect the site. The page also asks the hosting company which country you’re in, to know whether to ask before analytics loads.
 
 **Cookies**
 
-Cookies are small files that a website saves in your browser. This website uses analytics cookies to understand how people use it. They load when you arrive and last up to 13 months.
+Cookies are small files that a website saves in your browser. This website uses analytics cookies to understand how people use it. They last up to 13 months.
 
-A notice tells you about the cookies. Tapping “Accept” hides the notice, and your browser remembers that you accepted it. It doesn’t change which cookies are used.
+In the European Union, the European Economic Area, the UK, Switzerland, Canada and their territories, or if your location is unknown, analytics doesn’t load unless you tap “Accept”. Everywhere else, it loads when you arrive, and tapping “No thanks” turns it off and deletes its cookies.
+
+Your choice is saved in your browser for 6 months.
 
 **How to manage cookies**
 
-You can block cookies or delete them at any time in your browser’s settings.
+To change your choice at any time, use the “Cookie settings” link at the bottom of every page. You can also block or delete cookies in your browser’s settings.
 
 **Sharing**
 
@@ -502,12 +506,12 @@ Until then, the footer, leads and descriptions keep “an Android app”, becaus
 
 On 2026-12-28 he approved the button “Download for Android” and the email promises in the privacy policy (used only to reply and fix problems, deleted on request).
 
-The cookie notice (the consent rows) and the new privacy policy text are waiting for his approval. The new text is the sections “This website”, “Cookies”, “How to manage cookies”, “Sharing”, “Other websites”, “Your data protection rights” and “California privacy rights”.
+He also approved the cookie notice with “Accept” and “No thanks”, asking first only in some places. The new privacy policy text is waiting for his approval. The new text is the sections “This website”, “Cookies”, “How to manage cookies”, “Sharing”, “Other websites”, “Your data protection rights” and “California privacy rights”.
 
 **To check in the build**
 
 1. Email to support@heirloomgarden.app reaches Justin. He tested this on 2026-12-28.
-2. The site loads nothing from other companies except Google Analytics, fonts included. Google Analytics loads when a visitor arrives, everywhere. “Accept” only hides the notice, and the browser remembers it. Google Analytics matches the privacy policy: cookies last 13 months at most, visitor-level data is deleted after 14 months, and Google Signals and ad personalization are off. The hosting company uses IP addresses and browser types only as the policy says.
+2. The site loads nothing from other companies except Google Analytics, fonts included. In the EU, EEA, UK, Switzerland, Canada and their territories, or if the location is unknown, nothing from Google loads and no Google cookies are set until the visitor taps “Accept”. Elsewhere, Google Analytics loads on arrival, and “No thanks” turns it off and deletes its cookies. The choice is saved for 6 months, and “Cookie settings” on every page reopens the banner to change it. Google Analytics matches the privacy policy: cookies last 13 months at most, visitor-level data is deleted after 14 months, and Google Signals and ad personalization are off. The hosting company uses IP addresses and browser types only as the policy says.
 3. An update from the GitHub version to the Play version keeps the garden.
 4. Restoring a garden to a new phone from Google backup. Help doesn’t mention this because it hasn’t been tested. Once it has, add a “How do I move my garden to a new phone?” question.
 5. The release that adds AI assistance changes the AI assistance page, home.ai, home.faq.2, help.offline, reminders.faq.1 and Privacy. If the plan changes before then, check the AI assistance page against it, mainly ai.b.body and ai.faq.2.a. The release that adds purchases or ads changes home.facts, help.price and Privacy.
