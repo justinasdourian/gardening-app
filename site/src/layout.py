@@ -75,7 +75,7 @@ class Site:
             return ""
         words = self.words
         return f"""<div id="consent" class="consent" role="region" aria-label="{words.plain("consent.label")}" tabindex="-1" hidden>
-<div class="w"><p>{words.html("consent.text")}</p>
+<div class="w"><p>{words.html("consent.text")} <a href="/privacy/#this-website">{words.html("consent.link")}</a></p>
 <div class="choices"><button type="button" class="accept" data-consent="granted">{words.html("consent.accept")}</button>
 <button type="button" class="decline" data-consent="denied">{words.html("consent.decline")}</button></div></div>
 </div>"""
