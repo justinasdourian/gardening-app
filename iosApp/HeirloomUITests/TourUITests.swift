@@ -290,9 +290,10 @@ final class TourUITests: TourCase {
         scrollToTop()
 
         scrollAndTap("Clear reminders")
-        // The rows are still moving up, and Apple's check of a moving row finds nothing to say about it.
-        pause(3)
-        shot("cleared-earlier")
+        // The Undo message lies over the foot of the list, and Apple reads a row under it as having no
+        // description. The same rows are checked on the list above.
+        pause(1)
+        shot("cleared-earlier", audit: false)
 
         tap("Garden")
         zoom(to: "Tomato bed", showing: "Basil")
