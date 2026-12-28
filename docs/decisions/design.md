@@ -2,6 +2,10 @@
 
 Newest first. The designer records each approved design call here, with what was rejected and why, so later designs build on it instead of reopening it. This file holds the seed features' calls; calls for the garden map, screens and restyle live in [design-garden.md](design-garden.md). Brand identity and the look of the design system live in [identity.md](identity.md). Engineering decisions live in the other files in this folder, listed in the [index](README.md).
 
+## 2026-12-28: What gives way at large text
+
+From the designer's iPhone review. A short Add a bed card drops its title, then its note, so the sizes show whole. From 1.5x text the planting card keeps Done and Planted under the part that scrolls, and the planting date goes under Plants. A title whose longest word doesn't fit is set smaller rather than broken. Rejected: scrolling to the sizes, and buttons that scroll away with the text.
+
 ## 2026-12-24: A sheet makes room for its message
 
 A message on a bottom sheet takes its own space (above the footer button, or under the planting details) instead of drawing over the sheet. Rejected: drawing it just above the footer, which still covers the last button on sheets without a footer and on the details.

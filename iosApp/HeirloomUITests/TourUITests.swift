@@ -54,6 +54,8 @@ final class TourUITests: TourCase {
     func testB_Garden() {
         begin("garden")
         find("Zoom to Tomato bed")
+        // The map can be found while the launch screen still covers it.
+        pause(3)
         shot("map")
         drag(from: (0.5, 0.6), to: (0.65, 0.68))
         shot("panned")
