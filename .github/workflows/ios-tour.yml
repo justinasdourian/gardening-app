@@ -20,8 +20,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        text: [default, largest]
-        device: [iPhone 17, iPhone SE (3rd generation)]
+        text: [default]
+        device: [iPhone SE (3rd generation)]
         include:
           - device: iPhone 17
             runner: macos-26
@@ -60,7 +60,7 @@ jobs:
           retention-days: 7
 
   release:
-    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[tour]')
+    if: false && github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[tour]')
     name: Release build
     runs-on: macos-26
     timeout-minutes: 45

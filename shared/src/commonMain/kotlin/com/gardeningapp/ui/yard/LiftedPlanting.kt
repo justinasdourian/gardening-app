@@ -96,6 +96,7 @@ private fun ScrollAtEdges(session: LiftSession, viewport: YardViewport) {
     LaunchedEffect(isScrolling) {
         while (isScrolling) {
             withFrameNanos {}
+            println("DIAG edge ${session.finger} ${viewport.size} ${viewport.offset}")
             viewport.transformBy(Offset.Zero, pan(), 1f)
             session.refresh()
         }
