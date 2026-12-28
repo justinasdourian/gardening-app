@@ -57,8 +57,25 @@ jobs:
           print("domain lookup:", errs(zones), "found:", bool(z))
           if z:
               print("ID matches the domain's account:", z["account"]["id"] == A, "| ID is the zone ID:", z["id"] == A)
-          for name in ("workers/scripts", "workers/subdomain"):
-              print(name + ":", errs(get(f"/accounts/{A}/{name}")))
+          name = "heirloom-site-preview"
+          base = f"/accounts/{A}/workers"
+          for path in ("scripts", "subdomain", f"scripts/{name}/deployments", f"services/{name}", "scripts/no-such-worker-xyz/deployments", "account-settings", "domains"):
+              print("workers", path, errs(get(f"{base}/{path}")))
+          scripts = get(f"{base}/scripts").get("result") or []
+          print("workers in account:", len(scripts), "preview exists:", any(s["id"] == name for s in scripts))
+          # Create an empty preview Worker, to tell a missing permission from a first-publish refusal.
+          if not any(s["id"] == name for s in scripts):
+              mark = "xx-boundary-xx"
+              parts = [("metadata", "application/json", json.dumps({"main_module": "w.js", "compatibility_date": "2026-12-01"})),
+                       ("w.js", "application/javascript+module", "export default { fetch: () => new Response('') };")]
+              body = "".join(f'--{mark}\r\nContent-Disposition: form-data; name="{n}"; filename="{n}"\r\nContent-Type: {t}\r\n\r\n{c}\r\n' for n, t, c in parts) + f"--{mark}--\r\n"
+              r = urllib.request.Request(f"https://api.cloudflare.com/client/v4{base}/scripts/{name}", data=body.encode(), method="PUT",
+                                         headers={"Authorization": "Bearer " + T, "Content-Type": "multipart/form-data; boundary=" + mark})
+              try:
+                  print("create empty preview worker:", errs(json.load(urllib.request.urlopen(r, timeout=30))))
+              except urllib.error.HTTPError as e:
+                  print("create empty preview worker:", errs(json.load(e)))
+              print("deployments after create:", errs(get(f"{base}/scripts/{name}/deployments")))
           PY
           python3 "$RUNNER_TEMP/diag.py"
       - name: Publish
