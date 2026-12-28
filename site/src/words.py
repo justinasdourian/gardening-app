@@ -9,6 +9,8 @@ import re
 
 # release.yml attaches the app under this name, so the address works for every version.
 DOWNLOAD_URL = "https://github.com/justinasdourian/gardening-app/releases/latest/download/heirloom.apk"
+# The source, offered beside the download so a gardener can see what they are installing.
+REPO_URL = "https://github.com/justinasdourian/gardening-app"
 # Link targets copy.md may name in plain words. The main button's label also works, and means the app download.
 PAGE_TARGETS = {"Help, install": "/help/#install"}
 

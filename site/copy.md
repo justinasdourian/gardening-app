@@ -29,6 +29,7 @@ Launch copy for all nine pages. Round 3, approved by Justin 2026-12-28, checked 
 | consent.accept | Accept |
 | consent.decline | No thanks |
 | cta | Download for Android |
+| cta.code | View on GitHub |
 | get.h2 | Get Heirloom |
 | get.android.h3 | Android |
 | get.android.body | Heirloom is free and works on phones with Android 8 or later. |

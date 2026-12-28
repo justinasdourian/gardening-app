@@ -2,6 +2,10 @@
 
 The website for Heirloom Garden Planner, in `site/`. Newest first. Each entry records what we decided and why. Other areas: [decisions index](README.md).
 
+## 2026-12-28: "View on GitHub" under every download button
+
+The app installs from outside an app store, so each download button has a link to the source under it, to let a gardener see what they are installing. Alternative: link the release page, rejected because it shows files, not the code.
+
 ## 2026-12-28: Google Analytics, asking first where the law requires it
 
 Justin chose Google Analytics 4 over Cloudflare Web Analytics, which sets no cookies, to follow a visitor's path and measure ads later. `site/static/consent.js` does all of it, and `analytics_id` in `site/site.json` turns it on: empty means no analytics or notice.

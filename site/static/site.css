@@ -47,7 +47,9 @@ mark{background:#FFE3A3;color:inherit;padding:0 4px;border-radius:4px}
 .band{margin-top:8px}
 .band .hero{padding-top:64px}
 .intro{display:flex;flex-direction:column;align-items:flex-start;gap:24px}
-.actions{display:flex;flex-wrap:wrap;gap:12px;align-self:stretch}
+.actions{display:flex;flex-wrap:wrap;align-items:flex-start;gap:12px;align-self:stretch}
+.download{display:flex;flex-direction:column;align-items:center}
+.download .more{display:flex;align-items:center;min-height:44px}
 .ios{font-weight:600}
 .facts{font-size:16px;line-height:1.5;color:var(--gray);max-width:36em}
 .row-art{margin-top:auto;padding-top:28px;margin-bottom:-110px;position:relative;z-index:1}
@@ -187,7 +189,7 @@ video{display:block;box-sizing:border-box;width:300px;max-width:100%;height:auto
   .flip .panel{order:0}
   .jump{flex-flow:row wrap;gap:0 24px}
   .stack{gap:64px}
-  .btn.full{width:100%}
+  .btn.full,.download{width:100%}
   .clip{width:230px;height:440px}
   .row-small{position:absolute;left:50%;bottom:-106px;width:390px;margin-left:-195px;z-index:1}
   .soon .art>div{margin:0 auto}
