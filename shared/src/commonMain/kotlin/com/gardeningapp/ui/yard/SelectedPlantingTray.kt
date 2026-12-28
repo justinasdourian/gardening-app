@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.FlowRowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -78,7 +80,8 @@ fun SelectedPlantingTray(
         color = MaterialTheme.colorScheme.surface,
         shadowElevation = Spacing.Small,
     ) {
-        Column(modifier = Modifier.padding(Spacing.Large)) {
+        // Scrolls where the screen is too short for all of it, as with a phone held sideways.
+        Column(modifier = Modifier.verticalScroll(rememberScrollState()).padding(Spacing.Large)) {
             Text(
                 text = planting.variety?.let { "${planting.cropName} · $it" } ?: planting.cropName,
                 style = MaterialTheme.typography.titleMedium,

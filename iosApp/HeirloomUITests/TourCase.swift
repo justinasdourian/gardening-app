@@ -24,6 +24,11 @@ class TourCase: XCTestCase {
     func begin(_ name: String, isEmpty: Bool = false) {
         part = name
         app.terminate()
+        // A new simulator has no data folder until the app has run once.
+        if appContainer() == nil {
+            app.launch()
+            app.terminate()
+        }
         resetGarden(isEmpty: isEmpty)
         app.launch()
     }
@@ -34,7 +39,10 @@ class TourCase: XCTestCase {
             return XCTFail("The script didn't say where the sample garden is")
         }
         let files = FileManager.default
-        let support = appContainer().appendingPathComponent("Library/Application Support")
+        guard let container = appContainer() else {
+            return XCTFail("The app has no data folder")
+        }
+        let support = container.appendingPathComponent("Library/Application Support")
         do {
             if files.fileExists(atPath: support.path) {
                 try files.removeItem(at: support)
@@ -49,7 +57,7 @@ class TourCase: XCTestCase {
     }
 
     /// The app's data folder. The test runner is an app too, so the app's folder is beside its own.
-    private func appContainer() -> URL {
+    private func appContainer() -> URL? {
         let apps = URL(fileURLWithPath: NSHomeDirectory()).deletingLastPathComponent()
         let folders = (try? FileManager.default.contentsOfDirectory(at: apps, includingPropertiesForKeys: nil)) ?? []
         for folder in folders {
@@ -58,8 +66,7 @@ class TourCase: XCTestCase {
                 return folder
             }
         }
-        XCTFail("The app has no data folder in \(apps.path)")
-        return apps.appendingPathComponent("missing")
+        return nil
     }
 
     // MARK: Screenshots and Apple's check
@@ -170,7 +177,7 @@ class TourCase: XCTestCase {
         return nil
     }
 
-    private func miss(_ label: String) {
+    func miss(_ label: String) {
         saveScreenshot("\(part)-missing-\(shots)")
         note("missing.txt", "\(part) after step \(shots): nothing says \(label)")
         note("screen-\(part)-\(shots).txt", app.debugDescription)
@@ -183,6 +190,16 @@ class TourCase: XCTestCase {
 
     func tap(_ label: String) {
         find(label)?.tap()
+    }
+
+    /// Taps the button that says exactly [label], where other things on screen hold the same word.
+    func tapButton(_ label: String) {
+        let button = app.buttons[label]
+        if button.waitForExistence(timeout: 10) {
+            button.tap()
+        } else {
+            miss(label)
+        }
     }
 
     /// The last thing that says [label], which is a dialog's or a sheet's button when the screen behind has one too.

@@ -62,6 +62,9 @@ else
     run_tests -only-testing:HeirloomUITests/TourUITests/testI_ReducedMotion || failed=1
 fi
 
+# A crash on a simulator leaves its report on the Mac.
+cp "$HOME"/Library/Logs/DiagnosticReports/Heirloom*.ips "$results/" 2>/dev/null || true
+
 app=iosApp/build/derived/Build/Products/Debug-iphonesimulator/Heirloom.app
 ditto -c -k --keepParent "$app" "$results/Heirloom-simulator.zip"
 if [ -n "$text" ]; then exit "$failed"; fi

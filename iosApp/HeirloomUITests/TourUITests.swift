@@ -70,10 +70,14 @@ final class TourUITests: TourCase {
         tap("Fit all beds")
         pause(1)
 
-        // Press and hold open ground, below the beds once the map is pushed up.
-        drag(from: (0.5, 0.7), to: (0.5, 0.3))
-        point(0.5, 0.68).press(forDuration: 1.2)
+        // Press and hold open ground, below the beds once the map is pushed up. A short screen needs two pushes.
+        drag(from: (0.5, 0.7), to: (0.5, 0.2))
+        drag(from: (0.5, 0.7), to: (0.5, 0.2))
+        point(0.5, 0.5).press(forDuration: 1.2)
         shot("add-bed")
+        // A drag that starts on the card, which closed the app once on a short screen.
+        drag(from: (0.5, 0.65), to: (0.6, 0.7))
+        shot("add-bed-card-dragged")
         tap("Add Bed")
         shot("bed-added")
         drag(from: (0.5, 0.65), to: (0.6, 0.7))
@@ -113,13 +117,14 @@ final class TourUITests: TourCase {
         // Saving leaves the new planting at the map's top edge, so frame the bed again.
         zoom(to: "Root bed", showing: "Turnip")
 
-        newPlanting(beside: "Turnip")
+        // Dragging the first one right left its place free again.
+        newPlanting(below: "Bean, Provider")
         finishPlanting("Onion", method: "Planted")
         shot("planted")
         zoom(to: "Root bed", showing: "Onion")
 
-        newPlanting(beside: "Onion")
-        tap("Next")
+        newPlanting(beside: "Turnip", by: 1.2)
+        tapButton("Next")
         type("Leek", into: "e.g. Tomato")
         pickTomorrow()
         shot("planned-form")
@@ -171,7 +176,9 @@ final class TourUITests: TourCase {
             .appendingPathComponent("shared/src/commonTest/resources/scan").path
         begin("seeds")
         tap("Seeds")
+        find("Search seeds")
         find("Cherokee Purple")
+        pause(1)
         shot("list")
         type("carr", into: "Search seeds")
         shot("search")
@@ -192,7 +199,8 @@ final class TourUITests: TourCase {
         tap("Close")
         closeSheet()
 
-        tap("Open Tomato")
+        // The row is read by what it shows; "Open Tomato" is only its action.
+        tap("Tomato, 1 packet")
         shot("crop-sheet")
         tap("Rename Tomato")
         append(" plants")
@@ -243,7 +251,8 @@ final class TourUITests: TourCase {
 
         tap("Pinch off flowers")
         shot("reminder-sheet")
-        scrollAndTap("Next week")
+        tap("Edit")
+        tapButton("Next week")
         shot("remind-later")
         scrollAndTap("Save")
         shot("moved-later")
@@ -251,7 +260,7 @@ final class TourUITests: TourCase {
 
         tap("Check for cabbage worms")
         shot("own-reminder")
-        scrollAndTap("Mark done")
+        tapButton("Done")
         shot("marked-done")
         scrollToTop()
 
@@ -309,6 +318,8 @@ final class TourUITests: TourCase {
         shot("harvest-deleted")
         closeSheet()
 
+        // The tray covers the tabs.
+        tapButton("Close")
         tap("History")
         find("Search crops")
         shot("history")
@@ -371,7 +382,7 @@ final class TourUITests: TourCase {
         select("Cherokee Purple")
         turn(.landscapeLeft)
         shot("landscape-tray")
-        tap("Details")
+        scrollAndTap("Details")
         shot("landscape-details")
         scrollAndTap("Edit")
         shot("landscape-form")
@@ -450,7 +461,7 @@ final class TourUITests: TourCase {
     private func plant(_ crop: String, on ground: String, method: String, shots: Bool) {
         let spot = find(ground)?.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
         spot?.tap()
-        if !isShown("Next") {
+        if !app.buttons["Next"].waitForExistence(timeout: 3) {
             spot?.tap()
         }
         finishPlanting(crop, method: method)
@@ -463,21 +474,21 @@ final class TourUITests: TourCase {
     }
 
     /// Starts a planting on the ground to the right of [neighbor].
-    private func newPlanting(beside neighbor: String) {
-        startPlanting(at: find(neighbor + ", ")?.coordinate(withNormalizedOffset: CGVector(dx: 1.5, dy: 0.5)))
+    private func newPlanting(beside neighbor: String, by widths: Double) {
+        startPlanting(at: find(neighbor + ", ")?.coordinate(withNormalizedOffset: CGVector(dx: widths, dy: 0.5)))
     }
 
     @discardableResult
     private func startPlanting(at spot: XCUICoordinate?) -> XCUICoordinate? {
         spot?.tap()
-        if !isShown("Next") {
+        if !app.buttons["Next"].waitForExistence(timeout: 3) {
             spot?.tap()
         }
         return spot
     }
 
     private func finishPlanting(_ crop: String, method: String) {
-        tap("Next")
+        tapButton("Next")
         find("e.g. Tomato")
         shot("form-\(crop.lowercased())")
         type(crop, into: "e.g. Tomato")
