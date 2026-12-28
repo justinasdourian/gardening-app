@@ -3,11 +3,11 @@
 import re
 import struct
 
-from words import RELEASE_URL
+from words import DOWNLOAD_URL
 
 # Menu order. The labels come from copy.md, in the same order.
-MENU_PATHS = ["/garden-map/", "/seeds/", "/reminders/", "/harvests/", "/ai-assistance/", "/help/"]
-FOOTER_PATHS = [MENU_PATHS[:5], ["/help/", "/about/", "/privacy/"]]
+MENU_PATHS = ["/garden-map/", "/seeds/", "/reminders/", "/harvests/", "/help/"]
+FOOTER_PATHS = [[*MENU_PATHS[:4], "/ai-assistance/"], ["/help/", "/about/", "/privacy/"]]
 
 
 class Site:
@@ -23,7 +23,7 @@ class Site:
         return f'<img src="/assets/{name}" alt="{alt}" width="{width}" height="{height}"{cls_attr}{loading}>'
 
     def cta(self, cls="btn full"):
-        return f'<a class="{cls}" href="{RELEASE_URL}">{self.words.html("cta")}</a>'
+        return f'<a class="{cls}" href="{DOWNLOAD_URL}">{self.words.html("cta")}</a>'
 
     def page(self, path, title, description, body, head_extra=""):
         url = self.origin + path
@@ -37,7 +37,10 @@ class Site:
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{description}">
 <meta property="og:url" content="{url}">
-<meta property="og:image" content="{self.origin}/assets/garden.webp">"""
+<meta property="og:image" content="{self.origin}/assets/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">"""
         return _EMPTY.sub("", f"""<!doctype html>
 <html lang="en">
 <head>
@@ -46,6 +49,7 @@ class Site:
 <title>{title}</title>
 {meta}
 <link rel="icon" href="/assets/mark-clean.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="stylesheet" href="/site.css">{head_extra}
 </head>
 <body>
@@ -66,8 +70,20 @@ class Site:
         return f"""<header class="w hd">
 <a class="home" href="/" aria-label="{self.words.plain("nav.logo.label")}">{self.img("mark-clean.svg", cls="mark", lazy=False)}{self.img("logo-stack.svg", cls="logo", lazy=False)}</a>
 <nav class="nav" aria-label="Main">{items}</nav>
-<a class="btn small" href="{RELEASE_URL}">{self.words.html("nav.button")}</a>
+<a class="btn small" href="#get">{self.words.html("nav.button")}</a>
 </header>"""
+
+    def _get(self):
+        """The download block that ends every page. The header's button jumps here."""
+        words = self.words
+        return f"""<section id="get" class="w get-block">
+<h2>{words.html("get.h2")}</h2>
+<div class="get">
+<section><h3>{words.html("get.android.h3")}</h3><p>{words.html("get.android.body")}</p>{self.cta()}<a class="more" href="/help/#install">{words.html("get.android.link")}</a>{self.img("get-android.svg", cls="bed-art desktop")}</section>
+<section><h3>{words.html("get.iphone.h3")}</h3><p>{words.html("get.iphone.body")}</p>{self.img("get-iphone.svg", cls="bed-art")}</section>
+<section class="desktop"><h3>{words.html("get.qr.h3")}</h3><p>{words.html("get.qr.body")}</p>{self.img("qr.svg", words.plain("get.qr.alt"), cls="qr")}</section>
+</div>
+</section>"""
 
     def _footer(self):
         columns = [part.split(", ") for part in self.words.raw("footer.links").split(" / ")]
@@ -78,7 +94,7 @@ class Site:
             for labels, paths in zip(columns, FOOTER_PATHS)
         )
         return f"""<footer>
-<div class="w sprouts">{self.img("sprouts.svg")}</div>
+{self._get()}
 <div class="soil" aria-hidden="true"></div>
 <div class="w foot"><p>{self.words.html("footer.definition")}</p>{links}</div>
 </footer>"""
