@@ -11,8 +11,9 @@ FOOTER_PATHS = [[*MENU_PATHS[:4], "/ai-assistance/"], ["/help/", "/about/", "/pr
 
 
 class Site:
-    def __init__(self, words, static):
+    def __init__(self, words, static, analytics_id):
         self.words = words
+        self.analytics_id = analytics_id  # empty means no analytics, no banner and no settings link
         self.static = static
         self.origin = f"https://{words.domain}"
 
@@ -50,15 +51,35 @@ class Site:
 {meta}
 <link rel="icon" href="/assets/mark-clean.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
-<link rel="stylesheet" href="/site.css">{head_extra}
+<link rel="stylesheet" href="/site.css">{self._analytics()}{head_extra}
 </head>
 <body>
+{self._banner()}
 {self._header(path)}
 {body}
 {self._footer()}
 </body>
 </html>
 """)
+
+    def _analytics(self):
+        if not self.analytics_id:
+            return ""
+        return f'\n<script src="/consent.js" data-id="{self.analytics_id}" data-host="{self.words.domain}" defer></script>'
+
+    def _banner(self):
+        """Hidden until consent.js decides to ask. It sits above the header, so it covers nothing."""
+        if not self.analytics_id:
+            return ""
+        words = self.words
+        buttons = "".join(
+            f'<button type="button" class="btn small outline" data-consent="{choice}">{words.html(key)}</button>'
+            for choice, key in (("denied", "consent.decline"), ("granted", "consent.accept"))
+        )
+        return f"""<div id="consent" class="consent" role="region" aria-label="{words.plain("consent.label")}" tabindex="-1" hidden>
+<div class="w"><p>{words.html("consent.text")} <a href="/privacy/#this-website">{words.html("consent.link")}</a></p>
+<div class="choices">{buttons}</div></div>
+</div>"""
 
     def _header(self, path):
         labels = [label.strip() for label in self.words.raw("nav").split(" / ")]
@@ -89,10 +110,13 @@ class Site:
         columns = [part.split(", ") for part in self.words.raw("footer.links").split(" / ")]
         if [len(c) for c in columns] != [len(c) for c in FOOTER_PATHS]:
             raise SystemExit("copy.md 'footer.links' doesn't match the footer's pages")
-        links = "".join(
-            '<div class="col">' + "".join(f'<a href="{h}">{t}</a>' for t, h in zip(labels, paths)) + "</div>"
+        cols = [
+            "".join(f'<a href="{h}">{t}</a>' for t, h in zip(labels, paths))
             for labels, paths in zip(columns, FOOTER_PATHS)
-        )
+        ]
+        if self.analytics_id:
+            cols[-1] += f'<button type="button" id="cookie-settings" hidden>{self.words.html("footer.cookies")}</button>'
+        links = "".join(f'<div class="col">{col}</div>' for col in cols)
         return f"""<footer>
 {self._get()}
 <div class="soil" aria-hidden="true"></div>

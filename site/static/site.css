@@ -156,6 +156,15 @@ video{display:block;box-sizing:border-box;width:300px;max-width:100%;height:auto
 .foot p{flex:1 1 260px;max-width:420px;font-size:20px;font-weight:500;line-height:1.4}
 .col{display:flex;flex-direction:column}
 .col a{color:var(--ink);display:flex;align-items:center;min-height:32px}
+.col button{font:inherit;color:var(--ink);background:none;border:0;padding:0;min-height:32px;text-align:left;text-decoration:underline;text-underline-offset:.18em;cursor:pointer}
+
+/* cookie banner */
+.consent{background:var(--soil);border-bottom:3px solid var(--cedar)}
+.consent .w{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 32px;padding-top:12px;padding-bottom:12px}
+.consent p{flex:1 1 280px;max-width:none;font-size:16px;line-height:1.4}
+.choices{display:flex;gap:12px}
+.choices .btn{min-width:112px;font-family:inherit;cursor:pointer}
+.consent:focus-visible,.consent .btn:focus-visible,.col button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 
 @media(max-width:1040px){
   .nav{order:3;flex-basis:100%}
@@ -175,6 +184,8 @@ video{display:block;box-sizing:border-box;width:300px;max-width:100%;height:auto
   .jump{flex-flow:row wrap;gap:0 24px}
   .stack{gap:64px}
   .btn.full{width:100%}
+  .choices{flex:1}
+  .choices .btn{flex:1}
   .clip{width:230px;height:440px}
   .row-small{position:absolute;left:50%;bottom:-106px;width:390px;margin-left:-195px;z-index:1}
   .soon .art>div{margin:0 auto}

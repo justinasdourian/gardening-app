@@ -28,9 +28,9 @@ from words import Words  # noqa: E402
 
 
 def build():
-    domain = json.loads((SITE / "site.json").read_text(encoding="utf-8"))["domain"]
-    words = Words((SITE / "copy.md").read_text(encoding="utf-8"), domain)
-    site = Site(words, SITE / "static")
+    settings = json.loads((SITE / "site.json").read_text(encoding="utf-8"))
+    words = Words((SITE / "copy.md").read_text(encoding="utf-8"), settings["domain"])
+    site = Site(words, SITE / "static", settings["analytics_id"])
     pages = {"/": page_home.home(site)}
     for key in page_features.FEATURES:
         path, text = page_features.feature(site, key)
