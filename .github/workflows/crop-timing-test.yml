@@ -1,0 +1,33 @@
+name: Crop timing accuracy test
+
+# Throwaway: runs only on this test branch, when the prompt, cases or runner change.
+on:
+  push:
+    branches: [claude/project-thread-jzbcz3]
+    paths: [spike/crop-timing/run.py, spike/crop-timing/prompt.txt, spike/crop-timing/cases.py]
+
+permissions:
+  contents: write
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install --quiet anthropic==2.25.0
+      - name: Ask Claude Haiku 5.5
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: python spike/crop-timing/run.py
+      - run: python spike/crop-timing/score.py
+      - name: Commit the results to this branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add spike/crop-timing/results.csv
+          git commit -m "Record crop timing test results"
+          git push
