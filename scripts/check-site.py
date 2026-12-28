@@ -35,8 +35,18 @@ def wait_for(url):
     raise SystemExit(f"FAIL: {url} never answered")
 
 
+def get_published(url):
+    """Just after a publish, some files can be missing for a little while."""
+    for _ in range(12):
+        status, headers, body = get(url)
+        if status == 200:
+            break
+        time.sleep(5)
+    return status, headers, body
+
+
 def check_page(base, url, links):
-    status, headers, body = get(url)
+    status, headers, body = get_published(url)
     path = urlsplit(url).path
     if status != 200:
         problems.append(f"{path}: {status}")
