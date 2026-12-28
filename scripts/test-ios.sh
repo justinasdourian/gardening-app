@@ -56,7 +56,7 @@ else
     fi
     # Both runs happen even when the first finds problems, so one run shows all of them.
     failed=0
-    run_tests -only-testing:HeirloomUITests/TourUITests/testC_Plantings -only-testing:HeirloomUITests/TourUITests/testD_Seeds ||
+    run_tests -only-testing:HeirloomUITests/TourUITests -skip-testing:HeirloomUITests/TourUITests/testI_ReducedMotion ||
         failed=1
     xcrun simctl spawn "$id" defaults write com.apple.Accessibility ReduceMotionEnabled -bool true
     run_tests -only-testing:HeirloomUITests/TourUITests/testI_ReducedMotion || failed=1

@@ -125,7 +125,6 @@ class YardViewport(
 
     /** Pans by [pan] and zooms by [zoomFactor] about [centroid], both in map pixels. */
     fun transformBy(centroid: Offset, pan: Offset, zoomFactor: Float) {
-        println("DIAG transform $pan $zoomFactor $offset")
         val newZoom = (zoom * zoomFactor).coerceIn(limits)
         offset = centroid - (centroid - offset) * (newZoom / zoom) + pan
         zoom = newZoom
@@ -182,7 +181,6 @@ class YardViewport(
             bottom > size.height - bottomInset - margin -> size.height - bottomInset - margin - bottom
             else -> 0f
         }.let { if (top + it < margin) margin - top else it }
-        println("DIAG intoView $rect $bottomInset $offset $shiftX $shiftY")
         if (shiftX != 0f || shiftY != 0f) animateTo(zoom, offset + Offset(shiftX, shiftY))
     }
 

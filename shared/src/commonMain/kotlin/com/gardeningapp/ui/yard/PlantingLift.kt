@@ -75,7 +75,6 @@ internal class LiftSession(
     fun start(pixel: Offset, target: LiftTarget) {
         val box = feetOf(target.bed, target.area)
         down = pixel
-        println("DIAG lift start $pixel ${target.plantingId}")
         finger = pixel
         hasMoved = false
         slide = 0f
@@ -129,7 +128,6 @@ internal class LiftSession(
     }
 
     private fun end() {
-        println("DIAG lift end")
         lift = null
         viewport.isCarrying = false
     }
