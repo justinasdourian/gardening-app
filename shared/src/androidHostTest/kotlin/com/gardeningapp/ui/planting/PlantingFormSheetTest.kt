@@ -1,5 +1,10 @@
 package com.gardeningapp.ui.planting
 
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -11,6 +16,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.unit.Density
 import com.gardeningapp.data.BedArea
 import com.gardeningapp.data.Sowing
 import com.gardeningapp.ui.seeds.SeedsPreviewData
@@ -71,6 +77,27 @@ class PlantingFormSheetTest {
             }
         }
         composeRule.waitForIdle()
+    }
+
+    @Test
+    @Config(qualifiers = "w400dp-h900dp")
+    fun `an open date picker stays open when the text size changes`() {
+        var fontScale by mutableFloatStateOf(1f)
+        composeRule.setContent {
+            val density = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale)) {
+                GardenTheme {
+                    PlantsAndDate(form(sowing = Sowing.Planted), PlantingPreviewData.today, {}, {})
+                }
+            }
+        }
+        composeRule.onNodeWithText("Planting date", substring = true).performClick()
+        composeRule.onNodeWithText("OK").assertIsDisplayed()
+
+        fontScale = 2f
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithText("OK").assertExists()
     }
 
     @Test

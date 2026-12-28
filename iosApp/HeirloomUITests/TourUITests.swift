@@ -196,6 +196,10 @@ final class TourUITests: TourCase {
         shot("search")
         retype("zzz")
         shot("search-nothing")
+        // With little room the offer to add it is below, and a drag has to bring it above the keyboard.
+        drag(from: (0.5, 0.45), to: (0.5, 0.2))
+        pause(1)
+        shot("search-nothing-scrolled")
         retype("")
         submit()
 
@@ -533,6 +537,13 @@ final class TourUITests: TourCase {
     private func newPlanting(below neighbor: String) -> XCUICoordinate? {
         var spot: XCUICoordinate? {
             find(neighbor)?.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 1.3))
+        }
+        // At large text the next reminder's bar lies over the foot of the map, and a tap on it opens To do.
+        let bar = elements(containing: "Today · ").firstMatch
+        for _ in 0..<3 {
+            guard bar.exists, let y = spot?.screenPoint.y, y > bar.frame.minY - 10 else { break }
+            drag(from: (0.5, 0.55), to: (0.5, 0.4))
+            pause(1)
         }
         let first = spot
         first?.tap()

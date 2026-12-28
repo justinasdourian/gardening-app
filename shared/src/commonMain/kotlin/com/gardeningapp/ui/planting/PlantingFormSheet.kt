@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
@@ -31,11 +30,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionOnScreen
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import com.gardeningapp.data.BedArea
 import com.gardeningapp.data.CropSuggestion
 import com.gardeningapp.data.Sowing
@@ -44,12 +41,6 @@ import com.gardeningapp.shared.resources.Res
 import com.gardeningapp.shared.resources.cancel
 import com.gardeningapp.shared.resources.form_crop
 import com.gardeningapp.shared.resources.form_crop_placeholder
-import com.gardeningapp.shared.resources.form_date_planned
-import com.gardeningapp.shared.resources.form_date_planned_tomorrow
-import com.gardeningapp.shared.resources.form_fewer_plants
-import com.gardeningapp.shared.resources.form_more_plants
-import com.gardeningapp.shared.resources.form_planting_date
-import com.gardeningapp.shared.resources.form_plants
 import com.gardeningapp.shared.resources.form_save
 import com.gardeningapp.shared.resources.form_subtitle
 import com.gardeningapp.shared.resources.form_title_edit
@@ -58,22 +49,15 @@ import com.gardeningapp.shared.resources.form_variety
 import com.gardeningapp.shared.resources.form_variety_placeholder
 import com.gardeningapp.shared.resources.notes_title
 import com.gardeningapp.ui.components.CropDropdownField
-import com.gardeningapp.ui.components.DateField
 import com.gardeningapp.ui.components.GardenSheetProperties
 import com.gardeningapp.ui.components.LabeledTextField
 import com.gardeningapp.ui.components.NameField
-import com.gardeningapp.ui.components.StepperField
-import com.gardeningapp.ui.components.relativeDay
-import com.gardeningapp.ui.components.toWholeNumber
 import com.gardeningapp.ui.seeds.SeedsPreviewData
 import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.theme.Spacing
 import kotlinx.coroutines.delay
 import kotlinx.datetime.LocalDate
-import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
-
-private val StepperWidth = 148.dp
 
 /** How long the sheet's top must hold still to count as settled. */
 private const val SETTLE_MILLIS = 100L
@@ -224,64 +208,6 @@ private fun FormTitle(form: PlantingForm) {
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-    }
-}
-
-/** From this font scale up the date gets the whole width, so it shows its year. */
-private const val STACK_FROM_FONT_SCALE = 1.5f
-
-@Composable
-private fun PlantsAndDate(
-    form: PlantingForm,
-    today: LocalDate,
-    onPlantCountChange: (Int) -> Unit,
-    onPlantedDateChange: (LocalDate) -> Unit,
-) {
-    val plants: @Composable () -> Unit = {
-        if (form.hasPlantCount) {
-            StepperField(
-                label = stringResource(Res.string.form_plants),
-                value = form.plantCount,
-                range = 1..Int.MAX_VALUE,
-                lessDescription = stringResource(Res.string.form_fewer_plants),
-                moreDescription = stringResource(Res.string.form_more_plants),
-                onValueChange = onPlantCountChange,
-                modifier = Modifier.width(StepperWidth),
-            )
-        }
-    }
-    val date: @Composable (Modifier) -> Unit = { modifier ->
-        DateField(
-            label = stringResource(Res.string.form_planting_date),
-            date = form.plantedDate,
-            onDateChange = onPlantedDateChange,
-            hint = plantingDateHint(form.plantedDate, today),
-            latestDate = form.latestDate,
-            modifier = modifier,
-        )
-    }
-    if (LocalDensity.current.fontScale >= STACK_FROM_FONT_SCALE) {
-        Column(verticalArrangement = Arrangement.spacedBy(Spacing.Medium)) {
-            plants()
-            date(Modifier.fillMaxWidth())
-        }
-    } else {
-        // Top-aligned so the hint under the date never pushes the two boxes out of line.
-        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.Large), verticalAlignment = Alignment.Top) {
-            plants()
-            date(Modifier.weight(1f))
-        }
-    }
-}
-
-/** "4 days ago", "Today", "Planned · tomorrow" or "Planned · in 21 days". */
-@Composable
-private fun plantingDateHint(plantedDate: LocalDate, today: LocalDate): String {
-    val daysAhead = daysBetween(today, plantedDate)
-    return when {
-        daysAhead == 1 -> stringResource(Res.string.form_date_planned_tomorrow)
-        daysAhead > 1 -> pluralStringResource(Res.plurals.form_date_planned, daysAhead, daysAhead.toWholeNumber())
-        else -> relativeDay(plantedDate, today)
     }
 }
 

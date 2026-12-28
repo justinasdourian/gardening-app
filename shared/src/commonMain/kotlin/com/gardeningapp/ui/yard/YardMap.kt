@@ -247,7 +247,7 @@ private fun BedLayer(
         derivedStateOf { tagWidthsOf(beds, viewport.zoom, editing?.bedId) }
     }
     val colors = GardenTheme.colors
-    val namesOnTop = rememberNamesOnTop(beds, editing?.bedId, viewport) { tagWidths.getValue(it) }
+    val namesOnTop = rememberNamesOnTop(beds, editing, slideBack, viewport) { tagWidths.getValue(it) }
     Layout(
         content = {
             for (bed in beds) {
@@ -305,12 +305,14 @@ private fun BedLayer(
 }
 
 /**
- * While a bed is edited it is lifted above the others, and so is its outline. This draws their names again, over it.
+ * While a bed is edited it is lifted above the others, and so is its outline. This draws the names again, over it,
+ * the edited bed's last, so no other name covers it.
  */
 @Composable
 private fun rememberNamesOnTop(
     beds: List<Bed>,
-    editedBedId: Long?,
+    editing: YardMode.Editing?,
+    slideBack: SlideBack?,
     viewport: YardViewport,
     tagWidth: (bedId: Long) -> Float,
 ): DrawScope.() -> Unit {
@@ -319,18 +321,19 @@ private fun rememberNamesOnTop(
     val colors = GardenTheme.colors
     val background = colors.mapBackground.copy(alpha = TAG_BACKGROUND_ALPHA)
     return draw@{
-        if (editedBedId == null) return@draw
+        if (editing == null) return@draw
         val frame = framePadding(viewport.zoom, MinFramePadding.toPx())
-        for (bed in beds) {
-            if (bed.id == editedBedId) continue
-            val corner = viewport.offset +
-                Offset(bed.footprint.left * viewport.zoom, bed.footprint.top * viewport.zoom)
+        for (bed in namingOrder(beds, editing.bedId)) {
+            val corner = viewport.offset + cornerOf(bed, editing, slideBack) * viewport.zoom
             translate(corner.x, corner.y - frame) {
                 drawBedNameTag(bed.name, tagWidth(bed.id), textMeasurer, style, background, colors.calyx)
             }
         }
     }
 }
+
+/** The order names are drawn in while a bed is edited: each covers those before it. */
+internal fun namingOrder(beds: List<Bed>, editedBedId: Long): List<Bed> = beds.sortedBy { it.id == editedBedId }
 
 /** What of the map is on screen, in [bed]'s own pixels. */
 private fun YardViewport.visibleIn(bed: Bed): Rect = Rect(Offset.Zero - cornerOf(bed), size.toSize())

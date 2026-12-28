@@ -99,6 +99,13 @@ class YardMapTest {
     }
 
     @Test
+    fun `the edited bed's name is drawn over the others`() {
+        val beds = listOf(1L, 2L, 3L).map { Bed(it, "Bed $it", 4, 4, BedPlacement(it.toInt() * 5, 0)) }
+
+        assertEquals(listOf(1L, 3L, 2L), namingOrder(beds, editedBedId = 2).map { it.id })
+    }
+
+    @Test
     @Config(qualifiers = "w700dp-h300dp")
     fun `sideways the beds are framed down to the foot of the map`() {
         showMap(listOf(Bed(id = 1, name = "Tall", rowCount = 8, columnCount = 4, placement = BedPlacement(0, 0))))
