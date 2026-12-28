@@ -359,7 +359,7 @@ The four group headings above (Getting the app, Your garden data, Using Heirloom
 | privacy.title | Privacy policy: Heirloom Garden Planner |
 | privacy.desc | The privacy policy for the Heirloom Garden Planner app and website, including what the app saves, who can see it and how to delete it. |
 | privacy.h1 | Privacy policy |
-| privacy.updated | Last updated [date this page goes live] |
+| privacy.updated | Last updated December 28, 2026 |
 | privacy.lead | This policy covers the Heirloom Garden Planner app for Android (called Heirloom on your phone) and this website. Both are made by Justin Asdourian, called “the developer” below. |
 
 **Information in the app**
