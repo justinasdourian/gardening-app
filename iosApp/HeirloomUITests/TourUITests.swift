@@ -116,7 +116,7 @@ final class TourUITests: TourCase {
         finishPlanting("Turnip", method: "Sown")
         answerPrompt(allow: false)
         shot("sown")
-        // Saving leaves the new planting at the map's top edge, so frame the bed again.
+        // Frame the bed again, so the new planting's neighbors are there to tap.
         zoom(to: "Root bed", showing: "Turnip")
 
         // Dragging the first one right left its place free again.
@@ -127,7 +127,9 @@ final class TourUITests: TourCase {
 
         newPlanting(below: "Turnip, ")
         tapButton("Next")
-        type("Leek", into: "e.g. Tomato")
+        type("Le", into: "e.g. Tomato")
+        shot("crop-list")
+        app.typeText("ek")
         scrollAndTap("Planted")
         pickTomorrow()
         shot("planned-form")
@@ -233,6 +235,7 @@ final class TourUITests: TourCase {
         submit()
 
         scan()
+        refuseCamera()
     }
 
     func testE_Todo() {
@@ -245,6 +248,8 @@ final class TourUITests: TourCase {
         shot("list-scrolled")
         swipeDown()
         tap("Calendar")
+        // The list and the calendar share how far they are scrolled.
+        scrollToTop()
         shot("calendar")
         tap("Next month")
         shot("calendar-next-month")
@@ -358,7 +363,8 @@ final class TourUITests: TourCase {
         swipeDown()
         if isShown("Off in your phone") {
             tap("Off in your phone")
-            pause(2)
+            _ = XCUIApplication(bundleIdentifier: "com.apple.Preferences").wait(for: .runningForeground, timeout: 20)
+            pause(3)
             shot("phone-settings", audit: false)
             app.activate()
         }
@@ -450,7 +456,6 @@ final class TourUITests: TourCase {
 
     /// Frames [bed], then pinches closer until [crop]'s planting can be tapped, as large text needs.
     private func zoom(to bed: String, showing crop: String) {
-        expectMapTrouble()
         // Opening the app again frames every bed, from wherever the map was left.
         app.terminate()
         app.launch()
@@ -533,6 +538,10 @@ final class TourUITests: TourCase {
         scrollAndTap(format.string(from: Date()))
         let tomorrow = Calendar.current.date(byAdding: .day, value: 1, to: Date()) ?? Date()
         format.dateFormat = "MMMM d, yyyy"
+        // As the keyboard leaves, and then with the picker up.
+        shot("date-tapped", audit: false)
+        find("Change to next month")
+        pause(2)
         shot("date-picker")
         if !isShown(format.string(from: tomorrow), wait: 5) {
             tap("Change to next month")
@@ -579,6 +588,21 @@ final class TourUITests: TourCase {
         tap("Take photo")
         find("blank field")
         shot("scan-to-fill")
+    }
+
+    /// Without the sample camera, the phone asks for the real one. Says no, to see what the app says then.
+    private func refuseCamera() {
+        app.terminate()
+        app.launchEnvironment["SCAN_SAMPLES"] = nil
+        app.launch()
+        tap("Seeds")
+        tap("Scan a packet")
+        let refuse = phone.buttons["Don’t Allow"]
+        if refuse.waitForExistence(timeout: 10) {
+            refuse.tap()
+        }
+        pause(1)
+        shot("camera-refused")
     }
 
     private func timing(of type: String) {

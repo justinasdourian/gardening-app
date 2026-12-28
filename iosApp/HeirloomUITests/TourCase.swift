@@ -71,20 +71,6 @@ class TourCase: XCTestCase {
         return nil
     }
 
-    /// A small phone at the largest text leaves the map too little room to work on: a framed bed is too far off
-    /// to tap its plantings, and the reminder bar covers much of the rest. The design review of PR 149 lists the
-    /// fixes. Until they are in, steps after zooming to a bed there may miss. Remove this with them.
-    func expectMapTrouble() {
-        guard environment["TEXT_SIZE"] == "largest", app.frame.width <= 375 else { return }
-        let options = XCTExpectedFailure.Options()
-        options.isStrict = false
-        // Only steps that can't find or tap something. An accessibility finding still fails the tour.
-        let misses = ["Nothing on screen says", "No matches found", "Failed to get matching snapshot",
-                      "keyboard focus", "hittab", "Failed to tap"]
-        options.issueMatcher = { issue in misses.contains { issue.compactDescription.contains($0) } }
-        XCTExpectFailure("The map on a small phone at the largest text", options: options)
-    }
-
     // MARK: Screenshots and Apple's check
 
     /// Saves the screen as the next step of this part and, with [audit], checks it for accessibility.
