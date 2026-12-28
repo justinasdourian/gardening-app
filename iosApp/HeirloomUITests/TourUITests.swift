@@ -291,7 +291,7 @@ final class TourUITests: TourCase {
 
         scrollAndTap("Clear reminders")
         // The rows are still moving up, and Apple's check of a moving row finds nothing to say about it.
-        pause(1)
+        pause(3)
         shot("cleared-earlier")
 
         tap("Garden")
@@ -494,8 +494,10 @@ final class TourUITests: TourCase {
     private func lookAround(for crop: String) -> Bool {
         let planting = elements(containing: crop + ", ").firstMatch
         // A sliver at the edge of the map is listed too, and a tap on it goes to whatever covers it.
+        // Nor is one found under the next reminder's bar, where a tap opens To do.
         var isFound: Bool {
             planting.waitForExistence(timeout: 2) && planting.isHittable
+                && !isUnderReminderBar(planting.frame.midY)
                 && min(planting.frame.width, planting.frame.height) >= 40
         }
         if isFound { return true }
@@ -541,6 +543,14 @@ final class TourUITests: TourCase {
         finishPlanting(crop, method: method)
     }
 
+    private func isUnderReminderBar(_ y: CGFloat) -> Bool {
+        // The bar is read as one sentence, not by the words it shows.
+        let spoken = NSPredicate(format: "label CONTAINS %@ OR label BEGINSWITH %@",
+                                 "this week. Next: ", "Next reminder: ")
+        let bar = app.descendants(matching: .any).matching(spoken).firstMatch
+        return bar.exists && y > bar.frame.minY - 10
+    }
+
     /// Starts a planting on the ground under [neighbor], and says where it tapped.
     @discardableResult
     private func newPlanting(below neighbor: String) -> XCUICoordinate? {
@@ -548,10 +558,8 @@ final class TourUITests: TourCase {
             find(neighbor)?.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 1.3))
         }
         // At large text the next reminder's bar lies over the foot of the map, and a tap on it opens To do.
-        // The bar is read as one sentence, not by the words it shows.
-        let bar = elements(containing: "this week. Next: ").firstMatch
         for _ in 0..<3 {
-            guard bar.exists, let y = spot?.screenPoint.y, y > bar.frame.minY - 10 else { break }
+            guard let y = spot?.screenPoint.y, isUnderReminderBar(y) else { break }
             drag(from: (0.5, 0.55), to: (0.5, 0.4))
             pause(1)
         }
