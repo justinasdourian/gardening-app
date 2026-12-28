@@ -300,7 +300,7 @@ This feature isn’t built, and its [draft plan](https://claude.ai/artifact/HKk2
 | Key | Text |
 |---|---|
 | help.contact.h2 | Contact |
-| help.contact.body | If your question isn’t answered here, email hello@[domain]. |
+| help.contact.body | If your question isn’t answered here, email support@heirloomgarden.app. |
 
 The four group headings above (Getting the app, Your garden data, Using Heirloom, Contact) are also the “On this page” links.
 
@@ -311,17 +311,17 @@ The four group headings above (Getting the app, Your garden data, Using Heirloom
 | about.title | About Heirloom Garden Planner |
 | about.desc | Heirloom Garden Planner is an Android app for home gardeners, made by Justin Asdourian. Read how it started and how to get in touch. |
 | about.h1 | About Heirloom |
-| about.lead | Heirloom Garden Planner is an Android app made by Justin Asdourian. |
+| about.lead | Heirloom Garden Planner is a home garden planning and tracking app made by Justin Asdourian. |
 | about.why.h2 | How Heirloom started |
-| about.why.1 | [Justin: one or two sentences on why you started the app, such as what you kept losing track of in your own garden.] |
-| about.why.2 | The first version showed one raised bed and what was planted in it. |
+| about.why.1 | Heirloom started when Justin observed all of the different spreadsheets and notebooks his wife was using to track their home garden. Keeping track of what seeds she had, what performed well, remembering when to plant each new crop, what to start indoors and when to transplant it outside--every step of the way was completely manual and growing in complexity. There had to be a better way to keep all of it straight. |
+| about.why.2 | Heirloom was created to keep all of a home gardener's learnings and decisions in one easy-to-access place. |
 | about.code.h2 | The code is public |
 | about.code.body | You can read Heirloom’s code on GitHub and use it for personal, noncommercial projects. |
 | about.code.link | See the code on GitHub (opens https://github.com/justinasdourian/gardening-app) |
 | about.sample.h2 |  |
 | about.sample.body |  |
 | about.contact.h2 | Contact |
-| about.contact.body | Email hello@[domain] with a question or an idea for the app. |
+| about.contact.body | Email support@heirloomgarden.app with a question or an idea for the app. |
 
 ## Privacy
 
