@@ -393,7 +393,7 @@ This website uses Google Analytics, a service from Google, to see how people fin
 - Your approximate location (city and country), and your device and browser type.
 - What you do on a page, such as scrolling, tapping links or tapping “Download for Android”.
 
-Google uses your IP address to work out your approximate location, and says it doesn’t store the address. Google processes this information for the developer, under [[Google’s privacy policy → https://policies.google.com/privacy]]. It isn’t used for ads. Google Analytics deletes information about individual visitors after 2 months.
+Google uses your IP address to work out your approximate location, and says it doesn’t store the address. Google processes this information for the developer, under [[Google’s privacy policy → https://policies.google.com/privacy]]. It isn’t used for ads. Google Analytics deletes information about individual visitors after 14 months.
 
 Google Analytics uses cookies to tell visits apart. Their names start with “_ga”, and they last up to 13 months.
 
@@ -483,7 +483,7 @@ The Google Analytics text (the “This website” and “Sharing” sections, fo
 **To check in the build**
 
 1. Email to support@heirloomgarden.app reaches Justin. He tested this on 2026-12-28.
-2. The host’s name and policy, and that the site loads nothing from other companies except Google Analytics, fonts included. Where the site has to ask first, nothing from Google loads and no Google cookies are set before the visitor taps Accept. Google Analytics matches the privacy policy: cookies last 13 months at most, visitor-level data is deleted after 2 months, and Google Signals and ad personalization are off.
+2. The host’s name and policy, and that the site loads nothing from other companies except Google Analytics, fonts included. Where the site has to ask first, nothing from Google loads and no Google cookies are set before the visitor taps Accept. Google Analytics matches the privacy policy: cookies last 13 months at most, visitor-level data is deleted after 14 months, and Google Signals and ad personalization are off.
 3. An update from the GitHub version to the Play version keeps the garden.
 4. Restoring a garden to a new phone from Google backup. Help doesn’t mention this because it hasn’t been tested. Once it has, add a “How do I move my garden to a new phone?” question.
 5. The release that adds AI assistance changes the AI assistance page, home.ai, home.faq.2, help.offline, reminders.faq.1 and Privacy. If the plan changes before then, check the AI assistance page against it, mainly ai.b.body and ai.faq.2.a. The release that adds purchases or ads changes home.facts, help.price and Privacy.

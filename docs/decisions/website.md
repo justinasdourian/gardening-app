@@ -10,7 +10,7 @@ Justin chose Google Analytics 4 over Cloudflare Web Analytics, which sets no coo
 - **The page reads the country from `/cdn-cgi/trace`,** which Cloudflare serves on every site it hosts. It asks in the EU, EEA, UK, Switzerland, Canada (Quebec needs consent and a country code can't single it out), their territories, and when the lookup fails. Alternatives: `request.cf.country` in the Worker, rejected because every page would then run through the Worker; asking everyone, rejected because most visitors don't need to be asked.
 - **The banner sits above the header,** not fixed to the bottom, so it never covers the download button.
 - **Only the live domain loads the tag,** so previews and local builds show the banner and send nothing.
-- **Google Signals and ad personalization are off.** Cookies last 13 months, the choice 6. The privacy policy also says visitor-level data is kept 2 months, which is a setting in the Analytics account.
+- **Google Signals and ad personalization are off.** Cookies last 13 months, the choice 6. The privacy policy also says visitor-level data is kept 14 months, which is a setting in the Analytics account.
 
 ## 2026-12-28: Direct download under a fixed file name
 
