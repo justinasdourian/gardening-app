@@ -2,6 +2,14 @@
 
 The website for Heirloom Garden Planner, in `site/`. Newest first. Each entry records what we decided and why. Other areas: [decisions index](README.md).
 
+## 2026-12-28: Hosted as a Cloudflare Worker with static files
+
+`site/wrangler.jsonc` publishes `build/site`. The `website.yml` workflow publishes a preview for a pull request that changes the site, and heirloomgarden.app when the site changes on `main`. The preview is a separate Worker on a `workers.dev` address, marked noindex, and `scripts/check-site.py` checks each publish. Alternatives: Cloudflare Pages, rejected because Cloudflare now puts new features into Workers; one Worker for both, rejected because a preview publish must never touch the public site.
+
+- **`site/worker.js` answers byte ranges for the trailer,** because Cloudflare's static files don't, and Safari won't play a video without them.
+- **Every file is sent with `no-transform`,** so Cloudflare can't rewrite the email address or add its analytics script. The dashboard settings stay off too.
+- **Publishing to the domain fails while a fact is missing** (`build-site.py --release`), such as the privacy policy's date.
+
 ## 2026-12-28: Direct download under a fixed file name
 
 "Download for Android" links to `releases/latest/download/heirloom.apk`, and `release.yml` attaches the app under that name beside the versioned one. Alternatives: link the release page, rejected because it asks the gardener to find the right file; put the version in the site, rejected because every release would need a site change. A release without `heirloom.apk` breaks the button.
@@ -10,7 +18,7 @@ The share picture and `apple-touch-icon.png` are PNGs in `site/static/assets/`, 
 
 ## 2026-12-23: A static site built by a small Python script
 
-The pages are plain HTML and CSS with no JavaScript needed, no cookies and nothing loaded from other companies. `scripts/build-site.py` writes them to `build/site/` (gitignored); `--serve` shows them locally. Planned hosting is Cloudflare, with that script as the build step and `build/site` as the output folder. Nothing is set up there yet.
+The pages are plain HTML and CSS with no JavaScript needed, no cookies and nothing loaded from other companies. `scripts/build-site.py` writes them to `build/site/` (gitignored); `--serve` shows them locally.
 
 - **The words live in `site/copy.md`,** the copywriter's own file, keyed table rows. Replacing it changes the site without touching layout. A key with no text leaves its line, and an emptied section, off the page. The build fails if a key or alt text it needs is gone. Alternatives: hand-written HTML, rejected because shared parts repeat on ten pages and every copy round would mean editing markup; a site generator such as Eleventy or Hugo, rejected because it adds a toolchain for ten pages.
 - **The domain is one value in `site/site.json`,** used by canonical links, the sitemap, `robots.txt`, share previews and the contact address. It is `heirloomgarden.app`, and the contact address is `support@` there. Facts still missing show highlighted in yellow and must be filled before the site goes public.
