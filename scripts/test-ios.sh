@@ -28,6 +28,8 @@ fi
 id=$(xcrun simctl create "test phone" "$device" "$runtime")
 xcrun simctl boot "$id"
 xcrun simctl bootstatus "$id" >/dev/null
+# A new keyboard offers a lesson in slide typing over the first form, which hides it from the test.
+xcrun simctl spawn "$id" defaults write com.apple.keyboard.preferences DidShowContinuousPathIntroduction -bool true
 
 xcrun simctl io "$id" recordVideo --codec h264 --force "$results/test.mp4" &
 recorder=$!

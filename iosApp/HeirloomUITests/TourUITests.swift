@@ -281,6 +281,8 @@ final class TourUITests: TourCase {
         scrollToTop()
 
         scrollAndTap("Clear reminders")
+        // The rows are still moving up, and Apple's check of a moving row finds nothing to say about it.
+        pause(1)
         shot("cleared-earlier")
 
         tap("Garden")
@@ -464,19 +466,33 @@ final class TourUITests: TourCase {
             note("zoom-frames.txt", "\(part) \(bed): \(name.label) \(name.frame)")
         }
         tap("Zoom to " + bed)
-        pause(1)
-        // On a small phone the largest text leaves the map so little room that a framed bed is too far off
-        // to have its plantings read, so pinch closer first.
-        for _ in 0..<2 where !isShown(crop + ", ", wait: 2) {
-            app.pinch(withScale: 1.6, velocity: 1)
-            pause(1)
+        pause(2)
+        // On a small phone the largest text leaves the map so little room that part of a framed bed is off it,
+        // so look around before pinching closer, which only helps a planting too small to be read.
+        for pinches in 0..<3 {
+            if pinches > 0 {
+                app.pinch(withScale: 1.6, velocity: 1)
+                pause(1)
+            }
+            if lookAround(for: crop) { return }
         }
-        // A tall bed then runs off the map: look above where it was framed, then back, then below.
-        let looks = [(0.35, 0.6), (0.6, 0.35), (0.6, 0.35)]
-        for (start, end) in looks where !isShown(crop + ", ", wait: 2) {
-            drag(from: (0.5, start), to: (0.5, end))
+    }
+
+    /// Drags the map to each side of where it is, until [crop]'s planting can be tapped. Ends where it began
+    /// when it never can.
+    private func lookAround(for crop: String) -> Bool {
+        let planting = elements(containing: crop + ", ").firstMatch
+        var isFound: Bool { planting.waitForExistence(timeout: 2) && planting.isHittable }
+        if isFound { return true }
+        // Each drag starts where the last one left the map: above, below, back, then left, right and back.
+        let drags: [(Double, Double)] = [(0, 0.25), (0, -0.25), (0, -0.25), (0, 0.25),
+                                           (0.3, 0), (-0.3, 0), (-0.3, 0), (0.3, 0)]
+        for (x, y) in drags {
+            drag(from: (0.5 - x / 2, 0.47 - y / 2), to: (0.5 + x / 2, 0.47 + y / 2))
             pause(1)
+            if isFound { return true }
         }
+        return false
     }
 
     private func turn(_ orientation: UIDeviceOrientation) {
