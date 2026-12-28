@@ -450,6 +450,7 @@ final class TourUITests: TourCase {
 
     /// Frames [bed], then pinches closer until [crop]'s planting can be tapped, as large text needs.
     private func zoom(to bed: String, showing crop: String) {
+        expectMapTrouble()
         // Opening the app again frames every bed, from wherever the map was left.
         app.terminate()
         app.launch()

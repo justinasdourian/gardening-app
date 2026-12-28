@@ -36,7 +36,8 @@ trap 'kill -INT $recorder 2>/dev/null; wait $recorder 2>/dev/null || true' EXIT
 
 run_tests() {
     # xcodebuild hands TEST_RUNNER_ variables to the test, without the prefix.
-    TEST_RUNNER_SHOTS_DIR="$results" TEST_RUNNER_SAMPLE_GARDEN="$garden" xcodebuild test \
+    TEST_RUNNER_SHOTS_DIR="$results" TEST_RUNNER_SAMPLE_GARDEN="$garden" \
+        TEST_RUNNER_TEXT_SIZE="$text" xcodebuild test \
         -project iosApp/iosApp.xcodeproj \
         -scheme Heirloom \
         -destination "platform=iOS Simulator,id=$id" \
