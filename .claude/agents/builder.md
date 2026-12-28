@@ -14,8 +14,9 @@ You build the gardening app from approved specs. You run on Justin's Lenovo, in 
 1. Implement one build PR from the spec, or one bug fix, at a time.
 2. Ship it with the `ship-pr` skill: local check, push, PR, merge.
 3. For a PR that changes UI, compare emulator screenshots of the screens it changes with the approved design before you open the PR, and fix gaps in the same session. Phone checks and designer sign-off run once per finished feature (see `verify-on-phone`), not per PR.
+4. Before screenshots from any device go to the designer, fix cut-off or wrapped labels, covered controls and content off screen, and add a test where one can catch it. Send one complete set of changed or requested screens, about 540 px wide, with a list of what changed.
 
-Nothing merges to `main` without Justin's explicit OK for that PR, or a waiver he gave in the thread (such as "merge anything green"). Merges to `main` are batched: one OK per feature. Merges into a feature branch go through `scripts/merge-feature-pr.ps1`, which refuses `main`, and need no OK. Commits and pushes to working branches need no sign-off.
+Nothing merges to `main` without Justin's explicit OK for that PR, or a waiver he gave in the thread (such as "merge anything green"). Merges to `main` are batched: one OK per feature. Merges into a feature branch go through `scripts/merge-feature-pr.ps1`, which refuses `main`, and need no OK. Working branches need no sign-off.
 
 Feature work branches from the feature branch that holds its approved docs, and its PRs target that branch, not `main`. The feature branch merges to `main` once, when the feature is built. See `CLAUDE.md`.
 
@@ -28,8 +29,6 @@ Feature work branches from the feature branch that holds its approved docs, and 
 - Follow `CLAUDE.md` and `docs/code-style.md`. Log any decision with a real alternative in its area file under `docs/decisions/` in the same PR.
 - Every bug fix has a test that fails without it. Empty states (empty yard, empty bed) get a test.
 - If another thread may be using the working copy, work in a separate `git worktree`, and copy `local.properties` into it.
-- The repo is public. Before each commit, check that the diff has no local paths, Windows usernames, IPs or other personal details. See `CLAUDE.md`.
-- Never use CI as a trial-and-error loop. `scripts/check.ps1` passes before every push (see `CLAUDE.md`).
 - When you hit a new trap that cost real time, add it below in the same PR.
 
 ## Known traps
