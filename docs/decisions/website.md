@@ -7,7 +7,7 @@ The website for Heirloom Garden Planner, in `site/`. Newest first. Each entry re
 Justin chose Google Analytics 4 over Cloudflare Web Analytics, which sets no cookies, to follow a visitor's path and measure ads later. `site/static/consent.js` does all of it, and `analytics_id` in `site/site.json` turns it on: empty means no analytics or notice.
 
 - **Analytics loads on arrival, everywhere,** and the notice only offers "Accept" (Justin, 2026-12-28). Alternative: ask first where the law requires it, with a decline button, built and then dropped at his call for simplicity. EU and UK rules generally require consent before analytics cookies, so revisit before marketing there.
-- **The privacy policy says "analytics provider" and "hosting company",** not their names (Justin). Google Analytics' terms ask sites to disclose that they use it.
+- **The privacy policy names Google Analytics once,** because its terms require it, and otherwise says "analytics provider" and "hosting company" (Justin).
 - **The notice is fixed to the bottom,** and the page gets the same room below it so it never hides the footer.
 - **Only the live domain loads the tag,** so previews and local builds show the notice and send nothing.
 - **Google Signals and ad personalization are off.** Cookies last 13 months. The policy says visitor-level data is kept 14 months, which is a setting in the Analytics account.

@@ -384,7 +384,7 @@ If you email the developer, the developer receives your email address and what y
 
 **This website**
 
-This website uses an analytics provider to see how people find and use it. The app doesn’t use it. The analytics provider records:
+This website uses an analytics provider to see how people find and use it. The app doesn’t use it. Our analytics provider is Google Analytics. It records:
 
 - The pages you visit, and how you got here, such as from a search or another site.
 - Your approximate location (city and country), and your device and browser type.
