@@ -160,6 +160,9 @@ video{display:block;box-sizing:border-box;width:300px;max-width:100%;height:auto
 .col a{color:var(--ink);display:flex;align-items:center;min-height:32px}
 
 /* cookie banner */
+button.more{font-family:inherit;color:var(--plum);background:none;border:0;padding:0;min-height:44px;text-decoration:underline;text-underline-offset:.18em;cursor:pointer}
+button.more[hidden]{display:none}
+button.more:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 .consent{position:fixed;left:0;right:0;bottom:0;z-index:2;background:var(--soil);border-top:3px solid var(--cedar)}
 .consent .w{display:flex;align-items:center;justify-content:space-between;gap:32px;padding-top:18px;padding-bottom:18px}
 .consent p{max-width:none;font-size:13px;line-height:1.4}

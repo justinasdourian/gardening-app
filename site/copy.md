@@ -26,6 +26,7 @@ Launch copy for all nine pages. Round 3, approved by Justin 2026-12-28, checked 
 | consent.label (screen reader) | Cookie notice |
 | consent.text | This website uses cookies to understand how users interact with our site. |
 | consent.link | Privacy policy |
+| privacy.cookies.button (on the Privacy page) | Change your cookie choice |
 | consent.accept | Accept |
 | consent.decline | No thanks |
 | cta | Download for Android |
