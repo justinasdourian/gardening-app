@@ -71,9 +71,11 @@ final class TourUITests: TourCase {
         pause(1)
 
         // Press and hold open ground, below the beds once the map is pushed up. A short screen needs two pushes.
-        drag(from: (0.5, 0.7), to: (0.5, 0.2))
-        drag(from: (0.5, 0.7), to: (0.5, 0.2))
-        point(0.5, 0.5).press(forDuration: 1.2)
+        // Kept above the reminder bar, which is tall at the largest text.
+        for _ in 0..<3 {
+            drag(from: (0.5, 0.6), to: (0.5, 0.25))
+        }
+        point(0.5, 0.45).press(forDuration: 1.2)
         shot("add-bed")
         // A drag that starts on the card, which closed the app once on a short screen.
         drag(from: (0.5, 0.65), to: (0.6, 0.7))
@@ -192,7 +194,7 @@ final class TourUITests: TourCase {
         shot("packet")
         swipeUp()
         shot("packet-scrolled")
-        tap("Edit packet")
+        scrollAndTap("Edit packet")
         shot("packet-edit")
         swipeUp()
         shot("packet-edit-scrolled")
@@ -200,7 +202,7 @@ final class TourUITests: TourCase {
         closeSheet()
 
         // The row is read by what it shows; "Open Tomato" is only its action.
-        tap("Tomato, 1 packet")
+        scrollAndTap("Tomato, 1 packet")
         shot("crop-sheet")
         tap("Rename Tomato")
         append(" plants")
@@ -229,7 +231,7 @@ final class TourUITests: TourCase {
     func testE_Todo() {
         begin("todo")
         tap("To do")
-        find("Clear reminders")
+        find("Today")
         shot("list")
         swipeUp()
         shot("list-scrolled")
@@ -243,13 +245,13 @@ final class TourUITests: TourCase {
 
         tap("Thin 2 plantings")
         shot("group-open")
-        tap("Mark 2 done")
+        scrollAndTap("Mark 2 done")
         shot("group-done")
         tap("Undo")
         shot("group-undone")
         tap("Thin 2 plantings")
 
-        tap("Pinch off flowers")
+        scrollAndTap("Pinch off flowers")
         shot("reminder-sheet")
         tap("Edit")
         tapButton("Next week")
@@ -258,13 +260,13 @@ final class TourUITests: TourCase {
         shot("moved-later")
         scrollToTop()
 
-        tap("Check for cabbage worms")
+        scrollAndTap("Check for cabbage worms")
         shot("own-reminder")
         tapButton("Done")
         shot("marked-done")
         scrollToTop()
 
-        tap("Clear reminders")
+        scrollAndTap("Clear reminders")
         shot("cleared-earlier")
 
         tap("Garden")
@@ -306,12 +308,12 @@ final class TourUITests: TourCase {
         tap("Details")
         scroll(to: "Log harvest")
         shot("harvest-list")
-        tap("First one, and dinner")
+        scrollAndTap("First one, and dinner")
         shot("harvest-edit")
         append(" Again.")
         scrollAndTap("Save")
         shot("harvest-edited")
-        tap("First one, and dinner")
+        scrollAndTap("First one, and dinner")
         scrollAndTap("Delete harvest")
         shot("harvest-delete-dialog")
         tapLast("Delete")
@@ -428,10 +430,9 @@ final class TourUITests: TourCase {
 
     /// Frames [bed], then pinches closer until [crop]'s planting can be tapped, as large text needs.
     private func zoom(to bed: String, showing crop: String) {
-        if isShown("Fit all beds", wait: 1) {
-            tap("Fit all beds")
-            pause(1)
-        }
+        // Opening the app again frames every bed, from wherever the map was left.
+        app.terminate()
+        app.launch()
         tap("Zoom to " + bed)
         pause(1)
         for _ in 0..<2 where !isShown(crop + ", ", wait: 2) {
@@ -537,8 +538,8 @@ final class TourUITests: TourCase {
         tap("Close")
         shot("scan-closed")
 
-        tap("Scarlet Nantes")
-        tap("Edit packet")
+        scrollAndTap("Scarlet Nantes")
+        scrollAndTap("Edit packet")
         scrollAndTap("Scan to fill in")
         tap("Take photo")
         find("Back of the packet")

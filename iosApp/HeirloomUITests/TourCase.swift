@@ -23,6 +23,8 @@ class TourCase: XCTestCase {
     /// Closes the app and opens it on the sample garden, or on a fresh install with [isEmpty].
     func begin(_ name: String, isEmpty: Bool = false) {
         part = name
+        // A part that stopped while sideways would leave the phone that way.
+        XCUIDevice.shared.orientation = .portrait
         app.terminate()
         // A new simulator has no data folder until the app has run once.
         if appContainer() == nil {
@@ -101,6 +103,7 @@ class TourCase: XCTestCase {
                     + "\(issue.element?.label ?? "no element") | \(issue.element?.frame ?? .zero)"
                 guard let reason = self.reasonToLeaveOut(issue) else {
                     self.note("audit.txt", found)
+                    self.note("audit-screen-\(self.part)-\(name).txt", self.app.debugDescription)
                     return false
                 }
                 self.note("audit-left-out.txt", found + " | " + reason)
@@ -120,6 +123,9 @@ class TourCase: XCTestCase {
             return "Part of Apple's keyboard and its suggestions"
         }
         guard issue.auditType == .hitRegion else { return nil }
+        if element.frame.width >= 44, element.frame.height >= 44 {
+            return "At least 44 points each way, Apple's own size for something to tap"
+        }
         let label = element.label
         if label.hasPrefix("Zoom to ") || label == "Open ground" || label.hasSuffix(" inches")
             || label.contains(" inches, ") || label.contains(" feet, ") {
