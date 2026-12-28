@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Checks a running copy of the website: every page and file it links to, the not-found page, the
-# security headers, no cookies, nothing loaded from elsewhere, the trailer's byte ranges and the
+# security headers, no cookies from the server, no script but the site's own consent.js, the trailer's byte ranges and the
 # download button. Needs only Python. Prints each problem and a PASS or FAIL line.
 #   python3 scripts/check-site.py https://<address>
 import re
@@ -61,8 +61,8 @@ def check_page(base, url, links):
     if "text/html" not in headers.get("content-type", ""):
         return
     text = body.decode("utf-8")
-    if re.search(r'<script(?![^>]*application/ld\+json)|cdn-cgi|<(?:img|source|video|iframe)[^>]+src="(?:https?:)?//', text):
-        problems.append(f"{path}: has a script or loads something from another site")
+    if re.search(r'<script(?![^>]*(?:application/ld\+json|src="/consent\.js"))|cdn-cgi|<(?:img|source|video|iframe)[^>]+src="(?:https?:)?//', text):
+        problems.append(f"{path}: has an unexpected script or loads something from another site")
     for link in re.findall(r'(?:href|src|poster)="([^"]+)"', text):
         target = urljoin(url, link.split("#")[0])
         if target.startswith(base):

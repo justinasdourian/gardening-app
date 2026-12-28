@@ -31,7 +31,7 @@ One file per area, newest first. Log a decision in the file for the area it chan
 | [decisions/screens.md](decisions/screens.md) | App shell, bed grid, forms, notes, History (8 KB) |
 | [decisions/theme.md](decisions/theme.md) | How the theme and brand are built (6 KB) |
 | [decisions/process.md](decisions/process.md) | Build PR size, phone checks, review gates, the copywriter role, design session cost (5 KB) |
-| [decisions/website.md](decisions/website.md) | The website: build, hosting, copy file, domain setting, local server (3 KB) |
+| [decisions/website.md](decisions/website.md) | The website: build, hosting, copy file, domain setting, local server, analytics and consent (5 KB) |
 | [decisions/project.md](decisions/project.md) | Stack, conventions, CI, signing, releases, roles, docs layout (6 KB) |
 | [decisions/design.md](decisions/design.md) | Approved design calls for the seed features (5 KB) |
 | [decisions/design-garden.md](decisions/design-garden.md) | Earlier design calls for the map, screens and restyle (7 KB) |

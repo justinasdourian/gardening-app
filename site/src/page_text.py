@@ -41,6 +41,10 @@ def privacy(site):
         (re.sub(r"[^a-z]+", "-", heading.lower()).strip("-"), heading, _paragraphs(blocks))
         for heading, blocks in words.privacy_sections()
     ]
+    if site.analytics_id:
+        # consent.js shows the button, which reopens the cookie banner.
+        button = f'<button type="button" id="cookie-settings" class="more" hidden>{words.html("privacy.cookies.button")}</button>'
+        sections = [(a, h, body + button if a == "how-to-manage-cookies" else body) for a, h, body in sections]
     lead = [words.html("privacy.updated"), words.html("privacy.lead")]
     return _text_page(site, "/privacy/", "privacy", lead, sections, "rack-s.svg", "art230")
 

@@ -3,7 +3,7 @@
 import re
 import struct
 
-from words import DOWNLOAD_URL
+from words import DOWNLOAD_URL, REPO_URL
 
 # Menu order. The labels come from copy.md, in the same order.
 MENU_PATHS = ["/garden-map/", "/seeds/", "/reminders/", "/harvests/", "/help/"]
@@ -11,8 +11,9 @@ FOOTER_PATHS = [[*MENU_PATHS[:4], "/ai-assistance/"], ["/help/", "/about/", "/pr
 
 
 class Site:
-    def __init__(self, words, static):
+    def __init__(self, words, static, analytics_id):
         self.words = words
+        self.analytics_id = analytics_id  # empty means no analytics, no banner and no settings link
         self.static = static
         self.origin = f"https://{words.domain}"
 
@@ -22,8 +23,10 @@ class Site:
         loading = ' loading="lazy"' if lazy else ""
         return f'<img src="/assets/{name}" alt="{alt}" width="{width}" height="{height}"{cls_attr}{loading}>'
 
-    def cta(self, cls="btn full"):
-        return f'<a class="{cls}" href="{DOWNLOAD_URL}">{self.words.html("cta")}</a>'
+    def cta(self):
+        """The download button, with the link to the app's source under it."""
+        return (f'<div class="download"><a class="btn full" href="{DOWNLOAD_URL}">{self.words.html("cta")}</a>'
+                f'<a class="more" href="{REPO_URL}">{self.words.html("cta.code")}</a></div>')
 
     def page(self, path, title, description, body, head_extra=""):
         url = self.origin + path
@@ -50,15 +53,32 @@ class Site:
 {meta}
 <link rel="icon" href="/assets/mark-clean.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
-<link rel="stylesheet" href="/site.css">{head_extra}
+<link rel="stylesheet" href="/site.css">{self._analytics()}{head_extra}
 </head>
 <body>
+{self._banner()}
 {self._header(path)}
 {body}
 {self._footer()}
 </body>
 </html>
 """)
+
+    def _analytics(self):
+        if not self.analytics_id:
+            return ""
+        return f'\n<script src="/consent.js" data-id="{self.analytics_id}" data-host="{self.words.domain}" defer></script>'
+
+    def _banner(self):
+        """Hidden until consent.js shows it, fixed to the bottom of the screen."""
+        if not self.analytics_id:
+            return ""
+        words = self.words
+        return f"""<div id="consent" class="consent" role="region" aria-label="{words.plain("consent.label")}" tabindex="-1" hidden>
+<div class="w"><p>{words.html("consent.text")} <a href="/privacy/#this-website">{words.html("consent.link")}</a></p>
+<div class="choices"><button type="button" class="accept" data-consent="granted">{words.html("consent.accept")}</button>
+<button type="button" class="decline" data-consent="denied">{words.html("consent.decline")}</button></div></div>
+</div>"""
 
     def _header(self, path):
         labels = [label.strip() for label in self.words.raw("nav").split(" / ")]

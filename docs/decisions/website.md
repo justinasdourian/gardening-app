@@ -2,6 +2,21 @@
 
 The website for Heirloom Garden Planner, in `site/`. Newest first. Each entry records what we decided and why. Other areas: [decisions index](README.md).
 
+## 2026-12-28: "View on GitHub" under every download button
+
+The app installs from outside an app store, so each download button has a link to the source under it, to let a gardener see what they are installing. Alternative: link the release page, rejected because it shows files, not the code.
+
+## 2026-12-28: Google Analytics, asking first where the law requires it
+
+Justin chose Google Analytics 4 over Cloudflare Web Analytics, which sets no cookies, to follow a visitor's path and measure ads later. `site/static/consent.js` does all of it, and `analytics_id` in `site/site.json` turns it on: empty means no analytics or notice.
+
+- **Everyone sees the same small banner,** with "Accept" and a "No thanks" link under it, fixed to the bottom (Justin).
+- **In the EU, EEA, UK, Switzerland, Canada and their territories, nothing from Google loads until "Accept".** Elsewhere it loads on arrival and "No thanks" turns it off. Canada is in for Quebec, which a country code can't single out. An Accept-only banner was rejected because it isn't consent in the EU or UK.
+- **The page reads the country from `/cdn-cgi/trace`,** which Cloudflare serves on every site it hosts, and asks if the lookup fails. `request.cf.country` in the Worker was rejected because every page would then run through it.
+- **The privacy policy names Google Analytics once,** because its terms require it, and otherwise says "analytics provider" and "hosting company" (Justin).
+- **Only the live domain loads the tag,** so previews and local builds send nothing.
+- **Google Signals and ad personalization are off.** Cookies last 13 months, the choice 6. The policy says visitor-level data is kept 14 months, which is a setting in the Analytics account.
+
 ## 2026-12-28: Hosted as a Cloudflare Worker with static files
 
 `site/wrangler.jsonc` publishes `build/site`. The `website.yml` workflow publishes a preview for a pull request that changes the site, and heirloomgarden.app when the site changes on `main`. The preview is a separate Worker on a `workers.dev` address, marked noindex, and `scripts/check-site.py` checks each publish. Alternatives: Cloudflare Pages, rejected because Cloudflare now puts new features into Workers; one Worker for both, rejected because a preview publish must never touch the public site.
@@ -18,7 +33,7 @@ The share picture and `apple-touch-icon.png` are PNGs in `site/static/assets/`, 
 
 ## 2026-12-23: A static site built by a small Python script
 
-The pages are plain HTML and CSS with no JavaScript needed, no cookies and nothing loaded from other companies. `scripts/build-site.py` writes them to `build/site/` (gitignored); `--serve` shows them locally.
+The pages are plain HTML and CSS with no JavaScript needed. The only thing loaded from another company is Google Analytics (above). `scripts/build-site.py` writes them to `build/site/` (gitignored); `--serve` shows them locally.
 
 - **The words live in `site/copy.md`,** the copywriter's own file, keyed table rows. Replacing it changes the site without touching layout. A key with no text leaves its line, and an emptied section, off the page. The build fails if a key or alt text it needs is gone. Alternatives: hand-written HTML, rejected because shared parts repeat on ten pages and every copy round would mean editing markup; a site generator such as Eleventy or Hugo, rejected because it adds a toolchain for ten pages.
 - **The domain is one value in `site/site.json`,** used by canonical links, the sitemap, `robots.txt`, share previews and the contact address. It is `heirloomgarden.app`, and the contact address is `support@` there. Facts still missing show highlighted in yellow and must be filled before the site goes public.
