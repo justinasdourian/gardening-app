@@ -194,7 +194,9 @@ class TourCase: XCTestCase {
 
     /// Taps the button that says exactly [label], where other things on screen hold the same word.
     func tapButton(_ label: String) {
-        let button = app.buttons[label]
+        // A button with an icon reads as "what it acts on, label".
+        let button = app.buttons.matching(NSPredicate(format: "label == %@ OR label ENDSWITH %@", label, ", " + label))
+            .firstMatch
         if button.waitForExistence(timeout: 10) {
             button.tap()
         } else {
@@ -220,9 +222,11 @@ class TourCase: XCTestCase {
 
     @discardableResult
     func scroll(to label: String) -> XCUIElement? {
-        let found = elements(label).firstMatch
+        let exact = elements(label).firstMatch
+        let partial = elements(containing: label).firstMatch
         let keyboard = app.keyboards.firstMatch
         for _ in 0..<8 {
+            let found = exact.exists ? exact : partial
             if found.waitForExistence(timeout: 2), found.isHittable,
                !keyboard.exists || found.frame.maxY <= keyboard.frame.minY {
                 return found

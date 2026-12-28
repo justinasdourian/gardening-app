@@ -62,6 +62,15 @@ else
     run_tests -only-testing:HeirloomUITests/TourUITests/testI_ReducedMotion || failed=1
 fi
 
+# The app's own output, which holds the message of a Kotlin crash, is inside the result bundle.
+number=0
+for bundle in iosApp/build/derived/Logs/Test/*.xcresult; do
+    number=$((number + 1))
+    xcrun xcresulttool export diagnostics --path "$bundle" --output-path iosApp/build/diagnostics-$number >/dev/null || continue
+    find iosApp/build/diagnostics-$number -name 'StandardOutputAndStandardError*' -path '*com.gardeningapp*' |
+        while read -r log; do cat "$log" >>"$results/app-output.txt"; done
+done
+
 # A crash on a simulator leaves its report on the Mac.
 cp "$HOME"/Library/Logs/DiagnosticReports/Heirloom*.ips "$results/" 2>/dev/null || true
 
