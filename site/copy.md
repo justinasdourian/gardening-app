@@ -453,7 +453,7 @@ This policy will be updated before the app or website starts to handle your info
 
 **Contact**
 
-Email Justin Asdourian at support@heirloomgarden.app with questions about this policy or your information.
+Email support at support@heirloomgarden.app with questions about this policy or your information.
 
 ## Page not found
 
