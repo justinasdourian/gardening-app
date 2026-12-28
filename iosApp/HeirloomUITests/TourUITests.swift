@@ -152,8 +152,11 @@ final class TourUITests: TourCase {
         select("Kale")
         tap("Clear")
         shot("clear-sheet")
+        // The sheet's Clear is under the fold at the largest text.
+        swipeUp()
         tapLast("Clear")
-        shot("cleared")
+        // An audit would outlast the message that holds Undo.
+        shot("cleared", audit: false)
         tap("Undo")
         shot("clear-undone")
 
@@ -170,7 +173,10 @@ final class TourUITests: TourCase {
         tapLast("Save")
         shot("notes-saved")
         tap("Details")
-        scrollAndTap("Edit")
+        // Edit is at the foot of the details, and "Edit notes" above it would answer to the same word.
+        swipeUp()
+        swipeUp()
+        tapButton("Edit")
         shot("edit-planting")
     }
 
@@ -312,12 +318,13 @@ final class TourUITests: TourCase {
         tap("Details")
         scroll(to: "Log harvest")
         shot("harvest-list")
-        scrollAndTap("First one, and dinner")
+        scrollAndTap("First one")
         shot("harvest-edit")
         append(" Again.")
         scrollAndTap("Save")
         shot("harvest-edited")
-        scrollAndTap("First one, and dinner")
+        // The added words land wherever the tap left the cursor.
+        scrollAndTap("First one")
         scrollAndTap("Delete harvest")
         shot("harvest-delete-dialog")
         tapLast("Delete")
@@ -388,6 +395,9 @@ final class TourUITests: TourCase {
         select("Cherokee Purple")
         turn(.landscapeLeft)
         shot("landscape-tray")
+        // A button clipped by the edge of the short tray takes no tap, so go to its end first.
+        swipeUp()
+        swipeUp()
         scrollAndTap("Details")
         shot("landscape-details")
         scrollAndTap("Edit")
@@ -450,9 +460,11 @@ final class TourUITests: TourCase {
         }
         tap("Zoom to " + bed)
         pause(1)
-        // A tall bed's top can be above the map where the largest text leaves it little room.
-        if !isShown(crop + ", ", wait: 2) {
-            drag(from: (0.5, 0.35), to: (0.5, 0.6))
+        // The largest text leaves the map little room, so a tall bed runs off it.
+        // Look above where the bed was framed, then back, then below.
+        let looks = [(0.35, 0.6), (0.6, 0.35), (0.6, 0.35)]
+        for (start, end) in looks where !isShown(crop + ", ", wait: 2) {
+            drag(from: (0.5, start), to: (0.5, end))
             pause(1)
         }
         for _ in 0..<2 where !isShown(crop + ", ", wait: 2) {

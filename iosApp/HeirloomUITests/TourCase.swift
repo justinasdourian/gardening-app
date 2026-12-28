@@ -127,10 +127,10 @@ class TourCase: XCTestCase {
                 return "A sliver of a row, the rest of which is off the screen"
             }
             let named = app.buttons.allElementsBoundByIndex.contains {
-                !$0.label.isEmpty && $0.frame.origin == element.frame.origin
+                !$0.label.isEmpty && $0.frame.contains(element.frame)
             }
             if named {
-                return "A box around a button that is named, as Material's date picker draws its buttons"
+                return "Inside a button that is named, as Material's date picker draws its buttons"
             }
         }
         guard issue.auditType == .hitRegion else { return nil }
@@ -219,6 +219,10 @@ class TourCase: XCTestCase {
         )
         let button = app.buttons.matching(named).firstMatch
         if button.waitForExistence(timeout: 10) {
+            // At the largest text it can be under the tab bar.
+            for _ in 0..<3 where !button.isHittable {
+                swipeUp()
+            }
             button.tap()
         } else {
             miss(label)
