@@ -112,11 +112,13 @@ One PR into the accounts feature branch, once crop timing’s server PR is in it
 
 | PR | What it delivers | Files | Lines |
 | --- | --- | --- | --- |
-| **1. Server** | Token check, accounts, collections, saving, history, deletion, usage by account | `server/src/auth.ts`, `accounts.ts`, `collections.ts`, `records.ts`, `cleanup.ts`; `server/migrations/`; `server/wrangler.jsonc`; tests; the deploy workflow; `docs/decisions/accounts.md` | 1,300 |
+| **1. Server** | Token check, accounts, collections, saving, history, deletion, usage by account | `server/src/auth.ts`, `accounts.ts`, `collections.ts`, `records.ts`, `cleanup.ts`; `server/migrations/`; `server/wrangler.jsonc`; tests; `server/README.md`; `docs/decisions/server.md` | 1,300 |
 
 ### Traps for the builder
 
 - The server gets 10 ms of computing time per request on the free plan. Pass a batch to the database as one JSON value instead of looping over it.
 - `GET /v1/account` never creates an account. Otherwise a deleted account would come back the next time another phone was opened.
+- The daily tidy-up forgets phones not seen for 12 months. It must skip phones that belong to an account, or a gardener who takes a year off is signed out for no reason.
+- The delete page calls `GET` and `DELETE /v1/account` from the browser. Allow `https://heirloomgarden.app` on those two requests only.
+- One test copy serves every branch. Crop timing’s branch publishes it until crop timing is on `main`, and then the accounts branch does, before PR 5 needs it.
 - Moving a phone’s usage to an account happens once, even if the request repeats.
-- Cloud sessions can’t reach the test copy. Test against the local Worker, and let the deploy workflow prove the rest.
