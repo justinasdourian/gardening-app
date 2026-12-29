@@ -7,6 +7,7 @@ import com.gardeningapp.testFile
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
+import kotlin.test.assertTrue
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
@@ -47,24 +48,44 @@ class Migration8To9Test {
         }
     }
 
-    @Test
-    fun `a full garden comes through with no suggestion`() = runTest {
-        createV8Database { v8 ->
-            v8.execSQL("INSERT INTO beds VALUES (1, 'Herbs', 8, 4, 0, 0, 1, NULL)")
-            v8.execSQL("INSERT INTO crops (id, name, normalizedName) VALUES (1, 'Kale', 'kale')")
-            v8.execSQL(
-                "INSERT INTO plantings (id, bedId, areaLeft, areaTop, areaWidth, areaHeight, cropId, sowing, " +
-                    "plantCount, plantedDate, notes, isCanceled, isPlanned, isNotifying) VALUES " +
-                    "(1, 1, 0, 0, 96, 96, 1, 'SOWN', NULL, '2026-04-01', 'Slow', 0, 0, 1)",
-            )
+    /** Every row of every version 8 table, as text. */
+    private fun dump(): Map<String, List<List<String?>>> {
+        val db = BundledSQLiteDriver().open("$folder/${GardenDatabase.NAME}")
+        try {
+            return V8Tables.associateWith { table ->
+                val rows = db.prepare("SELECT * FROM $table ORDER BY 1")
+                try {
+                    buildList {
+                        while (rows.step()) {
+                            add(List(rows.getColumnCount()) { if (rows.isNull(it)) null else rows.getText(it) })
+                        }
+                    }
+                } finally {
+                    rows.close()
+                }
+            }
+        } finally {
+            db.close()
         }
+    }
+
+    @Test
+    fun `a full garden comes through with every value unchanged and no suggestion`() = runTest {
+        createV8Database { v8 -> FullV8Garden.forEach(v8::execSQL) }
+        val before = dump()
+
         val db = openGardenDatabase(folder)
-
         val planting = assertNotNull(db.plantingDao().getById(1))
-
-        assertEquals("Slow", planting.notes)
-        assertEquals(null, planting.suggestedZone)
         db.close()
+
+        assertEquals(null, planting.suggestedZone)
+        val after = dump()
+        for (table in V8Tables) {
+            val rows = before.getValue(table)
+            assertTrue(rows.isNotEmpty(), "$table is empty")
+            // Columns version 9 added come last.
+            assertEquals(rows, after.getValue(table).map { it.take(rows.first().size) }, table)
+        }
     }
 
     @Test

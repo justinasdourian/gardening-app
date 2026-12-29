@@ -90,10 +90,11 @@ class TimingSuggestionsTest : DatabaseTestBase() {
         crop: String,
         sowing: Sowing = Sowing.Sown,
         planted: LocalDate = today,
+        variety: String? = null,
     ) = garden.updatePlanting(
         plantingId,
         crop,
-        null,
+        variety,
         sowing,
         if (sowing == Sowing.Planted) 1 else null,
         planted,
@@ -263,6 +264,21 @@ class TimingSuggestionsTest : DatabaseTestBase() {
         timing.requests.first { it[id] == null }
 
         assertEquals("7b", zoneOf(id))
+    }
+
+    @Test
+    fun `a saved answer follows a renamed crop and variety`() = runTest {
+        val id = plant()
+        change(id, "Carrot", variety = "Nantes")
+        timing.suggest(id, today)
+        val answer = assertNotNull(timing.savedFor(id))
+        val cropId = assertNotNull(garden.getPlanting(id)).cropId
+
+        garden.crops.renameVariety(cropId, "Nantes", "Scarlet Nantes")
+        assertEquals(answer, timing.savedFor(id))
+
+        garden.crops.renameCrop(cropId, "Carrots")
+        assertEquals(answer, timing.savedFor(id))
     }
 
     @Test

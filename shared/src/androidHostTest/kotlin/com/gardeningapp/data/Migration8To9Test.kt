@@ -8,6 +8,7 @@ import com.gardeningapp.data.entity.TimingSuggestionEntity
 import java.io.File
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
+import kotlin.test.assertTrue
 import kotlinx.coroutines.test.runTest
 import org.json.JSONObject
 import org.junit.Test
@@ -43,15 +44,19 @@ class Migration8To9Test {
         }
     }
 
-    private fun populate(v8: SQLiteDatabase) {
-        v8.execSQL("INSERT INTO beds VALUES (1, 'Herbs', 8, 4, 0, 0, 1, NULL)")
-        v8.execSQL("INSERT INTO crops (id, name, normalizedName) VALUES (1, 'Kale', 'kale')")
-        v8.execSQL(
-            "INSERT INTO plantings (id, bedId, areaLeft, areaTop, areaWidth, areaHeight, cropId, sowing, " +
-                "plantCount, plantedDate, notes, isCanceled, isPlanned, isNotifying) VALUES " +
-                "(1, 1, 0, 0, 96, 96, 1, 'SOWN', NULL, '2026-04-01', 'Slow', 0, 0, 1)",
-        )
-        v8.execSQL("INSERT INTO harvests (plantingId, date) VALUES (1, '2026-06-01')")
+    /** Every row of every version 8 table, as text. */
+    private fun dump(): Map<String, List<List<String?>>> {
+        val file = context.getDatabasePath(DB_NAME)
+        return SQLiteDatabase.openDatabase(file.path, null, SQLiteDatabase.OPEN_READWRITE).use { db ->
+            V8Tables.associateWith { table ->
+                db.rawQuery("SELECT * FROM $table ORDER BY 1", null).use { rows ->
+                    List(rows.count) { row ->
+                        rows.moveToPosition(row)
+                        List(rows.columnCount) { rows.getString(it) }
+                    }
+                }
+            }
+        }
     }
 
     private fun openAsV9(): GardenDatabase = Room.databaseBuilder(context, GardenDatabase::class.java, DB_NAME)
@@ -60,17 +65,23 @@ class Migration8To9Test {
         .build()
 
     @Test
-    fun `a full garden comes through with no suggestion`() = runTest {
-        createV8Database(::populate)
+    fun `a full garden comes through with every value unchanged and no suggestion`() = runTest {
+        createV8Database { v8 -> FullV8Garden.forEach(v8::execSQL) }
+        val before = dump()
+
         val db = openAsV9()
-
         val planting = assertNotNull(db.plantingDao().getById(1))
-
-        assertEquals("Slow", planting.notes)
-        assertEquals(null, planting.suggestedZone)
-        assertEquals(1, db.harvestDao().getForPlanting(1).size)
         db.openHelper.writableDatabase.query("PRAGMA foreign_key_check").use { assertEquals(0, it.count) }
         db.close()
+
+        assertEquals(null, planting.suggestedZone)
+        val after = dump()
+        for (table in V8Tables) {
+            val rows = before.getValue(table)
+            assertTrue(rows.isNotEmpty(), "$table is empty")
+            // Columns version 9 added come last.
+            assertEquals(rows, after.getValue(table).map { it.take(rows.first().size) }, table)
+        }
     }
 
     @Test
