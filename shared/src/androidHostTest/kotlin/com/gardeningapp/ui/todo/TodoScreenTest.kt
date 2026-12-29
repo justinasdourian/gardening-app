@@ -71,15 +71,10 @@ class TodoScreenTest {
     }
 
     @Test
-    fun `the main action of an open line has its own row`() = assertMainActionHasItsOwnRow(fontScale = 1f)
-
-    @Test
-    fun `at large text the main action of an open line has its own row`() = assertMainActionHasItsOwnRow(fontScale = 2f)
-
-    private fun assertMainActionHasItsOwnRow(fontScale: Float) {
+    fun `at large text the main action of an open line has its own row`() {
         val single = line(isGroup = false)
         composeRule.setContent {
-            CompositionLocalProvider(LocalDensity provides Density(1f, fontScale)) {
+            CompositionLocalProvider(LocalDensity provides Density(1f, fontScale = 2f)) {
                 GardenTheme { TodoScreen(state.copy(openKey = single.key), TodoCallbacks.None) }
             }
         }

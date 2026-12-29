@@ -41,7 +41,8 @@ import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * From this font scale up, the date goes above the text and the crop's drawing gives way.
+ * From this font scale up, the date goes above the text, the crop's drawing gives way, and the main action takes its
+ * own row.
  */
 internal const val STACKED_FONT_SCALE = 1.5f
 private val DateColumnWidth = 56.dp
