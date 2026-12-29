@@ -26,24 +26,24 @@ private val PlanDash = 5.dp
 private val PlanGap = 3.dp
 
 /** What kind of fact a [Tag] states, which picks its color. */
-enum class TagKind { Date, Growing, Count, Plan }
+enum class TagKind { Fact, Growing, Plan }
 
 /** One short fact about a planting on a pill, with [leading] before the words. */
 @Composable
 fun Tag(text: String, kind: TagKind, modifier: Modifier = Modifier, leading: (@Composable () -> Unit)? = null) {
     val colors = MaterialTheme.colorScheme
     val content = when (kind) {
-        TagKind.Date -> colors.onPrimaryContainer
+        // Neutral: dates on a pink pill read as something gone wrong.
+        TagKind.Fact -> colors.onSurface
+
         TagKind.Growing -> GardenTheme.colors.onGrowingTag
-        TagKind.Count -> colors.onSurface
+
         TagKind.Plan -> colors.primary
     }
     val background = when (kind) {
-        TagKind.Date -> Modifier.background(colors.primaryContainer, CircleShape)
+        TagKind.Fact -> Modifier.background(colors.surfaceContainer, CircleShape)
 
         TagKind.Growing -> Modifier.background(GardenTheme.colors.growingTag, CircleShape)
-
-        TagKind.Count -> Modifier.background(colors.surfaceContainer, CircleShape)
 
         TagKind.Plan -> Modifier.drawBehind {
             val width = PlanOutlineWidth.toPx()
@@ -72,8 +72,8 @@ fun Tag(text: String, kind: TagKind, modifier: Modifier = Modifier, leading: (@C
 private fun TagPreview() {
     GardenTheme {
         Row(horizontalArrangement = Arrangement.spacedBy(Spacing.Small)) {
-            Tag("12 days ago", TagKind.Date)
-            Tag("2 plants", TagKind.Count)
+            Tag("12 days ago", TagKind.Fact)
+            Tag("2 plants", TagKind.Fact)
             Tag("Growing", TagKind.Growing)
             Tag("Planned", TagKind.Plan)
         }

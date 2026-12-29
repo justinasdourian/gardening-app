@@ -15,6 +15,8 @@ data class GardenColors(
     val growingTag: Color,
     val onGrowingTag: Color,
     val calyx: Color,
+    /** The icon and label of a button that marks something done, dark enough to read as text on white. */
+    val done: Color,
     val noticeIcon: Color,
     val soil: Color,
     val selectedSquare: Color,

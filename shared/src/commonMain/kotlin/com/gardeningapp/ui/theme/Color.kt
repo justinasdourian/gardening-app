@@ -69,6 +69,7 @@ internal val DefaultGardenColors = GardenColors(
     growingTag = GreenZebraTag,
     onGrowingTag = GreenZebraText,
     calyx = CalyxGreen,
+    done = GreenZebraText,
     noticeIcon = Sungold,
     soil = Soil,
     selectedSquare = Ink,
