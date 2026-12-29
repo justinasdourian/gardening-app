@@ -2,6 +2,10 @@
 
 The camera, the packet text parser, the scanned form and growing info. Newest first. Each entry records what we decided and why, so we don't relitigate it. Other areas: [decisions index](README.md).
 
+## 2026-12-28: ML Kit's usage reports once the app goes online
+
+**Planned for crop timing suggestions: the manifest drops the service ML Kit sends usage reports with.** The app needs the internet permission, and without this the reports would start leaving the phone. In [Google's source](https://github.com/firebase/firebase-android-sdk), reports with no sender are dropped before they are stored. Google doesn't document it as an opt-out, so the build proves it with a record of network traffic. Fallback: disclose the reports in the privacy policy. Until then, the network permissions stay removed, as below.
+
 ## 2026-12-14: A scan uses the gardener's crop name
 
 **A scanned crop takes the name the gardener already has** when the two differ only in case, spaces, hyphens or a plural ending, so "TOMATO" on a packet fills in their "Tomatoes" and offers its varieties. Rejected: matching varieties but keeping the packet's spelling, which would file a second crop. A compound such as "Bush Bean" stays separate from "Bean".

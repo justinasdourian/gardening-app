@@ -44,3 +44,4 @@ Ideas that are out of scope for now. Nothing here is committed. Roughly ordered 
 - **Planted date looks like an error.** User feedback on the planted crop card: a red pill of “planted X days ago” looks like I did something wrong.
 - **Draw the crops people add.** Once the app is online, keep track of the crops users add that have no drawing, and draw them. Until then they show a letter (added 2026-12-24).
 - **Move a garden between Android and iPhone.** Take beds, plantings, seeds and history along when switching phones. The first iPhone version starts with an empty garden (decided 2026-12-24).
+- **Starting seeds indoors.** Its own release: record seedlings started indoors, with their thinning, fertilizing and move-outside timing. Online crop timing launches with sown and planted crops only (decided 2026-12-28).

@@ -2,6 +2,10 @@
 
 Newest first. The designer records each approved design call here, with what was rejected and why, so later designs build on it instead of reopening it. This file holds the seed features' calls; calls for the garden map, screens and restyle live in [design-garden.md](design-garden.md). Brand identity and the look of the design system live in [identity.md](identity.md). Engineering decisions live in the other files in this folder, listed in the [index](README.md).
 
+## 2026-12-28: Crop timing suggestions
+
+Approved by Justin. The calls are in [suggestions.md](suggestions.md).
+
 ## 2026-12-24: A sheet makes room for its message
 
 A message on a bottom sheet takes its own space (above the footer button, or under the planting details) instead of drawing over the sheet. Rejected: drawing it just above the footer, which still covers the last button on sheets without a footer and on the details.
@@ -41,7 +45,6 @@ Justin approved the [planting areas design](../shipped/planting-areas/design/Mai
 - **Look:** sown plantings get the crop's wash with a seed-dot texture. Planted ones get one circle of the crop's wash per plant. One plant scales up to fill its area, to a 72 dp maximum. Icons sit in a dot-free circle of the crop's wash. Planned plantings stay dashed.
 - **Labels** appear whenever text fits: "Crop Variety" (crop in weight 500, variety in weight 400 Plum Gray), else the crop alone, else nothing. They sit on a dot-free strip of the crop's wash. Rejected: white pills and white icon circles (read as cartoonish and busy) and bold labels. Justin wants text, not icons alone, whenever it fits.
 - **Form:** "Sown or planted" is a segmented control, with a plant count stepper when planted. The app remembers the choice for each crop, and the first time a crop is planted she has to choose. "From your seeds (optional)" allows one packet at most. Once a packet is picked, it shows alone with a clear button. Clearing it brings back the other packets and "+ New packet", which opens Add packet. Rejected: more than one packet per planting (too complex), and helper hints.
-- Copy still needs a copywriter check: "From your seeds (optional)", "+ New packet", "Clear packet", "Drag it to move it within the bed, or drag an edge to resize it.", "Choose one. Next time it will be picked for you." and "Tap a planting to see it, move it or resize it." The voice.md Words table also needs its plant/sow row replaced with sown/planted.
 
 ## 2026-12-14: Seed packet scanning
 

@@ -5,6 +5,8 @@ Each file is a log for one area, newest first. Every entry says what we decided,
 - [data.md](data.md): Room schema, migrations, entities, repository rules and limits
 - [planting-areas.md](planting-areas.md): planting areas and sowing: units, overlap, the v6 migration
 - [reminders.md](reminders.md): harvest dates, reminders and notifications
+- [suggestions.md](suggestions.md): crop timing suggestions, her zone and the limits on them
+- [server.md](server.md): the online service, its storage, limits and usage page
 - [harvests.md](harvests.md): logging harvests, clearing and undoing a clear
 - [seeds.md](seeds.md): seed packets, names and renames, the packet form
 - [scanning.md](scanning.md): packet scanning, the text parser, growing info and ready dates
