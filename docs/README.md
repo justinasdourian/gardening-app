@@ -25,7 +25,8 @@ One file per area, newest first. Log a decision in the file for the area it chan
 | [decisions/planting-areas.md](decisions/planting-areas.md) | Planting areas and sowing: units, overlap, the v6 migration (2 KB) |
 | [decisions/reminders.md](decisions/reminders.md) | Harvest dates, reminders and notifications (4 KB) |
 | [decisions/suggestions.md](decisions/suggestions.md) | Crop timing suggestions: asking, zone, limits (2 KB) |
-| [decisions/server.md](decisions/server.md) | The online service: hosting, storage, limits, the usage page (2 KB) |
+| [decisions/server.md](decisions/server.md) | The online service: hosting, storage, limits, the usage page (3 KB) |
+| [decisions/accounts.md](decisions/accounts.md) | Accounts, online saving and several gardens (5 KB) |
 | [decisions/harvests.md](decisions/harvests.md) | Logging harvests, clearing and undoing a clear (2 KB) |
 | [decisions/seeds.md](decisions/seeds.md) | Seed packets, names and renames, the packet form (6 KB) |
 | [decisions/scanning.md](decisions/scanning.md) | Packet scanning, the text parser, growing info and ready dates (4 KB) |
@@ -48,6 +49,9 @@ An approved feature's docs live on its feature branch in `in-progress/<feature>/
 | --- | --- |
 | iPhone version | [tech spec](in-progress/ios/tech-spec.md) |
 | Crop timing suggestions | [PRD](in-progress/crop-timing/prd.md), [tech spec](in-progress/crop-timing/tech-spec.md), [design](in-progress/crop-timing/design/) with [strings](in-progress/crop-timing/design/strings.md) |
+| User accounts and online storage | [PRD](in-progress/accounts/prd.md), [tech spec](in-progress/accounts/tech-spec.md), [design](in-progress/accounts/design/) with [strings](in-progress/accounts/design/strings.md) |
+| Accounts server | [tech spec](in-progress/accounts-server/tech-spec.md) |
+| Several gardens | [tech spec](in-progress/several-gardens/tech-spec.md), [design](in-progress/several-gardens/design/) with [strings](in-progress/several-gardens/design/strings.md) |
 
 ## Shipped
 

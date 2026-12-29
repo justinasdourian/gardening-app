@@ -1,0 +1,50 @@
+{
+ "how": {
+  "x": -640,
+  "y": 0,
+  "text": "How it works\n\nA garden is one map with its beds. Everything else belongs to the gardener: one list of seeds, one To do, one History, one set of settings.\n\nSo switching gardens only changes the map. A reminder for the community plot still shows up while the home garden is open.\n\nSomeone with one garden sees one new row in Settings. No name to choose, no arrow in the header, no garden names in lists.\n\nIn the prototype: open Settings, tap Gardens and add “Community plot”. Adding its first bed fills in a sample garden. Tap a bed’s name to edit it (in the app, she holds it). To do rows and the ZIP code’s Change button don’t respond.",
+  "w": 560,
+  "size": "m",
+  "fill": "gray"
+ },
+ "q": {
+  "x": -1240,
+  "y": 0,
+  "text": "Approved by Justin, December 28\n\n1. There is one list of seeds for all gardens.\n2. Removing a garden clears what’s growing in one step and keeps it all in History.\n3. A bed can move to another garden in 2.0.\n4. To do and History show every garden by default, with a filter for one garden.\n5. Each garden has its own ZIP code. A new garden starts with the ZIP code of the one on the map, so she’s never asked twice.",
+  "w": 560,
+  "size": "m",
+  "fill": "orange"
+ },
+ "switch": {
+  "x": -640,
+  "y": 1244,
+  "text": "Adding and switching\n\n1. The garden’s name is the button. It sits where she already looks to see where she is.\n2. The list draws a small plan of each garden, so she knows it by its shape.\n3. The same list opens from Settings, so there’s one place to add, rename and remove.\n4. Each map remembers its zoom and position.\n5. Names can’t repeat. The limit is 10 gardens, and 20 beds in each.\n\nRuled out: a fifth tab and a side menu.",
+  "w": 560,
+  "size": "m",
+  "fill": "gray"
+ },
+ "tabs": {
+  "x": -640,
+  "y": 2488,
+  "text": "The other tabs\n\n1. To do and History start with every garden. “All gardens” opens a short list to pick one.\n2. Once she picks one, the rows stop repeating its name.\n3. Each tab keeps its own filter until she closes the app, then goes back to all gardens. A filter left on for days would hide reminders.\n4. The filter also applies to the calendar, and works together with search in History.\n5. History’s list includes gardens she removed, because their crops are still there.\n6. The reminder bar and notifications always cover every garden. Tapping the bar opens To do with all gardens showing.\n7. To do never groups plantings from two gardens in one line, because she can’t do both in one trip.\n8. Tapping a notification switches the map to that garden first.\n9. With two gardens, the ZIP code moves from Settings to Edit garden. This changes the crop timing design.",
+  "w": 560,
+  "size": "m",
+  "fill": "gray"
+ },
+ "sign": {
+  "x": -640,
+  "y": 3732,
+  "text": "Signing in\n\nNobody chooses between gardens anymore. What she sees depends on what’s there:\n\n1. Phone empty, account has gardens: they all come back. No question.\n2. Phone has a garden, account is empty: it’s saved. No question.\n3. Both have one: both are kept, and if the names clash, this sheet lets her rename the one from the phone. The account’s garden opens.\n4. Phone has only seeds: they join her list, and no garden is added.\n5. Same garden on both: changes are combined. The last screen shows only if something can’t fit.\n6. The gardens were saved in someone else’s account: it asks before adding anything.\n\nMoving a bed is for case 3: she tapped “Not right now” on a new phone, added a bed, then signed in and found her real garden.",
+  "w": 560,
+  "size": "m",
+  "fill": "gray"
+ },
+ "remove": {
+  "x": -640,
+  "y": 4976,
+  "text": "Renaming and removing\n\n1. Removing is only offered when she has two or more gardens.\n2. The seeds she used stay in Seeds, and History keeps the garden’s name on its plantings.\n3. For shared gardens later: Edit garden has room for who it’s shared with, and Remove could become Leave.\n4. “You can’t undo this.” is bold and red, on its own line, everywhere in the app (Justin, December 28). Dev note: this also changes the four places the app already says it: removing a bed (two versions), deleting a seed packet, and resetting reminder timing.\n\nOne wording choice to look at: the bed button says “Garden”, with the arrow. “Move” would sound like dragging the bed around the map.",
+  "w": 560,
+  "size": "m",
+  "fill": "gray"
+ }
+}

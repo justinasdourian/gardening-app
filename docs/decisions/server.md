@@ -2,6 +2,15 @@
 
 The app's online service, `heirloom-api`, shared by crop timing suggestions and accounts. Newest first. Other areas: [decisions index](README.md).
 
+## 2026-12-28: Storing gardens
+
+Approved in the [accounts server spec](../in-progress/accounts-server/tech-spec.md). Not built yet. Why Firebase handles sign-in is in [accounts.md](accounts.md).
+
+- **Records are stored as JSON.** The app can add a field without a server change, and phones on different versions share one server. Rejected: tables that match the app's, because every app update would need a server update at the same moment.
+- **A garden, her seeds and her settings are separate collections,** each with its own list of who can open it. Sharing one garden later gives access to nothing else.
+- **We keep our own 30 days of changes.** Rejected: relying on Cloudflare's [Time Travel](https://developers.cloudflare.com/d1/platform/limits/), which restores the whole database and would undo everyone else's changes.
+- **Reading an account never creates one,** so a phone opened after she deletes her account can't bring it back.
+
 ## 2026-12-28: Shape of the server
 
 Approved in the [crop timing tech spec](../in-progress/crop-timing/tech-spec.md). Not built yet.
