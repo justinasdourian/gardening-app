@@ -1,10 +1,12 @@
 package com.gardeningapp
 
+import android.Manifest
 import android.animation.Animator
 import android.animation.AnimatorListenerAdapter
 import android.animation.ObjectAnimator
 import android.content.Intent
 import android.graphics.Color
+import android.os.Build
 import android.os.Bundle
 import android.os.SystemClock
 import android.provider.Settings
@@ -13,6 +15,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -41,6 +44,12 @@ class MainActivity : ComponentActivity() {
     // The welcome starts as the splash leaves. A recreated activity has already played it.
     private var welcomeStart by mutableStateOf(WelcomeStart.WaitForSplash)
 
+    // For the prompt on the garden's arrival. Either answer counts, so the app doesn't ask again.
+    private val notificationRequest = registerForActivityResult(ActivityResultContracts.RequestPermission()) {
+        val store = (application as GardenApplication).container.notificationStore
+        lifecycleScope.launch { store.markAsked() }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         val splash = installSplashScreen()
         val isRecreation = savedInstanceState != null
@@ -62,6 +71,7 @@ class MainActivity : ComponentActivity() {
         lifecycleScope.launch(Dispatchers.IO) { CropDrawings.get() }
         val notifications = (application as GardenApplication).notifications
         lifecycleScope.launch { notifications.keepInSync() }
+        askToNotifyOnArrival(gardenImport)
         val launchedAt = SystemClock.elapsedRealtime()
         val isReducedMotion =
             Settings.Global.getFloat(contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
@@ -131,6 +141,18 @@ class MainActivity : ComponentActivity() {
             // Android only lets an app on screen open another. Otherwise the next open tries again.
             if (lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) gardenImport.openOldApp()
             finish()
+        }
+    }
+
+    /** Android's own prompt, for someone whose reminders were on in the old app. */
+    private fun askToNotifyOnArrival(gardenImport: GardenImport) {
+        // Older versions have no prompt.
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
+        val store = (application as GardenApplication).container.notificationStore
+        lifecycleScope.launch {
+            if (gardenImport.takeNotificationPrompt(store)) {
+                notificationRequest.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
         }
     }
 

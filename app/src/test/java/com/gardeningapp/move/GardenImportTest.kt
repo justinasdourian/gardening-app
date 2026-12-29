@@ -1,11 +1,14 @@
 package com.gardeningapp.move
 
+import android.Manifest
 import android.content.Intent
+import android.content.pm.PackageInfo
 import android.content.pm.Signature
 import android.database.Cursor
 import android.database.sqlite.SQLiteDatabase
 import android.os.Bundle
 import android.os.Looper
+import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.preferencesDataStoreFile
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
@@ -13,6 +16,7 @@ import com.gardeningapp.GardenApplication
 import com.gardeningapp.MainActivity
 import com.gardeningapp.data.GardenDatabase
 import com.gardeningapp.data.fillEveryColumn
+import com.gardeningapp.notifications.NotificationStore
 import com.gardeningapp.notifications.ReminderActionReceiver
 import com.gardeningapp.notifications.ReminderReceiver
 import java.io.File
@@ -20,6 +24,8 @@ import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -41,7 +47,7 @@ class GardenImportTest {
 
     @After
     fun removeSettings() {
-        settings.delete()
+        settings.deleteRecursively()
     }
 
     @Test
@@ -200,6 +206,90 @@ class GardenImportTest {
     }
 
     @Test
+    fun `a failure after the old app stepped aside takes the garden back, then works next time`() {
+        val old = oldApp(filled = true)
+        // A folder with something in it can't be renamed over, so putting the settings in place fails.
+        File(settings, "in-the-way").apply { requireNotNull(parentFile).mkdirs() }.writeText("x")
+
+        assertFalse(app.gardenImport.run())
+
+        assertEquals(listOf("prepare", "done", "prepare"), old.calls)
+        assertFalse(database.exists())
+
+        settings.deleteRecursively()
+        assertTrue(app.gardenImport.run())
+        assertEquals(dump(old.garden), dump(database))
+    }
+
+    @Test
+    fun `an arrived garden with reminders on asks to notify, once`() {
+        oldApp(filled = true)
+        allowOldAppToNotify()
+        app.gardenImport.run()
+
+        assertTrue(takeNotificationPrompt())
+        assertFalse(takeNotificationPrompt())
+    }
+
+    @Test
+    fun `no prompt with her reminders switch off`() {
+        oldApp(filled = true)
+        allowOldAppToNotify()
+        app.gardenImport.run()
+
+        assertFalse(takeNotificationPrompt { setOn(false) })
+    }
+
+    @Test
+    fun `no prompt when the old app wasn't allowed to notify`() {
+        oldApp(filled = true)
+        app.gardenImport.run()
+
+        assertFalse(takeNotificationPrompt())
+    }
+
+    @Test
+    fun `no prompt when this app may already notify`() {
+        oldApp(filled = true)
+        allowOldAppToNotify()
+        shadowOf(app).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
+        app.gardenImport.run()
+
+        assertFalse(takeNotificationPrompt())
+    }
+
+    @Test
+    fun `no prompt when she has already answered`() {
+        oldApp(filled = true)
+        allowOldAppToNotify()
+        app.gardenImport.run()
+
+        assertFalse(takeNotificationPrompt { markAsked() })
+    }
+
+    @Test
+    fun `no prompt without a copy`() {
+        app.installOldApp()
+        allowOldAppToNotify()
+
+        assertFalse(takeNotificationPrompt())
+    }
+
+    @Test
+    fun `the first screen after the copy shows Android's prompt`() {
+        oldApp(filled = true)
+        allowOldAppToNotify()
+        app.gardenImport.run()
+
+        val screen = Robolectric.buildActivity(MainActivity::class.java).setup()
+        waitUntil { shadowOf(screen.get()).lastRequestedPermission != null }
+
+        val asked = shadowOf(screen.get()).lastRequestedPermission.requestedPermissions
+        assertContentEquals(arrayOf(Manifest.permission.POST_NOTIFICATIONS), asked)
+        screen.pause().stop().destroy()
+    }
+
+    @Test
     fun `alarms, restarts and buttons leave the database alone until the garden arrives`() {
         app.installOldApp()
 
@@ -216,6 +306,23 @@ class GardenImportTest {
         assertEquals("prepare", old.calls.last())
         assertFalse(database.exists())
         assertFalse(settings.exists())
+    }
+
+    private fun allowOldAppToNotify() {
+        val old = shadowOf(app.packageManager).getInternalMutablePackageInfo(OLD_APP)
+        old.requestedPermissions = arrayOf(Manifest.permission.POST_NOTIFICATIONS)
+        old.requestedPermissionsFlags = intArrayOf(PackageInfo.REQUESTED_PERMISSION_GRANTED)
+    }
+
+    /** Asks with a notification store of the test's own, after [arrange] has set it up. */
+    private fun takeNotificationPrompt(arrange: suspend NotificationStore.() -> Unit = {}): Boolean = runBlocking {
+        val job = Job()
+        val scope = CoroutineScope(Dispatchers.IO + job)
+        val file = File(app.cacheDir, "prompt-${System.nanoTime()}.preferences_pb")
+        val preferences = PreferenceDataStoreFactory.create(scope = scope) { file }
+        val store = NotificationStore(preferences, preferences)
+        store.arrange()
+        app.gardenImport.takeNotificationPrompt(store).also { job.cancel() }
     }
 
     /** Installs the old app and its provider, with a garden to hand over. */

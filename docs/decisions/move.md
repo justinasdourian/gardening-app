@@ -2,6 +2,12 @@
 
 Handing the garden to the renamed app. Newest first. Other areas: [decisions index](README.md).
 
+## 2026-12-29: The notification prompt shows as the garden arrives
+
+The notification permission can't move to the new app, and until it is granted a due reminder posts nothing. So when a copy has just finished, Android's own prompt shows at once, only if the old app was allowed to notify and her switch is on (Justin, 2026-12-29). Either answer marks her as asked. Rejected: waiting for To do or the next new planting, as on a fresh install, which can miss days of reminders.
+
+The "just arrived" fact is kept only in memory. If the app is killed before the prompt shows, she is asked at To do as anyone else is.
+
 ## 2026-12-29: The app is renamed and copies the garden when first opened
 
 PR 2 of the [move tech spec](../shipped/move-garden/tech-spec.md). The application id is `com.garden_planner` (debug `com.garden_planner.dev`). The namespace, source package, notification action names and signing key stay `com.gardeningapp`'s. The serving code from PR 1 is gone: it lives on in the old app's last release.

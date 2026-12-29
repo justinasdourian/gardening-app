@@ -1,5 +1,6 @@
 package com.gardeningapp.move
 
+import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
 import android.database.sqlite.SQLiteDatabase
@@ -9,8 +10,11 @@ import androidx.core.net.toUri
 import androidx.datastore.preferences.preferencesDataStoreFile
 import com.gardeningapp.GardenApplication
 import com.gardeningapp.data.GardenDatabase
+import com.gardeningapp.notifications.NotificationPermission
+import com.gardeningapp.notifications.NotificationStore
 import java.io.File
 import java.security.MessageDigest
+import kotlinx.coroutines.flow.first
 
 private const val TAG = "GardenImport"
 
@@ -33,6 +37,9 @@ class GardenImport(private val context: Context) {
     private val database = context.getDatabasePath(GardenDatabase.NAME)
     private val folder = File(context.noBackupFilesDir, "incoming")
     private val oldGarden = "content://$oldPackage.move".toUri()
+
+    /** True from the copy until the notification prompt has been decided, in the process that copied. */
+    private var hasJustArrived = false
 
     /** True while this app has no garden and the old app, signed with the same key, is there to give one. */
     val isNeeded: Boolean
@@ -57,8 +64,21 @@ class GardenImport(private val context: Context) {
         } finally {
             folder.deleteRecursively()
         }
-        if (!isCopied) giveBack()
+        if (isCopied) hasJustArrived = true else giveBack()
         return isCopied
+    }
+
+    /**
+     * Whether to show Android's notification prompt now, true at most once: the garden has just arrived, the old app
+     * was allowed to notify with her switch on, and this app hasn't been answered. The permission can't move across.
+     */
+    suspend fun takeNotificationPrompt(store: NotificationStore): Boolean {
+        if (!hasJustArrived) return false
+        val isOwed = store.isOn.first() && !store.hasAsked.first() && NotificationPermission.canAsk(context) &&
+            context.packageManager.checkPermission(Manifest.permission.POST_NOTIFICATIONS, oldPackage) ==
+            PackageManager.PERMISSION_GRANTED
+        hasJustArrived = false
+        return isOwed
     }
 
     /** Opens the old app, where the garden still is. */
