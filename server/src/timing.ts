@@ -1,10 +1,14 @@
 import type { Answer } from "./answer.ts";
+import { findAccount } from "./accounts.ts";
 import { findAnswer, saveAnswer } from "./answers.ts";
+import { signIn } from "./auth.ts";
 import { askClaude, type Reply } from "./claude.ts";
 import { today } from "./days.ts";
 import type { Env } from "./env.ts";
-import { parseRequest, type TimingRequest } from "./request.ts";
-import { NANO_USD_PER_USD, recordUsage, seeDevice, spentNanoUsd } from "./usage.ts";
+import { badRequest, failure, unavailable } from "./http.ts";
+import type { Question } from "./question.ts";
+import { parseRequest } from "./request.ts";
+import { NANO_USD_PER_USD, recordUsage, seeDevice, spentNanoUsd, type Person } from "./usage.ts";
 
 /** POST /v1/timing. */
 export async function handleTiming(request: Request, env: Env): Promise<Response> {
@@ -12,21 +16,29 @@ export async function handleTiming(request: Request, env: Env): Promise<Response
   if (!(await env.CONNECTION_LIMIT.limit({ key: connection })).success) return unavailable();
 
   const parsed = parseRequest(await request.text());
-  if (!parsed) return error(400, "bad_request");
+  if (!parsed) return badRequest();
 
   const day = today();
   await seeDevice(env.DB, parsed.phoneId, day);
   const saved = await findAnswer(env.DB, parsed.question, day);
-  if (!saved) return askForAnswer(env, parsed, day);
-  if (saved.isCrop) await recordUsage(env.DB, parsed.phoneId, day, { suggestions: 1 });
+  const person = await personFor(request, env, parsed.phoneId);
+  if (!saved) return askForAnswer(env, parsed.question, person, day);
+  if (saved.isCrop) await recordUsage(env.DB, person, day, { suggestions: 1 });
   return reply(saved);
 }
 
-async function askForAnswer(env: Env, { question, phoneId }: TimingRequest, day: string): Promise<Response> {
+/** A missing, bad or expired token counts toward the phone: signing in never blocks a suggestion. */
+async function personFor(request: Request, env: Env, phoneId: string): Promise<Person> {
+  const who = request.headers.has("Authorization") ? await signIn(request, env) : null;
+  const accountId = who && !(who instanceof Response) ? await findAccount(env.DB, who.firebaseId) : null;
+  return accountId ? { id: accountId, kind: "account" } : { id: phoneId, kind: "phone" };
+}
+
+async function askForAnswer(env: Env, question: Question, person: Person, day: string): Promise<Response> {
   if (!env.ANTHROPIC_API_KEY) return unavailable();
-  if ((await spentNanoUsd(env.DB, day, phoneId)) >= limit(env.PERSON_DAILY_LIMIT_USD)) {
-    await recordUsage(env.DB, phoneId, day, { limitStops: 1 });
-    return error(429, "daily_limit");
+  if ((await spentNanoUsd(env.DB, day, person.id)) >= limit(env.PERSON_DAILY_LIMIT_USD)) {
+    await recordUsage(env.DB, person, day, { limitStops: 1 });
+    return failure(429, "daily_limit");
   }
   if ((await spentNanoUsd(env.DB, day)) >= limit(env.ALL_DAILY_LIMIT_USD)) return unavailable();
 
@@ -39,7 +51,7 @@ async function askForAnswer(env: Env, { question, phoneId }: TimingRequest, day:
     return unavailable();
   }
   const { answer, tokens } = claude;
-  await recordUsage(env.DB, phoneId, day, {
+  await recordUsage(env.DB, person, day, {
     tokens,
     newAnswers: answer ? 1 : 0,
     suggestions: answer?.isCrop ? 1 : 0,
@@ -56,13 +68,5 @@ function limit(usd: string): number {
 }
 
 function reply(answer: Answer): Response {
-  return answer.isCrop ? Response.json(answer.timing) : error(422, "not_a_crop");
-}
-
-function unavailable(): Response {
-  return error(503, "unavailable");
-}
-
-function error(status: number, code: string): Response {
-  return Response.json({ error: code }, { status });
+  return answer.isCrop ? Response.json(answer.timing) : failure(422, "not_a_crop");
 }

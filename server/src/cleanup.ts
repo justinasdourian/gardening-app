@@ -2,13 +2,18 @@ import { ANSWER_LIFETIME_DAYS } from "./answers.ts";
 import { daysBefore } from "./days.ts";
 
 const NO_ACCOUNT_USAGE_DAYS = 365;
+const HISTORY_DAYS = 30;
+const UNFINISHED_UPLOAD_DAYS = 7;
 
 /**
- * The daily job: deletes expired answers, and folds usage without an account that is over 12 months old into totals
- * with no ID. Phones not seen for that long are forgotten.
+ * The daily job: deletes expired answers, history over 30 days old and first uploads left unfinished for a week,
+ * and folds usage without an account that is over 12 months old into totals with no ID. Phones without an account
+ * that haven't been seen for that long are forgotten.
  */
 export async function cleanUp(db: D1Database, day: string): Promise<void> {
   const oldest = daysBefore(day, NO_ACCOUNT_USAGE_DAYS);
+  const unfinished = "(SELECT id FROM collections WHERE is_ready = 0 AND created_day < ?)";
+  const abandoned = daysBefore(day, UNFINISHED_UPLOAD_DAYS);
   // A batch is one transaction, so usage is never counted twice or lost.
   await db.batch([
     db.prepare("DELETE FROM answers WHERE created_day <= ?").bind(daysBefore(day, ANSWER_LIFETIME_DAYS)),
@@ -31,6 +36,12 @@ export async function cleanUp(db: D1Database, day: string): Promise<void> {
       )
       .bind(oldest),
     db.prepare("DELETE FROM usage WHERE person_kind = 'phone' AND day < ?").bind(oldest),
-    db.prepare("DELETE FROM devices WHERE last_seen_day < ?").bind(oldest),
+    // An account's phones stay: forgetting one would sign out a gardener who took a year off.
+    db.prepare("DELETE FROM devices WHERE last_seen_day < ? AND account_id IS NULL").bind(oldest),
+    db.prepare("DELETE FROM record_history WHERE replaced_day < ?").bind(daysBefore(day, HISTORY_DAYS)),
+    db.prepare(`DELETE FROM records WHERE collection_id IN ${unfinished}`).bind(abandoned),
+    db.prepare(`DELETE FROM record_history WHERE collection_id IN ${unfinished}`).bind(abandoned),
+    db.prepare(`DELETE FROM memberships WHERE collection_id IN ${unfinished}`).bind(abandoned),
+    db.prepare("DELETE FROM collections WHERE is_ready = 0 AND created_day < ?").bind(abandoned),
   ]);
 }
