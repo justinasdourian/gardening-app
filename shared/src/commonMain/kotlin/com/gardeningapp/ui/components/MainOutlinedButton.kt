@@ -26,6 +26,7 @@ private val MinHeight = 48.dp
 fun MainOutlinedButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    enabled: Boolean = true,
     shape: Shape = ButtonDefaults.outlinedShape,
     contentPadding: PaddingValues = ButtonDefaults.ContentPadding,
     content: @Composable RowScope.() -> Unit,
@@ -33,10 +34,15 @@ fun MainOutlinedButton(
     OutlinedButton(
         onClick = onClick,
         modifier = modifier.heightIn(min = MinHeight),
+        enabled = enabled,
         shape = shape,
         contentPadding = contentPadding,
         colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.primary),
-        border = BorderStroke(OutlineWidth, MaterialTheme.colorScheme.primary),
+        border = BorderStroke(
+            OutlineWidth,
+            // A button that can't be pressed fades its outline with its text.
+            if (enabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
+        ),
     ) {
         ProvideTextStyle(LocalTextStyle.current.copy(fontWeight = FontWeight.SemiBold)) { content() }
     }

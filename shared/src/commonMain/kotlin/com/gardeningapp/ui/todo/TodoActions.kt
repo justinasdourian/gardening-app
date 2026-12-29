@@ -103,7 +103,7 @@ private fun ActionButton(
     val shape = MaterialTheme.shapes.medium
     // The main action has an outline and no fill: a filled tile beside two others read as the one already chosen.
     if (isPrimary) {
-        MainOutlinedButton(onClick, described, shape, padding) { content() }
+        MainOutlinedButton(onClick, described, shape = shape, contentPadding = padding) { content() }
     } else {
         val colors = ButtonDefaults.buttonColors(
             containerColor = MaterialTheme.colorScheme.surface,

@@ -4,7 +4,7 @@ Newest first. The designer records each approved design call here, with what was
 
 ## 2026-12-29: The main action in To do is not filled
 
-Justin: the filled Done beside Edit and Delete read as already selected. In an open line, Done, Planted and Start harvest now have the strong outline and no fill, in the same place and size. Rejected: a full-width filled pill, which takes more room, and a filled pill beside bare Edit and Delete, which is still filled.
+Justin: the filled Done beside Edit and Delete read as already selected. In an open line, Done, Planted and Start harvest, and a group line's "Mark 2 done", now have the strong outline and no fill, in the same place and size. Don't fill them again. Rejected: a full-width filled pill, which takes more room, and a filled pill beside bare Edit and Delete, which is still filled.
 
 ## 2026-12-28: What gives way at large text
 

@@ -1,9 +1,11 @@
 package com.gardeningapp.ui.todo
 
 import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
 import com.gardeningapp.ui.theme.GardenColorScheme
 import com.gardeningapp.ui.theme.GardenTheme
 import kotlin.test.assertTrue
@@ -21,14 +23,28 @@ class TodoActionsFillTest {
 
     @Test
     fun `the main action of an open line is not filled`() {
+        open(isGroup = false)
+
+        assertNotFilled(composeRule.onNodeWithContentDescription("Done: Music Garlic"))
+    }
+
+    @Test
+    fun `the button that marks a group done is not filled`() {
+        open(isGroup = true)
+
+        assertNotFilled(composeRule.onNodeWithText("Mark 2 done"))
+    }
+
+    private fun open(isGroup: Boolean) {
         val state = TodoPreviewData.state
-        val single = state.sections.flatMap { it.lines }.first { !it.isGroup }
-
+        val line = state.sections.flatMap { it.lines }.first { it.isGroup == isGroup }
         composeRule.setContent {
-            GardenTheme { TodoScreen(state.copy(openKey = single.key), TodoCallbacks.None) }
+            GardenTheme { TodoScreen(state.copy(openKey = line.key), TodoCallbacks.None) }
         }
+    }
 
-        val pixels = composeRule.onNodeWithContentDescription("Done: Music Garlic").captureToImage().toPixelMap()
+    private fun assertNotFilled(button: SemanticsNodeInteraction) {
+        val pixels = button.captureToImage().toPixelMap()
         val filled = (0 until pixels.width).sumOf { x ->
             (0 until pixels.height).count { y -> pixels[x, y] == GardenColorScheme.primary }
         }
