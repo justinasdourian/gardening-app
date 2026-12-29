@@ -12,6 +12,7 @@ import com.gardeningapp.data.SeedRepository
 import com.gardeningapp.data.YardCell
 import com.gardeningapp.shared.resources.Res
 import com.gardeningapp.shared.resources.message_add_bed_tip
+import com.gardeningapp.testTiming
 import java.time.ZoneOffset
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -46,6 +47,7 @@ class YardAddBedTipTest : DatabaseTestBase() {
                 ReminderRepository(db),
                 clock,
                 AnimationSettings(preferences),
+                testTiming(db),
             )
         viewModels.put("yard-${viewModels.keys().size}", viewModel)
         return viewModel

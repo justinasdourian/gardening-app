@@ -2,6 +2,7 @@ package com.gardeningapp.ui.settings
 
 import com.gardeningapp.data.ReminderType
 import com.gardeningapp.ui.components.Message
+import com.gardeningapp.ui.components.ZoneCallbacks
 
 /** Everything a tap in Settings can do. */
 data class SettingsCallbacks(
@@ -22,6 +23,11 @@ data class SettingsCallbacks(
     val onDismissDialog: () -> Unit,
     val onMessageDismiss: (Message) -> Unit,
     val onUndo: (Message) -> Unit,
+    val onOpenTiming: () -> Unit,
+    val onOpenAnimations: () -> Unit,
+    val onToggleSuggestions: (Boolean) -> Unit,
+    val onEditZone: () -> Unit,
+    val zone: ZoneCallbacks,
 ) {
     companion object {
         val None = SettingsCallbacks(
@@ -42,6 +48,11 @@ data class SettingsCallbacks(
             onDismissDialog = {},
             onMessageDismiss = {},
             onUndo = {},
+            onOpenTiming = {},
+            onOpenAnimations = {},
+            onToggleSuggestions = {},
+            onEditZone = {},
+            zone = ZoneCallbacks.None,
         )
     }
 }

@@ -25,6 +25,7 @@ import com.gardeningapp.shared.resources.error_resize_failed
 import com.gardeningapp.shared.resources.message_areas_overlap
 import com.gardeningapp.shared.resources.message_crop_added
 import com.gardeningapp.shared.resources.message_crop_cleared
+import com.gardeningapp.testTiming
 import com.gardeningapp.ui.components.Message
 import com.gardeningapp.ui.planting.PlantingForm
 import com.gardeningapp.ui.planting.PlantingOverlay
@@ -75,6 +76,7 @@ class YardPlantingTest : DatabaseTestBase() {
                 ReminderRepository(db),
                 clock,
                 AnimationSettings(preferences),
+                testTiming(db),
             )
         viewModels.put("yard", viewModel)
     }
@@ -411,6 +413,7 @@ class YardPlantingTest : DatabaseTestBase() {
                 ReminderRepository(db),
                 movingClock,
                 AnimationSettings(preferences),
+                testTiming(db),
             )
         viewModels.put("yard", viewModel)
         val id = plant(7, 0, "Peas", plantedDate = today.plusDays(1))

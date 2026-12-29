@@ -66,7 +66,7 @@ object SuggestionRules {
                 isFinished = false,
                 isDismissed = false,
             )
-            return if (planting.isPlanned) dated else notLate(dated, today)
+            return if (planting.isPlanned) dated else notLate(dated, planting.plantedDate, usual, today)
         }
         val isHers = isHers(reminder, planting.plantedDate, usual, suggestion)
         return when (reminder.type) {
@@ -92,11 +92,17 @@ object SuggestionRules {
 
     /**
      * A suggested day already past never shows as late: a repeat moves to its next round and anything else leaves To do,
-     * keeping its date. Other reminders come back as they are.
+     * keeping its date. Other reminders, and any that are hers, come back as they are.
      */
-    fun notLate(reminder: Reminder, today: LocalDate): Reminder {
+    fun notLate(
+        reminder: Reminder,
+        plantedDate: LocalDate,
+        usual: Map<ReminderType, UsualReminder>,
+        today: LocalDate,
+    ): Reminder {
         val due = reminder.dueDate
-        val isUntouched = reminder.source == ReminderSource.Suggested && reminder.firstDoneDate == null
+        val isUntouched = reminder.source == ReminderSource.Suggested &&
+            !isHers(reminder, plantedDate, usual, suggestion = null)
         if (!isUntouched || due == null || due >= today || reminder.isFinished) return reminder
         return if (reminder.everyDays == null) {
             reminder.copy(isDismissed = true)

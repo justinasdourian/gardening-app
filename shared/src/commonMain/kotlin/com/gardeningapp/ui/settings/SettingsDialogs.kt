@@ -15,6 +15,7 @@ import com.gardeningapp.shared.resources.settings_reset_body
 import com.gardeningapp.shared.resources.settings_reset_confirm
 import com.gardeningapp.shared.resources.settings_reset_keep
 import com.gardeningapp.shared.resources.settings_reset_title
+import com.gardeningapp.ui.components.UndoWarningText
 import org.jetbrains.compose.resources.stringResource
 
 /** Asks before resetting the usual reminders or deleting one from her list. */
@@ -26,6 +27,7 @@ internal fun SettingsDialogs(dialog: SettingsDialog, callbacks: SettingsCallback
         SettingsDialog.Reset -> Confirm(
             title = stringResource(Res.string.settings_reset_title),
             body = stringResource(Res.string.settings_reset_body),
+            isPermanent = true,
             keep = stringResource(Res.string.settings_reset_keep),
             confirm = stringResource(Res.string.settings_reset_confirm),
             onKeep = callbacks.onDismissDialog,
@@ -54,13 +56,18 @@ private fun Confirm(
     onKeep: () -> Unit,
     onConfirm: () -> Unit,
     modifier: Modifier = Modifier,
+    /** Ends the body with the warning that it can’t be undone. */
+    isPermanent: Boolean = false,
 ) {
     AlertDialog(
         onDismissRequest = onKeep,
         modifier = modifier,
         containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
         title = { Text(title) },
-        text = { Text(body, color = MaterialTheme.colorScheme.onSurfaceVariant) },
+        text = {
+            val color = MaterialTheme.colorScheme.onSurfaceVariant
+            if (isPermanent) UndoWarningText(body, color = color) else Text(body, color = color)
+        },
         confirmButton = {
             TextButton(onClick = onConfirm) { Text(confirm, color = MaterialTheme.colorScheme.error) }
         },

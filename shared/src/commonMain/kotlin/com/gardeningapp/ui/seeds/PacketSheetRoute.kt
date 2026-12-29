@@ -20,6 +20,7 @@ import com.gardeningapp.shared.resources.packet_delete_body
 import com.gardeningapp.shared.resources.packet_delete_confirm
 import com.gardeningapp.shared.resources.packet_delete_keep
 import com.gardeningapp.shared.resources.packet_delete_title
+import com.gardeningapp.ui.components.UndoWarningText
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -63,7 +64,7 @@ fun PacketSheetRoute(
         AlertDialog(
             onDismissRequest = { isDeleteAsked = false },
             title = { Text(stringResource(Res.string.packet_delete_title)) },
-            text = { Text(stringResource(Res.string.packet_delete_body, name)) },
+            text = { UndoWarningText(stringResource(Res.string.packet_delete_body, name)) },
             dismissButton = {
                 TextButton(onClick = { isDeleteAsked = false }) { Text(stringResource(Res.string.packet_delete_keep)) }
             },

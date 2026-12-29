@@ -49,6 +49,8 @@ import com.gardeningapp.shared.resources.reminder_start_harvest
 import com.gardeningapp.shared.resources.reminder_use_packet
 import com.gardeningapp.shared.resources.reminder_use_usual
 import com.gardeningapp.shared.resources.reminder_usual_timing
+import com.gardeningapp.shared.resources.suggestion_source
+import com.gardeningapp.shared.resources.suggestion_use
 import com.gardeningapp.ui.components.DateChip
 import com.gardeningapp.ui.components.DaysStepper
 import com.gardeningapp.ui.components.LabeledTextField
@@ -173,16 +175,25 @@ private fun Source(
     startingDays: Int,
     change: ((EditReminderForm) -> EditReminderForm) -> Unit,
 ) {
-    val isPacket = form.startingSource == ReminderSource.Packet
-    if (form.days == startingDays) {
-        Text(
-            text = stringResource(if (isPacket) Res.string.reminder_from_packet else Res.string.reminder_usual_timing),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+    val source = form.startingSource
+    val zone = form.suggestedZone
+    // Timing from a suggestion for something the planting no longer is has no source to name.
+    if (source == ReminderSource.Suggested && zone == null) return
+    if (form.isAt(startingDays)) {
+        val line = when (source) {
+            ReminderSource.Packet -> stringResource(Res.string.reminder_from_packet)
+            ReminderSource.Suggested -> stringResource(Res.string.suggestion_source, requireNotNull(zone))
+            else -> stringResource(Res.string.reminder_usual_timing)
+        }
+        Text(line, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     } else {
+        val label = when (source) {
+            ReminderSource.Packet -> Res.string.reminder_use_packet
+            ReminderSource.Suggested -> Res.string.suggestion_use
+            else -> Res.string.reminder_use_usual
+        }
         TextButton(onClick = { change { it.withDue(it.plantedDate.plusDays(startingDays)) } }) {
-            Text(stringResource(if (isPacket) Res.string.reminder_use_packet else Res.string.reminder_use_usual))
+            Text(stringResource(label))
         }
     }
 }

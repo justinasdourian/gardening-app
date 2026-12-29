@@ -11,6 +11,7 @@ import com.gardeningapp.data.GardenUndo
 import com.gardeningapp.data.ReminderRepository
 import com.gardeningapp.data.ReminderType
 import com.gardeningapp.data.currentDate
+import com.gardeningapp.data.timing.ZoneSettings
 import com.gardeningapp.notifications.NotificationStore
 import com.gardeningapp.shared.resources.Res
 import com.gardeningapp.shared.resources.reminder_message_deleted
@@ -19,6 +20,8 @@ import com.gardeningapp.shared.resources.reminder_message_type_off_none
 import com.gardeningapp.shared.resources.reminder_message_type_on_none
 import com.gardeningapp.ui.components.Message
 import com.gardeningapp.ui.components.MessageArg
+import com.gardeningapp.ui.components.ZoneEditor
+import com.gardeningapp.ui.components.ZoneFormState
 import com.gardeningapp.ui.reminders.labelRes
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -36,7 +39,11 @@ class SettingsViewModel(
     private val isBlocked: suspend () -> Boolean,
     private val currentDate: () -> LocalDate,
     private val animations: AnimationSettings,
+    private val zones: ZoneSettings,
 ) : ViewModel() {
+    /** The Your zone sheet. */
+    val zoneEditor = ZoneEditor(zones, viewModelScope)
+
     private val local = MutableStateFlow(SettingsUiState(today = currentDate()))
 
     /** Null until the phone has answered, which an iPhone takes a moment to do. */
@@ -61,15 +68,23 @@ class SettingsViewModel(
         )
     }
 
-    val uiState: StateFlow<SettingsUiState> = combine(data, local, blocked, animations.isHarvestBasketOn) {
+    private val timing = combine(zones.isOn, zones.zipCode, zones.zone, zoneEditor.form, ::Timing)
+
+    private val switches = combine(animations.isHarvestBasketOn, timing, ::Pair)
+
+    val uiState: StateFlow<SettingsUiState> = combine(data, local, blocked, switches) {
             data,
             local,
             isBlocked,
-            isHarvestBasketOn,
+            (isHarvestBasketOn, timing),
         ->
         data.copy(
             isLoaded = isBlocked != null,
             isHarvestBasketOn = isHarvestBasketOn,
+            isSuggestionsOn = timing.isOn,
+            zipCode = timing.zipCode,
+            zone = timing.zone,
+            zoneForm = timing.form,
             page = local.page,
             isBlocked = isBlocked == true,
             sheet = local.sheet,
@@ -90,8 +105,15 @@ class SettingsViewModel(
     fun show(page: SettingsPage) = local.update { it.copy(page = page) }
 
     /** Back to the first page with nothing open, for the next time Settings is opened. */
-    fun leave() = local.update {
-        it.copy(page = SettingsPage.Main, sheet = null, dialog = SettingsDialog.None, message = null)
+    fun leave() {
+        zoneEditor.close()
+        local.update {
+            it.copy(page = SettingsPage.Main, sheet = null, dialog = SettingsDialog.None, message = null)
+        }
+    }
+
+    fun setSuggestionsOn(isOn: Boolean) {
+        viewModelScope.launch { zones.setOn(isOn) }
     }
 
     fun setNotifying(isOn: Boolean) {
@@ -190,6 +212,8 @@ class SettingsViewModel(
         }
     }
 
+    private data class Timing(val isOn: Boolean, val zipCode: String?, val zone: String?, val form: ZoneFormState?)
+
     companion object {
         fun factory(container: AppContainer): ViewModelProvider.Factory = viewModelFactory {
             initializer {
@@ -199,6 +223,7 @@ class SettingsViewModel(
                     isBlocked = { container.notificationPermissions.isBlocked() },
                     currentDate = ::currentDate,
                     animations = container.animationSettings,
+                    zones = container.timing.zones,
                 )
             }
         }

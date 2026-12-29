@@ -24,7 +24,7 @@ object TodoPreviewData {
         today = today,
         hasPlantings = true,
         sections = todoSections(entries, today, DayOfWeek.SUNDAY),
-        undated = listOf(UndatedHarvest(reminderId = 5, name = "Shishito Pepper")),
+        undated = listOf(UndatedHarvest(reminderId = 5, plantingId = 3, name = "Shishito Pepper")),
     )
 
     private fun entry(id: Long, type: ReminderType, daysAway: Long, plantingId: Long = planting.id): TodoEntry {

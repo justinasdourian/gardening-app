@@ -54,6 +54,8 @@ data class EditReminderForm(
     val isRepeatOpen: Boolean = false,
     /** How long she took last time, or null. */
     val lastTime: LastTime? = null,
+    /** The zone the planting's suggested timing was for, such as "7b". */
+    val suggestedZone: String? = null,
     /** False when opened from To do, whose row already has the button to finish it. */
     val offersFinish: Boolean = true,
     val isSaving: Boolean = false,
@@ -84,6 +86,16 @@ data class EditReminderForm(
         get() = original?.takeIf { isCounted && it.source != ReminderSource.Her }?.startingDays
 
     val startingSource: ReminderSource? get() = original?.source?.takeIf { startingDays != null }
+
+    /**
+     * Whether the date still follows from [startingDays]. A suggested repeat that has only moved on to a later round
+     * does, as it was never hers.
+     */
+    fun isAt(startingDays: Int): Boolean {
+        val moved = (days ?: return false) - startingDays
+        val every = original?.everyDays?.takeIf { original.source == ReminderSource.Suggested }
+        return moved == 0 || (every != null && moved > 0 && moved % every == 0)
+    }
 
     val hasCalendar: Boolean get() = !isRelative
 
@@ -166,6 +178,7 @@ data class EditReminderForm(
                 isFixedDate = reminder.isFixedDate,
                 isReminding = reminder.isReminding,
                 lastTime = lastTime,
+                suggestedZone = planting.suggestedZone,
             )
         }
 

@@ -35,6 +35,8 @@ import com.gardeningapp.shared.resources.reminder_next
 import com.gardeningapp.shared.resources.reminder_plant_another_day
 import com.gardeningapp.shared.resources.reminder_plant_ask
 import com.gardeningapp.shared.resources.reminder_plant_yes
+import com.gardeningapp.shared.resources.suggestion_ask
+import com.gardeningapp.shared.resources.suggestion_no_harvest_date
 import com.gardeningapp.shared.resources.tray_cancel_plan
 import com.gardeningapp.shared.resources.tray_clear
 import com.gardeningapp.shared.resources.tray_details
@@ -81,6 +83,8 @@ fun SelectedPlantingTray(
     /** Whether Log harvest leads, rather than sitting with the text buttons. */
     isHarvestNear: Boolean = false,
     onLogHarvestClick: () -> Unit = {},
+    /** Set when it has no harvest date and a suggestion can be asked for. */
+    onSuggestClick: (() -> Unit)? = null,
 ) {
     // At large text the card scrolls, and a button that scrolled with it would be cut in half.
     val isPinned = LocalDensity.current.fontScale >= PIN_FROM_FONT_SCALE
@@ -105,9 +109,10 @@ fun SelectedPlantingTray(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 reminder?.let { TrayReminderRow(it, today, reminderCallbacks, hasButtons = !isPinned) }
+                onSuggestClick?.let { NoHarvestDate(it, hasButton = !isPinned) }
             }
             val pinned = reminder?.takeIf { isPinned }
-            if (pinned != null || isHarvestNear) {
+            if (pinned != null || isHarvestNear || (isPinned && onSuggestClick != null)) {
                 // Side by side where there is width for both, as sideways, which saves height.
                 FlowRow(
                     modifier = Modifier.fillMaxWidth().padding(top = Spacing.Small),
@@ -115,6 +120,7 @@ fun SelectedPlantingTray(
                     itemVerticalAlignment = Alignment.CenterVertically,
                 ) {
                     pinned?.let { ReminderButtons(it, reminderCallbacks) }
+                    if (isPinned) onSuggestClick?.let { SuggestButton(it) }
                     if (isHarvestNear) {
                         Button(onClick = onLogHarvestClick, modifier = Modifier.weight(1f)) {
                             Text(stringResource(Res.string.harvest_log))
@@ -138,6 +144,24 @@ fun SelectedPlantingTray(
             }
         }
     }
+}
+
+/** Says there is no harvest date, with a button that asks for one unless it is pinned below. */
+@Composable
+private fun NoHarvestDate(onSuggestClick: () -> Unit, hasButton: Boolean) {
+    FlowRow(
+        modifier = Modifier.fillMaxWidth().padding(top = Spacing.Small),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        itemVerticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(stringResource(Res.string.suggestion_no_harvest_date), style = MaterialTheme.typography.bodyLarge)
+        if (hasButton) SuggestButton(onSuggestClick)
+    }
+}
+
+@Composable
+private fun SuggestButton(onClick: () -> Unit) {
+    MainOutlinedButton(onClick = onClick) { Text(stringResource(Res.string.suggestion_ask)) }
 }
 
 /** A text button with less room at its sides, so four fit on a small phone's card. */

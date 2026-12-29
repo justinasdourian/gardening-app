@@ -36,8 +36,12 @@ internal class PlantingReminders(db: GardenDatabase) {
 
     /** Keeps suggested days that are already past from showing as late, after the planted date changed. */
     suspend fun passOver(plantingId: Long, today: LocalDate) {
+        val plantedDate = requireNotNull(plantings.getById(plantingId)) {
+            "No planting with id $plantingId"
+        }.plantedDate
+        val usual = usualByType(reminders.getAllUsual())
         for (row in reminders.getForPlanting(plantingId)) {
-            val passed = SuggestionRules.notLate(row.toModel(), today).toEntity()
+            val passed = SuggestionRules.notLate(row.toModel(), plantedDate, usual, today).toEntity()
             if (passed != row) reminders.update(passed)
         }
     }
@@ -66,7 +70,8 @@ internal class PlantingReminders(db: GardenDatabase) {
         )
         val had = ReminderSchedule.typesFor(before.isPlanned, before.sowing)
         val has = reminders.getForPlanting(after.id).map { it.type }
-        addBuiltIns(after, removed.filter { it in had && it !in has })
+        val fits = ReminderSchedule.typesFor(after.isPlanned, after.sowing)
+        addBuiltIns(after, removed.filter { it in had && it in fits && it !in has })
     }
 
     /** A restored planting's packet may have new days. Returns the reminder rows that changed, as they were. */
