@@ -14,6 +14,7 @@ import com.gardeningapp.data.plantFoot
 import com.gardeningapp.shared.resources.Res
 import com.gardeningapp.shared.resources.message_clear_undone
 import com.gardeningapp.shared.resources.message_harvest_deleted
+import com.gardeningapp.shared.resources.message_harvest_updated
 import com.gardeningapp.ui.harvests.HarvestSheet
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -172,7 +173,10 @@ class HistoryDetailsViewModelTest : DatabaseTestBase() {
         viewModel.uiState.first { it.harvestSheet is HarvestSheet.Open }
         viewModel.harvests.changeDetails("Sweet")
         viewModel.harvests.save()
-        viewModel.uiState.first { it.harvests.singleOrNull()?.details == "Sweet" }
+        // The message comes after the sheet has closed; editing sooner would let that close take the new sheet.
+        viewModel.uiState.first {
+            it.harvests.singleOrNull()?.details == "Sweet" && it.message?.textRes == Res.string.message_harvest_updated
+        }
         viewModel.harvests.edit(harvest)
         viewModel.harvests.askDelete()
         viewModel.uiState.first { (it.harvestSheet as? HarvestSheet.Open)?.isConfirmingDelete == true }

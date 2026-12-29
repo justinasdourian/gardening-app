@@ -48,8 +48,10 @@ internal class ReminderChange(private val db: GardenDatabase) {
 
     /** Keeps suggested days that are already past from showing as late. */
     suspend fun passOver(plantingId: Long, today: LocalDate) {
+        val planting = requireNotNull(db.plantingDao().getById(plantingId)) { "No planting with id $plantingId" }
+        val usual = usualByType(db.reminderDao().getAllUsual())
         for (row in db.reminderDao().getForPlanting(plantingId)) {
-            val passed = SuggestionRules.notLate(row.toModel(), today)
+            val passed = SuggestionRules.notLate(row.toModel(), planting.plantedDate, usual, today)
             if (passed.toEntity() != row) update(passed)
         }
     }

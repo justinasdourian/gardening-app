@@ -31,6 +31,8 @@ import com.gardeningapp.ui.reminders.isHarvestNear
 import com.gardeningapp.ui.reminders.plantingRows
 import com.gardeningapp.ui.reminders.trayReminder
 import com.gardeningapp.ui.theme.Spacing
+import com.gardeningapp.ui.timing.TimingCallbacks
+import com.gardeningapp.ui.timing.traySuggests
 
 /** Room kept between the planting and the edge of the map or the tray when panning it into view. */
 private val PlantingMargin = 16.dp
@@ -53,6 +55,7 @@ internal fun BoxScope.PlantingTrays(
     harvestCallbacks: HarvestCallbacks = HarvestCallbacks.None,
     room: MapRoom = MapRoom(),
     messageHeight: Int = 0,
+    timingCallbacks: TimingCallbacks = TimingCallbacks.None,
 ) {
     val new = state.newPlanting
     val selected = state.selected
@@ -131,6 +134,8 @@ internal fun BoxScope.PlantingTrays(
                 state.today,
             ),
             onLogHarvestClick = { harvestCallbacks.onLog(selected.id) },
+            onSuggestClick = { timingCallbacks.onAskFromTray(selected.id) }
+                .takeIf { traySuggests(selected, state.reminderBook, state.timing) },
         )
     }
 }

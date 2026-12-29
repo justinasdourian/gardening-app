@@ -1,9 +1,11 @@
 package com.gardeningapp.ui.settings
 
 import android.content.Context
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsOff
-import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
@@ -15,9 +17,7 @@ import androidx.test.core.app.ApplicationProvider
 import com.gardeningapp.data.ReminderType
 import com.gardeningapp.data.UsualReminder
 import com.gardeningapp.ui.theme.GardenTheme
-import com.gardeningapp.ui.theme.Spacing
 import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 import kotlinx.datetime.LocalDate
 import org.junit.Rule
 import org.junit.Test
@@ -90,13 +90,53 @@ class SettingsScreenTest {
     }
 
     @Test
-    fun `About stands apart from the Animations section`() {
-        show(state.copy(page = SettingsPage.Main))
+    fun `timing suggestions and animations are rows that say whether they are on`() {
+        val opened = mutableListOf<String>()
+        composeRule.setContent {
+            GardenTheme {
+                SettingsScreen(
+                    state = state.copy(page = SettingsPage.Main, isHarvestBasketOn = false),
+                    callbacks = SettingsCallbacks.None.copy(
+                        onOpenTiming = { opened += "timing" },
+                        onOpenAnimations = { opened += "animations" },
+                    ),
+                )
+            }
+        }
 
-        val animations = composeRule.onNodeWithText("A short animation after you log a harvest.").getBoundsInRoot()
-        val about = composeRule.onNodeWithText("About Heirloom").getBoundsInRoot()
+        composeRule.onNodeWithText("On").assertIsDisplayed()
+        composeRule.onNodeWithText("Off").assertIsDisplayed()
+        composeRule.onNodeWithText("Timing suggestions").performClick()
+        composeRule.onNodeWithText("Animations").performClick()
 
-        assertTrue(about.top - animations.bottom >= Spacing.ExtraLarge)
+        assertEquals(listOf("timing", "animations"), opened)
+    }
+
+    @Test
+    fun `the timing page says her zone, and hides it while suggestions are off`() {
+        val page = state.copy(page = SettingsPage.Timing, zipCode = "37206", zone = "7b")
+        var shown by mutableStateOf(page)
+        composeRule.setContent {
+            GardenTheme { SettingsScreen(state = shown, callbacks = SettingsCallbacks.None) }
+        }
+
+        composeRule.onNodeWithText("Zone 7b · ZIP code 37206").assertIsDisplayed()
+
+        shown = page.copy(zipCode = null)
+        composeRule.onNodeWithText("Zone 7b").assertIsDisplayed()
+
+        shown = page.copy(zipCode = null, zone = null)
+        composeRule.onNodeWithText("Not set").assertIsDisplayed()
+
+        shown = page.copy(isSuggestionsOn = false)
+        composeRule.onNodeWithText("Your zone").assertDoesNotExist()
+    }
+
+    @Test
+    fun `resetting says in bold that it can't be undone`() {
+        show(state.copy(dialog = SettingsDialog.Reset))
+
+        composeRule.onNodeWithText("You can’t undo this.", substring = true).assertIsDisplayed()
     }
 
     @Test
@@ -114,13 +154,13 @@ class SettingsScreenTest {
         composeRule.setContent {
             GardenTheme {
                 SettingsScreen(
-                    state = state.copy(page = SettingsPage.Main),
+                    state = state.copy(page = SettingsPage.Animations),
                     callbacks = SettingsCallbacks.None.copy(onToggleHarvestBasket = { flipped += it }),
                 )
             }
         }
 
-        composeRule.onNodeWithText("A short animation after you log a harvest.").performClick()
+        composeRule.onNodeWithText("Plays after you log a harvest.").performClick()
 
         assertEquals(listOf(false), flipped)
     }

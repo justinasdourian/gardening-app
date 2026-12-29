@@ -8,6 +8,7 @@ import com.gardeningapp.data.GardenRepository
 import com.gardeningapp.data.GrowingInfo
 import com.gardeningapp.data.InMemoryPreferences
 import com.gardeningapp.data.PacketDraft
+import com.gardeningapp.data.ReminderDraft
 import com.gardeningapp.data.ReminderRepository
 import com.gardeningapp.data.ReminderSource
 import com.gardeningapp.data.ReminderType
@@ -20,10 +21,13 @@ import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
 import org.junit.Before
@@ -86,10 +90,11 @@ class TimingSuggestionsTest : DatabaseTestBase() {
         crop: String,
         sowing: Sowing = Sowing.Sown,
         planted: LocalDate = today,
+        variety: String? = null,
     ) = garden.updatePlanting(
         plantingId,
         crop,
-        null,
+        variety,
         sowing,
         if (sowing == Sowing.Planted) 1 else null,
         planted,
@@ -181,7 +186,7 @@ class TimingSuggestionsTest : DatabaseTestBase() {
         timing.suggest(id, today)
         val offered = of(id).getValue(ReminderType.Fertilize)
 
-        timing.addFertilize(id)
+        timing.addFertilize(id, today)
 
         val added = of(id).getValue(ReminderType.Fertilize)
         assertEquals(false, offered.isKept)
@@ -212,13 +217,93 @@ class TimingSuggestionsTest : DatabaseTestBase() {
         val id = plant()
         timing.suggest(id, today)
         val harvest = of(id).getValue(ReminderType.Harvest)
-        reminders.update(harvest.id, com.gardeningapp.data.ReminderDraft(today.plusDays(80)))
+        reminders.update(harvest.id, ReminderDraft(today.plusDays(80)))
 
         change(id, "Carrot", Sowing.Planted)
 
         assertNull(zoneOf(id))
         assertEquals(today.plusDays(80), of(id).getValue(ReminderType.Harvest).dueDate)
         assertNull(of(id)[ReminderType.Thin])
+    }
+
+    @Test
+    fun `a crop now set out as plants gets no Thin back`() = runTest {
+        reply = TimingReply.Found(TimingSuggestion(70, null, 30, 21))
+        val id = plant()
+        timing.suggest(id, today)
+        assertNull(of(id)[ReminderType.Thin])
+
+        change(id, "Carrot", Sowing.Planted)
+
+        assertNull(of(id)[ReminderType.Thin])
+    }
+
+    @Test
+    fun `a date she set stays in To do when the plan is planted long ago`() = runTest {
+        val id = plant(planted = today.plusDays(1))
+        timing.suggest(id, today)
+        val harvest = of(id).getValue(ReminderType.Harvest)
+        reminders.update(harvest.id, ReminderDraft(harvest.dueDate?.plusDays(10)))
+        val plan = of(id).getValue(ReminderType.Plant)
+
+        reminders.markDone(listOf(plan.id), today.minusDays(85), today)
+
+        assertEquals(false, of(id).getValue(ReminderType.Harvest).isDismissed)
+    }
+
+    @Test
+    fun `leaving while it loads still saves the dates`() = runTest {
+        val id = plant()
+        val answer = CompletableDeferred<Unit>()
+        whileAsking = { answer.await() }
+        val caller = launch(Dispatchers.Default) { timing.suggest(id, today) }
+        timing.requests.first { it[id] != null }
+
+        caller.cancelAndJoin()
+        answer.complete(Unit)
+        timing.requests.first { it[id] == null }
+
+        assertEquals("7b", zoneOf(id))
+    }
+
+    @Test
+    fun `a saved answer follows a renamed crop and variety`() = runTest {
+        val id = plant()
+        change(id, "Carrot", variety = "Nantes")
+        timing.suggest(id, today)
+        val answer = assertNotNull(timing.savedFor(id))
+        val cropId = assertNotNull(garden.getPlanting(id)).cropId
+
+        garden.crops.renameVariety(cropId, "Nantes", "Scarlet Nantes")
+        assertEquals(answer, timing.savedFor(id))
+
+        garden.crops.renameCrop(cropId, "Carrots")
+        assertEquals(answer, timing.savedFor(id))
+    }
+
+    @Test
+    fun `taking away the packet's date leaves the suggested one, not none`() = runTest {
+        val seeds = SeedRepository(db, garden.crops) { today }
+        val info = GrowingInfo(daysToMaturity = DayRange(55, 60))
+        val draft = PacketDraft("Carrot", null, null, SeedAmount.Full, null, null, null, info)
+        val packet = seeds.addPacket(draft)
+        val id = garden.plant(
+            bedId,
+            BedArea.foot(0, 0),
+            "Carrot",
+            sowing = Sowing.Sown,
+            plantCount = null,
+            plantedDate = today,
+            seedPacketId = packet,
+            today = today,
+        )
+        timing.suggest(id, today)
+        assertEquals(today.plusDays(55), of(id).getValue(ReminderType.Harvest).dueDate)
+
+        seeds.updatePacket(packet, draft.copy(growing = GrowingInfo()))
+
+        assertEquals(today.plusDays(70), of(id).getValue(ReminderType.Harvest).dueDate)
+        assertEquals(ReminderSource.Suggested, of(id).getValue(ReminderType.Harvest).source)
     }
 
     @Test

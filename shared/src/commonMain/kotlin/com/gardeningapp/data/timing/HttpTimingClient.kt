@@ -3,6 +3,8 @@ package com.gardeningapp.data.timing
 import com.gardeningapp.data.Sowing
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.HttpClientEngine
+import io.ktor.client.network.sockets.ConnectTimeoutException
+import io.ktor.client.network.sockets.SocketTimeoutException
 import io.ktor.client.plugins.HttpRequestTimeoutException
 import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.request.post
@@ -13,6 +15,9 @@ import io.ktor.http.ContentType
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.content.TextContent
 import kotlin.coroutines.cancellation.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.io.IOException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
@@ -26,12 +31,27 @@ import kotlinx.serialization.json.put
  * [TimingClient] over HTTPS. Each phone's app brings its own [engine] and the address of the service; see
  * server/README.md for the request. It never retries.
  */
-class HttpTimingClient(engine: HttpClientEngine, private val baseUrl: String) : TimingClient {
+class HttpTimingClient(
+    engine: HttpClientEngine,
+    private val baseUrl: String,
+    private val timeoutMillis: Long = TIMEOUT_MILLIS,
+) : TimingClient {
+    // The request limit doesn't cover reading the answer, so a stalled one needs the socket's too.
     private val http = HttpClient(engine) {
-        install(HttpTimeout) { requestTimeoutMillis = TIMEOUT_MILLIS }
+        install(HttpTimeout) {
+            requestTimeoutMillis = timeoutMillis
+            connectTimeoutMillis = timeoutMillis
+            socketTimeoutMillis = timeoutMillis
+        }
     }
 
-    override suspend fun ask(question: TimingQuestion, phoneId: String): TimingReply = try {
+    // Off the caller's dispatcher so the limit is measured in real time, under a test's clock too.
+    override suspend fun ask(question: TimingQuestion, phoneId: String): TimingReply =
+        withContext(Dispatchers.Default) {
+            withTimeoutOrNull(timeoutMillis) { send(question, phoneId) }
+        } ?: TimingReply.Failed(SuggestionError.Unavailable)
+
+    private suspend fun send(question: TimingQuestion, phoneId: String): TimingReply = try {
         read(
             http.post("$baseUrl/v1/timing") {
                 setBody(TextContent(body(question, phoneId), ContentType.Application.Json))
@@ -41,6 +61,10 @@ class HttpTimingClient(engine: HttpClientEngine, private val baseUrl: String) : 
         throw cancellation
     } catch (_: HttpRequestTimeoutException) {
         // She is online; the service is just slow.
+        TimingReply.Failed(SuggestionError.Unavailable)
+    } catch (_: SocketTimeoutException) {
+        TimingReply.Failed(SuggestionError.Unavailable)
+    } catch (_: ConnectTimeoutException) {
         TimingReply.Failed(SuggestionError.Unavailable)
     } catch (_: IOException) {
         TimingReply.Failed(SuggestionError.Offline)

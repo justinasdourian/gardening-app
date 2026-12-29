@@ -85,6 +85,8 @@ kotlin {
         getByName("androidHostTest").kotlin.srcDir("src/testHelpers/android/kotlin")
         getByName("androidHostTest").dependencies {
             implementation(libs.junit)
+            // For the timing client's test against a real socket.
+            implementation(libs.ktor.client.android)
             implementation(libs.kotlin.test.junit)
             implementation(libs.robolectric)
             implementation(libs.androidx.test.core)

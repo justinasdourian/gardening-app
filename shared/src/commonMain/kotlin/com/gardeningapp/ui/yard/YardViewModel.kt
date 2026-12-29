@@ -15,6 +15,7 @@ import com.gardeningapp.data.ReminderRepository
 import com.gardeningapp.data.SeedRepository
 import com.gardeningapp.data.YardCell
 import com.gardeningapp.data.currentDate
+import com.gardeningapp.data.timing.TimingSuggestions
 import com.gardeningapp.notifications.PlantingLink
 import com.gardeningapp.shared.resources.Res
 import com.gardeningapp.shared.resources.message_add_bed_tip
@@ -29,6 +30,7 @@ import com.gardeningapp.ui.planting.PlantingOverlay
 import com.gardeningapp.ui.reminders.ReminderBook
 import com.gardeningapp.ui.reminders.ReminderEditor
 import com.gardeningapp.ui.reminders.ReminderSheet
+import com.gardeningapp.ui.timing.TimingEditor
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -46,6 +48,7 @@ class YardViewModel(
     private val reminderRepository: ReminderRepository,
     private val currentDate: () -> LocalDate,
     animationSettings: AnimationSettings,
+    timingSuggestions: TimingSuggestions,
 ) : ViewModel() {
     private val today = MutableStateFlow(currentDate())
     private val overlay = MutableStateFlow<Overlay>(Overlay.None)
@@ -148,6 +151,16 @@ class YardViewModel(
         onLogged = celebrator::celebrate,
     )
 
+    /** Suggested timing: asking for it, and the ZIP code sheet. */
+    val timing: TimingEditor = TimingEditor(
+        timing = timingSuggestions,
+        scope = viewModelScope,
+        message = message,
+        today = { currentDate() },
+        plantingAt = { uiState.value.plantingById(it) },
+        showDetails = { editor.showDetails(it) },
+    )
+
     /** What is selected on the map and the new planting being placed. */
     val selection: PlantingSelection =
         PlantingSelection(mode, plantingOverlay, editor, mover, message) { uiState.value }
@@ -172,7 +185,7 @@ class YardViewModel(
         )
     }
 
-    val uiState: StateFlow<YardUiState> = combine(shown, sheets) { state, sheets ->
+    val uiState: StateFlow<YardUiState> = combine(shown, sheets, timing.state) { state, sheets, timing ->
         state.copy(
             plantings = state.plantings.withSpots(sheets.pending),
             plantingOverlay = sheets.planting,
@@ -181,10 +194,12 @@ class YardViewModel(
             harvests = sheets.records.harvestLog,
             harvestSheet = sheets.records.harvest,
             animation = sheets.records.animation,
+            timing = timing,
             isAskDue = sheets.hasNewPlanting &&
                 sheets.planting == PlantingOverlay.None &&
                 sheets.records.reminder == ReminderSheet.None &&
-                sheets.records.harvest == HarvestSheet.None,
+                sheets.records.harvest == HarvestSheet.None &&
+                timing.zoneForm == null,
         )
     }.stateIn(viewModelScope, SharingStarted.Eagerly, YardUiState(today = today.value))
 
@@ -363,6 +378,7 @@ class YardViewModel(
                     container.reminders,
                     ::currentDate,
                     container.animationSettings,
+                    container.timing,
                 )
             }
         }

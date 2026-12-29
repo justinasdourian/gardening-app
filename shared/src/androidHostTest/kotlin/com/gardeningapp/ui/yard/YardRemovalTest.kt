@@ -15,6 +15,7 @@ import com.gardeningapp.data.plantFoot
 import com.gardeningapp.data.plusDays
 import com.gardeningapp.shared.resources.Res
 import com.gardeningapp.shared.resources.message_bed_removed
+import com.gardeningapp.testTiming
 import com.gardeningapp.ui.components.Message
 import java.time.ZoneOffset
 import kotlin.test.assertEquals
@@ -59,6 +60,7 @@ class YardRemovalTest : DatabaseTestBase() {
                 ReminderRepository(db),
                 clock,
                 AnimationSettings(preferences),
+                testTiming(db),
             )
         viewModels.put("yard", viewModel)
     }

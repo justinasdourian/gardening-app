@@ -2,6 +2,7 @@ package com.gardeningapp.ui.planting
 
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.LifecycleStartEffect
 import com.gardeningapp.data.Bed
@@ -15,6 +16,10 @@ import com.gardeningapp.ui.reminders.ReminderCallbacks
 import com.gardeningapp.ui.reminders.plantingRows
 import com.gardeningapp.ui.reminders.remindersLostByCanceling
 import com.gardeningapp.ui.seeds.PacketFormRoute
+import com.gardeningapp.ui.timing.TimingCallbacks
+import com.gardeningapp.ui.timing.TimingSection
+import com.gardeningapp.ui.timing.TimingState
+import com.gardeningapp.ui.timing.fertilizeOffer
 import kotlinx.datetime.LocalDate
 
 /** Keeps the packet form's view models apart from the Seeds tab's, which count up from zero. */
@@ -42,6 +47,8 @@ fun PlantingSheets(
     harvestCallbacks: HarvestCallbacks = HarvestCallbacks.None,
     /** The harvest animation over a planting's details. */
     detailsAnimation: @Composable BoxScope.() -> Unit = {},
+    timing: TimingState = TimingState(),
+    timingCallbacks: TimingCallbacks = TimingCallbacks.None,
 ) {
     when (overlay) {
         PlantingOverlay.None -> Unit
@@ -65,6 +72,18 @@ fun PlantingSheets(
                 harvestCallbacks = harvestCallbacks,
                 animation = detailsAnimation,
                 contentModifier = detailsModifier,
+                suggestion = {
+                    DisposableEffect(planting.id) {
+                        onDispose { timingCallbacks.onDetailsClose(planting.id) }
+                    }
+                    TimingSection(
+                        planting = planting,
+                        offer = fertilizeOffer(planting, book, today),
+                        timing = timing,
+                        today = today,
+                        callbacks = timingCallbacks,
+                    )
+                },
             )
         }
 

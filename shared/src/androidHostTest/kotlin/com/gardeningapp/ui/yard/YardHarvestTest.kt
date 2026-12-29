@@ -21,6 +21,7 @@ import com.gardeningapp.shared.resources.message_crop_cleared
 import com.gardeningapp.shared.resources.message_harvest_deleted
 import com.gardeningapp.shared.resources.message_harvest_logged
 import com.gardeningapp.shared.resources.message_harvest_updated
+import com.gardeningapp.testTiming
 import com.gardeningapp.ui.components.Message
 import com.gardeningapp.ui.harvests.HarvestSheet
 import com.gardeningapp.ui.planting.PlantingOverlay
@@ -69,6 +70,7 @@ class YardHarvestTest : DatabaseTestBase() {
                 ReminderRepository(db),
                 clock,
                 AnimationSettings(preferences),
+                testTiming(db),
             )
         viewModels.put("yard", viewModel)
         viewModel.uiState.first { it.plantingById(id) != null }
@@ -172,6 +174,7 @@ class YardHarvestTest : DatabaseTestBase() {
             ReminderRepository(db),
             clock,
             AnimationSettings(unreadable),
+            testTiming(db),
         )
         viewModels.put("failing", failing)
         failing.uiState.first { it.plantingById(id) != null }

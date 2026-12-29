@@ -22,6 +22,7 @@ import com.gardeningapp.shared.resources.reminder_message_cleared
 import com.gardeningapp.shared.resources.reminder_message_harvest_deleted
 import com.gardeningapp.shared.resources.reminder_message_n_thinned
 import com.gardeningapp.shared.resources.reminder_message_plan_canceled
+import com.gardeningapp.testTiming
 import com.gardeningapp.ui.components.Message
 import com.gardeningapp.ui.harvests.HarvestSheet
 import com.gardeningapp.ui.planting.PlantingOverlay
@@ -65,7 +66,16 @@ class TodoViewModelTest : DatabaseTestBase() {
         val seeds = SeedRepository(db, repo.crops, clock)
         reminders = ReminderRepository(db)
         bedId = repo.addBed("Bed 2", rowCount = 8, columnCount = 4, placement = BedPlacement(0, 0))
-        viewModel = TodoViewModel(repo, seeds, reminders, clock, DayOfWeek.SUNDAY, AnimationSettings(preferences))
+        viewModel =
+            TodoViewModel(
+                repo,
+                seeds,
+                reminders,
+                clock,
+                DayOfWeek.SUNDAY,
+                AnimationSettings(preferences),
+                testTiming(db),
+            )
         viewModels.put("todo", viewModel)
         awaitState { it.isLoaded && it.bedById(bedId) != null }
     }

@@ -24,6 +24,7 @@ import com.gardeningapp.ui.planting.PlantingPreviewData
 import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.yard.SelectedPlantingTray
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -222,5 +223,66 @@ class ReminderScreenTest {
         fun left(text: String) = composeRule.onNodeWithText(text, useUnmergedTree = true).getBoundsInRoot().left
 
         assertEquals(left(name), left("Log harvest"))
+    }
+
+    @Test
+    fun `a suggested date says which zone it was for, even a round later`() {
+        val repeat = thin.copy(
+            type = ReminderType.Fertilize,
+            dueDate = today.plusDays(23),
+            startingDays = 21,
+            everyDays = 21,
+            source = ReminderSource.Suggested,
+        )
+        val form = EditReminderForm.editing(repeat, garlic.copy(suggestedZone = "7b"), today, lastTime = null)
+
+        assertEquals("7b", form.suggestedZone)
+        val later = form.withDue(garlic.plantedDate.plusDays(42))
+        assertTrue(later.isAt(21))
+        assertFalse(later.withDue(garlic.plantedDate.plusDays(43)).isAt(21))
+    }
+
+    @Test
+    @Config(qualifiers = "w375dp-h667dp", fontScale = 2f)
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun `at large text Suggest timing stays whole under a tray with no harvest date`() {
+        composeRule.setContent {
+            GardenTheme {
+                SelectedPlantingTray(
+                    planting = garlic,
+                    drawnArea = garlic.area,
+                    today = today,
+                    onDetailsClick = {},
+                    onClearClick = {},
+                    onCloseClick = {},
+                    modifier = Modifier.height(330.dp),
+                    onSuggestClick = {},
+                )
+            }
+        }
+
+        val button = composeRule.onNodeWithText("Suggest timing").assertIsDisplayed().getBoundsInRoot()
+        assertTrue(button.bottom - button.top >= 40.dp, "It shows ${button.bottom - button.top} of its height")
+    }
+
+    @Test
+    @Config(qualifiers = "w375dp-h667dp", fontScale = 2f)
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun `at large text every action on a reminder can be reached`() {
+        val repeat = thin.copy(type = ReminderType.Fertilize, everyDays = 21)
+        composeRule.setContent {
+            GardenTheme {
+                EditReminderSheet(
+                    form = EditReminderForm.editing(repeat, garlic, today, lastTime = null),
+                    subtitle = "Garlic · Bed 2",
+                    callbacks = ReminderCallbacks.None,
+                    message = {},
+                )
+            }
+        }
+
+        for (action in listOf("Mark done", "Skip this one", "Delete")) {
+            composeRule.onNodeWithText(action).performScrollTo().assertIsDisplayed()
+        }
     }
 }

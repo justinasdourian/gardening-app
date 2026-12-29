@@ -11,6 +11,7 @@ import com.gardeningapp.ui.harvests.HarvestSheet
 import com.gardeningapp.ui.planting.PlantingOverlay
 import com.gardeningapp.ui.reminders.ReminderBook
 import com.gardeningapp.ui.reminders.ReminderSheet
+import com.gardeningapp.ui.timing.TimingState
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.YearMonth
 import kotlinx.datetime.yearMonth
@@ -18,7 +19,7 @@ import kotlinx.datetime.yearMonth
 enum class TodoView { List, Calendar }
 
 /** A growing planting with no harvest date yet. */
-data class UndatedHarvest(val reminderId: Long, val name: String)
+data class UndatedHarvest(val reminderId: Long, val plantingId: Long, val name: String)
 
 data class TodoUiState(
     /** False until the first read of the database finishes, so a full To do never flashes as empty. */
@@ -49,6 +50,7 @@ data class TodoUiState(
     val harvestSheet: HarvestSheet = HarvestSheet.None,
     /** The animation after a harvest, or null. */
     val animation: HarvestAnimation? = null,
+    val timing: TimingState = TimingState(),
 ) {
     fun plantingById(id: Long): Planting? = plantings.firstOrNull { it.id == id }
 

@@ -2,6 +2,15 @@
 
 Crop timing suggestions. Newest first. Other areas: [decisions index](README.md).
 
+## 2026-12-29: Screens
+
+- **A request outlives its screen.** `TimingSuggestions` holds what is loading or failed, by planting, so leaving and coming back shows it. A failure is forgotten when the planting's details close. Rejected: state in each view model, which the map and To do would each keep.
+- **A second request while one is out does nothing**, so the Undo on screen is always the one that changes something.
+- **A daily limit or an unknown crop hides the button**, since asking again gets the same answer.
+- **The whole call has a 12 second limit**, including reading the answer. The engine's own request limit doesn't cover a stalled answer.
+- **Losing a packet's harvest date brings back the suggested one.** A suggestion leaves a packet date alone, so without this she would see no date and no button to ask for one.
+- **A date she set is left alone** when a plan is marked planted or her planted date moves. Only untouched suggested dates step out of To do.
+
 ## 2026-12-29: Phone data
 
 - **"Hers" is worked out, not stored.** A reminder is hers if she added it, finished a round, set a last day, or its date or repeat no longer follows from where it started. A repeat that only moved to a later round doesn't count. Rejected: marking it on each edit, which would miss edits made before the update. The cost: after changing her usual Fertilize repeat, older Fertilize reminders count as hers.

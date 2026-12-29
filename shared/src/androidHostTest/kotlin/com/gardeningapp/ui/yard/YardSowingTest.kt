@@ -15,6 +15,7 @@ import com.gardeningapp.data.SeedAmount
 import com.gardeningapp.data.SeedRepository
 import com.gardeningapp.data.Sowing
 import com.gardeningapp.data.plantFoot
+import com.gardeningapp.testTiming
 import com.gardeningapp.ui.planting.PlantingForm
 import com.gardeningapp.ui.planting.PlantingOverlay
 import com.gardeningapp.ui.planting.form
@@ -56,7 +57,8 @@ class YardSowingTest : DatabaseTestBase() {
         seeds = SeedRepository(db, repo.crops, clock)
         repo.markAddBedTipSeen()
         bedId = repo.addBed("Bed 2", rowCount = 8, columnCount = 4, placement = BedPlacement(0, 0))
-        viewModel = YardViewModel(repo, seeds, ReminderRepository(db), clock, AnimationSettings(preferences))
+        viewModel =
+            YardViewModel(repo, seeds, ReminderRepository(db), clock, AnimationSettings(preferences), testTiming(db))
         viewModels.put("yard", viewModel)
         viewModel.uiState.first { it.bedById(bedId) != null }
     }

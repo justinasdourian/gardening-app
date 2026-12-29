@@ -17,8 +17,10 @@ import kotlinx.io.IOException
 class HttpTimingClientTest {
     private val question = TimingQuestion("Tomato", "Sungold", Sowing.Planted, 7)
 
-    private suspend fun ask(handler: suspend MockRequestHandleScope.(HttpRequestData) -> HttpResponseData) =
-        HttpTimingClient(MockEngine(handler), "https://example.test").ask(question, "id-1")
+    private suspend fun ask(
+        timeoutMillis: Long = 12_000,
+        handler: suspend MockRequestHandleScope.(HttpRequestData) -> HttpResponseData,
+    ) = HttpTimingClient(MockEngine(handler), "https://example.test", timeoutMillis).ask(question, "id-1")
 
     private suspend fun askFor(status: HttpStatusCode, body: String) = ask { respond(body, status) }
 
@@ -70,7 +72,7 @@ class HttpTimingClientTest {
 
     @Test
     fun `a service that takes too long is unavailable`() = runTest {
-        val reply = ask {
+        val reply = ask(timeoutMillis = 100) {
             delay(60_000)
             respond("{}")
         }

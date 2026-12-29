@@ -282,7 +282,8 @@ class GardenRepository(
         if (existing.removedDate != null) return@transaction
         plantingReminders.onUpdated(existing, updated)
         val isNewDate = plantedDate != existing.plantedDate || existing.isPlanned != isPlanned
-        if (isNewDate && !isPlanned) plantingReminders.passOver(plantingId, today)
+        val isNewPacket = seedPacketId != existing.seedPacketId
+        if ((isNewDate || isNewPacket) && !isPlanned) plantingReminders.passOver(plantingId, today)
     }
 
     /**
