@@ -3,6 +3,7 @@ package com.gardeningapp.data
 import com.gardeningapp.data.entity.PlantingEntity
 import com.gardeningapp.data.entity.ReminderEntity
 import com.gardeningapp.data.timing.SuggestionRules
+import com.gardeningapp.data.timing.TimingSuggestion
 import com.gardeningapp.data.timing.toModel
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.daysUntil
@@ -51,10 +52,7 @@ internal class PlantingReminders(db: GardenDatabase) {
      * usual timing, and a type the suggestion removed comes back.
      */
     private suspend fun dropSuggestion(before: PlantingEntity, after: PlantingEntity) {
-        val zone = SuggestionRules.zoneNumber(requireNotNull(before.suggestedZone) { "No suggestion to drop" })
-        val crop = requireNotNull(crops.getById(before.cropId)) { "No crop with id ${before.cropId}" }
-        val key = SuggestionRules.key(crop.name, before.variety, before.sowing, zone)
-        val old = suggestions.find(key.crop, key.variety, key.sowing, key.zone)?.toModel()
+        val old = savedSuggestion(before)
         val usual = usualByType(reminders.getAllUsual())
         val rows = reminders.getForPlanting(after.id)
         for (reminder in rows.map { it.toModel() }) {
@@ -82,8 +80,11 @@ internal class PlantingReminders(db: GardenDatabase) {
     }
 
     /** Follows new days to maturity on [packetId], for every planting still in its bed. */
-    suspend fun onPacketChanged(packetId: Long) {
-        for (planting in plantings.getActiveFromPacket(packetId)) followPacket(planting)
+    suspend fun onPacketChanged(packetId: Long, today: LocalDate) {
+        for (planting in plantings.getActiveFromPacket(packetId)) {
+            followPacket(planting)
+            if (!planting.isPlanned) passOver(planting.id, today)
+        }
     }
 
     /** Moves the reminders counted from the planted date by [days]. */
@@ -118,7 +119,29 @@ internal class PlantingReminders(db: GardenDatabase) {
     private suspend fun followPacket(planting: PlantingEntity) {
         val row = reminders.getForPlanting(planting.id).firstOrNull { it.type == ReminderType.Harvest } ?: return
         val days = packetDays(planting.seedPacketId)
-        reminders.update(ReminderSchedule.withPacketDays(row.toModel(), planting.plantedDate, days).toEntity())
+        val followed = ReminderSchedule.withPacketDays(row.toModel(), planting.plantedDate, days)
+        reminders.update(orSuggested(followed, planting).toEntity())
+    }
+
+    /**
+     * A suggestion that left the packet's harvest date alone still has one to give once the packet's is gone.
+     * Without this she would see no date and have no way to ask for one.
+     */
+    private suspend fun orSuggested(harvest: Reminder, planting: PlantingEntity): Reminder {
+        if (harvest.dueDate != null || planting.suggestedZone == null) return harvest
+        val days = savedSuggestion(planting)?.daysToHarvest ?: return harvest
+        return harvest.copy(
+            dueDate = planting.plantedDate.plusDays(days),
+            startingDays = days,
+            source = ReminderSource.Suggested,
+        )
+    }
+
+    private suspend fun savedSuggestion(planting: PlantingEntity): TimingSuggestion? {
+        val zone = SuggestionRules.zoneNumber(requireNotNull(planting.suggestedZone) { "No suggestion" })
+        val crop = requireNotNull(crops.getById(planting.cropId)) { "No crop with id ${planting.cropId}" }
+        val key = SuggestionRules.key(crop.name, planting.variety, planting.sowing, zone)
+        return suggestions.find(key.crop, key.variety, key.sowing, key.zone)?.toModel()
     }
 
     private suspend fun packetDays(packetId: Long?): Int? = packetId?.let { packets.getById(it)?.daysToMaturityMin }

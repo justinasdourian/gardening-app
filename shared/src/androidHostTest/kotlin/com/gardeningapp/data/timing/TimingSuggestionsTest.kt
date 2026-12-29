@@ -282,6 +282,31 @@ class TimingSuggestionsTest : DatabaseTestBase() {
     }
 
     @Test
+    fun `taking away the packet's date leaves the suggested one, not none`() = runTest {
+        val seeds = SeedRepository(db, garden.crops) { today }
+        val info = GrowingInfo(daysToMaturity = DayRange(55, 60))
+        val draft = PacketDraft("Carrot", null, null, SeedAmount.Full, null, null, null, info)
+        val packet = seeds.addPacket(draft)
+        val id = garden.plant(
+            bedId,
+            BedArea.foot(0, 0),
+            "Carrot",
+            sowing = Sowing.Sown,
+            plantCount = null,
+            plantedDate = today,
+            seedPacketId = packet,
+            today = today,
+        )
+        timing.suggest(id, today)
+        assertEquals(today.plusDays(55), of(id).getValue(ReminderType.Harvest).dueDate)
+
+        seeds.updatePacket(packet, draft.copy(growing = GrowingInfo()))
+
+        assertEquals(today.plusDays(70), of(id).getValue(ReminderType.Harvest).dueDate)
+        assertEquals(ReminderSource.Suggested, of(id).getValue(ReminderType.Harvest).source)
+    }
+
+    @Test
     fun `notes and a new date keep the suggestion`() = runTest {
         val id = plant()
         timing.suggest(id, today)

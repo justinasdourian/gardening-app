@@ -74,7 +74,11 @@ private fun ZoneRow(zone: String, isSelected: Boolean, onClick: () -> Unit) {
     ) {
         RadioButton(selected = isSelected, onClick = null)
         Column {
-            Text(stringResource(Res.string.zone_name, zone), style = MaterialTheme.typography.titleMedium)
+            Text(
+                text = stringResource(Res.string.zone_name, zone),
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
             Text(zoneRange(zone), color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }

@@ -83,7 +83,7 @@ class SeedRepository(
                 .copy(amountPromptedOn = existing.amountPromptedOn),
         )
         val days = existing.daysToMaturityMin
-        if (days != draft.growing.daysToMaturity?.min) reminders.onPacketChanged(id)
+        if (days != draft.growing.daysToMaturity?.min) reminders.onPacketChanged(id, currentDate())
     }
 
     /** The packets other than [exceptPacketId], and the plantings, of [cropId] that use [variety]. */

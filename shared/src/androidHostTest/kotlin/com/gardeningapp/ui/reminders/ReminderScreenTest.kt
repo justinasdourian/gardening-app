@@ -264,4 +264,25 @@ class ReminderScreenTest {
         val button = composeRule.onNodeWithText("Suggest timing").assertIsDisplayed().getBoundsInRoot()
         assertTrue(button.bottom - button.top >= 40.dp, "It shows ${button.bottom - button.top} of its height")
     }
+
+    @Test
+    @Config(qualifiers = "w375dp-h667dp", fontScale = 2f)
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun `at large text every action on a reminder can be reached`() {
+        val repeat = thin.copy(type = ReminderType.Fertilize, everyDays = 21)
+        composeRule.setContent {
+            GardenTheme {
+                EditReminderSheet(
+                    form = EditReminderForm.editing(repeat, garlic, today, lastTime = null),
+                    subtitle = "Garlic · Bed 2",
+                    callbacks = ReminderCallbacks.None,
+                    message = {},
+                )
+            }
+        }
+
+        for (action in listOf("Mark done", "Skip this one", "Delete")) {
+            composeRule.onNodeWithText(action).performScrollTo().assertIsDisplayed()
+        }
+    }
 }

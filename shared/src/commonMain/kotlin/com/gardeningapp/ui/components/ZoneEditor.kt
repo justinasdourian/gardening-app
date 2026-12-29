@@ -54,7 +54,9 @@ class ZoneEditor(private val zones: ZoneSettings, private val scope: CoroutineSc
         val zone = requireNotNull(form.zone) { "Save is off without a zone" }
         close()
         scope.launch {
-            if (form.zipCode.length == ZIP_LENGTH) zones.setZip(form.zipCode, zone) else zones.setZone(zone)
+            // A zone picked for a ZIP code the table doesn't have is saved without it.
+            val isKnown = form.zipCode.length == ZIP_LENGTH && ZoneTable.zoneFor(form.zipCode) != null
+            if (isKnown) zones.setZip(form.zipCode, zone) else zones.setZone(zone)
             onSaved()
         }
     }

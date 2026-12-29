@@ -8,6 +8,7 @@ Crop timing suggestions. Newest first. Other areas: [decisions index](README.md)
 - **A second request while one is out does nothing**, so the Undo on screen is always the one that changes something.
 - **A daily limit or an unknown crop hides the button**, since asking again gets the same answer.
 - **The whole call has a 12 second limit**, including reading the answer. The engine's own request limit doesn't cover a stalled answer.
+- **Losing a packet's harvest date brings back the suggested one.** A suggestion leaves a packet date alone, so without this she would see no date and no button to ask for one.
 - **A date she set is left alone** when a plan is marked planted or her planted date moves. Only untouched suggested dates step out of To do.
 
 ## 2026-12-29: Phone data

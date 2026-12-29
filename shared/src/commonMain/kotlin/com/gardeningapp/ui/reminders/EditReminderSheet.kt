@@ -54,10 +54,10 @@ import com.gardeningapp.shared.resources.suggestion_use
 import com.gardeningapp.ui.components.DateChip
 import com.gardeningapp.ui.components.DaysStepper
 import com.gardeningapp.ui.components.LabeledTextField
-import com.gardeningapp.ui.components.MainOutlinedButton
 import com.gardeningapp.ui.components.MonthCalendar
 import com.gardeningapp.ui.components.ReminderSheetFrame
 import com.gardeningapp.ui.components.SwitchRow
+import com.gardeningapp.ui.components.outdentTextButton
 import com.gardeningapp.ui.theme.Spacing
 import kotlinx.datetime.daysUntil
 import org.jetbrains.compose.resources.stringResource
@@ -257,9 +257,10 @@ private fun More(form: EditReminderForm, callbacks: ReminderCallbacks, onInterva
             onClick = { callbacks.onLastDoneClick(reminder.id) },
         )
     }
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.Small)) {
+    // All text buttons, so none reads as already selected, and the first one's label lines up with the sheet.
+    FlowRow(Modifier.outdentTextButton(), horizontalArrangement = Arrangement.spacedBy(Spacing.Small)) {
         if (form.canFinish) {
-            MainOutlinedButton(onClick = { callbacks.onFinish(reminder.id) }) {
+            TextButton(onClick = { callbacks.onFinish(reminder.id) }) {
                 Text(stringResource(finishLabel(form)))
             }
         }

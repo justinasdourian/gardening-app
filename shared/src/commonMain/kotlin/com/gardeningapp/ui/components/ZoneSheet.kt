@@ -21,6 +21,7 @@ import com.gardeningapp.shared.resources.zone_pick
 import com.gardeningapp.shared.resources.zone_zip
 import com.gardeningapp.shared.resources.zone_zip_hint
 import com.gardeningapp.shared.resources.zone_zip_unknown
+import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.theme.Spacing
 import org.jetbrains.compose.resources.stringResource
 
@@ -79,18 +80,19 @@ private fun FoundZone(zone: String, onChange: () -> Unit) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.surfaceContainer,
+        color = GardenTheme.colors.growingTag,
     ) {
         Column(Modifier.padding(start = Spacing.Large, end = Spacing.Large, top = Spacing.Medium)) {
             Text(
                 text = stringResource(Res.string.zone_name, zone),
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface,
             )
             Text(
                 text = stringResource(Res.string.zone_low, zoneRange(zone)),
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = GardenTheme.colors.onGrowingTag,
             )
             TextButton(onClick = onChange, modifier = Modifier.outdentTextButton()) {
                 Text(stringResource(Res.string.zone_change))

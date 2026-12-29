@@ -125,4 +125,18 @@ class YardTimingTest : DatabaseTestBase() {
         viewModel.timing.forgetFailure(id)
         awaitState { id !in it.timing.requests }
     }
+
+    @Test
+    fun `a ZIP code the table doesn't have is not saved with the zone picked for it`() = runTest {
+        viewModel.timing.zones.open()
+        awaitState { it.timing.zoneForm != null }
+        viewModel.timing.zones.changeZip("00000")
+        awaitState { it.timing.zoneForm?.isZipUnknown == true }
+
+        viewModel.timing.zones.pick("7b")
+        viewModel.timing.zones.save()
+
+        zones.zone.first { it == "7b" }
+        assertNull(zones.zipCode.first())
+    }
 }
