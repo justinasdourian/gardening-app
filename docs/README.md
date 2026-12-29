@@ -8,6 +8,7 @@ Load only what the task needs. Sizes are approximate, so you can judge the cost 
 | --- | --- | --- |
 | [personas/](personas/README.md) | Who we build for, and which persona is primary (1 KB) | Start here for product, design, spec or copy work |
 | [personas/home-gardener.md](personas/home-gardener.md) | The primary persona: an amateur home gardener (3 KB) | After the personas index |
+| [build-the-right-thing.md](build-the-right-thing.md) | How we decide scope and order: what counts as a reason, and when to say no (3 KB) | Before a PRD, design, spec, backlog or roadmap |
 | [voice.md](voice.md) | How the app's copy sounds: principles, words, mechanics, brand promise (5 KB) | Writing or reviewing any user-facing text |
 | [code-style.md](code-style.md) | Glossary, naming, structure, CI checks (7 KB) | Always loaded through `CLAUDE.md` |
 | [design-system.md](design-system.md) | Heirloom colors, type, icons, components, brand rules (9 KB) | Any UI or brand work |
@@ -31,7 +32,7 @@ One file per area, newest first. Log a decision in the file for the area it chan
 | [decisions/yard-map.md](decisions/yard-map.md) | Map rendering, gestures, editing and removing beds (8 KB) |
 | [decisions/screens.md](decisions/screens.md) | App shell, bed grid, forms, notes, History (8 KB) |
 | [decisions/theme.md](decisions/theme.md) | How the theme and brand are built (6 KB) |
-| [decisions/process.md](decisions/process.md) | Build PR size, phone checks, review gates, the copywriter role, design session cost, checks before review (7 KB) |
+| [decisions/process.md](decisions/process.md) | Build PR size, phone checks, review gates, the copywriter role, design session cost, checks before review, scope without a calendar (8 KB) |
 | [decisions/website.md](decisions/website.md) | The website: build, hosting, copy file, domain setting, local server, analytics and consent (5 KB) |
 | [decisions/project.md](decisions/project.md) | Stack, conventions, CI, signing, releases, roles, docs layout (6 KB) |
 | [decisions/design.md](decisions/design.md) | Approved design calls since planting areas (6 KB) |
