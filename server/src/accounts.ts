@@ -2,6 +2,10 @@ import { signInWithinLimit } from "./auth.ts";
 import { today } from "./days.ts";
 import type { Env } from "./env.ts";
 import { badRequest, failure, parseObject, phoneId } from "./http.ts";
+import { ownershipStatements } from "./households.ts";
+import { otherMembers } from "./members.ts";
+import { findMember, guard } from "./membership.ts";
+import { CAN_READ } from "./roles.ts";
 
 const RECENT_SIGN_IN_SECONDS = 5 * 60;
 const MAX_MODEL_CHARS = 60;
@@ -50,18 +54,24 @@ export async function getAccount(request: Request, env: Env): Promise<Response> 
   const active = await activePhone(env.DB, accountId);
   const { results } = await env.DB.prepare(
     `SELECT c.id, c.kind, c.format_version AS formatVersion, c.last_change AS lastChange,
-            c.last_saved_at AS lastSavedAt,
+            c.last_saved_at AS lastSavedAt, m.role, c.household_id AS householdId, c.shared_by AS sharedBy,
+            c.copy_of AS copyOf,
             (SELECT COUNT(*) FROM records AS r WHERE r.collection_id = c.id AND r.contents IS NOT NULL) AS records
      FROM collections AS c JOIN memberships AS m ON m.collection_id = c.id
-     WHERE m.account_id = ? AND c.is_ready = 1
+     WHERE m.account_id = ? AND c.is_ready = 1 AND m.role IN ${CAN_READ}
      ORDER BY c.created_day, c.id`,
   )
     .bind(accountId)
-    .all();
+    .all<{ role: string; householdId: string | null; sharedBy: string | null; copyOf: string | null }>();
   return Response.json({
     accountId,
     activePhone: active ? { model: active.model, isThisPhone: active.phone_id === phoneId(request) } : null,
-    collections: results,
+    // A garden that's only hers says nothing about households.
+    collections: results.map(({ role, householdId, sharedBy, copyOf, ...collection }) => ({
+      ...collection,
+      ...(householdId && { role, householdId, sharedBy }),
+      ...(copyOf && { role, copyOf }),
+    })),
   });
 }
 
@@ -110,7 +120,10 @@ export async function activateAccount(request: Request, env: Env): Promise<Respo
   return Response.json({ accountId: account?.results[0]?.id, isNew: created?.meta.changes === 1 });
 }
 
-/** DELETE /v1/account. The website sends no phone ID. A phone must be the active one. */
+/**
+ * DELETE /v1/account. The website sends no phone ID. A phone must be the active one. A household's owner may name
+ * the next one as `{"nextOwner": memberId}`.
+ */
 export async function deleteAccount(request: Request, env: Env): Promise<Response> {
   const who = await signInWithinLimit(request, env);
   if (who instanceof Response) return who;
@@ -121,19 +134,55 @@ export async function deleteAccount(request: Request, env: Env): Promise<Respons
   const phone = phoneId(request);
   const active = await activePhone(env.DB, accountId);
   if (phone && active && active.phone_id !== phone) return notActive(active.model);
-  await eraseAccount(env.DB, accountId);
+  const text = await request.text();
+  const body = text.length > MAX_BODY_CHARS ? null : text ? parseObject(text) : {};
+  const nextOwner = body?.nextOwner;
+  if (!body || (nextOwner !== undefined && typeof nextOwner !== "string")) return badRequest();
+  try {
+    await eraseAccount(env.DB, accountId, nextOwner);
+  } catch {
+    // The household changed while we were deleting. Once more, with it as it is now.
+    await eraseAccount(env.DB, accountId, nextOwner);
+  }
   return new Response(null, { status: 204 });
 }
 
-/** Removes everything held about an account. Its usage stays in the totals that have no ID. */
-async function eraseAccount(db: D1Database, accountId: string): Promise<void> {
-  const hers = "(SELECT collection_id FROM memberships WHERE account_id = ?1)";
+/**
+ * Removes everything held about an account. What it shares with others stays, without its name: only collections
+ * nobody else holds are erased, so a household's goes with its last member. Its usage stays in the totals that have
+ * no ID.
+ */
+async function eraseAccount(db: D1Database, accountId: string, nextOwner?: string): Promise<void> {
+  const hersAlone = `(SELECT collection_id FROM memberships WHERE account_id = ?1
+    AND collection_id NOT IN (SELECT collection_id FROM memberships WHERE account_id <> ?1))`;
   const herUsage = "person_id = ?1 OR person_id IN (SELECT phone_id FROM devices WHERE account_id = ?1)";
+  const herHouseholds = "(SELECT household_id FROM household_members WHERE account_id = ?1)";
+  const empty = `(SELECT id FROM households WHERE id IN ${herHouseholds} AND id NOT IN
+    (SELECT household_id FROM household_members
+     WHERE left_day IS NULL AND account_id IS NOT NULL AND account_id <> ?1))`;
   const statements = [
-    `DELETE FROM records WHERE collection_id IN ${hers}`,
-    `DELETE FROM record_history WHERE collection_id IN ${hers}`,
-    `DELETE FROM collections WHERE id IN ${hers}`,
+    `DELETE FROM records WHERE collection_id IN ${hersAlone}`,
+    `DELETE FROM record_history WHERE collection_id IN ${hersAlone}`,
+    `DELETE FROM collections WHERE id IN ${hersAlone}`,
     "DELETE FROM memberships WHERE account_id = ?1",
+    // A link she made mustn't bring her back under a new account.
+    `UPDATE household_invitations SET canceled_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+     WHERE used_at IS NULL AND canceled_at IS NULL
+       AND created_by IN (SELECT id FROM household_members WHERE account_id = ?1)`,
+    `DELETE FROM household_invitations WHERE household_id IN ${empty}`,
+    // These two read her member rows, so they run before her name comes off them.
+    `UPDATE households SET ended_day = COALESCE(ended_day, date('now')) WHERE id IN ${empty}`,
+    `DELETE FROM household_members WHERE household_id IN
+       (SELECT id FROM households WHERE id IN ${herHouseholds} AND ended_day IS NOT NULL
+          AND id NOT IN (SELECT household_id FROM household_members
+                         WHERE left_day IS NULL AND account_id IS NOT NULL AND account_id <> ?1))
+       AND (account_id IS NULL OR account_id <> ?1)`,
+    `DELETE FROM households WHERE id IN ${empty}`,
+    `DELETE FROM household_members WHERE account_id = ?1
+       AND household_id NOT IN (SELECT id FROM households)`,
+    `UPDATE household_members
+     SET account_id = NULL, name = NULL, name_key = NULL, role = 'editor', left_day = COALESCE(left_day, date('now'))
+     WHERE account_id = ?1`,
     `INSERT INTO usage
        (person_id, day, person_kind, suggestions, new_answers, limit_stops,
         input_tokens, output_tokens, cost_nano_usd)
@@ -152,7 +201,34 @@ async function eraseAccount(db: D1Database, accountId: string): Promise<void> {
     "DELETE FROM devices WHERE account_id = ?1",
     "DELETE FROM accounts WHERE id = ?1",
   ];
-  await db.batch(statements.map((sql) => db.prepare(sql).bind(accountId)));
+  await db.batch([
+    ...(await handOver(db, accountId, nextOwner)),
+    // The hand-over was read before this transaction. If someone has joined since, or she has been made owner,
+    // the delete fails and runs again.
+    guard(db, `NOT EXISTS (${LEFT_WITHOUT_OWNER})`, accountId),
+    ...statements.map((sql) => db.prepare(sql).bind(accountId)),
+  ]);
+}
+
+/** Other members of her household, when none of them is its owner. */
+const LEFT_WITHOUT_OWNER = `SELECT 1 FROM household_members AS other
+  WHERE other.left_day IS NULL AND other.account_id <> ?1
+    AND other.household_id IN (SELECT household_id FROM household_members WHERE account_id = ?1 AND left_day IS NULL)
+    AND NOT EXISTS (SELECT 1 FROM household_members AS owner
+      WHERE owner.household_id = other.household_id AND owner.left_day IS NULL AND owner.role = 'owner'
+        AND owner.account_id <> ?1)`;
+
+/** The next owner of a household she owns: the one she named, or whoever has been in it longest. */
+async function handOver(db: D1Database, accountId: string, nextOwner?: string): Promise<D1PreparedStatement[]> {
+  const member = await findMember(db, accountId);
+  if (member?.role !== "owner") return [];
+  const others = await otherMembers(db, member.householdId, member.id);
+  const next = nextOwner !== undefined && others.includes(nextOwner) ? nextOwner : others[0];
+  if (!next) return [];
+  return [
+    guard(db, "EXISTS (SELECT 1 FROM household_members WHERE id = ?1 AND left_day IS NULL)", next),
+    ...ownershipStatements(db, member.householdId, next),
+  ];
 }
 
 function cleanModel(value: unknown): string | null {

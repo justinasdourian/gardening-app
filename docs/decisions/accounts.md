@@ -1,6 +1,24 @@
 # Account and garden decisions
 
-Accounts, online saving and several gardens. Newest first. The server's own decisions are in [server.md](server.md). Other areas: [decisions index](README.md).
+Accounts, online saving, several gardens and shared gardens. Newest first. The server's own decisions are in [server.md](server.md). Other areas: [decisions index](README.md).
+
+## 2026-12-29: Shared gardens
+
+Approved by Justin in the [PRD](../in-progress/shared-gardens/prd.md), [design](../in-progress/shared-gardens/design/) and [tech spec](../in-progress/shared-gardens/tech-spec.md). Not built yet. The PRD's table has every product decision with its tradeoff.
+
+- **People join a household, then its owner and members pick which gardens to share** (Justin). It has one owner, up to 10 people and one seed list. Rejected: inviting someone to a single garden, which needs separate seed lists.
+- **Shared gardens can't be changed offline, with no exceptions** (Justin). The server accepts a change before any phone shows it. Rejected: merging offline edits, because two people could plant the same ground.
+- **When sharing ends, the owner keeps the garden and everyone else gets a copy as of that moment** (Justin). Rejected: an archive.
+- **Clear reminders and notification switches are personal** (Justin). Marking a reminder done is for everyone.
+- **People change their name in Settings** (Justin). Rejected: the Household page.
+- **No age question.** The privacy policy says the app is for people 13 and older (Justin).
+- **Settings is a list of rows that open their own page,** including Timing suggestions and Animations (Justin). This changes the crop timing design.
+- **Every change goes through the one database step, tried and undone before it is sent.** Rejected: a check in each function that changes data, because one would get missed.
+- **The server refuses a phone that is behind on anything in the garden,** not only the records it sends.
+- **Phones ask for news every 20 seconds.** Rejected: a live connection, which is one more thing to run for a goal of one minute.
+- **One frozen copy on the server serves everyone who loses access.** Rejected: a copy each, which writes far more rows.
+- **Invitation codes are signed, not stored,** so a leak of our database reveals no working links.
+- **A seed packet with a variety never matches one without.** A wrong match can delete a packet. A missed one only leaves two.
 
 ## 2026-12-28: Several gardens
 

@@ -2,6 +2,16 @@
 
 The app's online service, `heirloom-api`, shared by crop timing suggestions and accounts. Newest first. Other areas: [decisions index](README.md).
 
+## 2026-12-29: Shared gardens server build
+
+- **A frozen copy keeps its record IDs, and each phone gives them new ones** when it saves the copy as its own. Records point at each other by ID, which the server doesn't read. Rejected: rewriting them on the server.
+- **A membership can be `released`:** a joiner's own seed list, or a copy the phone has saved. Nothing shows it to her, and it's erased with her account. Rejected: deleting it, which would break the soft delete.
+- **`DELETE /v1/collections/{id}` releases a copy,** so a phone isn't offered it again. The approved spec had no request for this.
+- **Deleting an account erases only what nobody else holds,** so a household's data goes with its last member.
+- **A save that changes anything shared lists the whole household.** One left out counts as unseen, which catches a garden shared since the phone last looked.
+- **A save that changes nothing isn't refused as behind,** so a retry after a dropped connection succeeds.
+- **The statements that write are a fixed number,** because a Worker may only run 50 queries a request.
+
 ## 2026-12-29: Deleted items stay recoverable
 
 Justin's call. When someone with an account deletes something, the server keeps what it last held until she deletes her account, so we could bring it back by hand. Before, it was gone after 30 days.

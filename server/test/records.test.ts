@@ -171,7 +171,7 @@ describe("saving", () => {
 
   it("refuses an app older than what's saved", async () => {
     await gardenWithOneBed();
-    const newer = { collections: [{ id: GARDEN, formatVersion: 2, records: [] }] };
+    const newer = { collections: [{ id: GARDEN, formatVersion: 2, records: [record("bed-3", {})] }] };
     await call("POST", "/v1/changes", { body: newer });
 
     const response = await save([record("bed-2", { name: "B" })]);
@@ -207,7 +207,7 @@ describe("saving", () => {
     await testEnv()
       .DB.prepare(
         `WITH RECURSIVE n(i) AS (SELECT 2 UNION ALL SELECT i + 1 FROM n WHERE i < 20000)
-         INSERT INTO records SELECT ?, 'row-' || i, 'bed', '{}', i FROM n`,
+         INSERT INTO records (collection_id, record_id, kind, contents, change_number) SELECT ?, 'row-' || i, 'bed', '{}', i FROM n`,
       )
       .bind(GARDEN)
       .run();

@@ -3,6 +3,7 @@ import { signInWithinLimit } from "./auth.ts";
 import { today } from "./days.ts";
 import type { Env } from "./env.ts";
 import { badRequest, failure, notFound, parseObject, UUID } from "./http.ts";
+import { CAN_CHANGE, CAN_READ } from "./roles.ts";
 
 const KINDS = new Set(["garden", "seeds", "settings"]);
 const MAX_BODY_CHARS = 1_000;
@@ -23,7 +24,7 @@ export async function createCollection(request: Request, env: Env): Promise<Resp
 
   const existing = await DB.prepare(
     `SELECT c.kind, m.account_id FROM collections AS c LEFT JOIN memberships AS m
-       ON m.collection_id = c.id AND m.account_id = ?
+       ON m.collection_id = c.id AND m.account_id = ? AND m.role IN ${CAN_CHANGE}
      WHERE c.id = ?`,
   )
     .bind(writer.accountId, collectionId)
@@ -36,7 +37,7 @@ export async function createCollection(request: Request, env: Env): Promise<Resp
   if (kind !== "garden") {
     const other = await DB.prepare(
       `SELECT c.id FROM collections AS c JOIN memberships AS m ON m.collection_id = c.id
-       WHERE m.account_id = ? AND c.kind = ? AND c.is_ready = 1`,
+       WHERE m.account_id = ? AND c.kind = ? AND c.is_ready = 1 AND m.role IN ${CAN_CHANGE}`,
     )
       .bind(writer.accountId, kind)
       .first<string>("id");
@@ -70,7 +71,7 @@ export async function getRecords(request: Request, env: Env, id: string): Promis
   const collection = await env.DB.prepare(
     `SELECT c.id, c.kind, c.format_version AS formatVersion, c.last_change AS lastChange
      FROM collections AS c JOIN memberships AS m ON m.collection_id = c.id
-     WHERE c.id = ? AND m.account_id = ? AND c.is_ready = 1`,
+     WHERE c.id = ? AND m.account_id = ? AND c.is_ready = 1 AND m.role IN ${CAN_READ}`,
   )
     .bind(id.toLowerCase(), accountId)
     .first<{ id: string; lastChange: number }>();
@@ -78,9 +79,13 @@ export async function getRecords(request: Request, env: Env, id: string): Promis
 
   // A page stops at 500 records or about 1 MB, and always holds at least one.
   const page = await env.DB.prepare(
-    `SELECT json_group_array(json_object(
-              'id', record_id, 'kind', kind, 'change', change_number, 'contents', json(contents))
-              ORDER BY change_number) AS records,
+    `SELECT json_group_array(CASE
+              WHEN changed_by IS NULL THEN json_object(
+                'id', record_id, 'kind', kind, 'change', change_number, 'contents', json(contents))
+              ELSE json_object(
+                'id', record_id, 'kind', kind, 'change', change_number, 'contents', json(contents),
+                'changedBy', changed_by)
+              END ORDER BY change_number) AS records,
             MAX(change_number) AS last
      FROM (
        SELECT *, SUM(length(CAST(COALESCE(contents, '') AS BLOB)))
@@ -98,6 +103,23 @@ export async function getRecords(request: Request, env: Env, id: string): Promis
     `{"collection":${JSON.stringify(collection)},"records":${page?.records ?? "[]"},"next":${next}}`,
     { headers: { "Content-Type": "application/json" } },
   );
+}
+
+/**
+ * DELETE /v1/collections/{id}: her phone has saved a frozen copy as her own, so she's done with it. It stays until
+ * she deletes her account.
+ */
+export async function releaseCopy(request: Request, env: Env, id: string): Promise<Response> {
+  const writer = await activeWriter(request, env);
+  if (writer instanceof Response) return writer;
+  const { meta } = await env.DB.prepare(
+    `UPDATE memberships SET role = 'released' WHERE account_id = ? AND collection_id = ?
+       AND role IN ('copy', 'released')
+       AND collection_id IN (SELECT id FROM collections WHERE copy_of IS NOT NULL)`,
+  )
+    .bind(writer.accountId, id.toLowerCase())
+    .run();
+  return meta.changes ? new Response(null, { status: 204 }) : notFound();
 }
 
 export function isFormatVersion(value: unknown): value is number {

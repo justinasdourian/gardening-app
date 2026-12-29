@@ -1,0 +1,34 @@
+# Turns the approved account build into the shared gardens build. Fails loudly if the source moved.
+def rep(s, a, b, n=1):
+    assert s.count(a) >= 1, a[:80]; return s.replace(a, b) if n == 0 else s.replace(a, b, n)
+def template(t, share):
+    t = rep(t, '<div style="{{b.soil}}"></div>', '<button aria-hidden="true" tabindex="-1" onClick="{{b.soilGo}}" style="{{b.soil}}"></button>')
+    t = rep(t, 'as="q" hint-placeholder-count="10"><div style="{{q.box}}">', 'as="q" hint-placeholder-count="10"><button aria-label="{{q.label}}" onClick="{{q.go}}" style="{{q.box}}">')
+    t = rep(t, '</use></svg></span></sc-if></div></sc-for>\n<sc-if value="{{redHead}}"', '</use></svg></span></sc-if></button></sc-for>\n<sc-if value="{{redHead}}"')
+    t = rep(t, '<div style="font-size: var(--f13)">{{summary}}</div>', '<div style="font-size: var(--f13); display: flex; align-items: center; gap: 6px"><sc-if value="{{headShared}}" hint-placeholder-val="{{false}}"><span role="img" aria-label="@hh_icon@" style="display: flex">[[pplw]]</span></sc-if><span>{{summary}}</span></div>')
+    i = t.index('<sc-for list="{{g.rows}}" as="r" hint-placeholder-count="3"><div style="{{rowBox}}">'); j = t.index('</sc-for>', i); row = t[i:j]
+    new = rep(row, '<div style="{{rowBox}}">', '<button onClick="{{r.go}}" aria-expanded="{{r.open}}" style="{{r.box}}">'); assert new.endswith('</div>')
+    new = new[:-6] + '</button><sc-if value="{{r.open}}" hint-placeholder-val="{{false}}"><div style="{{r.actsBox}}"><sc-if value="{{r.busy}}" hint-placeholder-val="{{false}}"><div role="status" style="{{r.actS}}">[[spin]]@saving@</div></sc-if><sc-if value="{{r.idle}}" hint-placeholder-val="{{true}}"><button onClick="{{r.done}}" disabled="{{r.lock}}" style="{{r.actS}}">[[tick]]{{r.act}}</button></sc-if><button disabled="{{r.lock}}" style="{{r.actS}}">[[pen]]Edit</button><button disabled="{{r.lock}}" style="{{r.actS}}">[[ex]]Delete</button></div></sc-if>'
+    t = t[:i] + new + t[j:]
+    banner = '<sc-if value="{{pageNote}}" hint-placeholder-val="{{false}}"><div role="status" style="margin: 12px 0 0; background: #FFF0CC; color: #4A3000; border-radius: 14px; padding: 10px 12px; display: flex; align-items: center; gap: 10px; font-size: var(--f15); line-height: 1.3">[[alert]]<span>{{pageNote}}</span></div></sc-if>'
+    t = rep(t, 'Calendar</span></div><div style="padding: 0 20px 24px">', 'Calendar</span></div><div style="padding: 0 20px 24px">' + banner)
+    t = rep(t, '>Seeds</div><div c="find">', '>Seeds</div><sc-if value="{{seedsShared}}" hint-placeholder-val="{{false}}"><div c="det" style="display: flex; align-items: center; gap: 6px">[[ppl]]<span>@seeds_shared@</span></div></sc-if>' + banner + '<div c="find">')
+    t = rep(t, '<div c="srow"><span style="flex: 1; min-width: 0"><span c="m17" style="display: block">Reminders</span><span c="det">Notifications on</span></span>[[chev]]</div>', '<button onClick="{{hhGo}}" c="srow"><span style="flex: 1; min-width: 0"><span c="m17" style="display: block">@hh@</span><span c="det">{{hhRow}}</span></span>[[chev]]</button><button onClick="{{remGo}}" c="srow"><span style="flex: 1; min-width: 0"><span c="m17" style="display: block">Reminders</span><span c="det">Notifications on</span></span>[[chev]]</button>')
+    a = t.index('<div role="heading" aria-level="2" c="shead">Timing suggestions</div>'); z = t.index('<div c="srow" style="margin-top: 16px"><span><span c="m17" style="display: block">About Heirloom'); link = lambda go, k, d: f'<button onClick="{{{{{go}}}}}" c="srow"><span style="flex: 1; min-width: 0"><span c="m17" style="display: block">@{k}@</span><span c="det">{{{{{d}}}}}</span></span>[[chev]]</button>\n'
+    t = t[:a] + link('tmGo', 'tm', 'tmLine') + link('anGo', 'an', 'anLine') + t[z:].replace('<div c="srow" style="margin-top: 16px">', '<div c="srow">', 1)
+    t = rep(t, '<div style="display: flex; flex-wrap: wrap; justify-content: flex-end; margin: 14px -10px 0 0"><sc-if value="{{d.hasNo}}"', '<sc-if value="{{d.box}}" hint-placeholder-val="{{false}}"><button role="checkbox" aria-checked="{{d.boxOn}}" onClick="{{d.boxGo}}" style="width: 100%; min-height: 48px; margin-top: 10px; border: 0; background: none; padding: 0; display: flex; align-items: center; gap: 12px; text-align: left; color: #2A1A22"><span style="{{d.box}}"><sc-if value="{{d.boxOn}}" hint-placeholder-val="{{false}}">[[tickw]]</sc-if></span><span c="t16">@rm_hist@</span></button></sc-if><div style="display: flex; flex-wrap: wrap; justify-content: flex-end; margin: 14px -10px 0 0"><sc-if value="{{d.hasNo}}"')
+    k = t.index('<sc-if value="{{isDlg}}"'); return t[:k] + share + '\n' + t[k:]
+def engine(e, share):
+    e = rep(e, 'return b.run ?', "for (const k of Object.keys(b)) if (!(k in s) && k !== 'msg' && k !== 'run') s[k] = k === 'h' ? clone(b[k]) : b[k]; if (typeof b.msg === 'string') s.toast = { t: b.msg }; return b.run ?")
+    e = rep(e, "START[p.start || 'first']", "START[p.start || 'sset']")
+    e = rep(e, "top = editing ? (big ? 190 : 92) : (big ? 150 : 100)", "warn = s.h && G.h && !editing && (s.off || ['other', 'again', 'out'].includes(s.acct)), top = editing ? (big ? 190 : 92) : (big ? (warn ? 285 : 150) : warn ? 158 : 100)")
+    e = rep(e, "(big ? 200 : 90)), ft", "(big ? 200 : 90) - (s.ng ? (big ? 110 : 20) : 0)), ft")
+    e = rep(e, 'ft = Math.min(33, (390 - 48) / W, room / T)', 'ft = Math.max(big ? 24 : 0, Math.min(33, (390 - 48) / W, room / T))')
+    e = rep(e, "boxSizing: 'border-box', padding: '3px 4px'", "boxSizing: 'border-box', margin: 0, textAlign: 'left', color: '#2A1A22', alignItems: 'stretch', padding: '3px 4px'")
+    e = rep(e, "height: b.h * ft + 'px', background: '#E7D7BF' }", "height: b.h * ft + 'px', background: '#E7D7BF', border: 0, padding: 0 }")
+    e = rep(e, "ic: ic(p.ic, 40), icon: !big }; };", "ic: ic(p.ic, 40), icon: !big, k: p.k, hh: !!p.g.h, rid: p.g.id + p.k + p.on, idle: s.tbusy !== p.g.id + p.k + p.on, box: { ...v.rowBox, width: '100%', border: 0, borderBottom: s.topen === p.g.id + p.k + p.on ? 0 : '1px solid #F4EAE6', background: 'none', textAlign: 'left', color: '#2A1A22' } }; };")
+    e = rep(e, 'v.todoGap = {', 'v.todoGapX = 0; v.todoGap = {')
+    a = e.index('    v.todo = [['); b = e.index('    v.todoGapX'); c = e.index('    v.rowBox = '); d = e.index('\n', c); box = e[c:d + 1]; e = e[:c] + e[d + 1:]; e = e[:a] + box + e[a:]
+    e = rep(e, "if (s.why === 'del') return i", "if (s.why === 'house') return timed({ sheet: null, wait: 1 }, () => this.setState({ wait: null, why: null, acct: 'saved', scr: s.next })); if (s.why === 'del') return i")
+    e = rep(e, "if (v.isSettings) v.toastBox.bottom = '24px'; ", "if (v.isSettings) v.toastBox.bottom = '24px'; house(this, s, v, { set, big, ic, gRow, tabH, top, ft, ox, oy, timed, G, many });")
+    return e.replace('class Component extends DCLogic {', share + '\nclass Component extends DCLogic {', 1)

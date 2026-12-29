@@ -139,9 +139,9 @@ describe("accounts on the page", () => {
     const { DB } = env();
     await DB.batch([
       DB.prepare("INSERT INTO accounts VALUES ('account-1', ?, '2026-06-01')").bind(HOSTILE),
-      DB.prepare("INSERT INTO collections VALUES ('g', 'garden', 1, 2, 1, '2026-06-01', NULL)"),
+      DB.prepare("INSERT INTO collections (id, kind, format_version, last_change, is_ready, created_day, last_saved_at) VALUES ('g', 'garden', 1, 2, 1, '2026-06-01', NULL)"),
       DB.prepare("INSERT INTO memberships VALUES ('account-1', 'g', 'owner')"),
-      DB.prepare("INSERT INTO records VALUES ('g', 'a', 'bed', '{}', 1), ('g', 'b', 'bed', NULL, 2)"),
+      DB.prepare("INSERT INTO records (collection_id, record_id, kind, contents, change_number) VALUES ('g', 'a', 'bed', '{}', 1), ('g', 'b', 'bed', NULL, 2)"),
     ]);
     await seeDevice(DB, PHONE, "2026-06-09");
     await DB.prepare("UPDATE devices SET account_id = 'account-1'").run();

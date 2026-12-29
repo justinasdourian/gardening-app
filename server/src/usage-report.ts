@@ -30,7 +30,7 @@ export async function monthUsage(db: D1Database, month: string): Promise<PersonU
        SELECT COALESCE(a.firebase_id, p.person_id) AS shown_id, p.person_kind, p.suggestions, p.cost,
          (SELECT COALESCE(SUM(cost_nano_usd), 0) FROM usage WHERE person_id = p.person_id) AS cost_to_date,
          (SELECT COUNT(*) FROM memberships AS m
-            JOIN collections AS c ON c.id = m.collection_id AND c.is_ready = 1
+            JOIN collections AS c ON c.id = m.collection_id AND c.is_ready = 1 AND m.role IN ('owner', 'editor')
             JOIN records AS r ON r.collection_id = c.id AND r.contents IS NOT NULL
           WHERE m.account_id = p.person_id) AS saved_records,
          (SELECT MAX(day) FROM (
