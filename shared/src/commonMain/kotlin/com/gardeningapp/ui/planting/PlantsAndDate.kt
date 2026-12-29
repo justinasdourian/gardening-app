@@ -67,7 +67,9 @@ internal fun PlantsAndDate(
             onDateChange = onPlantedDateChange,
             hint = plantingDateHint(form.plantedDate, today),
             latestDate = form.latestDate,
-            modifier = if (isStacked) Modifier.fillMaxWidth() else Modifier.weight(1f),
+            // A text field asks for 280 dp by itself, which would wrap it under Plants. Its width of 0 is what
+            // the row asks before wrapping; the weight then gives it what is left.
+            modifier = if (isStacked) Modifier.fillMaxWidth() else Modifier.weight(1f).width(0.dp),
         )
     }
 }

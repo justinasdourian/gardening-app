@@ -101,6 +101,17 @@ class PlantingFormSheetTest {
     }
 
     @Test
+    @Config(qualifiers = "w360dp-h900dp")
+    fun `at default text a narrow phone keeps the planting date beside Plants`() {
+        show(form(sowing = Sowing.Planted))
+
+        val plants = composeRule.onNodeWithText("Plants").getUnclippedBoundsInRoot()
+        val date = composeRule.onNodeWithText("Planting date", substring = true).getUnclippedBoundsInRoot()
+
+        assertTrue(date.left > plants.right, "the date starts at ${date.left}, under Plants ending at ${plants.right}")
+    }
+
+    @Test
     @Config(qualifiers = "w400dp-h900dp", fontScale = 2f)
     fun `at large text the planting date goes under Plants, with the whole width`() {
         show(form(sowing = Sowing.Planted))
