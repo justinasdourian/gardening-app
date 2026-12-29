@@ -76,6 +76,18 @@ class NotesEditorViewModelTest : DatabaseTestBase() {
     }
 
     @Test
+    fun `a draft saved as the screen closes for good is still written`() = runTest {
+        val viewModel = editor(plantingId)
+        viewModel.loaded()
+        viewModel.updateDraft("Sweet and early")
+
+        viewModel.saveDraft()
+        viewModels.clear()
+
+        awaitNotes("Sweet and early")
+    }
+
+    @Test
     fun `closing with edits saves them`() = runTest {
         val viewModel = editor(plantingId)
         viewModel.loaded()

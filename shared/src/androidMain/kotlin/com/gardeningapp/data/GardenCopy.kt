@@ -7,6 +7,10 @@ import java.io.File
 
 private const val SEQUENCES = "sqlite_sequence"
 
+// SQLite's own tables, such as statistics, stay behind. The sequences come last, since inserting rows changes them.
+private const val TABLES = "SELECT name FROM sqlite_master WHERE type = 'table' " +
+    "AND (name NOT LIKE 'sqlite%' OR name = '$SEQUENCES') ORDER BY name = '$SEQUENCES', name"
+
 /**
  * Writes this garden to [target] as one file with a rollback journal, then checks every row against the live one.
  * Both happen in one transaction. Returns the number of rows in each table.
@@ -39,13 +43,40 @@ fun GardenDatabase.copyTo(target: File): Map<String, Int> {
     }
 }
 
+/**
+ * Compares every table with [copy] and, if the garden hasn't changed since [copyTo] wrote it, runs [onUnchanged]
+ * before anything else can write. Returns whether it was unchanged.
+ */
+fun GardenDatabase.ifUnchangedSince(copy: File, onUnchanged: () -> Unit): Boolean {
+    val live = openHelper.writableDatabase
+    live.beginTransaction()
+    try {
+        val saved = SQLiteDatabase.openDatabase(copy.path, null, SQLiteDatabase.OPEN_READONLY)
+        val isUnchanged = try {
+            val tables = live.query(TABLES).readNames()
+            saved.version == live.version &&
+                saved.rawQuery(TABLES, null).readNames() == tables &&
+                tables.all { table ->
+                    live.query(selectAll(table)).readRows() contentDeepEquals
+                        saved.rawQuery(selectAll(table), null).readRows()
+                }
+        } finally {
+            saved.close()
+        }
+        if (isUnchanged) onUnchanged()
+        live.setTransactionSuccessful()
+        return isUnchanged
+    } finally {
+        live.endTransaction()
+    }
+}
+
 /** Copies the schema, every row and the version. Returns the tables. */
 private fun SQLiteDatabase.fillFrom(live: SupportSQLiteDatabase): List<String> {
     val schema = live.query(
         "SELECT type, name, sql FROM sqlite_master WHERE sql IS NOT NULL ORDER BY type = 'table' DESC",
     ).readRows().map { (type, name, sql) -> Triple(type as String, name as String, sql as String) }
-    // The sequences last, since inserting rows changes them.
-    val tables = schema.filter { it.first == "table" }.map { it.second }.sortedBy { it == SEQUENCES }
+    val tables = live.query(TABLES).readNames()
     // Android makes some tables itself, and SQLite its own.
     val existing = rawQuery("SELECT name FROM sqlite_master", null).readRows().map { it.single() }.toSet()
 
@@ -67,6 +98,8 @@ private fun SQLiteDatabase.fillFrom(live: SupportSQLiteDatabase): List<String> {
     }
     return tables
 }
+
+private fun Cursor.readNames(): List<String> = readRows().map { it.single() as String }
 
 private fun selectAll(table: String) = "SELECT * FROM `$table` ORDER BY rowid"
 

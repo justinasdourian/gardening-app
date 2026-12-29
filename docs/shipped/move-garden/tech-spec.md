@@ -27,10 +27,10 @@ Android keeps each app’s data private, so the old app needs one update that le
 1. Before the new app opens its own database, it checks for the old app. It copies only if its own garden is empty, so it can never overwrite anything.
 2. The old app writes a clean copy of its database in one transaction and compares every row with the live garden.
 3. The new app receives the database and the settings, then checks a fingerprint, the database’s own integrity check and the row count of every table.
-4. It puts both files in place and opens the garden.
-5. Only then does it tell the old app the move is done.
+4. It tells the old app the copy is good. The old app checks that nothing has changed since, then steps aside. If something has changed, the copy runs again.
+5. The new app puts both files in place and opens the garden. If it’s interrupted before this, it copies again the next time it opens.
 
-**If anything fails,** the new app throws away the partial copy and starts empty. The old app keeps working as before, and the new one tries again the next time it opens.
+**If anything fails,** the new app throws away the partial copy and opens the old app instead, with no message. The garden there works as before, and the new app tries again the next time it opens.
 
 **What moves:** all 8 tables, including beds, plantings, notes, history, seed packets, reminders, harvests and removed beds. Settings move too. The app stores no photos. Notification bookkeeping, such as the last day notified, starts fresh.
 

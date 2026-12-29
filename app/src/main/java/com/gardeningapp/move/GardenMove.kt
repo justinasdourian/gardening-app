@@ -30,15 +30,16 @@ class GardenMove(private val context: Context) {
         return true
     }
 
+    /** @throws java.io.IOException if the move can't be saved. */
     fun markMoved() {
-        marker.createNewFile()
+        marker.writeBytes(ByteArray(0))
     }
 
     /** Takes the garden back. Returns true if it had moved. */
     fun markNotMoved(): Boolean = marker.delete()
 
     private fun newAppIntent(): Intent? {
-        if (!marker.exists() || !isNewApp(newPackage)) return null
+        if (!marker.isFile || !isNewApp(newPackage)) return null
         return context.packageManager.getLaunchIntentForPackage(newPackage)
     }
 }

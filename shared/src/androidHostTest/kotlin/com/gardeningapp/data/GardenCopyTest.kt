@@ -8,6 +8,7 @@ import androidx.test.core.app.ApplicationProvider
 import java.io.File
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import org.junit.After
 import org.junit.Test
@@ -93,6 +94,30 @@ class GardenCopyTest {
         assertEquals(live, dumpLive())
         garden.copyTo(target)
         assertEquals(live, dump(target))
+    }
+
+    @Test
+    fun `SQLite's own statistics don't stop the copy`() {
+        garden.fillEveryColumn()
+        garden.openHelper.writableDatabase.execSQL("ANALYZE")
+
+        val counts = garden.copyTo(target)
+
+        assertFalse("sqlite_stat1" in counts)
+        assertEquals(1, counts.getValue("plantings"))
+    }
+
+    @Test
+    fun `an unchanged garden matches its copy, and a changed one doesn't`() {
+        garden.fillEveryColumn()
+        garden.copyTo(target)
+        var runs = 0
+
+        assertTrue(garden.ifUnchangedSince(target) { runs++ })
+        garden.openHelper.writableDatabase.execSQL("UPDATE harvests SET details = '4 big ones'")
+
+        assertFalse(garden.ifUnchangedSince(target) { runs++ })
+        assertEquals(1, runs)
     }
 
     private fun dumpLive() = dumpTables { garden.openHelper.writableDatabase.query(it) }

@@ -113,9 +113,9 @@ class GardenMoveProviderTest {
     fun `done stops reminders and opens the renamed app from the icon`() {
         ReminderAlarms(app).set(Instant.now().plusSeconds(3600))
         notifications.notify(1, Notification())
-        provider.call(GardenMoveProvider.PREPARE, null, null)
+        val copy = prepare()
 
-        provider.call(GardenMoveProvider.DONE, null, null)
+        assertTrue(done(copy))
 
         assertNull(alarms.peekNextScheduledAlarm())
         assertEquals(0, shadowOf(notifications).size())
@@ -126,8 +126,7 @@ class GardenMoveProviderTest {
 
     @Test
     fun `uninstalling the renamed app gives the garden back`() {
-        provider.call(GardenMoveProvider.PREPARE, null, null)
-        provider.call(GardenMoveProvider.DONE, null, null)
+        done(prepare())
 
         app.uninstallNewApp()
 
@@ -137,10 +136,9 @@ class GardenMoveProviderTest {
 
     @Test
     fun `asking for the garden again takes it back until the next done`() {
-        provider.call(GardenMoveProvider.PREPARE, null, null)
-        provider.call(GardenMoveProvider.DONE, null, null)
+        done(prepare())
 
-        provider.call(GardenMoveProvider.PREPARE, null, null)
+        prepare()
 
         assertFalse(app.move.isSteppedAside)
     }
@@ -155,6 +153,92 @@ class GardenMoveProviderTest {
         assertEquals(1, countPlantings(read(GardenMoveProvider.DATABASE)))
         assertFalse(app.move.isSteppedAside)
     }
+
+    @Test
+    fun `a change saved after the copy keeps the garden here until it is copied again`() {
+        val copy = prepare()
+        app.database.openHelper.writableDatabase.execSQL("UPDATE plantings SET notes = 'Typed late'")
+
+        assertFalse(done(copy))
+
+        assertFalse(app.move.isSteppedAside)
+        assertTrue(done(prepare()))
+        assertTrue(app.move.isSteppedAside)
+    }
+
+    @Test
+    fun `a setting changed after the copy keeps the garden here`() {
+        val copy = prepare()
+        settings.writeBytes(ByteArray(0))
+
+        assertFalse(done(copy))
+
+        assertFalse(app.move.isSteppedAside)
+    }
+
+    @Test
+    fun `done without the latest copy fails`() {
+        prepare()
+
+        assertFailsWith<IllegalStateException> { done("not the fingerprint") }
+
+        assertFalse(app.move.isSteppedAside)
+    }
+
+    @Test
+    fun `a move that can't be saved fails out loud`() {
+        val copy = prepare()
+        val marker = File(app.noBackupFilesDir, "moved").apply { mkdirs() }
+
+        assertFailsWith<IllegalStateException> { done(copy) }
+
+        assertFalse(app.move.isSteppedAside)
+        marker.delete()
+    }
+
+    @Test
+    fun `settings that can't be read fail out loud and leave nothing behind`() {
+        settings.delete()
+        settings.mkdirs()
+
+        assertFailsWith<IllegalStateException> { prepare() }
+
+        assertFalse(File(app.noBackupFilesDir, "move").exists())
+    }
+
+    @Test
+    fun `copying closes an open screen`() {
+        val screen = Robolectric.buildActivity(MainActivity::class.java).create()
+
+        prepare()
+
+        assertTrue(screen.get().isFinishing)
+        screen.destroy()
+    }
+
+    @Test
+    fun `a screen left in the background opens the renamed app when it returns`() {
+        val copy = prepare()
+        done(copy)
+        app.move.markNotMoved()
+        val kept = Robolectric.buildActivity(MainActivity::class.java).create().start()
+        app.move.markMoved()
+
+        kept.resume()
+
+        assertTrue(kept.get().isFinishing)
+        assertEquals(NEW_APP, shadowOf(kept.get()).nextStartedActivity.component?.packageName)
+        kept.destroy()
+    }
+
+    /** The database fingerprint of a fresh copy. */
+    private fun prepare(): String {
+        val reply = provider.call(GardenMoveProvider.PREPARE, null, null)
+        return requireNotNull(reply.getString(GardenMoveProvider.DATABASE_SHA256))
+    }
+
+    private fun done(fingerprint: String): Boolean =
+        provider.call(GardenMoveProvider.DONE, fingerprint, null).getBoolean(GardenMoveProvider.MOVED)
 
     private fun callFrom(packageName: String?) {
         shadowOf(provider).setCallingPackage(packageName)

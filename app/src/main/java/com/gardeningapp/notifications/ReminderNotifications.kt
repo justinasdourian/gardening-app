@@ -46,6 +46,14 @@ class ReminderNotifications(
     /** Takes down notifications that no longer hold and sets the next alarm. */
     suspend fun sync() = mutex.withLock { syncLocked() }
 
+    /**
+     * Runs [move], which returns whether the garden left, between other work here, and then takes down the alarm
+     * and notifications. A Mark done or alarm already running finishes first.
+     */
+    suspend fun stepAside(move: () -> Boolean): Boolean = mutex.withLock {
+        move().also { hasMoved -> if (hasMoved) quiet() }
+    }
+
     private suspend fun quiet() {
         alarms.cancel()
         notifier.cancelAll()

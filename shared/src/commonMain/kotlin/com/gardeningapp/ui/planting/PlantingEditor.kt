@@ -27,10 +27,12 @@ import com.gardeningapp.shared.resources.reminder_message_plan_canceled
 import com.gardeningapp.ui.components.Message
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.StringResource
 
@@ -248,7 +250,8 @@ class PlantingEditor(
         if (clear.isCancelingPlan) return
         val planting = plantingAt(clear.plantingId) ?: return
         if (clear.notes.trimEnd() == planting.notes.orEmpty().trimEnd()) return
-        scope.launch { repository.updateNotes(planting.id, clear.notes) }
+        // The screen may be closing for good, which would otherwise cancel the write.
+        scope.launch { withContext(NonCancellable) { repository.updateNotes(planting.id, clear.notes) } }
     }
 
     fun cancelClearing() {

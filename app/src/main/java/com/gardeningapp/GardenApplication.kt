@@ -8,6 +8,7 @@ import com.gardeningapp.data.GardenDatabase
 import com.gardeningapp.data.build
 import com.gardeningapp.data.scan.MlKitPacketReader
 import com.gardeningapp.move.GardenMove
+import com.gardeningapp.move.OpenScreens
 import com.gardeningapp.notifications.AndroidNotificationPermissions
 import com.gardeningapp.notifications.ReminderNotifications
 import com.gardeningapp.ui.scan.AndroidPhoneCamera
@@ -25,6 +26,8 @@ class GardenApplication : Application() {
 
     /** Whether the garden has moved to the renamed app. */
     val move: GardenMove by lazy { GardenMove(this) }
+
+    val screens = OpenScreens()
 
     /** For work that outlives a screen, such as a notification button. */
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -44,6 +47,11 @@ class GardenApplication : Application() {
             container.notificationStore,
             isSteppedAside = { move.isSteppedAside },
         )
+    }
+
+    override fun onCreate() {
+        super.onCreate()
+        registerActivityLifecycleCallbacks(screens)
     }
 
     companion object {
