@@ -2,6 +2,31 @@
 
 Brand name, voice, mark, palette and the look of the design system, plus how the dev build is told apart. Newest first. The engineering for the same brand is in [theme.md](theme.md). Design calls for screens are in [design.md](design.md). Other areas: [decisions index](README.md).
 
+## 2026-12-23: No white highlight on the tomato
+
+The mark and the tomato crop icon have no white highlight. Justin found the streak annoying and approved the drawing without it. Nothing else in either drawing changes, and other crops keep their highlights.
+
+## 2026-12-23: New short form of the brand promise
+
+The short form is now "Keep track of everything you grow." User feedback was that "Your garden, remembered." sounds like an obituary for the garden. Rejected: "See what grows best in your garden." (suggests the app works out the answer), "A notebook for your garden" (next to the name Heirloom, it suggests an old family notebook) and "Keep track of your garden." (any garden app could say it).
+
+The long form in [voice.md](../voice.md) changes from "remembers your garden, so you don't have to" to "keeps track of your garden", to match and to drop a stock advertising phrase.
+
+## 2026-12-21: "To do" and "Fertilize"
+
+Justin chose both for harvest reminders.
+
+- **The tab is "To do"**, the list of what is due and coming.
+- **The reminder type is "Fertilize"**.
+
+## 2026-12-19: "Planting" and "open ground", "sown" and "planted"
+
+Planting areas replaced the grid of squares, so the words changed with it. Justin approved the strings in the [tech spec review](https://claude.ai/artifact/BKPteMohUC3ZTV3hKNxq1B).
+
+- **"Planting", not "spot".** A planting is one crop in one patch of a bed, any size. Rejected: keeping "spot", which meant a one-foot square; "area", which reads as the bed.
+- **"Sown" and "planted" name how a crop went in.** Sown means seed went straight into the bed. Planted means starts went in, with a count. "Plant" stays the everyday verb for both. This replaces the 2026-12-14 call that "plant" covers both, now that the app records the difference. Rejected: "sow" as a verb in buttons.
+- **No helper lines in the close-up or the form.** The design source's instructional lines are not built.
+
 ## 2026-12-14: App voice and core user
 
 Justin approved the [voice and copy review](https://claude.ai/artifact/KszfjAmF5CbJr5et5LaXTu) and the [core user persona](https://claude.ai/artifact/HZxCWKUt1sGyCjAtgRmtjW), written up in [voice.md](../voice.md) and [personas/](../personas/README.md).

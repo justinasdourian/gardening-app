@@ -2,6 +2,21 @@
 
 How features are split, built, checked and reviewed. Newest first. Each entry records what we decided and why, so we don't relitigate it. Other areas: [decisions index](README.md).
 
+## 2026-12-28: Cheaper design reviews
+
+One round of an iPhone screenshot review cost about $19, most of a 5-hour usage window. Most of it came from a long session, still holding round one, that kept reprocessing its history at full price; why is unknown. Justin asked for these rules:
+
+- **Each review round is a fresh session,** started from the last review's notes on the PR. Alternative: continue the first session, rejected because every reprocessing pays for all of it.
+- **The designer gets one complete set of changed or requested screens,** downscaled. Alternative: send early and partial, rejected because it guarantees another round.
+- **Builders fix what a test can catch first:** cut-off labels, covered controls, content off screen.
+
+## 2026-12-24: The merge script counts checks itself
+
+PR 136 merged into `claude/ios` with both iPhone jobs cancelled, because `gh pr checks` exits 0 for cancelled checks. The script now reads the workflow runs, check runs and statuses of the PR's latest commit, and merges only that commit.
+
+- **Required workflows are named in the script:** `Build`, plus `iOS` for `claude/ios` branches. Without the list, a workflow that never started looks like a pass. Alternative: GitHub branch protection, rejected because each new feature branch would need its own rule.
+- **Skipped and neutral jobs pass.** A job is skipped when its own condition turns it off, or when an earlier job didn't pass, which already blocks the merge. A required workflow that is skipped as a whole doesn't count as run.
+
 ## 2026-12-15: Lighter design sessions
 
 The seed scanning design was the costliest part of that feature. The thread took about 25 turns in under an hour: 9 were single canvas comments, each re-reading a 49 KB prototype file, and every turn carried a heavy start-up read (a whole shipped canvas plus reference docs). Packet photos and the architect's field counts arrived after the first draft and forced a second round. Justin approved these changes:

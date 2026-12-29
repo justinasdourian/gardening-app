@@ -1,0 +1,146 @@
+{
+  "v": 3,
+  "attachments": {},
+  "boards": {
+    "Map.dc.html": {
+      "h": 844,
+      "title": "1. Whole garden: pinch to zoom anywhere",
+      "w": 390,
+      "x": 0,
+      "y": 0
+    },
+    "Map2x.dc.html": {
+      "x": 470,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "1b. Zoomed in, largest font"
+    },
+    "Main.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "2. Zoom in and plant (try it)",
+      "w": 390,
+      "x": 940,
+      "y": 0
+    },
+    "NewPlanting.dc.html": {
+      "x": 1410,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "3. Tap open ground: set the area, then Next"
+    },
+    "Moving.dc.html": {
+      "x": 1880,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "4. Moving lifts it over others; drops only where it fits"
+    },
+    "BedEdit.dc.html": {
+      "x": 2820,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "5. Hold a bed’s name to edit the bed"
+    },
+    "CropList.dc.html": {
+      "x": 3290,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "6. Crop list scrolls and filters"
+    },
+    "CropList2x.dc.html": {
+      "x": 3760,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "6b. Crop list, largest font"
+    },
+    "Form.dc.html": {
+      "h": 844,
+      "title": "7. Full planting form (packet picked)",
+      "w": 390,
+      "x": 4230,
+      "y": 0
+    },
+    "FormLarge.dc.html": {
+      "h": 1500,
+      "title": "7b. Planting form, largest font",
+      "w": 390,
+      "x": 4700,
+      "y": 0
+    },
+    "Looks.dc.html": {
+      "h": 1000,
+      "title": "8. How plantings look: before and after",
+      "w": 940,
+      "x": 5170,
+      "y": 0
+    },
+    "MovingBeds.dc.html": {
+      "w": 390,
+      "h": 844,
+      "y": 0,
+      "title": "4b. Carried to open ground in another bed",
+      "x": 2350
+    }
+  },
+  "createdOnFiles": {
+    "at": "2026-12-16T21:20:00Z",
+    "v": 1
+  },
+  "designSystems": [],
+  "launch": {
+    "view": "canvas"
+  },
+  "noteOrder": [
+    "summary",
+    "questions",
+    "ask"
+  ],
+  "notes": {
+    "questions": {
+      "fill": "blue",
+      "size": 17,
+      "text": "Designer calls on Justin's 8 notes\n\n1. Agree: one map, no close-up. Bed editing moves to the bed's name. Drawing by dragging goes, because one finger now pans; a tap plus handles replaces it. I kept tap-to-zoom only for the far-out view, as a shortcut, not a required step.\n2. Agree. Every new planting starts with its handles showing, so she learns them on the first planting and recognizes them when she selects one later. The handles are bigger and higher contrast than the build's dots.\n3. Agree. Seed dots are pinned to spots in the bed at one density. Resizing uncovers or hides dots instead of stretching them. Zoomed out, fewer show.\n4. Agree. Plant cells stretch to fill the planting, so plants spread to both ends.\n5. The label wins (Justin agreed). Tess's first question is what is growing where, and the variety is often the point: Sungold and Cherokee Purple are the same icon. Plants shrink to dots before the label is dropped. Labels always run across. A planting too narrow for its crop's name at the current zoom shows its icon until she zooms in, the way a map shows town names. Vertical labels were tried and dropped: mixed directions made beds look busy.\n6. Same rule everywhere: crop first, variety on a second line when there's height, a long variety ends in \"…\", and the crop is never cut.\n7. Agree. The list shows all her crops, scrolls, and filters as she types, matching the start of any word (\"bean\" finds \"Pole bean\"). Five and a half rows show, so the cut row says there is more.\n8. Agree for moving, and plantings can now move between beds (Justin, 2026-12-21). I'd keep resizing stopping at a neighbor: an edge dragged into another planting can never drop, so stopping there is clearer than turning red.",
+      "w": 640,
+      "x": -720,
+      "y": 960
+    },
+    "summary": {
+      "fill": "orange",
+      "size": 17,
+      "text": "How it works (round 4, after the phone check)\n\n1. There is no separate bed screen. The garden map zooms from the whole garden down to one foot across the screen. One finger pans, two fingers pinch.\n2. Tap open ground in a bed and a 1-foot planting drops in with its four handles showing. Drag a handle to resize it, or drag the planting to move it, then tap Next for the form. Cancel in the form goes back to the area.\n3. Tap a planting to select it: the same handles, plus its tray. Press and hold a planting to pick it up and move it in one go.\n4. A moving planting lifts above the others and follows the finger anywhere, into any bed. Near the screen edge the map scrolls under it. It turns red over another planting or bare yard and drops only where it fits; over another bed, the size readout names that bed. Let go where it doesn't fit and it slides back to the dashed outline it came from.\n5. Tap a bed's name to zoom to that bed. Press and hold the name to edit the bed: move, rotate, rename, remove.\n6. Zoomed out so far that a foot is under about 28 dp, a tap on a bed zooms to it, since a planting can't be placed accurately that small.\n\nTry it in Play on board 2: tap open ground, drag the handles, tap Next. Scroll or pinch to zoom, drag to pan.",
+      "w": 640,
+      "x": -720,
+      "y": 0
+    },
+    "ask": {
+      "x": -720,
+      "y": 1920,
+      "w": 640,
+      "text": "Decided (Justin, 2026-12-21)\n\n1. Plantings can move to another bed in this release, planned ones included. A lifted planting can drop into open ground in any bed.\n2. Drawing a planting is a tap for a 1-foot space, then resizing from there.\n3. Tap a bed to zoom to it stays as a shortcut.\n4. The label matters more than the icon.",
+      "fill": "blue",
+      "size": 17
+    }
+  },
+  "order": [
+    "Map.dc.html",
+    "Map2x.dc.html",
+    "Main.dc.html",
+    "NewPlanting.dc.html",
+    "Moving.dc.html",
+    "MovingBeds.dc.html",
+    "BedEdit.dc.html",
+    "CropList.dc.html",
+    "CropList2x.dc.html",
+    "Form.dc.html",
+    "FormLarge.dc.html",
+    "Looks.dc.html"
+  ],
+  "pages": [],
+  "title": "Planting areas design"
+}

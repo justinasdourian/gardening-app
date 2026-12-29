@@ -13,6 +13,7 @@ Load only what the task needs. Sizes are approximate, so you can judge the cost 
 | [design-system.md](design-system.md) | Heirloom colors, type, icons, components, brand rules (9 KB) | Any UI or brand work |
 | [backlog.md](backlog.md) | Ideas out of scope for now, synced from the backlog doc (4 KB) | Planning the next feature |
 | [brand/heirloom/](brand/heirloom/) | Master SVGs: mark, wordmark, packet, launcher preview | Brand surfaces, README, store art |
+| [media/](media/) | README screenshots and trailer, made from recordings of the app with sample data | Updating the README images |
 
 ## Decisions
 
@@ -21,20 +22,29 @@ One file per area, newest first. Log a decision in the file for the area it chan
 | File | Area |
 | --- | --- |
 | [decisions/data.md](decisions/data.md) | Room schema, migrations, repository rules (7 KB) |
+| [decisions/planting-areas.md](decisions/planting-areas.md) | Planting areas and sowing: units, overlap, the v6 migration (2 KB) |
+| [decisions/reminders.md](decisions/reminders.md) | Harvest dates, reminders and notifications (4 KB) |
+| [decisions/harvests.md](decisions/harvests.md) | Logging harvests, clearing and undoing a clear (2 KB) |
 | [decisions/seeds.md](decisions/seeds.md) | Seed packets, names and renames, the packet form (6 KB) |
 | [decisions/scanning.md](decisions/scanning.md) | Packet scanning, the text parser, growing info and ready dates (4 KB) |
 | [decisions/yard-map.md](decisions/yard-map.md) | Map rendering, gestures, editing and removing beds (8 KB) |
 | [decisions/screens.md](decisions/screens.md) | App shell, bed grid, forms, notes, History (8 KB) |
 | [decisions/theme.md](decisions/theme.md) | How the theme and brand are built (6 KB) |
 | [decisions/process.md](decisions/process.md) | Build PR size, phone checks, review gates, the copywriter role, design session cost (5 KB) |
+| [decisions/website.md](decisions/website.md) | The website: build, hosting, copy file, domain setting, local server, analytics and consent (5 KB) |
 | [decisions/project.md](decisions/project.md) | Stack, conventions, CI, signing, releases, roles, docs layout (6 KB) |
 | [decisions/design.md](decisions/design.md) | Approved design calls for the seed features (5 KB) |
 | [decisions/design-garden.md](decisions/design-garden.md) | Earlier design calls for the map, screens and restyle (7 KB) |
+| [decisions/ios.md](decisions/ios.md) | The iPhone version and the code it shares with Android (2 KB) |
 | [decisions/identity.md](decisions/identity.md) | Brand name, voice, mark, palette and the design system's look (5 KB) |
 
 ## In progress
 
-An approved feature's docs live on its feature branch in `in-progress/<feature>/`: `prd.md`, `tech-spec.md` and `design/`. None are on `main` right now.
+An approved feature's docs live on its feature branch in `in-progress/<feature>/`: `prd.md`, `tech-spec.md` and `design/`.
+
+| Feature | Docs |
+| --- | --- |
+| iPhone version | [tech spec](in-progress/ios/tech-spec.md) |
 
 ## Shipped
 
@@ -47,6 +57,11 @@ Specs as approved when each feature was built. Later features may have changed w
 | Planting history | [PRD](shipped/history/prd.md), [tech spec](shipped/history/tech-spec.md), [design](shipped/history/design/) |
 | Seed inventory | [PRD](shipped/seed-inventory/prd.md), [tech spec](shipped/seed-inventory/tech-spec.md), [design](shipped/seed-inventory/design/) |
 | Seed packet scanning | [PRD](shipped/seed-scanning/prd.md), [tech spec](shipped/seed-scanning/tech-spec.md), [design](shipped/seed-scanning/design/) |
+| Harvest dates and reminders | [PRD](shipped/harvest-reminders/prd.md), [tech spec](shipped/harvest-reminders/tech-spec.md), [design](shipped/harvest-reminders/design/) with [strings](shipped/harvest-reminders/design/strings.md) |
+| Planting areas | [PRD](shipped/planting-areas/prd.md), [tech spec](shipped/planting-areas/tech-spec.md), [design](shipped/planting-areas/design/), [release notes draft](shipped/planting-areas/release-notes.md) |
+| Harvest logging | [PRD](shipped/harvest-logging/prd.md), [tech spec](shipped/harvest-logging/tech-spec.md), [design](shipped/harvest-logging/design/) with [strings](shipped/harvest-logging/design/strings.md), [release notes draft](shipped/harvest-logging/release-notes.md) |
+| Crop drawings | [tech spec](shipped/crop-drawings/tech-spec.md), [release notes draft](shipped/crop-drawings/release-notes.md) |
+| Harvest basket | [PRD](shipped/harvest-basket/prd.md), [tech spec](shipped/harvest-basket/tech-spec.md), [design](shipped/harvest-basket/design/README.md), [release notes draft](shipped/harvest-basket/release-notes.md) |
 | Trays and copy polish | [design](shipped/copy-form-polish/design/) |
 | Garden Patch restyle | [tech spec](shipped/restyle/tech-spec.md), [design](shipped/restyle/design/) (crop icon source: `CropIcon.dc.html`) |
 | Heirloom rebrand | [tech spec](shipped/heirloom/tech-spec.md), [design](shipped/heirloom/design/) |
@@ -60,7 +75,13 @@ Design sources (`*.dc.html`) run 5 to 50 KB each. Open one only to port a drawin
 | `CLAUDE.md` | Rules for every session, and where things go |
 | `.claude/agents/` | Roles: designer, copywriter, architect, builder, organizer |
 | `.claude/skills/` | Repeatable jobs: design-proposal, tech-spec, ship-pr, verify-on-phone |
+| `site/` | The website: words in `copy.md`, layout in `src/`, styles and pictures in `static/`, hosting in `wrangler.jsonc` |
+| `scripts/build-site.py` | Builds the website, and serves it locally with `--serve` |
+| `scripts/check-site.py` | Checks a published copy of the website: links, headers, download button |
 | `scripts/check.ps1` | The quiet local build check |
-| `scripts/merge-feature-pr.ps1` | Merges a PR into a feature branch, never `main` |
+| `scripts/test-ios.sh` | Runs the iPhone UI test on GitHub's Mac |
+| `scripts/merge-feature-pr.ps1` | Merges a PR into a feature branch, never `main`, once every check passes |
+| `scripts/test-merge-feature-pr.ps1` | Tests the merge script against sample `gh` output |
 | `scripts/create-release-key.ps1` | Creates the release signing key (Justin runs it) |
 | `scripts/check-docs.py` | The docs layout check that CI runs |
+| `scripts/compare-gardens.py` | Compares the app's data before and after an update |

@@ -2,9 +2,9 @@
 
 Stack choice, code conventions, CI, signing, releases, license, roles and docs layout. Newest first. Each entry records what we decided and why, so we don't relitigate it. Other areas: [decisions index](README.md).
 
-## 2026-12-21: Releases also build a Play bundle
+## 2026-12-22: README media in docs/media/
 
-The release workflow runs `bundleRelease` too and attaches `heirloom-X.Y.Z.aab`. Same release key as the APK, so Play can keep it and APK users can update.
+Sample-data WebP files. The trailer (a walkthrough until 2026-12-23) is animated WebP, not MP4, which GitHub plays only when uploaded on its website.
 
 ## 2026-12-12: A PRD is final only after its tech spec
 
@@ -82,4 +82,4 @@ A bed's size was renamed from `widthSquares`/`lengthSquares` to `rowCount`/`colu
 
 ## 2026-12-05: Native Android in Kotlin, no cross-platform
 
-This is a personal app and everyone using it is on Android. iOS might come up months or years from now, and if it does we'll deal with it then. Kotlin + Jetpack Compose is the standard Android stack and avoids the overhead of a cross-platform framework.
+This is a personal app and everyone using it is on Android. Replaced 2026-12-24: see [iOS decisions](ios.md). Kotlin + Jetpack Compose is the standard Android stack and avoids the overhead of a cross-platform framework.

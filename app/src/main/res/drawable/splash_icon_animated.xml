@@ -26,11 +26,6 @@
                     android:strokeColor="#9E2614"
                     android:strokeLineCap="round"
                     android:strokeWidth="2.4" />
-                <path
-                    android:pathData="M24,52C28,44 34,40 42,38"
-                    android:strokeColor="#FFFFFF"
-                    android:strokeLineCap="round"
-                    android:strokeWidth="4" />
                 <group
                     android:name="calyx"
                     android:pivotX="60"

@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Crop list, largest font</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font-family:inherit}
+</style>
+</helmet>
+<div style="{{root}}">
+<svg width="0" height="0" style="position: absolute" aria-hidden="true"><defs><symbol id="ic-Basil" viewBox="0 0 48 48"><path d="M24 42V14" stroke="#2A1A22" stroke-width="2" fill="none"></path><path d="M24 25c-10 2-14-4-14-10 8-1 14 2 14 10zM24 32c10 2 14-4 14-10-8-1-14 2-14 10zM24 15c-3-3-3-6 0-9 3 3 3 6 0 9z" fill="#5E9A4A" stroke="#2A1A22" stroke-width="1.8" stroke-linejoin="round"></path></symbol><symbol id="ic-Bean" viewBox="0 0 48 48"><path d="M12 9c4 0 6 6 9 14s8 13 15 14c-2 4-9 5-15 0S10 18 9 12c0-2 1-3 3-3z" fill="#6E9A3E" stroke="#2A1A22" stroke-width="2"></path><path d="M12 9c-1-2 0-4 2-5M15 17l2 1M19 25l2 1M24 32l2 1" stroke="#2A1A22" stroke-width="1.6" fill="none" stroke-linecap="round"></path></symbol><symbol id="ic-Carrot" viewBox="0 0 48 48"><path d="M24 15c-1-5-4-8-8-9M24 15c0-5 1-9 3-11M24 15c2-4 5-7 9-7" stroke="#4E7A3A" stroke-width="2.6" fill="none" stroke-linecap="round"></path><path d="M15 16c3-2 15-2 18 0 1 6-5 22-9 27-4-5-10-21-9-27z" fill="#E07B2E" stroke="#2A1A22" stroke-width="2" stroke-linejoin="round"></path><path d="M18 22h5M21 29h5M22 35h3" stroke="#2A1A22" stroke-width="1.4" fill="none" stroke-linecap="round"></path></symbol><symbol id="ic-Lettuce" viewBox="0 0 48 48"><path d="M24 9c5 0 7 3 8 5 4 0 8 4 7 9 3 3 2 9-2 11-1 4-6 6-9 4-2 2-6 2-8 0-3 2-8 0-9-4-4-2-5-8-2-11-1-5 3-9 7-9 1-2 3-5 8-5z" fill="#8DB36A" stroke="#2A1A22" stroke-width="2"></path><path d="M24 38V20M24 27l-6-6M24 27l6-6M24 33l-8-4M24 33l8-4" stroke="#2A1A22" stroke-width="1.4" fill="none" stroke-linecap="round"></path></symbol><symbol id="ic-Tomato" viewBox="0 0 48 48"><circle cx="24" cy="28" r="14" fill="#D63A22" stroke="#2A1A22" stroke-width="2"></circle><path d="M24 13l3 5 6-1-4 4 1 5-6-3-6 3 1-5-4-4 6 1z" fill="#4E7A3A" stroke="#2A1A22" stroke-width="1.6" stroke-linejoin="round"></path><path d="M15 27c1-4 3-6 6-7" stroke="#FFFFFF" stroke-width="2.4" fill="none" stroke-linecap="round"></path></symbol><symbol id="ic-Zucchini" viewBox="0 0 48 48"><path d="M10 37c-3-3-2-6 1-9L30 10c3-3 7-3 9 0s1 6-1 8L19 37c-3 3-7 3-9 0z" fill="#3F6B4A" stroke="#2A1A22" stroke-width="2"></path><path d="M37 11l4-5" stroke="#4E7A3A" stroke-width="3" fill="none" stroke-linecap="round"></path></symbol><symbol id="ic-Pepper" viewBox="0 0 48 48"><path d="M13 21c0-5 5-7 11-7s11 2 11 7c0 8-2 18-7 20-2 1-3-1-4-1s-2 2-4 1c-5-2-7-12-7-20z" fill="#D9A441" stroke="#2A1A22" stroke-width="2"></path><path d="M24 14V9c0-2 2-4 5-4" stroke="#4E7A3A" stroke-width="3" fill="none" stroke-linecap="round"></path><path d="M24 20v18" stroke="#2A1A22" stroke-width="1.4" fill="none"></path></symbol><symbol id="ic-Pepper-planned" viewBox="0 0 48 48"><g fill="none" stroke="#2A1A22" stroke-width="2" stroke-dasharray="3 2.5" stroke-linecap="round"><path d="M13 21c0-5 5-7 11-7s11 2 11 7c0 8-2 18-7 20-2 1-3-1-4-1s-2 2-4 1c-5-2-7-12-7-20z"></path><path d="M24 14V9c0-2 2-4 5-4"></path></g></symbol><symbol id="ic-Corn" viewBox="0 0 48 48"><path d="M24 6c6 0 9 8 9 18s-3 18-9 18-9-8-9-18 3-18 9-18z" fill="#F2C94C" stroke="#2A1A22" stroke-width="2"></path><path d="M19 14h10M17 21h14M17 28h14M19 35h10M24 7v34" stroke="#2A1A22" stroke-width="1.2" fill="none" opacity=".6"></path><path d="M15 26c-6 4-7 11-5 16 5-2 9-6 11-12M33 26c6 4 7 11 5 16-5-2-9-6-11-12" fill="#6E9A3E" stroke="#2A1A22" stroke-width="2" stroke-linejoin="round"></path></symbol></defs></svg>
+<div onPointerDown="{{down}}" onPointerMove="{{move}}" onPointerUp="{{up}}" onPointerCancel="{{up}}" onWheel="{{wheel}}" style="{{mapStyle}}">
+<sc-for list="{{beds}}" as="b" hint-placeholder-count="3"><div style="{{b.frame}}"></div><div style="{{b.soil}}"></div></sc-for>
+<sc-for list="{{plantings}}" as="p" hint-placeholder-count="6">
+<div style="{{p.box}}">
+<div style="{{p.fill}}"></div>
+<svg style="{{p.svgStyle}}" aria-hidden="true"><path d="{{p.dots}}" fill="rgba(42,26,34,.28)"></path></svg>
+<svg viewBox="0 0 100 100" preserveAspectRatio="none" style="{{p.svgStyle}}" aria-hidden="true"><path d="{{p.oldDots}}" fill="rgba(42,26,34,.28)"></path></svg>
+<sc-for list="{{p.plants}}" as="q" hint-placeholder-count="2">
+<sc-if value="{{q.isIcon}}" hint-placeholder-val="{{true}}"><div style="{{q.style}}"><svg viewBox="0 0 48 48" aria-hidden="true" style="width: {{q.size}}; height: {{q.size}}"><use href="#{{q.icon}}"></use></svg></div></sc-if>
+<sc-if value="{{q.isDot}}" hint-placeholder-val="{{false}}"><div style="{{q.style}}"></div></sc-if>
+</sc-for>
+<sc-if value="{{p.hasLab}}" hint-placeholder-val="{{true}}"><div style="{{p.lab.style}}">{{p.lab.l1}} <span style="font-weight: 400; color: #5E4D56">{{p.lab.v1}}</span><sc-if value="{{p.lab.two}}" hint-placeholder-val="{{false}}"><div style="font-weight: 400; color: #5E4D56">{{p.lab.l2}}</div></sc-if></div></sc-if>
+<div style="{{p.tint}}"></div>
+</div>
+</sc-for>
+<sc-for list="{{beds}}" as="b" hint-placeholder-count="3"><div style="{{b.tag}}"><svg viewBox="0 0 24 24" aria-hidden="true" style="width: {{b.sprout}}; height: {{b.sprout}}"><path d="M12 21V11M12 11c0-4-3-6-7-6 0 4 3 6 7 6zM12 13c0-4 3-6 7-6 0 4-3 6-7 6z" fill="#5E9A4A" stroke="#2A1A22" stroke-width="1.6" stroke-linejoin="round"></path></svg>{{b.name}}</div></sc-for>
+<sc-if value="{{hasGhost}}" hint-placeholder-val="{{false}}"><div style="{{ghost}}"></div></sc-if>
+<sc-if value="{{hasOutline}}" hint-placeholder-val="{{false}}"><div style="{{outline}}"></div></sc-if>
+<sc-for list="{{handles}}" as="h" hint-placeholder-count="0"><div style="{{h.style}}"></div></sc-for>
+<sc-if value="{{hasReadout}}" hint-placeholder-val="{{false}}"><div style="{{readout.style}}">{{readout.text}}</div></sc-if>
+</div>
+<sc-for list="{{captions}}" as="c" hint-placeholder-count="0"><div style="{{c.style}}"><div style="font-size: 17px; font-weight: 700">{{c.title}}</div><div style="font-size: 14px; color: #5E4D56; line-height: 20px; margin-top: 4px">{{c.body}}</div></div></sc-for>
+<sc-if value="{{chrome}}" hint-placeholder-val="{{true}}">
+<div style="position: absolute; left: 0; right: 0; top: 0; height: 72px; background: #D63A22; color: #FFFFFF; display: flex; align-items: center; padding: 0 24px; font-size: min(calc(32px * var(--fs)), 40px); font-weight: 700; white-space: nowrap">My garden</div>
+<nav style="position: absolute; left: 0; right: 0; bottom: 0; height: 80px; background: #FFFFFF; border-top: 1px solid #F4EAE6; display: flex; z-index: 20">
+<a href="#" aria-current="page" style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #2A1A22; text-decoration: none; font-size: calc(12px * var(--fs)); font-weight: 700"><span style="width: 56px; height: 28px; border-radius: 999px; background: #FCE0E6; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2A1A22" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="16" rx="1"></rect><rect x="14" y="4" width="6" height="9" rx="1"></rect></svg></span>Garden</a>
+<a href="#" style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #5E4D56; text-decoration: none; font-size: calc(12px * var(--fs)); font-weight: 500"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5E4D56" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"></circle><path d="M12 8v4l3 2"></path></svg>History</a>
+<a href="#" style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #5E4D56; text-decoration: none; font-size: calc(12px * var(--fs)); font-weight: 500"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5E4D56" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h12v16H6z"></path><path d="M9 9h6M9 13h6"></path></svg>Seeds</a>
+</nav>
+</sc-if>
+<sc-if value="{{isNew}}" hint-placeholder-val="{{false}}">
+<div style="position: absolute; left: 0; right: 0; bottom: 0; z-index: 30; background: #FFFFFF; border-radius: 26px 26px 0 0; box-shadow: 0 -6px 24px rgba(42,26,34,.14); padding: 12px 24px 24px; box-sizing: border-box">
+<div style="width: 36px; height: 4px; border-radius: 2px; background: #F4EAE6; margin: 0 auto 12px"></div>
+<div style="font-size: calc(22px * var(--fs)); font-weight: 700; white-space: nowrap">New planting</div>
+<div style="font-size: calc(16px * var(--fs)); color: #5E4D56; margin-top: 2px; white-space: nowrap">{{draftBed}} · {{draftSize}}</div>
+<div style="display: flex; gap: 12px; margin-top: 16px; align-items: center"><button onClick="{{cancelNew}}" style="min-height: 48px; padding: 0 16px; border: 0; background: none; color: #5E4D56; font-size: calc(16px * var(--fs)); font-weight: 600">Cancel</button><button onClick="{{next}}" style="flex: 1; min-height: calc(52px * var(--fs)); border: 0; border-radius: 999px; background: #6B2D4A; color: #FFFFFF; font-size: calc(17px * var(--fs)); font-weight: 600">Next</button></div>
+</div>
+</sc-if>
+<sc-if value="{{isSel}}" hint-placeholder-val="{{false}}">
+<div style="position: absolute; left: 0; right: 0; bottom: 0; z-index: 30; background: #FFFFFF; border-radius: 26px 26px 0 0; box-shadow: 0 -6px 24px rgba(42,26,34,.14); padding: 12px 24px 20px; box-sizing: border-box">
+<div style="width: 36px; height: 4px; border-radius: 2px; background: #F4EAE6; margin: 0 auto 12px"></div>
+<div style="display: flex; align-items: baseline; gap: 8px; white-space: nowrap"><span style="font-size: calc(22px * var(--fs)); font-weight: 700">{{sel.crop}}</span><span style="font-size: calc(18px * var(--fs)); font-weight: 500; color: #5E4D56">{{sel.variety}}</span></div>
+<div style="font-size: calc(16px * var(--fs)); color: #5E4D56; margin-top: 4px; white-space: nowrap">{{sel.line}}</div>
+<div style="font-size: calc(16px * var(--fs)); color: #5E4D56; margin-top: 2px; white-space: nowrap">{{sel.size}}</div>
+<div style="display: flex; gap: 4px; margin-top: 12px"><button style="min-height: 48px; padding: 0 16px 0 0; border: 0; background: none; color: #6B2D4A; font-size: calc(16px * var(--fs)); font-weight: 600">Details</button><button style="min-height: 48px; padding: 0 16px; border: 0; background: none; color: #6B2D4A; font-size: calc(16px * var(--fs)); font-weight: 600">Clear</button><button onClick="{{closeSel}}" style="min-height: 48px; padding: 0 16px; border: 0; background: none; color: #6B2D4A; font-size: calc(16px * var(--fs)); font-weight: 600">Close</button></div>
+</div>
+</sc-if>
+<sc-if value="{{isEdit}}" hint-placeholder-val="{{false}}">
+<div style="position: absolute; left: 0; right: 0; bottom: 0; z-index: 30; background: #FFFFFF; border-radius: 26px 26px 0 0; box-shadow: 0 -6px 24px rgba(42,26,34,.14); padding: 12px 24px 20px; box-sizing: border-box">
+<div style="width: 36px; height: 4px; border-radius: 2px; background: #F4EAE6; margin: 0 auto 12px"></div>
+<div style="display: flex; align-items: baseline; gap: 8px; white-space: nowrap"><span style="font-size: calc(22px * var(--fs)); font-weight: 700">{{edit.name}}</span><span style="font-size: calc(16px * var(--fs)); color: #5E4D56">{{edit.size}}</span></div>
+<div style="font-size: calc(16px * var(--fs)); color: #5E4D56; margin-top: 4px; white-space: nowrap">{{edit.planted}}</div>
+<div style="display: flex; flex-wrap: wrap; gap: 4px; margin-top: 12px"><button style="min-height: 48px; padding: 0 16px 0 0; border: 0; background: none; color: #6B2D4A; font-size: calc(16px * var(--fs)); font-weight: 600">Rotate</button><button style="min-height: 48px; padding: 0 16px; border: 0; background: none; color: #6B2D4A; font-size: calc(16px * var(--fs)); font-weight: 600">Rename</button><button style="min-height: 48px; padding: 0 16px; border: 0; background: none; color: #D63A22; font-size: calc(16px * var(--fs)); font-weight: 600">Remove</button><button onClick="{{doneEdit}}" style="margin-left: auto; min-height: 48px; padding: 0 20px; border: 0; border-radius: 999px; background: #6B2D4A; color: #FFFFFF; font-size: calc(16px * var(--fs)); font-weight: 600">Done</button></div>
+</div>
+</sc-if>
+<sc-if value="{{isForm}}" hint-placeholder-val="{{false}}">
+<div style="{{formStyle}}">
+<div style="width: 36px; height: 4px; border-radius: 2px; background: #F4EAE6; margin: 0 auto"></div>
+<div><div style="font-size: calc(22px * var(--fs)); font-weight: 700; line-height: 1.2">What’s going in here?</div><div style="font-size: calc(14px * var(--fs)); color: #5E4D56; white-space: nowrap">{{formBed}} · {{draftSize}}</div></div>
+<div style="position: relative; z-index: 2"><label for="crop-in" style="display: block; font-size: calc(14px * var(--fs)); font-weight: 600; margin-bottom: 6px">Crop</label>
+<input id="crop-in" value="{{crop}}" onInput="{{onCrop}}" onFocus="{{focusCrop}}" placeholder="e.g. Tomato" autocomplete="off" style="{{cropFieldStyle}}">
+<sc-if value="{{cropFocus}}" hint-placeholder-val="{{false}}">
+<div role="listbox" aria-label="Your crops" style="{{listStyle}}">
+<sc-for list="{{cropList}}" as="c" hint-placeholder-count="6"><button role="option" onClick="{{c.pick}}" style="display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 8px; min-height: calc(48px * var(--fs)); padding: 0 16px; border: 0; background: none; text-align: left; color: #2A1A22; font-size: calc(16px * var(--fs)); white-space: nowrap"><span>{{c.name}}</span><span style="font-size: calc(13px * var(--fs)); color: #5E4D56">{{c.packets}}</span></button></sc-for>
+</div>
+</sc-if></div>
+<div><div style="font-size: calc(14px * var(--fs)); font-weight: 600; margin-bottom: 6px; white-space: nowrap">Sown or planted</div>
+<div role="radiogroup" style="display: flex; background: #F4EAE6; border-radius: 999px; padding: 4px"><button role="radio" aria-checked="{{sownOn}}" onClick="{{pickSown}}" style="{{sownStyle}}">Sown</button><button role="radio" aria-checked="{{plantedOn}}" onClick="{{pickPlanted}}" style="{{plantedStyle}}">Planted</button></div></div>
+<sc-if value="{{plantedOn}}" hint-placeholder-val="{{false}}">
+<div style="display: flex; align-items: center; justify-content: space-between"><span style="font-size: calc(14px * var(--fs)); font-weight: 600">Plants</span><div style="display: flex; align-items: center; gap: 8px"><button aria-label="Fewer plants" onClick="{{less}}" style="width: 48px; height: 48px; border-radius: 999px; border: 1.5px solid #6B2D4A; background: #FFFFFF; color: #6B2D4A; font-size: 22px">−</button><span style="min-width: 40px; text-align: center; font-size: calc(18px * var(--fs)); font-weight: 600">{{count}}</span><button aria-label="More plants" onClick="{{more}}" style="width: 48px; height: 48px; border-radius: 999px; border: 1.5px solid #6B2D4A; background: #FFFFFF; color: #6B2D4A; font-size: 22px">+</button></div></div>
+</sc-if>
+<div style="margin-top: auto; display: flex; gap: 12px; align-items: center"><button onClick="{{cancelForm}}" style="min-height: 48px; padding: 0 16px; border: 0; background: none; color: #5E4D56; font-size: calc(16px * var(--fs)); font-weight: 600">Cancel</button><button onClick="{{save}}" aria-disabled="{{cantSave}}" style="{{saveStyle}}">Save</button></div>
+</div>
+</sc-if>
+<sc-if value="{{hasToast}}" hint-placeholder-val="{{false}}">
+<div role="status" style="{{toastStyle}}">{{toast}}</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+const CFG = {"w": 390, "h": 844, "live": false, "beds": [{"id": 1, "name": "Bed 1", "x": 0, "y": 0, "w": 48, "h": 96, "plantings": [{"id": 11, "crop": "Tomato", "variety": "Cherokee Purple", "x": 0, "y": 0, "w": 16, "h": 40, "sown": false, "count": 1, "date": "May 16"}, {"id": 12, "crop": "Tomato", "variety": "Sungold", "x": 16, "y": 0, "w": 16, "h": 40, "sown": false, "count": 1, "date": "May 16"}, {"id": 13, "crop": "Tomato", "variety": "Brandywine", "x": 32, "y": 0, "w": 16, "h": 40, "sown": false, "count": 1, "date": "May 16"}, {"id": 14, "crop": "Bean", "variety": "Provider", "x": 0, "y": 48, "w": 30, "h": 30, "sown": false, "count": 6, "date": "May 20"}, {"id": 15, "crop": "Corn", "variety": "Golden Bantam", "x": 36, "y": 44, "w": 12, "h": 52, "sown": false, "count": 4, "date": "May 10"}]}, {"id": 2, "name": "Bed 2", "x": 72, "y": 0, "w": 48, "h": 96, "plantings": [{"id": 21, "crop": "Carrot", "variety": "Nantes", "x": 0, "y": 0, "w": 48, "h": 16, "sown": true, "count": 1, "date": "May 2"}, {"id": 22, "crop": "Lettuce", "variety": "Buttercrunch", "x": 0, "y": 16, "w": 20, "h": 14, "sown": true, "count": 1, "date": "Apr 20"}, {"id": 23, "crop": "Basil", "variety": "Genovese", "x": 20, "y": 16, "w": 28, "h": 14, "sown": false, "count": 3, "date": "May 30"}, {"id": 24, "crop": "Zucchini", "variety": "Costata Romanesco", "x": 0, "y": 62, "w": 30, "h": 34, "sown": false, "count": 1, "date": "May 16"}]}, {"id": 3, "name": "Bed 3", "x": 144, "y": 0, "w": 36, "h": 72, "plantings": [{"id": 31, "crop": "Pepper", "variety": "Jimmy Nardello", "x": 0, "y": 0, "w": 36, "h": 18, "sown": false, "count": 3, "date": "May 18"}, {"id": 32, "crop": "Lettuce", "variety": "Little Gem", "x": 0, "y": 18, "w": 36, "h": 12, "sown": true, "count": 1, "date": "Apr 28"}, {"id": 33, "crop": "Carrot", "variety": "Danvers", "x": 0, "y": 30, "w": 18, "h": 24, "sown": true, "count": 1, "date": "May 2"}]}, {"id": 4, "name": "Bed 4", "x": 0, "y": 126, "w": 72, "h": 24, "plantings": [{"id": 41, "crop": "Bean", "variety": "Blue Lake", "x": 0, "y": 0, "w": 48, "h": 24, "sown": false, "count": 8, "date": "May 22"}]}, {"id": 5, "name": "Bed 5", "x": 96, "y": 126, "w": 36, "h": 24, "plantings": []}], "fs": 2, "view": {"z": 6, "cx": 63.5, "cy": 30.833333333333336}, "state": {"mode": "form", "draft": {"bedId": 2, "x": 18, "y": 38, "w": 12, "h": 12}, "crop": "", "cropFocus": true}};
+const CHROME = CFG.chrome !== false;
+const TOP = CHROME ? 72 : 0, VW = CFG.w, VH = CHROME ? CFG.h - 72 - 80 : CFG.h;
+const SNAP = 0.125, MIN = 2, MAG_PX = 18, TARGET = 48, SLOP = 8, HOLD = 500, FS = CFG.fs || 1;
+const INK = '#2A1A22', PLUM = '#6B2D4A', GRAY = '#5E4D56', RED = '#D63A22';
+const WASH = { Carrot: '#F8DCC2', Lettuce: '#DDEBC9', Basil: '#D3E6C6', Tomato: '#F6CFC4', Bean: '#D2DDB5', Zucchini: '#C3D4C0', Pepper: '#F3DDB2', Corn: '#F0DDB0' };
+const CROP_LIST = [['Basil', 1], ['Bean', 2], ['Beet', 0], ['Carrot', 2], ['Corn', 1], ['Cucumber', 0], ['Garlic', 0], ['Kale', 1], ['Lettuce', 3], ['Onion', 0], ['Pea', 1], ['Pepper', 0], ['Radish', 1], ['Spinach', 0], ['Squash', 0], ['Tomato', 2], ['Zucchini', 1]];
+let MEAS = null;
+const textW = (t, weight, size) => { if (!MEAS) MEAS = document.createElement('canvas').getContext('2d'); MEAS.font = weight + ' ' + size + 'px Gabarito, system-ui, sans-serif'; return MEAS.measureText(t).width; };
+const rnd = (a, b, c) => { let h = Math.imul(a ^ 0x9e3779b9, 0x85ebca6b) ^ Math.imul(b + 0x632be5ab, 0xc2b2ae35) ^ Math.imul(c + 0x27d4eb2f, 0x165667b1); h = Math.imul(h ^ (h >>> 15), 0x2c1b3c6d); h = Math.imul(h ^ (h >>> 12), 0x297a2d39); h ^= h >>> 15; return (h >>> 0) / 4294967296; };
+const snap = (v) => Math.round(v / SNAP) * SNAP;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const hits = (a, b) => a.x < b.x + b.w - 1e-6 && b.x < a.x + a.w - 1e-6 && a.y < b.y + b.h - 1e-6 && b.y < a.y + a.h - 1e-6;
+const inches = (r) => Math.round(r.w) + ' × ' + Math.round(r.h) + ' in';
+const px = (v) => (Math.round(v * 10) / 10) + 'px';
+const circle = (x, y, r) => 'M' + (x - r).toFixed(1) + ',' + y.toFixed(1) + 'a' + r + ',' + r + ' 0 1,0 ' + 2 * r + ',0a' + r + ',' + r + ' 0 1,0 ' + -2 * r + ',0';
+
+// Labels: one line when crop and variety fit; else crop over variety when there is height; the variety
+// shortens with an ellipsis rather than vanishing; the crop is never cut, so with no room for it there is no label.
+function fitLabel(p, w, h, old) {
+  return fitFlat(p, w, h, old);
+}
+function fitFlat(p, w, h, old) {
+  const F = 12 * FS, LH = Math.round(F * 1.3), avail = w - 8;
+  const cw = textW(p.crop, 500, F);
+  if (cw > avail || h < LH + 2) return null;
+  const v = p.variety || '';
+  const full = v ? textW(p.crop + ' ' + v, 500, F) : cw;
+  if (!v || full <= avail) return { lines: 1, l1: p.crop, v1: v, l2: '', h: LH + 4, F: F, LH: LH };
+  if (old) return { lines: 1, l1: p.crop, v1: '', l2: '', h: LH + 4, F: F, LH: LH };
+  const cut = (room) => { if (textW(v, 400, F) <= room) return v; for (let n = v.length - 1; n >= 3; n--) { const t = v.slice(0, n).trimEnd() + '…'; if (textW(t, 400, F) <= room) return t; } return null; };
+  if (h >= 2 * LH + 4 + 14) { const t = cut(avail); if (t) return { lines: 2, l1: p.crop, v1: '', l2: t, h: 2 * LH + 4, F: F, LH: LH }; }
+  const t = cut(avail - cw - textW(' ', 400, F));
+  return { lines: 1, l1: p.crop, v1: t || '', l2: '', h: LH + 4, F: F, LH: LH };
+}
+
+// Plants: an even grid of rectangular cells that spans the whole area, so plants spread to its ends.
+function layoutPlants(n, w, h, old) {
+  let best = null;
+  for (let cols = 1; cols <= n; cols++) {
+    const rows = Math.ceil(n / cols), cw = old ? Math.min(w / cols, h / rows) : w / cols, ch = old ? cw : h / rows, m = Math.min(cw, ch);
+    if (!best || m > best.m + 1e-6) best = { cols: cols, rows: rows, cw: cw, ch: ch, m: m };
+  }
+  const left = (w - best.cols * best.cw) / 2, top = (h - best.rows * best.ch) / 2, out = [];
+  for (let i = 0; i < n; i++) {
+    const r = Math.floor(i / best.cols), inRow = r === best.rows - 1 ? n - r * best.cols : best.cols;
+    out.push({ x: left + (best.cols - inRow) * best.cw / 2 + (i % best.cols + 0.5) * best.cw, y: top + (r + 0.5) * best.ch });
+  }
+  return { cell: best.m, cw: best.cw, ch: best.ch, pts: out };
+}
+
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    const beds = JSON.parse(JSON.stringify(CFG.beds));
+    this.bounds = this.yardBounds(beds);
+    this.minZ = Math.min(VW / this.bounds.w, VH / this.bounds.h);
+    this.maxZ = VW / 12;
+    const v = CFG.view || {};
+    let z = v.z || this.minZ, cx, cy;
+    if (v.bed) { const b = beds.find((q) => q.id === v.bed); cx = b.x + b.w / 2 - VW / 2 / z + (v.dx || 0); cy = b.y + b.h / 2 - VH / 2 / z + (v.dy || 0); }
+    else if (v.cx !== undefined) { cx = v.cx; cy = v.cy; }
+    else { cx = this.bounds.x + this.bounds.w / 2 - VW / 2 / z; cy = this.bounds.y + this.bounds.h / 2 - VH / 2 / z; }
+    this.state = Object.assign({ beds: beds, z: z, cx: cx, cy: cy, mode: 'idle', sel: null, draft: null, lift: null, toast: null, edit: null, crop: '', cropFocus: false, sown: null, count: 1, how: { Bean: false, Carrot: true, Lettuce: true, Tomato: false, Basil: false, Corn: false } }, CFG.state || {});
+    this.ptrs = new Map();
+  }
+  componentDidMount() { if (document.fonts) document.fonts.ready.then(() => this.forceUpdate()); }
+  yardBounds(beds) { let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; beds.forEach((b) => { x0 = Math.min(x0, b.x); y0 = Math.min(y0, b.y - 30); x1 = Math.max(x1, b.x + b.w); y1 = Math.max(y1, b.y + b.h); }); return { x: x0 - 12, y: y0 - 6, w: x1 - x0 + 24, h: y1 - y0 + 24 }; }
+  bed(id) { return this.state.beds.find((b) => b.id === id); }
+  others(bed, id) { return bed.plantings.filter((q) => q.id !== id); }
+  local(e) { const r = this.el.getBoundingClientRect(); return { x: (e.clientX - r.left) * VW / r.width, y: (e.clientY - r.top) * VH / r.height }; }
+  world(s, st) { st = st || this.state; return { x: st.cx + s.x / st.z, y: st.cy + s.y / st.z }; }
+  bedAt(w) { return this.state.beds.find((b) => w.x >= b.x && w.x <= b.x + b.w && w.y >= b.y && w.y <= b.y + b.h); }
+  tagAt(s) { const st = this.state; return st.beds.find((b) => { const l = (b.x - st.cx) * st.z - 6, t = (b.y - st.cy) * st.z - 6 - 34 * FS; const w = textW(b.name, 700, 14 * FS) + 24; return s.x >= l - 8 && s.x <= l + w + 8 && s.y >= t - 8 && s.y <= t + 34 * FS + 4; }); }
+  plantingAt(bed, w) {
+    const pt = { x: w.x - bed.x, y: w.y - bed.y }, z = this.state.z;
+    const inside = bed.plantings.find((p) => pt.x >= p.x && pt.x <= p.x + p.w && pt.y >= p.y && pt.y <= p.y + p.h);
+    if (inside) return inside;
+    let best = null, bd = 1e9;
+    bed.plantings.forEach((p) => { const tw = Math.max(p.w, TARGET / z) / 2, th = Math.max(p.h, TARGET / z) / 2, cx = p.x + p.w / 2, cy = p.y + p.h / 2; if (Math.abs(pt.x - cx) <= tw && Math.abs(pt.y - cy) <= th) { const d = Math.hypot(pt.x - cx, pt.y - cy); if (d < bd) { bd = d; best = p; } } });
+    return best;
+  }
+  active() { const s = this.state; if ((s.mode === 'new' || s.mode === 'form') && s.draft) return { bed: this.bed(s.draft.bedId), r: s.draft, id: 'new' }; if (s.mode === 'selected' && s.sel) { const b = this.bed(s.sel.bedId); return { bed: b, r: b.plantings.find((p) => p.id === s.sel.id), id: s.sel.id }; } return null; }
+  handlesOf(a) { const s = this.state, z = s.z, bx = a.bed.x, by = a.bed.y, r = a.r; const X = (v) => (bx + v - s.cx) * z, Y = (v) => (by + v - s.cy) * z; return [['top', X(r.x + r.w / 2), Y(r.y)], ['bottom', X(r.x + r.w / 2), Y(r.y + r.h)], ['left', X(r.x), Y(r.y + r.h / 2)], ['right', X(r.x + r.w), Y(r.y + r.h / 2)]]; }
+  magnet(v, list, reach) { let best = null, bd = reach; list.forEach((q) => { const d = Math.abs(q - v); if (d < bd) { bd = d; best = q; } }); return best === null ? snap(v) : best; }
+  edges(bed, id) { const xs = [0, bed.w], ys = [0, bed.h]; this.others(bed, id).forEach((o) => { xs.push(o.x, o.x + o.w); ys.push(o.y, o.y + o.h); }); return { xs: xs, ys: ys }; }
+  spotAt(bed, pt) {
+    let r = { x: clamp(pt.x - 6, 0, Math.max(0, bed.w - 12)), y: clamp(pt.y - 6, 0, Math.max(0, bed.h - 12)), w: Math.min(12, bed.w), h: Math.min(12, bed.h) };
+    for (let pass = 0; pass < 3; pass++) bed.plantings.forEach((o) => {
+      if (!hits(r, o)) return;
+      const opts = [];
+      if (pt.x <= o.x) opts.push({ ...r, w: o.x - r.x }); if (pt.x >= o.x + o.w) opts.push({ ...r, x: o.x + o.w, w: r.x + r.w - o.x - o.w });
+      if (pt.y <= o.y) opts.push({ ...r, h: o.y - r.y }); if (pt.y >= o.y + o.h) opts.push({ ...r, y: o.y + o.h, h: r.y + r.h - o.y - o.h });
+      r = opts.sort((a, b) => b.w * b.h - a.w * a.h)[0] || { x: 0, y: 0, w: 0, h: 0 };
+    });
+    const e = this.edges(bed, null), reach = MAG_PX / this.state.z;
+    const l = this.magnet(r.x, e.xs, reach), t = this.magnet(r.y, e.ys, reach), rr = this.magnet(r.x + r.w, e.xs, reach), b = this.magnet(r.y + r.h, e.ys, reach);
+    const out = { x: l, y: t, w: rr - l, h: b - t };
+    return out.w >= MIN && out.h >= MIN && !bed.plantings.some((o) => hits(out, o)) ? out : (r.w >= MIN && r.h >= MIN ? r : null);
+  }
+  resize(bed, r, id, side, pt) {
+    const os = this.others(bed, id), e = this.edges(bed, id), reach = MAG_PX / this.state.z;
+    const vOver = (o) => o.y < r.y + r.h - 1e-6 && r.y < o.y + o.h - 1e-6, hOver = (o) => o.x < r.x + r.w - 1e-6 && r.x < o.x + o.w - 1e-6;
+    if (side === 'left') { const lo = Math.max(0, ...os.filter((o) => vOver(o) && o.x + o.w <= r.x + 1e-6).map((o) => o.x + o.w)); const x = clamp(this.magnet(pt.x, e.xs, reach), lo, r.x + r.w - MIN); return { ...r, x: x, w: r.x + r.w - x }; }
+    if (side === 'right') { const hi = Math.min(bed.w, ...os.filter((o) => vOver(o) && o.x >= r.x + r.w - 1e-6).map((o) => o.x)); const x = clamp(this.magnet(pt.x, e.xs, reach), r.x + MIN, hi); return { ...r, w: x - r.x }; }
+    if (side === 'top') { const lo = Math.max(0, ...os.filter((o) => hOver(o) && o.y + o.h <= r.y + 1e-6).map((o) => o.y + o.h)); const y = clamp(this.magnet(pt.y, e.ys, reach), lo, r.y + r.h - MIN); return { ...r, y: y, h: r.y + r.h - y }; }
+    const hi = Math.min(bed.h, ...os.filter((o) => hOver(o) && o.y >= r.y + r.h - 1e-6).map((o) => o.y)); const y = clamp(this.magnet(pt.y, e.ys, reach), r.y + MIN, hi); return { ...r, h: y - r.y };
+  }
+  // Lifted: it follows the finger over anything, stays in its bed, pulls flush to nearby edges, and only drops where it fits.
+  // Lifted: it follows the finger anywhere, into any bed, pulls flush to nearby edges, and drops only where it fits.
+  lifted(bed, from, id, dx, dy) {
+    const wx = bed.x + from.x + dx, wy = bed.y + from.y + dy, c = { x: wx + from.w / 2, y: wy + from.h / 2 };
+    const to = this.bedAt(c);
+    if (!to || to.w < from.w || to.h < from.h) return { bedId: bed.id, r: { x: wx - bed.x, y: wy - bed.y, w: from.w, h: from.h }, fits: false };
+    const e = this.edges(to, id), reach = MAG_PX / this.state.z;
+    const pull = (v, size, list) => { let best = snap(v), bd = reach; list.forEach((q) => { [q, q - size].forEach((k) => { const d = Math.abs(k - v); if (d < bd) { bd = d; best = k; } }); }); return best; };
+    const x = clamp(pull(wx - to.x, from.w, e.xs), 0, to.w - from.w), y = clamp(pull(wy - to.y, from.h, e.ys), 0, to.h - from.h);
+    const r = { x: x, y: y, w: from.w, h: from.h };
+    return { bedId: to.id, r: r, fits: !this.others(to, id).some((o) => hits(o, r)) };
+  }
+  setPlanting(bedId, id, change) { this.setState({ beds: this.state.beds.map((b) => (b.id !== bedId ? b : { ...b, plantings: b.plantings.map((p) => (p.id === id ? { ...p, ...change } : p)) })) }); }
+  toast(t) { clearTimeout(this.tt); this.setState({ toast: t }); this.tt = setTimeout(() => this.setState({ toast: null }), 2600); }
+  zoomTo(bed) {
+    const z = clamp(Math.min((VW - 64) / bed.w, (VH - 150) / bed.h), this.minZ, this.maxZ);
+    const to = { z: z, cx: bed.x + bed.w / 2 - VW / 2 / z, cy: bed.y + bed.h / 2 - (VH / 2 + 12) / z }, from = { z: this.state.z, cx: this.state.cx, cy: this.state.cy };
+    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) { this.setState(to); return; }
+    const t0 = performance.now(), step = (t) => { const k = Math.min(1, (t - t0) / 320), e = 1 - Math.pow(1 - k, 3); this.setState({ z: from.z + (to.z - from.z) * e, cx: from.cx + (to.cx - from.cx) * e, cy: from.cy + (to.cy - from.cy) * e }); if (k < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  }
+  down(e) {
+    if (!CFG.live) return;
+    this.el = e.currentTarget; this.el.setPointerCapture(e.pointerId);
+    const s = this.local(e); this.ptrs.set(e.pointerId, s);
+    if (this.ptrs.size === 2) { clearTimeout(this.hold); this.cancelDrag(); const [a, b] = [...this.ptrs.values()]; const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; this.pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), z: this.state.z, w: this.world(mid) }; return; }
+    if (this.ptrs.size > 2 || ['form', 'edit'].includes(this.state.mode)) return;
+    const st = this.state, w = this.world(s), act = this.active();
+    if (act) {
+      const ins = w.x - act.bed.x >= act.r.x && w.x - act.bed.x <= act.r.x + act.r.w && w.y - act.bed.y >= act.r.y && w.y - act.bed.y <= act.r.y + act.r.h;
+      // A handle reaches 24 px around its knob, but never more than a third of the planting inward, so the middle still moves it.
+      const h = this.handlesOf(act).find(([side, hx, hy]) => { if (Math.abs(hx - s.x) > 24 || Math.abs(hy - s.y) > 24) return false; if (!ins) return true; const tall = side === 'left' || side === 'right', inward = tall ? Math.abs(s.x - hx) : Math.abs(s.y - hy), span = (tall ? act.r.w : act.r.h) * st.z; return inward <= span / 3; });
+      if (h) { this.drag = { kind: 'size', side: h[0], act: act }; return; }
+      if (ins) { this.drag = { kind: 'move', s: s, act: act, from: { ...act.r } }; return; }
+    }
+    const bed = this.bedAt(w), tag = this.tagAt(s), pl = bed && !tag ? this.plantingAt(bed, w) : null;
+    this.drag = { kind: 'pending', s: s, cam: { cx: st.cx, cy: st.cy }, bed: bed, tag: tag, pl: pl };
+    clearTimeout(this.hold);
+    this.hold = setTimeout(() => {
+      const d = this.drag; if (!d || d.kind !== 'pending') return;
+      if (d.tag) { this.drag = null; this.setState({ mode: 'edit', edit: d.tag.id, sel: null, draft: null }); return; }
+      if (d.pl) { const act2 = { bed: d.bed, r: d.pl, id: d.pl.id }; this.setState({ mode: 'selected', sel: { bedId: d.bed.id, id: d.pl.id }, draft: null }); this.drag = { kind: 'move', s: d.s, act: act2, from: { ...d.pl }, lifted: true }; this.setState({ lift: { from: d.bed.id, bedId: d.bed.id, id: d.pl.id, r: { ...d.pl }, fits: true } }); }
+    }, HOLD);
+  }
+  cancelDrag() { const d = this.drag; this.drag = null; if (d && d.kind === 'move' && this.state.lift) this.setState({ lift: null }); }
+  move(e) {
+    if (!CFG.live || !this.ptrs.has(e.pointerId)) return;
+    const s = this.local(e); this.ptrs.set(e.pointerId, s);
+    if (this.pinch && this.ptrs.size >= 2) { const [a, b] = [...this.ptrs.values()]; const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; const z = clamp(this.pinch.z * Math.hypot(a.x - b.x, a.y - b.y) / this.pinch.d, this.minZ, this.maxZ); this.setState({ z: z, cx: this.pinch.w.x - mid.x / z, cy: this.pinch.w.y - mid.y / z }); return; }
+    const d = this.drag; if (!d) return;
+    const st = this.state;
+    if (d.kind === 'pending') { if (Math.hypot(s.x - d.s.x, s.y - d.s.y) > SLOP) { clearTimeout(this.hold); d.kind = 'pan'; } else return; }
+    if (d.kind === 'pan') { this.setState({ cx: d.cam.cx - (s.x - d.s.x) / st.z, cy: d.cam.cy - (s.y - d.s.y) / st.z }); return; }
+    const w = this.world(s), bed = d.act.bed, pt = { x: w.x - bed.x, y: w.y - bed.y };
+    if (d.kind === 'size') {
+      const r = this.resize(bed, d.act.r, d.act.id, d.side, pt); d.act = { ...d.act, r: r };
+      if (d.act.id === 'new') this.setState({ draft: { ...st.draft, ...r } }); else this.setPlanting(bed.id, d.act.id, r);
+      return;
+    }
+    if (!d.lifted && Math.hypot(s.x - d.s.x, s.y - d.s.y) <= SLOP) return;
+    d.lifted = true;
+    // Near the screen edge the map scrolls under the lifted planting, so it can reach a bed that is off screen.
+    const ex = s.x < 32 ? -8 : s.x > VW - 32 ? 8 : 0, ey = s.y < 32 ? -8 : s.y > VH - 32 ? 8 : 0;
+    if (ex || ey) { this.setState({ cx: st.cx + ex / st.z, cy: st.cy + ey / st.z }); d.s = { x: d.s.x - ex, y: d.s.y - ey }; }
+    const res = this.lifted(bed, d.from, d.act.id, (s.x - d.s.x) / st.z, (s.y - d.s.y) / st.z);
+    this.setState({ lift: { from: bed.id, id: d.act.id, ...res } });
+  }
+  up(e) {
+    if (!CFG.live) return;
+    this.ptrs.delete(e.pointerId);
+    if (this.pinch) { if (this.ptrs.size < 2) this.pinch = null; this.drag = null; return; }
+    clearTimeout(this.hold);
+    const d = this.drag; this.drag = null; if (!d) return;
+    const st = this.state;
+    if (d.kind === 'pending') { this.tap(d); return; }
+    if (d.kind !== 'move' || !st.lift) return;
+    const L = st.lift;
+    if (L.fits) {
+      if (L.id === 'new') this.setState({ draft: { ...st.draft, bedId: L.bedId, ...L.r }, lift: null });
+      else if (L.bedId === L.from) { this.setPlanting(L.bedId, L.id, L.r); this.setState({ lift: null }); }
+      else { const p = this.bed(L.from).plantings.find((q) => q.id === L.id); this.setState({ lift: null, sel: { bedId: L.bedId, id: L.id }, beds: st.beds.map((b) => (b.id === L.from ? { ...b, plantings: b.plantings.filter((q) => q.id !== L.id) } : b.id === L.bedId ? { ...b, plantings: b.plantings.concat([{ ...p, ...L.r }]) } : b)) }); this.toast(p.crop + ' moved to ' + this.bed(L.bedId).name + '.'); }
+      return;
+    }
+    this.setState({ lift: { ...L, bedId: L.from, r: d.from, fits: true, back: true } });
+    setTimeout(() => this.setState({ lift: null }), 300);
+    // Over bare yard the slide back says enough; over a planting, say why.
+    if (this.bedAt({ x: this.bed(L.bedId).x + L.r.x + L.r.w / 2, y: this.bed(L.bedId).y + L.r.y + L.r.h / 2 })) this.toast('Plantings can’t overlap. Move it to open ground, or make it smaller.');
+  }
+  tap(d) {
+    const st = this.state, w = this.world(d.s);
+    if (d.tag) { this.setState({ mode: 'idle', sel: null, draft: null }); this.zoomTo(d.tag); return; }
+    if (!d.bed) { this.setState({ mode: 'idle', sel: null, draft: null }); return; }
+    if (st.z * 12 < 28) { this.setState({ mode: 'idle', sel: null, draft: null }); this.zoomTo(d.bed); return; }
+    if (d.pl) { this.setState({ mode: 'selected', sel: { bedId: d.bed.id, id: d.pl.id }, draft: null, toast: null }); return; }
+    const r = this.spotAt(d.bed, { x: w.x - d.bed.x, y: w.y - d.bed.y });
+    if (!r) { this.setState({ mode: 'idle', sel: null, draft: null }); return; }
+    this.setState({ mode: 'new', sel: null, draft: { bedId: d.bed.id, ...r }, toast: null });
+  }
+  wheel(e) {
+    if (!CFG.live) return;
+    this.el = e.currentTarget; const s = this.local(e), w = this.world(s);
+    const z = clamp(this.state.z * Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0025)), this.minZ, this.maxZ);
+    this.setState({ z: z, cx: w.x - s.x / z, cy: w.y - s.y / z });
+  }
+  art(bed, p, r, z, sx, sy) {
+    const w = r.w * z, h = r.h * z, wash = WASH[p.crop] || '#E4DCD0';
+    const lab = p.noLabel ? null : fitLabel(p, w, h, p.old);
+    const rot = !!(lab && lab.rot), top = lab && !rot ? lab.h : 0, left = rot ? lab.h : 0, ah = h - top, aw = w - left, out = { plants: [], dots: '', oldDots: '' };
+    if (p.sown) {
+      const ic = Math.min(48, Math.min(aw, ah) * 0.6);
+      const icon = ic >= 16 ? { x: left + aw / 2, y: top + ah / 2, rr: ic * 0.65 } : null;
+      if (icon) out.plants.push(this.plant(p.crop, icon.x, icon.y, ic, wash, true, p.planned));
+      if (p.old) { const pts = []; for (let i = 0; i < 160; i++) pts.push(circle(rnd(p.id, i, 1) * 100, rnd(p.id, i, 2) * 100, 0.9)); out.oldDots = pts.join(''); }
+      else {
+        const keep = Math.min(1, Math.pow(0.5 * z / 6, 2)), path = [];
+        const i0 = Math.floor(r.x * 2), i1 = Math.ceil((r.x + r.w) * 2), j0 = Math.floor(r.y * 2), j1 = Math.ceil((r.y + r.h) * 2);
+        for (let i = i0; i < i1; i++) for (let j = j0; j < j1; j++) {
+          if (rnd(bed.id * 7 + 1, i, j) >= keep) continue;
+          const bx = (i + 0.15 + 0.7 * rnd(bed.id, i, j * 3 + 1)) / 2, by = (j + 0.15 + 0.7 * rnd(bed.id, i * 5 + 2, j)) / 2;
+          if (bx < r.x || bx > r.x + r.w || by < r.y || by > r.y + r.h) continue;
+          const x = (bx - r.x) * z, y = (by - r.y) * z;
+          if (y < top + 2 || x < left + 2 || x < 1.5 || x > w - 1.5 || y > h - 1.5) continue;
+          if (sx + x < -4 || sx + x > VW + 4 || sy + y < -4 || sy + y > VH + 4) continue;
+          if (icon && Math.hypot(x - icon.x, y - icon.y) < icon.rr + 2) continue;
+          path.push(circle(x, y, 1.1));
+        }
+        out.dots = path.join('');
+      }
+    } else {
+      const n = Math.max(1, p.count || 1), L = layoutPlants(n, aw, ah, p.old), size = Math.min(72, Math.min(L.cw, L.ch) * 0.62);
+      if (p.old) { L.pts.forEach((q) => out.plants.push(this.plant(p.crop, left + q.x, top + q.y, Math.min(72, L.cell * 0.62), wash, false, p.planned, L.cell * 0.98))); }
+      else if (size >= 18 || n === 1) L.pts.forEach((q) => out.plants.push(this.plant(p.crop, left + q.x, top + q.y, Math.max(size, Math.min(18, Math.min(aw, ah) * 0.8)), wash, false, p.planned)));
+      else {
+        const ic = clamp(Math.min(aw, ah) * 0.5, 14, 40), c = { x: left + aw / 2, y: top + ah / 2 };
+        L.pts.forEach((q) => { if (Math.hypot(left + q.x - c.x, top + q.y - c.y) > ic * 0.7) out.plants.push({ isIcon: false, isDot: true, style: 'position: absolute; left: ' + px(left + q.x - 2.5) + '; top: ' + px(top + q.y - 2.5) + '; width: 5px; height: 5px; border-radius: 50%; background: ' + (p.planned ? 'transparent; border: 1px dashed ' + INK : 'rgba(42,26,34,.45)') + '; box-sizing: border-box' }); });
+        out.plants.push(this.plant(p.crop, c.x, c.y, ic, wash, false, p.planned));
+      }
+    }
+    out.lab = lab;
+    return out;
+  }
+  plant(crop, x, y, size, wash, sown, planned, ring) {
+    const d = ring || size * 1.3;
+    return { isIcon: true, isDot: false, crop: crop, size: px(size), icon: planned ? 'ic-' + crop + '-planned' : 'ic-' + crop,
+      style: 'position: absolute; left: ' + px(x - d / 2) + '; top: ' + px(y - d / 2) + '; width: ' + px(d) + '; height: ' + px(d) + '; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: ' + (planned ? 'transparent' : wash) };
+  }
+  renderVals() {
+    const st = this.state, z = st.z, act = this.active(), L = st.lift;
+    const S = (bx, by) => ({ x: (bx - st.cx) * z, y: (by - st.cy) * z });
+    const beds = st.beds.map((b) => {
+      const o = S(b.x, b.y), w = b.w * z, h = b.h * z, editing = st.mode === 'edit' && st.edit === b.id;
+      return { frame: 'position: absolute; left: ' + px(o.x - 6) + '; top: ' + px(o.y - 6) + '; width: ' + px(w + 12) + '; height: ' + px(h + 12) + '; background: #8B5A2B; border-radius: 5px; box-shadow: inset 0 -3px 0 #6A4320' + (editing ? ', 0 0 0 3px #FFFFFF, 0 0 0 6px ' + INK : ''),
+        soil: 'position: absolute; left: ' + px(o.x) + '; top: ' + px(o.y) + '; width: ' + px(w) + '; height: ' + px(h) + '; background: #E7D7BF',
+        tag: 'position: absolute; left: ' + px(o.x - 6) + '; top: ' + px(o.y - 6 - 30 * FS) + '; height: ' + px(26 * FS) + '; display: flex; align-items: center; gap: ' + 4 * FS + 'px; font-size: ' + 14 * FS + 'px; font-weight: 700; white-space: nowrap; padding: 0 6px 0 0; border-radius: 6px; background: ' + (editing ? INK + '; color: #FFFFFF; padding-left: 6px' : 'transparent'),
+        name: b.name, sprout: px(12 * FS) };
+    });
+    const plantings = [];
+    st.beds.forEach((b) => b.plantings.forEach((p) => {
+      const isLift = L && L.from === b.id && L.id === p.id, r = isLift ? L.r : p, ab = isLift ? this.bed(L.bedId) : b;
+      const o = S(ab.x + r.x, ab.y + r.y), w = r.w * z, h = r.h * z;
+      if (o.x > VW + 10 || o.y > VH + 10 || o.x + w < -10 || o.y + h < -10) return;
+      const a = this.art(ab, p, r, z, o.x, o.y), isSel = act && act.id === p.id && act.bed.id === b.id && !isLift;
+      const wash = WASH[p.crop] || '#E4DCD0';
+      plantings.push({ ...a,
+        box: 'position: absolute; left: ' + px(o.x) + '; top: ' + px(o.y) + '; width: ' + px(w) + '; height: ' + px(h) + '; box-sizing: border-box; overflow: hidden; z-index: ' + (isLift ? 6 : 1) + '; border: ' + (isLift ? '3px solid ' + (L.fits ? INK : RED) : isSel ? '3px solid ' + INK : p.planned ? '2px dashed rgba(42,26,34,.6)' : '1.5px solid rgba(42,26,34,.22)') + (isLift ? '; box-shadow: 0 10px 24px rgba(42,26,34,.35); transform: scale(1.03)' : '') + (isLift && L.back ? '; transition: left 280ms ease, top 280ms ease' : ''),
+        fill: 'position: absolute; inset: 0; background: ' + (p.planned ? 'transparent' : wash) + '; opacity: ' + (p.sown ? 1 : 0.35),
+        tint: isLift && !L.fits ? 'position: absolute; inset: 0; background: rgba(214,58,34,.18)' : 'display: none',
+        svgStyle: 'position: absolute; left: 0; top: 0; width: ' + px(w) + '; height: ' + px(h),
+        hasLab: !!a.lab, lab: a.lab ? { l1: a.lab.l1, v1: a.lab.v1, l2: a.lab.l2, two: a.lab.lines === 2, style: (a.lab.rot ? 'position: absolute; left: 0; top: ' + px(h) + '; width: ' + px(h) + '; box-sizing: border-box; transform-origin: 0 0; transform: rotate(-90deg); ' : 'position: absolute; left: 0; top: 0; right: 0; ') + 'padding: 2px 4px; font-size: ' + a.lab.F + 'px; line-height: ' + a.lab.LH + 'px; font-weight: 500; white-space: nowrap; overflow: hidden' } : {} });
+    }));
+    let ghost = null;
+    if (L && !L.back) { const b = this.bed(L.from), p0 = L.id === 'new' ? st.draft : b.plantings.find((p) => p.id === L.id); if (p0) { const g = S(b.x + p0.x, b.y + p0.y); ghost = 'position: absolute; left: ' + px(g.x) + '; top: ' + px(g.y) + '; width: ' + px(p0.w * z) + '; height: ' + px(p0.h * z) + '; box-sizing: border-box; border: 2px dashed rgba(42,26,34,.55); border-radius: 2px; z-index: 2'; } }
+    let outline = null, handles = [], readout = null;
+    if (act && act.r) {
+      const R = act.r, o = S(act.bed.x + R.x, act.bed.y + R.y), w = R.w * z, h = R.h * z, isNew = act.id === 'new';
+      const liftNew = isNew && L && L.id === 'new';
+      const rr = liftNew ? L.r : R, rb = liftNew ? this.bed(L.bedId) : act.bed, oo = S(rb.x + rr.x, rb.y + rr.y);
+      if (isNew) outline = 'position: absolute; left: ' + px(oo.x) + '; top: ' + px(oo.y) + '; width: ' + px(rr.w * z) + '; height: ' + px(rr.h * z) + '; box-sizing: border-box; z-index: 7; border: ' + (liftNew && !L.fits ? '3px solid ' + RED + '; background: rgba(214,58,34,.18)' : '3px dashed ' + PLUM + '; background: rgba(107,45,74,.14)') + (liftNew ? '; box-shadow: 0 10px 24px rgba(42,26,34,.3)' : '');
+      if (!(L && L.id === act.id) && st.mode !== 'form') handles = this.handlesOf(act).map(([side, hx, hy]) => { const tall = side === 'left' || side === 'right'; return { side: side, style: 'position: absolute; z-index: 8; left: ' + px(hx - (tall ? 7 : 18)) + '; top: ' + px(hy - (tall ? 18 : 7)) + '; width: ' + (tall ? 14 : 36) + 'px; height: ' + (tall ? 36 : 14) + 'px; box-sizing: border-box; border-radius: 999px; background: #FFFFFF; border: 3px solid ' + (isNew ? PLUM : INK) + '; box-shadow: 0 1px 4px rgba(42,26,34,.3); pointer-events: none' }; });
+      const showSize = (isNew && st.mode !== 'form') || (this.drag && this.drag.kind === 'size') || (L && L.id === act.id);
+      if (showSize) { const lifting = L && L.id === act.id, sr = lifting ? L.r : R, sb = lifting ? this.bed(L.bedId) : act.bed, so = S(sb.x + sr.x, sb.y + sr.y); readout = { text: (lifting && L.fits && L.bedId !== L.from ? sb.name + ' · ' : '') + inches(sr), style: 'position: absolute; z-index: 9; left: ' + px(so.x + sr.w * z / 2) + '; top: ' + px(Math.max(4, so.y - 40 * FS)) + '; transform: translateX(-50%); background: ' + INK + '; color: #FFFFFF; font-size: ' + 14 * FS + 'px; font-weight: 600; padding: ' + 4 * FS + 'px ' + 10 * FS + 'px; border-radius: 999px; white-space: nowrap; pointer-events: none' }; }
+    } else if (L) {
+      const b = this.bed(L.bedId), so = S(b.x + L.r.x, b.y + L.r.y);
+      readout = { text: (L.fits && L.bedId !== L.from ? b.name + ' · ' : '') + inches(L.r), style: 'position: absolute; z-index: 9; left: ' + px(so.x + L.r.w * z / 2) + '; top: ' + px(Math.max(4, so.y - 40 * FS)) + '; transform: translateX(-50%); background: ' + INK + '; color: #FFFFFF; font-size: ' + 14 * FS + 'px; font-weight: 600; padding: ' + 4 * FS + 'px ' + 10 * FS + 'px; border-radius: 999px; white-space: nowrap' };
+    }
+    const selP = st.mode === 'selected' && act ? act.r : null, selBed = act ? act.bed : null, editBed = st.mode === 'edit' ? this.bed(st.edit) : null;
+    const q = st.crop.trim().toLowerCase();
+    const list = CROP_LIST.filter(([n]) => !q || n.toLowerCase().split(' ').some((wd) => wd.startsWith(q))).map(([n, k]) => ({ name: n, packets: k ? k + (k === 1 ? ' packet' : ' packets') : '', pick: () => this.setState({ crop: n, cropFocus: false, sown: n in st.how ? st.how[n] : null }) }));
+    const seg = (on) => 'flex: 1; min-height: ' + 40 * FS + 'px; border: 0; border-radius: 999px; font-family: inherit; font-size: ' + 16 * FS + 'px; font-weight: ' + (on ? 700 : 500) + '; background: ' + (on ? '#FFFFFF' : 'transparent') + '; color: ' + INK + '; box-shadow: ' + (on ? '0 1px 3px rgba(42,26,34,.18)' : 'none');
+    return {
+      root: 'width: ' + CFG.w + 'px; height: ' + CFG.h + 'px; position: relative; overflow: hidden; background: #FFFFFF; font-family: Gabarito, system-ui, sans-serif; color: ' + INK + '; --fs: ' + FS,
+      mapStyle: 'position: absolute; left: 0; top: ' + TOP + 'px; width: ' + VW + 'px; height: ' + VH + 'px; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; background: ' + (CFG.bg || 'radial-gradient(circle, #F3DED5 1.5px, transparent 2px) 0 0 / 22px 22px, #FFF7F3') + '; cursor: ' + (CFG.live ? 'grab' : 'default'),
+      chrome: CHROME, hasGhost: !!ghost, ghost: ghost || '', beds: beds, plantings: plantings, hasOutline: !!outline, outline: outline || '', handles: handles, hasReadout: !!readout, readout: readout || {},
+      down: (e) => this.down(e), move: (e) => this.move(e), up: (e) => this.up(e), wheel: (e) => this.wheel(e),
+      isNew: st.mode === 'new' && !!st.draft, draftSize: st.draft ? inches(st.draft) : '', draftBed: st.draft ? this.bed(st.draft.bedId).name : '',
+      isSel: !!selP, sel: selP ? { crop: selP.crop, variety: selP.variety || '', line: (selP.sown ? 'Sown ' : 'Planted ') + selP.date + (selP.sown ? '' : ' · ' + selP.count + (selP.count === 1 ? ' plant' : ' plants')), size: inches(selP), icon: 'ic-' + selP.crop } : {},
+      isForm: st.mode === 'form', formBed: selBed ? selBed.name : (st.draft ? this.bed(st.draft.bedId).name : ''),
+      crop: st.crop, cropFocus: st.cropFocus && list.length > 0, cropList: list, hasCrop: !!st.crop, cropShown: st.crop || 'e.g. Tomato',
+      cropFieldStyle: 'box-sizing: border-box; width: 100%; min-height: ' + 48 * FS + 'px; border-radius: 14px; padding: ' + 10 * FS + 'px 16px; font-size: ' + 16 * FS + 'px; font-family: inherit; color: ' + INK + '; background: #F4EAE6; border: ' + (st.cropFocus ? '2px solid ' + PLUM : '2px solid transparent') + '; outline: none',
+      sownOn: st.sown === true, plantedOn: st.sown === false, sownStyle: seg(st.sown === true), plantedStyle: seg(st.sown === false), count: st.count,
+      isEdit: !!editBed, edit: editBed ? { name: editBed.name, size: Math.round(editBed.w / 12) + ' × ' + Math.round(editBed.h / 12) + ' ft', planted: editBed.plantings.length ? editBed.plantings.length + ' planted' : 'Nothing planted yet' } : {},
+      hasToast: !!st.toast && st.mode !== 'form', toast: st.toast || '', toastStyle: 'position: absolute; left: 16px; right: 16px; bottom: ' + (['new', 'selected', 'edit'].includes(st.mode) ? 200 * FS : 96) + 'px; z-index: 40; background: ' + INK + '; color: #FFFFFF; border-radius: 16px; padding: 14px 16px; font-size: ' + 15 * FS + 'px; line-height: 1.35',
+      captions: (CFG.captions || []).map((c) => ({ ...c, style: 'position: absolute; left: ' + c.x + 'px; top: ' + c.y + 'px; width: ' + (c.w || 260) + 'px' })),
+      onCrop: (e) => this.setState({ crop: e.target.value, cropFocus: true }), focusCrop: () => this.setState({ cropFocus: true }),
+      pickSown: () => this.setState({ sown: true }), pickPlanted: () => this.setState({ sown: false }),
+      less: () => this.setState({ count: Math.max(1, st.count - 1) }), more: () => this.setState({ count: st.count + 1 }),
+      next: () => { const d = st.draft, b = this.bed(d.bedId); this.setState({ mode: 'form', crop: '', cropFocus: true, sown: null, count: 1, cy: b.y + d.y + d.h / 2 - (FS > 1 ? 0 : 79) / z, cx: b.x + d.x + d.w / 2 - VW / 2 / z }); },
+      cancelNew: () => this.setState({ mode: 'idle', draft: null }),
+      closeSel: () => this.setState({ mode: 'idle', sel: null }),
+      doneEdit: () => this.setState({ mode: 'idle', edit: null }),
+      cancelForm: () => this.setState({ mode: 'new', cropFocus: false }),
+      save: () => { if (!st.crop || st.sown === null) return; const d = st.draft, id = Date.now() % 100000; this.setState({ mode: 'idle', draft: null, cropFocus: false, how: { ...st.how, [st.crop]: st.sown }, beds: st.beds.map((b) => (b.id !== d.bedId ? b : { ...b, plantings: b.plantings.concat([{ id: id, crop: st.crop, variety: '', sown: st.sown, count: st.count, date: 'today', x: d.x, y: d.y, w: d.w, h: d.h }]) })) }); this.toast(st.crop + ' added.'); },
+      cantSave: !(st.crop && st.sown !== null),
+      listStyle: 'position: absolute; left: 0; right: 0; top: 100%; margin-top: 4px; max-height: ' + (FS > 1 ? 3.5 : 5.5) * 48 * FS + 'px; overflow-y: auto; background: #FFFFFF; border-radius: 14px; box-shadow: 0 8px 24px rgba(42,26,34,.22); padding: 4px 0',
+      formStyle: 'position: absolute; left: 0; right: 0; bottom: 0; top: ' + (FS > 1 ? 0 : 230) + 'px; z-index: 30; background: #FFFFFF; border-radius: ' + (FS > 1 ? 0 : '26px 26px 0 0') + '; box-shadow: 0 -6px 24px rgba(42,26,34,.14); padding: 12px 24px 20px; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px',
+      saveStyle: 'flex: 1; min-height: ' + 52 * FS + 'px; border: 0; border-radius: 999px; font-family: inherit; font-size: ' + 17 * FS + 'px; font-weight: 600; color: #FFFFFF; background: ' + (st.crop && st.sown !== null ? PLUM : '#C9B6BF')
+    };
+  }
+}
+
+</script>
+</body>
+</html>

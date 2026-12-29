@@ -1,0 +1,10 @@
+// Sends www.heirloomgarden.app to heirloomgarden.app. Published with the site, from main only.
+// Its own Worker, so the site's files never have to pass through code.
+{
+  "name": "heirloom-www",
+  "main": "redirect.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "www.heirloomgarden.app", "custom_domain": true }]
+}

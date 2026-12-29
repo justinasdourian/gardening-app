@@ -58,31 +58,16 @@ The green star on top of a tomato is the one ornament. It appears in the app ico
 
 ## Crop icons
 
-Each crop is drawn like a seed-packet illustration: one dark outline, flat color, one highlight. They sit on the bed squares, over a pale wash of the crop's color.
+Each crop is drawn like a seed-packet illustration: one dark outline, flat color and at most one highlight. The tomato has none. They sit on the bed squares, over a pale wash of the crop's color.
 
-- 16 drawn crops: tomato, pepper, carrot, radish, beet, onion, garlic, lettuce, kale, basil, bean, pea, zucchini, cucumber, strawberry, corn. The set grows over time.
-- Any other crop gets a stamped seal with its first letter, on a Husk square.
-- Each planted square gets its crop's wash behind the icon:
-
-  | Crop | Wash | Crop | Wash |
-  | --- | --- | --- | --- |
-  | Tomato | `#F6CFC4` | Lettuce | `#DDEBC9` |
-  | Pepper | `#F8E3B0` | Kale | `#C3D4C0` |
-  | Carrot | `#F8DCC2` | Basil | `#D3E6C6` |
-  | Radish | `#EBC2CC` | Bean | `#D2DDB5` |
-  | Beet | `#EAC7D6` | Pea | `#D8E8C2` |
-  | Onion | `#F0DDB0` | Zucchini | `#C3D4C0` |
-  | Garlic | `#EDE3CF` | Cucumber | `#CFE0BF` |
-  | Strawberry | `#F6CFC4` | Corn | `#F7E7B0` |
-  | Any other crop | `#F4EAE6` (Husk) | | |
+- 439 drawings, each with its own wash, all in `shared/src/commonMain/composeResources/files/crop-drawings.json`. A crop family (Pepper) has a plain drawing and others that a variety picks (Jalapeño). A row about a whole crop shows the plain one.
+- Small spelling mistakes still find the crop. Any other crop gets a stamped seal with its first letter, on a Husk square (`#F4EAE6`).
+- Each planted square gets its drawing's wash behind the icon.
 
 - Icon line is Ink `#2A1A22`, highlights are white, and the letter seal is Gabarito 700 on Blush.
-- A planned crop is the same drawing as a dashed outline with no color, on bare soil. It fills in when planted. This replaces the dashed square border.
+- A planned crop is the same drawing as a dashed outline with no color, on bare soil. Front shapes hide the lines behind them, and the line is never heavier than 2. It fills in when planted. This replaces the dashed square border.
 - Sizes: 24 (lists), 32 (bed square), 40 to 48 (History rows), 60 to 72 (sheets). Under 32, the highlight and inner lines drop out.
-- Zoomed out, by the square's size on screen:
-  - **28 dp or more:** the full icon.
-  - **20 to 28 dp:** the icon without its highlight and inner lines.
-  - **Under 20 dp:** no icon. A planted square shows only its crop's wash. A planned square shows bare soil with a dashed inset outline: 1.5 dp, Plum Gray `#5E4D56`. This is the only place the dashed square survives. An empty square is plain soil.
+- On the map, how big an icon is, and when it is left out, follows "The label beats the icon" in [design decisions](decisions/design.md). Under 28 dp it drops the highlight and inner lines.
 
 ## Brand
 
@@ -91,7 +76,7 @@ The brand lives on the launcher, the splash, the first-launch welcome, the READM
 | Element | Spec |
 | --- | --- |
 | Name | **Heirloom**. Launcher label "Heirloom". Play title "Heirloom: Garden Planner". |
-| Mark | A wide, ribbed heirloom tomato with the calyx on top: Ink outline, Roma body, darker rib lines, one white highlight, Calyx green star, a short stem. |
+| Mark | A wide, ribbed heirloom tomato with the calyx on top: Ink outline, Roma body, darker rib lines, no highlight, Calyx green star, a short stem. |
 | Wordmark | Lowercase "heirloom" in Sacramento, Cherokee Purple, outlined to vector so the font isn't shipped. At least 28 dp tall. Light grounds only. |
 | Seed packet | White packet with a crimped top, the mark above, and a Green Zebra label holding the wordmark in Ink. README hero and Play feature graphic. |
 | Launcher icon | Adaptive icon: the mark on Green Zebra tint `#EAF3D9`. The monochrome layer is the mark as one silhouette with the calyx cut out. |
@@ -103,8 +88,8 @@ The brand lives on the launcher, the splash, the first-launch welcome, the READM
 
 ## Components
 
-- **Buttons.** One filled Cherokee Purple button per sheet, for the main action. Secondary actions are outlined or text. Roma red means "this ends something": Clear square and Cancel plan are red text, and the confirm button in the Clear sheet is the only filled red button.
-- **Tags.** Facts about a planting, in sentence case: Brandywine for planted dates, Green Zebra for Growing, Husk for counts, a dashed purple outline for plans.
+- **Buttons.** One filled Cherokee Purple button per sheet, for the main action. Secondary actions are outlined or text. Roma red means "this ends something": Clear square and Cancel plan are red text, and the only filled red buttons are the ones that clear a planting, in the Clear sheet and in Log harvest ("Save and clear").
+- **Tags.** Facts about a planting, in sentence case: Brandywine for planted dates, Green Zebra for Growing and Harvesting (with the harvest basket), Husk for counts, a dashed purple outline for plans.
 - **Fields.** Husk wells with the label above. While typing, a purple outline on white.
 - **Header.** Roma red with a white title on the Garden screen only. It's left off during the first-launch welcome, until the first bed is added. Other screens get a white header with an Ink title, so red always means home.
 - **Bottom tabs.** The selected tab gets a Brandywine pill. Utility icons are 2 px rounded line.
@@ -144,7 +129,7 @@ Errors that block saving use Roma text under the field, not the banner.
 - **Launch, every time:** the system splash, Blush background, the mark on a Green Zebra tint circle. The calyx pops on at 250 ms, scaling 0 to 118% to 100% over 450 ms, so it ends at 700 ms. Android 11 and older show the still icon.
 - **First launch only:** the welcome. The splash fades out over the empty yard, which has no red header yet. The mark fades in (300 ms), "heirloom" writes itself in left to right (1.4 s), then "Start your yard" and "Add your first bed" rise in (450 ms). A tap skips to the end. The header appears once the first bed is added.
 
-Nothing loops or bounces. With reduced motion on, plant and clear become a quick fade, the calyx and wordmark appear without animating, and sheets follow the system setting.
+Nothing loops or bounces, with one exception: the harvest animation, where a basket fills, tips over and lands with a bounce, and crops pop out of their bed. It plays once, can be turned off in Settings and never plays with the phone’s animations off. With reduced motion on, plant and clear become a quick fade, the calyx and wordmark appear without animating, and sheets follow the system setting.
 
 ## Avoid
 

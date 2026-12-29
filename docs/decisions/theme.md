@@ -2,6 +2,16 @@
 
 How the visual design system and brand are built: theme, icons, fonts, launcher, splash. Newest first. Each entry records what we decided and why, so we don't relitigate it. Other areas: [decisions index](README.md).
 
+## 2026-12-24: 439 crop drawings
+
+From the [crop drawings tech spec](../shipped/crop-drawings/tech-spec.md), which changes no data. It replaces the restyle's name matching below.
+
+- **The drawings are one JSON file in `shared/`'s resources,** one drawing per line, read with `kotlinx-serialization` since [iOS PR 5](ios.md). It is the only source for drawings, names and washes. Kotlin source like the first 16 would be thousands of lines nobody reads.
+- **`CropDrawings.get` loads once;** `MainActivity` starts it behind the splash, so the first frame rarely parses it. Loading in `GardenApplication` would also run for every reminder notification.
+- **`variety` is a required parameter of `CropIcon`,** so the compiler finds every caller.
+- **The map draws each icon from a bitmap,** kept by drawing and pixel size in a 16 MB cache. Panning a bed of 100 lantanas as vectors took over 100 ms a frame on the Pixel 9 Pro XL. Rows and sheets still draw vectors.
+- **Matches are cached by crop and variety** and never stored: an unknown name is compared with every known one, and a stored drawing would go stale with the next set.
+
 ## 2026-12-11: Heirloom rebrand
 
 From the [Heirloom tech spec](../shipped/heirloom/tech-spec.md). The rebrand changes no data.
@@ -18,7 +28,7 @@ From the [Heirloom tech spec](../shipped/heirloom/tech-spec.md). The rebrand cha
 
 From the [restyle tech spec](../shipped/restyle/tech-spec.md). The restyle changes no data.
 
-- **Gabarito ships as five static TTFs** in `res/font`. Downloadable Google Fonts were rejected because they need Play services, load late and break previews. One variable font would be smaller, but weight handling is less predictable in previews and Robolectric.
+- **Gabarito ships as five static TTFs** in `shared/src/commonMain/composeResources/font`. Downloadable Google Fonts were rejected because they need Play services, load late and break previews. One variable font would be smaller, but weight handling is less predictable in previews and Robolectric.
 - **Crop icons are path layers drawn by our own `drawCrop`.** Vector drawables can't dash a stroke for planned crops, can't drop detail layers at small sizes and don't draw on the yard canvas.
 - **A crop finds its drawing by exact name, plural, last word, then a short alias list.** Exact match only would give "Cherry tomato" and "Peas" letter seals.
 - **The app keeps `com.gardeningapp`** under the new name. A new `applicationId` installs as a second app and leaves the garden behind.

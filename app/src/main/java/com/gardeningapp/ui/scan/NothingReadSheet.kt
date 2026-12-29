@@ -22,13 +22,17 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.gardeningapp.R
+import com.gardeningapp.shared.resources.Res
+import com.gardeningapp.shared.resources.scan_no_read_body
+import com.gardeningapp.shared.resources.scan_no_read_retry
+import com.gardeningapp.shared.resources.scan_no_read_title
+import com.gardeningapp.shared.resources.scan_type_it_in
 import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.theme.Spacing
+import org.jetbrains.compose.resources.stringResource
 
 private val SheetCorner = 26.dp
 private val ButtonHeight = 48.dp
@@ -60,12 +64,12 @@ fun NothingReadSheet(onRetry: () -> Unit, onTypeIn: () -> Unit, modifier: Modifi
                 modifier = Modifier.navigationBarsPadding().padding(Spacing.ExtraLarge),
             ) {
                 Text(
-                    text = stringResource(R.string.scan_no_read_title),
+                    text = stringResource(Res.string.scan_no_read_title),
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.Bold,
                 )
                 Text(
-                    text = stringResource(R.string.scan_no_read_body),
+                    text = stringResource(Res.string.scan_no_read_body),
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -83,12 +87,12 @@ private fun Buttons(onRetry: () -> Unit, onTypeIn: () -> Unit) {
             modifier = it.heightIn(min = ButtonHeight),
             border = BorderStroke(OutlineWidth, MaterialTheme.colorScheme.primary),
         ) {
-            Text(stringResource(R.string.scan_type_it_in), fontWeight = FontWeight.SemiBold)
+            Text(stringResource(Res.string.scan_type_it_in), fontWeight = FontWeight.SemiBold)
         }
     }
     val retry: @Composable (Modifier) -> Unit = {
         Button(onClick = onRetry, modifier = it.heightIn(min = ButtonHeight)) {
-            Text(stringResource(R.string.scan_no_read_retry), fontWeight = FontWeight.SemiBold)
+            Text(stringResource(Res.string.scan_no_read_retry), fontWeight = FontWeight.SemiBold)
         }
     }
     if (LocalDensity.current.fontScale >= STACK_FROM_FONT_SCALE) {

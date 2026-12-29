@@ -1,0 +1,60 @@
+package com.gardeningapp.data
+
+import androidx.room.ConstructedBy
+import androidx.room.Database
+import androidx.room.RoomDatabase
+import androidx.room.RoomDatabaseConstructor
+import androidx.room.TypeConverters
+import com.gardeningapp.data.dao.BedDao
+import com.gardeningapp.data.dao.CropDao
+import com.gardeningapp.data.dao.HarvestDao
+import com.gardeningapp.data.dao.PlantingDao
+import com.gardeningapp.data.dao.ReminderDao
+import com.gardeningapp.data.dao.SeedPacketDao
+import com.gardeningapp.data.entity.BedEntity
+import com.gardeningapp.data.entity.CropEntity
+import com.gardeningapp.data.entity.HarvestEntity
+import com.gardeningapp.data.entity.PlantingEntity
+import com.gardeningapp.data.entity.ReminderEntity
+import com.gardeningapp.data.entity.SavedReminderEntity
+import com.gardeningapp.data.entity.SeedPacketEntity
+import com.gardeningapp.data.entity.UsualReminderEntity
+
+/**
+ * The app's local database. Every schema version bump needs a migration in the Android `MIGRATIONS` list
+ * and a migration test. Never add a destructive fallback; see docs/decisions/data.md.
+ */
+@Database(
+    entities = [
+        BedEntity::class,
+        CropEntity::class,
+        PlantingEntity::class,
+        SeedPacketEntity::class,
+        ReminderEntity::class,
+        UsualReminderEntity::class,
+        SavedReminderEntity::class,
+        HarvestEntity::class,
+    ],
+    version = 8,
+    exportSchema = true,
+)
+@TypeConverters(Converters::class)
+@ConstructedBy(GardenDatabaseConstructor::class)
+abstract class GardenDatabase : RoomDatabase() {
+    abstract fun bedDao(): BedDao
+    abstract fun cropDao(): CropDao
+    abstract fun plantingDao(): PlantingDao
+    abstract fun seedPacketDao(): SeedPacketDao
+    abstract fun reminderDao(): ReminderDao
+    abstract fun harvestDao(): HarvestDao
+
+    companion object {
+        const val NAME = "garden.db"
+    }
+}
+
+// Room generates the actual object for each target, which the compiler can't see from here.
+@Suppress("NO_ACTUAL_FOR_EXPECT", "KotlinNoActualForExpect")
+expect object GardenDatabaseConstructor : RoomDatabaseConstructor<GardenDatabase> {
+    override fun initialize(): GardenDatabase
+}

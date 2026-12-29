@@ -1,0 +1,39 @@
+package com.gardeningapp.ui.seeds
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import com.gardeningapp.AppContainer
+import com.gardeningapp.data.SeedRepository
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
+
+class SeedsViewModel(seeds: SeedRepository) : ViewModel() {
+    private val query = MutableStateFlow("")
+
+    val uiState: StateFlow<SeedsUiState> = combine(seeds.observePackets(), query) { packets, query ->
+        SeedsUiState(
+            isLoaded = true,
+            query = query,
+            hasPackets = packets.isNotEmpty(),
+            list = seedList(packets, query),
+        )
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, SeedsUiState())
+
+    fun updateQuery(text: String) {
+        query.value = text
+    }
+
+    companion object {
+        fun factory(container: AppContainer): ViewModelProvider.Factory = viewModelFactory {
+            initializer {
+                SeedsViewModel(container.seeds)
+            }
+        }
+    }
+}

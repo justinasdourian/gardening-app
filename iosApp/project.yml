@@ -1,0 +1,49 @@
+# XcodeGen turns this into iosApp.xcodeproj, which isn't committed.
+name: iosApp
+options:
+  deploymentTarget:
+    iOS: "18.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    TARGETED_DEVICE_FAMILY: "1"
+    # The build step below runs Gradle, which the script sandbox would block.
+    ENABLE_USER_SCRIPT_SANDBOXING: NO
+    # The shared framework has no build for Intel Macs.
+    "EXCLUDED_ARCHS[sdk=iphonesimulator*]": x86_64
+targets:
+  Heirloom:
+    type: application
+    platform: iOS
+    sources:
+      - Heirloom
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.gardeningapp
+        INFOPLIST_FILE: Heirloom/Info.plist
+        FRAMEWORK_SEARCH_PATHS: $(SRCROOT)/../shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)
+        OTHER_LDFLAGS: $(inherited) -framework Shared
+    preBuildScripts:
+      - name: Build the shared framework
+        script: cd "$SRCROOT/.." && ./gradlew :shared:embedAndSignAppleFrameworkForXcode
+        basedOnDependencyAnalysis: false
+  HeirloomUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - HeirloomUITests
+    dependencies:
+      - target: Heirloom
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.gardeningapp.uitests
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  Heirloom:
+    build:
+      targets:
+        Heirloom: all
+        HeirloomUITests: [test]
+    test:
+      targets:
+        - HeirloomUITests

@@ -60,9 +60,11 @@ jobs:
         run: |
           apk="heirloom-$VERSION.apk"
           cp app/build/outputs/apk/release/app-release.apk "$apk"
+          # The website's download button links to this name, which never changes.
+          cp "$apk" heirloom.apk
           "$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)/apksigner" verify --print-certs "$apk"
           bundle="heirloom-$VERSION.aab"
           cp app/build/outputs/bundle/release/app-release.aab "$bundle"
           jarsigner -verify "$bundle"
-          gh release create "v$VERSION" "$apk" "$bundle" --target "$GITHUB_SHA" --title "Heirloom $VERSION" \
+          gh release create "v$VERSION" "$apk" heirloom.apk "$bundle" --target "$GITHUB_SHA" --title "Heirloom $VERSION" \
             --generate-notes --notes "Download the APK below on an Android phone (Android 8 or later) and open it to install."

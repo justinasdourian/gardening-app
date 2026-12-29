@@ -1,0 +1,34 @@
+{
+ "summary": {
+  "x": -560,
+  "y": 0,
+  "w": 480,
+  "size": "m",
+  "fill": "orange",
+  "text": "How it works\n\nThe first board is a working prototype. Every other board is a state of it.\n\n1. Tap a planting, Log harvest, Save. The date is already today, and the details are optional. Tap the date to pick another day.\n2. The first harvest she logs starts the harvest. There's no separate step.\n3. A small basket marks every planting she's harvesting: on the map, in the tray, in its details and in History.\n4. \"Clear planting\" in the same sheet covers garlic, carrots and the last tomato of the year. It's off by default.\n5. Details shows her latest 3 harvests. Tap one to edit or delete it. History shows them all.\n6. When she plants the same variety again, the \"Last time\" line adds how long the harvest lasted."
+ },
+ "calls": {
+  "x": -560,
+  "y": 1004,
+  "w": 480,
+  "size": "m",
+  "fill": "green",
+  "text": "Designer calls\n\n1. Start harvest leaves the tray. It would sit beside Log harvest and mean nearly the same thing. It stays in To do, in notifications and in the Harvest reminder, for gardeners who never log.\n2. Log harvest is the main button once she's harvesting, or from a week before the harvest date. Before that it's a quiet text button, so a seedling isn't asking to be picked.\n3. Harvest and clear is one switch for every crop. I turned down guessing which crops are picked once: carrots come up over weeks, and a wrong guess costs more than a switch she can ignore. A second button in the tray and a question after saving were both extra choices.\n4. With the switch on, the button turns red and reads \"Save and clear\". Undo takes back both the harvest and the clear.\n5. The basket sits at the end of the label line. If the crop's name needs that room, it moves to a corner. The name is never cut for it.\n6. A planting she started but never logged shows only the date. There are no prompts to fill it in.\n7. \"Harvesting since\" is the earliest of her logged days and the day she tapped Start harvest. If she started it herself, deleting her only harvest keeps it going (agreed, Dec 22).\n8. The switch is hidden if a later harvest is already logged, since the crop was still in the bed.\n9. A harvest's span ends the day the planting is cleared, as the PRD says. If she clears a dead vine weeks after the last picking, the span will run long. I kept it because many gardeners won't log every picking."
+ },
+ "question": {
+  "x": -560,
+  "y": 2250,
+  "w": 480,
+  "size": "m",
+  "fill": "blue",
+  "text": "Agreed with Justin, Dec 22\n\n1. Marker: the basket.\n2. One date field in place of the three date buttons. It shows today, and a tap opens the calendar.\n3. The Notes hint no longer mentions how much it gave.\n4. If she started the harvest herself, deleting her only log keeps it going.\n5. Every clear gets Undo in the banner, which stays up for 10 seconds.\n6. A cleared planting's History page gets \"Undo clear\", with its harvests and notes kept. It shows only while nothing else is growing in that spot.\n7. Banners are one short sentence. \"Find it in History\" is gone.\n\nWhy \"Undo clear\" and not \"Put back in garden\": the copywriter pointed out that on last year's garlic, \"Put back in garden\" reads like \"plant this again\"."
+ },
+ "banners": {
+  "x": -560,
+  "y": 3012,
+  "w": 480,
+  "size": "m",
+  "fill": "blue",
+  "text": "Banners to shorten in the app today\n\nThese lose their second sentence:\n- Garlic cleared. (Find it in History.)\n- Bed 2 added. (Drag it into place.)\n- Bed 2 removed. (What you grew there is still in History.)\n- Beds can't overlap. (Drag it to open ground.)\n- Plantings can't overlap. (Move it to open ground, or make it smaller.)\n- No room to rotate here. (Try moving the bed first.)\n- Sungold saved. (Scan the next packet. / Add the next packet.)\n- Fertilize marked done. (Next is Jul 13.)\n- Fertilize skipped for Jul 6. (Next is Jul 13.)\n- Harvest reminder deleted. (The date stays.)\n- Thin reminders are on. (4 reminders added.)\n- Thin reminders are off. (4 reminders hidden.)\n\nTwo more outside the banner:\n- Notification: Marked done. (Next is Jul 13.)\n- Map: Bed 2 is empty. (You can remove it now.)\n\nTwo sentences stay only when something failed and she has to act, such as \"Couldn't save your change. Try again.\""
+ }
+}

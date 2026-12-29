@@ -3,8 +3,8 @@
 Runs the full local check and prints only errors and a one-line pass/fail.
 
 .DESCRIPTION
-Runs spotlessApply, spotlessCheck, assembleDebug, lint and testDebugUnitTest from the repo root. The full Gradle
-output goes to build/check.log. Extra arguments go to Gradle, such as --rerun-tasks after fixing local.properties.
+Runs spotlessApply, spotlessCheck, assembleDebug, lint, the Android unit tests of both modules and the iPhone
+compile from the repo root. The full Gradle output goes to build/check.log. Extra arguments go to Gradle, such as --rerun-tasks after fixing local.properties.
 #>
 param([Parameter(ValueFromRemainingArguments)][string[]]$GradleArgs)
 
@@ -18,7 +18,10 @@ if (-not (Test-Path 'local.properties')) {
 
 $log = 'build/check.log'
 New-Item -ItemType Directory -Force build | Out-Null
-$tasks = 'spotlessApply spotlessCheck assembleDebug lint testDebugUnitTest'
+# Windows can compile the iPhone code but not run it; the tests run in .github/workflows/ios.yml.
+$tasks = 'spotlessApply spotlessCheck assembleDebug lint testDebugUnitTest :shared:testAndroidHostTest ' +
+    ':shared:compileKotlinIosArm64 :shared:compileTestKotlinIosArm64 ' +
+    ':shared:compileKotlinIosSimulatorArm64 :shared:compileTestKotlinIosSimulatorArm64'
 # cmd keeps Gradle's stderr warnings from becoming PowerShell NativeCommandError noise.
 cmd /c ".\gradlew.bat --console=plain $tasks $($GradleArgs -join ' ') > $log 2>&1"
 $code = $LASTEXITCODE
