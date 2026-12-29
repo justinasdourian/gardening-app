@@ -31,7 +31,7 @@ One file per area, newest first. Log a decision in the file for the area it chan
 | [decisions/yard-map.md](decisions/yard-map.md) | Map rendering, gestures, editing and removing beds (8 KB) |
 | [decisions/screens.md](decisions/screens.md) | App shell, bed grid, forms, notes, History (8 KB) |
 | [decisions/theme.md](decisions/theme.md) | How the theme and brand are built (6 KB) |
-| [decisions/process.md](decisions/process.md) | Build PR size, phone checks, review gates, the copywriter role, design session cost (5 KB) |
+| [decisions/process.md](decisions/process.md) | Build PR size, phone checks, review gates, the copywriter role, design session cost, checks before review (7 KB) |
 | [decisions/website.md](decisions/website.md) | The website: build, hosting, copy file, domain setting, local server, analytics and consent (5 KB) |
 | [decisions/project.md](decisions/project.md) | Stack, conventions, CI, signing, releases, roles, docs layout (6 KB) |
 | [decisions/design.md](decisions/design.md) | Approved design calls since planting areas (6 KB) |
@@ -77,7 +77,7 @@ Design sources (`*.dc.html`) run 5 to 50 KB each. Open one only to port a drawin
 | --- | --- |
 | `CLAUDE.md` | Rules for every session, and where things go |
 | `.claude/agents/` | Roles: designer, copywriter, architect, builder, organizer |
-| `.claude/skills/` | Repeatable jobs: design-proposal, tech-spec, ship-pr, verify-on-phone |
+| `.claude/skills/` | Repeatable jobs: design-proposal, tech-spec, ready-for-justin, self-review, ship-pr, verify-on-phone, release |
 | `site/` | The website: words in `copy.md`, layout in `src/`, styles and pictures in `static/`, hosting in `wrangler.jsonc` |
 | `scripts/build-site.py` | Builds the website, and serves it locally with `--serve` |
 | `scripts/check-site.py` | Checks a published copy of the website: links, headers, download button |

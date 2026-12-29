@@ -10,7 +10,7 @@ Follow these on every change. CI enforces most of them.
 
 ## Roles
 
-Work is split across five agents in `.claude/agents/`: `designer` (designs, UX sign-off), `copywriter` (every word the gardener reads), `architect` (specs, data model, review), `builder` (implements and ships) and `organizer` (repo and docs layout). Repeatable jobs are skills in `.claude/skills/`. Every role designs for the primary persona in `docs/personas/`; user-facing text follows `docs/voice.md`. When a role misses a rule or hits a new trap, fix its file in the same PR.
+Work is split across five agents in `.claude/agents/`: `designer` (designs, UX sign-off), `copywriter` (every word the gardener reads), `architect` (specs, data model, review), `builder` (implements and ships) and `organizer` (repo and docs layout). Repeatable jobs are skills in `.claude/skills/`. Every role designs for the primary persona in `docs/personas/`; user-facing text follows `docs/voice.md`. Anything Justin will review goes through the `ready-for-justin` skill first. When a role misses a rule or hits a new trap, fix its file in the same PR.
 
 ## Where things go
 
@@ -32,7 +32,7 @@ Every PR files its own docs; the organizer only runs on the triggers in its file
   ```
 
   It prints only errors and a `PASS` or `FAIL` line (full log in `build/check.log`). It needs the Android SDK and a gitignored `local.properties` with `sdk.dir=C\:\\Users\\<user>\\AppData\\Local\\Android\\Sdk` (the escaping matters). After fixing a stale `local.properties`, add `--rerun-tasks`. Where the SDK isn't available, CI (`.github/workflows/build.yml`) is the source of truth.
-- **Release only when Justin asks** (Justin, 2026-12-07): `gh workflow run release.yml -f version=X.Y.Z` builds the signed APK from `main` and publishes it to GitHub Releases. He picks the version. The signing key lives outside the repo and in Actions secrets; `scripts/create-release-key.ps1` is for him to run, since he holds its password.
+- **Release only when Justin asks** (Justin, 2026-12-07): `gh workflow run release.yml -f version=X.Y.Z` builds the signed APK from `main` and publishes it to GitHub Releases. He picks the version. Follow the `release` skill. The signing key lives outside the repo and in Actions secrets; `scripts/create-release-key.ps1` is for him to run, since he holds its password.
 - A Room schema change edits `shared/schemas` and needs a migration and a migration test once the app has shipped. See `docs/decisions/data.md`.
 - **Delete your branch after it merges** (Justin, 2026-12-07), local and remote, so merged branches don't pile up. The repo also auto-deletes head branches on merge. See `ship-pr`.
 - **A feature runs PRD, design, tech spec, then build** (Justin, 2026-12-12). A PRD stays tentative until its tech spec is approved, because the spec's tradeoffs can change product behavior. The architect puts each such tradeoff to Justin as a question with options and a recommendation, and updates the PRD doc once he decides. Justin then approves all three together. Build PRs run about 1,500 lines; the phone check and designer sign-off run once per finished feature, and the architect reviews `data/` PRs after they merge into the feature branch (Justin, 2026-12-12; see `docs/decisions/process.md`).
