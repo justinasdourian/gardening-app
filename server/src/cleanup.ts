@@ -15,6 +15,8 @@ export async function cleanUp(db: D1Database, day: string): Promise<void> {
     db
       .prepare(
         `INSERT INTO usage
+         (person_id, day, person_kind, suggestions, new_answers, limit_stops,
+          input_tokens, output_tokens, cost_nano_usd)
          SELECT '', day, 'none', SUM(suggestions), SUM(new_answers), SUM(limit_stops),
                 SUM(input_tokens), SUM(output_tokens), SUM(cost_nano_usd)
          FROM usage WHERE person_kind = 'phone' AND day < ?

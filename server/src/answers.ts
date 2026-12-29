@@ -37,7 +37,12 @@ export async function findAnswer(db: D1Database, question: Question, day: string
 export async function saveAnswer(db: D1Database, question: Question, answer: Answer, day: string): Promise<void> {
   const timing = answer.isCrop ? answer.timing : null;
   await db
-    .prepare("INSERT OR REPLACE INTO answers VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
+    .prepare(
+      `INSERT OR REPLACE INTO answers
+         (crop, variety, sowing, zone, prompt_version, is_crop,
+          days_to_harvest, thin_at_days, fertilize_start_days, fertilize_every_days, created_day)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    )
     .bind(
       ...key(question),
       answer.isCrop ? 1 : 0,

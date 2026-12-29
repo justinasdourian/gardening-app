@@ -20,7 +20,10 @@ export async function recordUsage(db: D1Database, phoneId: string, day: string, 
   const tokens = change.tokens ?? { input: 0, output: 0 };
   await db
     .prepare(
-      `INSERT INTO usage VALUES (?, ?, 'phone', ?, ?, ?, ?, ?, ?)
+      `INSERT INTO usage
+         (person_id, day, person_kind, suggestions, new_answers, limit_stops,
+          input_tokens, output_tokens, cost_nano_usd)
+       VALUES (?, ?, 'phone', ?, ?, ?, ?, ?, ?)
        ON CONFLICT (person_id, day) DO UPDATE SET
          suggestions = suggestions + excluded.suggestions,
          new_answers = new_answers + excluded.new_answers,
@@ -45,7 +48,8 @@ export async function recordUsage(db: D1Database, phoneId: string, day: string, 
 export async function seeDevice(db: D1Database, phoneId: string, day: string): Promise<void> {
   await db
     .prepare(
-      "INSERT INTO devices VALUES (?1, ?2, ?2) ON CONFLICT (phone_id) DO UPDATE SET last_seen_day = ?2",
+      `INSERT INTO devices (phone_id, first_seen_day, last_seen_day) VALUES (?1, ?2, ?2)
+       ON CONFLICT (phone_id) DO UPDATE SET last_seen_day = ?2`,
     )
     .bind(phoneId, day)
     .run();
