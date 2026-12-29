@@ -2,6 +2,16 @@
 
 How features are split, built, checked and reviewed. Newest first. Each entry records what we decided and why, so we don't relitigate it. Other areas: [decisions index](README.md).
 
+## 2026-12-29: Checks before a review, not more reviewers
+
+Three architect reviews in one day found 11 must-fixes, and Justin rejected three versions of one To do button. Each meant another round. Justin approved three skills:
+
+- **`ready-for-justin`** gathers his standing design and copy rules, which were spread over memory and docs. Roles run it before he sees a draft.
+- **`self-review`** gives builders the questions behind those must-fixes. The architect still reviews. Alternative: drop that review, rejected because a missed one can cost a garden.
+- **`release`** holds the steps from notes to phones. Notes are approved before a release runs, because cloud sessions can't edit a published one.
+
+Rejected: a project manager agent, which adds handoffs to what the coordinator does, and a naming skill, since that work is nearly over.
+
 ## 2026-12-28: Cheaper design reviews
 
 One round of an iPhone screenshot review cost about $19, most of a 5-hour usage window. Most of it came from a long session, still holding round one, that kept reprocessing its history at full price; why is unknown. Justin asked for these rules:

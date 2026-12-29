@@ -38,6 +38,7 @@ How Heirloom's copy sounds, for every string the gardener sees: screens, dialogs
 - **Buttons:** a verb that says what happens (Remove, Cancel plan, Save and add another). A confirm button repeats the dialog title's verb.
 - **Safe choice in a dialog:** "Keep" plus the thing: Keep plan, Keep editing, Keep packet.
 - **Verb tense:** match the time of the action. A dialog before an action says what will happen ("It will move to History"). A message after it uses the past ("Bed 2 removed."). Present is for what's true now ("Beds can't overlap"). Write "Search will still find it", not "Search still finds it".
+- **Leave out the obvious:** cut lines she already knows ("Everyone needs a free account"), lines about what a crop doesn't need, and labels that repeat what's beside them.
 - **Suggestions:** offer ideas with "such as", so they read as examples, not a required checklist. Don't add "or skip it" when a Skip button is already there.
 - **Punctuation:** periods on sentences, none on labels, buttons or titles. A title that asks ends in "?". Curly apostrophes and quotes (’ “ ”), × for sizes, · between facts, – for date ranges.
 - **Optional fields:** label them "(optional)". Required fields carry no marker.
