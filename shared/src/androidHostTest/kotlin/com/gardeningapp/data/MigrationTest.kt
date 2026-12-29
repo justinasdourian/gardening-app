@@ -75,22 +75,6 @@ class MigrationTest {
         db.close()
     }
 
-    @Test
-    fun `a garden migrated from v1 copies whole`() = runTest {
-        createV1Database()
-        val db = Room.databaseBuilder(context, GardenDatabase::class.java, DB_NAME)
-            .addMigrations(*GardenDatabase.MIGRATIONS)
-            .build()
-        db.fillEveryColumn()
-        val target = File(context.cacheDir, "migrated-copy.db")
-
-        val counts = db.copyTo(target)
-
-        assertEquals(1, counts.getValue("plantings"))
-        assertTrue(db.ifUnchangedSince(target) {})
-        db.close()
-    }
-
     private companion object {
         const val DB_NAME = "migration-test.db"
 

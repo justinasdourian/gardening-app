@@ -2,6 +2,22 @@
 
 Handing the garden to the renamed app. Newest first. Other areas: [decisions index](README.md).
 
+## 2026-12-29: The notification prompt shows as the garden arrives
+
+The notification permission can't move to the new app, and until it is granted a due reminder posts nothing. So when a copy has just finished, Android's own prompt shows at once, only if the old app was allowed to notify and her switch is on (Justin, 2026-12-29). Either answer marks her as asked. Rejected: waiting for To do or the next new planting, as on a fresh install, which can miss days of reminders.
+
+The "just arrived" fact is kept only in memory. If the app is killed before the prompt shows, she is asked at To do as anyone else is.
+
+## 2026-12-29: The app is renamed and copies the garden when first opened
+
+PR 2 of the [move tech spec](../shipped/move-garden/tech-spec.md). The application id is `com.garden_planner` (debug `com.garden_planner.dev`). The namespace, source package, notification action names and signing key stay `com.gardeningapp`'s. The serving code from PR 1 is gone: it lives on in the old app's last release.
+
+**The database file is the saved fact.** `GardenImport` copies only while there is none and the old app is installed with the same key, so it never asks the old app again once a garden arrived. An app with the old name and another key is ignored, as `com.gardeningapp` is a name anyone could use. While a copy is owed, the screen, alarms, restarts and notification buttons leave the database alone.
+
+**The splash isn't held during the copy.** Holding it redraws every frame, so the main thread never idles and Android may not close the old app's screen in time. The window takes the splash color instead, and the activity recreates once the garden is in place. Rejected: holding the splash.
+
+**A garden that changed during the copy is copied again, three times at most,** then it waits for the next open like any other failure.
+
 ## 2026-12-29: The old app hands its garden to the renamed one
 
 Implements PR 1 of the [move tech spec](../shipped/move-garden/tech-spec.md). `GardenMoveProvider` serves the copy under `<package>.move` to the renamed app only, matched by package and signing key: `prepare` returns SHA-256 fingerprints and row counts, two files are read, and `done` takes the database fingerprint and replies `moved`.

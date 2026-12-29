@@ -7,8 +7,7 @@ import androidx.datastore.preferences.preferencesDataStore
 import com.gardeningapp.data.GardenDatabase
 import com.gardeningapp.data.build
 import com.gardeningapp.data.scan.MlKitPacketReader
-import com.gardeningapp.move.GardenMove
-import com.gardeningapp.move.OpenScreens
+import com.gardeningapp.move.GardenImport
 import com.gardeningapp.notifications.AndroidNotificationPermissions
 import com.gardeningapp.notifications.ReminderNotifications
 import com.gardeningapp.ui.scan.AndroidPhoneCamera
@@ -22,12 +21,10 @@ private val Context.appPreferences by preferencesDataStore(name = GardenApplicat
 
 /** Holds the app's single database and [AppContainer]. Manual DI is enough for an app this size. */
 class GardenApplication : Application() {
-    val database: GardenDatabase by lazy { GardenDatabase.build(this) }
+    private val database: GardenDatabase by lazy { GardenDatabase.build(this) }
 
-    /** Whether the garden has moved to the renamed app. */
-    val move: GardenMove by lazy { GardenMove(this) }
-
-    val screens = OpenScreens()
+    /** Copies the garden from the old app. Until it has, nothing may touch [container]. */
+    val gardenImport: GardenImport by lazy { GardenImport(this) }
 
     /** For work that outlives a screen, such as a notification button. */
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -40,18 +37,7 @@ class GardenApplication : Application() {
     }
 
     val notifications: ReminderNotifications by lazy {
-        ReminderNotifications(
-            this,
-            container.repository,
-            container.reminders,
-            container.notificationStore,
-            isSteppedAside = { move.isSteppedAside },
-        )
-    }
-
-    override fun onCreate() {
-        super.onCreate()
-        registerActivityLifecycleCallbacks(screens)
+        ReminderNotifications(this, container.repository, container.reminders, container.notificationStore)
     }
 
     companion object {

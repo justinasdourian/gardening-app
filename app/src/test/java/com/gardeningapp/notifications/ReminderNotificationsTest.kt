@@ -63,9 +63,7 @@ class ReminderNotificationsTest : DatabaseTestBase() {
         bedId = garden.addBed("Bed 2", 8, 4, BedPlacement(0, 0))
     }
 
-    private var isSteppedAside = false
-
-    private fun notifications() = ReminderNotifications(context, garden, reminders, store, { isSteppedAside }) {
+    private fun notifications() = ReminderNotifications(context, garden, reminders, store) {
         ZonedDateTime.of(time.toJavaLocalDateTime(), zone)
     }
 
@@ -97,22 +95,6 @@ class ReminderNotificationsTest : DatabaseTestBase() {
     private suspend fun ringAtTen(service: ReminderNotifications = notifications()) {
         time = today.atTime(10, 5)
         service.run()
-    }
-
-    @Test
-    fun `after the move nothing rings, shows or changes`() = runTest {
-        carrot()
-        val notifications = notifications()
-        notifications.run()
-        val reminder = reminders.observeReminders().first().first { it.type == ReminderType.Thin }
-
-        isSteppedAside = true
-        notifications.markDone(reminder.id, today)
-        notifications.run()
-
-        assertEquals(0, manager.activeNotifications.size)
-        assertNull(alarms.peekNextScheduledAlarm())
-        assertNull(reminders.observeReminders().first().first { it.id == reminder.id }.lastDoneDate)
     }
 
     @Test
