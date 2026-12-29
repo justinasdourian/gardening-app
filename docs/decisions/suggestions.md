@@ -2,6 +2,14 @@
 
 Crop timing suggestions. Newest first. Other areas: [decisions index](README.md).
 
+## 2026-12-29: Phone data
+
+- **"Hers" is worked out, not stored.** A reminder is hers if she added it, finished a round, set a last day, or its date or repeat no longer follows from where it started. A repeat that only moved to a later round doesn't count. Rejected: marking it on each edit, which would miss edits made before the update. The cost: after changing her usual Fertilize repeat, older Fertilize reminders count as hers.
+- **A past suggested day is dismissed**, so it stays in the planting's details and out of To do. This also applies when a plan is marked planted, or her planted date moves.
+- **A type the suggestion removed comes back** when she changes the crop, variety or sowing, read from the saved answer. One she deleted herself stays deleted.
+- **ZIP zones are one byte per ZIP code** (100,000 bytes, small once zipped in the app). Rejected: a text list, which needs parsing.
+- **Each app passes its own web engine** (`HttpTimingClient`), so a missing one fails the build. Debug builds call `api-dev`.
+
 ## 2026-12-29: Accuracy retest passed
 
 With zones 4, 7 and 9, every type passed in every zone: harvest 99.3%, thin 100% (sown crops only, since a planted one is never thinned), fertilize 95.8%. The worst harvest miss was 25%. The first run had two harvest answers more than a third off (planted basil, and zone 9 strawberries), so the prompt now says she plants at the usual time and that a seedling has already done some growing. Cases are in [`server/accuracy/`](../../server/README.md).

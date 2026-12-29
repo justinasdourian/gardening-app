@@ -56,6 +56,8 @@ kotlin {
             implementation(libs.androidx.datastore.preferences.core)
             implementation(libs.kotlinx.datetime)
             implementation(libs.kotlinx.serialization.json)
+            // Each app passes in its phone's engine.
+            api(libs.ktor.client.core)
             // The scan screen in app/ uses these too.
             api(libs.lifecycle.runtime.compose)
             api(libs.lifecycle.viewmodel.compose)
@@ -68,12 +70,14 @@ kotlin {
         // Only the iPhone uses the bundled SQLite, so the Android APK doesn't carry it.
         iosMain.dependencies {
             implementation(libs.androidx.sqlite.bundled)
+            implementation(libs.ktor.client.darwin)
         }
         // Helpers that the app's tests compile too.
         commonTest {
             kotlin.srcDir("src/testHelpers/common/kotlin")
             dependencies {
                 implementation(libs.kotlin.test)
+                implementation(libs.ktor.client.mock)
                 implementation(libs.kotlinx.coroutines.test)
                 implementation(libs.kotlinx.serialization.json)
             }

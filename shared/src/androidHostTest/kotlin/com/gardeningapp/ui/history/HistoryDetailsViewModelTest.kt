@@ -96,8 +96,10 @@ class HistoryDetailsViewModelTest : DatabaseTestBase() {
         viewModel.renameCrop("Tomatoes")
         viewModel.renameVariety("Sun Gold")
 
-        val state = viewModel.uiState.first { it.entry?.planting?.variety == "Sun Gold" }
-        assertEquals("Tomatoes", state.entry?.planting?.cropName)
+        // The two renames can save in either order, so the wait covers both.
+        viewModel.uiState.first {
+            it.entry?.planting?.variety == "Sun Gold" && it.entry.planting.cropName == "Tomatoes"
+        }
     }
 
     @Test

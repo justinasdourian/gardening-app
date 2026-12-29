@@ -2,15 +2,18 @@ package com.gardeningapp
 
 import android.app.Application
 import android.content.Context
+import android.content.pm.ApplicationInfo
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.preferencesDataStore
 import com.gardeningapp.data.GardenDatabase
 import com.gardeningapp.data.build
 import com.gardeningapp.data.scan.MlKitPacketReader
+import com.gardeningapp.data.timing.HttpTimingClient
 import com.gardeningapp.notifications.AndroidNotificationPermissions
 import com.gardeningapp.notifications.ReminderNotifications
 import com.gardeningapp.ui.scan.AndroidPhoneCamera
 import com.gardeningapp.ui.scan.PacketScanning
+import io.ktor.client.engine.android.Android
 import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -29,7 +32,13 @@ class GardenApplication : Application() {
         // Outside Auto Backup, so a restored phone starts fresh.
         val device = PreferenceDataStoreFactory.create { File(noBackupFilesDir, "notifications.preferences_pb") }
         val scanning = PacketScanning(MlKitPacketReader(), AndroidPhoneCamera(this))
-        AppContainer(database, appPreferences, device, AndroidNotificationPermissions(this), scanning)
+        // Debug builds use the service's test copy.
+        val isDebug = applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
+        val timing = HttpTimingClient(
+            Android.create(),
+            if (isDebug) "https://api-dev.heirloomgarden.app" else "https://api.heirloomgarden.app",
+        )
+        AppContainer(database, appPreferences, device, AndroidNotificationPermissions(this), timing, scanning)
     }
 
     val notifications: ReminderNotifications by lazy {

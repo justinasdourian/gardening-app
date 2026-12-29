@@ -131,10 +131,16 @@ object ReminderSchedule {
         return reminder.copy(dueDate = due.plusDays(days), isDismissed = false)
     }
 
-    /** Harvest after the packet or its days to maturity changed. A date she set herself stays. */
+    /**
+     * Harvest after the packet or its days to maturity changed. A date she set herself stays, and so does an untouched
+     * suggestion when there are no packet days to replace it.
+     */
     fun withPacketDays(reminder: Reminder, plantedDate: LocalDate, packetDays: Int?): Reminder {
         require(reminder.type == ReminderType.Harvest) { "Only Harvest follows the packet" }
         if (hasOwnDate(reminder, plantedDate)) return withPacketStart(reminder, plantedDate, packetDays)
+        if (reminder.source == ReminderSource.Suggested && reminder.dueDate != null && packetDays == null) {
+            return reminder
+        }
         val due = packetDays?.let { plantedDate.plusDays(it) }
         return reminder.copy(
             dueDate = due,
@@ -147,7 +153,8 @@ object ReminderSchedule {
     private fun hasOwnDate(reminder: Reminder, plantedDate: LocalDate): Boolean {
         val due = reminder.dueDate ?: return false
         val days = reminder.startingDays
-        return reminder.source != ReminderSource.Packet || days == null || due != plantedDate.plusDays(days)
+        val isCounted = reminder.source == ReminderSource.Packet || reminder.source == ReminderSource.Suggested
+        return !isCounted || days == null || due != plantedDate.plusDays(days)
     }
 
     /**

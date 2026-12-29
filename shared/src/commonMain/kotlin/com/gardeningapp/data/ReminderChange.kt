@@ -3,6 +3,8 @@ package com.gardeningapp.data
 import com.gardeningapp.data.entity.PlantingEntity
 import com.gardeningapp.data.entity.ReminderEntity
 import com.gardeningapp.data.entity.SavedReminderEntity
+import com.gardeningapp.data.timing.SuggestionRules
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.daysUntil
 
 /** Writes one action's changes and remembers what they replaced, so it can be undone. */
@@ -42,6 +44,14 @@ internal class ReminderChange(private val db: GardenDatabase) {
             if (moved.toEntity() != row) update(moved)
         }
         return to
+    }
+
+    /** Keeps suggested days that are already past from showing as late. */
+    suspend fun passOver(plantingId: Long, today: LocalDate) {
+        for (row in db.reminderDao().getForPlanting(plantingId)) {
+            val passed = SuggestionRules.notLate(row.toModel(), today)
+            if (passed.toEntity() != row) update(passed)
+        }
     }
 
     fun toUndo() = GardenUndo(

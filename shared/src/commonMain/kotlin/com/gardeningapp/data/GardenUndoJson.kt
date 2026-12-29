@@ -115,6 +115,7 @@ private fun kotlinx.serialization.json.JsonObjectBuilder.putState(state: Plantin
     put("removedDate", state.removedDate?.toString())
     put("isCanceled", state.isCanceled)
     put("clearedBedName", state.clearedBedName)
+    put("suggestedZone", state.suggestedZone)
 }
 
 private fun JsonObject.state(key: String): PlantingState {
@@ -126,6 +127,7 @@ private fun JsonObject.state(key: String): PlantingState {
         removedDate = state.date("removedDate"),
         isCanceled = state.flag("isCanceled"),
         clearedBedName = state.text("clearedBedName"),
+        suggestedZone = state.text("suggestedZone"),
     )
 }
 

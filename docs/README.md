@@ -9,7 +9,8 @@ Load only what the task needs. Sizes are approximate, so you can judge the cost 
 | [personas/](personas/README.md) | Who we build for, and which persona is primary (1 KB) | Start here for product, design, spec or copy work |
 | [personas/home-gardener.md](personas/home-gardener.md) | The primary persona: an amateur home gardener (3 KB) | After the personas index |
 | [voice.md](voice.md) | How the app's copy sounds: principles, words, mechanics, brand promise (5 KB) | Writing or reviewing any user-facing text |
-| [code-style.md](code-style.md) | Glossary, naming, structure, CI checks (7 KB) | Always loaded through `CLAUDE.md` |
+| [code-style.md](code-style.md) | Naming, structure, CI checks (6 KB) | Always loaded through `CLAUDE.md` |
+| [glossary.md](glossary.md) | One name per concept, database to UI (5 KB) | Always loaded through `CLAUDE.md` |
 | [design-system.md](design-system.md) | Heirloom colors, type, icons, components, brand rules (9 KB) | Any UI or brand work |
 | [backlog.md](backlog.md) | Ideas out of scope for now, synced from the backlog doc (4 KB) | Planning the next feature |
 | [brand/heirloom/](brand/heirloom/) | Master SVGs: mark, wordmark, packet, launcher preview; `ios/` builds the iPhone's icon and launch picture | Brand surfaces, README, store art |
@@ -90,4 +91,5 @@ Design sources (`*.dc.html`) run 5 to 50 KB each. Open one only to port a drawin
 | `scripts/test-merge-feature-pr.ps1` | Tests the merge script against sample `gh` output |
 | `scripts/create-release-key.ps1` | Creates the release signing key (Justin runs it) |
 | `scripts/check-docs.py` | The docs layout check that CI runs |
+| `scripts/pack-zones.py` | Packs the PRISM ZIP code files into the zone table the app carries |
 | `scripts/compare-gardens.py` | Compares the app's data before and after an update |

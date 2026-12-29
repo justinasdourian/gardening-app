@@ -2,6 +2,8 @@ package com.gardeningapp.data
 
 import com.gardeningapp.data.entity.PlantingEntity
 import com.gardeningapp.data.entity.ReminderEntity
+import com.gardeningapp.data.timing.SuggestionRules
+import com.gardeningapp.data.timing.toModel
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.daysUntil
 
@@ -10,6 +12,8 @@ import kotlinx.datetime.daysUntil
  * them.
  */
 internal class PlantingReminders(db: GardenDatabase) {
+    private val suggestions = db.timingSuggestionDao()
+    private val crops = db.cropDao()
     private val reminders = db.reminderDao()
     private val plantings = db.plantingDao()
     private val packets = db.seedPacketDao()
@@ -26,7 +30,43 @@ internal class PlantingReminders(db: GardenDatabase) {
     suspend fun onUpdated(before: PlantingEntity, after: PlantingEntity) {
         shift(after.id, before.plantedDate.daysUntil(after.plantedDate))
         dropOrAddTypes(before, after)
+        if (before.suggestedZone != null && after.suggestedZone == null) dropSuggestion(before, after)
         if (before.seedPacketId != after.seedPacketId) followPacket(after)
+    }
+
+    /** Keeps suggested days that are already past from showing as late, after the planted date changed. */
+    suspend fun passOver(plantingId: Long, today: LocalDate) {
+        for (row in reminders.getForPlanting(plantingId)) {
+            val passed = SuggestionRules.notLate(row.toModel(), today).toEntity()
+            if (passed != row) reminders.update(passed)
+        }
+    }
+
+    /**
+     * The crop, variety or sowing changed: suggested dates she hasn't touched go, Thin and Fertilize return to her
+     * usual timing, and a type the suggestion removed comes back.
+     */
+    private suspend fun dropSuggestion(before: PlantingEntity, after: PlantingEntity) {
+        val zone = SuggestionRules.zoneNumber(requireNotNull(before.suggestedZone) { "No suggestion to drop" })
+        val crop = requireNotNull(crops.getById(before.cropId)) { "No crop with id ${before.cropId}" }
+        val key = SuggestionRules.key(crop.name, before.variety, before.sowing, zone)
+        val old = suggestions.find(key.crop, key.variety, key.sowing, key.zone)?.toModel()
+        val usual = usualByType(reminders.getAllUsual())
+        val rows = reminders.getForPlanting(after.id)
+        for (reminder in rows.map { it.toModel() }) {
+            if (reminder.source != ReminderSource.Suggested) continue
+            if (SuggestionRules.isHers(reminder, after.plantedDate, usual, old)) continue
+            reminders.update(SuggestionRules.withoutSuggestion(reminder, after.plantedDate, usual).toEntity())
+        }
+        if (old == null) return
+        // A type she deleted herself had suggested days, so only the ones the suggestion had none for return.
+        val removed = listOfNotNull(
+            ReminderType.Thin.takeIf { old.thinAtDays == null },
+            ReminderType.Fertilize.takeIf { old.fertilizeStartDays == null },
+        )
+        val had = ReminderSchedule.typesFor(before.isPlanned, before.sowing)
+        val has = reminders.getForPlanting(after.id).map { it.type }
+        addBuiltIns(after, removed.filter { it in had && it !in has })
     }
 
     /** A restored planting's packet may have new days. Returns the reminder rows that changed, as they were. */

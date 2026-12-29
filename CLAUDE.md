@@ -7,6 +7,7 @@ Personal Android app (Kotlin, Jetpack Compose, Room) for tracking a home garden.
 Follow these on every change. CI enforces most of them.
 
 @docs/code-style.md
+@docs/glossary.md
 
 ## Roles
 

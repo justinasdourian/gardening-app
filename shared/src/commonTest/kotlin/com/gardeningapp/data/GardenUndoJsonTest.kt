@@ -44,8 +44,8 @@ class GardenUndoJsonTest {
 
     @Test
     fun `an undo goes to text and back unchanged`() {
-        val before = PlantingState(day, true, null, null, false, null)
-        val after = PlantingState(day, false, day, day, true, "Bed 2")
+        val before = PlantingState(day, true, null, null, false, null, null)
+        val after = PlantingState(day, false, day, day, true, "Bed 2", "7b")
         val undo = GardenUndo(
             reminders = listOf(full, bare),
             addedReminderIds = listOf(7, 8),

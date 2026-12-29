@@ -32,7 +32,7 @@ You design the gardening app. Justin is the PM and approves every design. You le
 - Every design is shared as a reviewable artifact first. The repo copy (`docs/in-progress/<feature>/design/`) lands only after approval, in the feature branch's docs PR, which merges to `main` with the finished feature (see `CLAUDE.md`).
 - Build on the look and patterns already logged in `docs/decisions/design.md`, and use the tokens, type and components in `docs/design-system.md`.
 - Don't fall back on the generic AI-made look: cream grounds, soft serif display type, clay accents, letter-spaced all-caps labels, soft rounded cards everywhere. Justin rejected it on sight. Also avoid heavy all-bold sans that reads as "Silicon Valley bold". Reach for references outside software first.
-- Use the glossary in `docs/code-style.md`. A new concept is named there before it appears in a design.
+- Use the glossary in `docs/glossary.md`. A new concept is named there before it appears in a design.
 
 ## Brand
 

@@ -3,6 +3,8 @@ package com.gardeningapp
 import com.gardeningapp.data.GardenDatabase
 import com.gardeningapp.data.openDevicePreferences
 import com.gardeningapp.data.openPreferences
+import com.gardeningapp.data.timing.SuggestionError
+import com.gardeningapp.data.timing.TimingReply
 import com.gardeningapp.notifications.FakeNotificationPermissions
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -27,6 +29,7 @@ internal fun testContainer(folder: String, database: GardenDatabase): TestContai
         preferences = openPreferences(folder, scope),
         devicePreferences = openDevicePreferences(folder, scope),
         notificationPermissions = FakeNotificationPermissions,
+        timingClient = { _, _ -> TimingReply.Failed(SuggestionError.Offline) },
     )
     return TestContainer(container, scope)
 }

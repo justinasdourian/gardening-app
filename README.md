@@ -143,4 +143,4 @@ On macOS or Linux, run the same tasks with `./gradlew`. The debug APK is saved i
 
 Copyright (c) 2026 Justin Asdourian. Heirloom is source-available under the [PolyForm Noncommercial License 1.0.0](LICENSE.md). You may read the code, build it and use it for personal, noncommercial purposes. Commercial use requires written permission. The Heirloom name, mark and icon are not licensed for use in other apps.
 
-The bundled Gabarito font is under the SIL Open Font License 1.1. See [NOTICE](NOTICE) for third-party terms.
+Hardiness zones by ZIP code are from the [PRISM Group](https://prism.oregonstate.edu/phzm/) at Oregon State University, accessed 2026-12-29. The bundled Gabarito font is under the SIL Open Font License 1.1. See [NOTICE](NOTICE) for third-party terms.
