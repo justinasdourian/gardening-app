@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -15,9 +16,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
 import com.gardeningapp.data.ReminderType
 import com.gardeningapp.shared.resources.Res
 import com.gardeningapp.shared.resources.a11y_todo_row_button
@@ -36,7 +38,7 @@ import com.gardeningapp.ui.theme.Spacing
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
-private val CheckIcon = strokeIcon("Done", "M5 12.5l4.5 4.5L19 7.5")
+private val FinishMinHeight = 48.dp
 private val EditIcon = strokeIcon("Edit", "M4 20l1-4.5L16 4.5l3.5 3.5L8.5 19 4 20zM14 6.5l3.5 3.5")
 private val DeleteIcon = strokeIcon("Delete", "M6 6l12 12M18 6L6 18")
 
@@ -46,28 +48,16 @@ fun SingleActions(entry: TodoEntry, callbacks: TodoCallbacks, modifier: Modifier
     val reminder = entry.reminder
     val name = entry.planting.displayName
     val isPlan = reminder.type == ReminderType.Plant
-    val isStacked = LocalDensity.current.fontScale >= STACKED_FONT_SCALE
-    val finish: @Composable (Modifier) -> Unit = { slot ->
-        val onFinish = { callbacks.onFinish(reminder.id) }
-        ActionButton(doLabel(reminder.type), name, CheckIcon, onFinish, slot, isPrimary = true)
-    }
-    val rest: @Composable (Modifier) -> Unit = { slot ->
-        ActionButton(Res.string.details_edit, name, EditIcon, { callbacks.onEdit(reminder.id) }, slot)
-        val removeRes = if (isPlan) Res.string.tray_cancel_plan else Res.string.reminder_delete
-        val onRemove = {
-            if (isPlan) callbacks.onCancelPlan(entry.planting.id) else callbacks.onDelete(reminder.id)
-        }
-        ActionButton(removeRes, name, DeleteIcon, onRemove, slot)
+    val removeRes = if (isPlan) Res.string.tray_cancel_plan else Res.string.reminder_delete
+    val onRemove = {
+        if (isPlan) callbacks.onCancelPlan(entry.planting.id) else callbacks.onDelete(reminder.id)
     }
     Column(modifier.fillMaxWidth().padding(bottom = Spacing.Medium)) {
-        // At large text three equal buttons would cut "Start harvest" off, so the main one takes its own row.
-        if (isStacked) {
-            finish(Modifier.fillMaxWidth())
-            Spacer(Modifier.height(Spacing.Small))
-        }
+        FinishButton(doLabel(reminder.type), name, onClick = { callbacks.onFinish(reminder.id) })
+        Spacer(Modifier.height(Spacing.Small))
         FitRow(spacing = Spacing.Small, modifier = Modifier.fillMaxWidth()) {
-            if (!isStacked) finish(Modifier)
-            rest(Modifier)
+            ActionButton(Res.string.details_edit, name, EditIcon, { callbacks.onEdit(reminder.id) })
+            ActionButton(removeRes, name, DeleteIcon, onRemove)
         }
         val see = stringResource(Res.string.a11y_todo_see, name)
         TextButton(
@@ -80,6 +70,22 @@ fun SingleActions(entry: TodoEntry, callbacks: TodoCallbacks, modifier: Modifier
     }
 }
 
+/** The main action: a full-width filled pill with words only, since a tick on a filled tile read as already done. */
+@Composable
+private fun FinishButton(labelRes: StringResource, name: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val label = stringResource(labelRes)
+    val description = stringResource(Res.string.a11y_todo_row_button, label, name)
+    Button(
+        onClick,
+        modifier.fillMaxWidth().heightIn(min = FinishMinHeight).semantics {
+            contentDescription = description
+        },
+    ) {
+        Text(label, textAlign = TextAlign.Center)
+    }
+}
+
+/** Edit and Delete are white on the blush panel, which keeps them quieter than the main button. */
 @Composable
 private fun ActionButton(
     labelRes: StringResource,
@@ -87,29 +93,24 @@ private fun ActionButton(
     icon: ImageVector,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    isPrimary: Boolean = false,
 ) {
     val label = stringResource(labelRes)
     val description = stringResource(Res.string.a11y_todo_row_button, label, name)
-    val described = modifier.semantics { contentDescription = description }
-    val content: @Composable () -> Unit = {
+    val colors = ButtonDefaults.buttonColors(
+        containerColor = MaterialTheme.colorScheme.surface,
+        contentColor = MaterialTheme.colorScheme.onSurface,
+    )
+    Button(
+        onClick = onClick,
+        modifier = modifier.semantics { contentDescription = description },
+        shape = MaterialTheme.shapes.medium,
+        colors = colors,
+        contentPadding = ButtonDefaults.TextButtonContentPadding,
+    ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Icon(icon, contentDescription = null)
             Text(label, maxLines = 1, softWrap = false)
         }
-    }
-    val padding = ButtonDefaults.TextButtonContentPadding
-    // Edit and Delete are white on the blush panel, which keeps them quieter than the main button.
-    val colors = if (isPrimary) {
-        ButtonDefaults.buttonColors()
-    } else {
-        ButtonDefaults.buttonColors(
-            containerColor = MaterialTheme.colorScheme.surface,
-            contentColor = MaterialTheme.colorScheme.onSurface,
-        )
-    }
-    Button(onClick, described, shape = MaterialTheme.shapes.medium, colors = colors, contentPadding = padding) {
-        content()
     }
 }
 

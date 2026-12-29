@@ -74,7 +74,7 @@ data class EditReminderForm(
         get() = when {
             isRelative -> plantedDate.plusDays(1)
             type == ReminderType.Plant || !isCounted -> today
-            else -> maxOf(today, plantedDate.plusDays(1))
+            else -> maxOf(today, plantedDate)
         }
 
     val choices: List<DayChoice> get() = if (isLate) dayChoices(today) else emptyList()

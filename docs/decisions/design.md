@@ -2,6 +2,10 @@
 
 Newest first. The designer records each approved design call here, with what was rejected and why, so later designs build on it instead of reopening it. This file holds the calls since planting areas; the seed inventory and packet scanning calls are in [design-seeds.md](design-seeds.md); calls for the garden map, screens and restyle live in [design-garden.md](design-garden.md). Brand identity and the look of the design system live in [identity.md](identity.md). Engineering decisions live in the other files in this folder, listed in the [index](README.md).
 
+## 2026-12-29: The main action in To do
+
+From Justin's Pixel check: the filled Done tile beside Edit and Delete, with its tick, read as already marked. Done, Planted and Start harvest are now a full-width filled pill with words only, and Edit and Delete sit under it. Rejected: an outlined button, which drops the one filled main action.
+
 ## 2026-12-28: What gives way at large text
 
 From the designer's iPhone review. A short Add a bed card drops its title, then its note, so the sizes show whole. From 1.5x text the planting card keeps Done and Planted under the part that scrolls, and the planting date goes under Plants. A title whose longest word doesn't fit is set smaller rather than broken. Rejected: scrolling to the sizes, and buttons that scroll away with the text.

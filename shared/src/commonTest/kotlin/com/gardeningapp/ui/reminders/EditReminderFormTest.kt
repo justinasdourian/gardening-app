@@ -83,6 +83,16 @@ class EditReminderFormTest {
     }
 
     @Test
+    fun `a crop planted today can have a reminder today but not before`() {
+        val sownToday = planting(date = today)
+
+        val form = EditReminderForm.adding(ReminderType.Custom, sownToday, today, days = 0, everyDays = null)
+
+        assertEquals(today, form.earliestDate)
+        assertEquals(today, form.withDays(0).due)
+    }
+
+    @Test
     fun `a planned crop edits timing without a calendar`() {
         val plan = planting(isPlanned = true, date = today.plusDays(7))
 
