@@ -1,0 +1,1 @@
+zip-zones.bin: the 2023 USDA Plant Hardiness Zone of each ZIP code, from the PRISM Group, Oregon State University, https://prism.oregonstate.edu/phzm/, accessed 2026-12-29.
