@@ -98,4 +98,16 @@ class YardViewportTest {
 
         assertEquals(middle.x, viewport.toYard(Offset(500f, 200f)).x, absoluteTolerance = 0.01f)
     }
+
+    @Test
+    fun `turning a view that was panned without zooming leaves it unframed`() {
+        val viewport = landscapeViewport()
+        viewport.jumpToFitAll(tall)
+        viewport.hasFitted = true
+        viewport.transformBy(Offset.Zero, Offset(80f, 0f), zoomFactor = 1f)
+
+        viewport.resizeTo(IntSize(400, 1000))
+
+        assertTrue(viewport.hasFitted)
+    }
 }

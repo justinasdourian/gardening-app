@@ -1,0 +1,101 @@
+name: iOS tour
+
+# The tour of every screen takes four Mac jobs, so it runs only when someone asks: from the Actions tab, or by
+# pushing a claude/ios-tour* branch whose newest commit message contains [tour].
+on:
+  workflow_dispatch:
+  push:
+    branches: ["claude/ios-tour*"]
+
+concurrency:
+  group: ios-tour-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tour:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[tour]')
+    name: ${{ matrix.device }}, iOS ${{ matrix.ios }}, ${{ matrix.text }} text
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        text: [default, largest]
+        device: [iPhone 17, iPhone SE (3rd generation)]
+        include:
+          - device: iPhone 17
+            runner: macos-26
+            xcode: "26.4.1"
+            ios: "26.4"
+          - device: iPhone SE (3rd generation)
+            runner: macos-15
+            xcode: "26.3"
+            ios: "18"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: false
+      - uses: actions/cache@v4
+        with:
+          path: ~/.konan
+          key: konan-${{ matrix.runner }}-${{ hashFiles('gradle/libs.versions.toml') }}
+      - name: Select Xcode
+        run: sudo xcode-select -s /Applications/Xcode_${{ matrix.xcode }}.app
+      - name: Generate the Xcode project
+        run: |
+          brew install xcodegen
+          xcodegen generate --spec iosApp/project.yml
+      - name: Walk every screen
+        run: bash scripts/test-ios.sh "${{ matrix.device }}" "${{ matrix.ios }}" "${{ matrix.text }}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tour-${{ matrix.ios }}-${{ matrix.text }}
+          path: iosApp/build/results/
+          retention-days: 7
+
+  release:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[tour]')
+    name: Release build
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: false
+      - uses: actions/cache@v4
+        with:
+          path: ~/.konan
+          key: konan-macos-26-release-${{ hashFiles('gradle/libs.versions.toml') }}
+      - name: Select Xcode
+        run: sudo xcode-select -s /Applications/Xcode_26.4.1.app
+      - name: Generate the Xcode project
+        run: |
+          brew install xcodegen
+          xcodegen generate --spec iosApp/project.yml
+      - name: Give Gradle more memory, which a release build of the shared framework needs
+        run: |
+          mkdir -p ~/.gradle
+          echo "org.gradle.jvmargs=-Xmx4g -Dfile.encoding=UTF-8" >> ~/.gradle/gradle.properties
+      - name: Build
+        run: >
+          xcodebuild build -project iosApp/iosApp.xcodeproj -scheme Heirloom -configuration Release
+          -sdk iphonesimulator -destination "generic/platform=iOS Simulator"
+          -derivedDataPath iosApp/build/derived
+      - name: Check that nothing for debugging is in it
+        run: |
+          app=iosApp/build/derived/Build/Products/Release-iphonesimulator/Heirloom.app
+          if grep -rqa -e SampleCamera -e NOTIFY_AFTER_SECONDS -e SCAN_SAMPLES "$app"; then
+            echo "The release build holds debug-only code"
+            exit 1
+          fi

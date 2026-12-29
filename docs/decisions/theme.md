@@ -2,6 +2,10 @@
 
 How the visual design system and brand are built: theme, icons, fonts, launcher, splash. Newest first. Each entry records what we decided and why, so we don't relitigate it. Other areas: [decisions index](README.md).
 
+## 2026-12-26: The iPhone's launch layer
+
+An iPhone's launch screen is a still picture, so `LaunchedApp` draws the same picture over the app, pops the calyx on, and fades once the yard has loaded. It shares `isSplashDone` with Android, and holds a notification's planting until it is gone, since a sheet would open over it. Rejected: an animated `LaunchScreen` storyboard, which iOS doesn't allow.
+
 ## 2026-12-24: 439 crop drawings
 
 From the [crop drawings tech spec](../shipped/crop-drawings/tech-spec.md), which changes no data. It replaces the restyle's name matching below.

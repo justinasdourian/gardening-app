@@ -1,6 +1,5 @@
 package com.gardeningapp.data.scan
 
-import android.graphics.Bitmap
 import android.util.Log
 import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.text.Text
@@ -14,8 +13,8 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 class MlKitPacketReader : PacketReader {
     private val recognizer by lazy { TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS) }
 
-    override suspend fun read(photo: Bitmap, degrees: Int): List<OcrLine> = suspendCancellableCoroutine { result ->
-        recognizer.process(InputImage.fromBitmap(photo, degrees))
+    override suspend fun read(photo: PacketPhoto, degrees: Int): List<OcrLine> = suspendCancellableCoroutine { result ->
+        recognizer.process(InputImage.fromBitmap(photo.bitmap, degrees))
             .addOnSuccessListener { result.resume(it.lines().also(::logForDiagnosis)) }
             .addOnFailureListener { result.resumeWithException(it) }
     }

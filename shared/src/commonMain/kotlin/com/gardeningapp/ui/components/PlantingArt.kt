@@ -34,7 +34,6 @@ import kotlinx.datetime.LocalDate
 
 private val AreaInset = 1.dp
 private val AreaCorner = 3.dp
-private val DotsBelowCell = 18.dp
 private val DetailMinIcon = 28.dp
 private val LabelPadding = 4.dp
 
@@ -131,15 +130,18 @@ fun DrawScope.drawPlanting(
         basket > 0f && look.plantCount > 1 -> besideBasket(rect, basket)
         else -> rect
     }
+    // The basket never covers a plant: the plants move over, or it is left off.
+    val basketAt = if (basket > 0f) Rect(basketSpot(rect, label, basket), Size(basket, basket)) else null
+    val room = basketAt?.let { roomBesideBasket(look, body, it, label != null, density) }
     if (look.sowing == Sowing.Sown) {
         val dots = ground.takeUnless { look.isPlanned }
         val onScreen = dots?.let { SeedDotsOn(it, Rect(topLeft, size), visible) }
-        drawSown(look, body, label != null, wash, paint, onScreen)
+        drawSown(look, body, room ?: body, label != null, wash, paint, onScreen)
     } else {
-        drawPlants(look, body, label != null, wash, paint, visible)
+        drawPlants(look, room ?: body, label != null, wash, paint, visible)
     }
     label?.draw(this, base, corner)
-    if (basket > 0f) drawBasket(basketSpot(rect, label, basket), basket)
+    if (room != null) drawBasket(basketAt.topLeft, basket)
     // Over the label's strip, which would otherwise hide the outline's top.
     if (look.isPlanned) drawPlannedOutline(rect, corner)
 }
@@ -203,22 +205,23 @@ private class SeedDotsOn(val ground: SownGround, val rect: Rect, val visible: Re
 private fun DrawScope.drawSown(
     look: PlantingLook,
     rect: Rect,
+    room: Rect,
     hasLabel: Boolean,
     wash: Color,
     paint: PlantingPaint,
     dots: SeedDotsOn?,
 ) {
-    val icon = PlantIconSize.sown(rect.minDimension, hasLabel, density)
-    val clearRadius = min(icon * CLEAR_CIRCLE_PER_ICON / 2, rect.minDimension / 2)
+    val icon = PlantIconSize.sown(room.minDimension, hasLabel, density)
+    val clearRadius = min(icon * CLEAR_CIRCLE_PER_ICON / 2, room.minDimension / 2)
     // Clipped to the body, so no dot shows around the label.
     dots?.let {
         clipRect(rect.left, rect.top, rect.right, rect.bottom) {
-            drawSeedDots(it.ground, it.rect, it.visible) { at -> (at - rect.center).getDistance() > clearRadius }
+            drawSeedDots(it.ground, it.rect, it.visible) { at -> (at - room.center).getDistance() > clearRadius }
         }
     }
     if (icon == 0f) return
-    if (!look.isPlanned) drawCircle(lerp(Color.White, wash, PLANTED_WASH_SHARE), clearRadius, rect.center)
-    drawIcon(look, rect.center, icon, paint)
+    if (!look.isPlanned) drawCircle(lerp(Color.White, wash, PLANTED_WASH_SHARE), clearRadius, room.center)
+    drawIcon(look, room.center, icon, paint)
 }
 
 private fun DrawScope.drawPlants(
@@ -233,7 +236,7 @@ private fun DrawScope.drawPlants(
     val smallest = if (hasLabel) PlantIconSize.SMALLEST_LABELED_DP.dp.toPx() else 0f
     if (rect.height <= 0f || rect.minDimension < smallest) return
     val layout = PlantLayout.of(look.plantCount, rect.width, rect.height)
-    if (layout.cell < DotsBelowCell.toPx() && look.plantCount > PlantIconSize.MOST_ALWAYS_EACH) {
+    if (isDrawnAsDots(look, layout, density)) {
         val dot = CropPalette.Line.copy(alpha = SEED_DOT_ALPHA * 2)
         val radius = max(1f, layout.cell * 0.3f)
         // The icon takes the place of the plant nearest the middle, and clears the dots around it.
@@ -255,17 +258,6 @@ private fun DrawScope.drawPlants(
         if (!look.isPlanned && icon > 0f) drawCircle(wash, layout.cell / 2 * PLANT_CIRCLE_PER_CELL, at)
         drawIcon(look, at, icon, paint)
     }
-}
-
-/** Where the icon [side] across goes for the plant at [spot]: there, nudged in where it would leave [rect]. */
-private fun iconSpot(rect: Rect, spot: PlantCenter, side: Float): Offset {
-    // Not coerceIn: for an icon as wide as the area, rounding can put its low limit just past its high one.
-    fun within(at: Float, from: Float, to: Float) =
-        if (to - from < side) (from + to) / 2 else at.coerceAtLeast(from + side / 2).coerceAtMost(to - side / 2)
-    return Offset(
-        within(rect.left + spot.x, rect.left, rect.right),
-        within(rect.top + spot.y, rect.top, rect.bottom),
-    )
 }
 
 private fun DrawScope.drawPlannedOutline(rect: Rect, corner: CornerRadius) {

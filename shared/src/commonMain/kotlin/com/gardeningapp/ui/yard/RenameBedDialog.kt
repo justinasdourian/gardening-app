@@ -2,7 +2,9 @@ package com.gardeningapp.ui.yard
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -18,6 +20,7 @@ import com.gardeningapp.shared.resources.rename_body
 import com.gardeningapp.shared.resources.rename_save
 import com.gardeningapp.shared.resources.rename_title
 import com.gardeningapp.ui.components.LabeledTextField
+import com.gardeningapp.ui.components.keepInViewWhileFocused
 import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.theme.Spacing
 import org.jetbrains.compose.resources.StringResource
@@ -38,7 +41,12 @@ fun RenameBedDialog(
         modifier = modifier,
         title = { Text(stringResource(Res.string.rename_title)) },
         text = {
-            Column(verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(Spacing.Medium)) {
+            val scroll = rememberScrollState()
+            // Scrolls, or a field crashes where the keyboard leaves the dialog too little height for it.
+            Column(
+                modifier = Modifier.verticalScroll(scroll),
+                verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(Spacing.Medium),
+            ) {
                 Text(stringResource(Res.string.rename_body))
                 LabeledTextField(
                     value = name,
@@ -50,7 +58,7 @@ fun RenameBedDialog(
                     ),
                     isError = errorRes != null,
                     hint = errorRes?.let { stringResource(it) },
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().keepInViewWhileFocused(scroll),
                 )
             }
         },

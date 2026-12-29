@@ -69,7 +69,7 @@ kotlin {
         iosMain.dependencies {
             implementation(libs.androidx.sqlite.bundled)
         }
-        // Helpers that the app's tests compile too. PR 6 moves the screen tests here and removes that second use.
+        // Helpers that the app's tests compile too.
         commonTest {
             kotlin.srcDir("src/testHelpers/common/kotlin")
             dependencies {

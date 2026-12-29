@@ -1,6 +1,7 @@
 package com.gardeningapp.ui.components
 
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.KeyboardActionHandler
@@ -16,11 +17,13 @@ import androidx.compose.material3.TextFieldLabelPosition
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -76,34 +79,43 @@ fun LabeledTextField(
             }
         }
     }
-    OutlinedTextField(
-        state = state,
-        modifier = modifier,
-        readOnly = readOnly,
-        textStyle = textStyle,
-        labelPosition = TextFieldLabelPosition.Above(),
-        label = {
-            // Hidden by size, so the text stays part of the field for TalkBack.
-            val labelModifier = if (isLabelVisible) Modifier else Modifier.height(0.dp)
-            Text(label, modifier = labelModifier, style = MaterialTheme.typography.labelMedium)
-        },
-        shape = MaterialTheme.shapes.small,
-        colors = fieldColors(readOnly),
-        placeholder = placeholder?.let { { Text(it) } },
-        leadingIcon = leadingIcon,
-        trailingIcon = trailingIcon,
-        supportingText = hint?.let { { Text(it) } },
-        isError = isError,
-        keyboardOptions = keyboardOptions,
-        lineLimits = lineLimits,
-        interactionSource = interactionSource,
-        onKeyboardAction = onDone?.let { done ->
-            KeyboardActionHandler { performDefaultAction ->
-                done()
-                performDefaultAction()
-            }
-        },
-    )
+    // An iPhone leaves a field that was off screen at its old text size, so a new size builds the field anew. The one
+    // being typed in is on screen and keeps its keyboard: it waits until she leaves it.
+    val source = interactionSource ?: remember { MutableInteractionSource() }
+    val isFocused by source.collectIsFocusedAsState()
+    val fontScale = LocalDensity.current.fontScale
+    val builtAt = remember { floatArrayOf(fontScale) }
+    if (!isFocused) builtAt[0] = fontScale
+    key(builtAt[0]) {
+        OutlinedTextField(
+            state = state,
+            modifier = modifier,
+            readOnly = readOnly,
+            textStyle = textStyle,
+            labelPosition = TextFieldLabelPosition.Above(),
+            label = {
+                // Hidden by size, so the text stays part of the field for TalkBack.
+                val labelModifier = if (isLabelVisible) Modifier else Modifier.height(0.dp)
+                Text(label, modifier = labelModifier, style = MaterialTheme.typography.labelMedium)
+            },
+            shape = MaterialTheme.shapes.small,
+            colors = fieldColors(readOnly),
+            placeholder = placeholder?.let { { Text(it) } },
+            leadingIcon = leadingIcon,
+            trailingIcon = trailingIcon,
+            supportingText = hint?.let { { Text(it) } },
+            isError = isError,
+            keyboardOptions = keyboardOptions,
+            lineLimits = lineLimits,
+            interactionSource = source,
+            onKeyboardAction = onDone?.let { done ->
+                KeyboardActionHandler { performDefaultAction ->
+                    done()
+                    performDefaultAction()
+                }
+            },
+        )
+    }
 }
 
 /** A read-only field, such as a date, is never being typed in, so it keeps its resting look when focused. */

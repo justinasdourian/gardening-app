@@ -21,6 +21,9 @@ import androidx.lifecycle.lifecycleScope
 import com.gardeningapp.notifications.PlantingLink
 import com.gardeningapp.notifications.plantingLink
 import com.gardeningapp.ui.app.HeirloomApp
+import com.gardeningapp.ui.app.SPLASH_FADE_MILLIS
+import com.gardeningapp.ui.app.SPLASH_MIN_MILLIS
+import com.gardeningapp.ui.app.isSplashDone
 import com.gardeningapp.ui.components.CropDrawings
 import com.gardeningapp.ui.yard.WelcomeStart
 import kotlinx.coroutines.Dispatchers
@@ -64,7 +67,7 @@ class MainActivity : ComponentActivity() {
         splash.setOnExitAnimationListener { splashView ->
             startWelcome()
             ObjectAnimator.ofFloat(splashView.view, View.ALPHA, 1f, 0f).apply {
-                duration = SPLASH_FADE_MILLIS
+                duration = SPLASH_FADE_MILLIS.toLong()
                 addListener(
                     object : AnimatorListenerAdapter() {
                         override fun onAnimationEnd(animation: Animator) = splashView.remove()
@@ -107,7 +110,6 @@ class MainActivity : ComponentActivity() {
     }
 
     private companion object {
-        const val SPLASH_FADE_MILLIS = 300L
         const val WELCOME_FALLBACK_MILLIS = 500L
     }
 }

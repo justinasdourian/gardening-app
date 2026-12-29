@@ -21,6 +21,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.onSizeChanged
@@ -29,7 +30,9 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
@@ -42,6 +45,7 @@ import com.gardeningapp.shared.resources.Res
 import com.gardeningapp.shared.resources.yard_add_bed_action
 import com.gardeningapp.ui.theme.GardenColors
 import com.gardeningapp.ui.theme.GardenTheme
+import com.gardeningapp.ui.theme.Spacing
 import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
@@ -61,6 +65,9 @@ private val FitTopInset = 44.dp
 private val FitBottomInset = 72.dp
 
 private const val SLIDE_BACK_MILLIS = 280
+
+/** A map this many times as wide as it is tall is a sideways phone's. */
+private const val WIDE_MAP_RATIO = 1.5f
 
 /** The smallest rectangle holding every bed, or null for an empty yard. */
 fun List<Bed>.bounds(): YardRect? = map { it.footprint }.reduceOrNull(YardRect::union)
@@ -82,10 +89,12 @@ fun YardMap(
     editCallbacks: BedEditCallbacks,
     plantingCallbacks: PlantingMapCallbacks,
     modifier: Modifier = Modifier,
+    /** How much of the map's bottom the reminder bar covers, which framing every bed keeps clear. */
+    bottomCover: Dp = 0.dp,
 ) {
     val beds = state.beds
     val mode = state.mode
-    FrameBeds(beds.bounds(), viewport)
+    FrameBeds(beds.bounds(), viewport, bottomCover)
     val zoomToBed = rememberZoomToBed(viewport)
     val areaDrag = rememberAreaDrag(state, viewport, plantingCallbacks)
     val motion = rememberPlantingMotion(
@@ -161,9 +170,10 @@ private fun rememberZoomToBed(viewport: YardViewport): (Bed) -> Unit {
 
 /** Keeps the zoom limits current, and frames the beds the first time there are any. */
 @Composable
-private fun FrameBeds(bounds: YardRect?, viewport: YardViewport) {
+private fun FrameBeds(bounds: YardRect?, viewport: YardViewport, bottomCover: Dp) {
     val density = LocalDensity.current
-    LaunchedEffect(bounds, viewport.size) {
+    var framedCover by remember { mutableStateOf<Dp?>(null) }
+    LaunchedEffect(bounds, viewport.size, bottomCover) {
         if (viewport.size == IntSize.Zero) return@LaunchedEffect
         if (bounds == null) {
             // An empty yard starts over: the first bed added gets framed. Until then the zoom is a readable
@@ -172,12 +182,18 @@ private fun FrameBeds(bounds: YardRect?, viewport: YardViewport) {
             viewport.hasFitted = false
             return@LaunchedEffect
         }
+        // The bar is measured after the first frame, so a map still showing every bed shows them again above it.
+        val isNewCover = framedCover != null && framedCover != bottomCover
+        framedCover = bottomCover
         with(density) {
-            val insets = Rect(FitSideInset.toPx(), FitTopInset.toPx(), FitSideInset.toPx(), FitBottomInset.toPx())
+            // Sideways the fit button sits beside the beds rather than under them.
+            val isWide = viewport.size.width > viewport.size.height * WIDE_MAP_RATIO
+            val bottom = maxOf(if (isWide) FitSideInset else FitBottomInset, bottomCover + Spacing.Small)
+            val insets = Rect(FitSideInset.toPx(), FitTopInset.toPx(), FitSideInset.toPx(), bottom.toPx())
             val footAcross = viewport.size.width.toFloat()
             viewport.configure(bounds, maxZoom = footAcross, insets = insets, fitCap = FitCapZoom.toPx())
         }
-        if (!viewport.hasFitted) {
+        if (!viewport.hasFitted || (isNewCover && viewport.isFramingAll)) {
             viewport.jumpToFitAll(bounds)
             viewport.hasFitted = true
         }
@@ -231,6 +247,7 @@ private fun BedLayer(
         derivedStateOf { tagWidthsOf(beds, viewport.zoom, editing?.bedId) }
     }
     val colors = GardenTheme.colors
+    val namesOnTop = rememberNamesOnTop(beds, editing, slideBack, viewport) { tagWidths.getValue(it) }
     Layout(
         content = {
             for (bed in beds) {
@@ -253,7 +270,12 @@ private fun BedLayer(
                 )
             }
         },
-        modifier = Modifier.fillMaxSize().drawAroundBeds(beds, editing?.bedId, viewport, colors),
+        modifier = Modifier.fillMaxSize()
+            .drawWithContent {
+                drawContent()
+                namesOnTop()
+            }
+            .drawAroundBeds(beds, editing?.bedId, viewport, colors),
     ) { measurables, constraints ->
         val zoom = viewport.zoom
         val placeables = measurables.mapIndexed { index, measurable ->
@@ -281,6 +303,37 @@ private fun BedLayer(
         }
     }
 }
+
+/**
+ * While a bed is edited it is lifted above the others, and so is its outline. This draws the names again, over it,
+ * the edited bed's last, so no other name covers it.
+ */
+@Composable
+private fun rememberNamesOnTop(
+    beds: List<Bed>,
+    editing: YardMode.Editing?,
+    slideBack: SlideBack?,
+    viewport: YardViewport,
+    tagWidth: (bedId: Long) -> Float,
+): DrawScope.() -> Unit {
+    val textMeasurer = rememberTextMeasurer(cacheSize = beds.size)
+    val style = bedNameStyle()
+    val colors = GardenTheme.colors
+    val background = colors.mapBackground.copy(alpha = TAG_BACKGROUND_ALPHA)
+    return draw@{
+        if (editing == null) return@draw
+        val frame = framePadding(viewport.zoom, MinFramePadding.toPx())
+        for (bed in namingOrder(beds, editing.bedId)) {
+            val corner = viewport.offset + cornerOf(bed, editing, slideBack) * viewport.zoom
+            translate(corner.x, corner.y - frame) {
+                drawBedNameTag(bed.name, tagWidth(bed.id), textMeasurer, style, background, colors.calyx)
+            }
+        }
+    }
+}
+
+/** The order names are drawn in while a bed is edited: each covers those before it. */
+internal fun namingOrder(beds: List<Bed>, editedBedId: Long): List<Bed> = beds.sortedBy { it.id == editedBedId }
 
 /** What of the map is on screen, in [bed]'s own pixels. */
 private fun YardViewport.visibleIn(bed: Bed): Rect = Rect(Offset.Zero - cornerOf(bed), size.toSize())

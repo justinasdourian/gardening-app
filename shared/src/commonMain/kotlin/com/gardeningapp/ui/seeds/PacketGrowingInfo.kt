@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -14,6 +15,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import com.gardeningapp.data.DayRange
 import com.gardeningapp.data.GrowingInfo
 import com.gardeningapp.shared.resources.Res
@@ -28,6 +30,8 @@ import com.gardeningapp.ui.components.tidyMeasurement
 import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.theme.Spacing
 import org.jetbrains.compose.resources.stringResource
+
+private val ValueMaxWidth = 180.dp
 
 /** A packet's growing info as rows, or a line saying how to add it. */
 @Composable
@@ -74,6 +78,7 @@ private fun GrowingRow(label: String, value: String) {
                 text = label,
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                // The label has whatever the value leaves.
                 modifier = Modifier.weight(1f),
             )
             Text(
@@ -81,7 +86,7 @@ private fun GrowingRow(label: String, value: String) {
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.SemiBold,
                 textAlign = TextAlign.End,
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.widthIn(max = ValueMaxWidth),
             )
         }
         HorizontalDivider(color = MaterialTheme.colorScheme.surfaceContainer)

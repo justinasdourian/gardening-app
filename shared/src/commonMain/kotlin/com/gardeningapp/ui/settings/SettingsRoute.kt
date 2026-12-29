@@ -17,7 +17,7 @@ fun SettingsRoute(
     viewModel: SettingsViewModel = viewModel(factory = SettingsViewModel.factory(LocalAppContainer.current)),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val openPhoneSettings = LocalAppContainer.current.notificationPermissions.rememberOpenSettings()
+    val openPhoneSettings = LocalAppContainer.current.notificationPermissions.rememberOpenSettings(viewModel::refresh)
     LifecycleResumeEffect(viewModel) {
         viewModel.refresh()
         onPauseOrDispose {}

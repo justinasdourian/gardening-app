@@ -54,6 +54,7 @@ import com.gardeningapp.shared.resources.notes_title
 import com.gardeningapp.shared.resources.plant_count
 import com.gardeningapp.shared.resources.rename_content_description
 import com.gardeningapp.shared.resources.tab_history
+import com.gardeningapp.ui.components.ChevronLeft
 import com.gardeningapp.ui.components.CropIcon
 import com.gardeningapp.ui.components.DetailRow
 import com.gardeningapp.ui.components.Message
@@ -70,7 +71,6 @@ import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 private val CropIconSize = 72.dp
-private val BackIcon = strokeIcon("Back", "M19 12H5M11 6l-6 6 6 6")
 private val PencilIcon = strokeIcon("Rename", "M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4")
 private val ChevronIcon = strokeIcon("Open", "M9 6l6 6-6 6")
 private val PencilSize = 20.dp
@@ -136,7 +136,7 @@ private fun BackHeader(onBack: () -> Unit) {
         horizontalArrangement = Arrangement.spacedBy(Spacing.ExtraSmall),
     ) {
         IconButton(onClick = onBack) {
-            Icon(BackIcon, contentDescription = stringResource(Res.string.history_back))
+            Icon(ChevronLeft, contentDescription = stringResource(Res.string.history_back))
         }
         Text(stringResource(Res.string.tab_history), style = MaterialTheme.typography.titleMedium)
     }

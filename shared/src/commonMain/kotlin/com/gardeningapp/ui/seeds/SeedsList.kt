@@ -88,7 +88,7 @@ private fun CropHeading(crop: SeedCrop, onClick: () -> Unit) {
                 text = crop.name,
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f, fill = false),
             )

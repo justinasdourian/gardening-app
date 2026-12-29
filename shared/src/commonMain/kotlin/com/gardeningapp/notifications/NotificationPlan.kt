@@ -23,6 +23,9 @@ object NotificationPlan {
 
     const val MAX_PER_RUN = 40
 
+    /** iOS keeps at most 64 scheduled notifications for an app. */
+    const val MAX_AHEAD = 60
+
     /** A last run this far ahead of today means the clock was wrong then, so it is ignored. */
     private const val CLOCK_SLACK_DAYS = 2L
 
@@ -42,6 +45,28 @@ object NotificationPlan {
             }
         }.sortedWith(compareByDescending<DueNotification> { it.due }.thenBy { it.reminder.id })
             .take(MAX_PER_RUN)
+    }
+
+    /**
+     * The next [limit] notifications from [now] and when each shows, found by running the rules above forward one
+     * alarm at a time, for a phone that has to schedule them ahead.
+     */
+    fun upcoming(
+        snapshot: NotificationSnapshot,
+        lastRun: LocalDate?,
+        now: LocalDateTime,
+        limit: Int = MAX_AHEAD,
+    ): List<PlannedNotification> {
+        val planned = mutableListOf<PlannedNotification>()
+        var last = lastRun
+        var time = now
+        while (planned.size < limit) {
+            val next = nextAlarm(snapshot, last, armedAt = null, now = time) ?: break
+            planned += toPost(snapshot, last, next).map { PlannedNotification(next, it) }
+            last = next.date
+            time = next
+        }
+        return planned.take(limit)
     }
 
     /**
