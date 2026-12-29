@@ -48,3 +48,4 @@ Feature work branches from the feature branch that holds its approved docs, and 
 - Lint on `shared` failing with `FileNotFoundException` for a generated `iosSimulatorArm64` file means a stale build folder: run `gradlew :shared:clean`.
 - After trying a schema change, a later build can copy stale output back into `shared/schemas`: run `gradlew :shared:clean` and check the diff.
 - In `iosApp/`, write `SwiftUI.App` and `SwiftUI.Scene`: the shared framework has a `Scene` too.
+- The app's `preferencesDataStore` delegate outlives a Robolectric test, so a settings file one test writes can reach a later one: write only valid preferences and delete the file after.
