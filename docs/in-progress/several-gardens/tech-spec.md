@@ -58,7 +58,6 @@ Both wait until the iPhone fixes and crop timing are on `main`, and `main` is me
 
 ### Traps for the builder
 
-- The glossary in `docs/code-style.md` calls the one map of all beds the yard. Update “Yard” and add “Garden” before the code uses either.
+- `docs/glossary.md` calls the one map of all beds the yard. Update “Yard” and add “Garden” before the code uses either.
 - Crop timing puts the ZIP code row in Settings. With two or more gardens, PR 3 moves that row to Edit garden, using crop timing’s shared ZoneForm.
 - iPhones have shared migrations from here on, so a schema change needs a test on both phones.
-- `docs/code-style.md` is almost at its size limit, so trim something when adding “Garden”.
