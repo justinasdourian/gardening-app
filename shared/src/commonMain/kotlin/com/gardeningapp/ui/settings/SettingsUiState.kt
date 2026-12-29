@@ -4,9 +4,10 @@ import com.gardeningapp.data.ReminderType
 import com.gardeningapp.data.SavedReminder
 import com.gardeningapp.data.UsualReminder
 import com.gardeningapp.ui.components.Message
+import com.gardeningapp.ui.components.ZoneFormState
 import kotlinx.datetime.LocalDate
 
-enum class SettingsPage { Main, Reminders }
+enum class SettingsPage { Main, Reminders, Timing, Animations }
 
 sealed interface SettingsDialog {
     data object None : SettingsDialog
@@ -26,6 +27,13 @@ data class SettingsUiState(
     val isBlocked: Boolean = false,
     /** Whether logging a harvest plays the basket. */
     val isHarvestBasketOn: Boolean = true,
+    /** Whether Suggest timing is offered. */
+    val isSuggestionsOn: Boolean = true,
+    val zipCode: String? = null,
+    /** Such as "7b", or null when not set. */
+    val zone: String? = null,
+    /** The Your zone sheet, or null while it is closed. */
+    val zoneForm: ZoneFormState? = null,
     val usual: Map<ReminderType, UsualReminder> = emptyMap(),
     val saved: List<SavedReminder> = emptyList(),
     /** How many plantings keep a reminder of a type she added herself, which stays on while the type is off. */

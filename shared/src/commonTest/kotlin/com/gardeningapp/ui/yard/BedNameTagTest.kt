@@ -2,6 +2,7 @@ package com.gardeningapp.ui.yard
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 
 class BedNameTagTest {
     /** Every character is 10 wide, so widths are easy to reason about. */
@@ -23,8 +24,25 @@ class BedNameTagTest {
     }
 
     @Test
-    fun `when fewer than two letters fit nothing is drawn but the calyx`() {
+    fun `when fewer than three letters fit nothing is drawn but the calyx`() {
         assertEquals("", fit("Strawberries", maxWidth = 20f))
         assertEquals("", fit("Strawberries", maxWidth = 40f))
+    }
+
+    private fun tag(name: String, room: Float) = tagText(name, room, calyxRoom = 20f) { it.length * 10f }
+
+    @Test
+    fun `the calyx leads a name that fits beside it`() {
+        assertEquals(TagText("Herbs", hasCalyx = true), tag("Herbs", room = 70f))
+    }
+
+    @Test
+    fun `the calyx gives up its room before the name is cut`() {
+        assertEquals(TagText("Herbs", hasCalyx = false), tag("Herbs", room = 60f))
+    }
+
+    @Test
+    fun `there is no tag when fewer than three letters would fit`() {
+        assertNull(tag("Strawberries", room = 50f))
     }
 }

@@ -4,7 +4,17 @@ The camera, the packet text parser, the scanned form and growing info. Newest fi
 
 ## 2026-12-28: ML Kit's usage reports once the app goes online
 
-**Planned for crop timing suggestions: the manifest drops the service ML Kit sends usage reports with.** The app needs the internet permission, and without this the reports would start leaving the phone. In [Google's source](https://github.com/firebase/firebase-android-sdk), reports with no sender are dropped before they are stored. Google doesn't document it as an opt-out, so the build proves it with a record of network traffic. Fallback: disclose the reports in the privacy policy. Until then, the network permissions stay removed, as below.
+**Built with crop timing suggestions: the manifest drops the service ML Kit sends usage reports with.** The app needs the internet permission, and without this the reports would start leaving the phone. In [Google's source](https://github.com/firebase/firebase-android-sdk), reports with no sender are dropped before they are stored. Google doesn't document it as an opt-out, so the build proves it with a record of network traffic. Fallback: disclose the reports in the privacy policy.
+
+Checked on an emulator on 2026-12-29 with two scans of each build. With the service, five `FIREBASE_ML_SDK` reports bound for `firebaselogging.googleapis.com` were stored in `com.google.android.datatransport.events` and sent once their jobs ran. Without it, the log says the backend is not registered and the database stays empty. `ManifestTest` keeps the service out.
+
+## 2026-12-25: Scanning on the iPhone
+
+**The screens are shared, and each phone brings its camera and reader** (`PhoneCamera`, `PacketCamera`, `CameraPermission`, `PacketReader`). `PacketPhoto` wraps each phone's own picture. Rejected: converting every photo to a shared bitmap, which would copy full-size photos twice.
+
+**The iPhone reads with Apple's Vision**, accurate and English, one read at a time. Its boxes are turned into the pixel boxes the parser already takes, so the parser's rules are unchanged. It runs on the simulators, but nobody has tried it on a real iPhone, and developers report it reads much worse on real phones in iOS 27. Rejected: ML Kit on the iPhone, which adds a large dependency and CocoaPods.
+
+**The debug app takes a sample camera in Swift**, since the simulator has none. Release builds don't have it.
 
 ## 2026-12-14: A scan uses the gardener's crop name
 

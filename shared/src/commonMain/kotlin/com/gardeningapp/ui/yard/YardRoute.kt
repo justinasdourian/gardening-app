@@ -16,6 +16,7 @@ import com.gardeningapp.ui.harvests.HarvestCallbacks
 import com.gardeningapp.ui.planting.PlantingCallbacks
 import com.gardeningapp.ui.prompt.NotificationPromptRoute
 import com.gardeningapp.ui.reminders.ReminderCallbacks
+import com.gardeningapp.ui.timing.TimingCallbacks
 
 /**
  * The Garden tab's map, wired to its view model. [onTabBarHiddenProvide] lets the shell ask whether a tray for a bed or a
@@ -85,6 +86,7 @@ fun YardRoute(
         ReminderCallbacks.of(viewModel.reminders, onCancelPlan = viewModel.editor::startCancelingPlan)
     }
     val harvestCallbacks = remember(viewModel) { HarvestCallbacks.of(viewModel.harvests) }
+    val timingCallbacks = remember(viewModel) { TimingCallbacks.of(viewModel.timing) }
     YardScreen(
         state = state,
         onMessageDismiss = viewModel.reminders::dismissMessage,
@@ -100,6 +102,7 @@ fun YardRoute(
         onOpenSettings = onOpenSettings,
         harvestCallbacks = harvestCallbacks,
         onAnimationFinish = viewModel.celebrator::finish,
+        timingCallbacks = timingCallbacks,
     )
     NotificationPromptRoute(isDue = state.isAskDue)
 }

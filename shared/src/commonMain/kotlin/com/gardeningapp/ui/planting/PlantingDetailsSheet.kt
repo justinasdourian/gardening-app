@@ -112,6 +112,8 @@ fun PlantingDetailsSheet(
     harvestCallbacks: HarvestCallbacks = HarvestCallbacks.None,
     /** Drawn over the content and under the message, sized to the sheet. */
     animation: @Composable BoxScope.() -> Unit = {},
+    /** Suggest timing and what goes with it, under the reminders. */
+    suggestion: @Composable () -> Unit = {},
 ) {
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -130,7 +132,15 @@ fun PlantingDetailsSheet(
             var messageHeight by remember { mutableIntStateOf(0) }
             // The message gets its own room under the content, so it covers no button.
             Box(Modifier.padding(bottom = with(LocalDensity.current) { messageHeight.toDp() })) {
-                PlantingDetails(content, reminderCallbacks, onEditClick, onClearClick, onNotesClick, harvestCallbacks)
+                PlantingDetails(
+                    content,
+                    reminderCallbacks,
+                    onEditClick,
+                    onClearClick,
+                    onNotesClick,
+                    harvestCallbacks,
+                    suggestion,
+                )
             }
             animation()
             Box(Modifier.align(Alignment.BottomCenter).onSizeChanged { messageHeight = it.height }) { message() }
@@ -157,6 +167,7 @@ private fun PlantingDetails(
     onClearClick: () -> Unit,
     onNotesClick: () -> Unit,
     harvestCallbacks: HarvestCallbacks = HarvestCallbacks.None,
+    suggestion: @Composable () -> Unit = {},
 ) {
     val (planting, bedName, packet, reminders, lastTimes, today, harvests) = content
     val isPlanned = planting.isPlanned
@@ -192,7 +203,7 @@ private fun PlantingDetails(
                 onEdit = harvestCallbacks.onEdit,
             )
         }
-        ReminderList(planting, reminders, lastTimes, today, reminderCallbacks)
+        ReminderList(planting, reminders, lastTimes, today, reminderCallbacks, suggestion = suggestion)
         packet?.let { GrowingFacts(it) }
         NotesCard(notes = planting.notes, onClick = onNotesClick)
         Row(
@@ -217,7 +228,7 @@ private fun PlantingDetails(
 private fun PlantingTags(planting: Planting, today: LocalDate, onHarvestClick: (plantingId: Long) -> Unit) {
     val isPlanned = planting.isPlanned
     val date = planting.plantedDate.toDisplayString()
-    val kind = if (isPlanned) TagKind.Plan else TagKind.Date
+    val kind = if (isPlanned) TagKind.Plan else TagKind.Fact
     val dateText = when {
         planting.sowing == Sowing.Sown && isPlanned -> Res.string.details_planned_sow
         planting.sowing == Sowing.Sown -> Res.string.details_sown_on
@@ -233,7 +244,7 @@ private fun PlantingTags(planting: Planting, today: LocalDate, onHarvestClick: (
         Tag(relativeDay(planting.plantedDate, today), kind)
         if (planting.sowing == Sowing.Planted) {
             planting.plantCount?.let {
-                Tag(pluralStringResource(Res.plurals.plant_count, it, it.toWholeNumber()), TagKind.Count)
+                Tag(pluralStringResource(Res.plurals.plant_count, it, it.toWholeNumber()), TagKind.Fact)
             }
         }
     }

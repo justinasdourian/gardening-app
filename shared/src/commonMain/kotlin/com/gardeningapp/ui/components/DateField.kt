@@ -4,14 +4,18 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDefaults
 import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.DatePickerState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -19,17 +23,23 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Density
 import com.gardeningapp.shared.resources.Res
 import com.gardeningapp.shared.resources.cancel
 import com.gardeningapp.shared.resources.ok
 import com.gardeningapp.ui.theme.GardenTheme
+import com.gardeningapp.ui.theme.Spacing
 import kotlin.time.Instant
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.stringResource
+
+/** The date picker's heading grows with her text no further than this. */
+private const val HEADLINE_MAX_SCALE = 1.3f
 
 /**
  * A read-only text field showing a calendar date. Tapping it opens a date picker. [hint], if any, sits
@@ -103,7 +113,23 @@ private fun PickDateDialog(
             TextButton(onClick = onDismiss) { Text(stringResource(Res.string.cancel)) }
         },
     ) {
-        DatePicker(state = state)
+        DatePicker(state = state, headline = { Headline(state) })
+    }
+}
+
+/** The picked date over the calendar. It stops growing with her text size before it loses its year. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun Headline(state: DatePickerState) {
+    val density = LocalDensity.current
+    val capped = Density(density.density, minOf(density.fontScale, HEADLINE_MAX_SCALE))
+    CompositionLocalProvider(LocalDensity provides capped) {
+        DatePickerDefaults.DatePickerHeadline(
+            selectedDateMillis = state.selectedDateMillis,
+            displayMode = state.displayMode,
+            dateFormatter = remember { DatePickerDefaults.dateFormatter() },
+            modifier = Modifier.padding(start = Spacing.ExtraLarge, end = Spacing.Medium, bottom = Spacing.Medium),
+        )
     }
 }
 

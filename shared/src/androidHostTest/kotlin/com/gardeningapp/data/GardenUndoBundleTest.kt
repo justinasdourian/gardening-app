@@ -29,8 +29,8 @@ class GardenUndoBundleTest {
         isReminding = true,
         isKept = false,
     )
-    private val before = PlantingState(LocalDate(2027, 12, 31), true, null, null, false, null)
-    private val after = PlantingState(LocalDate(2028, 1, 1), false, LocalDate(2028, 2, 29), null, false, null)
+    private val before = PlantingState(LocalDate(2027, 12, 31), true, null, null, false, null, null)
+    private val after = PlantingState(LocalDate(2028, 1, 1), false, LocalDate(2028, 2, 29), null, false, null, "7b")
 
     @Test
     fun `a notification's undo reads back the dates it saved`() {

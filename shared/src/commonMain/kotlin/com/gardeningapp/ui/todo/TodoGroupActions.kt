@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.IconButton
@@ -28,6 +29,7 @@ import com.gardeningapp.shared.resources.todo_mark_n_done
 import com.gardeningapp.shared.resources.todo_mark_n_planted
 import com.gardeningapp.shared.resources.todo_start_n_harvests
 import com.gardeningapp.ui.planting.displayName
+import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.theme.Spacing
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -48,6 +50,10 @@ fun GroupActions(line: TodoLine, unticked: Set<Long>, callbacks: TodoCallbacks, 
                 onClick = { callbacks.onFinishGroup(line) },
                 enabled = count > 0,
                 modifier = Modifier.fillMaxWidth().padding(top = Spacing.Medium),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.surface,
+                    contentColor = GardenTheme.colors.done,
+                ),
             ) {
                 Text(allLabel(line.type, count))
             }

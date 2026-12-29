@@ -15,6 +15,7 @@ import com.gardeningapp.ui.planting.PlantingOverlay
 import com.gardeningapp.ui.prompt.NotificationPromptRoute
 import com.gardeningapp.ui.reminders.ReminderCallbacks
 import com.gardeningapp.ui.reminders.ReminderSheet
+import com.gardeningapp.ui.timing.TimingCallbacks
 
 /** The To do tab, wired to its view model. [onGoToGarden] leaves for the map and [onOpenSettings] for Settings. */
 @Composable
@@ -53,6 +54,7 @@ fun TodoRoute(
         ReminderCallbacks.of(viewModel.reminders, onCancelPlan = viewModel.editor::startCancelingPlan)
     }
     val harvestCallbacks = remember(viewModel) { HarvestCallbacks.of(viewModel.harvests) }
+    val timingCallbacks = remember(viewModel) { TimingCallbacks.of(viewModel.timing) }
     TodoScreen(
         state = state,
         callbacks = callbacks,
@@ -64,9 +66,10 @@ fun TodoRoute(
         onOpenSettings = onOpenSettings,
         harvestCallbacks = harvestCallbacks,
         onAnimationFinish = viewModel.celebrator::finish,
+        timingCallbacks = timingCallbacks,
     )
     // Gardeners who updated with plantings are asked here; new ones after their first planting.
     val isClear = state.plantingOverlay == PlantingOverlay.None && state.reminderSheet == ReminderSheet.None &&
-        state.harvestSheet == HarvestSheet.None
+        state.harvestSheet == HarvestSheet.None && state.timing.zoneForm == null
     NotificationPromptRoute(isDue = state.isLoaded && state.hasPlantings && isClear)
 }

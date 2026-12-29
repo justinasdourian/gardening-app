@@ -56,6 +56,7 @@ import com.gardeningapp.ui.components.GardenSheetProperties
 import com.gardeningapp.ui.components.SeedAmountIcon
 import com.gardeningapp.ui.components.Tag
 import com.gardeningapp.ui.components.TagKind
+import com.gardeningapp.ui.components.WholeWordsText
 import com.gardeningapp.ui.components.labelRes
 import com.gardeningapp.ui.components.strokeIcon
 import com.gardeningapp.ui.components.toWholeNumber
@@ -113,13 +114,15 @@ fun PacketSheet(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun PacketActions(canDelete: Boolean, onEdit: () -> Unit, onDelete: () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.Large)) {
-        Row(
+        // Delete drops under Edit when their labels don't fit side by side.
+        FlowRow(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
+            itemVerticalAlignment = Alignment.CenterVertically,
         ) {
             OutlinedButton(
                 onClick = onEdit,
@@ -158,10 +161,9 @@ private fun PacketHeader(packet: SeedPacket, isReadOnly: Boolean) {
         ) {
             CropIcon(packet.cropName, packet.variety, isPlanned = false, size = CropIconSize)
             Column {
-                Text(
+                WholeWordsText(
                     text = packet.variety ?: stringResource(Res.string.seeds_no_variety),
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold,
+                    style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
                 )
                 Text(
                     text = packet.cropName,
@@ -188,11 +190,11 @@ private fun PacketFacts(packet: SeedPacket) {
         verticalArrangement = Arrangement.spacedBy(Spacing.Small),
     ) {
         AmountPill(packet.amount)
-        Tag(packetYearText(packet.year), TagKind.Count)
+        Tag(packetYearText(packet.year), TagKind.Fact)
         packet.seedCount?.let {
-            Tag(pluralStringResource(Res.plurals.packet_sheet_facts_seeds, it, it.toWholeNumber()), TagKind.Count)
+            Tag(pluralStringResource(Res.plurals.packet_sheet_facts_seeds, it, it.toWholeNumber()), TagKind.Fact)
         }
-        packet.source?.let { Tag(it, TagKind.Count) }
+        packet.source?.let { Tag(it, TagKind.Fact) }
     }
 }
 

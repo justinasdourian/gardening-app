@@ -10,6 +10,7 @@ import com.gardeningapp.ui.harvests.HarvestSheet
 import com.gardeningapp.ui.planting.PlantingOverlay
 import com.gardeningapp.ui.reminders.ReminderBook
 import com.gardeningapp.ui.reminders.ReminderSheet
+import com.gardeningapp.ui.timing.TimingState
 import kotlinx.datetime.LocalDate
 
 data class YardUiState(
@@ -40,6 +41,7 @@ data class YardUiState(
     val isAskDue: Boolean = false,
     /** The animation after a harvest, or null. */
     val animation: HarvestAnimation? = null,
+    val timing: TimingState = TimingState(),
 ) {
     /** True while a sheet holds something she may be typing, which opening anything else would lose. */
     val hasOpenForm: Boolean
@@ -49,7 +51,8 @@ data class YardUiState(
             plantingOverlay is PlantingOverlay.Notes ||
             reminderSheet is ReminderSheet.Add ||
             reminderSheet is ReminderSheet.Edit ||
-            harvestSheet != HarvestSheet.None
+            harvestSheet != HarvestSheet.None ||
+            timing.zoneForm != null
 
     /** The bed whose edit tray is open, if any. */
     val editingBed: Bed?

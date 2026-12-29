@@ -1,6 +1,8 @@
 package com.gardeningapp.ui.history
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -36,6 +38,16 @@ class HistoryScreenTest {
 
         composeRule.onNodeWithText("Nothing grown yet").assertIsDisplayed()
         composeRule.onNodeWithText("Search crops").assertDoesNotExist()
+    }
+
+    @Test
+    fun `opening a planting from the search puts the keyboard away`() {
+        show(HistoryPreviewData.state)
+        composeRule.onNodeWithText("Search crops").performClick().assertIsFocused()
+
+        composeRule.onNodeWithText("Lacinato", substring = true).performClick()
+
+        composeRule.onNodeWithText("Search crops").assertIsNotFocused()
     }
 
     @Test

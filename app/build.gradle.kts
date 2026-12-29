@@ -20,7 +20,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.gardeningapp"
+        applicationId = "com.garden_planner"
         minSdk = 26
         targetSdk = 36
         versionCode = major * 10_000 + minor * 100 + patch
@@ -70,7 +70,7 @@ android {
         compose = true
     }
 
-    // The shared module's test helpers. PR 6 moves the screen tests that use them and removes this.
+    // The shared module's test helpers, for the tests still here.
     sourceSets.getByName("test").kotlin.directories.addAll(
         listOf("../shared/src/testHelpers/common/kotlin", "../shared/src/testHelpers/android/kotlin"),
     )
@@ -106,6 +106,7 @@ dependencies {
     implementation(libs.androidx.camera.view)
     implementation(libs.mlkit.text.recognition)
     implementation(libs.kotlinx.datetime)
+    implementation(libs.ktor.client.android)
 
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.ui)

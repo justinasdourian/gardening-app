@@ -2,6 +2,10 @@
 
 Harvest dates, reminders and notifications. Newest first. The design is in the [tech spec](../shipped/harvest-reminders/tech-spec.md). Other areas: [decisions index](README.md).
 
+## 2026-12-25: On the iPhone
+
+- **The iPhone schedules up to 60 notifications ahead** instead of waking to decide, stacks a day's by itself with no summary line, and keeps "Marked done." until she clears it or opens the app. See [iOS decisions](ios.md).
+
 ## 2026-12-23: A done day before the planted date
 
 - **A finished reminder reads just "Done"** when the planted date has moved past its done day. The day stays stored, so moving the date back shows it again. Rejected: clearing the stored day, or marking it not done.

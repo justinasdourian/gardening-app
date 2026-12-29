@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.combine
  */
 class CropRepository internal constructor(private val db: GardenDatabase) {
     private val crops = db.cropDao()
+    private val suggestions = db.timingSuggestionDao()
     private val plantings = db.plantingDao()
     private val packets = db.seedPacketDao()
 
@@ -66,6 +67,8 @@ class CropRepository internal constructor(private val db: GardenDatabase) {
             crops.delete(sameName.id)
         }
         crops.update(crop.copy(name = cleanName, normalizedName = key))
+        // Saved answers go by name, so they follow it.
+        if (key != crop.normalizedName) suggestions.copyCrop(crop.normalizedName, key)
     }
 
     /**
@@ -90,6 +93,10 @@ class CropRepository internal constructor(private val db: GardenDatabase) {
             .forEach { plantings.update(it.copy(variety = target)) }
         packetRows.filter { CropNames.key(checkNotNull(it.variety)) == fromKey }
             .forEach { packets.update(it.copy(variety = target)) }
+        if (toKey != fromKey) {
+            val crop = requireNotNull(crops.getById(cropId)) { "No crop with id $cropId" }
+            suggestions.copyVariety(crop.normalizedName, fromKey, toKey)
+        }
     }
 
     /** Saves [sowing] as the crop's remembered method. Call inside the caller's transaction. */

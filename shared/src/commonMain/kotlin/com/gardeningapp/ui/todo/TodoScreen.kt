@@ -47,6 +47,8 @@ import com.gardeningapp.ui.reminders.ReminderOverlay
 import com.gardeningapp.ui.reminders.ReminderSheet
 import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.theme.Spacing
+import com.gardeningapp.ui.timing.TimingCallbacks
+import com.gardeningapp.ui.timing.TimingOverlay
 import org.jetbrains.compose.resources.stringResource
 
 /** Keeps the Add a packet view models opened here apart from the Garden tab's. */
@@ -65,6 +67,7 @@ fun TodoScreen(
     onOpenSettings: () -> Unit = {},
     harvestCallbacks: HarvestCallbacks = HarvestCallbacks.None,
     onAnimationFinish: (Long) -> Unit = {},
+    timingCallbacks: TimingCallbacks = TimingCallbacks.None,
 ) {
     val anchor = remember { AnimationAnchor() }
     val detailsAnchor = remember { AnimationAnchor() }
@@ -115,7 +118,10 @@ fun TodoScreen(
                 )
             },
             detailsModifier = Modifier.endOnTouch(state.animation, onAnimationFinish),
+            timing = state.timing,
+            timingCallbacks = timingCallbacks,
         )
+        TimingOverlay(state.timing, timingCallbacks)
         ReminderOverlay(
             sheet = state.reminderSheet,
             book = state.reminderBook,

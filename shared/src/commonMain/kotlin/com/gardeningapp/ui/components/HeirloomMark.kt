@@ -7,8 +7,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.vector.PathParser
@@ -40,23 +42,29 @@ private const val STEM_WIDTH = 4f
 /** The picture for an empty state: the Heirloom brand mark, drawn the way the launcher icon shows it. Decoration only. */
 @Composable
 fun HeirloomMark(modifier: Modifier = Modifier) {
-    val paths = remember {
-        listOf(BODY_PATH, RIBS_PATH, CALYX_PATH, STEM_PATH).map {
-            PathParser().parsePathString(it).toPath()
-        }
-    }
-    val (body, ribs, calyx, stem) = paths
+    val (body, ribs) = remember { listOf(BODY_PATH, RIBS_PATH).map(::toPath) }
+    val (calyx, stem) = remember { calyxPaths() }
     Canvas(modifier = modifier.width(MarkWidth).height(MarkWidth * MARK_HEIGHT / MARK_WIDTH)) {
         scale(size.width / MARK_WIDTH, pivot = Offset.Zero) {
             drawPath(body, MarkPalette.Roma)
             drawPath(body, MarkPalette.Ink, style = Stroke(OUTLINE_WIDTH, join = StrokeJoin.Round))
             drawPath(ribs, MarkPalette.Rib, style = Stroke(RIB_WIDTH, cap = StrokeCap.Round))
-            drawPath(calyx, MarkPalette.Calyx)
-            drawPath(calyx, MarkPalette.Ink, style = Stroke(CALYX_OUTLINE_WIDTH, join = StrokeJoin.Round))
-            drawPath(stem, MarkPalette.Stem, style = Stroke(STEM_WIDTH, cap = StrokeCap.Round))
+            drawCalyx(calyx, stem)
         }
     }
 }
+
+/** The mark's calyx and stem, on its grid. */
+internal fun calyxPaths(): Pair<Path, Path> = toPath(CALYX_PATH) to toPath(STEM_PATH)
+
+/** Draws [calyxPaths] as the mark has them. */
+internal fun DrawScope.drawCalyx(calyx: Path, stem: Path) {
+    drawPath(calyx, MarkPalette.Calyx)
+    drawPath(calyx, MarkPalette.Ink, style = Stroke(CALYX_OUTLINE_WIDTH, join = StrokeJoin.Round))
+    drawPath(stem, MarkPalette.Stem, style = Stroke(STEM_WIDTH, cap = StrokeCap.Round))
+}
+
+private fun toPath(data: String): Path = PathParser().parsePathString(data).toPath()
 
 @Preview(showBackground = true)
 @Composable

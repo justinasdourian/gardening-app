@@ -7,11 +7,16 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -58,8 +63,17 @@ fun TodoLineRow(
     showDate: Boolean = true,
 ) {
     val opensPlanting = line.isLater && !line.isGroup
+    val opened = remember { BringIntoViewRequester() }
+    // A line opened near the foot of the list would leave its buttons behind the tabs.
+    LaunchedEffect(isOpen) {
+        if (isOpen) {
+            // The actions take a frame to lay out.
+            withFrameNanos {}
+            opened.bringIntoView()
+        }
+    }
     Surface(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth().bringIntoViewRequester(opened),
         shape = MaterialTheme.shapes.large,
         color = if (isOpen) GardenTheme.colors.quietPanel else Color.Transparent,
     ) {
@@ -136,18 +150,22 @@ private fun DateColumn(date: LocalDate, isStacked: Boolean) {
     val weekday = date.dayOfWeek.toShortName(LocalLocale.current)
     // The section heading gives the year, and leaving it off keeps the icons in one line.
     val day = date.toShortDate(withYear = false)
-    val content: @Composable () -> Unit = {
+    val content: @Composable (Modifier, Modifier) -> Unit = { weekdayModifier, dayModifier ->
         Text(
             text = weekday,
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = weekdayModifier,
         )
-        Text(day, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
+        Text(day, dayModifier, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
     }
     if (isStacked) {
-        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.Small)) { content() }
+        // The two are set in different sizes, so they line up on their baselines.
+        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.Small)) {
+            content(Modifier.alignByBaseline(), Modifier.alignByBaseline())
+        }
     } else {
-        Column(Modifier.width(DateColumnWidth * LocalDensity.current.fontScale)) { content() }
+        Column(Modifier.width(DateColumnWidth * LocalDensity.current.fontScale)) { content(Modifier, Modifier) }
     }
 }
 

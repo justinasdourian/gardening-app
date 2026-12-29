@@ -53,8 +53,8 @@
 
     <!-- Remove bed -->
     <string name="remove_title">Remove %1$s?</string>
-    <string name="remove_body_delete">Nothing has grown in this bed yet, so it will be deleted. You can’t undo this.</string>
-    <string name="remove_body_archive">It will come off your map. Everything you grew in it will stay in History. You can’t undo this.</string>
+    <string name="remove_body_delete">Nothing has grown in this bed yet, so it will be deleted.</string>
+    <string name="remove_body_archive">It will come off your map. Everything you grew in it will stay in History.</string>
     <string name="remove_confirm">Remove</string>
     <string name="blocked_title">Clear %1$s first</string>
     <plurals name="blocked_body">
@@ -378,7 +378,7 @@
     <string name="packet_sheet_delete">Delete packet</string>
     <string name="packet_sheet_keeps_history">You’ve planted from this packet, so it can’t be deleted. Set it to Empty when it’s used up.</string>
     <string name="packet_delete_title">Delete this packet?</string>
-    <string name="packet_delete_body">%1$s will be deleted. You can’t undo this.</string>
+    <string name="packet_delete_body">%1$s will be deleted.</string>
     <string name="packet_delete_keep">Keep packet</string>
     <string name="packet_delete_confirm">Delete</string>
     <string name="packet_deleted">%1$s deleted.</string>
@@ -753,7 +753,15 @@
     <string name="settings_reminders_off">Notifications off</string>
     <string name="settings_animations">Animations</string>
     <string name="settings_harvest_basket">Harvest basket</string>
-    <string name="settings_harvest_basket_line">A short animation after you log a harvest.</string>
+    <string name="settings_harvest_basket_line">Plays after you log a harvest.</string>
+    <string name="settings_suggestions">Timing suggestions</string>
+    <string name="settings_suggestions_switch">Suggest timing</string>
+    <string name="settings_suggestions_line">When to harvest, thin and fertilize</string>
+    <string name="settings_zone">Your zone</string>
+    <string name="settings_zone_none">Not set</string>
+    <string name="settings_zone_with_zip">Zone %1$s · ZIP code %2$s</string>
+    <string name="settings_on">On</string>
+    <string name="settings_off">Off</string>
     <string name="settings_about">About Heirloom</string>
     <string name="settings_version">Version %1$s</string>
     <string name="settings_notifications">Notifications</string>
@@ -781,7 +789,7 @@
     </plurals>
     <string name="settings_reset">Reset to app defaults</string>
     <string name="settings_reset_title">Reset usual reminders?</string>
-    <string name="settings_reset_body">Plant, Harvest, Thin and Fertilize will go back to the app’s timing, and Fertilize will be off. Plantings you already have keep their dates. You can’t undo this.</string>
+    <string name="settings_reset_body">Plant, Harvest, Thin and Fertilize will go back to the app’s timing, and Fertilize will be off. Plantings you already have keep their dates.</string>
     <string name="settings_reset_keep">Keep mine</string>
     <string name="settings_reset_confirm">Reset</string>
     <string name="settings_usual_note">New timing applies to new plantings.</string>
@@ -811,4 +819,33 @@
     <string name="notification_later">Remind me later</string>
     <string name="reminder_message_type_on_none">%1$s reminders are on.</string>
     <string name="reminder_message_type_off_none">%1$s reminders are off.</string>
+
+    <!-- Warnings -->
+    <string name="cannot_undo">You can’t undo this.</string>
+
+    <!-- Timing suggestions -->
+    <string name="suggestion_no_harvest_date">No harvest date yet</string>
+    <string name="suggestion_ask">Suggest timing</string>
+    <string name="suggestion_loading">Getting timing…</string>
+    <string name="suggestion_added">Suggested timing added.</string>
+    <string name="suggestion_offer_add">Add</string>
+    <string name="a11y_suggestion_offer_add">Add a Fertilize reminder</string>
+    <string name="suggestion_source">Suggested for zone %1$s</string>
+    <string name="suggestion_use">Use suggested timing</string>
+    <string name="suggestion_error_offline">You’re offline. Connect to get suggestions.</string>
+    <string name="suggestion_error_unavailable">Couldn’t get suggestions. Try again later.</string>
+    <string name="suggestion_error_limit">You’ve reached today’s limit for suggestions. Try again tomorrow.</string>
+    <string name="suggestion_error_crop">Couldn’t find timing for “%1$s”. Check the spelling, or set the timing yourself.</string>
+    <string name="zone_title">Suggest timing</string>
+    <string name="zone_body">See when to harvest, thin and fertilize in your zone. Suggestions come from AI and may be wrong.</string>
+    <string name="zone_zip">ZIP code</string>
+    <string name="zone_zip_hint">Used to find your zone.</string>
+    <string name="zone_zip_unknown">Couldn’t find that ZIP code. Check it, or pick your zone.</string>
+    <string name="zone_pick">Pick your zone</string>
+    <string name="zone_pick_note">Coldest winter nights in each zone</string>
+    <string name="zone_name">Zone %1$s</string>
+    <string name="zone_low">Coldest winter nights around %1$s</string>
+    <string name="zone_range">%1$s to %2$s°F</string>
+    <string name="zone_change">Change zone</string>
+    <string name="zone_get">Get suggestions</string>
 </resources>

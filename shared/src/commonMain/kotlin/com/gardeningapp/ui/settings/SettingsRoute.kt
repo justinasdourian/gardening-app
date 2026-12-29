@@ -8,6 +8,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.gardeningapp.LocalAppContainer
 import com.gardeningapp.ui.components.BackHandler
+import com.gardeningapp.ui.components.ZoneCallbacks
 
 /** Settings, wired to its view model. [onClose] goes back to the tab it was opened from. */
 @Composable
@@ -17,13 +18,13 @@ fun SettingsRoute(
     viewModel: SettingsViewModel = viewModel(factory = SettingsViewModel.factory(LocalAppContainer.current)),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val openPhoneSettings = LocalAppContainer.current.notificationPermissions.rememberOpenSettings()
+    val openPhoneSettings = LocalAppContainer.current.notificationPermissions.rememberOpenSettings(viewModel::refresh)
     LifecycleResumeEffect(viewModel) {
         viewModel.refresh()
         onPauseOrDispose {}
     }
     val back = {
-        if (state.page == SettingsPage.Reminders) {
+        if (state.page != SettingsPage.Main) {
             viewModel.show(SettingsPage.Main)
         } else {
             viewModel.leave()
@@ -57,6 +58,18 @@ fun SettingsRoute(
             onDismissDialog = viewModel::dismissDialog,
             onMessageDismiss = viewModel::dismissMessage,
             onUndo = viewModel::undo,
+            onOpenTiming = { viewModel.show(SettingsPage.Timing) },
+            onOpenAnimations = { viewModel.show(SettingsPage.Animations) },
+            onToggleSuggestions = viewModel::setSuggestionsOn,
+            onEditZone = viewModel.zoneEditor::open,
+            zone = ZoneCallbacks(
+                onZipChange = viewModel.zoneEditor::changeZip,
+                onPickerOpen = viewModel.zoneEditor::openPicker,
+                onPick = viewModel.zoneEditor::pick,
+                onPickerClose = viewModel.zoneEditor::closePicker,
+                onSave = { viewModel.zoneEditor.save() },
+                onDismiss = viewModel.zoneEditor::close,
+            ),
         ),
         modifier = modifier,
     )

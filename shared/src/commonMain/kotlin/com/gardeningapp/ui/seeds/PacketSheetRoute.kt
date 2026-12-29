@@ -1,6 +1,7 @@
 package com.gardeningapp.ui.seeds
 
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -19,6 +20,7 @@ import com.gardeningapp.shared.resources.packet_delete_body
 import com.gardeningapp.shared.resources.packet_delete_confirm
 import com.gardeningapp.shared.resources.packet_delete_keep
 import com.gardeningapp.shared.resources.packet_delete_title
+import com.gardeningapp.ui.components.UndoWarningText
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -62,7 +64,7 @@ fun PacketSheetRoute(
         AlertDialog(
             onDismissRequest = { isDeleteAsked = false },
             title = { Text(stringResource(Res.string.packet_delete_title)) },
-            text = { Text(stringResource(Res.string.packet_delete_body, name)) },
+            text = { UndoWarningText(stringResource(Res.string.packet_delete_body, name)) },
             dismissButton = {
                 TextButton(onClick = { isDeleteAsked = false }) { Text(stringResource(Res.string.packet_delete_keep)) }
             },
@@ -73,7 +75,7 @@ fun PacketSheetRoute(
                         onDelete(name)
                         viewModel.delete()
                     },
-                ) { Text(stringResource(Res.string.packet_delete_confirm)) }
+                ) { Text(stringResource(Res.string.packet_delete_confirm), color = MaterialTheme.colorScheme.error) }
             },
         )
     }

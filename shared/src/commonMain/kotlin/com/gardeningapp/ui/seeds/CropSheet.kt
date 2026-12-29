@@ -103,7 +103,7 @@ private fun CropHeader(details: CropDetails, onRename: () -> Unit) {
                 text = details.name,
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold,
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
@@ -159,7 +159,7 @@ private fun VarietyRow(variety: CropVariety, onClick: () -> Unit) {
                 text = variety.name,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
             Text(

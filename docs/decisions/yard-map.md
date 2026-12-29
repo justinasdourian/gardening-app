@@ -2,6 +2,14 @@
 
 Yard map rendering, gestures, geometry, and editing or removing beds. Newest first. Each entry records what we decided and why, so we don't relitigate it. Other areas: [decisions index](README.md).
 
+## 2026-12-28: The map re-fits only a view nothing has moved since Fit all
+
+`YardViewport.isFramingAll` is set by Fit all and cleared by any pan, pinch or move of the map's own. Only then does a change of size (turning the phone, a new text size, the reminder bar growing) frame every bed again. Alternative: judge it by the zoom matching fit all, as before; rejected because a view she had only panned jumped back when the map changed size.
+
+## 2026-12-28: Cards over the map move the map, not the card
+
+The add-a-bed card is at most two thirds of the map, with its fields scrolling and its button pinned, and the map zooms out past its usual limits if the outline needs it to stay in view. The selected planting's card keeps its buttons pinned and scrolls its facts. After a new planting is saved or a plan canceled, the planting moves to the middle of the open map at the same zoom. On a screen under 480 dp tall the map drops the reminder bar and puts the header on one line. Alternative: a full-screen sheet for adding a bed at large text; rejected because she places the outline by seeing it.
+
 ## 2026-12-11: Zoom out limit is separate from fit all
 
 `YardViewport` keeps two zooms: fit all (every bed plus 1 ft, capped at the maximum) and the lower limit, `min(fit all, room's narrower side / MIN_VISIBLE_YARD_FEET)` with `MIN_VISIBLE_YARD_FEET = 40`. Showing all, which re-frames on rotation, is judged against fit all, not the limit, so a view zoomed out to the limit keeps its center when the phone turns. The limit uses the room left by the controls' insets, as fitting does. Alternative: lower the single limit and let "showing all" follow it; rejected because rotating a fully zoomed out lone bed would then re-frame it instead of keeping its place. Supersedes "Zoom limits" in the 2026-12-05 entry. Auto-panning when a drag nears the screen edge is out of scope.

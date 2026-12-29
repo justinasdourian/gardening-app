@@ -93,6 +93,8 @@ Each planting can have an expected harvest date. The app fills it in when the pl
 
 The app can remind you when it may be time to plant, thin, fertilize or harvest, and you can add your own reminders. A reminder can happen once or repeat. The To do tab lists the reminders for all your beds and can also show them on a calendar. In Settings, you can change the usual timing for new plantings.
 
+If you don't know how long a crop takes, tap Suggest timing on its planting. The app suggests when to harvest, thin and fertilize it, based on the crop, the variety and your USDA growing zone. The suggestions come from Claude, an AI model, and may be wrong. You can change or undo them, or turn suggestions off in Settings. Getting a new suggestion needs an internet connection, and the rest of the app works offline.
+
 If you allow notifications, they arrive around 10 AM. You can mark a reminder done from its notification or choose another day. You can turn off notifications for the whole app or for one planting.
 
 ### Harvest log
@@ -115,7 +117,7 @@ Harvests are described in your own words, so the app can't add up how much you p
 
 ## Stack
 
-The app is written in Kotlin with Jetpack Compose (Material 3) and Room. It runs only on Android, with a minSdk of 26 and a targetSdk of 36. Data is stored on the device.
+The app is written in Kotlin with Jetpack Compose (Material 3) and Room. It runs only on Android, with a minSdk of 26 and a targetSdk of 36. Data is stored on the device. Timing suggestions come from a small online service, described in its [README](server/README.md).
 
 ## Build
 
@@ -128,7 +130,7 @@ $env:JAVA_HOME="C:\Program Files\Android\Android Studio\jbr"
 .\gradlew.bat spotlessApply spotlessCheck assembleDebug lint testDebugUnitTest
 ```
 
-On macOS or Linux, run the same tasks with `./gradlew`. The debug APK is saved in `app/build/outputs/apk/debug/`. It installs as a separate app called "Heirloom dev" (`com.gardeningapp.dev`), so you can have it on the same phone as the release version. Each app keeps its own data.
+On macOS or Linux, run the same tasks with `./gradlew`. The debug APK is saved in `app/build/outputs/apk/debug/`. It installs as a separate app called "Heirloom dev" (`com.garden_planner.dev`), so you can have it on the same phone as the release version. Each app keeps its own data.
 
 ## Docs
 
@@ -143,4 +145,4 @@ On macOS or Linux, run the same tasks with `./gradlew`. The debug APK is saved i
 
 Copyright (c) 2026 Justin Asdourian. Heirloom is source-available under the [PolyForm Noncommercial License 1.0.0](LICENSE.md). You may read the code, build it and use it for personal, noncommercial purposes. Commercial use requires written permission. The Heirloom name, mark and icon are not licensed for use in other apps.
 
-The bundled Gabarito font is under the SIL Open Font License 1.1. See [NOTICE](NOTICE) for third-party terms.
+Hardiness zones by ZIP code are from the [PRISM Group](https://prism.oregonstate.edu/phzm/) at Oregon State University, accessed 2026-12-29. The bundled Gabarito font is under the SIL Open Font License 1.1. See [NOTICE](NOTICE) for third-party terms.

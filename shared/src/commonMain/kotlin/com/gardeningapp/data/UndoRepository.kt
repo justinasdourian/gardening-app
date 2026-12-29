@@ -47,6 +47,7 @@ class UndoRepository(private val db: GardenDatabase) {
         if (new.harvestStartedDate != old.harvestStartedDate) {
             restored = restored.copy(harvestStartedDate = old.harvestStartedDate)
         }
+        if (new.suggestedZone != old.suggestedZone) restored = restored.copy(suggestedZone = old.suggestedZone)
         if (old.removedDate != null && new.removedDate == null) restored = clearedAgain(restored, old)
         if (restored != current) plantings.update(restored)
     }

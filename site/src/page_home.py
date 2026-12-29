@@ -74,7 +74,7 @@ def _assistance(site):
         return ""
     return f"""<div class="w ai"><section class="tint-ai">
 <div class="words"><h2>{heading}</h2><p>{text}</p><a class="more" href="/ai-assistance/">{words.html("home.ai.link")}</a></div>
-<div class="art">{site.img("soon-s.svg", words.html("ai.tag"))}</div>
+<div class="art">{site.img("seedlings-s.svg", words.html("ai.tag"))}</div>
 </section><div class="soil" aria-hidden="true"></div></div>"""
 
 

@@ -2,6 +2,10 @@
 
 Newest first. Approved design calls for the yard map, bed grid, trays, History and the restyle. Newer calls, starting with the seed features, are in [design.md](design.md).
 
+## 2026-12-28: Bed names stop growing at 1.3x, and give up the star first
+
+The designer's review of the iPhone screens found bed names unreadable at the largest text. A bed name now grows with her text size to 1.3 times the default and no further. A tag that is short of room drops the star first and gives that room to letters, and a tag that can't fit three letters draws nothing. This replaces the star-alone rule below, and narrows the older call against shrinking names on the map: the map is the one place where bigger letters left no name to read. Rejected: keeping the full text size, which left most tags as "..." or a bare star.
+
 ## 2026-12-11: Bed name tags fit short names at the largest font
 
 A tag grows past its bed's width to fit the whole name, up to 120 dp, then truncates with "...". It starts at its bed's left edge and grows right only, and stops 4 dp short of the next tag whose strip overlaps its own, so neighbor tags never overlap. A tag is never narrower than its bed, and the old 60 dp minimum is gone: it yields to a neighbor. If fewer than two letters fit, only the calyx is drawn (still tappable). The bed being edited (tray open, or being dragged) takes all the width it wants and draws on top; its neighbors fit around it, and keep their widths during a drag until drop. Widths depend on zoom and bed positions, never on pan, and touch handling uses the same widths. Before, a tag was at least 60 dp wide with 27 dp of calyx and padding, so at the largest font "Bed B" on a 2 ft bed read "Be..." and at the new zoom limit often "B..." or just "...". Rejected: shrinking the text, which breaks the user's font size; wrapping the name onto a second line, which doubles the strip's height over the neighbors; showing names only when selected, which leaves the map unlabelled.

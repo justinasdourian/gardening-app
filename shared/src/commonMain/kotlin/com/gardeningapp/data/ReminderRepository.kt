@@ -93,6 +93,7 @@ class ReminderRepository(private val db: GardenDatabase) {
                 ReminderType.Plant -> {
                     check(planting.isPlanned) { "Planting ${planting.id} is already planted" }
                     movePlanted(planting, planting.copy(plantedDate = day, isPlanned = false))
+                    passOver(planting.id, today)
                 }
 
                 ReminderType.Harvest -> update(planting.startingHarvest(day))

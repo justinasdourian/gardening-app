@@ -5,11 +5,15 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.exclude
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.ScaffoldDefaults
@@ -25,9 +29,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -50,6 +56,8 @@ import com.gardeningapp.ui.reminders.ReminderOverlay
 import com.gardeningapp.ui.reminders.ReminderSheet
 import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.theme.Spacing
+import com.gardeningapp.ui.timing.TimingCallbacks
+import com.gardeningapp.ui.timing.TimingOverlay
 import com.gardeningapp.ui.todo.NextReminder
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
@@ -57,8 +65,11 @@ import kotlinx.datetime.LocalDate
 private val EmptyYardSideMargin = 32.dp
 private val FitAllButtonWidth = 48.dp
 
-/** Room kept between the new bed's outline and the edge of the map or the panel when panning it into view. */
-private val OutlineMargin = 16.dp
+/** Shorter than this, such as a phone held sideways, the header shrinks and the reminder bar goes. */
+private val ShortScreenHeight = 480.dp
+
+/** Room kept above a highlighted bed for its name, under the banner, and at its sides. */
+private val HighlightTagRoom = 32.dp
 
 /** The home screen: the yard map, its controls, and whichever sheet or dialog [YardUiState] calls for.
  * While [YardUiState.isWelcoming] the header gives way to the first-launch welcome, which plays per [welcomeStart]. */
@@ -78,6 +89,7 @@ fun YardScreen(
     onOpenSettings: () -> Unit = {},
     harvestCallbacks: HarvestCallbacks = HarvestCallbacks.None,
     onAnimationFinish: (Long) -> Unit = {},
+    timingCallbacks: TimingCallbacks = TimingCallbacks.None,
 ) {
     val anchor = remember { AnimationAnchor() }
     val detailsAnchor = remember { AnimationAnchor() }
@@ -99,18 +111,35 @@ fun YardScreen(
     val mapAnimation = state.animation.takeUnless { isDetailsOpen }
     var trayHeight by remember { mutableStateOf(0.dp) }
     var formTop by remember { mutableStateOf<Float?>(null) }
-    val next = nextReminderFor(state)
+    var messageHeight by remember { mutableIntStateOf(0) }
+    var overlayHeight by remember { mutableIntStateOf(0) }
+    val density = LocalDensity.current
+    val window = LocalWindowInfo.current.containerSize
+    val isShort = with(density) { window.height.toDp() } < ShortScreenHeight
+    // To do has the same list, and a short screen has no room for both it and the map.
+    val next = nextReminderFor(state).takeUnless { isShort }
     var barHeight by remember { mutableStateOf(0.dp) }
     val barRoom = if (next == null) 0.dp else barHeight
+    val systemBottom = WindowInsets.navigationBars.only(WindowInsetsSides.Bottom)
+    val room = MapRoom(
+        top = if (state.isWelcoming) WindowInsets.statusBars.getTop(density).toFloat() else 0f,
+        bottom = if (overlayHeight == 0) 0f else (viewport.size.height - overlayHeight).coerceAtLeast(0).toFloat(),
+    )
+    val insetRoom = Modifier.fillMaxSize().windowInsetsPadding(systemBottom)
     BackHandler(isEnabled = state.selected != null || state.newPlanting != null) { plantingCallbacks.onDeselect() }
     Scaffold(
         modifier = modifier.endOnTouch(state.animation, onAnimationFinish),
         containerColor = MaterialTheme.colorScheme.background,
-        // The header runs under the status bar and keeps its own text clear of it.
-        contentWindowInsets = ScaffoldDefaults.contentWindowInsets.exclude(WindowInsets.statusBars),
+        // The header runs under the status bar and keeps its own text clear of it. The map's ground runs to the
+        // bottom edge, and what floats over it keeps clear of the system there.
+        contentWindowInsets = ScaffoldDefaults.contentWindowInsets
+            .exclude(WindowInsets.statusBars)
+            .exclude(systemBottom),
         snackbarHost = {
             val padding = snackbarPadding(state, trayHeight, barRoom)
-            messageHost(!hasReminderSheet && !isDetailsOpen, Modifier.padding(padding))
+            val host = Modifier.windowInsetsPadding(systemBottom).padding(padding)
+                .onSizeChanged { messageHeight = it.height }
+            messageHost(!hasReminderSheet && !isDetailsOpen, host)
         },
     ) { padding ->
         Column(modifier = Modifier.fillMaxSize().padding(padding)) {
@@ -119,6 +148,7 @@ fun YardScreen(
                     state,
                     onDoneClick = editCallbacks.onFinishEditing,
                     onSettingsClick = onOpenSettings,
+                    isCompact = isShort,
                 )
             }
             Box(modifier = Modifier.weight(1f)) {
@@ -127,24 +157,33 @@ fun YardScreen(
                     viewport = viewport,
                     editCallbacks = editCallbacks,
                     plantingCallbacks = plantingCallbacks,
+                    bottomCover = if (isShort) 0.dp else barHeight,
                 )
-                MapOverlays(state, viewport, editCallbacks, welcomeStart, barRoom) { trayHeight = it }
+                Box(insetRoom.onSizeChanged { overlayHeight = it.height }) {
+                    MapOverlays(state, viewport, editCallbacks, welcomeStart, barRoom, room) { trayHeight = it }
+                }
                 HarvestAnimationLayer(
                     animation = mapAnimation,
                     anchor = anchor,
                     onFinish = onAnimationFinish,
                     originIn = { state.originOf(mapAnimation, viewport, it) },
                 )
-                next?.let { BottomBar(it, state.today, onOpenTodo) { height -> barHeight = height } }
-                PlantingTrays(
-                    state = state,
-                    viewport = viewport,
-                    callbacks = plantingCallbacks,
-                    reminderCallbacks = reminderCallbacks,
-                    formTop = formTop,
-                    onHeightChange = { trayHeight = it },
-                    harvestCallbacks = harvestCallbacks,
-                )
+                Box(insetRoom) {
+                    next?.let { BottomBar(it, state.today, onOpenTodo) { height -> barHeight = height } }
+                    PlantingTrays(
+                        state = state,
+                        viewport = viewport,
+                        callbacks = plantingCallbacks,
+                        reminderCallbacks = reminderCallbacks,
+                        formTop = formTop,
+                        onHeightChange = { trayHeight = it },
+                        harvestCallbacks = harvestCallbacks,
+                        room = room,
+                        messageHeight = messageHeight,
+                        timingCallbacks = timingCallbacks,
+                    )
+                }
+                CenterAfterChange(state, viewport, with(density) { barRoom.toPx() } + room.bottom)
             }
         }
         // Sheets and dialogs open in their own windows, so where they sit in the tree doesn't matter.
@@ -171,7 +210,10 @@ fun YardScreen(
                 )
             },
             detailsModifier = Modifier.endOnTouch(state.animation, onAnimationFinish),
+            timing = state.timing,
+            timingCallbacks = timingCallbacks,
         )
+        TimingOverlay(state.timing, timingCallbacks)
         ReminderOverlay(
             sheet = state.reminderSheet,
             book = state.reminderBook,
@@ -210,16 +252,17 @@ private fun BoxScope.MapOverlays(
     editCallbacks: BedEditCallbacks,
     welcomeStart: WelcomeStart,
     barHeight: Dp,
+    room: MapRoom,
     onTrayHeightChange: (Dp) -> Unit,
 ) {
     val density = LocalDensity.current
     val scope = rememberCoroutineScope()
     val editingBed = state.editingBed
     state.highlightedBed?.let { bed ->
-        HighlightOverlay(bed, remaining = state.cropCount(bed.id), viewport, editCallbacks)
+        HighlightOverlay(bed, remaining = state.cropCount(bed.id), viewport, editCallbacks, barHeight)
     }
     val addFromMiddle = { editCallbacks.onStartAdding(viewport.centerCell()) }
-    state.adding?.let { AddingPanel(state, it, viewport, editCallbacks, onTrayHeightChange) }
+    state.adding?.let { AddingPanel(state, it, viewport, editCallbacks, room, onTrayHeightChange) }
     when {
         state.adding != null -> Unit
 
@@ -248,7 +291,7 @@ private fun BoxScope.MapOverlays(
         state.beds.isNotEmpty() && !state.isTrayOpen -> FitAllButton(
             onClick = {
                 state.beds.bounds()?.let {
-                    scope.launch { viewport.animateToFit(it, YardViewport.FIT_ALL_MARGIN_FEET) }
+                    scope.launch { viewport.animateToFitAll(it) }
                 }
             },
             modifier = Modifier
@@ -279,42 +322,6 @@ private fun BoxScope.BottomBar(
     )
 }
 
-/**
- * The add-a-bed panel at the bottom of the map. It is part of the map, not a sheet, so drags above it still
- * reach the map. Opening it and resizing the outline pan the outline above the panel if it would be hidden.
- */
-@Composable
-private fun BoxScope.AddingPanel(
-    state: YardUiState,
-    adding: YardMode.Adding,
-    viewport: YardViewport,
-    editCallbacks: BedEditCallbacks,
-    onHeightChange: (Dp) -> Unit,
-) {
-    val density = LocalDensity.current
-    var panelHeight by remember { mutableIntStateOf(0) }
-    BackHandler(onBack = editCallbacks.onCancelAdding)
-    LaunchedEffect(adding.rowCount, adding.columnCount, panelHeight > 0) {
-        if (panelHeight > 0) {
-            val margin = with(density) { OutlineMargin.toPx() }
-            viewport.animateIntoView(adding.footprint, bottomInset = panelHeight + margin, margin = margin)
-        }
-    }
-    AddBedPanel(
-        adding = adding,
-        canAdd = state.canAddBedHere,
-        onSizeChange = editCallbacks.onResizeAdding,
-        onConfirm = editCallbacks.onConfirmAdding,
-        modifier = Modifier
-            .align(Alignment.BottomCenter)
-            .onSizeChanged {
-                panelHeight = it.height
-                onHeightChange(with(density) { it.height.toDp() })
-            }
-            .padding(horizontal = Spacing.Medium, vertical = Spacing.Large),
-    )
-}
-
 /** Keeps the toast above the edit tray or add-a-bed panel and beside the fit button so it covers neither. */
 private fun snackbarPadding(state: YardUiState, trayHeight: Dp, barHeight: Dp): PaddingValues {
     val hasPanel = state.isTrayOpen || state.adding != null
@@ -332,8 +339,18 @@ private fun BoxScope.HighlightOverlay(
     remaining: Int,
     viewport: YardViewport,
     editCallbacks: BedEditCallbacks,
+    barHeight: Dp,
 ) {
-    LaunchedEffect(bed.id) { viewport.animateToFit(bed.footprint) }
+    val density = LocalDensity.current
+    var bannerHeight by remember { mutableIntStateOf(0) }
+    LaunchedEffect(bed.id, bannerHeight > 0, barHeight) {
+        if (bannerHeight == 0) return@LaunchedEffect
+        val insets = with(density) {
+            val top = bannerHeight + HighlightTagRoom.toPx()
+            Rect(Spacing.Large.toPx(), top, Spacing.Large.toPx(), (barHeight + Spacing.Small).toPx())
+        }
+        viewport.animateToFitWithin(bed.footprint, insets)
+    }
     HighlightBanner(
         bedName = bed.name,
         remaining = remaining,
@@ -342,6 +359,7 @@ private fun BoxScope.HighlightOverlay(
         modifier = Modifier
             .align(Alignment.TopCenter)
             .fillMaxWidth()
+            .onSizeChanged { bannerHeight = it.height }
             .padding(horizontal = Spacing.Medium, vertical = Spacing.Small),
     )
 }

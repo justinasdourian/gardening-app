@@ -14,7 +14,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 /** [canAsk] reads whether the phone has a notification permission left to grant. */
-class NotificationPromptViewModel(private val store: NotificationStore, canAsk: () -> Boolean) : ViewModel() {
+class NotificationPromptViewModel(private val store: NotificationStore, canAsk: suspend () -> Boolean) : ViewModel() {
     val uiState: StateFlow<NotificationPromptUiState> = store.hasAsked
         .map { NotificationPromptUiState(isNeeded = !it && canAsk()) }
         .stateIn(viewModelScope, SharingStarted.Eagerly, NotificationPromptUiState())

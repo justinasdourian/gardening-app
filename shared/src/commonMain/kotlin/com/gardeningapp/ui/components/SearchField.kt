@@ -17,6 +17,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.tooling.preview.Preview
 import com.gardeningapp.ui.theme.GardenTheme
@@ -28,6 +29,7 @@ private val SearchIcon = strokeIcon("Search", "M4.5 11a6.5 6.5 0 1 0 13 0a6.5 6.
 fun SearchField(query: String, onQueryChange: (String) -> Unit, placeholder: String, modifier: Modifier = Modifier) {
     val state = rememberTextFieldState(query)
     val currentOnQueryChange by rememberUpdatedState(onQueryChange)
+    val focusManager = LocalFocusManager.current
     LaunchedEffect(state) {
         snapshotFlow { state.text.toString() }.collect { currentOnQueryChange(it) }
     }
@@ -38,6 +40,8 @@ fun SearchField(query: String, onQueryChange: (String) -> Unit, placeholder: Str
         leadingIcon = { Icon(SearchIcon, contentDescription = null) },
         lineLimits = TextFieldLineLimits.SingleLine,
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+        // The iPhone has no Back button, so this key is how the keyboard is put away.
+        onKeyboardAction = { focusManager.clearFocus() },
         shape = CircleShape,
         colors = TextFieldDefaults.colors(
             focusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,

@@ -22,24 +22,26 @@ import com.gardeningapp.data.ReminderType
 import com.gardeningapp.data.UsualReminder
 import com.gardeningapp.shared.resources.Res
 import com.gardeningapp.shared.resources.a11y_settings_back
+import com.gardeningapp.shared.resources.reminder_save
 import com.gardeningapp.shared.resources.settings
 import com.gardeningapp.shared.resources.settings_about
 import com.gardeningapp.shared.resources.settings_animations
-import com.gardeningapp.shared.resources.settings_harvest_basket
-import com.gardeningapp.shared.resources.settings_harvest_basket_line
+import com.gardeningapp.shared.resources.settings_off
+import com.gardeningapp.shared.resources.settings_on
 import com.gardeningapp.shared.resources.settings_reminders
 import com.gardeningapp.shared.resources.settings_reminders_off
 import com.gardeningapp.shared.resources.settings_reminders_on
+import com.gardeningapp.shared.resources.settings_suggestions
 import com.gardeningapp.shared.resources.settings_version
+import com.gardeningapp.shared.resources.settings_zone
+import com.gardeningapp.ui.components.ChevronLeft
 import com.gardeningapp.ui.components.MessageHost
+import com.gardeningapp.ui.components.ZoneSheet
 import com.gardeningapp.ui.components.appVersion
-import com.gardeningapp.ui.components.strokeIcon
 import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.theme.Spacing
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
-
-private val BackIcon = strokeIcon("SettingsBack", "M15 5l-7 7 7 7")
 
 /** Settings: the list of pages, or the Reminders page, with whichever sheet or dialog [state] calls for. */
 @Composable
@@ -57,7 +59,12 @@ fun SettingsScreen(state: SettingsUiState, callbacks: SettingsCallbacks, modifie
         },
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
-            val title = if (state.page == SettingsPage.Main) Res.string.settings else Res.string.settings_reminders
+            val title = when (state.page) {
+                SettingsPage.Main -> Res.string.settings
+                SettingsPage.Reminders -> Res.string.settings_reminders
+                SettingsPage.Timing -> Res.string.settings_suggestions
+                SettingsPage.Animations -> Res.string.settings_animations
+            }
             Header(stringResource(title), callbacks.onBack)
             Column(
                 Modifier
@@ -66,10 +73,23 @@ fun SettingsScreen(state: SettingsUiState, callbacks: SettingsCallbacks, modifie
                     .padding(horizontal = Spacing.ExtraLarge, vertical = Spacing.Medium),
             ) {
                 if (!state.isLoaded) return@Column
-                if (state.page == SettingsPage.Main) MainPage(state, callbacks) else RemindersPage(state, callbacks)
+                when (state.page) {
+                    SettingsPage.Main -> MainPage(state, callbacks)
+                    SettingsPage.Reminders -> RemindersPage(state, callbacks)
+                    SettingsPage.Timing -> TimingPage(state, callbacks)
+                    SettingsPage.Animations -> AnimationsPage(state, callbacks)
+                }
             }
         }
         state.sheet?.let { TimingSheet(it, callbacks) }
+        state.zoneForm?.let {
+            ZoneSheet(
+                title = stringResource(Res.string.settings_zone),
+                buttonText = stringResource(Res.string.reminder_save),
+                form = it,
+                callbacks = callbacks.zone,
+            )
+        }
         SettingsDialogs(state.dialog, callbacks)
     }
 }
@@ -81,7 +101,7 @@ private fun Header(title: String, onBack: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         IconButton(onClick = onBack) {
-            Icon(BackIcon, contentDescription = stringResource(Res.string.a11y_settings_back))
+            Icon(ChevronLeft, contentDescription = stringResource(Res.string.a11y_settings_back))
         }
         Text(
             text = title,
@@ -101,20 +121,25 @@ private fun MainPage(state: SettingsUiState, callbacks: SettingsCallbacks) {
         line = stringResource(notifications),
         onClick = callbacks.onOpenReminders,
     )
-    Heading(stringResource(Res.string.settings_animations))
-    ToggleRow(
-        title = stringResource(Res.string.settings_harvest_basket),
-        line = stringResource(Res.string.settings_harvest_basket_line),
-        isOn = state.isHarvestBasketOn,
-        onToggle = callbacks.onToggleHarvestBasket,
+    LinkRow(
+        title = stringResource(Res.string.settings_suggestions),
+        line = onOff(state.isSuggestionsOn),
+        onClick = callbacks.onOpenTiming,
+    )
+    LinkRow(
+        title = stringResource(Res.string.settings_animations),
+        line = onOff(state.isHarvestBasketOn),
+        onClick = callbacks.onOpenAnimations,
     )
     val version = appVersion()
     TextRow(
         title = stringResource(Res.string.settings_about),
         line = stringResource(Res.string.settings_version, version),
-        modifier = Modifier.padding(top = Spacing.ExtraLarge),
     )
 }
+
+@Composable
+private fun onOff(isOn: Boolean): String = stringResource(if (isOn) Res.string.settings_on else Res.string.settings_off)
 
 @Preview
 @Composable
@@ -122,6 +147,33 @@ private fun SettingsScreenPreview() {
     GardenTheme {
         SettingsScreen(
             state = SettingsUiState(today = LocalDate(2026, 7, 11), isLoaded = true),
+            callbacks = SettingsCallbacks.None,
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun TimingSettingsScreenPreview() {
+    GardenTheme {
+        SettingsScreen(
+            state = SettingsUiState(
+                today = LocalDate(2026, 7, 11),
+                page = SettingsPage.Timing,
+                zipCode = "37206",
+                zone = "7b",
+            ),
+            callbacks = SettingsCallbacks.None,
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun AnimationsSettingsScreenPreview() {
+    GardenTheme {
+        SettingsScreen(
+            state = SettingsUiState(today = LocalDate(2026, 7, 11), page = SettingsPage.Animations),
             callbacks = SettingsCallbacks.None,
         )
     }

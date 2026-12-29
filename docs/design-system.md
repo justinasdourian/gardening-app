@@ -79,7 +79,7 @@ The brand lives on the launcher, the splash, the first-launch welcome, the READM
 | Mark | A wide, ribbed heirloom tomato with the calyx on top: Ink outline, Roma body, darker rib lines, no highlight, Calyx green star, a short stem. |
 | Wordmark | Lowercase "heirloom" in Sacramento, Cherokee Purple, outlined to vector so the font isn't shipped. At least 28 dp tall. Light grounds only. |
 | Seed packet | White packet with a crimped top, the mark above, and a Green Zebra label holding the wordmark in Ink. README hero and Play feature graphic. |
-| Launcher icon | Adaptive icon: the mark on Green Zebra tint `#EAF3D9`. The monochrome layer is the mark as one silhouette with the calyx cut out. |
+| Launcher icon | Adaptive icon: the mark on Green Zebra tint `#EAF3D9`. The monochrome layer is the mark as one silhouette with the calyx cut out. The iPhone's has the mark at 72% of the width, with dark and tinted versions ([sources](brand/heirloom/ios/)). |
 
 - **Script lives on brand surfaces only.** Screen titles and all UI stay in Gabarito, including "My garden".
 - **One expressive typeface.** Sacramento is the only one. Nothing gets a second script or display face.
@@ -88,9 +88,9 @@ The brand lives on the launcher, the splash, the first-launch welcome, the READM
 
 ## Components
 
-- **Buttons.** One filled Cherokee Purple button per sheet, for the main action. Secondary actions are outlined or text. Roma red means "this ends something": Clear square and Cancel plan are red text, and the only filled red buttons are the ones that clear a planting, in the Clear sheet and in Log harvest ("Save and clear").
+- **Buttons.** One filled Cherokee Purple button per sheet, for the main action. Secondary actions are outlined or text. Roma red means "this ends something": Clear square and Cancel plan are red text, and the only filled red buttons are the ones that clear a planting, in the Clear sheet and in Log harvest ("Save and clear"). In a row of similar buttons none gets extra weight (no fill, heavier outline or bolder text), because it reads as already selected: an open To do line has white tiles that differ only in the color of their icon and label, green (`#3D5A12`) for Done, Planted and Start harvest, Ink for Edit and Roma red for Delete and Cancel plan. The button that marks a group done is the same white with a green label.
 - **"You can't undo this."** Bold Roma red on its own line, never underlined, in every dialog that says it.
-- **Tags.** Facts about a planting, in sentence case: Brandywine for planted dates, Green Zebra for Growing and Harvesting (with the harvest basket), Husk for counts, a dashed purple outline for plans.
+- **Tags.** Facts about a planting, in sentence case: Husk for plain facts such as dates and counts, Green Zebra for Growing and Harvesting (with the harvest basket), a dashed purple outline for plans.
 - **Fields.** Husk wells with the label above. While typing, a purple outline on white.
 - **Header.** Roma red with a white title on the Garden screen only. It's left off during the first-launch welcome, until the first bed is added. Other screens get a white header with an Ink title, so red always means home.
 - **Bottom tabs.** The selected tab gets a Brandywine pill. Utility icons are 2 px rounded line.
@@ -127,7 +127,7 @@ Errors that block saving use Roma text under the field, not the banner.
 - **Plant:** the calyx pops onto the square, then the crop fills in (300 ms).
 - **Clear:** the crop lifts and drifts toward the History tab (450 ms).
 - **Sheets:** slide up with Material's standard motion.
-- **Launch, every time:** the system splash, Blush background, the mark on a Green Zebra tint circle. The calyx pops on at 250 ms, scaling 0 to 118% to 100% over 450 ms, so it ends at 700 ms. Android 11 and older show the still icon.
+- **Launch, every time:** the system splash, Blush background, the mark on a Green Zebra tint circle. The calyx pops on at 250 ms, scaling 0 to 118% to 100% over 450 ms, so it ends at 700 ms. Android 11 and older show the still icon. The iPhone's still launch screen has no calyx; the app draws the same picture, pops the calyx on and fades. The iPhone's status bar icons are white over the red header.
 - **First launch only:** the welcome. The splash fades out over the empty yard, which has no red header yet. The mark fades in (300 ms), "heirloom" writes itself in left to right (1.4 s), then "Start your yard" and "Add your first bed" rise in (450 ms). A tap skips to the end. The header appears once the first bed is added.
 
 Nothing loops or bounces, with one exception: the harvest animation, where a basket fills, tips over and lands with a bounce, and crops pop out of their bed. It plays once, can be turned off in Settings and never plays with the phone’s animations off. With reduced motion on, plant and clear become a quick fade, the calyx and wordmark appear without animating, and sheets follow the system setting.

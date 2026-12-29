@@ -13,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -56,6 +57,7 @@ import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 private val CropIconSize = 32.dp
+private const val BRIEF_FROM_FONT_SCALE = 1.5f
 
 /** The next reminder across the garden, over the bottom of the map. A tap opens To do. */
 @Composable
@@ -95,14 +97,20 @@ fun NextReminderBar(next: NextReminder, today: LocalDate, onClick: () -> Unit, m
             horizontalArrangement = Arrangement.spacedBy(Spacing.Medium),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            val planting = next.entry.planting
-            CropIcon(planting.cropName, planting.variety, planting.isPlanned, CropIconSize)
+            // At large text only the reminder and the arrow show, or the bar would take a third of the map.
+            val isBrief = LocalDensity.current.fontScale >= BRIEF_FROM_FONT_SCALE
+            if (!isBrief) {
+                val planting = next.entry.planting
+                CropIcon(planting.cropName, planting.variety, planting.isPlanned, CropIconSize)
+            }
             Column(Modifier.weight(1f)) {
-                Text(
-                    top,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                if (!isBrief) {
+                    Text(
+                        top,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
                 Text(
                     text = stringResource(Res.string.todo_bar_line, day, what),
                     style = MaterialTheme.typography.bodyLarge,
