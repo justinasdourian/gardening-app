@@ -12,7 +12,7 @@ Load only what the task needs. Sizes are approximate, so you can judge the cost 
 | [code-style.md](code-style.md) | Glossary, naming, structure, CI checks (7 KB) | Always loaded through `CLAUDE.md` |
 | [design-system.md](design-system.md) | Heirloom colors, type, icons, components, brand rules (9 KB) | Any UI or brand work |
 | [backlog.md](backlog.md) | Ideas out of scope for now, synced from the backlog doc (4 KB) | Planning the next feature |
-| [brand/heirloom/](brand/heirloom/) | Master SVGs: mark, wordmark, packet, launcher preview | Brand surfaces, README, store art |
+| [brand/heirloom/](brand/heirloom/) | Master SVGs: mark, wordmark, packet, launcher preview; `ios/` builds the iPhone's icon and launch picture | Brand surfaces, README, store art |
 | [media/](media/) | README screenshots and trailer, made from recordings of the app with sample data | Updating the README images |
 
 ## Decisions
@@ -33,7 +33,8 @@ One file per area, newest first. Log a decision in the file for the area it chan
 | [decisions/process.md](decisions/process.md) | Build PR size, phone checks, review gates, the copywriter role, design session cost (5 KB) |
 | [decisions/website.md](decisions/website.md) | The website: build, hosting, copy file, domain setting, local server, analytics and consent (5 KB) |
 | [decisions/project.md](decisions/project.md) | Stack, conventions, CI, signing, releases, roles, docs layout (6 KB) |
-| [decisions/design.md](decisions/design.md) | Approved design calls for the seed features (5 KB) |
+| [decisions/design.md](decisions/design.md) | Approved design calls since planting areas (6 KB) |
+| [decisions/design-seeds.md](decisions/design-seeds.md) | Approved design calls for the seed inventory and packet scanning (4 KB) |
 | [decisions/design-garden.md](decisions/design-garden.md) | Earlier design calls for the map, screens and restyle (7 KB) |
 | [decisions/ios.md](decisions/ios.md) | The iPhone version and the code it shares with Android (2 KB) |
 | [decisions/identity.md](decisions/identity.md) | Brand name, voice, mark, palette and the design system's look (5 KB) |
@@ -79,7 +80,8 @@ Design sources (`*.dc.html`) run 5 to 50 KB each. Open one only to port a drawin
 | `scripts/build-site.py` | Builds the website, and serves it locally with `--serve` |
 | `scripts/check-site.py` | Checks a published copy of the website: links, headers, download button |
 | `scripts/check.ps1` | The quiet local build check |
-| `scripts/test-ios.sh` | Runs the iPhone UI test on GitHub's Mac |
+| `scripts/test-ios.sh` | Runs the iPhone UI test, or the tour of every screen, on GitHub's Mac |
+| `scripts/make-sample-garden.py` | Builds the sample garden the iPhone tour walks through |
 | `scripts/merge-feature-pr.ps1` | Merges a PR into a feature branch, never `main`, once every check passes |
 | `scripts/test-merge-feature-pr.ps1` | Tests the merge script against sample `gh` output |
 | `scripts/create-release-key.ps1` | Creates the release signing key (Justin runs it) |

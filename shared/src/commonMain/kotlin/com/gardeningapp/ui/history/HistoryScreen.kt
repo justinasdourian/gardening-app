@@ -17,6 +17,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -45,6 +46,12 @@ fun HistoryScreen(
     onItemClick: (plantingId: Long) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    // The details would otherwise open under the search field's keyboard.
+    val focusManager = LocalFocusManager.current
+    val openItem = { plantingId: Long ->
+        focusManager.clearFocus()
+        onItemClick(plantingId)
+    }
     Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(modifier = Modifier.safeDrawingPadding()) {
             Column(
@@ -62,7 +69,7 @@ fun HistoryScreen(
                 !state.isLoaded -> Unit
                 !state.hasHistory -> NothingGrown()
                 state.years.isEmpty() -> NoMatch(state.query)
-                else -> HistoryYears(state.years, onItemClick)
+                else -> HistoryYears(state.years, openItem)
             }
         }
     }

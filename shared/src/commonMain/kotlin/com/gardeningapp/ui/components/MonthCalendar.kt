@@ -53,6 +53,7 @@ private val DayHeight = 44.dp
 private val TodayRing = 2.dp
 private const val DAYS_IN_WEEK = 7
 private const val LATER_ALPHA = 0.5f
+private const val BRIEF_FROM_FONT_SCALE = 1.5f
 private val MarkIconSize = 14.dp
 
 /**
@@ -126,11 +127,14 @@ private fun Arrow(symbol: String, description: String, onClick: () -> Unit) {
 
 @Composable
 private fun Weekdays(firstDay: DayOfWeek, locale: Locale) {
+    // At large text the short names run together, so each day is its first letter, as in the date picker.
+    val isBrief = LocalDensity.current.fontScale >= BRIEF_FROM_FONT_SCALE
     // Screen readers get the weekday from each day's own label.
     Row(Modifier.fillMaxWidth().clearAndSetSemantics {}) {
         for (column in 0 until DAYS_IN_WEEK) {
             Text(
-                text = DayOfWeek((firstDay.isoDayNumber - 1 + column) % DAYS_IN_WEEK + 1).toShortName(locale),
+                text = DayOfWeek((firstDay.isoDayNumber - 1 + column) % DAYS_IN_WEEK + 1).toShortName(locale)
+                    .let { if (isBrief) it.take(1) else it },
                 modifier = Modifier.weight(1f),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,

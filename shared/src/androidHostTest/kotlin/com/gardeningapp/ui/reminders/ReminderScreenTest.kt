@@ -1,8 +1,10 @@
 package com.gardeningapp.ui.reminders
 
+import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.getBoundsInRoot
@@ -11,6 +13,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.unit.dp
 import com.gardeningapp.data.LastTime
 import com.gardeningapp.data.Reminder
 import com.gardeningapp.data.ReminderSource
@@ -21,6 +24,7 @@ import com.gardeningapp.ui.planting.PlantingPreviewData
 import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.yard.SelectedPlantingTray
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -43,6 +47,30 @@ class ReminderScreenTest {
         startingDays = 21,
         source = ReminderSource.Usual,
     )
+
+    @Test
+    @Config(qualifiers = "w375dp-h667dp", fontScale = 2f)
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun `at large text Done stays whole under a card that scrolls`() {
+        composeRule.setContent {
+            GardenTheme {
+                SelectedPlantingTray(
+                    planting = garlic,
+                    drawnArea = garlic.area,
+                    today = today,
+                    onDetailsClick = {},
+                    onClearClick = {},
+                    onCloseClick = {},
+                    modifier = Modifier.height(330.dp),
+                    reminder = TrayReminder.Next(ReminderRow(thin, thin.dueDate), canFinish = true),
+                    isHarvestNear = true,
+                )
+            }
+        }
+
+        val done = composeRule.onNodeWithText("Done").assertIsDisplayed().getBoundsInRoot()
+        assertTrue(done.bottom - done.top >= 40.dp, "Done shows ${done.bottom - done.top} of its height")
+    }
 
     @Test
     fun `the planting lists its reminders and opens one`() {
@@ -149,6 +177,29 @@ class ReminderScreenTest {
         }
 
         composeRule.onNodeWithText("Save").assertIsDisplayed().assertIsEnabled()
+    }
+
+    @Test
+    fun `the tray keeps its buttons on screen where there is no room for all of it`() {
+        composeRule.setContent {
+            GardenTheme {
+                SelectedPlantingTray(
+                    planting = garlic,
+                    drawnArea = garlic.area,
+                    today = today,
+                    onDetailsClick = {},
+                    onClearClick = {},
+                    onCloseClick = {},
+                    modifier = Modifier.height(180.dp),
+                    reminder = TrayReminder.Next(ReminderRow(thin, thin.dueDate), canFinish = true),
+                    isHarvestNear = true,
+                )
+            }
+        }
+
+        listOf("Log harvest", "Details", "Clear", "Close").forEach {
+            composeRule.onNodeWithText(it).assertIsDisplayed()
+        }
     }
 
     @Test

@@ -2,6 +2,28 @@
 
 The iPhone version, and the code it shares with Android. Newest first. Other areas: [decisions index](README.md).
 
+## 2026-12-26: One status bar for every screen
+
+On an iPhone, screens and dialogs share a window, and iOS asks its root controller how the status bar looks. A Swift parent of the Compose controller answers, and each `SystemBarIcons` claims it: the newest shown wins (`StatusIconClaims`). Rejected: Compose's own controller setting, which is deprecated.
+
+## 2026-12-26: A notification button's tap is never lost
+
+A tap on Mark planted sometimes did nothing on the simulator. iOS woke the closed app, the app built its screens although nobody could see them, and iOS slowed it to a crawl and could stop it before the tap was handled.
+
+- **The tap is written down the moment it arrives** (`KeptTaps`), and removed once answered. One left over is answered when the app next comes to the front, dated the day it was tapped.
+- **The screens are built when the app is first shown,** not when a button wakes it.
+- **The app asks iOS for time as soon as the tap arrives,** not when the work gets its turn.
+- **The work runs off the main thread, and reads nothing it doesn't need,** such as the crop drawings. iOS holds a woken app to a crawl, and one too slow is suspended with the work unfinished.
+- Rejected: answering on the main thread before returning to iOS. The first read of the database could hang the app.
+- A simulated iPhone on a busy Mac can still take about 26 seconds over a tap, or not reply until the app is next opened. The tap is kept either way. Nobody has timed a real iPhone.
+
+## 2026-12-25: Notifications on the iPhone
+
+- **The iPhone's schedule is Android's rules run forward** (`NotificationPlan.upcoming`): ask for the next alarm, add what a run then would post, and repeat up to 60. Rejected: a second set of date rules, which would drift.
+- **Days that have shown are counted at the next sync** (`AheadSchedule`), from the time the first scheduled one was due, since iOS shows them without running the app. One still in Notification Center is never scheduled again, which covers flying west before the app is opened.
+- **A UIKit app delegate and scene delegate** replace the SwiftUI app, so that the buttons are set up before launch finishes and can run with no screen. Rejected: a SwiftUI app with an adaptor, which keeps two lifecycles for one window.
+- **The buttons' handler is Kotlin,** behind `PhoneNotifications` where it touches Apple's notification center, which crashes in Kotlin's test runner.
+
 ## 2026-12-24: One shared app for Android and iPhone
 
 Justin asked for an iPhone version with every Android feature. Nobody in the household has an iPhone, so it is built and checked on a simulator for now. This replaces the 2026-12-05 decision to stay Android only. Details are in the [tech spec](../in-progress/ios/tech-spec.md).

@@ -79,7 +79,7 @@ The brand lives on the launcher, the splash, the first-launch welcome, the READM
 | Mark | A wide, ribbed heirloom tomato with the calyx on top: Ink outline, Roma body, darker rib lines, no highlight, Calyx green star, a short stem. |
 | Wordmark | Lowercase "heirloom" in Sacramento, Cherokee Purple, outlined to vector so the font isn't shipped. At least 28 dp tall. Light grounds only. |
 | Seed packet | White packet with a crimped top, the mark above, and a Green Zebra label holding the wordmark in Ink. README hero and Play feature graphic. |
-| Launcher icon | Adaptive icon: the mark on Green Zebra tint `#EAF3D9`. The monochrome layer is the mark as one silhouette with the calyx cut out. |
+| Launcher icon | Adaptive icon: the mark on Green Zebra tint `#EAF3D9`. The monochrome layer is the mark as one silhouette with the calyx cut out. The iPhone's has the mark at 72% of the width, with dark and tinted versions ([sources](brand/heirloom/ios/)). |
 
 - **Script lives on brand surfaces only.** Screen titles and all UI stay in Gabarito, including "My garden".
 - **One expressive typeface.** Sacramento is the only one. Nothing gets a second script or display face.
@@ -126,7 +126,7 @@ Errors that block saving use Roma text under the field, not the banner.
 - **Plant:** the calyx pops onto the square, then the crop fills in (300 ms).
 - **Clear:** the crop lifts and drifts toward the History tab (450 ms).
 - **Sheets:** slide up with Material's standard motion.
-- **Launch, every time:** the system splash, Blush background, the mark on a Green Zebra tint circle. The calyx pops on at 250 ms, scaling 0 to 118% to 100% over 450 ms, so it ends at 700 ms. Android 11 and older show the still icon.
+- **Launch, every time:** the system splash, Blush background, the mark on a Green Zebra tint circle. The calyx pops on at 250 ms, scaling 0 to 118% to 100% over 450 ms, so it ends at 700 ms. Android 11 and older show the still icon. The iPhone's still launch screen has no calyx; the app draws the same picture, pops the calyx on and fades. The iPhone's status bar icons are white over the red header.
 - **First launch only:** the welcome. The splash fades out over the empty yard, which has no red header yet. The mark fades in (300 ms), "heirloom" writes itself in left to right (1.4 s), then "Start your yard" and "Add your first bed" rise in (450 ms). A tap skips to the end. The header appears once the first bed is added.
 
 Nothing loops or bounces, with one exception: the harvest animation, where a basket fills, tips over and lands with a bounce, and crops pop out of their bed. It plays once, can be turned off in Settings and never plays with the phone’s animations off. With reduced motion on, plant and clear become a quick fade, the calyx and wordmark appear without animating, and sheets follow the system setting.
