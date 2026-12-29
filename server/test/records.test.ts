@@ -171,7 +171,7 @@ describe("saving", () => {
 
   it("refuses an app older than what's saved", async () => {
     await gardenWithOneBed();
-    const newer = { collections: [{ id: GARDEN, formatVersion: 2, records: [] }] };
+    const newer = { collections: [{ id: GARDEN, formatVersion: 2, records: [record("bed-3", {})] }] };
     await call("POST", "/v1/changes", { body: newer });
 
     const response = await save([record("bed-2", { name: "B" })]);

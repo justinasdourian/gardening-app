@@ -15,7 +15,9 @@ CREATE TABLE household_members (
   name_key TEXT,
   role TEXT NOT NULL,
   joined_at TEXT NOT NULL,
-  left_day TEXT
+  left_day TEXT,
+  -- When they left or were removed. Only a link made after this brings them back.
+  left_at TEXT
 );
 CREATE INDEX household_members_household ON household_members (household_id);
 CREATE UNIQUE INDEX household_members_one_household ON household_members (account_id) WHERE left_day IS NULL;
@@ -31,7 +33,9 @@ CREATE TABLE household_invitations (
   expires_at TEXT NOT NULL,
   used_at TEXT,
   used_by TEXT,
-  canceled_at TEXT
+  canceled_at TEXT,
+  -- The member who made it. Their unused links are canceled when they leave.
+  created_by TEXT NOT NULL
 );
 CREATE INDEX household_invitations_household ON household_invitations (household_id);
 

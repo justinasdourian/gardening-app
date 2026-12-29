@@ -36,13 +36,16 @@ const UNSEEN = `FROM collections AS h
 const TOUCHES_HOUSEHOLD = `EXISTS (SELECT 1 FROM changed JOIN collections AS c ON c.id = changed.collection_id
   WHERE c.household_id IS NOT NULL)`;
 
-/** A change only a household's owner may make: removing a shared garden. ?3 is the account. */
+/**
+ * A change only a household's owner may make: removing a shared garden, by deleting it, marking it removed or
+ * turning its record into something else. ?3 is the account.
+ */
 const OWNERS_CHANGE = `FROM changed AS i
   JOIN collections AS c ON c.id = i.collection_id AND c.household_id IS NOT NULL
   JOIN memberships AS m ON m.collection_id = c.id AND m.account_id = ?3 AND m.role <> 'owner'
   LEFT JOIN records AS r ON r.collection_id = i.collection_id AND r.record_id = i.record_id
   WHERE (i.kind = 'garden' OR r.kind = 'garden')
-    AND (i.contents IS NULL
+    AND (i.contents IS NULL OR i.kind <> 'garden' AND r.kind = 'garden'
          OR json_extract(i.contents, '$.removedDate') IS NOT json_extract(r.contents, '$.removedDate'))`;
 
 /** POST /v1/changes: saves every record in one transaction, or none. */
@@ -171,6 +174,8 @@ async function write(db: D1Database, writer: Writer, changes: Changes, records: 
            OR EXISTS (SELECT 1 ${OWNERS_CHANGE})`,
       )
       .bind(records, writer.phone, writer.accountId, collections),
+    // Asked before writing, because afterwards nothing differs from what's stored.
+    db.prepare(`${CHANGED} SELECT ${TOUCHES_HOUSEHOLD} AS changesShared`).bind(records),
     db
       .prepare(
         `${CHANGED} INSERT INTO record_history
@@ -208,7 +213,10 @@ async function write(db: D1Database, writer: Writer, changes: Changes, records: 
              WHEN saved.latest > collections.last_change OR saved.is_complete > collections.is_ready THEN ?2
              ELSE collections.last_saved_at END,
            last_change = MAX(collections.last_change, saved.latest),
-           format_version = saved.format_version,
+           format_version = CASE
+             WHEN saved.latest > collections.last_change OR saved.is_complete > collections.is_ready
+             THEN MAX(collections.format_version, saved.format_version)
+             ELSE collections.format_version END,
            is_ready = MAX(collections.is_ready, saved.is_complete)
          FROM saved WHERE collections.id = saved.id`,
       )
@@ -227,6 +235,25 @@ async function write(db: D1Database, writer: Writer, changes: Changes, records: 
       )
       .bind(records),
   ]);
-  const shared = results.at(-2)?.results;
-  return Response.json({ saved: results.at(-1)?.results, ...(shared?.length && { collections: shared }) });
+  const changesShared = results[1]?.results[0]?.changesShared === 1;
+  const shared = seenNow(changes, (results.at(-2)?.results ?? []) as unknown as SharedCollection[], changesShared);
+  return Response.json({ saved: results.at(-1)?.results, ...(shared.length && { collections: shared }) });
+}
+
+interface SharedCollection {
+  id: string;
+  lastChange: number;
+}
+
+/**
+ * The last change the phone has now seen in each shared collection. Only a save that changes something shared is
+ * checked for being up to date. Any other, a repeat included, leaves the phone where it said it was.
+ */
+function seenNow(changes: Changes, stored: SharedCollection[], changesShared: boolean): SharedCollection[] {
+  if (changesShared) return stored;
+  const seen = new Map(changes.collections.map((collection) => [collection.id, collection.seen]));
+  return stored.flatMap(({ id }) => {
+    const lastChange = seen.get(id) ?? null;
+    return lastChange === null ? [] : [{ id, lastChange }];
+  });
 }

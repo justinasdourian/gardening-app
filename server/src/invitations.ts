@@ -1,4 +1,4 @@
-import { activeWriter } from "./accounts.ts";
+import { activeWriter, findAccount } from "./accounts.ts";
 import { signInWithinLimit } from "./auth.ts";
 import { today } from "./days.ts";
 import type { Env } from "./env.ts";
@@ -30,9 +30,14 @@ const gone = () => failure(410, "invitation_gone");
 const PENDING = `FROM household_invitations
   WHERE household_id = ?1 AND used_at IS NULL AND canceled_at IS NULL AND expires_at > ?2`;
 
-/** An unused invitation that still works: ?1 is its ID and ?2 the time now. */
+/**
+ * An unused invitation that still works: ?1 is its ID, ?2 the time now and ?3 the account using it, or null before
+ * it has one. Someone who left or was removed needs one made since, whoever made the old one.
+ */
 const LIVE = `FROM household_invitations AS i JOIN households AS h ON h.id = i.household_id
-  WHERE i.id = ?1 AND i.used_at IS NULL AND i.canceled_at IS NULL AND i.expires_at > ?2 AND h.ended_day IS NULL`;
+  WHERE i.id = ?1 AND i.used_at IS NULL AND i.canceled_at IS NULL AND i.expires_at > ?2 AND h.ended_day IS NULL
+    AND NOT EXISTS (SELECT 1 FROM household_members AS past
+      WHERE past.household_id = i.household_id AND past.account_id = ?3 AND past.left_at > i.created_at)`;
 
 /** The owner's unused invitations, with their codes so a link can be sent again. */
 export async function pendingInvitations(env: Env, householdId: string) {
@@ -69,8 +74,9 @@ export async function createInvitation(request: Request, env: Env): Promise<Resp
       stillMember(env.DB, writer, true),
       guard(env.DB, `(SELECT COUNT(*) ${PENDING}) < ${MAX_PENDING}`, householdId, createdAt),
       env.DB.prepare(
-        "INSERT INTO household_invitations (id, household_id, created_at, expires_at) VALUES (?, ?, ?, ?)",
-      ).bind(id, householdId, createdAt, expiresAt),
+        `INSERT INTO household_invitations (id, household_id, created_at, expires_at, created_by)
+         VALUES (?, ?, ?, ?, ?)`,
+      ).bind(id, householdId, createdAt, expiresAt, writer.member.id),
     ],
   );
   if (refusal) return refusal;
@@ -97,8 +103,9 @@ export async function previewInvitation(request: Request, env: Env): Promise<Res
   if (who instanceof Response) return who;
   const id = await readCode(env, (await readBody(request))?.code);
   if (id instanceof Response) return id;
+  const accountId = await findAccount(env.DB, who.firebaseId);
   const householdId = await env.DB.prepare(`SELECT i.household_id AS householdId ${LIVE}`)
-    .bind(id, new Date().toISOString())
+    .bind(id, new Date().toISOString(), accountId)
     .first<string>("householdId");
   return householdId ? preview(env.DB, householdId) : gone();
 }
@@ -151,7 +158,7 @@ async function checkJoin(env: Env, joiner: Joiner, id: string): Promise<Target |
     if (usedBy === member.id) return householdView(env, joiner.accountId);
   }
   const householdId = await DB.prepare(`SELECT i.household_id AS householdId ${LIVE}`)
-    .bind(id, new Date().toISOString())
+    .bind(id, new Date().toISOString(), joiner.accountId)
     .first<string>("householdId");
   if (!householdId) return gone();
   if (member) return inHousehold();
@@ -179,13 +186,13 @@ function joinStatements(db: D1Database, joiner: Joiner, id: string, target: Targ
     guard(
       db,
       `EXISTS (SELECT 1 ${LIVE})
-       AND (SELECT COUNT(*) FROM household_members WHERE household_id = ?3 AND left_day IS NULL) < ${MAX_MEMBERS}
-       AND EXISTS (SELECT 1 FROM devices WHERE phone_id = ?4 AND account_id = ?5 AND is_active = 1)`,
+       AND (SELECT COUNT(*) FROM household_members WHERE household_id = ?4 AND left_day IS NULL) < ${MAX_MEMBERS}
+       AND EXISTS (SELECT 1 FROM devices WHERE phone_id = ?5 AND account_id = ?3 AND is_active = 1)`,
       id,
       now,
+      accountId,
       householdId,
       phone,
-      accountId,
     ),
     target.memberId
       ? db

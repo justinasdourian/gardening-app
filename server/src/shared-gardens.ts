@@ -90,10 +90,13 @@ export async function stopSharing(request: Request, env: Env, id: string): Promi
       guard(
         env.DB,
         `EXISTS (SELECT 1 FROM collections WHERE id = ?1 AND household_id = ?2)
-         AND (SELECT COUNT(*) FROM memberships WHERE collection_id = ?1 AND role <> 'released') = ?3`,
+         AND (SELECT COUNT(*) FROM memberships WHERE collection_id = ?1 AND role <> 'released')
+           = json_array_length(?3)
+         AND NOT EXISTS (SELECT 1 FROM memberships WHERE collection_id = ?1 AND role <> 'released'
+           AND account_id NOT IN (SELECT value FROM json_each(?3)))`,
         gardenId,
         householdId,
-        others.length + 1,
+        JSON.stringify([writer.accountId, ...others]),
       ),
       ...freezeCopies(env.DB, [gardenId], others),
       env.DB.prepare("DELETE FROM memberships WHERE collection_id = ? AND account_id <> ?").bind(

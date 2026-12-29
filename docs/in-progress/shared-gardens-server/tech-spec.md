@@ -22,6 +22,8 @@ So anyone the link is forwarded to can sign in and look. The server builds this 
 - Someone joined with it. Looking doesn’t use it up.
 - The owner canceled it. Someone looking at the preview then can’t join.
 - The household ended.
+- Whoever made it left, was removed or deleted their account.
+- The person using it left or was removed after it was made. Coming back takes a new invitation.
 
 If ownership changes, the new owner sees the unused invitations and can cancel them. A household can have up to 10 unused at once.
 
@@ -40,8 +42,8 @@ If ownership changes, the new owner sees the unused invitations and can cancel t
 | Table | Change |
 | --- | --- |
 | `households` | New. ID, start date, end date |
-| `household_members` | New. Member ID, account, name, owner or editor, date joined, date left. The database allows one current household per account, one owner per household and no repeated names |
-| `household_invitations` | New. ID and the dates it was made, expires, was used and was canceled |
+| `household_members` | New. Member ID, account, name, owner or editor, date joined, date and time left. The database allows one current household per account, one owner per household and no repeated names |
+| `household_invitations` | New. ID, who made it, and the dates it was made, expires, was used and was canceled |
 | `collections` | Adds the household it belongs to, who shared it, and whether it’s a frozen copy |
 | `memberships` | Unchanged shape. The role can now be owner, editor or copy. This stays the only place that decides who can open a garden |
 | `records`, `record_history` | Add the member who made the change |
@@ -58,7 +60,7 @@ If ownership changes, the new owner sees the unused invitations and can cancel t
 | `POST /v1/household/gardens`, `DELETE /v1/household/gardens/{id}` | Share a garden, stop sharing it |
 | `POST /v1/household/owner` | Hand over ownership |
 | `DELETE /v1/household/members/{id}` | Leave, or remove someone. An owner who leaves names the next one |
-| `POST /v1/changes` | Adds the last change seen per garden, and a new refusal, `behind` |
+| `POST /v1/changes` | Adds the last change seen per garden, and a new refusal, `behind`. The answer moves what the phone has seen only when the save changed something shared, and the format version rises only on gardens the save changes or completes |
 | `DELETE /v1/account` | Adds the next owner |
 
 Records stay JSON the server mostly doesn’t read. There are two exceptions: the fields the preview shows, and the field that marks a garden removed, which only the owner may set. A test reads the same sample garden on the phone and the server, so a renamed field fails the build.

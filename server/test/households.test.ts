@@ -1,11 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { activate, call, count, fakeNetwork, GARDEN, record, SEEDS, start } from "./account-helpers.ts";
-import { resetDatabase } from "./helpers.ts";
+import { accountEnv, activate, call, count, fakeNetwork, GARDEN, record, SEEDS, start } from "./account-helpers.ts";
+import { resetDatabase, testEnv } from "./helpers.ts";
 import {
   collectionsOf,
   contentsOf,
   couple,
   household,
+  interrupted,
   invite,
   join,
   json,
@@ -193,6 +194,78 @@ describe("what only the owner may do", () => {
   });
 });
 
+describe("removing a shared garden by changing what it is", () => {
+  it("is refused from an editor, so it stays in the preview", async () => {
+    await couple();
+    const rekind = record("garden", { name: "Backyard" }, 1, "bed");
+
+    const response = await saveAs(PARTNER, { [GARDEN]: [rekind] });
+
+    expect(response.status).toBe(403);
+    expect(await response.json()).toEqual({ error: "owner_only" });
+    const stored = await testEnv().DB.prepare("SELECT kind FROM records WHERE record_id = 'garden'").first("kind");
+    expect(stored).toBe("garden");
+  });
+});
+
+describe("a garden's format", () => {
+  const versions = async () => Object.fromEntries((await household()).collections.map((c) => [c.id, c.formatVersion]));
+
+  it("isn't raised by a save that changes nothing in it", async () => {
+    await couple();
+
+    await saveAs(PARTNER, { [GARDEN]: { formatVersion: 999 }, [SEEDS]: { formatVersion: 999 } });
+
+    expect(await versions()).toEqual({ [GARDEN]: 2, [SEEDS]: 2 });
+    expect((await saveAs(OWNER, { [GARDEN]: [record("bed-2", {})] })).status).toBe(200);
+  });
+
+  it("is raised by a save that changes it, and only it", async () => {
+    await couple();
+
+    await saveAs(PARTNER, { [GARDEN]: { records: [record("bed-2", {})], formatVersion: 3 } });
+
+    expect(await versions()).toEqual({ [GARDEN]: 3, [SEEDS]: 2 });
+  });
+});
+
+describe("a change that lands while someone loses access", () => {
+  const leave = (memberId: string, who = PARTNER, env = accountEnv()) =>
+    call("DELETE", `/v1/household/members/${memberId}`, { ...who, env });
+
+  it("doesn't stop sharing with someone who joined as another left, without a copy", async () => {
+    const { partnerId } = await couple();
+    await activate(person(3));
+    const { code } = await invite();
+    const swap = async () => {
+      await leave(partnerId);
+      await join(code, person(3), "Kim");
+    };
+
+    const first = await call("DELETE", `/v1/household/gardens/${GARDEN}`, { ...OWNER, env: interrupted(swap) });
+
+    expect(first.status).toBe(503);
+    expect((await records(GARDEN, person(3))).length).toBe(2);
+    expect((await call("DELETE", `/v1/household/gardens/${GARDEN}`, OWNER)).status).toBe(204);
+    expect((await collectionsOf(person(3))).map((c) => c.copyOf)).toContain(GARDEN);
+  });
+
+  it("doesn't let someone leave without a copy of a garden swapped in as they go", async () => {
+    const { partnerId } = await couple();
+    await upload(OWNER, PLOT, "garden", [record("bed-9", {})]);
+    const swap = async () => {
+      await call("DELETE", `/v1/household/gardens/${GARDEN}`, OWNER);
+      await share(PLOT);
+    };
+
+    const first = await leave(partnerId, PARTNER, interrupted(swap));
+
+    expect(first.status).toBe(503);
+    expect((await leave(partnerId)).status).toBe(204);
+    expect((await collectionsOf(PARTNER)).map((c) => c.copyOf)).toContain(PLOT);
+  });
+});
+
 describe("names", () => {
   it("can't repeat in a household, whatever the capitals", async () => {
     await couple();
@@ -285,7 +358,16 @@ describe("leaving and removing", () => {
 
     expect((await removeMember(partnerId)).status).toBe(204);
     expect(await copiesOf()).toHaveLength(2);
-    expect((await removeMember(partnerId, PARTNER)).status).toBe(404);
+    expect((await removeMember(partnerId, PARTNER)).status).toBe(204);
+  });
+
+  it("answers a repeat from the person who left", async () => {
+    const { partnerId } = await couple();
+    const leave = () => call("DELETE", `/v1/household/members/${partnerId}`, PARTNER);
+    await leave();
+
+    expect((await leave()).status).toBe(204);
+    expect((await collectionsOf(PARTNER)).length).toBe(2);
   });
 
   it("passes ownership to the person the owner names, or the longest in the household", async () => {
