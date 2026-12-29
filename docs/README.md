@@ -50,7 +50,7 @@ An approved feature's docs live on its feature branch in `in-progress/<feature>/
 | Feature | Docs |
 | --- | --- |
 | iPhone version | [tech spec](in-progress/ios/tech-spec.md) |
-| Crop timing suggestions | [PRD](in-progress/crop-timing/prd.md), [tech spec](in-progress/crop-timing/tech-spec.md), [design](in-progress/crop-timing/design/) with [strings](in-progress/crop-timing/design/strings.md) |
+| Crop timing suggestions | [PRD](in-progress/crop-timing/prd.md), [tech spec](in-progress/crop-timing/tech-spec.md), [design](in-progress/crop-timing/design/) with [strings](in-progress/crop-timing/design/strings.md), [release notes draft](in-progress/crop-timing/release-notes.md) |
 
 ## Shipped
 

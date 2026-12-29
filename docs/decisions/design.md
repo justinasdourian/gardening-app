@@ -2,6 +2,10 @@
 
 Newest first. The designer records each approved design call here, with what was rejected and why, so later designs build on it instead of reopening it. This file holds the calls since planting areas; the seed inventory and packet scanning calls are in [design-seeds.md](design-seeds.md); calls for the garden map, screens and restyle live in [design-garden.md](design-garden.md). Brand identity and the look of the design system live in [identity.md](identity.md). Engineering decisions live in the other files in this folder, listed in the [index](README.md).
 
+## 2026-12-29: Settings pages, and a warning that stands out
+
+Justin approved both in the [design](https://claude.ai/artifact/EcUS1r6dvtw3F6NDRTuo9o). In Settings, Timing suggestions and Animations are rows that each open their own page, not sections of the first page. Everywhere in the app, "You can't undo this." is bold and red, not underlined. Rejected: keeping the warning in the body's own style, where it is easy to read past.
+
 ## 2026-12-29: Dates are on neutral pills
 
 Justin: red pills on a planting's dates make it look like something is wrong. The planted date and "days ago" pills are Husk with Ink text, like the plant count. Green stays for Growing and Harvesting, and a plan keeps its dashed outline. Rejected: green date pills, which would blur into the state pill beside them.
