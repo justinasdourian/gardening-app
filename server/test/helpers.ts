@@ -18,9 +18,23 @@ export function testEnv(changes: Partial<Env> = {}): Env {
   };
 }
 
+export const TABLES = [
+  "answers",
+  "devices",
+  "usage",
+  "accounts",
+  "collections",
+  "memberships",
+  "records",
+  "record_history",
+  "households",
+  "household_members",
+  "household_invitations",
+];
+
 export async function resetDatabase(): Promise<void> {
   const { DB } = testEnv();
-  await DB.batch(["answers", "devices", "usage", "accounts", "collections", "memberships", "records", "record_history"].map((table) => DB.prepare(`DELETE FROM ${table}`)));
+  await DB.batch(TABLES.map((table) => DB.prepare(`DELETE FROM ${table}`)));
 }
 
 export function ask(body: unknown, env: Env = testEnv()): Promise<Response> {

@@ -29,7 +29,7 @@ If ownership changes, the new owner sees the unused invitations and can cancel t
 
 ## Copies and deleting
 
-**Copies.** The server freezes one copy at that moment, however many people need it. Each phone turns it into a garden of its own the next time it’s opened. This works even if that phone was off for weeks. Copies get new record IDs, so someone who rejoins doesn’t end up with two records claiming to be the same bed. The app tells them the next time they open it.
+**Copies.** The server freezes one copy at that moment, however many people need it. Each phone turns it into a garden of its own the next time it’s opened. This works even if that phone was off for weeks. The phone gives a copy new record IDs as it saves it, so someone who rejoins doesn’t end up with two records claiming to be the same bed. The app tells them the next time they open it.
 
 **Deleting an account.** Today the server erases every garden linked to an account. PR 1 changes that first, so shared gardens are erased only when the last person’s account goes. Someone who deletes the account on the website can’t pick a new owner, so whoever has been in the household longest takes over.
 

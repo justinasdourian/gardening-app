@@ -207,7 +207,7 @@ describe("saving", () => {
     await testEnv()
       .DB.prepare(
         `WITH RECURSIVE n(i) AS (SELECT 2 UNION ALL SELECT i + 1 FROM n WHERE i < 20000)
-         INSERT INTO records SELECT ?, 'row-' || i, 'bed', '{}', i FROM n`,
+         INSERT INTO records (collection_id, record_id, kind, contents, change_number) SELECT ?, 'row-' || i, 'bed', '{}', i FROM n`,
       )
       .bind(GARDEN)
       .run();

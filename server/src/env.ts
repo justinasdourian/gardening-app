@@ -10,6 +10,8 @@ export interface Env {
   USAGE_HOST: string;
   /** Secrets. Each is missing until it's added in Cloudflare. */
   ANTHROPIC_API_KEY?: string;
+  /** Signs invitation links. scripts/deploy.mjs makes it once; replacing it breaks every open invitation. */
+  INVITE_SECRET?: string;
   ACCESS_TEAM?: string;
   ACCESS_AUDIENCE?: string;
 }
