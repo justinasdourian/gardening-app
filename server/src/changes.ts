@@ -2,8 +2,11 @@ import { isFormatVersion } from "./collections.ts";
 import { isObject, parseObject, UUID } from "./http.ts";
 
 export const MAX_RECORDS = 500;
+/** Renaming a crop in a household can touch more records than one person's save. */
+export const MAX_HOUSEHOLD_RECORDS = 2_000;
 export const MAX_BODY_BYTES = 1_000_000;
-const MAX_COLLECTIONS = 50;
+/** A household of 10 can share 100 gardens, and a save lists each. */
+const MAX_COLLECTIONS = 150;
 const MAX_RECORD_ID_CHARS = 100;
 const RECORD_KIND = /^[a-z][a-z_]{0,39}$/;
 
@@ -11,6 +14,8 @@ export interface SavedCollection {
   id: string;
   formatVersion: number;
   isComplete: boolean;
+  /** The last change number the phone has seen, which a household's collections need. */
+  seen: number | null;
 }
 
 export interface SavedRecord {
@@ -27,7 +32,7 @@ export interface Changes {
   records: SavedRecord[];
 }
 
-/** The body of POST /v1/changes, "too_large" past 500 records, or null when it isn't shaped like one. */
+/** The body of POST /v1/changes, "too_large" past 2,000 records, or null when it isn't shaped like one. */
 export function parseChanges(body: string): Changes | "too_large" | null {
   const list = parseObject(body)?.collections;
   if (!Array.isArray(list) || list.length === 0 || list.length > MAX_COLLECTIONS) return null;
@@ -37,14 +42,15 @@ export function parseChanges(body: string): Changes | "too_large" | null {
 
   for (const entry of list) {
     if (!isObject(entry)) return null;
-    const { id, formatVersion, isComplete = false, records: changed = [] } = entry;
+    const { id, formatVersion, isComplete = false, seen: last = null, records: changed = [] } = entry;
     if (typeof id !== "string" || !UUID.test(id) || !isFormatVersion(formatVersion)) return null;
     if (typeof isComplete !== "boolean" || !Array.isArray(changed)) return null;
+    if (last !== null && (typeof last !== "number" || !Number.isSafeInteger(last) || last < 0)) return null;
     const collection = id.toLowerCase();
     if (seen.has(collection)) return null;
     seen.add(collection);
-    collections.push({ id: collection, formatVersion, isComplete });
-    if (records.length + changed.length > MAX_RECORDS) return "too_large";
+    collections.push({ id: collection, formatVersion, isComplete, seen: last });
+    if (records.length + changed.length > MAX_HOUSEHOLD_RECORDS) return "too_large";
 
     for (const value of changed) {
       const record = parseRecord(collection, value);

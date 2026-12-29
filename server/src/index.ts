@@ -1,10 +1,20 @@
 import { activateAccount, deleteAccount, getAccount } from "./accounts.ts";
 import { cleanUp } from "./cleanup.ts";
-import { createCollection, getRecords } from "./collections.ts";
+import { createCollection, getRecords, releaseCopy } from "./collections.ts";
 import { today } from "./days.ts";
 import type { Env } from "./env.ts";
+import {
+  changeOwner,
+  endHousehold,
+  getHousehold,
+  renameMember,
+  startHousehold,
+} from "./households.ts";
 import { notFound, unavailable } from "./http.ts";
+import { cancelInvitation, createInvitation, joinHousehold, previewInvitation } from "./invitations.ts";
+import { removeMember } from "./members.ts";
 import { saveChanges } from "./records.ts";
+import { shareGarden, stopSharing } from "./shared-gardens.ts";
 import { handleTiming } from "./timing.ts";
 import { handleUsagePage } from "./usage-page.ts";
 
@@ -31,14 +41,35 @@ export default {
   },
 };
 
+type Handler = (request: Request, env: Env, id: string) => Promise<Response>;
+
+/** The account and household requests. A path's one capture is passed to its handler. */
+const ROUTES: [method: string, path: RegExp, handler: Handler][] = [
+  ["POST", /^\/v1\/account\/activate$/, activateAccount],
+  ["POST", /^\/v1\/collections$/, createCollection],
+  ["DELETE", /^\/v1\/collections\/([^/]+)$/, releaseCopy],
+  ["GET", /^\/v1\/collections\/([^/]+)\/records$/, getRecords],
+  ["POST", /^\/v1\/changes$/, saveChanges],
+  ["GET", /^\/v1\/household$/, getHousehold],
+  ["POST", /^\/v1\/household$/, startHousehold],
+  ["DELETE", /^\/v1\/household$/, endHousehold],
+  ["PATCH", /^\/v1\/household\/me$/, renameMember],
+  ["POST", /^\/v1\/household\/owner$/, changeOwner],
+  ["DELETE", /^\/v1\/household\/members\/([^/]+)$/, removeMember],
+  ["POST", /^\/v1\/household\/gardens$/, shareGarden],
+  ["DELETE", /^\/v1\/household\/gardens\/([^/]+)$/, stopSharing],
+  ["POST", /^\/v1\/household\/invitations$/, createInvitation],
+  ["DELETE", /^\/v1\/household\/invitations\/([^/]+)$/, cancelInvitation],
+  ["POST", /^\/v1\/invitations\/preview$/, previewInvitation],
+  ["POST", /^\/v1\/invitations\/join$/, joinHousehold],
+];
+
 async function handleAccounts(request: Request, env: Env, pathname: string): Promise<Response> {
-  const { method } = request;
   if (pathname === "/v1/account") return handleAccount(request, env);
-  if (method === "POST" && pathname === "/v1/account/activate") return activateAccount(request, env);
-  if (method === "POST" && pathname === "/v1/collections") return createCollection(request, env);
-  if (method === "POST" && pathname === "/v1/changes") return saveChanges(request, env);
-  const records = /^\/v1\/collections\/([^/]+)\/records$/.exec(pathname);
-  if (method === "GET" && records?.[1]) return getRecords(request, env, records[1]);
+  for (const [method, path, handler] of ROUTES) {
+    const match = request.method === method ? path.exec(pathname) : null;
+    if (match) return handler(request, env, match[1] ?? "");
+  }
   return notFound();
 }
 

@@ -2,6 +2,7 @@
 // deploys. `node scripts/deploy.mjs test` publishes the test copy, `production` the live one. Run by
 // .github/workflows/server.yml, which has the Cloudflare token.
 import { execFileSync } from "node:child_process";
+import { randomBytes } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 
 const targets = {
@@ -27,3 +28,10 @@ writeFileSync("wrangler.jsonc", config.replace(target.placeholder, id));
 
 wrangler(["d1", "migrations", "apply", "DB", "--remote", `--env=${target.env}`], { stdio: "inherit" });
 wrangler(["deploy", `--env=${target.env}`], { stdio: "inherit" });
+
+// Invitation links are signed with this. It's made once, because replacing it breaks every open invitation.
+const secrets = JSON.parse(wrangler(["secret", "list", "--format=json", `--env=${target.env}`]));
+if (!secrets.some((secret) => secret.name === "INVITE_SECRET")) {
+  const input = randomBytes(32).toString("base64url");
+  wrangler(["secret", "put", "INVITE_SECRET", `--env=${target.env}`], { input, stdio: ["pipe", "inherit", "inherit"] });
+}

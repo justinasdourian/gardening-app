@@ -13,7 +13,7 @@ export const SEEDS = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
 const pair = await generateKeyPair("RS256");
 const publicKeys = { keys: [{ ...(await exportJWK(pair.publicKey)), kid: "test", alg: "RS256" }] };
 
-export const accountEnv = (changes: Partial<Env> = {}) => testEnv({ FIREBASE_PROJECT_ID: PROJECT, ...changes });
+export const accountEnv = (changes: Partial<Env> = {}) => testEnv({ FIREBASE_PROJECT_ID: PROJECT, INVITE_SECRET: "test-invite-secret", ...changes });
 
 /** Replaces the network: Google's keys are this file's test key, and Claude is faked. */
 export function fakeNetwork() {
