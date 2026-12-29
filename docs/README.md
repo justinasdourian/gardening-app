@@ -22,6 +22,7 @@ One file per area, newest first. Log a decision in the file for the area it chan
 | File | Area |
 | --- | --- |
 | [decisions/data.md](decisions/data.md) | Room schema, migrations, repository rules (7 KB) |
+| [decisions/move.md](decisions/move.md) | Handing the garden to the renamed app (1 KB) |
 | [decisions/planting-areas.md](decisions/planting-areas.md) | Planting areas and sowing: units, overlap, the v6 migration (2 KB) |
 | [decisions/reminders.md](decisions/reminders.md) | Harvest dates, reminders and notifications (4 KB) |
 | [decisions/harvests.md](decisions/harvests.md) | Logging harvests, clearing and undoing a clear (2 KB) |
@@ -66,6 +67,7 @@ Specs as approved when each feature was built. Later features may have changed w
 | Trays and copy polish | [design](shipped/copy-form-polish/design/) |
 | Garden Patch restyle | [tech spec](shipped/restyle/tech-spec.md), [design](shipped/restyle/design/) (crop icon source: `CropIcon.dc.html`) |
 | Heirloom rebrand | [tech spec](shipped/heirloom/tech-spec.md), [design](shipped/heirloom/design/) |
+| Move to the renamed app | [tech spec](shipped/move-garden/tech-spec.md) |
 
 Design sources (`*.dc.html`) run 5 to 50 KB each. Open one only to port a drawing or check a detail.
 

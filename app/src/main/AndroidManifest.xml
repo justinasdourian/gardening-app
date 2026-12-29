@@ -18,6 +18,12 @@
         android:name="android.permission.ACCESS_NETWORK_STATE"
         tools:node="remove" />
 
+    <!-- The renamed app, which this one hands the garden to. -->
+    <queries>
+        <package android:name="com.garden_planner" />
+        <package android:name="com.garden_planner.dev" />
+    </queries>
+
     <application
         android:name=".GardenApplication"
         android:allowBackup="true"
@@ -51,6 +57,13 @@
         <receiver
             android:name=".notifications.ReminderActionReceiver"
             android:exported="false" />
+
+        <!-- Exported so the renamed app can copy the garden. It checks the caller's package and key in code. -->
+        <provider
+            android:name=".move.GardenMoveProvider"
+            android:authorities="${applicationId}.move"
+            android:exported="true"
+            tools:ignore="ExportedContentProvider" />
     </application>
 
 </manifest>
