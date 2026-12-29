@@ -2,6 +2,13 @@
 
 The app's online service, `heirloom-api`, shared by crop timing suggestions and accounts. Newest first. Other areas: [decisions index](README.md).
 
+## 2026-12-29: Server build
+
+- **The test copy is at `api-dev.heirloomgarden.app`,** so neither copy has a `workers.dev` address.
+- **The accuracy test runs the server's own request code,** so it tests what ships. Rejected: keeping the Python script, which copied the prompt and the checks. It starts from a `run-accuracy` label on a pull request, because a manual workflow button only appears once the workflow is on `main`.
+- **The deploy finds or creates each database by name,** so no database ID is kept in the repo.
+- **The connection limit uses Cloudflare's rate limiting binding,** which counts per location without storing addresses.
+
 ## 2026-12-28: Storing gardens
 
 Approved in the [accounts server spec](../in-progress/accounts-server/tech-spec.md). Not built yet. Why Firebase handles sign-in is in [accounts.md](accounts.md).
@@ -13,7 +20,7 @@ Approved in the [accounts server spec](../in-progress/accounts-server/tech-spec.
 
 ## 2026-12-28: Shape of the server
 
-Approved in the [crop timing tech spec](../in-progress/crop-timing/tech-spec.md). Not built yet.
+Approved in the [crop timing tech spec](../in-progress/crop-timing/tech-spec.md). Built in [`server/`](../../server/README.md).
 
 - **One Cloudflare Worker and one D1 database** for every online feature, with a separate test copy for debug builds.
 - **Saved answers are in D1.** Rejected: Cloudflare KV. Its free plan allows 1,000 writes a day where [D1's](https://developers.cloudflare.com/d1/platform/pricing/) allows 100,000, and it would be a second service to run.

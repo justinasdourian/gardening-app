@@ -1,0 +1,68 @@
+# Tests heirloom-api (server/) and publishes it to Cloudflare. A pull request only runs the tests.
+# The crop timing feature branch publishes the test copy, and main publishes the live one.
+name: Server
+
+on:
+  push:
+    branches: [main, claude/project-thread-8xb2yb]
+    paths: &paths [server/**, .github/workflows/server.yml]
+  pull_request:
+    paths: *paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: server-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+  deploy:
+    needs: test
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: server
+    env:
+      TARGET: ${{ github.ref == 'refs/heads/main' && 'production' || 'test' }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      WRANGLER_SEND_METRICS: "false"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - name: Publish
+        shell: bash
+        run: |
+          if ! node ./scripts/deploy.mjs "$TARGET" 2>&1 | tee deploy.log; then
+            echo "::error title=Publish failed::$(grep -v '^\s*$' deploy.log | tail -15 | sed 's/%/%25/g' | sed -z 's/\n/%0A/g')"
+            exit 1
+          fi
+      # The live copy's key is added by hand in Cloudflare. The test copy gets the one GitHub already holds.
+      - name: Give the test copy its key
+        if: env.TARGET == 'test'
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: printf '%s' "$ANTHROPIC_API_KEY" | npx wrangler secret put ANTHROPIC_API_KEY --env=""
+      - name: Check the published server
+        run: node ./scripts/check-live.mjs "$TARGET"

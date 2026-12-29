@@ -2,6 +2,10 @@
 
 Crop timing suggestions. Newest first. Other areas: [decisions index](README.md).
 
+## 2026-12-29: Accuracy retest passed
+
+With zones 4, 7 and 9, every type passed in every zone: harvest 99.3%, thin 100% (sown crops only, since a planted one is never thinned), fertilize 95.8%. The worst harvest miss was 25%. The first run had two harvest answers more than a third off (planted basil, and zone 9 strawberries), so the prompt now says she plants at the usual time and that a seedling has already done some growing. Cases are in [`server/accuracy/`](../../server/README.md).
+
 ## 2026-12-28: Crop timing suggestions, design
 
 Approved by Justin with the [design](../in-progress/crop-timing/design/Main.dc.html) ([canvas](https://claude.ai/artifact/CGQQQptdLSgrPDRAQwdQ9S)) and [tech spec](../in-progress/crop-timing/tech-spec.md). The build PRs log the engineering decisions here.

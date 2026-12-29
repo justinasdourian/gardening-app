@@ -15,3 +15,7 @@ iosApp/*.xcodeproj/
 # Release signing keys never go in the repo. debug.keystore is committed on purpose.
 *release*.keystore
 *.jks
+server/node_modules/
+server/.wrangler/
+server/accuracy/results.csv
+server/deploy.log
