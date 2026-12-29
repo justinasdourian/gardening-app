@@ -217,7 +217,7 @@ private fun PlantingDetails(
 private fun PlantingTags(planting: Planting, today: LocalDate, onHarvestClick: (plantingId: Long) -> Unit) {
     val isPlanned = planting.isPlanned
     val date = planting.plantedDate.toDisplayString()
-    val kind = if (isPlanned) TagKind.Plan else TagKind.Date
+    val kind = if (isPlanned) TagKind.Plan else TagKind.Fact
     val dateText = when {
         planting.sowing == Sowing.Sown && isPlanned -> Res.string.details_planned_sow
         planting.sowing == Sowing.Sown -> Res.string.details_sown_on
@@ -233,7 +233,7 @@ private fun PlantingTags(planting: Planting, today: LocalDate, onHarvestClick: (
         Tag(relativeDay(planting.plantedDate, today), kind)
         if (planting.sowing == Sowing.Planted) {
             planting.plantCount?.let {
-                Tag(pluralStringResource(Res.plurals.plant_count, it, it.toWholeNumber()), TagKind.Count)
+                Tag(pluralStringResource(Res.plurals.plant_count, it, it.toWholeNumber()), TagKind.Fact)
             }
         }
     }

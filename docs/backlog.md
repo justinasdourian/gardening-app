@@ -41,6 +41,5 @@ Ideas that are out of scope for now. Nothing here is committed. Roughly ordered 
 - **Ask about notifications again after a long break.** Android can switch off notifications for an app that goes unused for a few months, such as over winter. If they were on before, ask once more when she next opens To do (decided 2026-12-22).
 - **Amounts from harvest descriptions.** Read counts or weights out of what she writes about a harvest, with an LLM. Harvest logging launches with free text only, so we can see how people write them first (decided 2026-12-22).
 - **"Date to clear" reminder.** A reminder she sets to clear a planting and make room for what goes in next. Waits for USDA zone support, like any nudge to clear (decided 2026-12-22).
-- **Planted date looks like an error.** User feedback on the planted crop card: a red pill of “planted X days ago” looks like I did something wrong.
 - **Draw the crops people add.** Once the app is online, keep track of the crops users add that have no drawing, and draw them. Until then they show a letter (added 2026-12-24).
 - **Move a garden between Android and iPhone.** Take beds, plantings, seeds and history along when switching phones. The first iPhone version starts with an empty garden (decided 2026-12-24).
