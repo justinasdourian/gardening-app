@@ -35,7 +35,8 @@ CREATE TABLE records (
 );
 CREATE INDEX records_change ON records (collection_id, change_number);
 
--- What a record held before each change, for undoing one garden.
+-- What a record held before each change, for undoing one garden. Kept 30 days, except that a deleted record's last
+-- contents stay until the account is deleted.
 CREATE TABLE record_history (
   collection_id TEXT NOT NULL,
   record_id TEXT NOT NULL,

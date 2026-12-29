@@ -2,7 +2,7 @@
 
 Status: Approved (Justin, 2026-12-28) · Owner: Justin · [Review doc](https://claude.ai/artifact/4StL2ZThbJMqq4YwokQi21)
 
-The server side of accounts and online storage: it checks who is asking, saves gardens, keeps 30 days of history and deletes an account on request. It extends the Worker that [crop timing](../crop-timing/tech-spec.md) sets up. The phone side is in the [accounts spec](../accounts/tech-spec.md), and the product is in the [PRD](../accounts/prd.md).
+The server side of accounts and online storage: it checks who is asking, saves gardens, keeps 30 days of history, keeps deleted items recoverable and deletes an account on request. It extends the Worker that [crop timing](../crop-timing/tech-spec.md) sets up. The phone side is in the [accounts spec](../accounts/tech-spec.md), and the product is in the [PRD](../accounts/prd.md).
 
 ## How the parts fit
 
@@ -34,7 +34,7 @@ Both features use one random phone ID. Once she signs in, her suggestions count 
 | `memberships` | Which accounts belong to which collections, and the role. In 2.0 every row says `owner` |
 | `devices` | Phone ID, model name, its account if it has one, and whether it’s the active phone |
 | `records` | One row per item, such as a bed, planting, harvest or packet: its collection, kind, permanent ID, contents as JSON, change number, deleted or not |
-| `record_history` | The earlier contents of each changed record, kept 30 days |
+| `record_history` | The earlier contents of each changed record, kept 30 days. A deleted record’s last contents stay until the account is deleted |
 | `usage` | One row per person per day: suggestions, tokens and cost |
 
 **Each garden is its own collection.** Seeds (crops and packets) are another, and settings (app settings and reminder timings) a third. Sharing a garden later means giving someone access to one collection and nothing else. A planting is saved with its crop’s name, so a garden makes sense without her seed list. Its links to a packet or a saved reminder are optional.
@@ -42,6 +42,8 @@ Both features use one random phone ID. Once she signs in, her suggestions count 
 **Records are stored as JSON, not as copies of the app’s tables.** The app can add a field without a server change, and phones on different versions can share one server. The server checks who is asking, sizes and kinds, but doesn’t interpret a planting. Rejected: matching tables, because every app update would need a server update at the same moment.
 
 **Our own history replaces Cloudflare’s for fixing one garden.** Cloudflare’s [Time Travel](https://developers.cloudflare.com/d1/platform/limits/index.md) restores the whole database, so using it for one gardener would undo everyone else’s changes. `record_history` lets us undo one garden for 30 days on either plan. Time Travel remains the fallback if we damage the whole database.
+
+**Deleted items stay recoverable** (Justin, 2026-12-29). When she deletes something, its row in `records` stays, marked deleted, and `record_history` keeps what it last held for as long as she has the account. To bring one back, we save those contents again as a new change, and her phone picks it up. There’s no button for it in the app. If she asks us to erase one item for good, we delete it from both tables by hand.
 
 ## Requests
 
@@ -90,10 +92,12 @@ Rejected: a report from GitHub Actions, because the repo is public and so are it
 ## Deleting an account
 
 1. The request needs a sign-in from the last 5 minutes. Only the active phone can delete, so an old phone signs in first. The web page has no phone and can delete, and so can an app too old to save.
-2. The server deletes the account, gardens, history and phones at once. Her usage is added to a total with no ID, so monthly costs still add up.
+2. The server erases the account, gardens, history, items she deleted earlier and phones at once. This is a real delete, not a soft one. Her usage is added to a total with no ID, so monthly costs still add up.
 3. Cloudflare’s recovery copies last [7 days](https://developers.cloudflare.com/d1/platform/limits/index.md) on the free plan and 30 on the $5 plan.
 
 The phone then deletes the Firebase user.
+
+Both stores require this. Google Play says that when an account is deleted, its data must be deleted too, and that [deactivating or freezing the account doesn’t count](https://support.google.com/googleplay/android-developer/answer/10144311?hl=en). Apple requires deleting [the entire account record and the personal data with it](https://developer.apple.com/support/offering-account-deletion-in-your-app), and says offering only to deactivate is insufficient. Each allows keeping data for legal reasons, and Google also for security and fraud prevention, if the policy says so. Being able to undo isn’t one of those reasons. Checked 2026-12-29.
 
 ## Protections
 
@@ -103,7 +107,7 @@ The phone then deletes the Firebase user.
 
 ## Test plan
 
-- **Server:** every request with no token, an expired token, someone else’s garden, an inactive phone, a repeated save and an oversized save. Deleting an account leaves no rows in any table.
+- **Server:** every request with no token, an expired token, someone else’s garden, an inactive phone, a repeated save and an oversized save. Deleting an account leaves no rows in any table, including for items deleted earlier. A deleted record’s last contents outlive the 30 days, and older versions don’t.
 - **Usage:** a new answer, a repeated one and a stopped one, with and without an account. Signing in moves the phone’s usage once, even if the request repeats. The usage page refuses anyone but Justin.
 
 ## Build PR

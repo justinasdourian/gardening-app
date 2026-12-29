@@ -2,6 +2,14 @@
 
 The app's online service, `heirloom-api`, shared by crop timing suggestions and accounts. Newest first. Other areas: [decisions index](README.md).
 
+## 2026-12-29: Deleted items stay recoverable
+
+Justin's call. When someone with an account deletes something, the server keeps what it last held until she deletes her account, so we could bring it back by hand. Before, it was gone after 30 days.
+
+- **Only the last version is kept past 30 days,** in `record_history`. Rejected: keeping every version, which grows with each edit.
+- **Deleting the account erases everything,** because Google Play and the App Store both require it.
+- **The cost:** the privacy policy has to say deleted items are kept, and we erase one by hand if she asks.
+
 ## 2026-12-29: Accounts build
 
 - **The phone picks each collection's ID,** a new UUID, so starting one twice after a dropped connection is harmless. Rejected: the server picking it, which would leave a second empty collection behind.

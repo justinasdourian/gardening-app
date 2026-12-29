@@ -73,7 +73,7 @@ The app records the date of its first open, or the first open of 2.0 for people 
 ## Deleting an account
 
 1. She confirms with Google. If she picks a different Google account, nothing is deleted.
-2. Our [server deletes](../accounts-server/tech-spec.md) everything it holds.
+2. Our [server erases](../accounts-server/tech-spec.md) everything it holds, including items she deleted earlier.
 3. The app deletes the Firebase user. If that fails, it retries and doesn’t create a new account in the meantime. Google keeps the sign-in record, including her email, in backups for [up to 180 days](https://firebase.google.com/support/privacy.md).
 4. The gardens on the phone stay, no longer linked to any account. Her other phones keep theirs too. The next time one is opened, it signs itself out and says the account was deleted.
 
@@ -82,7 +82,7 @@ The web page at `heirloomgarden.app/delete-account` does the same thing after sh
 ## Privacy policy and store forms
 
 - **Google (Firebase):** email address, name if the provider shares it, sign-in method, user ID, [IP address and device details](https://firebase.google.com/docs/android/play-data-disclosure).
-- **Cloudflare:** the garden, ZIP code, notes, settings, phone model, a random phone ID, and how many suggestions she used and what they cost. Justin could technically read these, and the policy says so.
+- **Cloudflare:** the garden, ZIP code, notes, settings, phone model, a random phone ID, and how many suggestions she used and what they cost. Justin could technically read these, and the policy says so. Items she deletes stay on our server until she deletes her account, and the policy must say that too, and that she can ask to have one erased sooner.
 - **ML Kit, the packet scanner on Android:** it [reports usage data to Google](https://developers.google.com/ml-kit/android-data-disclosure). Today the app blocks this by having no internet permission. Crop timing brings that permission, so this starts with whichever release comes first. We’ll try to switch it off in the app’s manifest and prove it with a network capture. If that fails, the policy and store forms must list it.
 
 ## Test plan

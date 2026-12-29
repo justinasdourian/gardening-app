@@ -196,7 +196,8 @@ describe("deleting an account", () => {
 
   it("removes the collections, records and history that were hers alone", async () => {
     await gardenWithOneBed();
-    await save([record("bed-1", { name: "B" }, 1)]);
+    await save([record("bed-1", { name: "B" }, 1), record("bed-2", { name: "C" })]);
+    await save([record("bed-2", null, 3)]);
 
     await remove();
 
@@ -282,6 +283,27 @@ describe("the daily job", () => {
 
     expect(await count("record_history")).toBe(0);
     expect(await count("records")).toBe(1);
+  });
+
+  it("keeps what a deleted record last held, and only that", async () => {
+    await gardenWithOneBed();
+    await save([record("bed-1", { name: "B" }, 1)]);
+    await save([record("bed-1", null, 2)]);
+
+    await cleanUp(testEnv().DB, daysBefore(today(), -800));
+
+    const { results } = await testEnv().DB.prepare("SELECT record_id, kind, contents FROM record_history").all();
+    expect(results).toEqual([{ record_id: "bed-1", kind: "bed", contents: '{"name":"B"}' }]);
+  });
+
+  it("lets go of a deleted record's contents once it's back", async () => {
+    await gardenWithOneBed();
+    await save([record("bed-1", null, 1)]);
+    await save([record("bed-1", { name: "A" }, 2)]);
+
+    await cleanUp(testEnv().DB, daysBefore(today(), -31));
+
+    expect(await count("record_history")).toBe(0);
   });
 
   it("deletes a first upload left unfinished for a week, and keeps finished ones", async () => {

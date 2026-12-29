@@ -34,7 +34,9 @@ This release keeps one person’s gardens safe, with one active phone per accoun
 
 **Several gardens.** She can add gardens, name them and switch between them, with or without an account. Switching changes the map. Her seeds are the same in every garden, and To do and History show all of them, with a filter to pick one. If she signs in on a phone that already has a garden, it joins the ones in her account, so she never has to pick one. The screens are in the approved [several gardens design](../several-gardens/design/).
 
-**Signing out and deleting.** Signing out leaves the gardens on the phone. She can delete her account in the app or on heirloomgarden.app. That removes everything online and also leaves the phone’s copy alone. We never delete an account for being quiet, because gardeners take winters off.
+**Signing out and deleting.** Signing out leaves the gardens on the phone. She can delete her account in the app or on heirloomgarden.app. That removes everything online and also leaves the phone’s copy alone. Deleting the account really erases everything, including items she deleted earlier. We never delete an account for being quiet, because gardeners take winters off.
+
+**Deleting something in the app.** For someone with an account, a deleted garden, bed, packet or harvest is gone from her point of view, but its record stays on our server until she deletes her account. We could bring it back by hand. The app doesn’t offer this. Something deleted before she had an account, or before it was ever saved online, can’t be brought back.
 
 **Design.** The screens for creating an account, signing in, a new phone, signing out and deleting are in the approved [account screens design](design/).
 
@@ -43,6 +45,7 @@ This release keeps one person’s gardens safe, with one active phone per accoun
 Justin, December 28, 2026:
 
 - Safekeeping ships first. Sharing follows soon after, with its own PRD.
+- Deleted items stay recoverable on our server for people with an account. Deleting the account is the exception and erases everything (December 29).
 - Sign-in is Google only for now. Apple and emailed codes are left out.
 - We record usage and cost for each account, so Justin can decide later on limits or subscriptions. People without an account are counted by phone. He sees it on a private web page.
 - Her ZIP code is saved on the phone and, once she has an account, online. She can change it in Settings.
@@ -69,8 +72,8 @@ Crop timing has an approved design and tech spec, and passed its accuracy test. 
 ## Store rules and privacy
 
 - **Google Play** [requires](https://support.google.com/googleplay/android-developer/answer/13327111?hl=en) account deletion inside the app and from a web page, including the data that goes with the account.
-- **The App Store** [requires](https://developer.apple.com/support/offering-account-deletion-in-your-app) deletion inside the app, and pausing an account doesn’t count. Its [guidelines](https://developer.apple.com/app-store/review/guidelines/) (4.8 and 5.1.1) also call for a second sign-in option next to Google, and for use without a login unless the app has significant account features.
-- **The privacy policy** needs a real rewrite. It now says the developer never receives her garden, that no account is needed and that the app has no internet access. With an account, the developer’s Google and Cloudflare accounts hold her email address and garden, and he could technically read them. The policy has to say so, name what is stored, including how many suggestions each person uses, and explain deletion.
+- **The App Store** [requires](https://developer.apple.com/support/offering-account-deletion-in-your-app) deletion inside the app, and pausing an account doesn’t count. Both stores require the account’s data to go too, so nothing is kept back when she deletes her account. The App Store’s [guidelines](https://developer.apple.com/app-store/review/guidelines/) (4.8 and 5.1.1) also call for a second sign-in option next to Google, and for use without a login unless the app has significant account features.
+- **The privacy policy** needs a real rewrite. It now says the developer never receives her garden, that no account is needed and that the app has no internet access. With an account, the developer’s Google and Cloudflare accounts hold her email address and garden, and he could technically read them. The policy has to say so, name what is stored, including how many suggestions each person uses, and explain deletion. It must say that deleted items stay on our server until she deletes her account, and that she can ask for one to be erased sooner.
 - **The website and Play’s Data safety form** change too. Help currently says the garden is saved only on the phone.
 - The packet scanner on Android can report usage data to Google once the app has internet access. We switch that off, or the policy and store forms list it.
 
@@ -87,7 +90,7 @@ Firebase handles sign-in, and Cloudflare runs the server and stores the gardens.
 | Firebase | [$0](https://firebase.google.com/pricing?hl=en) | Picked for sign-in. It’s ready-made and free for up to 50,000 monthly users. It adds a second provider next to Cloudflare and Google’s libraries on both phones. |
 
 - **Starting free.** Cloudflare’s free plan covers [100,000 requests a day](https://developers.cloudflare.com/workers/platform/pricing/) and keeps [7 days of database history](https://developers.cloudflare.com/d1/platform/limits). The $5 plan raises the limits. We can switch at any time without changing the app. Apple’s $99 a year membership is needed only for an iPhone release.
-- **How gardens are saved.** The app sends each change on its own, in a format both phones read, so sharing can build on it. This is more work now than saving the garden as one file: every bed, planting and packet needs a permanent ID, and the server has to track changes. We keep up to 30 days of history so we can undo a bad save. When she deletes her account, the garden and its history are gone within 30 days. Google can keep her sign-in record, including her email, in backups for up to 180 days. The privacy policy will say both.
+- **How gardens are saved.** The app sends each change on its own, in a format both phones read, so sharing can build on it. This is more work now than saving the garden as one file: every bed, planting and packet needs a permanent ID, and the server has to track changes. We keep up to 30 days of history so we can undo a bad save, and the last version of anything she deleted until she deletes her account. When she deletes her account, the garden and its history are gone within 30 days. Google can keep her sign-in record, including her email, in backups for up to 180 days. The privacy policy will say both.
 - **What stays.** Android and iPhone backups stay on for people without an account.
 
 Prices checked December 28, 2026.
