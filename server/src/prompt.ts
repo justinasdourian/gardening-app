@@ -23,7 +23,7 @@ How she started it is one of:
 - "sown in the ground": seed sown where it will grow
 - "planted": set in the ground already started, such as a seedling, a young plant, a garlic clove, an onion set, a seed potato or a crown
 
-Count all days from the day she sowed the seed, or from the day she planted it.
+Count all days from the day she sowed the seed, or from the day she planted it, and assume she did that at the usual time of year for this crop in her zone. A seedling or young plant already has weeks of growth, so count only the days left once it's in the ground.
 
 Fields:
 - isCrop: true if this is a plant people grow in a garden, allowing for misspellings. If it isn't, answer false and null for everything else. If you don't know the variety, answer for the crop.
