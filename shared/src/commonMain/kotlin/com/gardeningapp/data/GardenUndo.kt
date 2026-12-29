@@ -40,7 +40,8 @@ internal data class PlantingState(
     val removedDate: LocalDate?,
     val isCanceled: Boolean,
     val clearedBedName: String?,
+    val suggestedZone: String?,
 )
 
 internal fun PlantingEntity.toState() =
-    PlantingState(plantedDate, isPlanned, harvestStartedDate, removedDate, isCanceled, clearedBedName)
+    PlantingState(plantedDate, isPlanned, harvestStartedDate, removedDate, isCanceled, clearedBedName, suggestedZone)

@@ -5,4 +5,7 @@ enum class ReminderSource(val stored: String) {
     Packet("PACKET"),
     Usual("USUAL"),
     Her("HER"),
+
+    /** From a timing suggestion. */
+    Suggested("SUGGESTED"),
 }

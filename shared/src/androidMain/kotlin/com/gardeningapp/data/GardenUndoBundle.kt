@@ -96,6 +96,7 @@ private fun PlantingState.toBundle() = Bundle().also { b ->
     b.putString("removedDate", removedDate?.toString())
     b.putBoolean("isCanceled", isCanceled)
     b.putString("clearedBedName", clearedBedName)
+    b.putString("suggestedZone", suggestedZone)
 }
 
 private fun Bundle.state(key: String): PlantingState {
@@ -107,5 +108,6 @@ private fun Bundle.state(key: String): PlantingState {
         removedDate = b.date("removedDate"),
         isCanceled = b.getBoolean("isCanceled"),
         clearedBedName = b.getString("clearedBedName"),
+        suggestedZone = b.getString("suggestedZone"),
     )
 }
