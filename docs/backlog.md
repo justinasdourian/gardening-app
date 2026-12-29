@@ -8,6 +8,8 @@ Ideas that are out of scope for now. Nothing here is committed. Roughly ordered 
 - **Crop rotation.** History of what grew in each square, and suggestions for what to plant next.
 - **Interplanting.** More than one crop in the same part of a bed, such as radishes between carrots or lettuce under tomatoes, with planting areas that overlap. Important for the future. Planting areas launch without overlap (decided 2026-12-16).
 - **Household sharing.** Several people keeping the same garden. Comes soon after 2.0, with its own PRD. Accounts are built to leave room for it (decided 2026-12-28).
+- **Community plots.** Several households keeping one garden, each with its own seeds, and a history that may be older than anyone in the app. Until then, a person can be in one household (decided 2026-12-29).
+- **View-only household members.** Someone who can look at a household’s gardens but not change them. Household sharing launches with an owner and editors (added 2026-12-29).
 - **iOS.** Spec approved 2026-12-24. The build starts after the harvest basket.
 - **Succession planning.** Plan the next crop for part of a bed while the current one is still in the ground. Important for the planning theme. Planting areas keep the rule that a planned crop needs empty space (decided 2026-12-16).
 - **Describe a planting in words.** Type or say something like “two rows of Nantes carrots, sown thick, left side” and have Gemini Nano fill in the planting for review. Next step on top of planting areas, whose data model and form leave room for it (decided 2026-12-18).

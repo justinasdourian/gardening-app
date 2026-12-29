@@ -26,7 +26,7 @@ One file per area, newest first. Log a decision in the file for the area it chan
 | [decisions/reminders.md](decisions/reminders.md) | Harvest dates, reminders and notifications (4 KB) |
 | [decisions/suggestions.md](decisions/suggestions.md) | Crop timing suggestions: asking, zone, limits (2 KB) |
 | [decisions/server.md](decisions/server.md) | The online service: hosting, storage, limits, the usage page (3 KB) |
-| [decisions/accounts.md](decisions/accounts.md) | Accounts, online saving and several gardens (5 KB) |
+| [decisions/accounts.md](decisions/accounts.md) | Accounts, online saving, several gardens and shared gardens (6 KB) |
 | [decisions/harvests.md](decisions/harvests.md) | Logging harvests, clearing and undoing a clear (2 KB) |
 | [decisions/seeds.md](decisions/seeds.md) | Seed packets, names and renames, the packet form (6 KB) |
 | [decisions/scanning.md](decisions/scanning.md) | Packet scanning, the text parser, growing info and ready dates (4 KB) |
@@ -52,6 +52,8 @@ An approved feature's docs live on its feature branch in `in-progress/<feature>/
 | User accounts and online storage | [PRD](in-progress/accounts/prd.md), [tech spec](in-progress/accounts/tech-spec.md), [design](in-progress/accounts/design/) with [strings](in-progress/accounts/design/strings.md) |
 | Accounts server | [tech spec](in-progress/accounts-server/tech-spec.md) |
 | Several gardens | [tech spec](in-progress/several-gardens/tech-spec.md), [design](in-progress/several-gardens/design/) with [strings](in-progress/several-gardens/design/strings.md) |
+| Shared gardens | [PRD](in-progress/shared-gardens/prd.md), [tech spec](in-progress/shared-gardens/tech-spec.md), [design](in-progress/shared-gardens/design/) with [strings](in-progress/shared-gardens/design/strings.md) |
+| Shared gardens server and build plan | [tech spec](in-progress/shared-gardens-server/tech-spec.md) |
 
 ## Shipped
 

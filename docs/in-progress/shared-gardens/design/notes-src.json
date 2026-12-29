@@ -1,0 +1,47 @@
+{
+ "how": [
+  0,
+  "gray",
+  "Approved by Justin, December 29, 2026\n\nHow it works\n\nRobin starts a household in Settings, picks which gardens to share, and sends a link. Sam opens it, sees what’s shared, and joins.\n\nIn the prototype: open Household, start one, invite someone with Messages, and Sam joins 3 seconds later. Then open the map and tap the open ground in Salad bed. The first Save runs into something Sam just planted."
+ ],
+ "join": [
+  1,
+  "gray",
+  "Joining\n\n1. The web page and the signed-out screen don’t say who sent the link, because anyone could open it. Names show after signing in.\n2. His name is on the first screen, so nobody needs a step just for that.\n3. Each garden of his own gets one step, beside the household’s gardens. No garden, no step.\n4. He picks which seeds to add. Possible duplicates come first and unchecked, with the household’s packet named so he can compare. No seeds, no step. With no possible duplicates it’s one list.\n5. The last step’s button is always Join household.\n6. If two gardens have the same name, his needs a new one, unless he deletes it.\n7. Notifications for the shared garden stay off until he answers the question after joining.\n\nFor the spec: someone who is signed in with a working link can see the shared gardens before joining. Seed matching should be loose: ignore capitals, plurals and word order, treat “bean” and “green bean” as the same crop, and allow part of a variety name or a different year. Plantings linked to a packet he leaves out should link to the household’s match."
+ ],
+ "bad": [
+  2,
+  "gray",
+  "Links that don’t work\n\n1. Someone already in a household leaves it first, and the invitation then opens again by itself. This will be common when two people both start a household.\n2. A link is only used up when someone joins, so looking at it doesn’t waste it.\n3. The owner opening their own link goes to the Household page."
+ ],
+ "man": [
+  3,
+  "gray",
+  "Managing\n\n1. Everything is on one page: people, what’s shared, your notifications, and leaving.\n2. Only the owner sees Invite, the arrows beside people, and switches on shared gardens. Others see one line saying who can invite.\n3. An invitation waits in the list until it’s used, so a link sent to the wrong person can be canceled.\n4. The new owner doesn’t have to accept. They’re told once, the next time they open the app.\n5. When sharing stops, the owner keeps the garden and everyone else gets a copy as it is at that moment.\n6. Handing over and removing someone say in red what it takes to undo them.\n7. Emails are never shown to the household."
+ ],
+ "not": [
+  4,
+  "gray",
+  "Notifications\n\n1. Every switch is personal. The Household page calls them “Your notifications”.\n2. I kept the switch for each garden, which the PRD doesn’t have. Without it, someone who joins would have to turn off every planting one at a time.\n3. These switches still work offline, since they affect nobody else.\n4. Marking a reminder done takes its notification off everyone’s phone once that phone catches up.\n5. Nothing new sends a notification. “Sam joined” is a message inside the app."
+ ],
+ "who": [
+  5,
+  "gray",
+  "Who did what\n\n1. Names appear only when a planting is open: who planted it, who picked each harvest and who finished each reminder. The map, To do and lists stay as they are.\n2. Your own work says “You”. Leaving it blank would look the same as someone who deleted their account.\n3. The small people icon in the header marks a shared garden.\n4. History shows the same names when a planting is open.\n\nTo keep the prototype short, tapping a planting opens its details directly."
+ ],
+ "off": [
+  6,
+  "gray",
+  "Offline, or signed out\n\n1. The app says so at the top and turns the buttons off, so nobody fills in a form that can’t be saved.\n2. Gardens that aren’t shared still work.\n3. Saving is normally too quick to notice. “Saving…” shows only after half a second.\n4. If the connection drops, the form stays filled in with Try again.\n\nFor the spec: seeds are shared, so planting offline in a garden that isn’t shared can’t use a packet or add a new crop name."
+ ],
+ "cf": [
+  7,
+  "gray",
+  "When someone else got there first\n\n1. This should be rare, so the app shows one black banner and nothing else.\n2. If Sam took the ground, her new planting stays on the map in red until she moves it.\n3. If both added notes, both are kept.\n4. If both edited the same detail, such as the planted date, the form stays open with her entry and a banner. Saving again keeps hers.\n5. If Sam removed the bed, the banner says so.\n6. Two harvests of the same crop are both saved, with no message."
+ ],
+ "leave": [
+  8,
+  "gray",
+  "Leaving, and what it changes\n\n1. An owner picks the next owner before leaving or deleting their account.\n2. The red line says it takes a new invitation to come back.\n3. When only one person is left, the button says End household.\n4. A garden someone shared stays with the household if they leave, and they keep a copy.\n\nFor the spec: long names are cut short with “…” in buttons such as “Keep Sam”. If a household includes children under 13, check Google’s sign-in rules and the privacy policy before release."
+ ]
+}
