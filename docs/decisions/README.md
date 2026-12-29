@@ -3,6 +3,7 @@
 Each file is a log for one area, newest first. Every entry says what we decided, the alternatives and why, so we don't relitigate it. Read the file for the area you're changing, not all of them.
 
 - [data.md](data.md): Room schema, migrations, entities, repository rules and limits
+- [move.md](move.md): handing the garden to the renamed app
 - [planting-areas.md](planting-areas.md): planting areas and sowing: units, overlap, the v6 migration
 - [reminders.md](reminders.md): harvest dates, reminders and notifications
 - [suggestions.md](suggestions.md): crop timing suggestions, her zone and the limits on them

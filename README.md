@@ -128,7 +128,7 @@ $env:JAVA_HOME="C:\Program Files\Android\Android Studio\jbr"
 .\gradlew.bat spotlessApply spotlessCheck assembleDebug lint testDebugUnitTest
 ```
 
-On macOS or Linux, run the same tasks with `./gradlew`. The debug APK is saved in `app/build/outputs/apk/debug/`. It installs as a separate app called "Heirloom dev" (`com.gardeningapp.dev`), so you can have it on the same phone as the release version. Each app keeps its own data.
+On macOS or Linux, run the same tasks with `./gradlew`. The debug APK is saved in `app/build/outputs/apk/debug/`. It installs as a separate app called "Heirloom dev" (`com.garden_planner.dev`), so you can have it on the same phone as the release version. Each app keeps its own data.
 
 ## Docs
 

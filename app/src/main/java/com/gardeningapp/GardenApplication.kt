@@ -9,6 +9,7 @@ import com.gardeningapp.data.GardenDatabase
 import com.gardeningapp.data.build
 import com.gardeningapp.data.scan.MlKitPacketReader
 import com.gardeningapp.data.timing.HttpTimingClient
+import com.gardeningapp.move.GardenImport
 import com.gardeningapp.notifications.AndroidNotificationPermissions
 import com.gardeningapp.notifications.ReminderNotifications
 import com.gardeningapp.ui.scan.AndroidPhoneCamera
@@ -19,11 +20,14 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 
-private val Context.appPreferences by preferencesDataStore(name = "heirloom")
+private val Context.appPreferences by preferencesDataStore(name = GardenApplication.PREFERENCES_NAME)
 
 /** Holds the app's single database and [AppContainer]. Manual DI is enough for an app this size. */
 class GardenApplication : Application() {
     private val database: GardenDatabase by lazy { GardenDatabase.build(this) }
+
+    /** Copies the garden from the old app. Until it has, nothing may touch [container]. */
+    val gardenImport: GardenImport by lazy { GardenImport(this) }
 
     /** For work that outlives a screen, such as a notification button. */
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -43,5 +47,10 @@ class GardenApplication : Application() {
 
     val notifications: ReminderNotifications by lazy {
         ReminderNotifications(this, container.repository, container.reminders, container.notificationStore)
+    }
+
+    companion object {
+        /** The settings file, without its extension. */
+        const val PREFERENCES_NAME = "heirloom"
     }
 }

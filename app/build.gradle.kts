@@ -20,7 +20,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.gardeningapp"
+        applicationId = "com.garden_planner"
         minSdk = 26
         targetSdk = 36
         versionCode = major * 10_000 + minor * 100 + patch
