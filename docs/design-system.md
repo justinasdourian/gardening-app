@@ -88,7 +88,7 @@ The brand lives on the launcher, the splash, the first-launch welcome, the READM
 
 ## Components
 
-- **Buttons.** One filled Cherokee Purple button per sheet, for the main action. Secondary actions are outlined or text. Roma red means "this ends something": Clear square and Cancel plan are red text, and the only filled red buttons are the ones that clear a planting, in the Clear sheet and in Log harvest ("Save and clear").
+- **Buttons.** One filled Cherokee Purple button per sheet, for the main action. Secondary actions are outlined or text. Roma red means "this ends something": Clear square and Cancel plan are red text, and the only filled red buttons are the ones that clear a planting, in the Clear sheet and in Log harvest ("Save and clear"). In a row of similar buttons none gets extra weight (no fill, heavier outline or bolder text), because it reads as already selected: an open To do line has white tiles that differ only in the color of their icon and label, green (`#3D5A12`) for Done, Planted and Start harvest, Ink for Edit and Roma red for Delete and Cancel plan. The button that marks a group done is the same white with a green label.
 - **Tags.** Facts about a planting, in sentence case: Brandywine for planted dates, Green Zebra for Growing and Harvesting (with the harvest basket), Husk for counts, a dashed purple outline for plans.
 - **Fields.** Husk wells with the label above. While typing, a purple outline on white.
 - **Header.** Roma red with a white title on the Garden screen only. It's left off during the first-launch welcome, until the first bed is added. Other screens get a white header with an Ink title, so red always means home.

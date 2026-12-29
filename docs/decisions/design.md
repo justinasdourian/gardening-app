@@ -2,9 +2,9 @@
 
 Newest first. The designer records each approved design call here, with what was rejected and why, so later designs build on it instead of reopening it. This file holds the calls since planting areas; the seed inventory and packet scanning calls are in [design-seeds.md](design-seeds.md); calls for the garden map, screens and restyle live in [design-garden.md](design-garden.md). Brand identity and the look of the design system live in [identity.md](identity.md). Engineering decisions live in the other files in this folder, listed in the [index](README.md).
 
-## 2026-12-29: The main action in To do is not filled
+## 2026-12-29: No button in a row gets extra weight
 
-Justin: the filled Done beside Edit and Delete read as already selected. In an open line, Done, Planted and Start harvest, and a group line's "Mark 2 done", now have the strong outline and no fill, in the same place and size. Don't fill them again. Rejected: a full-width filled pill, which takes more room, and a filled pill beside bare Edit and Delete, which is still filled.
+Justin: a Done with a fill, and then one with a strong outline, read as already selected beside Edit and Delete. In a row of similar buttons none gets extra weight. In an open To do line the buttons are identical white tiles in the original size and layout, and only the icon and label are colored: green for Done, Planted and Start harvest, Ink for Edit, red for Delete and Cancel plan. This replaces the rule that Delete isn't red until the confirmation. A group line's "Mark 2 done" is the same white with a green label. Rejected: a fill, a heavier outline, bolder text, and a full-width filled pill.
 
 ## 2026-12-28: What gives way at large text
 
