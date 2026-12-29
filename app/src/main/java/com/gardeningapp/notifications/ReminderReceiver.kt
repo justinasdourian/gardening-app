@@ -12,6 +12,8 @@ import com.gardeningapp.GardenApplication
 class ReminderReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val app = context.applicationContext as GardenApplication
+        // Nothing to remind about until the garden arrives, and looking would open the database.
+        if (app.gardenImport.isNeeded) return
         when (intent.action) {
             ACTION_RING -> finishLater(app.scope) { app.notifications.run() }
 

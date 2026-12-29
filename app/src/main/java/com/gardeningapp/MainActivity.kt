@@ -17,7 +17,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import com.gardeningapp.move.GardenImport
 import com.gardeningapp.notifications.PlantingLink
 import com.gardeningapp.notifications.plantingLink
 import com.gardeningapp.ui.app.HeirloomApp
@@ -28,6 +30,7 @@ import com.gardeningapp.ui.components.CropDrawings
 import com.gardeningapp.ui.yard.WelcomeStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class MainActivity : ComponentActivity() {
     private var isYardLoaded = false
@@ -43,7 +46,16 @@ class MainActivity : ComponentActivity() {
         val isRecreation = savedInstanceState != null
         if (isRecreation) welcomeStart = WelcomeStart.ShowEnd
         super.onCreate(savedInstanceState)
-        if (leaveForNewApp()) return
+        // The app is light-only, so system bar icons stay dark even when the phone is in dark mode.
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT),
+        )
+        val gardenImport = (application as GardenApplication).gardenImport
+        if (gardenImport.isNeeded) {
+            bringGardenOver(gardenImport)
+            return
+        }
         // A recreated activity has already opened what it was started for.
         if (!isRecreation) link = intent.plantingLink()
         // Read behind the splash, so the first frame rarely has to.
@@ -78,11 +90,6 @@ class MainActivity : ComponentActivity() {
         }
         // The condition above is only re-read when a frame is drawn, so ask for one once the minimum has passed.
         window.decorView.postDelayed({ window.decorView.invalidate() }, SPLASH_MIN_MILLIS)
-        // The app is light-only, so system bar icons stay dark even when the phone is in dark mode.
-        enableEdgeToEdge(
-            statusBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT),
-            navigationBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT),
-        )
         val container = (application as GardenApplication).container
         setContent {
             HeirloomApp(
@@ -102,16 +109,29 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
-        // The garden may have moved while this screen sat in the background.
-        if (leaveForNewApp()) return
+        val app = application as GardenApplication
+        // Syncing would open the database, which must not exist before the garden arrives.
+        if (app.gardenImport.isNeeded) return
         // The permission or the clock may have changed while away.
-        lifecycleScope.launch { (application as GardenApplication).notifications.sync() }
+        lifecycleScope.launch { app.notifications.sync() }
     }
 
-    private fun leaveForNewApp(): Boolean {
-        val hasLeft = (application as GardenApplication).move.openNewApp()
-        if (hasLeft) finish()
-        return hasLeft
+    /**
+     * Copies the garden, then starts over to show it. The splash isn't held for this: holding it keeps the main thread
+     * busy, and Android then waits to close the old app's screen.
+     */
+    private fun bringGardenOver(gardenImport: GardenImport) {
+        window.setBackgroundDrawableResource(R.color.splash_background)
+        lifecycleScope.launch {
+            val hasArrived = withContext(Dispatchers.IO) { gardenImport.run() }
+            if (hasArrived) {
+                recreate()
+                return@launch
+            }
+            // Android only lets an app on screen open another. Otherwise the next open tries again.
+            if (lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) gardenImport.openOldApp()
+            finish()
+        }
     }
 
     private fun startWelcome() {

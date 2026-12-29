@@ -22,15 +22,13 @@ import org.jetbrains.compose.resources.getString
 
 /**
  * Keeps the phone in step with the reminders: the alarm, what is showing, and what the notification buttons do. One
- * runs at a time. While [isSteppedAside], the garden lives in the renamed app and nothing here rings or shows.
- * [now] reads the current time and zone each call, since both can change while the app runs.
+ * runs at a time. [now] reads the current time and zone each call, since both can change while the app runs.
  */
 class ReminderNotifications(
     private val context: Context,
     private val garden: GardenRepository,
     private val reminders: ReminderRepository,
     private val store: NotificationStore,
-    private val isSteppedAside: () -> Boolean = { false },
     private val now: () -> ZonedDateTime = { ZonedDateTime.now() },
 ) {
     private val alarms = ReminderAlarms(context)
@@ -46,23 +44,8 @@ class ReminderNotifications(
     /** Takes down notifications that no longer hold and sets the next alarm. */
     suspend fun sync() = mutex.withLock { syncLocked() }
 
-    /**
-     * Runs [move], which returns whether the garden left, between other work here, and then takes down the alarm
-     * and notifications. A Mark done or alarm already running finishes first.
-     */
-    suspend fun stepAside(move: () -> Boolean): Boolean = mutex.withLock {
-        move().also { hasMoved -> if (hasMoved) quiet() }
-    }
-
-    private suspend fun quiet() {
-        alarms.cancel()
-        notifier.cancelAll()
-        store.setArmedAt(null)
-    }
-
     /** The alarm rang: posts what is due. */
     suspend fun run() = mutex.withLock {
-        if (isSteppedAside()) return@withLock quiet()
         val time = now().toLocalDateTime().toKotlinLocalDateTime()
         val last = store.lastRun()
         val snapshot = actions.snapshots().first()
@@ -79,7 +62,6 @@ class ReminderNotifications(
      * Mark done, Mark planted or Start harvest, tapped on a notification that spoke of [posted]: records today.
      */
     suspend fun markDone(reminderId: Long, posted: LocalDate) = mutex.withLock {
-        if (isSteppedAside()) return@withLock quiet()
         when (val outcome = actions.markDone(reminderId, posted, today())) {
             DoneOutcome.Answered -> {
                 notifier.cancel(reminderId)
@@ -97,7 +79,6 @@ class ReminderNotifications(
 
     /** Undo on a result notification. The reminder's notification comes back, quietly. */
     suspend fun undo(reminderId: Long, undo: GardenUndo) = mutex.withLock {
-        if (isSteppedAside()) return@withLock quiet()
         val today = today()
         val item = actions.undo(reminderId, undo, today)
         notifier.cancelResult(reminderId)
@@ -111,7 +92,6 @@ class ReminderNotifications(
     private fun today(): LocalDate = now().toLocalDate().toKotlinLocalDate()
 
     private suspend fun syncLocked() {
-        if (isSteppedAside()) return quiet()
         val time = now()
         val local = time.toLocalDateTime().toKotlinLocalDateTime()
         val today = local.date
