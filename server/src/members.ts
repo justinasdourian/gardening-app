@@ -26,6 +26,13 @@ export async function removeMember(request: Request, env: Env, id: string): Prom
   const refusal = await transact(
     env.DB,
     async () => {
+      // A repeat of leaving. She's in no household now, or in another one.
+      const hasLeft = await env.DB.prepare(
+        "SELECT 1 FROM household_members WHERE id = ? AND account_id = ? AND left_day IS NOT NULL",
+      )
+        .bind(id, writer.accountId)
+        .first();
+      if (hasLeft) return done();
       const member = await findMember(env.DB, writer.accountId);
       if (!member) return noHousehold();
       const target = await env.DB.prepare(
@@ -77,17 +84,20 @@ function leaveStatements(
   id: string,
   { member, account, collections, next }: Departure,
 ): D1PreparedStatement[] {
+  const now = new Date().toISOString();
   return [
     stillMember(db, writer, writer.member.id !== id),
     guard(
       db,
       `EXISTS (SELECT 1 FROM household_members WHERE id = ?1 AND left_day IS NULL AND (role = 'owner') = ?2)
-       AND (SELECT COUNT(*) FROM collections WHERE household_id = ?3) = ?4
+       AND (SELECT COUNT(*) FROM collections WHERE household_id = ?3) = json_array_length(?4)
+       AND NOT EXISTS (SELECT 1 FROM collections
+         WHERE household_id = ?3 AND id NOT IN (SELECT value FROM json_each(?4)))
        AND (?5 IS NULL OR EXISTS (SELECT 1 FROM household_members WHERE id = ?5 AND left_day IS NULL))`,
       id,
       next ? 1 : 0,
       member.householdId,
-      collections.length,
+      JSON.stringify(collections),
       next,
     ),
     ...freezeCopies(db, collections, [account]),
@@ -97,7 +107,16 @@ function leaveStatements(
            AND collection_id IN (SELECT id FROM collections WHERE household_id = ?)`,
       )
       .bind(account, member.householdId),
-    db.prepare("UPDATE household_members SET left_day = ?, role = 'editor' WHERE id = ?").bind(today(), id),
+    db.prepare("UPDATE household_members SET left_day = ?, left_at = ?, role = 'editor' WHERE id = ?").bind(
+      today(),
+      now,
+      id,
+    ),
+    // Coming back takes a new invitation, so links they made stop working.
+    db.prepare(
+      `UPDATE household_invitations SET canceled_at = ?
+       WHERE created_by = ? AND used_at IS NULL AND canceled_at IS NULL`,
+    ).bind(now, id),
     ...(next ? ownershipStatements(db, member.householdId, next) : []),
   ];
 }

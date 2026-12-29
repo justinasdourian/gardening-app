@@ -5,10 +5,12 @@ import {
   collectionsOf,
   couple,
   household,
+  interrupted,
   invite,
   join,
   json,
   OWNER,
+  ownerWithSharedGarden,
   PARTNER,
   PARTNER_SEEDS,
   person,
@@ -77,6 +79,29 @@ describe("deleting an account in a household", () => {
     await deleteAccount(OWNER, { nextOwner: kim.memberId });
 
     expect((await household(person(3))).members.find((m) => m.id === kim.memberId)?.role).toBe("owner");
+  });
+
+  it("leaves an owner when someone joins as the only one deletes their account", async () => {
+    await ownerWithSharedGarden();
+    await activate(PARTNER);
+    const { code } = await invite();
+    const env = interrupted(() => join(code));
+
+    const response = await call("DELETE", "/v1/account", { ...OWNER, env });
+
+    expect(response.status).toBe(204);
+    expect((await household(PARTNER)).members.filter((m) => !m.hasLeft).map((m) => m.role)).toEqual(["owner"]);
+    expect((await call("POST", "/v1/household/invitations", PARTNER)).status).toBe(200);
+  });
+
+  it("leaves an owner when someone deletes their account as they're made owner", async () => {
+    const { partnerId } = await couple();
+    const env = interrupted(() => call("POST", "/v1/household/owner", { ...OWNER, body: { memberId: partnerId } }));
+
+    const response = await call("DELETE", "/v1/account", { ...PARTNER, env });
+
+    expect(response.status).toBe(204);
+    expect((await household()).members.filter((m) => !m.hasLeft).map((m) => m.role)).toEqual(["owner"]);
   });
 
   it("refuses a body it can't read", async () => {

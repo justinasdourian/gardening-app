@@ -1,4 +1,5 @@
-import { activate, call, GARDEN, HER, record, SEEDS, SOMEONE, start, type Call } from "./account-helpers.ts";
+import type { Env } from "../src/env.ts";
+import { accountEnv, activate, call, GARDEN, HER, record, SEEDS, SOMEONE, start, type Call } from "./account-helpers.ts";
 import { OTHER_PHONE, PHONE, testEnv } from "./helpers.ts";
 
 /** A person with their own phone. */
@@ -114,6 +115,28 @@ export async function couple() {
   await activate(PARTNER);
   const view = await json<Household>(join((await invite()).code));
   return { ownerId: (await household()).memberId, partnerId: view.memberId };
+}
+
+/** An env whose first write runs [meanwhile] first, as if another request landed between the checks and the write. */
+export function interrupted(meanwhile: () => Promise<unknown>): Env {
+  const env = accountEnv();
+  let isPending = true;
+  const DB = new Proxy(env.DB, {
+    get(db, key) {
+      if (key === "batch") {
+        return async (statements: D1PreparedStatement[]) => {
+          if (isPending) {
+            isPending = false;
+            await meanwhile();
+          }
+          return db.batch(statements);
+        };
+      }
+      const value = Reflect.get(db, key);
+      return typeof value === "function" ? value.bind(db) : value;
+    },
+  });
+  return { ...env, DB };
 }
 
 export async function contentsOf(collection: string, id: string): Promise<string | null> {

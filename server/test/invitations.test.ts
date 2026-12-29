@@ -282,3 +282,58 @@ describe("the preview", () => {
     expect(response.status).toBe(401);
   });
 });
+
+describe("someone who is no longer in the household", () => {
+  const remove = (memberId: string, by = OWNER) => call("DELETE", `/v1/household/members/${memberId}`, by);
+  const handOver = (memberId: string, by = OWNER) =>
+    call("POST", "/v1/household/owner", { ...by, body: { memberId } });
+
+  it("can't come back with a link they made as owner", async () => {
+    const { ownerId, partnerId } = await couple();
+    const { code } = await invite();
+    await handOver(partnerId);
+    await remove(ownerId, PARTNER);
+    await activate(person(3));
+
+    await expectGone(code, OWNER, "Tess");
+    await expectGone(code, person(3), "Kim");
+  });
+
+  it("can't come back with an older link someone else made", async () => {
+    const { ownerId, partnerId } = await couple();
+    const { code } = await invite();
+    await handOver(partnerId);
+    await handOver(ownerId, PARTNER);
+    await remove(partnerId);
+
+    await expectGone(code);
+  });
+
+  it("can't use a link they made before leaving on their own", async () => {
+    const { ownerId, partnerId } = await couple();
+    const { code } = await invite();
+    await handOver(partnerId);
+    await remove(ownerId);
+
+    await expectGone(code, OWNER, "Tess");
+  });
+
+  it("can't use a link they made before deleting their account", async () => {
+    await couple();
+    const { code } = await invite();
+
+    await call("DELETE", "/v1/account", OWNER);
+    await activate(person(3));
+
+    await expectGone(code, person(3), "Kim");
+  });
+
+  it("leaves other people's links working", async () => {
+    const { partnerId } = await couple();
+    const { code } = await invite();
+    await remove(partnerId);
+    await activate(person(3));
+
+    expect((await join(code, person(3), "Kim")).status).toBe(200);
+  });
+});

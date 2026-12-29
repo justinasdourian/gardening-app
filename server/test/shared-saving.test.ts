@@ -5,6 +5,7 @@ import {
   contentsOf,
   couple,
   household,
+  json,
   OWNER,
   PARTNER,
   PLOT,
@@ -84,17 +85,44 @@ describe("saving to a shared garden", () => {
     expect(await count("records", "kind = 'planting'")).toBe(1);
   });
 
-  it("answers a repeat of a save that went through, and returns where each collection is now", async () => {
+  it("returns where each collection is now after changing something shared", async () => {
+    await couple();
+
+    const response = await saveAs(PARTNER, { [GARDEN]: [planting("p-1")] });
+
+    expect(await response.json()).toMatchObject({ collections: [{ id: GARDEN, lastChange: 3 }, { id: SEEDS }] });
+  });
+
+  it("doesn't tell a phone repeating a save that it has seen what someone else saved since", async () => {
     await couple();
     const seen = await seenNow();
     const save = () => saveAs(PARTNER, { [GARDEN]: { records: [planting("p-1")], seen } });
-    const first = await (await save()).json();
+    const first = await json<{ saved: object[] }>(save());
+    await saveAs(OWNER, { [GARDEN]: [planting("p-owner")] });
 
     const again = await save();
 
     expect(again.status).toBe(200);
-    expect(await again.json()).toEqual(first);
-    expect(first).toMatchObject({ collections: [{ id: GARDEN, lastChange: 3 }, { id: SEEDS }] });
+    const repeat = await json<{ saved: object[]; collections: { id: string; lastChange: number }[] }>(again);
+    expect(repeat.saved).toEqual(first.saved);
+    expect(repeat.collections).toContainEqual({ id: GARDEN, lastChange: seen[GARDEN] });
+    const answered = Object.fromEntries(repeat.collections.map((c) => [c.id, c.lastChange]));
+    const next = await saveAs(PARTNER, { [GARDEN]: { records: [planting("p-2")], seen: answered } });
+    expect(await next.json()).toMatchObject({ error: "behind" });
+  });
+
+  it("doesn't move what a phone has seen when it saves only its own garden", async () => {
+    await couple();
+    await upload(PARTNER, PLOT, "garden");
+    const seen = await seenNow();
+    await saveAs(OWNER, { [GARDEN]: [record("bed-2", {})] });
+
+    const response = await saveAs(PARTNER, { [GARDEN]: { seen }, [PLOT]: [record("bed-9", {})] });
+
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({
+      collections: expect.arrayContaining([{ id: GARDEN, lastChange: seen[GARDEN] }]),
+    });
   });
 
   it("notes who made each change", async () => {

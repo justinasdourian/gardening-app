@@ -49,14 +49,14 @@ Each request needs `Authorization: Bearer <Firebase ID token>`. The app also sen
   "records": [ { "id": "1f0c…", "kind": "bed", "base": 0, "contents": { "name": "A" } } ] } ] }
 ```
 
-`base` is the record's `change` as the phone last saw it, or 0 for a new one. `contents` is null for a deleted record. A collection stays hidden until a save says `isComplete`. A save is all or nothing, holds at most 500 records (2,000 if any is in a shared collection) and 1 MB, and each record at most 32 KB. `saved` comes with `collections` (`id`, `lastChange`) for the shared ones listed. Since the phone was up to date, it has now seen those.
+`base` is the record's `change` as the phone last saw it, or 0 for a new one. `contents` is null for a deleted record. A collection stays hidden until a save says `isComplete`. A save is all or nothing, holds at most 500 records (2,000 if any is in a shared collection) and 1 MB, and each record at most 32 KB. `saved` comes with `collections` (`id`, `lastChange`) for the shared ones listed: what the phone has now seen. That's the collection's latest if this save changed something shared, and otherwise the `seen` it sent, so a repeated save never counts someone else's change as seen. One listed without `seen` is left out. Keep `lastChange`, not the `change` numbers in `saved`, and download everything after it. A save raises `formatVersion` only on collections it changes or completes.
 
 | Status | `error` | Means |
 | --- | --- | --- |
 | 400 | `bad_request` | The request isn't shaped like the ones above |
 | 401 | `sign_in_required` | No token, or a bad or expired one |
 | 403 | `sign_in_again` | Deleting needs a sign-in from the last 5 minutes |
-| 403 | `owner_only` | Only the household's owner may do that, including removing a shared garden |
+| 403 | `owner_only` | Only the household's owner may do that, including removing a shared garden or changing its `garden` record's `kind` |
 | 409 | `behind` | Something shared changed. `collections` lists each one the phone hasn't seen all of (`id`, `lastChange`). Catch up and try again |
 | 404 | `no_account`, `not_found` | No account yet, or no such collection of hers |
 | 409 | `not_active` | Another phone is active. `activePhone` is its model |
@@ -87,7 +87,7 @@ Each request needs `Authorization: Bearer <Firebase ID token>`. The app also sen
 | `POST /v1/invitations/preview` (no phone or account needed) | `{"code":"…"}` | `owner`, `people`, `gardens`, `seeds` |
 | `POST /v1/invitations/join` | `{"code":"…","name":"Sam"}` | The household |
 
-The household is `id`, `memberId` (hers), `members` (`id`, `name`, `role`, `joinedAt`, `hasLeft`), `collections` (`id`, `kind`, `formatVersion`, `lastChange`, `sharedBy`) and, for the owner, `invitations` (`id`, `code`, `createdAt`, `expiresAt`). `name` is null once that person deletes their account. Names are up to 30 characters, and unique in the household whatever the capitals. Repeating a request after a dropped connection is safe, except that a new invitation makes another one.
+The household is `id`, `memberId` (hers), `members` (`id`, `name`, `role`, `joinedAt`, `hasLeft`), `collections` (`id`, `kind`, `formatVersion`, `lastChange`, `sharedBy`) and, for the owner, `invitations` (`id`, `code`, `createdAt`, `expiresAt`). `name` is null once that person deletes their account. Names are up to 30 characters, and unique in the household whatever the capitals. Repeating a request after a dropped connection is safe, except that a new invitation makes another one. Repeating `DELETE` on a member who has left answers 204. A 503 means something changed as the request arrived, so try again.
 
 | Status | `error` | Means |
 | --- | --- | --- |
@@ -98,7 +98,9 @@ The household is `id`, `memberId` (hers), `members` (`id`, `name`, `role`, `join
 | 409 | `not_alone` | Others are still in it |
 | 409 | `last_member` | Nobody would be left. End the household instead |
 | 409 | `too_many_invitations` | 10 are unused |
-| 410 | `invitation_gone` | The link is damaged, expired, used or canceled, or the household ended |
+| 410 | `invitation_gone` | The link is damaged, expired, used or canceled, the household ended, or it was made before this person left or was removed |
+
+A link is canceled when whoever made it leaves, is removed or deletes their account.
 
 ### What a phone has to do
 

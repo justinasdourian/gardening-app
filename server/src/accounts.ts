@@ -165,6 +165,10 @@ async function eraseAccount(db: D1Database, accountId: string, nextOwner?: strin
     `DELETE FROM record_history WHERE collection_id IN ${hersAlone}`,
     `DELETE FROM collections WHERE id IN ${hersAlone}`,
     "DELETE FROM memberships WHERE account_id = ?1",
+    // A link she made mustn't bring her back under a new account.
+    `UPDATE household_invitations SET canceled_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+     WHERE used_at IS NULL AND canceled_at IS NULL
+       AND created_by IN (SELECT id FROM household_members WHERE account_id = ?1)`,
     `DELETE FROM household_invitations WHERE household_id IN ${empty}`,
     // These two read her member rows, so they run before her name comes off them.
     `UPDATE households SET ended_day = COALESCE(ended_day, date('now')) WHERE id IN ${empty}`,
@@ -199,9 +203,20 @@ async function eraseAccount(db: D1Database, accountId: string, nextOwner?: strin
   ];
   await db.batch([
     ...(await handOver(db, accountId, nextOwner)),
+    // The hand-over was read before this transaction. If someone has joined since, or she has been made owner,
+    // the delete fails and runs again.
+    guard(db, `NOT EXISTS (${LEFT_WITHOUT_OWNER})`, accountId),
     ...statements.map((sql) => db.prepare(sql).bind(accountId)),
   ]);
 }
+
+/** Other members of her household, when none of them is its owner. */
+const LEFT_WITHOUT_OWNER = `SELECT 1 FROM household_members AS other
+  WHERE other.left_day IS NULL AND other.account_id <> ?1
+    AND other.household_id IN (SELECT household_id FROM household_members WHERE account_id = ?1 AND left_day IS NULL)
+    AND NOT EXISTS (SELECT 1 FROM household_members AS owner
+      WHERE owner.household_id = other.household_id AND owner.left_day IS NULL AND owner.role = 'owner'
+        AND owner.account_id <> ?1)`;
 
 /** The next owner of a household she owns: the one she named, or whoever has been in it longest. */
 async function handOver(db: D1Database, accountId: string, nextOwner?: string): Promise<D1PreparedStatement[]> {
