@@ -1,0 +1,41 @@
+// heirloom-api on Cloudflare. A plain deploy publishes the test copy that debug builds use.
+// Only `--env production` publishes the live one. Neither has a workers.dev address.
+// scripts/deploy.mjs finds or creates each database and fills in its ID.
+{
+  "name": "heirloom-api-dev",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-08-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  // Keeps anything added by hand in the dashboard. Secrets are always kept.
+  "keep_vars": true,
+  // No request logs: the server doesn't record what was asked.
+  "observability": { "enabled": false },
+  // The daily tidy-up in src/cleanup.ts.
+  "triggers": { "crons": ["17 8 * * *"] },
+  "routes": [{ "pattern": "api-dev.heirloomgarden.app", "custom_domain": true }],
+  "vars": { "PERSON_DAILY_LIMIT_USD": "0.01", "ALL_DAILY_LIMIT_USD": "0.50", "USAGE_HOST": "" },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "heirloom-api-dev", "database_id": "TEST_DATABASE_ID", "migrations_dir": "migrations" }
+  ],
+  // Requests per minute from one connection.
+  "ratelimits": [{ "name": "CONNECTION_LIMIT", "namespace_id": "1002", "simple": { "limit": 20, "period": 60 } }],
+  "env": {
+    "production": {
+      "name": "heirloom-api",
+      "routes": [
+        { "pattern": "api.heirloomgarden.app", "custom_domain": true },
+        { "pattern": "usage.heirloomgarden.app", "custom_domain": true }
+      ],
+      "vars": {
+        "PERSON_DAILY_LIMIT_USD": "0.01",
+        "ALL_DAILY_LIMIT_USD": "0.50",
+        "USAGE_HOST": "usage.heirloomgarden.app"
+      },
+      "d1_databases": [
+        { "binding": "DB", "database_name": "heirloom-api", "database_id": "LIVE_DATABASE_ID", "migrations_dir": "migrations" }
+      ],
+      "ratelimits": [{ "name": "CONNECTION_LIMIT", "namespace_id": "1001", "simple": { "limit": 20, "period": 60 } }]
+    }
+  }
+}
