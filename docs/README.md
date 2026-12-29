@@ -78,6 +78,7 @@ Design sources (`*.dc.html`) run 5 to 50 KB each. Open one only to port a drawin
 | `CLAUDE.md` | Rules for every session, and where things go |
 | `.claude/agents/` | Roles: designer, copywriter, architect, builder, organizer |
 | `.claude/skills/` | Repeatable jobs: design-proposal, tech-spec, ship-pr, verify-on-phone |
+| `server/` | The online service `heirloom-api`: see its [README](../server/README.md) |
 | `site/` | The website: words in `copy.md`, layout in `src/`, styles and pictures in `static/`, hosting in `wrangler.jsonc` |
 | `scripts/build-site.py` | Builds the website, and serves it locally with `--serve` |
 | `scripts/check-site.py` | Checks a published copy of the website: links, headers, download button |
