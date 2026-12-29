@@ -158,7 +158,8 @@ final class TourUITests: TourCase {
         select("Kale")
         tap("Clear")
         shot("clear-sheet")
-        // The sheet's Clear is under the fold at the largest text.
+        // The sheet's Clear is under the fold at the largest text, more than one swipe down on a small phone.
+        scroll(to: "Cancel")
         swipeUp()
         tapLast("Clear")
         // An audit would outlast the message that holds Undo.
