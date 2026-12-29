@@ -2,6 +2,14 @@
 
 The app's online service, `heirloom-api`, shared by crop timing suggestions and accounts. Newest first. Other areas: [decisions index](README.md).
 
+## 2026-12-29: Accounts build
+
+- **The phone picks each collection's ID,** a new UUID, so starting one twice after a dropped connection is harmless. Rejected: the server picking it, which would leave a second empty collection behind.
+- **A repeated save is recognized by its contents.** A record that already holds what was sent is left alone, whatever version it was based on. Rejected: a stored ID for each request, which is one more table to tidy.
+- **Each change to a record takes its collection's next number,** so reading in pages is "everything after number N".
+- **The database writes each page's JSON and unpacks each save's,** which keeps the Worker inside its 10 ms.
+- **A first upload is finished by `isComplete` on a save,** and one left unfinished for 7 days is deleted.
+
 ## 2026-12-29: Server build
 
 - **The test copy is at `api-dev.heirloomgarden.app`,** so neither copy has a `workers.dev` address.
@@ -11,7 +19,7 @@ The app's online service, `heirloom-api`, shared by crop timing suggestions and 
 
 ## 2026-12-28: Storing gardens
 
-Approved in the [accounts server spec](../in-progress/accounts-server/tech-spec.md). Not built yet. Why Firebase handles sign-in is in [accounts.md](accounts.md).
+Approved in the [accounts server spec](../in-progress/accounts-server/tech-spec.md). The server is built. Why Firebase handles sign-in is in [accounts.md](accounts.md).
 
 - **Records are stored as JSON.** The app can add a field without a server change, and phones on different versions share one server. Rejected: tables that match the app's, because every app update would need a server update at the same moment.
 - **A garden, her seeds and her settings are separate collections,** each with its own list of who can open it. Sharing one garden later gives access to nothing else.

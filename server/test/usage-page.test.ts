@@ -39,9 +39,9 @@ async function open(path: string, token?: string, host = "usage.heirloomgarden.a
 
 async function addUsage() {
   const { DB } = env();
-  await recordUsage(DB, PHONE, "2026-05-30", { suggestions: 1, tokens: { input: 1000, output: 1000 } });
-  await recordUsage(DB, PHONE, "2026-06-02", { suggestions: 2, tokens: { input: 0, output: 200 } });
-  await recordUsage(DB, OTHER_PHONE, "2026-06-03", { suggestions: 5, tokens: { input: 0, output: 1000 } });
+  await recordUsage(DB, { id: PHONE, kind: "phone" }, "2026-05-30", { suggestions: 1, tokens: { input: 1000, output: 1000 } });
+  await recordUsage(DB, { id: PHONE, kind: "phone" }, "2026-06-02", { suggestions: 2, tokens: { input: 0, output: 200 } });
+  await recordUsage(DB, { id: OTHER_PHONE, kind: "phone" }, "2026-06-03", { suggestions: 5, tokens: { input: 0, output: 1000 } });
 }
 
 describe("access", () => {
@@ -79,8 +79,8 @@ describe("the page", () => {
     const csv = await (await open("/usage.csv?month=2026-06", await pass())).text();
 
     expect(csv.trim().split("\r\n").slice(1)).toEqual([
-      `No account,${OTHER_PHONE},5,0.0005,0.0005,2026-06-03`,
-      `No account,${PHONE},2,0.0001,0.0007,2026-06-02`,
+      `No account,${OTHER_PHONE},5,0.0005,0.0005,0,2026-06-03`,
+      `No account,${PHONE},2,0.0001,0.0007,0,2026-06-02`,
     ]);
   });
 
@@ -129,5 +129,40 @@ describe("the daily job", () => {
     await cleanUp(DB, "2027-06-01");
 
     expect((await DB.prepare("SELECT crop FROM answers").all()).results).toEqual([{ crop: "leek" }]);
+  });
+});
+
+describe("accounts on the page", () => {
+  const HOSTILE = '=<b>"x",y';
+
+  async function addAccount() {
+    const { DB } = env();
+    await DB.batch([
+      DB.prepare("INSERT INTO accounts VALUES ('account-1', ?, '2026-06-01')").bind(HOSTILE),
+      DB.prepare("INSERT INTO collections VALUES ('g', 'garden', 1, 2, 1, '2026-06-01', NULL)"),
+      DB.prepare("INSERT INTO memberships VALUES ('account-1', 'g', 'owner')"),
+      DB.prepare("INSERT INTO records VALUES ('g', 'a', 'bed', '{}', 1), ('g', 'b', 'bed', NULL, 2)"),
+    ]);
+    await seeDevice(DB, PHONE, "2026-06-09");
+    await DB.prepare("UPDATE devices SET account_id = 'account-1'").run();
+  }
+
+  it("lists an account by its Firebase ID with its saved records, even without suggestions", async () => {
+    await addAccount();
+
+    const csv = await (await open("/usage.csv?month=2026-07", await pass())).text();
+    const before = await (await open("/usage.csv?month=2026-05", await pass())).text();
+
+    expect(csv.trim().split("\r\n")[1]).toBe(`Account,"'=<b>""x"",y",0,0.0000,0.0000,1,2026-06-09`);
+    expect(before.trim().split("\r\n")).toHaveLength(1);
+  });
+
+  it("escapes an ID that isn't ours", async () => {
+    await addAccount();
+
+    const page = await (await open("/?month=2026-06", await pass())).text();
+
+    expect(page).toContain("=&#60;b&#62;&#34;x&#34;,y");
+    expect(page).not.toContain("<b>");
   });
 });

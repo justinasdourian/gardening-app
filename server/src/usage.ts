@@ -16,14 +16,20 @@ export interface UsageChange {
   tokens?: Tokens;
 }
 
-export async function recordUsage(db: D1Database, phoneId: string, day: string, change: UsageChange): Promise<void> {
+/** Who usage belongs to: an account when the request is signed in, and otherwise the phone. */
+export interface Person {
+  id: string;
+  kind: "phone" | "account";
+}
+
+export async function recordUsage(db: D1Database, person: Person, day: string, change: UsageChange): Promise<void> {
   const tokens = change.tokens ?? { input: 0, output: 0 };
   await db
     .prepare(
       `INSERT INTO usage
          (person_id, day, person_kind, suggestions, new_answers, limit_stops,
           input_tokens, output_tokens, cost_nano_usd)
-       VALUES (?, ?, 'phone', ?, ?, ?, ?, ?, ?)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
        ON CONFLICT (person_id, day) DO UPDATE SET
          suggestions = suggestions + excluded.suggestions,
          new_answers = new_answers + excluded.new_answers,
@@ -33,8 +39,9 @@ export async function recordUsage(db: D1Database, phoneId: string, day: string, 
          cost_nano_usd = cost_nano_usd + excluded.cost_nano_usd`,
     )
     .bind(
-      phoneId,
+      person.id,
       day,
+      person.kind,
       change.suggestions ?? 0,
       change.newAnswers ?? 0,
       change.limitStops ?? 0,
