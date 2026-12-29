@@ -7,6 +7,8 @@ import androidx.datastore.preferences.preferencesDataStore
 import com.gardeningapp.data.GardenDatabase
 import com.gardeningapp.data.build
 import com.gardeningapp.data.scan.MlKitPacketReader
+import com.gardeningapp.move.GardenMove
+import com.gardeningapp.move.OpenScreens
 import com.gardeningapp.notifications.AndroidNotificationPermissions
 import com.gardeningapp.notifications.ReminderNotifications
 import com.gardeningapp.ui.scan.AndroidPhoneCamera
@@ -16,11 +18,16 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 
-private val Context.appPreferences by preferencesDataStore(name = "heirloom")
+private val Context.appPreferences by preferencesDataStore(name = GardenApplication.PREFERENCES_NAME)
 
 /** Holds the app's single database and [AppContainer]. Manual DI is enough for an app this size. */
 class GardenApplication : Application() {
-    private val database: GardenDatabase by lazy { GardenDatabase.build(this) }
+    val database: GardenDatabase by lazy { GardenDatabase.build(this) }
+
+    /** Whether the garden has moved to the renamed app. */
+    val move: GardenMove by lazy { GardenMove(this) }
+
+    val screens = OpenScreens()
 
     /** For work that outlives a screen, such as a notification button. */
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -33,6 +40,22 @@ class GardenApplication : Application() {
     }
 
     val notifications: ReminderNotifications by lazy {
-        ReminderNotifications(this, container.repository, container.reminders, container.notificationStore)
+        ReminderNotifications(
+            this,
+            container.repository,
+            container.reminders,
+            container.notificationStore,
+            isSteppedAside = { move.isSteppedAside },
+        )
+    }
+
+    override fun onCreate() {
+        super.onCreate()
+        registerActivityLifecycleCallbacks(screens)
+    }
+
+    companion object {
+        /** The settings file, without its extension. */
+        const val PREFERENCES_NAME = "heirloom"
     }
 }

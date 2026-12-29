@@ -10,6 +10,7 @@ import com.gardeningapp.data.GardenRepository
 import com.gardeningapp.data.limitNotes
 import com.gardeningapp.shared.resources.Res
 import com.gardeningapp.shared.resources.error_notes_save_failed
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -18,6 +19,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 
 /** Edits the notes of one planting. Leaving the editor by any route saves them. */
 class NotesEditorViewModel(private val repository: GardenRepository, private val plantingId: Long) : ViewModel() {
@@ -64,7 +66,8 @@ class NotesEditorViewModel(private val repository: GardenRepository, private val
 
     /** Saves the draft and stays open, for when the editor is left without being closed. */
     fun saveDraft() {
-        viewModelScope.launch { persistDraft() }
+        // The screen may be closing for good, which would otherwise cancel the write.
+        viewModelScope.launch { withContext(NonCancellable) { persistDraft() } }
     }
 
     // One write at a time, each of the latest draft, so an older save can't land on top of a newer one.

@@ -43,6 +43,7 @@ class MainActivity : ComponentActivity() {
         val isRecreation = savedInstanceState != null
         if (isRecreation) welcomeStart = WelcomeStart.ShowEnd
         super.onCreate(savedInstanceState)
+        if (leaveForNewApp()) return
         // A recreated activity has already opened what it was started for.
         if (!isRecreation) link = intent.plantingLink()
         // Read behind the splash, so the first frame rarely has to.
@@ -101,8 +102,16 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        // The garden may have moved while this screen sat in the background.
+        if (leaveForNewApp()) return
         // The permission or the clock may have changed while away.
         lifecycleScope.launch { (application as GardenApplication).notifications.sync() }
+    }
+
+    private fun leaveForNewApp(): Boolean {
+        val hasLeft = (application as GardenApplication).move.openNewApp()
+        if (hasLeft) finish()
+        return hasLeft
     }
 
     private fun startWelcome() {

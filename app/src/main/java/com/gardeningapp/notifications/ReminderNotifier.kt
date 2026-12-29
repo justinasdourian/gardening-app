@@ -75,6 +75,10 @@ class ReminderNotifier(private val context: Context) {
         manager.cancel(RESULT_TAG, reminderId.toInt())
     }
 
+    fun cancelAll() {
+        manager.cancelAll()
+    }
+
     /** Takes down the reminder notifications [isCurrent] no longer stands behind, and summaries left empty. */
     fun removeStale(isCurrent: (PostedReminder) -> Boolean) {
         for (posted in manager.activeNotifications) {
