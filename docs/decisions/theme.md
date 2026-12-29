@@ -20,7 +20,7 @@ From the [crop drawings tech spec](../shipped/crop-drawings/tech-spec.md), which
 
 From the [Heirloom tech spec](../shipped/heirloom/tech-spec.md). The rebrand changes no data.
 
-- **The package id `com.gardeningapp` stays.** Changing it makes Heirloom a different app to Android, so 1.0.0 couldn't upgrade to it.
+- **The package id `com.gardeningapp` stays** (until [the rename](move.md)). Changing it makes Heirloom a different app to Android, so 1.0.0 couldn't upgrade to it.
 - **The release key alias `garden-patch`, its keystore and its secrets stay.** The alias is internal. Renaming it means re-exporting the key into Actions secrets for no user benefit.
 - **Classes named for the garden keep their names** (`GardenApplication`, `GardenTheme`, `GardenApp`, `GardenRepository`): they name the subject, which hasn't changed. The theme style `Theme.GardenPatch` was the old brand name, so it is now `Theme.Heirloom`.
 - **The launcher icon's calyx has its 0.62 squash baked into its points,** and the monochrome layer is one path with the calyx notched out of the outline, because VectorDrawable has no scale-on-a-path or masks. The brand SVGs stay the masters in `docs/brand/heirloom/`.
@@ -35,7 +35,7 @@ From the [restyle tech spec](../shipped/restyle/tech-spec.md). The restyle chang
 - **Gabarito ships as five static TTFs** in `shared/src/commonMain/composeResources/font`. Downloadable Google Fonts were rejected because they need Play services, load late and break previews. One variable font would be smaller, but weight handling is less predictable in previews and Robolectric.
 - **Crop icons are path layers drawn by our own `drawCrop`.** Vector drawables can't dash a stroke for planned crops, can't drop detail layers at small sizes and don't draw on the yard canvas.
 - **A crop finds its drawing by exact name, plural, last word, then a short alias list.** Exact match only would give "Cherry tomato" and "Peas" letter seals.
-- **The app keeps `com.gardeningapp`** under the new name. A new `applicationId` installs as a second app and leaves the garden behind.
+- **The app keeps `com.gardeningapp`** under the new name (until [the rename](move.md)). A new `applicationId` installs as a second app and leaves the garden behind.
 - **`surfaceContainerLow` is Paper, the other containers are Husk.** It is Material's role for sheets, which the design keeps white. Husk everywhere would need a color override on every sheet.
 - **Light status-bar icons arrive with the Roma header** (build PR 4), not with the theme: before the header is red, white icons would vanish on the white page.
 - **Off-screen beds are measured but not placed**, so they aren't drawn. With 20 full beds on the Pixel 9 Pro XL, panning and button zoom stayed smooth, so the planned fallback, an `ImageBitmap` cache per crop, wasn't needed. A bed left unplaced also leaves the semantics tree, so tests can't find an off-screen bed by its description; taps are unaffected.
