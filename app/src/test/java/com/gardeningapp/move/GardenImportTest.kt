@@ -15,6 +15,7 @@ import androidx.test.core.app.ApplicationProvider
 import com.gardeningapp.GardenApplication
 import com.gardeningapp.MainActivity
 import com.gardeningapp.data.GardenDatabase
+import com.gardeningapp.data.build
 import com.gardeningapp.data.fillEveryColumn
 import com.gardeningapp.notifications.NotificationStore
 import com.gardeningapp.notifications.ReminderActionReceiver
@@ -70,7 +71,24 @@ class GardenImportTest {
         app.gardenImport.run()
 
         val garden = Room.databaseBuilder(app, GardenDatabase::class.java, GardenDatabase.NAME).build()
-        assertEquals(8, garden.openHelper.writableDatabase.version)
+        assertEquals(9, garden.openHelper.writableDatabase.version)
+        garden.close()
+    }
+
+    @Test
+    fun `a version 8 garden, as the old app has it, arrives and opens`() {
+        val old = oldApp(filled = true)
+        SQLiteDatabase.openDatabase(old.garden.path, null, SQLiteDatabase.OPEN_READWRITE).use {
+            it.execSQL("DROP TABLE timing_suggestions")
+            it.execSQL("ALTER TABLE plantings DROP COLUMN suggestedZone")
+            it.version = 8
+        }
+
+        assertTrue(app.gardenImport.run())
+
+        assertEquals(dump(old.garden), dump(database))
+        val garden = GardenDatabase.build(app)
+        assertEquals(9, garden.openHelper.writableDatabase.version)
         garden.close()
     }
 
