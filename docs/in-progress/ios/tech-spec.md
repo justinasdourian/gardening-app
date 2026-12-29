@@ -49,7 +49,7 @@ Justin approved these with the spec.
 - **Deleting the app deletes the garden.** iCloud Backup brings it back when she sets up a new iPhone, but not when she reinstalls the app.
 - **A garden can't move between Android and iPhone.** This is in the backlog.
 - **It needs iOS 18 or later, on an iPhone.** An iPad would show the phone version. There is no iPad layout.
-- **Text grows up to twice its normal size, as on Android.** iPhones offer larger sizes, but no screen has been designed for them.
+- **Text grows up to about 1.8 times its normal size**, a little less than Android's two times. That is the largest setting an iPhone offers, as Compose reads it.
 
 ## What only a real iPhone can tell us
 

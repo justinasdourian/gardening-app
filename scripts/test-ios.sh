@@ -1,11 +1,14 @@
 #!/usr/bin/env bash
-# Runs the iPhone UI test on a new simulator, for .github/workflows/ios.yml. Needs a Mac with the Xcode
-# project already generated. Screenshots, a video and the zipped app go to iosApp/build/results.
-# Usage: scripts/test-ios.sh <device name> <iOS version, or major version>
+# Runs the iPhone UI tests on a new simulator. Needs a Mac with the Xcode project already generated.
+# Screenshots, a video and the zipped app go to iosApp/build/results.
+# Usage: scripts/test-ios.sh <device name> <iOS version, or major version> [default|largest]
+# With no text size it runs the short test, for .github/workflows/ios.yml. With one it runs the tour of every
+# screen at that size, for .github/workflows/ios-tour.yml.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 device="$1"
 version="$2"
+text="${3:-}"
 results="$PWD/iosApp/build/results"
 mkdir -p "$results"
 
@@ -31,12 +34,47 @@ recorder=$!
 # The recorder only writes a playable file when it is interrupted.
 trap 'kill -INT $recorder 2>/dev/null; wait $recorder 2>/dev/null || true' EXIT
 
-# xcodebuild hands TEST_RUNNER_ variables to the test, without the prefix.
-TEST_RUNNER_SHOTS_DIR="$results" xcodebuild test \
-    -project iosApp/iosApp.xcodeproj \
-    -scheme Heirloom \
-    -destination "platform=iOS Simulator,id=$id" \
-    -derivedDataPath iosApp/build/derived
+run_tests() {
+    # xcodebuild hands TEST_RUNNER_ variables to the test, without the prefix.
+    TEST_RUNNER_SHOTS_DIR="$results" TEST_RUNNER_SAMPLE_GARDEN="$garden" \
+        TEST_RUNNER_TEXT_SIZE="$text" xcodebuild test \
+        -project iosApp/iosApp.xcodeproj \
+        -scheme Heirloom \
+        -destination "platform=iOS Simulator,id=$id" \
+        -derivedDataPath iosApp/build/derived \
+        "$@"
+}
+
+if [ -z "$text" ]; then
+    garden=
+    run_tests -skip-testing:HeirloomUITests/TourUITests
+else
+    garden="$PWD/iosApp/build/garden.db"
+    mkdir -p iosApp/build
+    python3 scripts/make-sample-garden.py "$garden"
+    if [ "$text" = largest ]; then
+        xcrun simctl ui "$id" content_size accessibility-extra-extra-extra-large
+    fi
+    # Both runs happen even when the first finds problems, so one run shows all of them.
+    failed=0
+    run_tests -only-testing:HeirloomUITests/TourUITests -skip-testing:HeirloomUITests/TourUITests/testI_ReducedMotion ||
+        failed=1
+    xcrun simctl spawn "$id" defaults write com.apple.Accessibility ReduceMotionEnabled -bool true
+    run_tests -only-testing:HeirloomUITests/TourUITests/testI_ReducedMotion || failed=1
+fi
+
+# The app's own output, which holds the message of a Kotlin crash, is inside the result bundle.
+number=0
+for bundle in iosApp/build/derived/Logs/Test/*.xcresult; do
+    number=$((number + 1))
+    xcrun xcresulttool export diagnostics --path "$bundle" --output-path iosApp/build/diagnostics-$number >/dev/null || continue
+    find iosApp/build/diagnostics-$number -name 'StandardOutputAndStandardError*' -path '*com.gardeningapp*' |
+        while read -r log; do cat "$log" >>"$results/app-output.txt"; done
+done
+
+# A crash on a simulator leaves its report on the Mac.
+cp "$HOME"/Library/Logs/DiagnosticReports/Heirloom*.ips "$results/" 2>/dev/null || true
 
 app=iosApp/build/derived/Build/Products/Debug-iphonesimulator/Heirloom.app
 ditto -c -k --keepParent "$app" "$results/Heirloom-simulator.zip"
+if [ -n "$text" ]; then exit "$failed"; fi

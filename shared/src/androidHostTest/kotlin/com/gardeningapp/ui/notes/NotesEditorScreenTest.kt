@@ -5,12 +5,14 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import com.gardeningapp.ui.theme.GardenTheme
 import kotlin.test.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
 class NotesEditorScreenTest {
@@ -56,6 +58,14 @@ class NotesEditorScreenTest {
         show(state.copy(variety = null))
 
         composeRule.onNodeWithText("Tomato · Back fence").assertIsDisplayed()
+    }
+
+    @Test
+    @Config(qualifiers = "w640dp-h140dp")
+    fun `the field stays usable where a keyboard on a sideways phone leaves it little room`() {
+        show(state)
+
+        composeRule.onNodeWithText("Sweet").performScrollTo().assertIsDisplayed()
     }
 
     @Test

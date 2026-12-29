@@ -12,6 +12,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.tooling.preview.Preview
 import com.gardeningapp.data.CropNames
 import com.gardeningapp.shared.resources.Res
@@ -38,6 +39,24 @@ fun SeedsScreen(
     canScan: Boolean = false,
     onScan: () -> Unit = {},
 ) {
+    // What these open would otherwise sit under the search field's keyboard.
+    val focusManager = LocalFocusManager.current
+    val scan = {
+        focusManager.clearFocus()
+        onScan()
+    }
+    val addPacket = { crop: String ->
+        focusManager.clearFocus()
+        onAddPacket(crop)
+    }
+    val openPacket = { packetId: Long ->
+        focusManager.clearFocus()
+        onOpenPacket(packetId)
+    }
+    val openCrop = { cropId: Long ->
+        focusManager.clearFocus()
+        onOpenCrop(cropId)
+    }
     Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Box(modifier = Modifier.safeDrawingPadding()) {
             Column {
@@ -57,19 +76,19 @@ fun SeedsScreen(
                 when {
                     !state.isLoaded -> Unit
 
-                    !state.hasPackets -> NoSeedsYet(canScan, onScan, onAdd = { onAddPacket("") })
+                    !state.hasPackets -> NoSeedsYet(canScan, scan, onAdd = { addPacket("") })
 
                     state.list.crops.isEmpty() && state.query.isNotBlank() ->
-                        NoSeedsMatch(state.query, onAdd = { onAddPacket(CropNames.clean(state.query)) })
+                        NoSeedsMatch(state.query, onAdd = { addPacket(CropNames.clean(state.query)) })
 
-                    else -> SeedsList(state.list, onOpenPacket, onOpenCrop)
+                    else -> SeedsList(state.list, openPacket, openCrop)
                 }
             }
             if (state.hasPackets) {
                 PacketButtons(
                     canScan = canScan,
-                    onScan = onScan,
-                    onType = { onAddPacket("") },
+                    onScan = scan,
+                    onType = { addPacket("") },
                     modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = Spacing.Large),
                 )
             }

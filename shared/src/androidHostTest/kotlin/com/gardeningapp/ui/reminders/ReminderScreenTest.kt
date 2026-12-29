@@ -1,8 +1,10 @@
 package com.gardeningapp.ui.reminders
 
+import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.getBoundsInRoot
@@ -11,6 +13,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.unit.dp
 import com.gardeningapp.data.LastTime
 import com.gardeningapp.data.Reminder
 import com.gardeningapp.data.ReminderSource
@@ -149,6 +152,27 @@ class ReminderScreenTest {
         }
 
         composeRule.onNodeWithText("Save").assertIsDisplayed().assertIsEnabled()
+    }
+
+    @Test
+    fun `the tray scrolls to Details where the screen is too short for all of it`() {
+        composeRule.setContent {
+            GardenTheme {
+                SelectedPlantingTray(
+                    planting = garlic,
+                    drawnArea = garlic.area,
+                    today = today,
+                    onDetailsClick = {},
+                    onClearClick = {},
+                    onCloseClick = {},
+                    modifier = Modifier.height(120.dp),
+                    reminder = TrayReminder.Next(ReminderRow(thin, thin.dueDate), canFinish = true),
+                    isHarvestNear = true,
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("Details").performScrollTo().assertIsDisplayed()
     }
 
     @Test
