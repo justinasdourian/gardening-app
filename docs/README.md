@@ -32,7 +32,8 @@ One file per area, newest first. Log a decision in the file for the area it chan
 | [decisions/theme.md](decisions/theme.md) | How the theme and brand are built (6 KB) |
 | [decisions/process.md](decisions/process.md) | Build PR size, phone checks, review gates, the copywriter role, design session cost (5 KB) |
 | [decisions/project.md](decisions/project.md) | Stack, conventions, CI, signing, releases, roles, docs layout (6 KB) |
-| [decisions/design.md](decisions/design.md) | Approved design calls for the seed features (5 KB) |
+| [decisions/design.md](decisions/design.md) | Approved design calls since planting areas (6 KB) |
+| [decisions/design-seeds.md](decisions/design-seeds.md) | Approved design calls for the seed inventory and packet scanning (4 KB) |
 | [decisions/design-garden.md](decisions/design-garden.md) | Earlier design calls for the map, screens and restyle (7 KB) |
 | [decisions/ios.md](decisions/ios.md) | The iPhone version and the code it shares with Android (2 KB) |
 | [decisions/identity.md](decisions/identity.md) | Brand name, voice, mark, palette and the design system's look (5 KB) |

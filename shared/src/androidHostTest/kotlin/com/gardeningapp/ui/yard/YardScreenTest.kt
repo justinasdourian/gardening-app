@@ -3,14 +3,18 @@ package com.gardeningapp.ui.yard
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipe
 import com.gardeningapp.data.BedPlacement
 import com.gardeningapp.shared.resources.Res
 import com.gardeningapp.shared.resources.message_bed_removed
@@ -24,6 +28,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 @RunWith(RobolectricTestRunner::class)
@@ -147,6 +152,7 @@ class YardScreenTest {
     private val adding = YardMode.Adding(BedPlacement(40, 40), rowCount = 8, columnCount = 4, name = "Bed 4")
 
     @Test
+    @Config(qualifiers = "w400dp-h900dp")
     fun `adding a bed shows a panel with the sizes and an Add button that names the bed`() {
         showYard(YardPreviewData.state.copy(mode = adding))
 
@@ -174,6 +180,20 @@ class YardScreenTest {
         composeRule.onNodeWithContentDescription("Wider").performClick()
 
         assertEquals(listOf(5 to 8), resizes)
+    }
+
+    @Test
+    fun `dragging on the add a bed card leaves the map where it is`() {
+        showYard(YardPreviewData.state.copy(mode = adding))
+        val bed = composeRule.onNodeWithContentDescription("Garlic bed, 4 by 8 feet, 7 plantings")
+        val before = bed.getUnclippedBoundsInRoot()
+
+        composeRule.onNodeWithText("Add a bed").performTouchInput { swipe(center, center + Offset(60f, -80f)) }
+        composeRule.onNodeWithContentDescription("Wider").performTouchInput {
+            swipe(center, center + Offset(60f, -80f))
+        }
+
+        assertEquals(before, bed.getUnclippedBoundsInRoot())
     }
 
     @Test
@@ -277,5 +297,26 @@ class YardScreenTest {
         composeRule.onNodeWithText("Rename bed").assertIsDisplayed()
         composeRule.onNodeWithText("Pick a name you’ll recognize, such as Back fence.").assertIsDisplayed()
         composeRule.onNodeWithText("Save").assertIsDisplayed()
+    }
+
+    @Test
+    @Config(qualifiers = "w375dp-h667dp", fontScale = 2f)
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun `the Add button stays on screen on a small phone at the largest text`() {
+        showYard(YardPreviewData.state.copy(mode = adding))
+
+        composeRule.onNodeWithText("Add Bed 4 here").assertIsDisplayed()
+    }
+
+    @Test
+    @Config(qualifiers = "w375dp-h520dp", fontScale = 2f)
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun `a card short of room drops its title and shows the sizes whole`() {
+        showYard(YardPreviewData.state.copy(mode = adding))
+
+        composeRule.onNodeWithText("Add a bed").assertIsNotDisplayed()
+        val card = composeRule.onNodeWithText("Add Bed 4 here").getUnclippedBoundsInRoot()
+        val wider = composeRule.onNodeWithContentDescription("Wider").assertIsDisplayed().getUnclippedBoundsInRoot()
+        assertTrue(wider.bottom <= card.top, "the steppers end at ${wider.bottom}, under the button at ${card.top}")
     }
 }

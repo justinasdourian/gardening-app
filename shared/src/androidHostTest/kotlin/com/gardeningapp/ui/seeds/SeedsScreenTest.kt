@@ -9,6 +9,7 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import com.gardeningapp.ui.theme.GardenTheme
 import kotlin.test.assertEquals
@@ -16,6 +17,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
 class SeedsScreenTest {
@@ -42,6 +44,18 @@ class SeedsScreenTest {
                 )
             }
         }
+    }
+
+    @Test
+    @Config(qualifiers = "w375dp-h320dp", fontScale = 2f)
+    fun `what was typed can still be added where the keyboard leaves little room`() {
+        show(SeedsPreviewData.state.copy(query = "zzz", list = SeedList(emptyList(), hiddenUsedUp = 0)))
+
+        // Searching, so the floating buttons are away.
+        composeRule.onNodeWithText("zzz").performClick()
+        composeRule.onNodeWithText("Add Zzz").performScrollTo().assertIsDisplayed().performClick()
+
+        assertEquals("zzz", added)
     }
 
     @Test
@@ -76,18 +90,23 @@ class SeedsScreenTest {
     }
 
     @Test
-    fun `leaving the search for a scan or a packet puts the keyboard away`() {
+    fun `leaving the search for a packet puts the keyboard away`() {
+        show(SeedsPreviewData.state, canScan = true)
+        composeRule.onNodeWithText("Search seeds").performClick().assertIsFocused()
+
+        composeRule.onNodeWithText("Sungold").performClick()
+
+        composeRule.onNodeWithText("Search seeds").assertIsNotFocused()
+    }
+
+    @Test
+    fun `the floating buttons stay off the results while searching`() {
         show(SeedsPreviewData.state, canScan = true)
 
-        listOf(
-            composeRule.onNodeWithText("Scan a packet"),
-            composeRule.onNodeWithContentDescription("Add a packet by typing"),
-            composeRule.onNodeWithText("Sungold"),
-        ).forEach { next ->
-            composeRule.onNodeWithText("Search seeds").performClick().assertIsFocused()
-            next.performClick()
-            composeRule.onNodeWithText("Search seeds").assertIsNotFocused()
-        }
+        composeRule.onNodeWithText("Search seeds").performClick()
+
+        composeRule.onNodeWithText("Scan a packet").assertDoesNotExist()
+        composeRule.onNodeWithContentDescription("Add a packet by typing").assertDoesNotExist()
     }
 
     @Test

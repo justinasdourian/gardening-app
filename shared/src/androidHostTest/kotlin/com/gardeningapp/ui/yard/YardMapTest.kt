@@ -9,6 +9,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipe
+import androidx.compose.ui.unit.dp
 import com.gardeningapp.data.Bed
 import com.gardeningapp.data.BedArea
 import com.gardeningapp.data.BedPlacement
@@ -22,6 +23,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
 class YardMapTest {
@@ -94,6 +96,24 @@ class YardMapTest {
     private fun tap(point: Offset) {
         composeRule.onRoot().performTouchInput { click(point) }
         composeRule.waitForIdle()
+    }
+
+    @Test
+    fun `the edited bed's name is drawn over the others`() {
+        val beds = listOf(1L, 2L, 3L).map { Bed(it, "Bed $it", 4, 4, BedPlacement(it.toInt() * 5, 0)) }
+
+        assertEquals(listOf(1L, 3L, 2L), namingOrder(beds, editedBedId = 2).map { it.id })
+    }
+
+    @Test
+    @Config(qualifiers = "w700dp-h300dp")
+    fun `sideways the beds are framed down to the foot of the map`() {
+        showMap(listOf(Bed(id = 1, name = "Tall", rowCount = 8, columnCount = 4, placement = BedPlacement(0, 0))))
+        composeRule.waitForIdle()
+
+        val below = viewport.size.height - (viewport.offset.y + 8 * viewport.zoom)
+        val foot = with(composeRule.density) { 60.dp.toPx() }
+        assertTrue(below < foot, "$below pixels are left under the bed")
     }
 
     @Test

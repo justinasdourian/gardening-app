@@ -27,7 +27,7 @@ private val TagCornerRadius = 8.dp
 private val CalyxSize = 14.dp
 private val CalyxGap = 5.dp
 private const val ELLIPSIS = "..."
-private const val MIN_LETTERS = 2
+private const val MIN_LETTERS = 3
 private const val TAG_CACHE_SIZE = 64
 
 /**
@@ -66,8 +66,7 @@ internal fun rememberTagWidths(): TagWidthsOf {
 
 /**
  * Draws the calyx and [name] just above a bed whose top-left is the draw origin, on a tag that may be [tagWidth]
- * pixels wide. A name that doesn't fit ends in a literal "..." (three dots), not Compose's single-character
- * ellipsis, per the design. If not even two letters fit, the calyx is drawn alone.
+ * pixels wide, as [tagText] says.
  */
 internal fun DrawScope.drawBedNameTag(
     name: String,
@@ -78,21 +77,36 @@ internal fun DrawScope.drawBedNameTag(
     calyxColor: Color,
 ) {
     val calyx = CalyxSize.toPx()
-    val textLeft = TagStartPadding.toPx() + calyx + CalyxGap.toPx()
-    val chrome = textLeft + TagEndPadding.toPx()
-    val text = fitName(name, tagWidth - chrome) { textMeasurer.measure(it, style).size.width.toFloat() }
-    val layout = textMeasurer.measure(text, style)
+    val calyxRoom = calyx + CalyxGap.toPx()
+    val padding = TagStartPadding.toPx() + TagEndPadding.toPx()
+    val tag = tagText(name, tagWidth - padding, calyxRoom) { textMeasurer.measure(it, style).size.width.toFloat() }
+        ?: return
+    val textLeft = TagStartPadding.toPx() + if (tag.hasCalyx) calyxRoom else 0f
+    val layout = textMeasurer.measure(tag.text, style)
     val tagHeight = maxOf(style.lineHeight.toPx(), layout.size.height.toFloat())
     val top = -(tagHeight + TagGap.toPx())
-    val drawnWidth = if (text.isEmpty()) calyx + 2 * TagStartPadding.toPx() else layout.size.width + chrome
+    val drawnWidth = textLeft + layout.size.width + TagEndPadding.toPx()
     drawRoundRect(
         color = background,
         topLeft = Offset(0f, top),
         size = Size(drawnWidth, tagHeight),
         cornerRadius = CornerRadius(TagCornerRadius.toPx()),
     )
-    drawCalyx(Offset(TagStartPadding.toPx(), top + (tagHeight - calyx) / 2), calyx, calyxColor)
-    if (text.isNotEmpty()) drawText(layout, topLeft = Offset(textLeft, top + (tagHeight - layout.size.height) / 2))
+    if (tag.hasCalyx) drawCalyx(Offset(TagStartPadding.toPx(), top + (tagHeight - calyx) / 2), calyx, calyxColor)
+    drawText(layout, topLeft = Offset(textLeft, top + (tagHeight - layout.size.height) / 2))
+}
+
+/** What a bed's tag says, and whether the calyx leads it. */
+internal data class TagText(val text: String, val hasCalyx: Boolean)
+
+/**
+ * What fits on a tag with [room] for the calyx, which takes [calyxRoom], and the name. A [name] that doesn't fit
+ * whole beside the calyx loses the calyx first, then ends in "...". Null, for no tag, when too few letters fit.
+ */
+internal fun tagText(name: String, room: Float, calyxRoom: Float, measure: (String) -> Float): TagText? {
+    if (measure(name) <= room - calyxRoom) return TagText(name, hasCalyx = true)
+    val text = fitName(name, room, measure)
+    return if (text.isEmpty()) null else TagText(text, hasCalyx = false)
 }
 
 /**

@@ -88,7 +88,7 @@ fun LogHarvestSheet(
         if (form.offersClear(planting, harvests)) ClearSwitch(isClearing, callbacks.onClearingChange)
         if (form.isEditing) {
             TextButton(onClick = callbacks.onDeleteClick, modifier = Modifier.outdentTextButton()) {
-                Text(stringResource(Res.string.harvest_delete))
+                Text(stringResource(Res.string.harvest_delete), color = MaterialTheme.colorScheme.error)
             }
         }
     }

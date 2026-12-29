@@ -1,13 +1,22 @@
 package com.gardeningapp.ui.notes
 
+import androidx.compose.foundation.layout.height
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.height
 import com.gardeningapp.ui.theme.GardenTheme
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -43,6 +52,25 @@ class NotesEditorScreenTest {
     }
 
     @Test
+    @Config(qualifiers = "w400dp-h900dp")
+    fun `a note that fits again shows from its first line`() {
+        var height by mutableStateOf(150.dp)
+        composeRule.setContent {
+            GardenTheme {
+                NotesEditorScreen(state, onDraftChange = {}, onClose = {}, modifier = Modifier.height(height))
+            }
+        }
+        composeRule.onNodeWithText("Add details", substring = true).performScrollTo()
+
+        height = 250.dp
+        composeRule.waitForIdle()
+
+        val header = composeRule.onNodeWithText("Save").getUnclippedBoundsInRoot()
+        val field = composeRule.onNodeWithText("Sweet").getUnclippedBoundsInRoot()
+        assertTrue(field.top >= header.bottom, "the field starts at ${field.top}, above ${header.bottom}")
+    }
+
+    @Test
     fun `the editor names the planting, and Save and close both leave it`() {
         show(state)
 
@@ -73,5 +101,13 @@ class NotesEditorScreenTest {
         show(state.copy(draft = "a".repeat(4_612)))
 
         composeRule.onNodeWithText("4,612 / 5,000").assertIsDisplayed()
+    }
+
+    @Test
+    @Config(qualifiers = "w360dp-h440dp", fontScale = 2f)
+    fun `at the largest text a scrolling field still fills what shows`() {
+        show(state)
+
+        assertTrue(composeRule.onNodeWithText("Sweet").getUnclippedBoundsInRoot().height > 200.dp)
     }
 }

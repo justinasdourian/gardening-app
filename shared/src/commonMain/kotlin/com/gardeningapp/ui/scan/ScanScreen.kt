@@ -26,6 +26,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -47,6 +48,7 @@ import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import com.gardeningapp.shared.resources.Res
 import com.gardeningapp.shared.resources.scan_back_hint
@@ -77,6 +79,7 @@ private val FlashIcon = strokeIcon("Flash", "M13 3L6 13.5h5L10 21l7-10.5h-5z")
 
 private val FrameArm = 40.dp
 private val FrameStroke = 4.dp
+private val FrameOutline = 1.5.dp
 private val FrameCorner = 12.dp
 private val ShutterSize = 84.dp
 private val ShutterRing = 4.dp
@@ -95,6 +98,7 @@ private const val FRAME_HEIGHT_SHARE = 0.96f
 private const val BLINK_ALPHA = 0.85f
 private const val BLINK_MILLIS = 250
 private const val HINT_SCRIM = 0.6f
+private const val HINT_MAX_SCALE = 1.3f
 private const val READING_SCRIM = 0.62f
 
 /** From this font scale up the step count drops under the title, so the title never cuts off. */
@@ -129,16 +133,17 @@ fun ScanScreen(
         Box {
             Column(modifier = Modifier.safeDrawingPadding()) {
                 CameraHeader(side, onClose)
-                // Clipped, so a preview scaled to fill a short box can't draw over the header.
+                // Clipped, so a preview scaled to fill a short box can't draw over the header or the hint.
                 Box(
                     contentAlignment = Alignment.Center,
                     modifier = Modifier.weight(1f).fillMaxWidth().clipToBounds(),
                 ) {
                     preview(Modifier.fillMaxSize())
-                    FramingGuide(side, isHoldingStill, toast)
+                    FramingGuide(side, toast)
                     Blink(exposures)
                     if (step == ScanStep.Reading) ReadingOverlay()
                 }
+                Hint(side, isHoldingStill)
                 CameraControls(
                     thumbnails = thumbnails,
                     isShutterEnabled = isShutterEnabled && step is ScanStep.Capturing,
@@ -192,17 +197,14 @@ private fun CameraHeader(side: PacketSide, onClose: () -> Unit) {
     }
 }
 
-/** The frame, as large as a packet fits above the hint, so the packet can be held close enough to read. */
+/** The frame, as large as a packet fits, so the packet can be held close enough to read. */
 @Composable
-private fun FramingGuide(side: PacketSide, isHoldingStill: Boolean, toast: String?) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxSize()) {
-        BoxWithConstraints(contentAlignment = Alignment.Center, modifier = Modifier.weight(1f).fillMaxWidth()) {
-            val width = minOf(maxWidth * FRAME_WIDTH_SHARE, maxHeight * FRAME_HEIGHT_SHARE * PACKET_RATIO)
-            CornerMarks(Modifier.size(width, width / PACKET_RATIO).testTag(FRAME_TAG))
-            // Low, by the controls, so it never crowds the header and its step count.
-            toast?.let { SeedsToast(it, Modifier.align(Alignment.BottomCenter).padding(bottom = Spacing.Small)) }
-        }
-        Hint(side, isHoldingStill)
+private fun FramingGuide(side: PacketSide, toast: String?) {
+    BoxWithConstraints(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
+        val width = minOf(maxWidth * FRAME_WIDTH_SHARE, maxHeight * FRAME_HEIGHT_SHARE * PACKET_RATIO)
+        CornerMarks(Modifier.size(width, width / PACKET_RATIO).testTag(FRAME_TAG))
+        // Low, by the controls, so it never crowds the header and its step count.
+        toast?.let { SeedsToast(it, Modifier.align(Alignment.BottomCenter).padding(bottom = Spacing.Small)) }
     }
 }
 
@@ -227,28 +229,37 @@ private fun Hint(side: PacketSide, isHoldingStill: Boolean, modifier: Modifier =
         side == PacketSide.Front -> Res.string.scan_front_hint
         else -> Res.string.scan_back_hint
     }
-    Text(
-        text = stringResource(hint),
-        style = MaterialTheme.typography.bodyLarge,
-        textAlign = TextAlign.Center,
-        modifier = modifier
-            .fillMaxWidth()
-            .background(GardenTheme.colors.cameraBackground.copy(alpha = HINT_SCRIM))
-            .padding(horizontal = Spacing.Large, vertical = Spacing.Small),
-    )
+    val density = LocalDensity.current
+    // The hint stops growing before it takes the room the frame needs to stay full width.
+    val capped = Density(density.density, minOf(density.fontScale, HINT_MAX_SCALE))
+    CompositionLocalProvider(LocalDensity provides capped) {
+        Text(
+            text = stringResource(hint),
+            style = MaterialTheme.typography.bodyLarge,
+            textAlign = TextAlign.Center,
+            modifier = modifier
+                .fillMaxWidth()
+                .background(GardenTheme.colors.cameraBackground)
+                .padding(horizontal = Spacing.Large, vertical = Spacing.Small),
+        )
+    }
 }
 
 /** The frame's four corners: one rounded rectangle, drawn once per corner and clipped to it. */
 @Composable
 private fun CornerMarks(modifier: Modifier = Modifier) {
     val color = GardenTheme.colors.onCamera
+    val edge = GardenTheme.colors.cameraBackground
     Canvas(modifier = modifier) {
         val arm = FrameArm.toPx()
         val stroke = Stroke(width = FrameStroke.toPx())
+        // A dark line either side, so the white still shows against a pale packet.
+        val outline = Stroke(width = (FrameStroke + FrameOutline * 2).toPx())
         val radius = CornerRadius(FrameCorner.toPx())
         for (x in listOf(0f, size.width - arm)) {
             for (y in listOf(0f, size.height - arm)) {
                 clipRect(x - stroke.width, y - stroke.width, x + arm + stroke.width, y + arm + stroke.width) {
+                    drawRoundRect(edge, Offset.Zero, this.size, radius, style = outline)
                     drawRoundRect(color, Offset.Zero, this.size, radius, style = stroke)
                 }
             }

@@ -13,7 +13,8 @@ Each file is a log for one area, newest first. Every entry says what we decided,
 - [theme.md](theme.md): how the theme and brand are built (fonts, icons, launcher, splash)
 - [process.md](process.md): how features are split into build PRs, checked on the phone and reviewed, and the copywriter role
 - [project.md](project.md): stack, code conventions, CI, signing, releases, license, roles, docs layout
-- [design.md](design.md): approved design calls for the seed features (inventory, scanning), logged by the designer
+- [design.md](design.md): approved design calls since planting areas, logged by the designer
+- [design-seeds.md](design-seeds.md): approved design calls for the seed inventory and packet scanning
 - [design-garden.md](design-garden.md): earlier design calls for the map, screens and restyle
 - [ios.md](ios.md): the iPhone version and the code it shares with Android
 - [identity.md](identity.md): brand name, voice, mark, palette and the design system's look, logged by the designer

@@ -8,13 +8,20 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.gardeningapp.shared.resources.Res
 import com.gardeningapp.shared.resources.done
 import com.gardeningapp.shared.resources.edit_hint
@@ -44,27 +51,39 @@ fun YardHeader(
     onDoneClick: () -> Unit,
     modifier: Modifier = Modifier,
     onSettingsClick: () -> Unit = {},
+    /** A short screen, such as a phone sideways: the title and counts share one line. */
+    isCompact: Boolean = false,
 ) {
     val isEditing = state.mode is YardMode.Editing
     SystemBarIcons(areStatusIconsWhite = !isEditing)
     if (isEditing) {
         EditHeader(onDoneClick, modifier)
     } else {
-        GardenHeader(yardSummary(state), onSettingsClick, modifier)
+        GardenHeader(yardSummary(state), isCompact, onSettingsClick, modifier)
     }
 }
 
 @Composable
-private fun GardenHeader(summary: String, onSettingsClick: () -> Unit, modifier: Modifier = Modifier) {
+private fun GardenHeader(
+    summary: String,
+    isCompact: Boolean,
+    onSettingsClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val padding = if (isCompact) 0.dp else Spacing.Small
     Row(
         modifier = modifier
             .fillMaxWidth()
             .background(GardenTheme.colors.roma)
             .statusBarsPadding()
-            .padding(start = Spacing.ExtraLarge, end = Spacing.Small, top = Spacing.Small, bottom = Spacing.Small),
+            .padding(start = Spacing.ExtraLarge, end = Spacing.Small, top = padding, bottom = padding),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Title(summary, Modifier.weight(1f))
+        if (isCompact) {
+            CompactTitle(summary, Modifier.weight(1f))
+        } else {
+            Title(summary, Modifier.weight(1f))
+        }
         SettingsButton(onClick = onSettingsClick, tint = MaterialTheme.colorScheme.onError)
     }
 }
@@ -82,14 +101,45 @@ private fun Title(summary: String, modifier: Modifier = Modifier) {
             color = MaterialTheme.colorScheme.onError,
             modifier = Modifier.alignByBaseline().padding(end = Spacing.Medium),
         )
-        Text(
-            text = summary,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onError,
-            modifier = Modifier.alignByBaseline(),
-        )
+        Summary(summary, maxLines = 2, Modifier.alignByBaseline())
     }
 }
+
+@Composable
+private fun CompactTitle(summary: String, modifier: Modifier = Modifier) {
+    Row(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(Spacing.Medium)) {
+        Text(
+            text = stringResource(Res.string.yard_title),
+            style = MaterialTheme.typography.titleLarge,
+            color = MaterialTheme.colorScheme.onError,
+            maxLines = 1,
+            modifier = Modifier.alignByBaseline(),
+        )
+        Summary(summary, maxLines = 1, Modifier.alignByBaseline().weight(1f))
+    }
+}
+
+/**
+ * The yard's counts. A line breaks only after a dot, never inside a count, and the text shrinks rather than take
+ * more than [maxLines].
+ */
+@Composable
+private fun Summary(summary: String, maxLines: Int, modifier: Modifier = Modifier) {
+    val separator = stringResource(Res.string.yard_summary_separator)
+    val style = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onError)
+    BasicText(
+        text = unbroken(summary, separator),
+        style = style,
+        maxLines = maxLines,
+        autoSize = TextAutoSize.StepBased(minFontSize = SmallestSummary, maxFontSize = style.fontSize),
+        // Screen readers get the words with ordinary spaces.
+        modifier = modifier.clearAndSetSemantics { text = AnnotatedString(summary) },
+    )
+}
+
+/** [summary] with spaces that don't break, except the one after each dot of [separator]. */
+internal fun unbroken(summary: String, separator: String): String = summary.split(separator)
+    .joinToString(separator.trimEnd().replace(' ', NO_BREAK_SPACE) + " ") { it.replace(' ', NO_BREAK_SPACE) }
 
 @Composable
 private fun EditHeader(onDoneClick: () -> Unit, modifier: Modifier = Modifier) {
@@ -112,6 +162,9 @@ private fun EditHeader(onDoneClick: () -> Unit, modifier: Modifier = Modifier) {
         Button(onClick = onDoneClick) { Text(stringResource(Res.string.done)) }
     }
 }
+
+private const val NO_BREAK_SPACE = '\u00A0'
+private val SmallestSummary = 10.sp
 
 /** "3 beds · 12 squares planted · 2 planned", or "No beds yet". */
 @Composable

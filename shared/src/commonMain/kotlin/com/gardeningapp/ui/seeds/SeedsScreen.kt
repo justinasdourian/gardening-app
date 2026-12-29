@@ -6,12 +6,19 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.tooling.preview.Preview
 import com.gardeningapp.data.CropNames
@@ -57,6 +64,8 @@ fun SeedsScreen(
         focusManager.clearFocus()
         onOpenCrop(cropId)
     }
+    // The floating buttons would cover the results while she searches.
+    var isSearching by remember { mutableStateOf(false) }
     Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Box(modifier = Modifier.safeDrawingPadding()) {
             Column {
@@ -70,7 +79,12 @@ fun SeedsScreen(
                         modifier = Modifier.padding(horizontal = Spacing.ExtraSmall),
                     )
                     if (state.hasPackets) {
-                        SearchField(state.query, onQueryChange, stringResource(Res.string.seeds_search))
+                        SearchField(
+                            query = state.query,
+                            onQueryChange = onQueryChange,
+                            placeholder = stringResource(Res.string.seeds_search),
+                            modifier = Modifier.onFocusChanged { isSearching = it.isFocused },
+                        )
                     }
                 }
                 when {
@@ -79,12 +93,17 @@ fun SeedsScreen(
                     !state.hasPackets -> NoSeedsYet(canScan, scan, onAdd = { addPacket("") })
 
                     state.list.crops.isEmpty() && state.query.isNotBlank() ->
-                        NoSeedsMatch(state.query, onAdd = { addPacket(CropNames.clean(state.query)) })
+                        NoSeedsMatch(
+                            query = state.query,
+                            onAdd = { addPacket(CropNames.clean(state.query)) },
+                            // The keyboard is up, and large text takes the offer below what it leaves.
+                            modifier = Modifier.verticalScroll(rememberScrollState()),
+                        )
 
                     else -> SeedsList(state.list, openPacket, openCrop)
                 }
             }
-            if (state.hasPackets) {
+            if (state.hasPackets && !isSearching) {
                 PacketButtons(
                     canScan = canScan,
                     onScan = scan,

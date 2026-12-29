@@ -54,6 +54,8 @@ final class TourUITests: TourCase {
     func testB_Garden() {
         begin("garden")
         find("Zoom to Tomato bed")
+        // The map can be found while the launch screen still covers it.
+        pause(3)
         shot("map")
         drag(from: (0.5, 0.6), to: (0.65, 0.68))
         shot("panned")
@@ -116,18 +118,22 @@ final class TourUITests: TourCase {
         finishPlanting("Turnip", method: "Sown")
         answerPrompt(allow: false)
         shot("sown")
-        // Saving leaves the new planting at the map's top edge, so frame the bed again.
+        // Frame the bed again, so the new planting's neighbors are there to tap.
         zoom(to: "Root bed", showing: "Turnip")
 
         // Dragging the first one right left its place free again.
         newPlanting(below: "Bean, Provider")
         finishPlanting("Onion", method: "Planted")
+        // The map pans to the new planting once the form and keyboard have gone.
+        pause(1)
         shot("planted")
         zoom(to: "Root bed", showing: "Onion")
 
         newPlanting(below: "Turnip, ")
         tapButton("Next")
-        type("Leek", into: "e.g. Tomato")
+        type("Le", into: "e.g. Tomato")
+        shot("crop-list")
+        app.typeText("ek")
         scrollAndTap("Planted")
         pickTomorrow()
         shot("planned-form")
@@ -152,7 +158,8 @@ final class TourUITests: TourCase {
         select("Kale")
         tap("Clear")
         shot("clear-sheet")
-        // The sheet's Clear is under the fold at the largest text.
+        // The sheet's Clear is under the fold at the largest text, more than one swipe down on a small phone.
+        scroll(to: "Cancel")
         swipeUp()
         tapLast("Clear")
         // An audit would outlast the message that holds Undo.
@@ -192,6 +199,10 @@ final class TourUITests: TourCase {
         shot("search")
         retype("zzz")
         shot("search-nothing")
+        // With little room the offer to add it is below, and a drag has to bring it above the keyboard.
+        drag(from: (0.5, 0.45), to: (0.5, 0.2))
+        pause(1)
+        shot("search-nothing-scrolled")
         retype("")
         submit()
 
@@ -233,6 +244,7 @@ final class TourUITests: TourCase {
         submit()
 
         scan()
+        refuseCamera()
     }
 
     func testE_Todo() {
@@ -245,6 +257,8 @@ final class TourUITests: TourCase {
         shot("list-scrolled")
         swipeDown()
         tap("Calendar")
+        // The list and the calendar share how far they are scrolled.
+        scrollToTop()
         shot("calendar")
         tap("Next month")
         shot("calendar-next-month")
@@ -254,7 +268,8 @@ final class TourUITests: TourCase {
         tap("Thin 2 plantings")
         shot("group-open")
         scrollAndTap("Mark 2 done")
-        shot("group-done")
+        // An audit would outlast the message that holds Undo.
+        shot("group-done", audit: false)
         tap("Undo")
         shot("group-undone")
         scrollToTop()
@@ -276,7 +291,10 @@ final class TourUITests: TourCase {
         scrollToTop()
 
         scrollAndTap("Clear reminders")
-        shot("cleared-earlier")
+        // The Undo message lies over the foot of the list, and Apple reads a row under it as having no
+        // description. The same rows are checked on the list above.
+        pause(1)
+        shot("cleared-earlier", audit: false)
 
         tap("Garden")
         zoom(to: "Tomato bed", showing: "Basil")
@@ -358,7 +376,8 @@ final class TourUITests: TourCase {
         swipeDown()
         if isShown("Off in your phone") {
             tap("Off in your phone")
-            pause(2)
+            _ = XCUIApplication(bundleIdentifier: "com.apple.Preferences").wait(for: .runningForeground, timeout: 20)
+            pause(3)
             shot("phone-settings", audit: false)
             app.activate()
         }
@@ -450,28 +469,53 @@ final class TourUITests: TourCase {
 
     /// Frames [bed], then pinches closer until [crop]'s planting can be tapped, as large text needs.
     private func zoom(to bed: String, showing crop: String) {
-        expectMapTrouble()
         // Opening the app again frames every bed, from wherever the map was left.
         app.terminate()
         app.launch()
+        // A name tapped while the launch screen still covers the map frames nothing.
+        pause(3)
         let names = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Zoom to "))
         for name in names.allElementsBoundByIndex {
             note("zoom-frames.txt", "\(part) \(bed): \(name.label) \(name.frame)")
         }
         tap("Zoom to " + bed)
-        pause(1)
-        // On a small phone the largest text leaves the map so little room that a framed bed is too far off
-        // to have its plantings read, so pinch closer first.
-        for _ in 0..<2 where !isShown(crop + ", ", wait: 2) {
-            app.pinch(withScale: 1.6, velocity: 1)
-            pause(1)
+        pause(2)
+        // On a small phone the largest text leaves the map so little room that part of a framed bed is off it,
+        // so look around before pinching closer, which only helps a planting too small to be read.
+        for pinches in 0..<3 {
+            if pinches > 0 {
+                app.pinch(withScale: 1.6, velocity: 1)
+                pause(1)
+            }
+            if lookAround(for: crop) { return }
         }
-        // A tall bed then runs off the map: look above where it was framed, then back, then below.
-        let looks = [(0.35, 0.6), (0.6, 0.35), (0.6, 0.35)]
-        for (start, end) in looks where !isShown(crop + ", ", wait: 2) {
-            drag(from: (0.5, start), to: (0.5, end))
-            pause(1)
+    }
+
+    /// Drags the map to each side of where it is, until [crop]'s planting can be tapped. Ends where it began
+    /// when it never can.
+    private func lookAround(for crop: String) -> Bool {
+        let planting = elements(containing: crop + ", ").firstMatch
+        // A sliver at the edge of the map is listed too, and a tap on it goes to whatever covers it.
+        // Nor is one found under the next reminder's bar, where a tap opens To do.
+        var isFound: Bool {
+            planting.waitForExistence(timeout: 2) && planting.isHittable
+                && !isUnderReminderBar(planting.frame.midY)
+                && min(planting.frame.width, planting.frame.height) >= 40
         }
+        if isFound { return true }
+        // Each drag starts where the last one left the map: above, below, back, then left, right and back.
+        let drags: [(Double, Double)] = [(0, 0.25), (0, -0.25), (0, -0.25), (0, 0.25),
+                                           (0.3, 0), (-0.3, 0), (-0.3, 0), (0.3, 0)]
+        for (x, y) in drags {
+            drag(from: (0.5 - x / 2, 0.47 - y / 2), to: (0.5 + x / 2, 0.47 + y / 2))
+            pause(1)
+            // On a slow Mac a drag can land as a tap, and the tray it opens covers the map.
+            if app.buttons["Close"].exists {
+                app.buttons["Close"].tap()
+            }
+            if isFound { return true }
+        }
+        return false
     }
 
     private func turn(_ orientation: UIDeviceOrientation) {
@@ -501,19 +545,34 @@ final class TourUITests: TourCase {
         finishPlanting(crop, method: method)
     }
 
+    private func isUnderReminderBar(_ y: CGFloat) -> Bool {
+        // The bar is read as one sentence, not by the words it shows.
+        let spoken = NSPredicate(format: "label CONTAINS %@ OR label BEGINSWITH %@",
+                                 "this week. Next: ", "Next reminder: ")
+        let bar = app.descendants(matching: .any).matching(spoken).firstMatch
+        return bar.exists && y > bar.frame.minY - 10
+    }
+
     /// Starts a planting on the ground under [neighbor], and says where it tapped.
     @discardableResult
     private func newPlanting(below neighbor: String) -> XCUICoordinate? {
-        startPlanting(at: find(neighbor)?.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 1.3)))
-    }
-
-    @discardableResult
-    private func startPlanting(at spot: XCUICoordinate?) -> XCUICoordinate? {
-        spot?.tap()
-        if !app.buttons["Next"].waitForExistence(timeout: 3) {
-            spot?.tap()
+        var spot: XCUICoordinate? {
+            find(neighbor)?.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 1.3))
         }
-        return spot
+        // At large text the next reminder's bar lies over the foot of the map, and a tap on it opens To do.
+        for _ in 0..<3 {
+            guard let y = spot?.screenPoint.y, isUnderReminderBar(y) else { break }
+            drag(from: (0.5, 0.55), to: (0.5, 0.4))
+            pause(1)
+        }
+        let first = spot
+        first?.tap()
+        if app.buttons["Next"].waitForExistence(timeout: 3) { return first }
+        // A tap on a bed seen from far off frames it instead, which moves the neighbor.
+        pause(1)
+        let second = spot
+        second?.tap()
+        return second
     }
 
     private func finishPlanting(_ crop: String, method: String) {
@@ -533,6 +592,10 @@ final class TourUITests: TourCase {
         scrollAndTap(format.string(from: Date()))
         let tomorrow = Calendar.current.date(byAdding: .day, value: 1, to: Date()) ?? Date()
         format.dateFormat = "MMMM d, yyyy"
+        // As the keyboard leaves, and then with the picker up.
+        shot("date-tapped", audit: false)
+        find("Change to next month")
+        pause(2)
         shot("date-picker")
         if !isShown(format.string(from: tomorrow), wait: 5) {
             tap("Change to next month")
@@ -562,7 +625,8 @@ final class TourUITests: TourCase {
         find("Back of the packet")
         shot("camera-back")
         tap("Take photo")
-        find("Filled in from your photos")
+        // Reading two photos can take a slow Mac longer than the usual wait.
+        find("Filled in from your photos", wait: 30)
         shot("scanned")
         swipeUp()
         shot("scanned-duplicate")
@@ -579,6 +643,17 @@ final class TourUITests: TourCase {
         tap("Take photo")
         find("blank field")
         shot("scan-to-fill")
+    }
+
+    /// The sample camera turned down, to see what the app says then.
+    private func refuseCamera() {
+        app.terminate()
+        app.launchEnvironment["SCAN_REFUSED"] = "1"
+        app.launch()
+        tap("Seeds")
+        tap("Scan a packet")
+        pause(1)
+        shot("camera-refused")
     }
 
     private func timing(of type: String) {

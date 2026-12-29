@@ -20,6 +20,7 @@ import com.gardeningapp.shared.resources.rename_body
 import com.gardeningapp.shared.resources.rename_save
 import com.gardeningapp.shared.resources.rename_title
 import com.gardeningapp.ui.components.LabeledTextField
+import com.gardeningapp.ui.components.keepInViewWhileFocused
 import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.theme.Spacing
 import org.jetbrains.compose.resources.StringResource
@@ -40,9 +41,10 @@ fun RenameBedDialog(
         modifier = modifier,
         title = { Text(stringResource(Res.string.rename_title)) },
         text = {
+            val scroll = rememberScrollState()
             // Scrolls, or a field crashes where the keyboard leaves the dialog too little height for it.
             Column(
-                modifier = Modifier.verticalScroll(rememberScrollState()),
+                modifier = Modifier.verticalScroll(scroll),
                 verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(Spacing.Medium),
             ) {
                 Text(stringResource(Res.string.rename_body))
@@ -56,7 +58,7 @@ fun RenameBedDialog(
                     ),
                     isError = errorRes != null,
                     hint = errorRes?.let { stringResource(it) },
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().keepInViewWhileFocused(scroll),
                 )
             }
         },
