@@ -2,6 +2,13 @@
 
 Accounts, online saving and several gardens. Newest first. The server's own decisions are in [server.md](server.md). Other areas: [decisions index](README.md).
 
+## 2026-12-30: How a bed is saved online
+
+- **A saved bed holds a shape, size, center and angle,** in the [accounts tech spec](../in-progress/accounts/tech-spec.md). Beds may later turn to any angle or be round, and nobody's saved garden should need converting. The phone's database keeps whole feet and quarter turns until then.
+- **Lengths are eighths of an inch,** the unit plantings use. Rejected: inches, which would put two units in one garden.
+- **The position is the center.** Rejected: the footprint's top-left corner, which moves when a bed turns.
+- **The side is called `length`,** which leaves `height` free for how tall something stands.
+
 ## 2026-12-28: Several gardens
 
 Approved by Justin in the [several gardens design](../in-progress/several-gardens/design/) and [tech spec](../in-progress/several-gardens/tech-spec.md). Not built yet.
