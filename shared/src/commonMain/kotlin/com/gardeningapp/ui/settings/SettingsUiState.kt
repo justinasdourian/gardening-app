@@ -7,7 +7,7 @@ import com.gardeningapp.ui.components.Message
 import com.gardeningapp.ui.components.ZoneFormState
 import kotlinx.datetime.LocalDate
 
-enum class SettingsPage { Main, Reminders, Timing, Animations }
+enum class SettingsPage { Main, Reminders, Timing, Animations, Account }
 
 sealed interface SettingsDialog {
     data object None : SettingsDialog

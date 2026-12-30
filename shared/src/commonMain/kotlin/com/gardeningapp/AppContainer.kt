@@ -7,6 +7,8 @@ import com.gardeningapp.data.GardenDatabase
 import com.gardeningapp.data.GardenRepository
 import com.gardeningapp.data.ReminderRepository
 import com.gardeningapp.data.SeedRepository
+import com.gardeningapp.data.online.AccountPlatform
+import com.gardeningapp.data.online.Accounts
 import com.gardeningapp.data.timing.TimingClient
 import com.gardeningapp.data.timing.TimingSuggestions
 import com.gardeningapp.data.timing.ZoneSettings
@@ -31,6 +33,8 @@ class AppContainer(
     timingClient: TimingClient,
     /** Null where packets can't be scanned yet. */
     val scanning: Scanning? = null,
+    /** Null where there are no accounts yet. */
+    accountPlatform: AccountPlatform? = null,
 ) {
     val repository: GardenRepository = GardenRepository(database, preferences)
     val seeds: SeedRepository = SeedRepository(database, repository.crops)
@@ -46,4 +50,7 @@ class AppContainer(
         timingClient,
         CoroutineScope(Dispatchers.Default + SupervisorJob()),
     )
+    val accounts: Accounts? = accountPlatform?.let {
+        Accounts(it, database, preferences, devicePreferences, timing.zones::phoneId)
+    }
 }

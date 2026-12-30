@@ -15,10 +15,17 @@ data class RecordChange(
     val contents: JsonObject?,
 )
 
+/** What [SavedRecordEntity.fingerprint] holds once a record's deletion is saved. No real fingerprint is this. */
+internal const val DELETED_FINGERPRINT = "deleted"
+
 /**
  * What has changed on the phone since it [saved] online. New and changed records come first, parents before what
  * points at them, then deletions the other way round. So a save that stops partway still leaves a garden that can be
- * restored, and a moved bed is added to its new garden before it leaves the old one.
+ * restored. A moved bed leaves its old garden straight after it is added to the new one, so that one request holds
+ * both and it is never in two gardens online.
+ *
+ * A record [saved] as deleted is new again if it comes back, such as through Undo, and is sent on top of the change
+ * number of its deletion, which the server still holds.
  */
 fun recordChanges(records: List<OnlineRecord>, saved: List<SavedRecordEntity>): List<RecordChange> {
     val before = saved.associateBy { it.collectionId to it.recordId }
@@ -28,9 +35,13 @@ fun recordChanges(records: List<OnlineRecord>, saved: List<SavedRecordEntity>): 
         RecordChange(record.collectionId, record.id, record.kind, last?.changeNumber ?: 0, record.contents)
     }
     val kept = records.mapTo(mutableSetOf()) { it.collectionId to it.id }
-    val deleted = saved.filter { it.collectionId to it.recordId !in kept }
+    val deleted = saved.filter { it.fingerprint != DELETED_FINGERPRINT && it.collectionId to it.recordId !in kept }
         .map { RecordChange(it.collectionId, it.recordId, it.kind, it.changeNumber, contents = null) }
-    return changed.sortedBy { order(it.kind) } + deleted.sortedByDescending { order(it.kind) }
+    val added = changed.sortedBy { order(it.kind) }
+    val leaving = deleted.filter { it.kind == RecordKind.Bed.saved }.associateBy { it.id }
+    val moved = added.filter { it.kind == RecordKind.Bed.saved }.mapNotNull { leaving[it.id] }.toSet()
+    val paired = added.flatMap { listOfNotNull(it, leaving[it.id]?.takeIf { gone -> gone in moved }) }
+    return paired + (deleted - moved).sortedByDescending { order(it.kind) }
 }
 
 private fun order(kind: String): Int = RecordKind.entries.indexOfFirst { it.saved == kind }

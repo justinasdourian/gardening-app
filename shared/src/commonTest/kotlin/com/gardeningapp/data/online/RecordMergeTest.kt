@@ -1,6 +1,7 @@
 package com.gardeningapp.data.online
 
 import com.gardeningapp.data.SeedAmount
+import com.gardeningapp.data.Sowing
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -200,6 +201,93 @@ class RecordMergeTest {
 
         assertEquals(setOf("home/home", "plot/plot"), result.places())
         assertEquals(listOf(LeftOutPlanting("Kale", null, "A", DAY)), result.leftOut)
+    }
+
+    @Test
+    fun `a planting the account has goes back to its old bed rather than being deleted`() {
+        val online = base + bed("other", name = "B", feetAcross = 5) + planting("chard", "Chard", bedId = "other")
+        val last = base + bed("other", name = "B", feetAcross = 5)
+        val phone = listOf(garden(), bed(), bed("other", name = "B", feetAcross = 5), planting("kale", bedId = "other"))
+
+        val result = merge(phone, online, last)
+
+        assertEquals("bed", (result.entry("kale").contents as PlantingContents).bedId)
+        assertEquals(emptyList(), result.leftOut)
+    }
+
+    @Test
+    fun `a planting that took the old spot gives way to the one going back`() {
+        val beet = planting("beet", "Beet", feetAcross = 1)
+        val online = listOf(garden(), bed(), planting("kale"), beet, planting("chard", "Chard", feetAcross = 2))
+        val phone = listOf(garden(), bed(), planting("kale", feetAcross = 2), planting("beet", "Beet", feetAcross = 0))
+
+        val result = merge(phone, online, last = base + beet)
+
+        assertEquals(0, (result.entry("kale").contents as PlantingContents).areaLeft)
+        assertEquals(96, (result.entry("beet").contents as PlantingContents).areaLeft)
+        assertEquals(emptyList(), result.leftOut)
+    }
+
+    @Test
+    fun `a garden removed on the phone comes back for a bed the account added`() {
+        val removed = listOf(record("home", "home", GardenContents("Home", createdDate = DAY, removedDate = DAY)))
+        val online = listOf(garden(), bed("new", name = "B"))
+
+        val result = merge(phone = removed, online = online, last = listOf(garden()))
+
+        assertEquals(null, (result.entry("home").contents as GardenContents).removedDate)
+        assertEquals(setOf("home/home", "home/new"), result.places())
+    }
+
+    @Test
+    fun `a crop restored for a packet is combined with one of the same name`() {
+        val crop = record("seeds", "old", CropContents("Tomato"))
+        val renamed = record("seeds", "new", CropContents("Tomato"))
+        val packet = record("seeds", "packet", PacketContents(cropId = "old", amount = SeedAmount.Full))
+
+        val result = merge(phone = listOf(renamed), online = listOf(crop, packet), last = listOf(crop))
+
+        assertEquals(1, result.records.count { it.kind == "crop" })
+    }
+
+    @Test
+    fun `a planting cleared in a bed the account deleted keeps its history`() {
+        val kale = record(
+            "home",
+            "kale",
+            PlantingContents(
+                "bed",
+                "Kale",
+                areaLeft = 0,
+                areaTop = 0,
+                areaWidth = 96,
+                areaHeight = 96,
+                sowing = Sowing.Sown,
+                plantedDate = DAY,
+                removedDate = DAY,
+            ),
+        )
+
+        val result =
+            merge(phone = listOf(garden(), bed(), kale), online = listOf(garden()), last = listOf(garden(), bed()))
+
+        assertEquals(DAY, (result.entry("bed").contents as BedContents).archivedDate)
+        assertEquals(emptyList(), result.leftOut)
+    }
+
+    @Test
+    fun `a planting in two gardens takes the copy in its bed's garden`() {
+        val online = listOf(
+            garden(),
+            garden("plot", "Plot"),
+            bed(gardenId = "plot"),
+            planting("kale", notes = "old"),
+            planting("kale", gardenId = "plot", notes = "new"),
+        )
+
+        val result = mergeRecords(emptyList(), account(online), emptyList())
+
+        assertEquals("new", result.notes("kale"))
     }
 
     @Test

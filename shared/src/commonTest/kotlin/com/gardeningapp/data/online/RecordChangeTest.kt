@@ -46,6 +46,37 @@ class RecordChangeTest {
     }
 
     @Test
+    fun `a record saved as deleted is not deleted again`() {
+        val gone = saved(base).map { if (it.recordId == "kale") it.copy(fingerprint = DELETED_FINGERPRINT) else it }
+
+        assertEquals(emptyList(), recordChanges(listOf(garden(), bed()), gone))
+    }
+
+    @Test
+    fun `a record that comes back after its deletion is saved on top of it`() {
+        val gone = saved(base).map { if (it.recordId == "kale") it.copy(fingerprint = DELETED_FINGERPRINT) else it }
+
+        val change = recordChanges(base, gone).single()
+
+        assertEquals("kale" to 7L, change.id to change.base)
+    }
+
+    @Test
+    fun `a moved bed leaves its old garden straight after it arrives`() {
+        val last = listOf(garden(), garden("plot", "Plot"), bed(), planting("kale"))
+        val moved = listOf(
+            garden(),
+            garden("plot", "Plot"),
+            bed(gardenId = "plot"),
+            planting("kale", gardenId = "plot"),
+        )
+
+        val places = places(recordChanges(moved, saved(last)))
+
+        assertEquals(listOf("plot/bed", "home/bed", "plot/kale", "home/kale"), places)
+    }
+
+    @Test
     fun `a moved bed is added before it is taken away`() {
         val moved = listOf(garden(), garden("plot", "Plot"), bed(gardenId = "plot"))
         val last = listOf(garden(), garden("plot", "Plot"), bed())

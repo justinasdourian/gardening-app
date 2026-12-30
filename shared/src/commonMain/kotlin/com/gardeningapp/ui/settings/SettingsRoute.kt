@@ -7,6 +7,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.gardeningapp.LocalAppContainer
+import com.gardeningapp.ui.account.AccountViewModel
 import com.gardeningapp.ui.components.BackHandler
 import com.gardeningapp.ui.components.ZoneCallbacks
 
@@ -17,8 +18,10 @@ fun SettingsRoute(
     modifier: Modifier = Modifier,
     onOpenGardens: () -> Unit = {},
     viewModel: SettingsViewModel = viewModel(factory = SettingsViewModel.factory(LocalAppContainer.current)),
+    account: AccountViewModel = viewModel(factory = AccountViewModel.factory(LocalAppContainer.current)),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val accountState by account.uiState.collectAsStateWithLifecycle()
     val openPhoneSettings = LocalAppContainer.current.notificationPermissions.rememberOpenSettings(viewModel::refresh)
     LifecycleResumeEffect(viewModel) {
         viewModel.refresh()
@@ -57,12 +60,19 @@ fun SettingsRoute(
             onAskDelete = viewModel::askDeleteSaved,
             onConfirmDelete = viewModel::confirmDeleteSaved,
             onDismissDialog = viewModel::dismissDialog,
-            onMessageDismiss = viewModel::dismissMessage,
+            onMessageDismiss = {
+                viewModel.dismissMessage(it)
+                account.dismissMessage(it)
+            },
             onUndo = viewModel::undo,
             onOpenTiming = { viewModel.show(SettingsPage.Timing) },
             onOpenAnimations = { viewModel.show(SettingsPage.Animations) },
             onToggleSuggestions = viewModel::setSuggestionsOn,
             onOpenGardens = onOpenGardens,
+            onOpenAccount = { viewModel.show(SettingsPage.Account) },
+            onCreateAccount = account::offerFromSettings,
+            onSignIn = account::signIn,
+            onTryAgain = account::tryAgain,
             onEditZone = { viewModel.zoneEditor.open() },
             zone = ZoneCallbacks(
                 onZipChange = viewModel.zoneEditor::changeZip,
@@ -74,5 +84,6 @@ fun SettingsRoute(
             ),
         ),
         modifier = modifier,
+        account = accountState,
     )
 }

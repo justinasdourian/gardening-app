@@ -2,6 +2,22 @@
 
 Accounts, online saving and several gardens. Newest first. The server's own decisions are in [server.md](server.md). Other areas: [decisions index](README.md).
 
+## 2026-12-30: Signing in and saving on Android
+
+Implements PR 5 of the accounts plan.
+
+**A deleted record keeps its row in `saved_records`,** with its change number and a marker fingerprint. The server refuses a record it has deleted unless the save names that number, so without it an Undo after a save blocks every save after it. No schema change.
+
+**Background saves use `JobScheduler`,** which is in Android. Rejected: WorkManager, a library for one job that waits for a connection.
+
+**`ACCESS_NETWORK_STATE` is declared again,** so the app can tell offline from a failed save. The ML Kit reporting service stays removed.
+
+**The Firebase config files are not in git** while their API keys aren't restricted to our apps. A build without them has no account screens. Release builds need them supplied before accounts ship.
+
+**Signing in is refused when it would need a restore or merge:** the account holds a collection this phone isn't level with, or the phone was saved to another account. PR 6 replaces this.
+
+**Android backups leave out shared preferences,** which only Firebase uses, so a restored phone doesn't think it is signed in.
+
 ## 2026-12-30: Records, comparing and merging
 
 Implements PR 4 of the accounts plan, in `data/online/`.

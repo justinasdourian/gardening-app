@@ -106,6 +106,14 @@ class MainActivity : ComponentActivity() {
         lifecycleScope.launch { app.notifications.sync() }
     }
 
+    override fun onStop() {
+        super.onStop()
+        if (isChangingConfigurations) return
+        val app = application as GardenApplication
+        // Leaving is a good moment: the change she just made may not have been sent.
+        app.scope.launch { app.container.accounts?.saver?.save() }
+    }
+
     private fun startWelcome() {
         if (welcomeStart == WelcomeStart.WaitForSplash) welcomeStart = WelcomeStart.Play
     }

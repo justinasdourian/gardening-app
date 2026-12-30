@@ -19,7 +19,8 @@ fun mergeRecords(
     val account = online.flatMap { it.records }.map(RecordFormat::read)
     // A collection that wasn't downloaded says nothing about what was deleted from it, so nothing of it is.
     val downloaded = online.map { it.id }.toSet()
-    val picked = Picked(phone.map(RecordFormat::read), account, saved.filter { it.collectionId in downloaded })
+    val live = saved.filter { it.collectionId in downloaded && it.fingerprint != DELETED_FINGERPRINT }
+    val picked = Picked(phone.map(RecordFormat::read), account, live)
     val leftOut = MergeRules(picked).apply()
     return MergeResult(picked.entries().map(RecordFormat::write), leftOut)
 }

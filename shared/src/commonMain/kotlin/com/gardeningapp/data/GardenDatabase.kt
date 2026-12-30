@@ -9,6 +9,7 @@ import com.gardeningapp.data.dao.BedDao
 import com.gardeningapp.data.dao.CropDao
 import com.gardeningapp.data.dao.GardenDao
 import com.gardeningapp.data.dao.HarvestDao
+import com.gardeningapp.data.dao.OnlineDao
 import com.gardeningapp.data.dao.PlantingDao
 import com.gardeningapp.data.dao.RecordDao
 import com.gardeningapp.data.dao.ReminderDao
@@ -63,6 +64,7 @@ abstract class GardenDatabase : RoomDatabase() {
     abstract fun timingSuggestionDao(): TimingSuggestionDao
     abstract fun gardenDao(): GardenDao
     abstract fun recordDao(): RecordDao
+    abstract fun onlineDao(): OnlineDao
 
     companion object {
         const val NAME = "garden.db"

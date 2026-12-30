@@ -8,6 +8,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -16,6 +17,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.gardeningapp.AppContainer
 import com.gardeningapp.LocalAppContainer
 import com.gardeningapp.notifications.PlantingLink
+import com.gardeningapp.ui.account.AccountOverlay
+import com.gardeningapp.ui.account.AccountViewModel
 import com.gardeningapp.ui.gardens.GardensRoute
 import com.gardeningapp.ui.gardens.GardensViewModel
 import com.gardeningapp.ui.history.HistoryRoute
@@ -44,6 +47,15 @@ fun HeirloomApp(
             val gardenState by gardens.uiState.collectAsStateWithLifecycle()
             var barTaps by rememberSaveable { mutableIntStateOf(0) }
             var isInSettings by remember { mutableStateOf(false) }
+            val account: AccountViewModel = viewModel(factory = AccountViewModel.factory(container))
+            val accountState by account.uiState.collectAsStateWithLifecycle()
+            var isYardLoaded by remember { mutableStateOf(false) }
+            val currentOnYardLoad by rememberUpdatedState(onYardLoad)
+            LaunchedEffect(Unit) { account.open(isFromNotification = link != null) }
+            // The splash stays until the app knows whether it opens with an account offer.
+            LaunchedEffect(isYardLoaded, accountState.isDecided) {
+                if (isYardLoaded && accountState.isDecided) currentOnYardLoad()
+            }
             // A notification's planting opens with nothing over the map but what she is typing.
             LaunchedEffect(link) { if (link != null) gardens.closeUnlessTyping() }
             LaunchedEffect(gardenState.isShowingMap) { if (gardenState.isShowingMap) gardens.mapShown() }
@@ -58,8 +70,10 @@ fun HeirloomApp(
                 garden = { onTabBarHiddenProvide, onOpenTodo, onOpenSettings ->
                     GardenTabContent(
                         onTabBarHiddenProvide = onTabBarHiddenProvide,
-                        onLoad = onYardLoad,
-                        welcomeStart = welcomeStart,
+                        onLoad = { isYardLoaded = true },
+                        // The welcome waits under the offer.
+                        welcomeStart = welcomeStart.takeIf { accountState.offer == null }
+                            ?: WelcomeStart.WaitForSplash,
                         onOpenTodo = {
                             barTaps++
                             onOpenTodo()
@@ -83,6 +97,7 @@ fun HeirloomApp(
                 isOpeningPlanting = link != null || gardenState.isShowingMap,
             )
             GardensRoute(gardens, isFromSettings = isInSettings)
+            AccountOverlay(accountState, account)
         }
     }
 }

@@ -15,7 +15,7 @@ internal class Picked(
     saved: List<SavedRecordEntity>,
 ) {
     private val phone = phone.associateBy { it.key }
-    private val account = account.groupBy { it.key }
+    private val account = inBedGardens(account.groupBy { it.key })
     private val saved = saved.groupBy { it.kind to it.recordId }
     private val winners = LinkedHashMap<RecordKey, Candidate>()
 
@@ -69,6 +69,27 @@ internal class Picked(
         val collectionId = if (isMoved) mine.collectionId else there.collectionId
         val winner = Entry(collectionId, key.id, contents)
         return Candidate(winner, isPhone = contents != online.contents || collectionId != there.collectionId)
+    }
+
+    /**
+     * A move saved in more than one request can leave a planting, reminder or harvest in both gardens. The copy in its
+     * bed's garden comes first.
+     */
+    private fun inBedGardens(
+        records: Map<RecordKey, List<Entry<RecordContents>>>,
+    ): Map<RecordKey, List<Entry<RecordContents>>> {
+        fun first(kind: RecordKind, id: String) = records[RecordKey(kind, id)]?.first()?.contents
+        fun bedGarden(contents: RecordContents): String? = when (contents) {
+            is PlantingContents -> records[RecordKey(RecordKind.Bed, contents.bedId)]?.first()?.collectionId
+            is ReminderContents -> first(RecordKind.Planting, contents.plantingId)?.let(::bedGarden)
+            is HarvestContents -> first(RecordKind.Planting, contents.plantingId)?.let(::bedGarden)
+            else -> null
+        }
+        return records.mapValues { (_, copies) ->
+            if (copies.size == 1) return@mapValues copies
+            val garden = bedGarden(copies.first().contents)
+            copies.sortedByDescending { it.collectionId == garden }
+        }
     }
 
     private fun print(entry: Entry<RecordContents>) = RecordFormat.fingerprint(RecordFormat.write(entry).contents)

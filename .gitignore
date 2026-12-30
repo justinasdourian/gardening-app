@@ -19,3 +19,6 @@ server/node_modules/
 server/.wrangler/
 server/accuracy/results.csv
 server/deploy.log
+
+# Firebase configs stay out of the public repo until their keys are restricted to our apps.
+app/src/*/google-services.json

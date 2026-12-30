@@ -25,6 +25,7 @@ import com.gardeningapp.shared.resources.a11y_settings_back
 import com.gardeningapp.shared.resources.reminder_save
 import com.gardeningapp.shared.resources.settings
 import com.gardeningapp.shared.resources.settings_about
+import com.gardeningapp.shared.resources.settings_account
 import com.gardeningapp.shared.resources.settings_animations
 import com.gardeningapp.shared.resources.settings_gardens
 import com.gardeningapp.shared.resources.settings_off
@@ -35,6 +36,7 @@ import com.gardeningapp.shared.resources.settings_reminders_on
 import com.gardeningapp.shared.resources.settings_suggestions
 import com.gardeningapp.shared.resources.settings_version
 import com.gardeningapp.shared.resources.settings_zone
+import com.gardeningapp.ui.account.AccountUiState
 import com.gardeningapp.ui.components.ChevronLeft
 import com.gardeningapp.ui.components.MessageHost
 import com.gardeningapp.ui.components.ZoneSheet
@@ -46,13 +48,18 @@ import org.jetbrains.compose.resources.stringResource
 
 /** Settings: the list of pages, or the Reminders page, with whichever sheet or dialog [state] calls for. */
 @Composable
-fun SettingsScreen(state: SettingsUiState, callbacks: SettingsCallbacks, modifier: Modifier = Modifier) {
+fun SettingsScreen(
+    state: SettingsUiState,
+    callbacks: SettingsCallbacks,
+    modifier: Modifier = Modifier,
+    account: AccountUiState = AccountUiState(),
+) {
     Scaffold(
         modifier = modifier,
         containerColor = MaterialTheme.colorScheme.background,
         snackbarHost = {
             MessageHost(
-                message = state.message,
+                message = state.message ?: account.message,
                 today = state.today,
                 onDismiss = callbacks.onMessageDismiss,
                 onUndo = callbacks.onUndo,
@@ -65,6 +72,7 @@ fun SettingsScreen(state: SettingsUiState, callbacks: SettingsCallbacks, modifie
                 SettingsPage.Reminders -> Res.string.settings_reminders
                 SettingsPage.Timing -> Res.string.settings_suggestions
                 SettingsPage.Animations -> Res.string.settings_animations
+                SettingsPage.Account -> Res.string.settings_account
             }
             Header(stringResource(title), callbacks.onBack)
             Column(
@@ -75,10 +83,11 @@ fun SettingsScreen(state: SettingsUiState, callbacks: SettingsCallbacks, modifie
             ) {
                 if (!state.isLoaded) return@Column
                 when (state.page) {
-                    SettingsPage.Main -> MainPage(state, callbacks)
+                    SettingsPage.Main -> MainPage(state, account, callbacks)
                     SettingsPage.Reminders -> RemindersPage(state, callbacks)
                     SettingsPage.Timing -> TimingPage(state, callbacks)
                     SettingsPage.Animations -> AnimationsPage(state, callbacks)
+                    SettingsPage.Account -> AccountPage(account, callbacks)
                 }
             }
         }
@@ -114,7 +123,8 @@ private fun Header(title: String, onBack: () -> Unit) {
 }
 
 @Composable
-private fun MainPage(state: SettingsUiState, callbacks: SettingsCallbacks) {
+private fun MainPage(state: SettingsUiState, account: AccountUiState, callbacks: SettingsCallbacks) {
+    AccountRow(account, state.gardenNames.size, callbacks)
     val notifications =
         if (state.isSwitchOn) Res.string.settings_reminders_on else Res.string.settings_reminders_off
     LinkRow(

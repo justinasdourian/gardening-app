@@ -44,7 +44,7 @@ Implements PR 2 of the [seed scanning spec](../shipped/seed-scanning/tech-spec.m
 
 **Text and thumbnails live in memory while the form is open.** Full photos are dropped as soon as they are read. The designed form shows both photos and retakes one side, so `ScanViewModel` keeps each side's recognized text and a small copy until the form closes; nothing is written to disk. Rejected: dropping everything when the form opens, which would make a retake redo both sides.
 
-**Network permissions are removed from the manifest.** ML Kit's usage reporting adds them; the app sends nothing.
+**Network permissions are removed from the manifest.** ML Kit's usage reporting adds them; the app sends nothing. Changed since: the app now uses the internet, and [accounts](accounts.md) declares the network state permission again.
 
 **The release APK ships arm64 and 32-bit ARM only.** ML Kit's reader is about 11 MB per processor type. The release APK grows from 11 MB to 35 MB; with x86 and x86_64 it would be about 60 MB. Debug builds keep every type for the emulator.
 

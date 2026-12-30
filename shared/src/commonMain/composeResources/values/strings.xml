@@ -906,4 +906,43 @@
         <item quantity="one">%1$d bed and everything you grew there will be deleted.</item>
         <item quantity="other">%1$d beds and everything you grew there will be deleted.</item>
     </plurals>
+    <string name="account_offer_title">Create a free account</string>
+    <string name="account_offer_lost_phone">If you lose your phone</string>
+    <string name="account_offer_lost_phone_line">Your beds, seeds, notes and history are saved online.</string>
+    <string name="account_offer_new_phone">When you get a new phone</string>
+    <string name="account_offer_new_phone_line">Sign in and everything comes back.</string>
+    <string name="account_privacy_policy">Privacy policy</string>
+    <string name="account_google">Continue with Google</string>
+    <string name="account_signing_in">Signing in…</string>
+    <string name="account_offer_existing">Already have an account? Sign in the same way.</string>
+    <string name="account_not_now">Not right now</string>
+    <string name="a11y_account_picture">Your garden, saved online</string>
+    <string name="account_sign_in_failed">Couldn’t sign in. Check your connection and try again.</string>
+    <string name="account_created">Account created.</string>
+    <string name="account_signed_in">You’re signed in.</string>
+    <string name="account_try_again">Try again</string>
+    <string name="account_update_title">Update Heirloom</string>
+    <string name="account_update_to_save">Your changes can’t be saved online until you update.</string>
+    <string name="settings_account">Account</string>
+    <string name="settings_account_create">Create an account</string>
+    <string name="settings_account_sign_in">Sign in</string>
+    <string name="settings_account_no_google">You can’t sign in on this phone because it doesn’t have Google Play services.</string>
+    <string name="account_with_google">Signed in with Google</string>
+    <string name="account_saving">Saving…</string>
+    <string name="account_saved">Saved</string>
+    <string name="account_saved_when">Saved %1$s</string>
+    <string name="account_last_saved">Last saved %1$s.</string>
+    <string name="account_when_today">today at %1$s</string>
+    <string name="account_when_yesterday">yesterday at %1$s</string>
+    <string name="account_when_date">%1$s at %2$s</string>
+    <string name="account_save_failed">Couldn’t save</string>
+    <string name="account_save_failed_line">Heirloom will keep trying.</string>
+    <string name="account_offline">You’re offline</string>
+    <string name="account_offline_line">Go online to save your latest changes.</string>
+    <string name="account_dismiss">Dismiss</string>
+    <string name="account_phone_maker">%1$s phone</string>
+    <plurals name="settings_account_line">
+        <item quantity="one">Keep your garden if you lose your phone.</item>
+        <item quantity="other">Keep your gardens if you lose your phone.</item>
+    </plurals>
 </resources>
