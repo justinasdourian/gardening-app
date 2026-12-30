@@ -3,6 +3,7 @@ package com.gardeningapp.data.online
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import com.gardeningapp.data.GardenDatabase
+import com.gardeningapp.data.GardenList
 import kotlinx.coroutines.CoroutineScope
 
 /** What a phone's app brings for accounts. */
@@ -14,9 +15,15 @@ class AccountPlatform(
     /** Asks the phone to save later, in case the app closes or there is no connection. */
     val saveLater: () -> Unit,
     val scope: CoroutineScope,
-)
+    /** Where this copy of the app gets updates: the store it came from, or our website. */
+    val updateUrl: String = WEBSITE,
+) {
+    companion object {
+        const val WEBSITE = "https://heirloomgarden.app"
+    }
+}
 
-/** Her account on this phone: whether she is signed in, saving, and signing in. */
+/** Her account on this phone: whether she is signed in, saving, signing in and leaving. */
 class Accounts(
     platform: AccountPlatform,
     db: GardenDatabase,
@@ -25,11 +32,14 @@ class Accounts(
     phoneId: suspend () -> String,
 ) {
     val availability: SignIn.Availability = platform.auth.availability
+    val updateUrl = platform.updateUrl
     val store = AccountStore(devicePreferences)
+    private val records = RecordStore(db, preferences)
+    private val session = AccountSession(platform.auth, phoneId)
     val saver = GardenSaver(
         db = db,
         preferences = preferences,
-        records = RecordStore(db, preferences),
+        records = records,
         account = store,
         client = platform.client,
         auth = platform.auth,
@@ -37,15 +47,25 @@ class Accounts(
         scope = platform.scope,
         saveLater = platform.saveLater,
     )
-    private val signInFlow = AccountSignIn(
+    val signIn = AccountSignIn(
         db = db,
+        gardens = GardenList(db, preferences),
         auth = platform.auth,
         client = platform.client,
         account = store,
         saver = saver,
-        phoneId = phoneId,
+        catchUp = CatchUp(db, records, platform.client, session),
+        session = session,
         phoneModel = platform.phoneModel,
     )
+    val leaving = AccountLeaving(db, platform.auth, platform.client, store, saver, session, signIn)
 
-    suspend fun signIn(): SignInOutcome = signInFlow.signIn()
+    /** For when the app is opened: finishes anything left over, then catches up and saves. */
+    suspend fun opened() {
+        if (store.current().isUserDeletionPending) signIn.finishDeletion()
+        if (store.current().isSignedIn) {
+            saver.start()
+            saver.refresh()
+        }
+    }
 }

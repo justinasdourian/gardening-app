@@ -7,11 +7,13 @@ import io.ktor.client.network.sockets.ConnectTimeoutException
 import io.ktor.client.network.sockets.SocketTimeoutException
 import io.ktor.client.plugins.HttpRequestTimeoutException
 import io.ktor.client.plugins.HttpTimeout
+import io.ktor.client.request.header
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
+import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.content.TextContent
 import kotlin.coroutines.cancellation.CancellationException
@@ -35,6 +37,8 @@ class HttpTimingClient(
     engine: HttpClientEngine,
     private val baseUrl: String,
     private val timeoutMillis: Long = TIMEOUT_MILLIS,
+    /** Her sign-in token, so a suggestion counts toward her account. Null when she isn't signed in. */
+    private val token: suspend () -> String? = { null },
 ) : TimingClient {
     // The request limit doesn't cover reading the answer, so a stalled one needs the socket's too.
     private val http = HttpClient(engine) {
@@ -52,8 +56,10 @@ class HttpTimingClient(
         } ?: TimingReply.Failed(SuggestionError.Unavailable)
 
     private suspend fun send(question: TimingQuestion, phoneId: String): TimingReply = try {
+        val signedIn = token()
         read(
             http.post("$baseUrl/v1/timing") {
+                signedIn?.let { header(HttpHeaders.Authorization, "Bearer $it") }
                 setBody(TextContent(body(question, phoneId), ContentType.Application.Json))
             },
         )

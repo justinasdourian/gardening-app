@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 10,
-    "identityHash": "dbc39075963b96b038313e79a5fcfbfb",
+    "identityHash": "3329e9a7cd5a58593907b09808793d67",
     "entities": [
       {
         "tableName": "beds",
@@ -1009,7 +1009,7 @@
       },
       {
         "tableName": "saved_records",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`collectionId` TEXT NOT NULL, `recordId` TEXT NOT NULL, `kind` TEXT NOT NULL, `fingerprint` TEXT NOT NULL, `changeNumber` INTEGER NOT NULL, PRIMARY KEY(`collectionId`, `recordId`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`collectionId` TEXT NOT NULL, `recordId` TEXT NOT NULL, `kind` TEXT NOT NULL, `fingerprint` TEXT NOT NULL, `changeNumber` INTEGER NOT NULL, `sentFingerprint` TEXT, PRIMARY KEY(`collectionId`, `recordId`))",
         "fields": [
           {
             "fieldPath": "collectionId",
@@ -1040,6 +1040,11 @@
             "columnName": "changeNumber",
             "affinity": "INTEGER",
             "notNull": true
+          },
+          {
+            "fieldPath": "sentFingerprint",
+            "columnName": "sentFingerprint",
+            "affinity": "TEXT"
           }
         ],
         "primaryKey": {
@@ -1077,7 +1082,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'dbc39075963b96b038313e79a5fcfbfb')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '3329e9a7cd5a58593907b09808793d67')"
     ]
   }
 }

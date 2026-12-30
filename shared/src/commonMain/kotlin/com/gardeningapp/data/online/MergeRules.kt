@@ -6,10 +6,12 @@ import com.gardeningapp.data.BedPlacement
 import com.gardeningapp.data.CropNames
 import com.gardeningapp.data.GardenList
 import com.gardeningapp.data.ReminderType
+import com.gardeningapp.data.Sowing
 import com.gardeningapp.data.YardCell
 import com.gardeningapp.data.YardGeometry
 import com.gardeningapp.data.YardRect
 import com.gardeningapp.data.codePointLength
+import kotlinx.datetime.LocalDate
 
 /**
  * Makes the picked records a garden the app could have made: everything has its parent, names that must differ do,
@@ -30,6 +32,7 @@ internal class MergeRules(private val picked: Picked) {
         renameGardens()
         placeBeds()
         placePlantings()
+        hideNothing()
         followParents()
         return leftOut
     }
@@ -81,44 +84,82 @@ internal class MergeRules(private val picked: Picked) {
     }
 
     /**
-     * A bed still on the map of a garden that was removed goes where the account has it, or else is gone like the
-     * rest of that garden, so nothing sits where she can't see it.
+     * A bed still on the map of a garden that was removed goes where the account has it. A bed only this phone has
+     * gets what removing the garden does: it is archived with its crops cleared and its plans canceled, or left out
+     * when nothing was ever planted in it.
      */
     private fun emptyRemovedGardens() {
         for (bed in picked.all(RecordKind.Bed)) {
-            if (bed.contents<BedContents>().archivedDate != null || !isRemoved(bed.entry.collectionId)) continue
+            val contents = bed.contents<BedContents>()
+            if (contents.archivedDate != null || !isRemoved(bed.entry.collectionId)) continue
             val online = picked.online(RecordKind.Bed, bed.entry.id)
                 ?.takeUnless { isRemoved(it.entry.collectionId) }
-            if (online == null) picked.remove(bed.entry) else picked.put(online)
+            val plantings = plantingsIn(bed.entry.id)
+            val removed = requireNotNull(picked[RecordKind.Garden, bed.entry.collectionId])
+                .contents<GardenContents>().removedDate
+            if (online != null) {
+                picked.put(online)
+            } else if (plantings.isEmpty() || removed == null) {
+                picked.remove(bed.entry)
+            } else {
+                picked.put(bed.entry.copy(contents = contents.copy(archivedDate = removed)))
+                plantings.forEach { clear(it, removed) }
+            }
         }
+    }
+
+    private fun plantingsIn(bedId: String): List<Candidate> =
+        picked.all(RecordKind.Planting).filter { it.contents<PlantingContents>().bedId == bedId }
+
+    /**
+     * Ends a planting still active, as of the day its bed or garden was removed, or of its own last date if that is
+     * later. One still planned is canceled.
+     */
+    private fun clear(planting: Candidate, removed: LocalDate) {
+        val contents = planting.contents<PlantingContents>()
+        if (contents.removedDate != null) return
+        val harvested = picked.all(RecordKind.Harvest)
+            .map { it.contents<HarvestContents>() }
+            .filter { it.plantingId == planting.entry.id }
+            .map { it.date }
+        val last = (harvested + contents.plantedDate + removed).max()
+        val ended = if (contents.isPlanned) {
+            contents.copy(removedDate = contents.plantedDate, isCanceled = true)
+        } else {
+            contents.copy(removedDate = last)
+        }
+        picked.put(planting.entry.copy(contents = ended))
     }
 
     private fun isRemoved(gardenId: String): Boolean =
         picked[RecordKind.Garden, gardenId]?.contents<GardenContents>()?.removedDate != null
 
     /**
-     * A planting whose bed is gone takes the account's version with its bed. One that has been cleared needs no
-     * ground, so its bed comes back archived and keeps the history. Any other is left out.
+     * A planting whose bed only the phone removed takes the account's version with its bed. In a bed the account
+     * archived, it is ended as removing the bed would. One whose bed the account deleted is left out.
      */
     private fun requireBeds() {
         for (planting in picked.all(RecordKind.Planting)) {
-            if (hasBed(planting.contents(), picked[RecordKind.Bed, planting.contents<PlantingContents>().bedId])) {
-                continue
-            }
+            val bedId = planting.contents<PlantingContents>().bedId
+            val bed = picked[RecordKind.Bed, bedId]
+            if (hasBed(planting.contents(), bed)) continue
             val online = picked.online(RecordKind.Planting, planting.entry.id)
-            val bed = online?.let { picked.online(RecordKind.Bed, it.contents<PlantingContents>().bedId) }
-            if (online != null && bed != null && hasBed(online.contents(), bed)) {
+            val theirs = online?.let { picked.online(RecordKind.Bed, it.contents<PlantingContents>().bedId) }
+            if (online != null && theirs != null && hasBed(online.contents(), theirs)) {
                 picked.put(online)
-                picked.put(bed)
+                picked.put(theirs)
+            } else if (bed != null) {
+                clear(planting, requireNotNull(bed.contents<BedContents>().archivedDate))
             } else if (!archiveBedFor(planting.contents())) {
                 leaveOut(planting)
             }
         }
     }
 
+    /** A cleared planting keeps its history in a bed the phone removed and the account still has. */
     private fun archiveBedFor(planting: PlantingContents): Boolean {
         val cleared = planting.removedDate ?: return false
-        val bed = picked.either(RecordKind.Bed, planting.bedId) ?: return false
+        val bed = picked.online(RecordKind.Bed, planting.bedId) ?: return false
         picked.put(bed.entry.copy(contents = bed.contents<BedContents>().copy(archivedDate = cleared)))
         return true
     }
@@ -126,11 +167,20 @@ internal class MergeRules(private val picked: Picked) {
     private fun hasBed(planting: PlantingContents, bed: Candidate?): Boolean =
         bed != null && (planting.removedDate != null || bed.contents<BedContents>().archivedDate == null)
 
+    /**
+     * A garden comes back only when the account still has it and only this phone removed it. Otherwise it is deleted,
+     * and so is every bed in it.
+     */
     private fun requireGardens() {
         for (bed in picked.all(RecordKind.Bed)) {
             val gardenId = bed.entry.collectionId
-            if (picked[RecordKind.Garden, gardenId] == null) {
-                picked.either(RecordKind.Garden, gardenId)?.let(picked::put)
+            if (picked[RecordKind.Garden, gardenId] != null) continue
+            val online = picked.online(RecordKind.Garden, gardenId)
+            if (online != null) {
+                picked.put(online)
+            } else {
+                plantingsIn(bed.entry.id).forEach(::leaveOut)
+                picked.remove(bed.entry)
             }
         }
     }
@@ -225,14 +275,35 @@ internal class MergeRules(private val picked: Picked) {
 
     private fun takeBack(online: Candidate) {
         picked.put(online)
+        if (online.contents<PlantingContents>().removedDate != null) return
         val bedId = online.contents<PlantingContents>().bedId
-        if (picked[RecordKind.Bed, bedId] != null) return
-        val bed = picked.online(RecordKind.Bed, bedId) ?: return
+        val here = picked[RecordKind.Bed, bedId]
+        val isHidden = here == null || here.contents<BedContents>().archivedDate != null
+        val bed = if (isHidden) picked.online(RecordKind.Bed, bedId) else here
+        if (bed == null) return
         picked.put(bed)
-        picked.online(RecordKind.Garden, bed.entry.collectionId)
-            ?.takeIf { picked[RecordKind.Garden, bed.entry.collectionId] == null }
-            ?.let(picked::put)
+        val gardenId = bed.entry.collectionId
+        if (picked[RecordKind.Garden, gardenId] == null || isRemoved(gardenId)) {
+            picked.online(RecordKind.Garden, gardenId)?.let(picked::put)
+        }
         placeBeds()
+    }
+
+    /** The last check: nothing still growing may be in a bed or garden that isn't on a map. */
+    private fun hideNothing() {
+        for (planting in picked.all(RecordKind.Planting)) {
+            val contents = planting.contents<PlantingContents>()
+            if (contents.removedDate != null) continue
+            val bed = picked[RecordKind.Bed, contents.bedId]
+            val archived = bed?.contents<BedContents>()?.archivedDate
+            val removed = bed?.let { picked[RecordKind.Garden, it.entry.collectionId] }
+                ?.contents<GardenContents>()?.removedDate
+            val ended = archived ?: removed
+            when {
+                bed == null || picked[RecordKind.Garden, bed.entry.collectionId] == null -> leaveOut(planting)
+                ended != null -> clear(planting, ended)
+            }
+        }
     }
 
     private fun area(planting: PlantingContents) =
@@ -242,8 +313,16 @@ internal class MergeRules(private val picked: Picked) {
         val contents = planting.contents<PlantingContents>()
         val bed = picked[RecordKind.Bed, contents.bedId] ?: picked.either(RecordKind.Bed, contents.bedId)
         picked.remove(planting.entry)
+        // She is told only of what she added herself and would otherwise never see again.
+        if (picked.wasOnline(RecordKind.Planting, planting.entry.id)) return
         val bedName = bed?.contents<BedContents>()?.name.orEmpty()
-        leftOut += LeftOutPlanting(contents.cropName, contents.variety, bedName, contents.plantedDate)
+        leftOut += LeftOutPlanting(
+            cropName = contents.cropName,
+            variety = contents.variety,
+            bedName = bedName,
+            plantedDate = contents.plantedDate,
+            isSown = contents.sowing == Sowing.Sown,
+        )
     }
 
     /** Puts each record in its parent's garden, and drops those whose parent is gone. */

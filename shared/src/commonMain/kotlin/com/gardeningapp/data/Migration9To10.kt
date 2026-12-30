@@ -40,7 +40,7 @@ internal val MIGRATION_9_10 = object : Migration(9, 10) {
         connection.execSQL(
             "CREATE TABLE IF NOT EXISTS `saved_records` (`collectionId` TEXT NOT NULL, `recordId` TEXT NOT NULL, " +
                 "`kind` TEXT NOT NULL, `fingerprint` TEXT NOT NULL, `changeNumber` INTEGER NOT NULL, " +
-                "PRIMARY KEY(`collectionId`, `recordId`))",
+                "`sentFingerprint` TEXT, PRIMARY KEY(`collectionId`, `recordId`))",
         )
         connection.execSQL(
             "CREATE TABLE IF NOT EXISTS `kept_links` (`recordId` TEXT NOT NULL, `targetId` TEXT NOT NULL, " +

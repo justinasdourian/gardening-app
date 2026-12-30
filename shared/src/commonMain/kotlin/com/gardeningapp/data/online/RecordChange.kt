@@ -18,6 +18,9 @@ data class RecordChange(
 /** What [SavedRecordEntity.fingerprint] holds once a record's deletion is saved. No real fingerprint is this. */
 internal const val DELETED_FINGERPRINT = "deleted"
 
+/** What it holds for a record that has been sent and never confirmed. No real fingerprint is this either. */
+internal const val UNSENT_FINGERPRINT = ""
+
 /**
  * What has changed on the phone since it [saved] online. New and changed records come first, parents before what
  * points at them, then deletions the other way round. So a save that stops partway still leaves a garden that can be
@@ -31,11 +34,15 @@ fun recordChanges(records: List<OnlineRecord>, saved: List<SavedRecordEntity>): 
     val before = saved.associateBy { it.collectionId to it.recordId }
     val changed = records.mapNotNull { record ->
         val last = before[record.collectionId to record.id]
-        if (last?.fingerprint == RecordFormat.fingerprint(record.contents)) return@mapNotNull null
+        // One sent and never answered goes again, whatever she has done since.
+        val isAnswered = last != null && last.sentFingerprint == null
+        if (isAnswered && last.fingerprint == RecordFormat.fingerprint(record.contents)) return@mapNotNull null
         RecordChange(record.collectionId, record.id, record.kind, last?.changeNumber ?: 0, record.contents)
     }
     val kept = records.mapTo(mutableSetOf()) { it.collectionId to it.id }
-    val deleted = saved.filter { it.fingerprint != DELETED_FINGERPRINT && it.collectionId to it.recordId !in kept }
+    val deleted = saved
+        .filter { it.sentFingerprint != null || it.fingerprint !in setOf(DELETED_FINGERPRINT, UNSENT_FINGERPRINT) }
+        .filter { it.collectionId to it.recordId !in kept }
         .map { RecordChange(it.collectionId, it.recordId, it.kind, it.changeNumber, contents = null) }
     val added = changed.sortedBy { order(it.kind) }
     val leaving = deleted.filter { it.kind == RecordKind.Bed.saved }.associateBy { it.id }

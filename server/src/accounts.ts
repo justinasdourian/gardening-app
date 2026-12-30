@@ -24,10 +24,14 @@ export async function activeWriter(request: Request, env: Env): Promise<Writer |
   if (who instanceof Response) return who;
   const phone = phoneId(request);
   if (!phone) return badRequest();
-  const accountId = await findAccount(env.DB, who.firebaseId);
-  if (!accountId) return noAccount();
-  const active = await activePhone(env.DB, accountId);
-  return active?.phone_id === phone ? { accountId, phone } : notActive(active?.model);
+  const account = await env.DB.prepare(
+    `SELECT a.id, d.phone_id AS activeId, d.model FROM accounts AS a
+     LEFT JOIN devices AS d ON d.account_id = a.id AND d.is_active = 1 WHERE a.firebase_id = ?`,
+  )
+    .bind(who.firebaseId)
+    .first<{ id: string; activeId: string | null; model: string | null }>();
+  if (!account) return noAccount();
+  return account.activeId === phone ? { accountId: account.id, phone } : notActive(account.model);
 }
 
 export function notActive(model: string | null | undefined): Response {
@@ -50,8 +54,7 @@ export async function getAccount(request: Request, env: Env): Promise<Response> 
   const active = await activePhone(env.DB, accountId);
   const { results } = await env.DB.prepare(
     `SELECT c.id, c.kind, c.format_version AS formatVersion, c.last_change AS lastChange,
-            c.last_saved_at AS lastSavedAt,
-            (SELECT COUNT(*) FROM records AS r WHERE r.collection_id = c.id AND r.contents IS NOT NULL) AS records
+            c.last_saved_at AS lastSavedAt
      FROM collections AS c JOIN memberships AS m ON m.collection_id = c.id
      WHERE m.account_id = ? AND c.is_ready = 1
      ORDER BY c.created_day, c.id`,

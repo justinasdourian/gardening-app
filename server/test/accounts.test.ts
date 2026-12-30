@@ -95,7 +95,7 @@ describe("the account", () => {
     expect(await count("accounts")).toBe(1);
   });
 
-  it("names the active phone and lists finished collections with their size", async () => {
+  it("names the active phone and lists finished collections", async () => {
     await gardenWithOneBed();
     await start(SEEDS, "seeds");
 
@@ -103,7 +103,7 @@ describe("the account", () => {
 
     expect(account).toMatchObject({
       activePhone: { model: "Pixel 9", isThisPhone: false },
-      collections: [{ id: GARDEN, kind: "garden", formatVersion: 1, lastChange: 1, records: 1 }],
+      collections: [{ id: GARDEN, kind: "garden", formatVersion: 1, lastChange: 1 }],
     });
     expect((account as { collections: unknown[] }).collections).toHaveLength(1);
   });

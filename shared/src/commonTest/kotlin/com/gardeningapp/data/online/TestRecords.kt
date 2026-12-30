@@ -49,9 +49,27 @@ internal fun saved(records: List<OnlineRecord>) = records.map {
     SavedRecordEntity(it.collectionId, it.id, it.kind, RecordFormat.fingerprint(it.contents), changeNumber = 7)
 }
 
-/** [records] as the account hands them back, one collection for each. */
-internal fun account(records: List<OnlineRecord>, formatVersion: Int = 1) = records.groupBy { it.collectionId }
-    .map { (id, inIt) -> DownloadedCollection(id, formatVersion, inIt) }
+/**
+ * [records] as the account hands them back, one collection for each. Anything in [since] that a collection no longer
+ * holds is marked deleted, as the server marks it.
+ */
+internal fun account(
+    records: List<OnlineRecord>,
+    formatVersion: Int = 1,
+    since: List<OnlineRecord> = emptyList(),
+): List<DownloadedCollection> {
+    val live = records.groupBy { it.collectionId }
+    val held = records.mapTo(mutableSetOf()) { it.collectionId to it.id }
+    val gone = since.filter { it.collectionId to it.id !in held }.groupBy { it.collectionId }
+    return (live.keys + gone.keys).map { id ->
+        DownloadedCollection(
+            id = id,
+            formatVersion = formatVersion,
+            records = live[id].orEmpty(),
+            deleted = gone[id].orEmpty().map { DeletedRecord(it.id, it.kind, change = 8) },
+        )
+    }
+}
 
 /** Where each record ended up, as "collection/id". */
 internal fun MergeResult.places(): Set<String> = records.mapTo(mutableSetOf()) { "${it.collectionId}/${it.id}" }

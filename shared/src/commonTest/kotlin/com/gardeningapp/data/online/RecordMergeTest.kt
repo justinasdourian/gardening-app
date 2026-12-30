@@ -12,7 +12,7 @@ class RecordMergeTest {
     private val base = listOf(garden(), bed(), planting("kale"))
 
     private fun merge(phone: List<OnlineRecord>, online: List<OnlineRecord>, last: List<OnlineRecord> = base) =
-        mergeRecords(phone, account(online), saved(last))
+        mergeRecords(phone, account(online, since = last), saved(last))
 
     private fun MergeResult.notes(id: String) = (entry(id).contents as PlantingContents).notes
 
@@ -82,7 +82,7 @@ class RecordMergeTest {
 
         val result = merge(phone, online)
 
-        assertEquals(listOf(LeftOutPlanting("Beet", null, "A", DAY)), result.leftOut)
+        assertEquals(listOf(LeftOutPlanting("Beet", null, "A", DAY, isSown = true)), result.leftOut)
         assertEquals(setOf("home/home", "home/bed", "home/kale", "home/chard"), result.places())
     }
 
@@ -104,7 +104,7 @@ class RecordMergeTest {
 
         val result = merge(phone, online = base, last = last)
 
-        assertEquals(listOf(LeftOutPlanting("Beet", null, "B", DAY)), result.leftOut)
+        assertEquals(listOf(LeftOutPlanting("Beet", null, "B", DAY, isSown = true)), result.leftOut)
         assertEquals(setOf("home/home", "home/bed", "home/kale"), result.places())
     }
 
@@ -192,15 +192,28 @@ class RecordMergeTest {
     }
 
     @Test
-    fun `a phone's new bed in a garden the account removed is left out with its plantings`() {
+    fun `a phone's new bed in a garden the account removed is archived with its history`() {
         val last = listOf(garden(), garden("plot", "Plot"))
         val removed = listOf(garden(), record("plot", "plot", GardenContents("Plot", removedDate = DAY)))
         val phone = last + bed(gardenId = "plot") + planting("kale", gardenId = "plot")
 
         val result = merge(phone, online = removed, last = last)
 
-        assertEquals(setOf("home/home", "plot/plot"), result.places())
-        assertEquals(listOf(LeftOutPlanting("Kale", null, "A", DAY)), result.leftOut)
+        assertEquals(DAY, (result.entry("bed").contents as BedContents).archivedDate)
+        assertEquals(DAY, (result.entry("kale").contents as PlantingContents).removedDate)
+        assertEquals(emptyList(), result.leftOut)
+    }
+
+    @Test
+    fun `a phone's new bed in a garden the account deleted is left out`() {
+        val last = listOf(garden(), garden("plot", "Plot"))
+        val phone = last + bed(gardenId = "plot") + planting("kale", gardenId = "plot")
+
+        val result = merge(phone, online = listOf(garden()), last = last)
+
+        assertEquals(setOf("home/home"), result.places())
+        assertEquals(listOf(LeftOutPlanting("Kale", null, "A", DAY, isSown = true)), result.leftOut)
+        assertEquals(setOf("plot/bed", "plot/kale"), result.givenUp.map { "${it.collectionId}/${it.id}" }.toSet())
     }
 
     @Test
@@ -251,7 +264,7 @@ class RecordMergeTest {
     }
 
     @Test
-    fun `a planting cleared in a bed the account deleted keeps its history`() {
+    fun `a planting cleared in a bed the account deleted is left out with it`() {
         val kale = record(
             "home",
             "kale",
@@ -271,8 +284,25 @@ class RecordMergeTest {
         val result =
             merge(phone = listOf(garden(), bed(), kale), online = listOf(garden()), last = listOf(garden(), bed()))
 
-        assertEquals(DAY, (result.entry("bed").contents as BedContents).archivedDate)
-        assertEquals(emptyList(), result.leftOut)
+        assertEquals(setOf("home/home"), result.places())
+        assertEquals(listOf("kale"), result.givenUp.map { it.id })
+    }
+
+    @Test
+    fun `a record the account deleted stays deleted whatever the phone changed`() {
+        val edited = listOf(garden(), bed(), planting("kale", notes = "phone"))
+
+        val result = merge(phone = edited, online = listOf(garden(), bed()))
+
+        assertEquals(setOf("home/home", "home/bed"), result.places())
+        assertEquals(listOf("kale"), result.givenUp.map { it.id })
+    }
+
+    @Test
+    fun `a record that is missing without being marked deleted is sent again`() {
+        val result = mergeRecords(base, account(listOf(garden(), bed())), saved(base))
+
+        assertEquals(setOf("home/home", "home/bed", "home/kale"), result.places())
     }
 
     @Test

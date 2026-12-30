@@ -7,6 +7,7 @@ import io.ktor.client.network.sockets.SocketTimeoutException
 import io.ktor.client.plugins.HttpRequestTimeoutException
 import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.request.HttpRequestBuilder
+import io.ktor.client.request.delete
 import io.ktor.client.request.get
 import io.ktor.client.request.header
 import io.ktor.client.request.post
@@ -25,12 +26,14 @@ import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.add
 import kotlinx.serialization.json.addJsonObject
+import kotlinx.serialization.json.boolean
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.long
+import kotlinx.serialization.json.longOrNull
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
 
@@ -51,11 +54,20 @@ class HttpAccountClient(
     override suspend fun account(caller: Caller): AccountReply<AccountClient.Account> = attempt(
         { http.get("$baseUrl/v1/account") { signed(caller) } },
     ) { json ->
+        val phone = json["activePhone"] as? JsonObject
         AccountClient.Account(
             id = json.text("accountId"),
             collections = json.getValue("collections").jsonArray.map {
                 val row = it.jsonObject
-                AccountCollection(row.text("id"), row.text("kind"), row.number("lastChange"))
+                AccountCollection(
+                    id = row.text("id"),
+                    kind = row.text("kind"),
+                    lastChange = row.number("lastChange"),
+                    lastSavedAt = row["lastSavedAt"]?.jsonPrimitive?.contentOrNull,
+                )
+            },
+            activePhone = phone?.let {
+                ActivePhone(it["model"]?.jsonPrimitive?.contentOrNull, it.getValue("isThisPhone").jsonPrimitive.boolean)
             },
         )
     }
@@ -69,7 +81,7 @@ class HttpAccountClient(
         id: String,
         kind: String,
         formatVersion: Int,
-    ): AccountReply<Unit> = attempt(
+    ): AccountReply<Long> = attempt(
         {
             val body = buildJsonObject {
                 put("id", id)
@@ -78,7 +90,7 @@ class HttpAccountClient(
             }
             post("/v1/collections", caller, body)
         },
-    ) {}
+    ) { it["lastChange"]?.jsonPrimitive?.long ?: 0 }
 
     override suspend fun save(
         caller: Caller,
@@ -88,9 +100,67 @@ class HttpAccountClient(
         { post("/v1/changes", caller, changesBody(collections, records)) },
     ) { json -> json.getValue("saved").jsonArray.map { it.jsonObject.savedChange() } }
 
-    private fun changesBody(collections: List<SavingCollection>, records: List<RecordChange>): JsonObject {
+    override suspend fun records(caller: Caller, id: String): AccountReply<DownloadedCollection> {
+        val records = mutableListOf<OnlineRecord>()
+        val changes = mutableMapOf<String, Long>()
+        val deleted = mutableListOf<DeletedRecord>()
+        var formatVersion = 0
+        var after = 0L
+        while (true) {
+            val reply = attempt({ http.get("$baseUrl/v1/collections/$id/records?after=$after") { signed(caller) } }) {
+                it
+            }
+            val json = when (reply) {
+                is AccountReply.Problem -> return reply
+                is AccountReply.Ok -> reply.value
+            }
+            val next = try {
+                formatVersion = json.getValue("collection").jsonObject.number("formatVersion").toInt()
+                json.getValue("records").jsonArray.forEach {
+                    val row = it.jsonObject
+                    val recordId = row.text("id")
+                    val contents = row["contents"] as? JsonObject
+                    // A record that changed between two pages comes again, and the later copy counts.
+                    records.removeAll { record -> record.id == recordId }
+                    deleted.removeAll { record -> record.id == recordId }
+                    if (contents == null) {
+                        changes.remove(recordId)
+                        deleted += DeletedRecord(recordId, row.text("kind"), row.number("change"))
+                    } else {
+                        changes[recordId] = row.number("change")
+                        records += OnlineRecord(id, recordId, row.text("kind"), contents)
+                    }
+                }
+                json["next"]?.jsonPrimitive?.longOrNull
+            } catch (_: IllegalArgumentException) {
+                return AccountReply.Problem(AccountProblem.Failed)
+            } catch (_: NoSuchElementException) {
+                return AccountReply.Problem(AccountProblem.Failed)
+            }
+            after = next ?: return AccountReply.Ok(DownloadedCollection(id, formatVersion, records, changes, deleted))
+        }
+    }
+
+    override suspend fun saveLeftOut(
+        caller: Caller,
+        collections: List<SavingCollection>,
+        records: List<RecordChange>,
+    ): AccountReply<Unit> = attempt(
+        { post("/v1/changes", caller, changesBody(collections, records, isLeftOut = true)) },
+    ) {}
+
+    override suspend fun deleteAccount(caller: Caller): AccountReply<Unit> = attempt(
+        { http.delete("$baseUrl/v1/account") { signed(caller) } },
+    ) {}
+
+    private fun changesBody(
+        collections: List<SavingCollection>,
+        records: List<RecordChange>,
+        isLeftOut: Boolean = false,
+    ): JsonObject {
         val byCollection = records.groupBy { it.collectionId }
         return buildJsonObject {
+            if (isLeftOut) put("isLeftOut", true)
             putJsonArray("collections") {
                 collections.forEach { collection ->
                     addJsonObject {
@@ -168,6 +238,8 @@ class HttpAccountClient(
             )
 
             code == "newer_format" -> AccountProblem.NewerFormat
+
+            code == "sign_in_again" -> AccountProblem.SignInAgain
 
             else -> AccountProblem.Failed
         }

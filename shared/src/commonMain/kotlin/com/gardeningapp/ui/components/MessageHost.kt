@@ -9,6 +9,7 @@ import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -22,6 +23,9 @@ import com.gardeningapp.shared.resources.undo
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+
+/** Goes up each time what is on the phone is replaced from her account. */
+val LocalPhoneVersion = compositionLocalOf { 0 }
 
 /**
  * Shows [message] in a snackbar, then reports it through [onDismiss]. Pass the message to one host at a time: the one
@@ -41,8 +45,16 @@ fun MessageHost(
     val currentDismiss by rememberUpdatedState(onDismiss)
     val currentUndo by rememberUpdatedState(onUndo)
     var showing by remember { mutableStateOf<Message?>(null) }
-    LaunchedEffect(message) {
+    // An Undo from before the phone caught up with her account would take back something that is no longer there.
+    val version = LocalPhoneVersion.current
+    val since = remember(message) { version }
+    val isStale = message != null && message.isUndoable && since != version
+    LaunchedEffect(message, isStale) {
         if (message == null || text == null) return@LaunchedEffect
+        if (isStale) {
+            currentDismiss(message)
+            return@LaunchedEffect
+        }
         showing = message
         val result = hostState.showSnackbar(
             message = text,

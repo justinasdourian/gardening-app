@@ -35,10 +35,12 @@ class RecordStore(
      * permanent ID stays keeps its number ID, and a new one gets a number never used before. Nothing changes if
      * anything fails.
      *
+     * [alongside] runs in the same transaction, so what it notes about these records is never out of step with them.
+     *
      * @throws NewerFormatException when a record holds something this version can't keep.
      * @throws PhoneChangedException when she has changed something since [replacing] was read.
      */
-    suspend fun write(records: List<OnlineRecord>, replacing: PhoneRecords) {
+    suspend fun write(records: List<OnlineRecord>, replacing: PhoneRecords, alongside: suspend () -> Unit = {}) {
         val entries = records.map(RecordFormat::read)
         val wasSettings = replacing.records.filter { it.kind == RecordKind.Settings.saved }
         val nowSettings = Entry(replacing.settingsId, SETTINGS_ID, settings.read())
@@ -48,6 +50,7 @@ class RecordStore(
             val now = RecordReader(db, replacing.seedsId, replacing.settingsId).read().map(RecordFormat::write)
             if (now != replacing.records - wasSettings.toSet()) throw PhoneChangedException()
             RecordWriter(db, today()).write(entries)
+            alongside()
         }
         entries.map { it.contents }.filterIsInstance<SettingsContents>().firstOrNull()?.let { settings.write(it) }
     }

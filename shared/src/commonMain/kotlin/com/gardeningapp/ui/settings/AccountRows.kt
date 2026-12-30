@@ -10,16 +10,19 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import com.gardeningapp.data.online.SaveStatus
 import com.gardeningapp.shared.resources.Res
+import com.gardeningapp.shared.resources.account_delete
 import com.gardeningapp.shared.resources.account_last_saved
 import com.gardeningapp.shared.resources.account_offline
 import com.gardeningapp.shared.resources.account_offline_line
@@ -28,7 +31,10 @@ import com.gardeningapp.shared.resources.account_save_failed_line
 import com.gardeningapp.shared.resources.account_saved
 import com.gardeningapp.shared.resources.account_saved_when
 import com.gardeningapp.shared.resources.account_saving
+import com.gardeningapp.shared.resources.account_sign_out
+import com.gardeningapp.shared.resources.account_signed_out_line
 import com.gardeningapp.shared.resources.account_try_again
+import com.gardeningapp.shared.resources.account_update
 import com.gardeningapp.shared.resources.account_update_title
 import com.gardeningapp.shared.resources.account_update_to_save
 import com.gardeningapp.shared.resources.account_with_google
@@ -67,6 +73,10 @@ internal fun AccountRow(account: AccountUiState, gardenCount: Int, callbacks: Se
     }
     val line = when {
         account.isSignedIn -> statusRow(account)
+
+        account.hasAccount ->
+            pluralStringResource(Res.plurals.account_signed_out_line, gardenCount.coerceAtLeast(1))
+
         else -> pluralStringResource(Res.plurals.settings_account_line, gardenCount.coerceAtLeast(1))
     }
     LinkRow(
@@ -125,6 +135,15 @@ internal fun AccountPage(account: AccountUiState, callbacks: SettingsCallbacks) 
         ) {
             Column(Modifier.padding(Spacing.Large), verticalArrangement = Arrangement.spacedBy(Spacing.ExtraSmall)) {
                 StatusText(account)
+                if (account.status == SaveStatus.UpdateNeeded) {
+                    val links = LocalUriHandler.current
+                    MainOutlinedButton(
+                        onClick = { links.openUri(account.updateUrl) },
+                        modifier = Modifier.padding(top = Spacing.Small),
+                    ) {
+                        Text(stringResource(Res.string.account_update))
+                    }
+                }
                 if (account.status == SaveStatus.Failed) {
                     MainOutlinedButton(
                         onClick = callbacks.onTryAgain,
@@ -134,6 +153,16 @@ internal fun AccountPage(account: AccountUiState, callbacks: SettingsCallbacks) 
                     }
                 }
             }
+        }
+        TextButton(onClick = callbacks.onSignOut, modifier = Modifier.padding(top = Spacing.Large)) {
+            Text(stringResource(Res.string.account_sign_out), fontWeight = FontWeight.SemiBold)
+        }
+        TextButton(onClick = callbacks.onDeleteAccount) {
+            Text(
+                stringResource(Res.string.account_delete),
+                color = MaterialTheme.colorScheme.error,
+                fontWeight = FontWeight.SemiBold,
+            )
         }
     }
 }

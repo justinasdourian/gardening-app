@@ -26,7 +26,23 @@ fun androidAccounts(app: Application, baseUrl: String, scope: CoroutineScope): A
         phoneModel = ::phoneModel,
         saveLater = { SaveJobService.schedule(app) },
         scope = scope,
+        updateUrl = updateUrl(app),
     )
+}
+
+/** The Play store's page for a copy from Play, or our website for one from GitHub. */
+private fun updateUrl(app: Application): String {
+    val installer = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+        app.packageManager.getInstallSourceInfo(app.packageName).installingPackageName
+    } else {
+        @Suppress("DEPRECATION") // The only way before Android 11.
+        app.packageManager.getInstallerPackageName(app.packageName)
+    }
+    return if (installer == "com.android.vending") {
+        "market://details?id=${app.packageName}"
+    } else {
+        AccountPlatform.WEBSITE
+    }
 }
 
 /** A Pixel's model is its name. Other phones often report a code, so they go by their maker. */
