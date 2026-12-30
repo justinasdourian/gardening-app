@@ -9,8 +9,8 @@ import kotlin.random.Random
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
-private val HarvestBasketKey = booleanPreferencesKey("harvest_basket_animation")
-private val HarvestSeedKey = longPreferencesKey("harvest_basket_seed")
+internal val HarvestBasketKey = booleanPreferencesKey("harvest_basket_animation")
+internal val HarvestSeedKey = longPreferencesKey("harvest_basket_seed")
 
 /** The animation switches, and this phone's run of luck. Both live with her preferences, so backups carry them. */
 class AnimationSettings(private val preferences: DataStore<Preferences>) {

@@ -2,6 +2,24 @@
 
 Accounts, online saving and several gardens. Newest first. The server's own decisions are in [server.md](server.md). Other areas: [decisions index](README.md).
 
+## 2026-12-30: Records, comparing and merging
+
+Implements PR 4 of the accounts plan, in `data/online/`.
+
+**A record is the same one whichever collection it is in,** so a moved bed is one bed when both sides or a half-finished save hold it twice. Its plantings, reminders and harvests follow it. A save sends additions before deletions.
+
+**Harvest IDs are version 7 UUIDs,** which sort in the order she logged them, so a restore keeps the order the basket animation counts. Rejected: a logged-order field, which needs a column and changes when rows are renumbered on restore.
+
+**"Remind me", the notice days, a planting's notification switch and a crop's remembered sowing are saved with her settings,** because a shared garden will keep them for each person.
+
+**A link to a packet or saved reminder that isn't on the phone is noted in `kept_links`,** so saving again doesn't clear it. Rejected: clearing it, which loses it online too.
+
+**Writing to the phone names what it replaces,** and refuses if anything changed since, so something typed during a download is never written over.
+
+**A collection that wasn't downloaded deletes nothing.** A bed the phone added to a garden the account has since removed counts as gone, and its plantings are listed as left out.
+
+**A garden's zone is saved as its name, such as "7b".** A number would lose the letter.
+
 ## 2026-12-30: How a bed is saved online
 
 - **A saved bed holds a shape, size, center and angle,** in the [accounts tech spec](../in-progress/accounts/tech-spec.md). Beds may later turn to any angle or be round, and nobody's saved garden should need converting. The phone's database keeps whole feet and quarter turns until then.
@@ -30,7 +48,7 @@ Approved by Justin in the [several gardens design](../in-progress/several-garden
 - **A garden is a map with its beds, ZIP code and zone.** Seeds, reminder timings, To do, History and settings cover every garden (Justin). Rejected: a separate seed list per garden.
 - **The garden's name in the header is the switch.** Rejected: a fifth tab and a side menu. With one garden, only a row in Settings shows.
 - **To do and History show every garden, with a filter for one** (Justin). The filter resets when the app reopens, because one left on would hide reminders. The reminder bar and notifications ignore it.
-- **Removing a garden clears its crops in one step** and keeps the history (Justin). It can't be undone.
+- **Removing a garden clears its crops in one step** and keeps the history, unless she checks "Delete its history too" (Justin). It can't be undone.
 - **A bed can move to another garden** with its plantings and history (Justin). A single planting can't.
 - **"You can't undo this." is bold and red on its own line, in the whole app** (Justin). Rejected: underlined too, because it looks like a link.
 - **One database, with a `gardens` table and `beds.gardenId`.** Rejected: a database file per garden, because seeds, To do, History and notifications span all of them.

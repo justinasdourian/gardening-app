@@ -66,10 +66,11 @@ class ZoneSettings(
 
     private fun requireZone(zone: String): String = zone.also { require(ZONE_NAME.matches(it)) { "Not a zone: $it" } }
 
-    private companion object {
-        val IS_ON = booleanPreferencesKey("suggestions_on")
-        val PHONE_ID = stringPreferencesKey("phone_id")
-        val ZONE_NAME = Regex("([1-9]|1[0-3])[ab]?")
-        const val ZIP_LENGTH = 5
+    companion object {
+        /** The suggestions switch's key, which saving online also reads. */
+        internal val IS_ON = booleanPreferencesKey("suggestions_on")
+        private val PHONE_ID = stringPreferencesKey("phone_id")
+        private val ZONE_NAME = Regex("([1-9]|1[0-3])[ab]?")
+        private const val ZIP_LENGTH = 5
     }
 }

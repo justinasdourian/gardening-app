@@ -5,7 +5,7 @@ import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
-import com.gardeningapp.data.newUid
+import com.gardeningapp.data.newHarvestUid
 import kotlinx.datetime.LocalDate
 
 /** One logged picking of a planting: the day she picked and, if she wrote any, her [details]. */
@@ -26,5 +26,5 @@ data class HarvestEntity(
     val plantingId: Long,
     val date: LocalDate,
     val details: String? = null,
-    @ColumnInfo(defaultValue = "") val uid: String = newUid(),
+    @ColumnInfo(defaultValue = "") val uid: String = newHarvestUid(),
 )

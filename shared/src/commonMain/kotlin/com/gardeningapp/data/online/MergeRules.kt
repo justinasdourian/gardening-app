@@ -1,0 +1,244 @@
+package com.gardeningapp.data.online
+
+import com.gardeningapp.data.BedArea
+import com.gardeningapp.data.BedAreas
+import com.gardeningapp.data.BedPlacement
+import com.gardeningapp.data.CropNames
+import com.gardeningapp.data.GardenList
+import com.gardeningapp.data.ReminderType
+import com.gardeningapp.data.YardCell
+import com.gardeningapp.data.YardGeometry
+import com.gardeningapp.data.YardRect
+import com.gardeningapp.data.codePointLength
+
+/**
+ * Makes the picked records a garden the app could have made: everything has its parent, names that must differ do,
+ * and nothing sits on anything else. The account's records stay put and the phone's give way.
+ */
+internal class MergeRules(private val picked: Picked) {
+    private val leftOut = mutableListOf<LeftOutPlanting>()
+
+    fun apply(): List<LeftOutPlanting> {
+        combineCrops()
+        restoreCrops()
+        emptyRemovedGardens()
+        requireBeds()
+        requireGardens()
+        renameGardens()
+        placeBeds()
+        placePlantings()
+        followParents()
+        return leftOut
+    }
+
+    /** Crops with the same name become one, and packets move to the one kept. */
+    private fun combineCrops() {
+        val crops = picked.all(RecordKind.Crop).sortedBy { it.isPhone }
+        val kept = mutableMapOf<String, String>()
+        val replaced = mutableMapOf<String, String>()
+        for (crop in crops) {
+            val key = CropNames.key(crop.contents<CropContents>().name)
+            val first = kept.getOrPut(key) { crop.entry.id }
+            if (first != crop.entry.id) {
+                replaced[crop.entry.id] = first
+                picked.remove(crop.entry)
+                picked[RecordKind.Sowing, crop.entry.id]?.let { picked.remove(it.entry) }
+            }
+        }
+        for (packet in picked.all(RecordKind.Packet)) {
+            val contents = packet.contents<PacketContents>()
+            val cropId = replaced[contents.cropId] ?: continue
+            picked.put(packet.entry.copy(contents = contents.copy(cropId = cropId)))
+        }
+    }
+
+    private fun restoreCrops() {
+        for (packet in picked.all(RecordKind.Packet)) {
+            val cropId = packet.contents<PacketContents>().cropId
+            if (picked[RecordKind.Crop, cropId] == null) picked.either(RecordKind.Crop, cropId)?.let(picked::put)
+        }
+    }
+
+    /**
+     * A bed still on the map of a garden that was removed goes where the account has it, or else is gone like the
+     * rest of that garden, so nothing sits where she can't see it.
+     */
+    private fun emptyRemovedGardens() {
+        for (bed in picked.all(RecordKind.Bed)) {
+            if (bed.contents<BedContents>().archivedDate != null || !isRemoved(bed.entry.collectionId)) continue
+            val online = picked.online(RecordKind.Bed, bed.entry.id)
+                ?.takeUnless { isRemoved(it.entry.collectionId) }
+            if (online == null) picked.remove(bed.entry) else picked.put(online)
+        }
+    }
+
+    private fun isRemoved(gardenId: String): Boolean =
+        picked[RecordKind.Garden, gardenId]?.contents<GardenContents>()?.removedDate != null
+
+    /** A planting whose bed is gone takes the account's version with its bed, or is left out. */
+    private fun requireBeds() {
+        for (planting in picked.all(RecordKind.Planting)) {
+            if (hasBed(planting.contents(), picked[RecordKind.Bed, planting.contents<PlantingContents>().bedId])) {
+                continue
+            }
+            val online = picked.online(RecordKind.Planting, planting.entry.id)
+            val bed = online?.let { picked.online(RecordKind.Bed, it.contents<PlantingContents>().bedId) }
+            if (online != null && bed != null && hasBed(online.contents(), bed)) {
+                picked.put(online)
+                picked.put(bed)
+            } else {
+                leaveOut(planting)
+            }
+        }
+    }
+
+    private fun hasBed(planting: PlantingContents, bed: Candidate?): Boolean =
+        bed != null && (planting.removedDate != null || bed.contents<BedContents>().archivedDate == null)
+
+    private fun requireGardens() {
+        for (bed in picked.all(RecordKind.Bed)) {
+            val gardenId = bed.entry.collectionId
+            if (picked[RecordKind.Garden, gardenId] == null) {
+                picked.either(RecordKind.Garden, gardenId)?.let(picked::put)
+            }
+        }
+    }
+
+    /** Two gardens can't share a name, so the phone's becomes "My garden 2". */
+    private fun renameGardens() {
+        val active = picked.all(RecordKind.Garden)
+            .filter { it.contents<GardenContents>().removedDate == null }
+            .sortedBy { it.isPhone }
+        val taken = mutableSetOf<String>()
+        for (garden in active) {
+            val contents = garden.contents<GardenContents>()
+            var name = contents.name
+            var number = 2
+            while (!taken.add(CropNames.key(name))) name = numbered(contents.name, number++)
+            if (name != contents.name) picked.put(garden.entry.copy(contents = contents.copy(name = name)))
+        }
+    }
+
+    private fun numbered(name: String, number: Int): String {
+        var base = name
+        while ("$base $number".codePointLength() > GardenList.MAX_NAME_LENGTH) base = base.dropLast(1).trimEnd()
+        return "$base $number"
+    }
+
+    /** A phone's bed whose ground is taken moves to open ground, and one whose name is takes a "Bed N" one. */
+    private fun placeBeds() {
+        val gardens = picked.all(RecordKind.Bed)
+            .filter { it.contents<BedContents>().archivedDate == null }
+            .groupBy { it.entry.collectionId }
+        for (beds in gardens.values) {
+            val names = mutableSetOf<String>()
+            val ground = mutableListOf<YardRect>()
+            for (bed in beds.sortedBy { it.isPhone }) {
+                val contents = bed.contents<BedContents>()
+                var name = contents.name
+                var number = 1
+                while (!names.add(CropNames.key(name))) name = "Bed ${number++}"
+                var placed = contents.copy(name = name)
+                var footprint = footprint(placed)
+                if (bed.isPhone && ground.any { it.overlaps(footprint) }) {
+                    val spot = YardGeometry.findOpenPlacement(footprint.width, footprint.height, middle(ground), ground)
+                    placed = BedShape.moved(placed, spot.copy(quarterTurns = BedShape.placement(placed).quarterTurns))
+                    footprint = footprint(placed)
+                }
+                ground += footprint
+                if (placed != contents) picked.put(bed.entry.copy(contents = placed))
+            }
+        }
+    }
+
+    private fun footprint(bed: BedContents): YardRect =
+        YardGeometry.footprint(BedShape.rowCount(bed), BedShape.columnCount(bed), BedShape.placement(bed))
+
+    private fun middle(rects: List<YardRect>) = YardCell(
+        (rects.minOf { it.left } + rects.maxOf { it.right }) / 2,
+        (rects.minOf { it.top } + rects.maxOf { it.bottom }) / 2,
+    )
+
+    /** A phone's planting whose spot is taken goes back to the account's version, or is left out. */
+    private fun placePlantings() {
+        val beds = picked.all(RecordKind.Planting)
+            .filter { it.contents<PlantingContents>().removedDate == null }
+            .groupBy { it.contents<PlantingContents>().bedId }
+        for ((bedId, plantings) in beds) {
+            val bed = picked[RecordKind.Bed, bedId]?.contents<BedContents>() ?: continue
+            val ground = BedArea.bed(BedShape.rowCount(bed), BedShape.columnCount(bed))
+            val taken = mutableListOf<BedArea>()
+
+            fun fits(area: BedArea) = BedAreas.fits(area, ground) && taken.none { BedAreas.overlaps(it, area) }
+            for (planting in plantings.sortedBy { it.isPhone }) {
+                val area = area(planting.contents())
+                if (!planting.isPhone || fits(area)) {
+                    taken += area
+                    continue
+                }
+                val online = picked.online(RecordKind.Planting, planting.entry.id)
+                    ?.takeIf { it.contents<PlantingContents>().bedId == bedId }
+                    ?.takeIf { it.contents<PlantingContents>().removedDate == null }
+                    ?.takeIf { fits(area(it.contents())) }
+                if (online == null) {
+                    leaveOut(planting)
+                } else {
+                    picked.put(online)
+                    taken += area(online.contents())
+                }
+            }
+        }
+    }
+
+    private fun area(planting: PlantingContents) =
+        BedArea(planting.areaLeft, planting.areaTop, planting.areaWidth, planting.areaHeight)
+
+    private fun leaveOut(planting: Candidate) {
+        val contents = planting.contents<PlantingContents>()
+        val bed = picked[RecordKind.Bed, contents.bedId] ?: picked.either(RecordKind.Bed, contents.bedId)
+        picked.remove(planting.entry)
+        val bedName = bed?.contents<BedContents>()?.name.orEmpty()
+        leftOut += LeftOutPlanting(contents.cropName, contents.variety, bedName, contents.plantedDate)
+    }
+
+    /** Puts each record in its parent's garden, and drops those whose parent is gone. */
+    private fun followParents() {
+        for (planting in picked.all(RecordKind.Planting)) {
+            follow(planting, RecordKind.Bed, planting.contents<PlantingContents>().bedId)
+        }
+        val types = mutableSetOf<Pair<String, ReminderType>>()
+        for (reminder in picked.all(RecordKind.Reminder).sortedBy { it.isPhone }) {
+            val contents = reminder.contents<ReminderContents>()
+            // A planting has at most one of each built-in type, and each side may have added one.
+            if (contents.type != ReminderType.Custom && !types.add(contents.plantingId to contents.type)) {
+                picked.remove(reminder.entry)
+            } else {
+                follow(reminder, RecordKind.Planting, contents.plantingId)
+            }
+        }
+        for (harvest in picked.all(RecordKind.Harvest)) {
+            follow(harvest, RecordKind.Planting, harvest.contents<HarvestContents>().plantingId)
+        }
+        dropAlone(RecordKind.PlantingAlert, RecordKind.Planting)
+        dropAlone(RecordKind.ReminderAlert, RecordKind.Reminder)
+        dropAlone(RecordKind.Sowing, RecordKind.Crop)
+    }
+
+    private fun follow(child: Candidate, parentKind: RecordKind, parentId: String) {
+        val parent = picked[parentKind, parentId]
+        if (parent == null) {
+            picked.remove(child.entry)
+        } else {
+            picked.put(child.entry.copy(collectionId = parent.entry.collectionId))
+        }
+    }
+
+    /** A settings record that is about one row goes with it. */
+    private fun dropAlone(kind: RecordKind, aboutKind: RecordKind) {
+        for (record in picked.all(kind)) {
+            if (picked[aboutKind, record.entry.id] == null) picked.remove(record.entry)
+        }
+    }
+
+    private inline fun <reified T : RecordContents> Candidate.contents(): T = entry.contents as T
+}

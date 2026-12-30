@@ -61,6 +61,28 @@ class HarvestUndoTest : DatabaseTestBase() {
         assertEquals(before, planting(id))
     }
 
+    /** Removes the garden everything so far is in, history and all. */
+    private suspend fun deleteTheGarden() {
+        val first = garden.gardens.all.first().single().id
+        garden.gardens.add("Plot")
+        garden.gardens.remove(first, today, deletesHistory = true)
+    }
+
+    @Test
+    fun `undo is refused once the planting is deleted`() = runTest {
+        val (_, marked) = markedPlanted()
+        val id = garden.plantFoot(bedId, 0, 1, "Kale", plantedDate = today.minusDays(60), today = today)
+        harvests.log(id, today, null, today)
+        val deleted = harvests.delete(harvests.observeForPlanting(id).first().single().id)
+        val reminder = reminders.observeReminders().first().first { it.plantingId == id }
+        val done = reminders.markDone(listOf(reminder.id), today, today)
+        deleteTheGarden()
+
+        for (undo in listOf(marked, deleted, done)) {
+            assertFailsWith<IllegalStateException> { reminders.undos.undo(undo) }
+        }
+    }
+
     @Test
     fun `undoing an edit leaves a harvest deleted since deleted`() = runTest {
         val id = garden.plantFoot(bedId, 0, 0, "Tomato", plantedDate = today.minusDays(60), today = today)

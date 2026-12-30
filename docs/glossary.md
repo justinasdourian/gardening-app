@@ -18,12 +18,14 @@ One name per concept, from the database to the UI. Add a new concept here before
 | Planned | An active planting not yet marked planted (`isPlanned`), whatever its date. |
 | Garden | One map of beds, with its own name, ZIP code and zone. Seeds, reminders' usual timing and settings cover every garden. It is *removed* once it has a `removedDate`, and keeps its row while History needs it. |
 | Open garden | The garden on the map. |
+| Record | One item as it is saved online, such as a bed, planting or packet, under its permanent ID. |
+| Collection | A set of records saved together: one garden, her seeds or her settings. |
 | Permanent ID | A row's `uid`, a random UUID that stays with it on every phone and online. The number `id` is for use inside the app. |
 | Yard | A garden's map of its active beds. It is an unbounded grid of one-foot cells; x grows right and y grows down, in feet, and may be negative. The app calls it the *garden*. |
 | Footprint | The rectangle of yard cells a bed covers. Odd quarter turns swap its width and height. The bed's wood frame is drawn just outside it. |
 | Placement | A bed's yard position (`yardX`, `yardY`, its footprint's top-left corner) and `quarterTurns` (clockwise 90° turns, 0 to 3). |
 | Archived | A removed bed that had planting history. It has an `archivedDate`, is off the map and doesn't count toward the 20-bed limit. A bed is *active* while `archivedDate` is null. |
-| Clear | To end a planting by setting its `removedDate`. Rows are never deleted. |
+| Clear | To end a planting by setting its `removedDate`. The row stays, unless she removes its garden with its history. |
 | Cancel a plan | Clearing a planned planting. The UI calls it this because a planned crop never went in the ground. Its `removedDate` is its `plantedDate` and it is flagged `isCanceled`. |
 | Notes | The gardener's free text on a planting (`notes`), up to 5,000 characters, counted in Unicode code points. |
 | Canceled | A planned planting that was canceled before it went in the ground (`isCanceled`). It never appears in History, and its notes are read-only. |

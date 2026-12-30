@@ -31,6 +31,7 @@ import java.time.ZoneOffset
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
+import kotlin.test.assertNotEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -394,6 +395,26 @@ class YardViewModelTest : DatabaseTestBase() {
 
         // Only a form still open can take more typing.
         awaitState { it.plantingOverlay.form?.cropName == "Leeks" }
+    }
+
+    @Test
+    fun `a notification for another garden keeps her in this one with her form open`() = runTest {
+        val plot = repo.gardens.add("Plot")
+        repo.gardens.show(plot)
+        val plotBed = repo.addBed("P", 4, 4, BedPlacement(0, 0))
+        repo.plant(plotBed, BedArea.foot(0, 0), "Kale", plantedDate = today, seedPacketId = null, today = today)
+        val there = repo.observeAllPlantings().first().single { it.bedId == plotBed }
+        repo.gardens.show(repo.gardens.all.first().first().id)
+        val state = awaitState { it.isLoaded && it.beds.any { bed -> bed.id == bedId } }
+        viewModel.editor.startPlanting(state.beds.single(), BedArea.foot(1, 0))
+        viewModel.editor.updateCropName("Leek")
+        awaitState { it.plantingOverlay.form?.cropName == "Leek" }
+
+        viewModel.open(PlantingLink(there.id)).join()
+        viewModel.editor.updateCropName("Leeks")
+
+        awaitState { it.plantingOverlay.form?.cropName == "Leeks" }
+        assertNotEquals(plot, repo.gardens.openGarden.first()?.id)
     }
 
     @Test

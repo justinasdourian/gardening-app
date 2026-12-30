@@ -9,6 +9,14 @@ private const val NEW_UID = "lower(hex(randomblob(4)) || '-' || hex(randomblob(2
     "substr(hex(randomblob(2)), 2) || '-' || substr('89AB', abs(random() % 4) + 1, 1) || " +
     "substr(hex(randomblob(2)), 2) || '-' || hex(randomblob(6)))"
 
+/**
+ * A version 7 UUID whose time is the row's number, so existing harvests sort in the order she logged them, ahead of
+ * every one logged from now on. See [newHarvestUid].
+ */
+private const val ORDERED_UID = "lower(printf('%08x-%04x', `id` / 65536, `id` % 65536) || '-7' || " +
+    "substr(hex(randomblob(2)), 2) || '-' || substr('89AB', abs(random() % 4) + 1, 1) || " +
+    "substr(hex(randomblob(2)), 2) || '-' || hex(randomblob(6)))"
+
 /** The tables that only gain a `uid`. Beds are rebuilt, and gardens start with one. */
 private val UidTables = listOf("crops", "plantings", "seed_packets", "reminders", "saved_reminders", "harvests")
 
@@ -22,7 +30,7 @@ internal val MIGRATION_9_10 = object : Migration(9, 10) {
         connection.moveBedsIntoGarden()
         for (table in UidTables) {
             connection.execSQL("ALTER TABLE `$table` ADD COLUMN `uid` TEXT NOT NULL DEFAULT ''")
-            connection.execSQL("UPDATE `$table` SET `uid` = $NEW_UID")
+            connection.execSQL("UPDATE `$table` SET `uid` = ${if (table == "harvests") ORDERED_UID else NEW_UID}")
             connection.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_${table}_uid` ON `$table` (`uid`)")
         }
         connection.execSQL(
@@ -33,6 +41,10 @@ internal val MIGRATION_9_10 = object : Migration(9, 10) {
             "CREATE TABLE IF NOT EXISTS `saved_records` (`collectionId` TEXT NOT NULL, `recordId` TEXT NOT NULL, " +
                 "`kind` TEXT NOT NULL, `fingerprint` TEXT NOT NULL, `changeNumber` INTEGER NOT NULL, " +
                 "PRIMARY KEY(`collectionId`, `recordId`))",
+        )
+        connection.execSQL(
+            "CREATE TABLE IF NOT EXISTS `kept_links` (`recordId` TEXT NOT NULL, `targetId` TEXT NOT NULL, " +
+                "PRIMARY KEY(`recordId`))",
         )
     }
 }
