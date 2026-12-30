@@ -36,7 +36,7 @@ Approved in the [accounts server spec](../in-progress/accounts-server/tech-spec.
 
 ## 2026-12-28: Shape of the server
 
-Approved in the [crop timing tech spec](../in-progress/crop-timing/tech-spec.md). Built in [`server/`](../../server/README.md).
+Approved in the [crop timing tech spec](../shipped/crop-timing/tech-spec.md). Built in [`server/`](../../server/README.md).
 
 - **One Cloudflare Worker and one D1 database** for every online feature, with a separate test copy for debug builds.
 - **Saved answers are in D1.** Rejected: Cloudflare KV. Its free plan allows 1,000 writes a day where [D1's](https://developers.cloudflare.com/d1/platform/pricing/) allows 100,000, and it would be a second service to run.

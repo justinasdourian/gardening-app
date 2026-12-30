@@ -2,6 +2,15 @@
 
 How features are split, built, checked and reviewed. Newest first. Each entry records what we decided and why, so we don't relitigate it. Other areas: [decisions index](README.md).
 
+## 2026-12-29: Build the right thing
+
+Drafts kept planning like a team with a calendar: a feature that might miss "the spring release", and a landscape map split into three releases. Justin's rule is that building is as fast as the AI plan he pays for, so effort and dates don't decide what the gardener gets. The rule is in [build-the-right-thing.md](../build-the-right-thing.md).
+
+- **It also says when to say no.** Effort used to limit what we built. Without that limit, the risk is an app with too much in it. Alternative: only ban schedule talk, rejected because nothing would then keep features out.
+- **Usage limits and Justin's review time can order work, not shrink it.** Alternative: ignore them, rejected because they are the limits we really have.
+- **Build PRs stay about 1,500 lines.** That limit is about how much one session handles well. It never decides what a release holds.
+- **One file, with a pointer from `CLAUDE.md`, the roles and the skills.** Alternative: a new skill, rejected because skills don't load by themselves in our sessions and this applies to every scope decision.
+
 ## 2026-12-29: Checks before a review, not more reviewers
 
 Three architect reviews in one day found 11 must-fixes, and Justin rejected three versions of one To do button. Each meant another round. Justin approved three skills:

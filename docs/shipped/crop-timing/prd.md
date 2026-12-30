@@ -1,6 +1,6 @@
 # PRD: Crop timing suggestions
 
-Status: Approved (Justin, 2026-12-28) · Owner: Justin · [Review doc](https://claude.ai/artifact/HKk2ofgi5fx9iGNaHpHh5r) · [Tech spec](tech-spec.md) · [Design](design/)
+Status: Shipped (Justin, 2026-12-28) · Owner: Justin · [Review doc](https://claude.ai/artifact/HKk2ofgi5fx9iGNaHpHh5r) · [Tech spec](tech-spec.md) · [Design](design/)
 
 ## Problem
 

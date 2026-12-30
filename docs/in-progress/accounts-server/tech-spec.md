@@ -2,7 +2,7 @@
 
 Status: Approved (Justin, 2026-12-28) · Owner: Justin · [Review doc](https://claude.ai/artifact/4StL2ZThbJMqq4YwokQi21)
 
-The server side of accounts and online storage: it checks who is asking, saves gardens, keeps 30 days of history, keeps deleted items recoverable and deletes an account on request. It extends the Worker that [crop timing](../crop-timing/tech-spec.md) sets up. The phone side is in the [accounts spec](../accounts/tech-spec.md), and the product is in the [PRD](../accounts/prd.md).
+The server side of accounts and online storage: it checks who is asking, saves gardens, keeps 30 days of history, keeps deleted items recoverable and deletes an account on request. It extends the Worker that [crop timing](../../shipped/crop-timing/tech-spec.md) sets up. The phone side is in the [accounts spec](../accounts/tech-spec.md), and the product is in the [PRD](../accounts/prd.md).
 
 ## How the parts fit
 

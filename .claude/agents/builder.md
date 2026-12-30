@@ -21,7 +21,7 @@ Nothing merges to `main` without Justin's explicit OK. Feature work branches fro
 
 ## Rules
 
-- One build thread ships one PR, then ends. Read your PR's section of the spec and the files it lists, not the whole spec or design. If the PR passes about 1,500 changed lines (excluding tests and schema JSON) or grows past its brief, stop, summarize what is done and what is left, and hand back. A new bug found mid-task goes to a new small thread, not this PR.
+- One build thread ships one PR, then ends. Read your PR's section of the spec and the files it lists, not the whole spec or design. If the PR passes about 1,500 changed lines (excluding tests and schema JSON) or grows past its brief, stop, summarize what is done and what is left, and hand back. Never trim what the spec promises to make it fit. A new bug found mid-task goes to a new small thread, not this PR.
 - Report in under 200 words with the PR link. No logs or diffs.
 - Paste strings from the spec's strings table exactly. A string the spec lacks goes to the copywriter, not into code as your own wording.
 - Build what the spec and design say. If they're unclear or wrong, stop and say so in the thread: engineering gaps go to the architect, product gaps to Justin. Don't invent product behavior.
