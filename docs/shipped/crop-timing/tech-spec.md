@@ -1,6 +1,6 @@
 # Tech spec: Crop timing suggestions
 
-Status: Approved (Justin, 2026-12-28) · Owner: Justin · [Review doc](https://claude.ai/artifact/9FFAVp6F3xLpfQhpMSePGK)
+Status: Shipped (Justin, 2026-12-28) · Owner: Justin · [Review doc](https://claude.ai/artifact/9FFAVp6F3xLpfQhpMSePGK)
 
 She taps Suggest timing, the app asks our server, and the server asks Claude Haiku 5.5 only if nobody has asked the same thing before. The answer fills in her harvest, thin and fertilize dates. The build is three PRs, and the server can start before the iPhone fixes merge.
 

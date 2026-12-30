@@ -8,6 +8,7 @@ Load only what the task needs. Sizes are approximate, so you can judge the cost 
 | --- | --- | --- |
 | [personas/](personas/README.md) | Who we build for, and which persona is primary (1 KB) | Start here for product, design, spec or copy work |
 | [personas/home-gardener.md](personas/home-gardener.md) | The primary persona: an amateur home gardener (3 KB) | After the personas index |
+| [build-the-right-thing.md](build-the-right-thing.md) | How we decide scope and order: what counts as a reason, and when to say no (3 KB) | Before a PRD, design, spec, backlog or roadmap |
 | [voice.md](voice.md) | How the app's copy sounds: principles, words, mechanics, brand promise (5 KB) | Writing or reviewing any user-facing text |
 | [code-style.md](code-style.md) | Naming, structure, CI checks (6 KB) | Always loaded through `CLAUDE.md` |
 | [glossary.md](glossary.md) | One name per concept, database to UI (5 KB) | Always loaded through `CLAUDE.md` |
@@ -35,7 +36,7 @@ One file per area, newest first. Log a decision in the file for the area it chan
 | [decisions/yard-map.md](decisions/yard-map.md) | Map rendering, gestures, editing and removing beds (8 KB) |
 | [decisions/screens.md](decisions/screens.md) | App shell, bed grid, forms, notes, History (8 KB) |
 | [decisions/theme.md](decisions/theme.md) | How the theme and brand are built (6 KB) |
-| [decisions/process.md](decisions/process.md) | Build PR size, phone checks, review gates, the copywriter role, design session cost, checks before review (7 KB) |
+| [decisions/process.md](decisions/process.md) | Build PR size, phone checks, review gates, the copywriter role, design session cost, checks before review, scope without a calendar (8 KB) |
 | [decisions/website.md](decisions/website.md) | The website: build, hosting, copy file, domain setting, local server, analytics and consent (5 KB) |
 | [decisions/project.md](decisions/project.md) | Stack, conventions, CI, signing, releases, roles, docs layout (6 KB) |
 | [decisions/design.md](decisions/design.md) | Approved design calls since planting areas (6 KB) |
@@ -51,7 +52,6 @@ An approved feature's docs live on its feature branch in `in-progress/<feature>/
 | Feature | Docs |
 | --- | --- |
 | iPhone version | [tech spec](in-progress/ios/tech-spec.md) |
-| Crop timing suggestions | [PRD](in-progress/crop-timing/prd.md), [tech spec](in-progress/crop-timing/tech-spec.md), [design](in-progress/crop-timing/design/) with [strings](in-progress/crop-timing/design/strings.md), [release notes draft](in-progress/crop-timing/release-notes.md) |
 | User accounts and online storage | [PRD](in-progress/accounts/prd.md), [tech spec](in-progress/accounts/tech-spec.md), [design](in-progress/accounts/design/) with [strings](in-progress/accounts/design/strings.md) |
 | Accounts server | [tech spec](in-progress/accounts-server/tech-spec.md) |
 | Several gardens | [tech spec](in-progress/several-gardens/tech-spec.md), [design](in-progress/several-gardens/design/) with [strings](in-progress/several-gardens/design/strings.md) |
@@ -76,6 +76,7 @@ Specs as approved when each feature was built. Later features may have changed w
 | Garden Patch restyle | [tech spec](shipped/restyle/tech-spec.md), [design](shipped/restyle/design/) (crop icon source: `CropIcon.dc.html`) |
 | Heirloom rebrand | [tech spec](shipped/heirloom/tech-spec.md), [design](shipped/heirloom/design/) |
 | Move to the renamed app | [tech spec](shipped/move-garden/tech-spec.md) |
+| Crop timing suggestions | [PRD](shipped/crop-timing/prd.md), [tech spec](shipped/crop-timing/tech-spec.md), [design](shipped/crop-timing/design/) with [strings](shipped/crop-timing/design/strings.md), [release notes draft](shipped/crop-timing/release-notes.md) |
 
 Design sources (`*.dc.html`) run 5 to 50 KB each. Open one only to port a drawing or check a detail.
 

@@ -13,6 +13,10 @@ Follow these on every change. CI enforces most of them.
 
 Work is split across five agents in `.claude/agents/`: `designer` (designs, UX sign-off), `copywriter` (every word the gardener reads), `architect` (specs, data model, review), `builder` (implements and ships) and `organizer` (repo and docs layout). Repeatable jobs are skills in `.claude/skills/`. Every role designs for the primary persona in `docs/personas/`; user-facing text follows `docs/voice.md`. Anything Justin will review goes through the `ready-for-justin` skill first. When a role misses a rule or hits a new trap, fix its file in the same PR.
 
+## Build the right thing
+
+Propose what is best for the gardener, whole. Never cut, split or postpone it because of effort, dates or a release (Justin, 2026-12-29). Say no to what doesn't help her, however cheap it is. Read `docs/build-the-right-thing.md` before any work on scope: a PRD, design, spec, backlog or roadmap.
+
 ## Where things go
 
 Every PR files its own docs; the organizer only runs on the triggers in its file. `scripts/check-docs.py` (in CI) fails on unindexed or misplaced docs, broken links and oversized files.

@@ -60,7 +60,7 @@ Justin, December 28, 2026:
 
 ## Fit with online crop timing
 
-[Online crop timing](../crop-timing/prd.md) and accounts ship together in version 2.0. They share one small server, the app’s first internet permission, and one round of privacy and store updates.
+[Online crop timing](../../shipped/crop-timing/prd.md) and accounts ship together in version 2.0. They share one small server, the app’s first internet permission, and one round of privacy and store updates.
 
 We build crop timing first:
 
