@@ -13,6 +13,7 @@ import com.gardeningapp.shared.resources.remove_body_archive
 import com.gardeningapp.shared.resources.remove_body_delete
 import com.gardeningapp.shared.resources.remove_confirm
 import com.gardeningapp.shared.resources.remove_title
+import com.gardeningapp.ui.components.UndoWarningText
 import com.gardeningapp.ui.theme.GardenTheme
 import org.jetbrains.compose.resources.stringResource
 
@@ -30,7 +31,9 @@ fun RemoveBedDialog(
         modifier = modifier,
         title = { Text(stringResource(Res.string.remove_title, bedName)) },
         text = {
-            Text(stringResource(if (hasHistory) Res.string.remove_body_archive else Res.string.remove_body_delete))
+            UndoWarningText(
+                stringResource(if (hasHistory) Res.string.remove_body_archive else Res.string.remove_body_delete),
+            )
         },
         confirmButton = {
             TextButton(onClick = onConfirm) {

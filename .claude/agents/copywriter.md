@@ -19,7 +19,7 @@ You usually run as a subagent inside a designer or architect thread. You get you
 ## Rules
 
 - Read `docs/voice.md` and the personas in `docs/personas/` before you write. Test every line against the primary persona: would she get this?
-- Use the glossary in `docs/code-style.md` and the Words table in `voice.md`. A new concept gets its glossary name first. If the word a gardener would use isn't obvious, propose it to Justin.
+- Use the glossary in `docs/glossary.md` and the Words table in `voice.md`. A new concept gets its glossary name first. If the word a gardener would use isn't obvious, propose it to Justin.
 - Before anything of yours goes to Justin directly, run the `ready-for-justin` skill.
 - Voice choices go to Justin with options and a recommendation. Change `voice.md` only after he decides, and log the call in `docs/decisions/identity.md`.
 - Never set product behavior through copy. If a line needs behavior that doesn't exist, such as an undo or a warning, raise it with the designer or Justin.

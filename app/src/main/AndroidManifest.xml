@@ -10,10 +10,9 @@
         android:name="android.hardware.camera"
         android:required="false" />
 
-    <!-- ML Kit's usage reporting asks for these. The app sends nothing, so they are taken back out. -->
-    <uses-permission
-        android:name="android.permission.INTERNET"
-        tools:node="remove" />
+    <!-- Timing suggestions. Only what she asks about is sent; see docs/decisions/suggestions.md. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- ML Kit's usage reporting asks for this one. Nothing here needs it, so it is taken back out. -->
     <uses-permission
         android:name="android.permission.ACCESS_NETWORK_STATE"
         tools:node="remove" />
@@ -43,6 +42,12 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- Without this service ML Kit's usage reports have no sender, so they are dropped before they are stored.
+             See docs/decisions/scanning.md. -->
+        <service
+            android:name="com.google.android.datatransport.runtime.backends.TransportBackendDiscovery"
+            tools:node="remove" />
 
         <receiver
             android:name=".notifications.ReminderReceiver"

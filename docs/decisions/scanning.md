@@ -2,6 +2,12 @@
 
 The camera, the packet text parser, the scanned form and growing info. Newest first. Each entry records what we decided and why, so we don't relitigate it. Other areas: [decisions index](README.md).
 
+## 2026-12-28: ML Kit's usage reports once the app goes online
+
+**Built with crop timing suggestions: the manifest drops the service ML Kit sends usage reports with.** The app needs the internet permission, and without this the reports would start leaving the phone. In [Google's source](https://github.com/firebase/firebase-android-sdk), reports with no sender are dropped before they are stored. Google doesn't document it as an opt-out, so the build proves it with a record of network traffic. Fallback: disclose the reports in the privacy policy.
+
+Checked on an emulator on 2026-12-29 with two scans of each build. With the service, five `FIREBASE_ML_SDK` reports bound for `firebaselogging.googleapis.com` were stored in `com.google.android.datatransport.events` and sent once their jobs ran. Without it, the log says the backend is not registered and the database stays empty. `ManifestTest` keeps the service out.
+
 ## 2026-12-25: Scanning on the iPhone
 
 **The screens are shared, and each phone brings its camera and reader** (`PhoneCamera`, `PacketCamera`, `CameraPermission`, `PacketReader`). `PacketPhoto` wraps each phone's own picture. Rejected: converting every photo to a shared bitmap, which would copy full-size photos twice.

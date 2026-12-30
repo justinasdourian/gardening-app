@@ -262,9 +262,14 @@ class GardenRepository(
         crops.rememberSowing(crop.id, sowing)
         val isDateKept = plantedDate == existing.plantedDate || existing.removedDate != null
         val isPlanned = if (isDateKept) existing.isPlanned else plantedDate > today
+        val cleanVariety = crops.canonicalVariety(crop.id, variety, exceptPlantingId = plantingId)
+        // A suggestion belongs to what she grows, so it goes when that changes.
+        val isSameSeed = crop.id == existing.cropId && sowing == existing.sowing &&
+            CropNames.key(cleanVariety.orEmpty()) == CropNames.key(existing.variety.orEmpty())
         val updated = existing.copy(
             cropId = crop.id,
-            variety = crops.canonicalVariety(crop.id, variety, exceptPlantingId = plantingId),
+            variety = cleanVariety,
+            suggestedZone = existing.suggestedZone.takeIf { isSameSeed },
             sowing = sowing,
             plantCount = count,
             plantedDate = plantedDate,
@@ -274,7 +279,11 @@ class GardenRepository(
             harvestStartedDate = existing.harvestStartedDate?.takeUnless { isPlanned }?.let { maxOf(it, plantedDate) },
         )
         plantings.update(updated)
-        if (existing.removedDate == null) plantingReminders.onUpdated(existing, updated)
+        if (existing.removedDate != null) return@transaction
+        plantingReminders.onUpdated(existing, updated)
+        val isNewDate = plantedDate != existing.plantedDate || existing.isPlanned != isPlanned
+        val isNewPacket = seedPacketId != existing.seedPacketId
+        if ((isNewDate || isNewPacket) && !isPlanned) plantingReminders.passOver(plantingId, today)
     }
 
     /**
@@ -403,6 +412,7 @@ internal fun PlantingWithCropName.toModel() = Planting(
     ownHarvestStartDate = planting.harvestStartedDate,
     firstHarvestDate = firstHarvestDate,
     isNotifying = planting.isNotifying,
+    suggestedZone = planting.suggestedZone,
 )
 
 internal fun PlantingWithBedName.toEntry() = HistoryEntry(

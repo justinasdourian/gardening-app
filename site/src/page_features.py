@@ -48,7 +48,7 @@ def feature(site, key):
 
 
 def assistance(site):
-    """The feature isn't built, so there are no app screens and no download button in the hero."""
+    """Timing suggestions. There are no app screens of it yet, so the hero has a drawing."""
     words = site.words
     columns = "".join(
         f'<section class="words"><h2>{words.html(f"ai.{x}.h2")}</h2><p>{words.html(f"ai.{x}.body")}</p></section>'
@@ -58,7 +58,7 @@ def assistance(site):
 <h1>{words.html("ai.h1")}</h1>
 <p class="lead">{words.html("ai.lead")}</p>
 <a class="btn full" href="/reminders/">{words.html("ai.cta")}</a>
-<div class="art"><div class="desktop">{site.img("soon.svg", words.html("ai.tag"), lazy=False)}</div><div class="phone-only">{site.img("soon-s.svg", words.html("ai.tag"))}</div></div>
+<div class="art"><div class="desktop">{site.img("seedlings.svg", words.html("ai.tag"), lazy=False)}</div><div class="phone-only">{site.img("seedlings-s.svg", words.html("ai.tag"))}</div></div>
 </div></div>
 <div class="soil" aria-hidden="true"></div>
 <main>

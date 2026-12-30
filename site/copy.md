@@ -1,6 +1,6 @@
 # Website launch copy
 
-Launch copy for all nine pages. Round 3, approved by Justin 2026-12-28, checked against app version 1.4.1. Two copywriters cut and rewrote the first draft after he said it over-explained.
+Launch copy for all nine pages. Round 3, approved by Justin 2026-12-28, checked against app version 1.4.1. Two copywriters cut and rewrote the first draft after he said it over-explained. Justin approved the text about timing suggestions on 2026-12-29.
 
 ## How to use this file
 
@@ -69,7 +69,7 @@ Launch copy for all nine pages. Round 3, approved by Justin 2026-12-28, checked 
 | home.varieties.h2 | See each crop drawn on the map |
 | home.varieties.body | Heirloom has 439 drawings of vegetables, herbs, fruit and flowers. The variety you enter can change which one you see. |
 | home.ai.h2 | AI assistance |
-| home.ai.body | A future version of Heirloom will suggest when to thin, fertilize and harvest each crop, even when the packet doesn’t say. |
+| home.ai.body | Heirloom can suggest when to thin, fertilize and harvest each crop, even when the packet doesn’t say. |
 | home.ai.link | More about AI assistance |
 | home.who.h2 |  |
 | home.who.body |  |
@@ -77,7 +77,7 @@ Launch copy for all nine pages. Round 3, approved by Justin 2026-12-28, checked 
 | home.faq.1.q | Who is Heirloom for? |
 | home.faq.1.a | It’s for people who grow vegetables, herbs, fruit or flowers in garden beds at home. You can use it for any crop, not only heirloom varieties. It isn’t designed for farms or houseplants. |
 | home.faq.2.q | Does Heirloom work without a signal? |
-| home.faq.2.a | Yes. The whole app works offline, including packet scanning. |
+| home.faq.2.a | Yes. Everything works offline, including packet scanning, except getting a new timing suggestion. |
 | home.faq.3.q | Where is my garden saved? |
 | home.faq.3.a | Your garden is saved on your phone. If Google backup is on, Android may also save a copy to your Google account. |
 | home.faq.link | See all questions |
@@ -179,9 +179,9 @@ Launch copy for all nine pages. Round 3, approved by Justin 2026-12-28, checked 
 | reminders.c.body | Look ahead at the month, and move any reminder that falls on a busy day. |
 | reminders.faq.h2 | Questions about reminders |
 | reminders.faq.1.q | Does Heirloom know when to plant in my area? |
-| reminders.faq.1.a | No. It doesn’t use your location, growing zone or weather. You choose the planting date, and Heirloom reminds you. |
+| reminders.faq.1.a | No. You choose the planting date, and Heirloom reminds you. It uses your growing zone only to suggest when to thin, fertilize and harvest, and it doesn’t use the weather. |
 | reminders.faq.2.q | How does Heirloom estimate a harvest date? |
-| reminders.faq.2.a | It counts the packet’s days to maturity from the day you planted. Your crop may be ready earlier or later. If you don’t have a packet, you can enter your own date. |
+| reminders.faq.2.a | It counts the packet’s days to maturity from the day you planted. Your crop may be ready earlier or later. If you don’t have a packet, you can tap Suggest timing or enter your own date. |
 | reminders.faq.3.q | Which reminders are on to start with? |
 | reminders.faq.3.a | Reminders to plant, thin and harvest are on. Fertilizing reminders are off until you turn them on in Settings, because many crops don’t need them. |
 | reminders.next | Next: Harvests |
@@ -235,28 +235,28 @@ Launch copy for all nine pages. Round 3, approved by Justin 2026-12-28, checked 
 
 ## AI assistance
 
-This feature isn’t built, and its [draft plan](https://claude.ai/artifact/HKk2ofgi5fx9iGNaHpHh5r) isn’t approved. Don’t show an app screen for it. The page gives no date, price or accuracy.
+This page goes live with the release that adds timing suggestions. It has no app screen yet, and it gives no accuracy figure.
 
 | Key | Text |
 |---|---|
 | ai.nav (footer) | AI assistance |
-| ai.title | AI assistance, coming soon: Heirloom Garden Planner |
-| ai.desc | A future version of Heirloom Garden Planner, an Android app for home gardeners, will use AI to suggest when to thin, fertilize and harvest. |
-| ai.tag | Coming soon |
+| ai.title | AI timing suggestions: Heirloom Garden Planner |
+| ai.desc | Heirloom Garden Planner, an Android app for home gardeners, can use AI to suggest when to thin, fertilize and harvest each crop. |
+| ai.tag |  |
 | ai.h1 | AI assistance |
-| ai.lead | A future version of Heirloom Garden Planner will use AI to suggest when to thin, fertilize and harvest each crop. |
-| ai.cta | See how reminders work now (links to Reminders) |
+| ai.lead | Heirloom Garden Planner is an Android app that can use AI to suggest when to thin, fertilize and harvest each crop. |
+| ai.cta | See how reminders work (links to Reminders) |
 | ai.a.h2 | Get timing without a packet |
-| ai.a.body | Some seed packets don’t list days to maturity, and garden center plants may not come with a packet. You’ll be able to ask for a suggestion based on the crop, the variety and your USDA growing zone. |
+| ai.a.body | Some seed packets don’t list days to maturity, and garden center plants may not come with a packet. Tap Suggest timing to get dates based on the crop, the variety and your USDA growing zone. |
 | ai.b.h2 | Change any suggestion |
-| ai.b.body | Suggestions will be labeled, and you’ll be able to change them. They won’t replace the timing on your packet or timing you’ve set for that variety. |
+| ai.b.body | You can edit a suggested date like any other, or tap Undo right after it’s added. Suggestions don’t replace the timing on your packet or dates you’ve set for that planting. |
 | ai.c.h2 | Decide when to use it |
-| ai.c.body | Heirloom will get a suggestion only when you ask for one. You’ll also be able to turn suggestions off. |
+| ai.c.body | Heirloom gets a suggestion only when you ask for one. You can also turn suggestions off in Settings, under Timing suggestions. |
 | ai.faq.h2 | Questions about AI assistance |
-| ai.faq.1.q | When will it be available? |
-| ai.faq.1.a | There’s no release date yet, and the feature may change before it’s released. |
-| ai.faq.2.q | What will it send from my phone? |
-| ai.faq.2.a | The app will send the crop, the variety, whether you sowed seed or set out plants, and your growing zone if you’ve chosen one. It will also send a random ID, which helps prevent overuse. Your beds, dates, notes and photos will stay on your phone. |
+| ai.faq.1.q | Do I need an internet connection? |
+| ai.faq.1.a | Only to get a new suggestion. Answers are saved on your phone, so asking again for the same crop, variety and zone works offline. |
+| ai.faq.2.q | What does it send from my phone? |
+| ai.faq.2.a | The app sends the crop, the variety, whether you sowed seed or set out plants, and your zone number to Heirloom’s server. It also sends a random ID for your phone, which helps prevent overuse. Claude, an AI model made by Anthropic, gets the same details without the ID. Your ZIP code, beds, dates, notes and photos aren’t sent. |
 | ai.faq.3.q | Will the suggestions always be right? |
 | ai.faq.3.a | No. AI can make mistakes. Treat a suggestion as an estimate, and check your plants before you harvest. |
 | ai.next |  |
@@ -301,9 +301,9 @@ This feature isn’t built, and its [draft plan](https://claude.ai/artifact/HKk2
 | help.two.q | Can I use Heirloom on two phones? |
 | help.two.a | Yes, but each phone keeps its own garden. |
 | help.offline.q | Does Heirloom work without a signal? |
-| help.offline.a | Yes. The whole app works offline, including packet scanning. |
+| help.offline.a | Yes. Everything works offline, including packet scanning, except getting a new timing suggestion. |
 | help.delete.q | How do I delete my data? |
-| help.delete.a | Uninstall the app, or clear its storage in your phone’s settings. If Android has backed up your garden, you also need to delete that backup from your Google account. |
+| help.delete.a | Uninstall the app, or clear its storage in your phone’s settings. If Android has backed up your garden, you also need to delete that backup from your Google account. If you’ve asked for timing suggestions, the privacy policy says what Heirloom’s server keeps and for how long. |
 
 ### Using Heirloom
 
@@ -313,6 +313,11 @@ This feature isn’t built, and its [draft plan](https://claude.ai/artifact/HKk2
 | help.beds.a | Press and hold open ground on the map. You can have up to 20 beds, and each side can be 1 to 10 feet long. |
 | help.shape.q | What if my bed isn’t a rectangle? |
 | help.shape.a | Beds in Heirloom are rectangles, measured in whole feet. For a round bed or a large pot, add a square bed of about the same size. |
+| help.suggest.q | How do I get suggested timing? |
+| help.suggest.a | Tap a planting that has no harvest date, then tap Suggest timing. The first time, enter your ZIP code or pick your growing zone. Suggestions come from AI and may be wrong. |
+| help.zone.q | How does Heirloom find my growing zone? |
+| help.zone.a1 | It looks up your ZIP code in a table built into the app, so your ZIP code isn’t sent anywhere. You can change your zone in Settings, under Timing suggestions. |
+| help.zone.a2 | Hardiness zones by ZIP code are from the [[PRISM Group → https://prism.oregonstate.edu/phzm/]] at Oregon State University, accessed December 29, 2026. |
 | help.metric.q | Can I use metric measurements? |
 | help.metric.a | No. Beds are measured in feet and plantings in inches. |
 | help.varieties.q | Is Heirloom only for heirloom varieties? |
@@ -359,24 +364,47 @@ The four group headings above (Getting the app, Your garden data, Using Heirloom
 | privacy.title | Privacy policy: Heirloom Garden Planner |
 | privacy.desc | The privacy policy for the Heirloom Garden Planner app and website, including what the app saves, who can see it and how to delete it. |
 | privacy.h1 | Privacy policy |
-| privacy.updated | Last updated December 28, 2026 |
+| privacy.updated | Last updated December 29, 2026 |
 | privacy.lead | This policy covers the Heirloom Garden Planner app for Android (called Heirloom on your phone) and this website. Both are made by Justin Asdourian, called “the developer” below. |
 
 **Information in the app**
 
-Heirloom saves what you enter: your beds, plantings, harvests, seed packets, notes, reminders and settings. This information is saved on your phone. The developer doesn’t receive it and can’t see it.
+Heirloom saves what you enter: your beds, plantings, harvests, seed packets, notes, reminders and settings. This information is saved on your phone. The developer doesn’t receive it, except for the details sent when you ask for a timing suggestion.
 
-You don’t need an account to use Heirloom. The app doesn’t ask for your name, email address or location, and it doesn’t currently have permission to use the internet.
+You don’t need an account to use Heirloom. The app doesn’t ask for your name or email address, or for permission to use your phone’s location.
+
+**Timing suggestions**
+
+The app uses the internet only when you ask for a timing suggestion. If your phone doesn’t already have the answer, it sends these to Heirloom’s server:
+
+- The crop and variety, as you typed them.
+- Whether you sowed seed or set out plants.
+- The number of your USDA growing zone, such as 7.
+- A random ID that the app made for your phone. It isn’t your phone number or advertising ID.
+
+If the server doesn’t have a saved answer, it asks Claude, an AI model made by Anthropic. Anthropic receives the same details without the random ID.
+
+If you enter your ZIP code, the app uses it on your phone to find your growing zone. It isn’t sent to Heirloom’s server or to Anthropic.
+
+The server keeps:
+
+- **Answers:** The crop, variety, planting method, zone and suggested timing, for up to a year, so the same question can be answered again. Nothing in an answer says who asked.
+- **Usage:** For each random ID, the days it was used, how many suggestions it got and what they cost. The developer uses this to limit overuse and keep track of costs. After about 12 months, it’s combined into totals that have no ID.
+
+The server doesn’t store your internet address or keep a record of what each phone asked. The hosting company, which runs the server, receives your internet address to deliver the answer and to limit how many requests come from one connection.
+
+You can turn suggestions off in the app’s Settings, under Timing suggestions.
 
 **App permissions**
 
-- **Camera:** Heirloom uses the camera only when you scan a seed packet. Google’s ML Kit software, which is built into the app, reads the text on your phone. The photos aren’t saved to your phone or sent anywhere. They’re deleted by the time you close the packet’s form.
+- **Camera:** Heirloom uses the camera only when you scan a seed packet. Google’s ML Kit software, which is built into the app, reads the text on your phone. The photos aren’t saved to your phone or sent anywhere. They’re deleted by the time you close the packet’s form. ML Kit can send usage reports to Google, but Heirloom blocks them.
+- **Internet:** Heirloom uses this only to get timing suggestions.
 - **Notifications:** If you allow notifications, Heirloom uses them for your garden reminders.
 - **Running when your phone starts:** This lets Heirloom schedule your reminders again after your phone restarts.
 
 **Google backup**
 
-If backup is on in your phone’s settings, Android may save a copy of your Heirloom data to your Google account. Google stores that copy under [[Google’s privacy policy → https://policies.google.com/privacy]]. The developer can’t see it.
+If backup is on in your phone’s settings, Android may save a copy of your Heirloom data, including your ZIP code if you entered one, to your Google account. Google stores that copy under [[Google’s privacy policy → https://policies.google.com/privacy]]. The developer can’t see it.
 
 **Downloading the app**
 
@@ -412,7 +440,11 @@ You can block or delete cookies at any time in your browser’s settings. Deleti
 
 **Sharing**
 
-The developer doesn’t sell your information or share it with anyone, unless the law requires it. The exceptions are the analytics provider and the hosting company, which receive information about visits to this website, as described above.
+The developer doesn’t sell your information or share it with anyone, unless the law requires it. The exceptions, described above, are:
+
+- The analytics provider, which receives information about visits to this website.
+- The hosting company, which runs this website and Heirloom’s server.
+- Anthropic, which receives the details needed to suggest timing.
 
 **Other websites**
 
@@ -420,11 +452,13 @@ This website links to other websites, such as GitHub. This policy doesn’t cove
 
 **Security**
 
-Android keeps Heirloom’s data separate, so other apps can’t read it. This website uses an encrypted connection (HTTPS).
+Android keeps Heirloom’s data separate, so other apps can’t read it. This website and the app’s requests for timing suggestions use an encrypted connection (HTTPS).
 
 **Keeping and deleting your information**
 
 Heirloom keeps your information on your phone until you delete it. To delete all of it, uninstall the app or clear its storage in your phone’s settings. If Android has backed up your garden, you also need to delete that backup from your Google account.
+
+Uninstalling the app doesn’t delete what Heirloom’s server keeps, which is deleted or combined into totals as described under Timing suggestions. The app doesn’t show your random ID, so the developer can’t tell which usage is yours.
 
 **Your data protection rights**
 
@@ -516,4 +550,4 @@ On 2026-12-28 he also approved the cookie banner and the privacy policy’s webs
 2. The site loads nothing from other companies except Google Analytics, fonts included. In the EU, EEA, UK, Switzerland, Canada and their territories, or if the location is unknown, nothing from Google loads and no Google cookies are set until the visitor taps “Accept”. Elsewhere, Google Analytics loads on arrival, and “No thanks” turns it off and deletes its cookies. The choice is saved for 6 months. Google Analytics matches the privacy policy: cookies last 13 months at most, visitor-level data is deleted after 14 months, and Google Signals and ad personalization are off. The hosting company uses IP addresses and browser types only as the policy says.
 3. An update from the GitHub version to the Play version keeps the garden.
 4. Restoring a garden to a new phone from Google backup. Help doesn’t mention this because it hasn’t been tested. Once it has, add a “How do I move my garden to a new phone?” question.
-5. The release that adds AI assistance changes the AI assistance page, home.ai, home.faq.2, help.offline, reminders.faq.1 and Privacy. If the plan changes before then, check the AI assistance page against it, mainly ai.b.body and ai.faq.2.a. The release that adds purchases or ads changes home.facts, help.price and Privacy.
+5. The text about timing suggestions goes live when crop timing merges to `main`, so publish the release at the same time. Set the privacy policy’s date to that day. The release that adds accounts changes ai.faq.2.a, help.zone.a1 and Privacy, because the ZIP code will be saved with the account. The release that adds purchases or ads changes home.facts, help.price and Privacy.

@@ -28,6 +28,7 @@ import com.gardeningapp.shared.resources.reminder_message_moved
 import com.gardeningapp.shared.resources.reminder_message_plan_canceled
 import com.gardeningapp.shared.resources.reminder_message_save_failed
 import com.gardeningapp.shared.resources.reminder_message_undo_failed
+import com.gardeningapp.testTiming
 import com.gardeningapp.ui.components.Message
 import com.gardeningapp.ui.planting.PlantingOverlay
 import com.gardeningapp.ui.reminders.DayKind
@@ -71,7 +72,7 @@ class YardReminderTest : DatabaseTestBase() {
         reminders = ReminderRepository(db)
         repo.markAddBedTipSeen()
         bedId = repo.addBed("Bed 2", rowCount = 8, columnCount = 4, placement = BedPlacement(0, 0))
-        viewModel = YardViewModel(repo, seeds, reminders, clock, AnimationSettings(preferences))
+        viewModel = YardViewModel(repo, seeds, reminders, clock, AnimationSettings(preferences), testTiming(db))
         viewModels.put("yard", viewModel)
         viewModel.uiState.first { it.bedById(bedId) != null }
     }

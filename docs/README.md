@@ -10,7 +10,8 @@ Load only what the task needs. Sizes are approximate, so you can judge the cost 
 | [personas/home-gardener.md](personas/home-gardener.md) | The primary persona: an amateur home gardener (3 KB) | After the personas index |
 | [build-the-right-thing.md](build-the-right-thing.md) | How we decide scope and order: what counts as a reason, and when to say no (3 KB) | Before a PRD, design, spec, backlog or roadmap |
 | [voice.md](voice.md) | How the app's copy sounds: principles, words, mechanics, brand promise (5 KB) | Writing or reviewing any user-facing text |
-| [code-style.md](code-style.md) | Glossary, naming, structure, CI checks (7 KB) | Always loaded through `CLAUDE.md` |
+| [code-style.md](code-style.md) | Naming, structure, CI checks (6 KB) | Always loaded through `CLAUDE.md` |
+| [glossary.md](glossary.md) | One name per concept, database to UI (5 KB) | Always loaded through `CLAUDE.md` |
 | [design-system.md](design-system.md) | Heirloom colors, type, icons, components, brand rules (9 KB) | Any UI or brand work |
 | [backlog.md](backlog.md) | Ideas out of scope for now, synced from the backlog doc (4 KB) | Planning the next feature |
 | [brand/heirloom/](brand/heirloom/) | Master SVGs: mark, wordmark, packet, launcher preview; `ios/` builds the iPhone's icon and launch picture | Brand surfaces, README, store art |
@@ -26,6 +27,8 @@ One file per area, newest first. Log a decision in the file for the area it chan
 | [decisions/move.md](decisions/move.md) | Handing the garden to the renamed app (1 KB) |
 | [decisions/planting-areas.md](decisions/planting-areas.md) | Planting areas and sowing: units, overlap, the v6 migration (2 KB) |
 | [decisions/reminders.md](decisions/reminders.md) | Harvest dates, reminders and notifications (4 KB) |
+| [decisions/suggestions.md](decisions/suggestions.md) | Crop timing suggestions: asking, zone, limits (2 KB) |
+| [decisions/server.md](decisions/server.md) | The online service: hosting, storage, limits, the usage page (2 KB) |
 | [decisions/harvests.md](decisions/harvests.md) | Logging harvests, clearing and undoing a clear (2 KB) |
 | [decisions/seeds.md](decisions/seeds.md) | Seed packets, names and renames, the packet form (6 KB) |
 | [decisions/scanning.md](decisions/scanning.md) | Packet scanning, the text parser, growing info and ready dates (4 KB) |
@@ -69,6 +72,7 @@ Specs as approved when each feature was built. Later features may have changed w
 | Garden Patch restyle | [tech spec](shipped/restyle/tech-spec.md), [design](shipped/restyle/design/) (crop icon source: `CropIcon.dc.html`) |
 | Heirloom rebrand | [tech spec](shipped/heirloom/tech-spec.md), [design](shipped/heirloom/design/) |
 | Move to the renamed app | [tech spec](shipped/move-garden/tech-spec.md) |
+| Crop timing suggestions | [PRD](shipped/crop-timing/prd.md), [tech spec](shipped/crop-timing/tech-spec.md), [design](shipped/crop-timing/design/) with [strings](shipped/crop-timing/design/strings.md), [release notes draft](shipped/crop-timing/release-notes.md) |
 
 Design sources (`*.dc.html`) run 5 to 50 KB each. Open one only to port a drawing or check a detail.
 
@@ -79,6 +83,7 @@ Design sources (`*.dc.html`) run 5 to 50 KB each. Open one only to port a drawin
 | `CLAUDE.md` | Rules for every session, and where things go |
 | `.claude/agents/` | Roles: designer, copywriter, architect, builder, organizer |
 | `.claude/skills/` | Repeatable jobs: design-proposal, tech-spec, ready-for-justin, self-review, ship-pr, verify-on-phone, release |
+| `server/` | The online service `heirloom-api`: see its [README](../server/README.md) |
 | `site/` | The website: words in `copy.md`, layout in `src/`, styles and pictures in `static/`, hosting in `wrangler.jsonc` |
 | `scripts/build-site.py` | Builds the website, and serves it locally with `--serve` |
 | `scripts/check-site.py` | Checks a published copy of the website: links, headers, download button |
@@ -89,4 +94,5 @@ Design sources (`*.dc.html`) run 5 to 50 KB each. Open one only to port a drawin
 | `scripts/test-merge-feature-pr.ps1` | Tests the merge script against sample `gh` output |
 | `scripts/create-release-key.ps1` | Creates the release signing key (Justin runs it) |
 | `scripts/check-docs.py` | The docs layout check that CI runs |
+| `scripts/pack-zones.py` | Packs the PRISM ZIP code files into the zone table the app carries |
 | `scripts/compare-gardens.py` | Compares the app's data before and after an update |

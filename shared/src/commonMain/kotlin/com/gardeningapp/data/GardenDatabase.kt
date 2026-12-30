@@ -11,6 +11,7 @@ import com.gardeningapp.data.dao.HarvestDao
 import com.gardeningapp.data.dao.PlantingDao
 import com.gardeningapp.data.dao.ReminderDao
 import com.gardeningapp.data.dao.SeedPacketDao
+import com.gardeningapp.data.dao.TimingSuggestionDao
 import com.gardeningapp.data.entity.BedEntity
 import com.gardeningapp.data.entity.CropEntity
 import com.gardeningapp.data.entity.HarvestEntity
@@ -18,11 +19,12 @@ import com.gardeningapp.data.entity.PlantingEntity
 import com.gardeningapp.data.entity.ReminderEntity
 import com.gardeningapp.data.entity.SavedReminderEntity
 import com.gardeningapp.data.entity.SeedPacketEntity
+import com.gardeningapp.data.entity.TimingSuggestionEntity
 import com.gardeningapp.data.entity.UsualReminderEntity
 
 /**
- * The app's local database. Every schema version bump needs a migration in the Android `MIGRATIONS` list
- * and a migration test. Never add a destructive fallback; see docs/decisions/data.md.
+ * The app's local database. Every schema version bump needs a migration, added to the Android `MIGRATIONS` list and
+ * the iPhone's builder, and a migration test. Never add a destructive fallback; see docs/decisions/data.md.
  */
 @Database(
     entities = [
@@ -34,8 +36,9 @@ import com.gardeningapp.data.entity.UsualReminderEntity
         UsualReminderEntity::class,
         SavedReminderEntity::class,
         HarvestEntity::class,
+        TimingSuggestionEntity::class,
     ],
-    version = 8,
+    version = 9,
     exportSchema = true,
 )
 @TypeConverters(Converters::class)
@@ -47,6 +50,7 @@ abstract class GardenDatabase : RoomDatabase() {
     abstract fun seedPacketDao(): SeedPacketDao
     abstract fun reminderDao(): ReminderDao
     abstract fun harvestDao(): HarvestDao
+    abstract fun timingSuggestionDao(): TimingSuggestionDao
 
     companion object {
         const val NAME = "garden.db"

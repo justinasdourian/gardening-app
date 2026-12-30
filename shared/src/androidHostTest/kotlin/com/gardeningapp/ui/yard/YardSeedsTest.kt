@@ -18,6 +18,7 @@ import com.gardeningapp.data.Sowing
 import com.gardeningapp.data.minusDays
 import com.gardeningapp.data.plantFoot
 import com.gardeningapp.data.plusDays
+import com.gardeningapp.testTiming
 import com.gardeningapp.ui.planting.PlantingForm
 import com.gardeningapp.ui.planting.PlantingOverlay
 import java.time.ZoneOffset
@@ -61,7 +62,8 @@ class YardSeedsTest : DatabaseTestBase() {
         sungold = seeds.addPacket(draft("Sungold", seedCount = 30))
         cherokee = seeds.addPacket(draft("Cherokee Purple"))
         seeds.addPacket(draft("Old Stock", amount = SeedAmount.Empty))
-        viewModel = YardViewModel(repo, seeds, ReminderRepository(db), clock, AnimationSettings(preferences))
+        viewModel =
+            YardViewModel(repo, seeds, ReminderRepository(db), clock, AnimationSettings(preferences), testTiming(db))
         viewModels.put("yard", viewModel)
         viewModel.uiState.first { it.bedById(bedId) != null }
     }

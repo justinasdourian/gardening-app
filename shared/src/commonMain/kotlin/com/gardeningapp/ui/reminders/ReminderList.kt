@@ -39,6 +39,8 @@ fun ReminderList(
     today: LocalDate,
     callbacks: ReminderCallbacks,
     modifier: Modifier = Modifier,
+    /** Between the reminders and the notification switch. */
+    suggestion: @Composable () -> Unit = {},
 ) {
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Spacing.Small)) {
         FlowRow(
@@ -67,6 +69,7 @@ fun ReminderList(
                 onClick = { callbacks.onOpen(row.reminder.id) },
             )
         }
+        suggestion()
         SwitchRow(
             label = stringResource(Res.string.tray_notify_planting),
             isOn = planting.isNotifying,

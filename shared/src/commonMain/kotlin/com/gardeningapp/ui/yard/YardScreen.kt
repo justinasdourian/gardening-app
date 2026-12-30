@@ -56,6 +56,8 @@ import com.gardeningapp.ui.reminders.ReminderOverlay
 import com.gardeningapp.ui.reminders.ReminderSheet
 import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.theme.Spacing
+import com.gardeningapp.ui.timing.TimingCallbacks
+import com.gardeningapp.ui.timing.TimingOverlay
 import com.gardeningapp.ui.todo.NextReminder
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
@@ -87,6 +89,7 @@ fun YardScreen(
     onOpenSettings: () -> Unit = {},
     harvestCallbacks: HarvestCallbacks = HarvestCallbacks.None,
     onAnimationFinish: (Long) -> Unit = {},
+    timingCallbacks: TimingCallbacks = TimingCallbacks.None,
 ) {
     val anchor = remember { AnimationAnchor() }
     val detailsAnchor = remember { AnimationAnchor() }
@@ -177,6 +180,7 @@ fun YardScreen(
                         harvestCallbacks = harvestCallbacks,
                         room = room,
                         messageHeight = messageHeight,
+                        timingCallbacks = timingCallbacks,
                     )
                 }
                 CenterAfterChange(state, viewport, with(density) { barRoom.toPx() } + room.bottom)
@@ -206,7 +210,10 @@ fun YardScreen(
                 )
             },
             detailsModifier = Modifier.endOnTouch(state.animation, onAnimationFinish),
+            timing = state.timing,
+            timingCallbacks = timingCallbacks,
         )
+        TimingOverlay(state.timing, timingCallbacks)
         ReminderOverlay(
             sheet = state.reminderSheet,
             book = state.reminderBook,

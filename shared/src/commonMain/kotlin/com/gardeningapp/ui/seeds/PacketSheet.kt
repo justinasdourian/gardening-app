@@ -190,11 +190,11 @@ private fun PacketFacts(packet: SeedPacket) {
         verticalArrangement = Arrangement.spacedBy(Spacing.Small),
     ) {
         AmountPill(packet.amount)
-        Tag(packetYearText(packet.year), TagKind.Count)
+        Tag(packetYearText(packet.year), TagKind.Fact)
         packet.seedCount?.let {
-            Tag(pluralStringResource(Res.plurals.packet_sheet_facts_seeds, it, it.toWholeNumber()), TagKind.Count)
+            Tag(pluralStringResource(Res.plurals.packet_sheet_facts_seeds, it, it.toWholeNumber()), TagKind.Fact)
         }
-        packet.source?.let { Tag(it, TagKind.Count) }
+        packet.source?.let { Tag(it, TagKind.Fact) }
     }
 }
 

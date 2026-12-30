@@ -49,7 +49,8 @@ fun LazyListScope.todoList(state: TodoUiState, callbacks: TodoCallbacks) {
             )
         }
     }
-    items(state.undated, key = { "undated-${it.reminderId}" }) { UndatedRow(it, callbacks.onEdit) }
+    // Its details have Suggest timing and the Harvest reminder, so it needn't open the date sheet.
+    items(state.undated, key = { "undated-${it.reminderId}" }) { UndatedRow(it, callbacks.onSeePlanting) }
     if (state.sections.isEmpty() && state.undated.isEmpty()) {
         item(key = "empty") { Empty(state.hasPlantings, callbacks.onGoToGarden) }
     }
@@ -89,9 +90,9 @@ private fun headingText(heading: TodoHeading): String = when (heading) {
 private fun monthName(month: Month): String = month.toFullName(LocalLocale.current)
 
 @Composable
-private fun UndatedRow(harvest: UndatedHarvest, onEdit: (Long) -> Unit) {
+private fun UndatedRow(harvest: UndatedHarvest, onOpen: (plantingId: Long) -> Unit) {
     TextButton(
-        onClick = { onEdit(harvest.reminderId) },
+        onClick = { onOpen(harvest.plantingId) },
         modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.Small, vertical = Spacing.ExtraSmall),
     ) {
         Text(

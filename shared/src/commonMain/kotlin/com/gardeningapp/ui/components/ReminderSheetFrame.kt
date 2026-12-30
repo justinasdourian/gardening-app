@@ -35,7 +35,7 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun ReminderSheetFrame(
     title: String,
-    subtitle: String,
+    subtitle: String?,
     onDismiss: () -> Unit,
     message: @Composable () -> Unit,
     modifier: Modifier = Modifier,
@@ -72,15 +72,17 @@ fun ReminderSheetFrame(
 }
 
 @Composable
-private fun SheetTitle(title: String, subtitle: String, onClose: () -> Unit) {
+private fun SheetTitle(title: String, subtitle: String?, onClose: () -> Unit) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.semantics { heading() })
-            Text(
-                text = subtitle,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            subtitle?.let {
+                Text(
+                    text = it,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
         TextButton(onClick = onClose) { Text(stringResource(Res.string.dismiss)) }
     }

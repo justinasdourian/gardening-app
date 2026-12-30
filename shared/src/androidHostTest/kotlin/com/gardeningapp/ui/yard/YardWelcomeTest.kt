@@ -10,6 +10,7 @@ import com.gardeningapp.data.GardenRepository
 import com.gardeningapp.data.ReminderRepository
 import com.gardeningapp.data.SeedRepository
 import com.gardeningapp.data.YardCell
+import com.gardeningapp.testTiming
 import java.time.ZoneOffset
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -44,6 +45,7 @@ class YardWelcomeTest : DatabaseTestBase() {
                 ReminderRepository(db),
                 clock,
                 AnimationSettings(preferences),
+                testTiming(db),
             )
         }
         viewModels.put("yard-${viewModels.keys().size}", viewModel)

@@ -12,6 +12,7 @@ import com.gardeningapp.data.ReminderRepository
 import com.gardeningapp.data.ReminderSchedule
 import com.gardeningapp.data.SeedRepository
 import com.gardeningapp.data.currentDate
+import com.gardeningapp.data.timing.TimingSuggestions
 import com.gardeningapp.ui.components.CalendarMark
 import com.gardeningapp.ui.components.Message
 import com.gardeningapp.ui.components.MessageUndo
@@ -25,6 +26,7 @@ import com.gardeningapp.ui.planting.displayName
 import com.gardeningapp.ui.reminders.ReminderBook
 import com.gardeningapp.ui.reminders.ReminderEditor
 import com.gardeningapp.ui.reminders.ReminderSheet
+import com.gardeningapp.ui.timing.TimingEditor
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -45,6 +47,7 @@ class TodoViewModel(
     private val currentDate: () -> LocalDate,
     private val firstDayOfWeek: DayOfWeek,
     animationSettings: AnimationSettings,
+    timingSuggestions: TimingSuggestions,
 ) : ViewModel() {
     private val today = MutableStateFlow(currentDate())
     private val selection = MutableStateFlow(Selection(month = today.value.yearMonth, day = today.value))
@@ -97,6 +100,16 @@ class TodoViewModel(
         onLogged = celebrator::celebrate,
     )
 
+    /** Suggested timing: asking for it, and the ZIP code sheet. */
+    val timing = TimingEditor(
+        timing = timingSuggestions,
+        scope = viewModelScope,
+        message = message,
+        today = { currentDate() },
+        plantingAt = { uiState.value.plantingById(it) },
+        showDetails = editor::showDetails,
+    )
+
     private val garden = combine(
         repository.observeYard(),
         repository.observeYardPlantings(),
@@ -128,8 +141,10 @@ class TodoViewModel(
         state.copy(harvests = log, harvestSheet = sheet, animation = animation)
     }
 
+    private val suggested = combine(logged, timing.state) { state, timing -> state.copy(timing = timing) }
+
     val uiState: StateFlow<TodoUiState> = combine(
-        logged,
+        suggested,
         selection,
         message,
         plantingOverlay,
@@ -195,7 +210,7 @@ class TodoViewModel(
     private fun TodoUiState.undatedHarvests(): List<UndatedHarvest> = plantings.sortedBy { it.id }.flatMap { planting ->
         reminderBook.of(planting.id)
             .filter { ReminderSchedule.needsHarvestDate(it, planting, reminderBook.usual) }
-            .map { UndatedHarvest(it.id, planting.displayName) }
+            .map { UndatedHarvest(it.id, planting.id, planting.displayName) }
     }
 
     private fun TodoEntry.toMark() = CalendarMark(planting.cropName, planting.variety, planting.isPlanned, isLater)
@@ -219,6 +234,7 @@ class TodoViewModel(
                     currentDate = ::currentDate,
                     firstDayOfWeek = firstDayOfWeek(),
                     animationSettings = container.animationSettings,
+                    timingSuggestions = container.timing,
                 )
             }
         }

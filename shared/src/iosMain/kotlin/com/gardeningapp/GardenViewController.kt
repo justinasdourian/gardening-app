@@ -10,6 +10,7 @@ import com.gardeningapp.data.openDevicePreferences
 import com.gardeningapp.data.openGardenDatabase
 import com.gardeningapp.data.openPreferences
 import com.gardeningapp.data.scan.ApplePacketReader
+import com.gardeningapp.data.timing.HttpTimingClient
 import com.gardeningapp.notifications.AppleNotifications
 import com.gardeningapp.notifications.DefaultsKeptTaps
 import com.gardeningapp.notifications.IosNotificationPermissions
@@ -24,6 +25,9 @@ import com.gardeningapp.ui.scan.AvCameraSource
 import com.gardeningapp.ui.scan.IosCameraSource
 import com.gardeningapp.ui.scan.IosPhoneCamera
 import com.gardeningapp.ui.scan.PacketScanning
+import io.ktor.client.engine.darwin.Darwin
+import kotlin.experimental.ExperimentalNativeApi
+import kotlin.native.Platform
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.MainScope
@@ -44,6 +48,11 @@ private object IosApp {
 
     var cameraSource: IosCameraSource? = null
 
+    /** Debug builds use the service's test copy. */
+    @OptIn(ExperimentalNativeApi::class)
+    private fun timingUrl() =
+        if (Platform.isDebugBinary) "https://api-dev.heirloomgarden.app" else "https://api.heirloomgarden.app"
+
     private val phone by lazy { AppleNotifications(debugDelaySeconds) }
 
     val container: AppContainer by lazy {
@@ -53,6 +62,7 @@ private object IosApp {
             preferences = openPreferences(folder),
             devicePreferences = openDevicePreferences(folder),
             notificationPermissions = IosNotificationPermissions(phone) { notifications.sync() },
+            timingClient = HttpTimingClient(Darwin.create(), timingUrl()),
             scanning = PacketScanning(ApplePacketReader(), IosPhoneCamera(cameraSource ?: AvCameraSource())),
         )
     }

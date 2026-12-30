@@ -22,6 +22,7 @@ import com.gardeningapp.shared.resources.error_bed_name_taken
 import com.gardeningapp.shared.resources.message_bed_added
 import com.gardeningapp.shared.resources.message_bed_overlap
 import com.gardeningapp.shared.resources.message_no_room_to_rotate
+import com.gardeningapp.testTiming
 import com.gardeningapp.ui.planting.PlantingOverlay
 import com.gardeningapp.ui.planting.form
 import com.gardeningapp.ui.reminders.ReminderSheet
@@ -70,6 +71,7 @@ class YardViewModelTest : DatabaseTestBase() {
                 ReminderRepository(db),
                 clock,
                 AnimationSettings(preferences),
+                testTiming(db),
             )
         viewModels.put("yard", viewModel)
     }

@@ -35,11 +35,12 @@ internal fun applicationSupportFolder(): String {
     return requireNotNull(url?.path) { "No Application Support folder" }
 }
 
-/** Opens `garden.db` in [folder], creating it if it isn't there. iPhones start at the current version. */
+/** Opens `garden.db` in [folder], creating it if it isn't there. iPhones started at version 8. */
 internal fun openGardenDatabase(folder: String): GardenDatabase =
     Room.databaseBuilder<GardenDatabase>(name = "$folder/${GardenDatabase.NAME}")
         .setDriver(BundledSQLiteDriver())
         .setQueryCoroutineContext(Dispatchers.IO)
+        .addMigrations(MIGRATION_8_9)
         .build()
 
 /** Her settings, in [folder]. Open each file only once while [scope] is active. */

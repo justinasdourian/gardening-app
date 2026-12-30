@@ -18,6 +18,7 @@ import com.gardeningapp.data.plusDays
 import com.gardeningapp.notifications.NotificationStore
 import com.gardeningapp.shared.resources.Res
 import com.gardeningapp.shared.resources.reminder_message_type_off_none
+import com.gardeningapp.testTiming
 import java.time.ZoneOffset
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -65,7 +66,10 @@ class SettingsViewModelTest : DatabaseTestBase() {
             seedPacketId = null,
             today = today,
         )
-        viewModel = SettingsViewModel(reminders, store, { isBlocked }, clock, AnimationSettings(preferences))
+        viewModel =
+            SettingsViewModel(reminders, store, {
+                isBlocked
+            }, clock, AnimationSettings(preferences), testTiming(db).zones)
         viewModels.put("settings", viewModel)
         awaitState { it.isLoaded }
     }

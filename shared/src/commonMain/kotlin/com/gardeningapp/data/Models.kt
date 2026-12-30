@@ -42,6 +42,8 @@ data class Planting(
     val firstHarvestDate: LocalDate? = null,
     /** False when she turned phone notifications off for this planting. */
     val isNotifying: Boolean = true,
+    /** The zone its timing suggestion was for, such as "7b", or null when it has no suggestion. */
+    val suggestedZone: String? = null,
 ) {
     val isActive: Boolean get() = removedDate == null
 }
