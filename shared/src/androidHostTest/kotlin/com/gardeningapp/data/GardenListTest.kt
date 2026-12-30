@@ -8,7 +8,10 @@ import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
 import org.junit.Before
@@ -51,6 +54,20 @@ class GardenListTest : DatabaseTestBase() {
         addBed()
 
         assertEquals("My garden", openGarden().name)
+    }
+
+    @Test
+    fun `the map's beds update only when they change`() = runTest {
+        val lists = Channel<List<String>>(Channel.UNLIMITED)
+        val watching = launch(Dispatchers.Default) {
+            repo.observeYard().collect { beds -> lists.send(beds.map { it.name }) }
+        }
+        assertEquals(emptyList(), lists.receive())
+
+        addBed()
+
+        assertEquals(listOf("Bed 1"), lists.receive())
+        watching.cancel()
     }
 
     @Test

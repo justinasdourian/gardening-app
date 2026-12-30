@@ -10,6 +10,7 @@ import com.gardeningapp.data.entity.BedEntity
 import com.gardeningapp.data.entity.PlantingEntity
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.datetime.LocalDate
 
@@ -57,7 +58,7 @@ class GardenRepository(
     /** The open garden's active beds, updated live. Archived beds are not on the map. */
     fun observeYard(): Flow<List<Bed>> = combine(gardens.openGarden, beds.observeActive()) { garden, rows ->
         rows.filter { it.gardenId == garden?.id }.map { it.toModel() }
-    }
+    }.distinctUntilChanged()
 
     /** The active beds of every garden, updated live, for what covers them all, such as To do. */
     fun observeAllBeds(): Flow<List<Bed>> = beds.observeActive().map { rows -> rows.map { it.toModel() } }
