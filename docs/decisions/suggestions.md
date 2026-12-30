@@ -25,7 +25,7 @@ With zones 4, 7 and 9, every type passed in every zone: harvest 99.3%, thin 100%
 
 ## 2026-12-28: Crop timing suggestions, design
 
-Approved by Justin with the [design](../in-progress/crop-timing/design/Main.dc.html) ([canvas](https://claude.ai/artifact/CGQQQptdLSgrPDRAQwdQ9S)) and [tech spec](../in-progress/crop-timing/tech-spec.md). The build PRs log the engineering decisions here.
+Approved by Justin with the [design](../shipped/crop-timing/design/Main.dc.html) ([canvas](https://claude.ai/artifact/CGQQQptdLSgrPDRAQwdQ9S)) and [tech spec](../shipped/crop-timing/tech-spec.md). The build PRs log the engineering decisions here.
 
 - **She asks with a tap.** Suggest timing sits on the map tray when there is no harvest date, and under a planting's reminders. Rejected: filling in timing without a tap, and asking inside the planting form, which slows down recording a planting.
 - **Dates fill in directly, with Undo.** Rejected: a review sheet, which adds a step.

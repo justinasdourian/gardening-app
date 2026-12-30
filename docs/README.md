@@ -51,7 +51,6 @@ An approved feature's docs live on its feature branch in `in-progress/<feature>/
 | Feature | Docs |
 | --- | --- |
 | iPhone version | [tech spec](in-progress/ios/tech-spec.md) |
-| Crop timing suggestions | [PRD](in-progress/crop-timing/prd.md), [tech spec](in-progress/crop-timing/tech-spec.md), [design](in-progress/crop-timing/design/) with [strings](in-progress/crop-timing/design/strings.md), [release notes draft](in-progress/crop-timing/release-notes.md) |
 
 ## Shipped
 
@@ -73,6 +72,7 @@ Specs as approved when each feature was built. Later features may have changed w
 | Garden Patch restyle | [tech spec](shipped/restyle/tech-spec.md), [design](shipped/restyle/design/) (crop icon source: `CropIcon.dc.html`) |
 | Heirloom rebrand | [tech spec](shipped/heirloom/tech-spec.md), [design](shipped/heirloom/design/) |
 | Move to the renamed app | [tech spec](shipped/move-garden/tech-spec.md) |
+| Crop timing suggestions | [PRD](shipped/crop-timing/prd.md), [tech spec](shipped/crop-timing/tech-spec.md), [design](shipped/crop-timing/design/) with [strings](shipped/crop-timing/design/strings.md), [release notes draft](shipped/crop-timing/release-notes.md) |
 
 Design sources (`*.dc.html`) run 5 to 50 KB each. Open one only to port a drawing or check a detail.
 
