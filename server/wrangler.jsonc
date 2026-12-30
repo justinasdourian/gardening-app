@@ -14,7 +14,7 @@
   // The daily tidy-up in src/cleanup.ts.
   "triggers": { "crons": ["17 8 * * *"] },
   "routes": [{ "pattern": "api-dev.heirloomgarden.app", "custom_domain": true }],
-  "vars": { "PERSON_DAILY_LIMIT_USD": "0.01", "ALL_DAILY_LIMIT_USD": "0.50", "USAGE_HOST": "", "FIREBASE_PROJECT_ID": "" },
+  "vars": { "PERSON_DAILY_LIMIT_USD": "0.01", "ALL_DAILY_LIMIT_USD": "0.50", "USAGE_HOST": "", "FIREBASE_PROJECT_ID": "heirloom-testing" },
   "d1_databases": [
     { "binding": "DB", "database_name": "heirloom-api-dev", "database_id": "TEST_DATABASE_ID", "migrations_dir": "migrations" }
   ],
@@ -34,7 +34,7 @@
         "PERSON_DAILY_LIMIT_USD": "0.01",
         "ALL_DAILY_LIMIT_USD": "0.50",
         "USAGE_HOST": "usage.heirloomgarden.app",
-        "FIREBASE_PROJECT_ID": ""
+        "FIREBASE_PROJECT_ID": "heirloom-garden-planner"
       },
       "d1_databases": [
         { "binding": "DB", "database_name": "heirloom-api", "database_id": "LIVE_DATABASE_ID", "migrations_dir": "migrations" }

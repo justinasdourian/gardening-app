@@ -1,10 +1,10 @@
 # Tests heirloom-api (server/) and publishes it to Cloudflare. A pull request only runs the tests.
-# The crop timing feature branch publishes the test copy, and main publishes the live one.
+# The accounts feature branch publishes the test copy, and main publishes the live one.
 name: Server
 
 on:
   push:
-    branches: [main, claude/project-thread-8xb2yb]
+    branches: [main, claude/project-thread-zn0kz1]
     paths: &paths [server/**, .github/workflows/server.yml]
   pull_request:
     paths: *paths
