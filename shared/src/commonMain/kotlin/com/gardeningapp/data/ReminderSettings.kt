@@ -31,7 +31,7 @@ class ReminderSettings(private val db: GardenDatabase) {
         return reminders.getActive()
             .filter { it.type == type && !ReminderSchedule.isOn(it.toModel(), usual) }
             .filter { row ->
-                val rolled = ReminderSchedule.rolledForward(row.toModel(), today).toEntity()
+                val rolled = ReminderSchedule.rolledForward(row.toModel(), today).toEntity(row.uid)
                 if (rolled != row) reminders.update(rolled)
                 rolled != row
             }

@@ -55,7 +55,7 @@ class SeedRepository(
     suspend fun addPacket(draft: PacketDraft): Long = db.transaction {
         val crop = cropRepository.getOrCreate(draft.cropName)
         val variety = cropRepository.canonicalVariety(crop.id, draft.variety)
-        packets.insert(draft.toEntity(id = 0, cropId = crop.id, variety = variety))
+        packets.insert(draft.toEntity(id = 0, uid = newUid(), cropId = crop.id, variety = variety))
     }
 
     /**
@@ -79,7 +79,7 @@ class SeedRepository(
         }
         val variety = cropRepository.canonicalVariety(crop.id, draft.variety, exceptPacketId = id)
         packets.update(
-            draft.toEntity(id = id, cropId = crop.id, variety = variety)
+            draft.toEntity(id = id, uid = existing.uid, cropId = crop.id, variety = variety)
                 .copy(amountPromptedOn = existing.amountPromptedOn),
         )
         val days = existing.daysToMaturityMin
@@ -139,7 +139,7 @@ class SeedRepository(
     private suspend fun requirePacket(id: Long): SeedPacketEntity =
         requireNotNull(packets.getById(id)) { "No packet with id $id" }
 
-    private fun PacketDraft.toEntity(id: Long, cropId: Long, variety: String?): SeedPacketEntity {
+    private fun PacketDraft.toEntity(id: Long, uid: String, cropId: Long, variety: String?): SeedPacketEntity {
         val maxYear = currentDate().year + 1
         require(year == null || year in MIN_YEAR..maxYear) { "Year must be $MIN_YEAR to $maxYear" }
         require(seedCount == null || seedCount in SEED_COUNT_RANGE) { "Seed count must be in $SEED_COUNT_RANGE" }
@@ -148,6 +148,7 @@ class SeedRepository(
             "Source can't be longer than $MAX_SOURCE_LENGTH characters"
         }
         return SeedPacketEntity(
+            uid = uid,
             id = id,
             cropId = cropId,
             variety = variety,

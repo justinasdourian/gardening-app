@@ -57,7 +57,7 @@ class BedManagementTest : DatabaseTestBase() {
         assertFailsWith<BedLimitException> { addBed(x = 200) }
 
         plantIn(ids.first())
-        repo.clearSquare(repo.observeYardPlantings().first().single().id, today, notes = null)
+        repo.clearSquare(repo.observeAllPlantings().first().single().id, today, notes = null)
         repo.removeBed(ids.first(), today)
 
         addBed(x = 200)
@@ -89,7 +89,7 @@ class BedManagementTest : DatabaseTestBase() {
     fun `an archived bed takes no space`() = runTest {
         val old = addBed()
         plantIn(old)
-        repo.clearSquare(repo.observeYardPlantings().first().single().id, today, notes = null)
+        repo.clearSquare(repo.observeAllPlantings().first().single().id, today, notes = null)
         repo.removeBed(old, today)
 
         addBed()
@@ -147,7 +147,7 @@ class BedManagementTest : DatabaseTestBase() {
         assertEquals(BedRemoval.Archived, repo.removeBed(id, today))
 
         assertTrue(yard().isEmpty())
-        assertTrue(repo.observeYardPlantings().first().isEmpty())
+        assertTrue(repo.observeAllPlantings().first().isEmpty())
         assertEquals(1, repo.historyAt(id, 0, 0).size)
     }
 
@@ -192,7 +192,7 @@ class BedManagementTest : DatabaseTestBase() {
         plantIn(a)
         plantIn(b, row = 1)
 
-        assertEquals(setOf(a, b), repo.observeYardPlantings().first().map { it.bedId }.toSet())
+        assertEquals(setOf(a, b), repo.observeAllPlantings().first().map { it.bedId }.toSet())
     }
 
     @Test

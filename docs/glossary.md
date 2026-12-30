@@ -16,7 +16,10 @@ One name per concept, from the database to the UI. Add a new concept here before
 | Zoom to bed | Framing one bed on the map as large as it fits, by tapping its name, or its ground while zoomed out. A shortcut, not a zoom limit: pinching goes to one foot across. |
 | New planting | The outline of a planting being sized on the map, before Next opens its form. |
 | Planned | An active planting not yet marked planted (`isPlanned`), whatever its date. |
-| Yard | The one map of all active beds. It is an unbounded grid of one-foot cells; x grows right and y grows down, in feet, and may be negative. The app calls it the *garden*. |
+| Garden | One map of beds, with its own name, ZIP code and zone. Seeds, reminders' usual timing and settings cover every garden. It is *removed* once it has a `removedDate`, and keeps its row while History needs it. |
+| Open garden | The garden on the map. |
+| Permanent ID | A row's `uid`, a random UUID that stays with it on every phone and online. The number `id` is for use inside the app. |
+| Yard | A garden's map of its active beds. It is an unbounded grid of one-foot cells; x grows right and y grows down, in feet, and may be negative. The app calls it the *garden*. |
 | Footprint | The rectangle of yard cells a bed covers. Odd quarter turns swap its width and height. The bed's wood frame is drawn just outside it. |
 | Placement | A bed's yard position (`yardX`, `yardY`, its footprint's top-left corner) and `quarterTurns` (clockwise 90° turns, 0 to 3). |
 | Archived | A removed bed that had planting history. It has an `archivedDate`, is off the map and doesn't count toward the 20-bed limit. A bed is *active* while `archivedDate` is null. |

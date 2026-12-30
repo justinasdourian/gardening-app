@@ -65,7 +65,7 @@ class HistoryDetailsViewModel(
 
     /** Whether its ground is free to put it back on: the bed is on the map and nothing growing or planned overlaps. */
     private val openGround: Flow<(Planting) -> Boolean> =
-        combine(repository.observeYard(), repository.observeYardPlantings()) { beds, active ->
+        combine(repository.observeAllBeds(), repository.observeAllPlantings()) { beds, active ->
             { planting: Planting ->
                 beds.any { it.id == planting.bedId } &&
                     active.none { it.bedId == planting.bedId && BedAreas.overlaps(it.area, planting.area) }

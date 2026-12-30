@@ -68,7 +68,7 @@ class MigrationTest {
         val repo = GardenRepository(db, preferences)
 
         assertTrue(repo.observeYard().first().isEmpty())
-        assertTrue(repo.observeYardPlantings().first().isEmpty())
+        assertTrue(repo.observeAllPlantings().first().isEmpty())
         assertEquals(emptyList(), repo.crops.allCrops())
         repo.addBed("Bed 1", 8, 4, BedPlacement(0, 0))
         assertEquals(1, repo.observeYard().first().size)

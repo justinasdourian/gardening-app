@@ -61,6 +61,27 @@ data class HistoryEntry(val planting: Planting, val bedName: String)
 class AreaOverlapException(val plantingIds: List<Long>) :
     IllegalStateException("Area overlaps plantings $plantingIds")
 
+/** One map of beds. [zone], such as "7b", is null until she enters a ZIP code or picks one. */
+data class Garden(val id: Long, val name: String, val zipCode: String?, val zone: String?)
+
+/** A bed move, as [GardenList.undoMove] takes it back: the bed as it was. */
+data class BedMove(
+    val bedId: Long,
+    val fromGardenId: Long,
+    val toGardenId: Long,
+    val oldName: String,
+    val oldPlacement: BedPlacement,
+)
+
+/** Thrown when adding a garden while she has [limit]. */
+class GardenLimitException(val limit: Int) : IllegalStateException("At most $limit gardens can be added")
+
+/** Thrown when another of her gardens is already named [name], ignoring case. */
+class GardenNameTakenException(val name: String) : IllegalStateException("Another garden is already named $name")
+
+/** Thrown when removing her only garden. */
+class LastGardenException : IllegalStateException("Her only garden can't be removed")
+
 /** Thrown when adding a bed to a yard that already has [limit] active beds. */
 class BedLimitException(val limit: Int) : IllegalStateException("A yard holds at most $limit beds")
 

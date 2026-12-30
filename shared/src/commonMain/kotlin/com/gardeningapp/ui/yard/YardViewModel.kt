@@ -70,7 +70,7 @@ class YardViewModel(
         today = { today.value },
     )
 
-    private val plantings: StateFlow<Map<Long, List<Planting>>> = repository.observeYardPlantings()
+    private val plantings: StateFlow<Map<Long, List<Planting>>> = repository.observeAllPlantings()
         .map { list -> list.groupBy { it.bedId } }
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
 
@@ -246,7 +246,7 @@ class YardViewModel(
      * lasts until the first bed exists.
      */
     private suspend fun decideWelcome() {
-        val hasBeds = repository.observeYard().first().isNotEmpty()
+        val hasBeds = repository.observeAllBeds().first().isNotEmpty()
         val hasSeen = repository.hasSeenWelcome.first()
         // The flag is written before the decision is shown, so a launch that dies mid-welcome never replays it.
         if (!hasSeen) repository.markWelcomeSeen()

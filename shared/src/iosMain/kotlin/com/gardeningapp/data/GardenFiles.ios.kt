@@ -40,7 +40,7 @@ internal fun openGardenDatabase(folder: String): GardenDatabase =
     Room.databaseBuilder<GardenDatabase>(name = "$folder/${GardenDatabase.NAME}")
         .setDriver(BundledSQLiteDriver())
         .setQueryCoroutineContext(Dispatchers.IO)
-        .addMigrations(MIGRATION_8_9)
+        .addMigrations(MIGRATION_8_9, MIGRATION_9_10)
         .build()
 
 /** Her settings, in [folder]. Open each file only once while [scope] is active. */

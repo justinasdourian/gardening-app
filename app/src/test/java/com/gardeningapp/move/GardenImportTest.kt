@@ -14,6 +14,7 @@ import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.gardeningapp.GardenApplication
 import com.gardeningapp.MainActivity
+import com.gardeningapp.data.FullV8Garden
 import com.gardeningapp.data.GardenDatabase
 import com.gardeningapp.data.build
 import com.gardeningapp.data.fillEveryColumn
@@ -29,6 +30,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.runBlocking
+import org.json.JSONObject
 import org.junit.After
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -71,25 +73,25 @@ class GardenImportTest {
         app.gardenImport.run()
 
         val garden = Room.databaseBuilder(app, GardenDatabase::class.java, GardenDatabase.NAME).build()
-        assertEquals(9, garden.openHelper.writableDatabase.version)
+        assertEquals(10, garden.openHelper.writableDatabase.version)
         garden.close()
     }
 
     @Test
     fun `a version 8 garden, as the old app has it, arrives and opens`() {
-        val old = oldApp(filled = true)
-        SQLiteDatabase.openDatabase(old.garden.path, null, SQLiteDatabase.OPEN_READWRITE).use {
-            it.execSQL("DROP TABLE timing_suggestions")
-            it.execSQL("ALTER TABLE plantings DROP COLUMN suggestedZone")
-            it.version = 8
-        }
+        val old = oldApp(filled = false)
+        makeVersion8(old.garden)
 
         assertTrue(app.gardenImport.run())
 
         assertEquals(dump(old.garden), dump(database))
         val garden = GardenDatabase.build(app)
-        assertEquals(9, garden.openHelper.writableDatabase.version)
+        assertEquals(10, garden.openHelper.writableDatabase.version)
+        garden.openHelper.writableDatabase.query("SELECT name FROM gardens").use {
+            assertEquals(1, it.count)
+        }
         garden.close()
+        assertEquals(dump(old.garden).getValue("harvests"), dump(database).getValue("harvests").map { it.dropLast(1) })
     }
 
     @Test
@@ -358,6 +360,26 @@ class GardenImportTest {
         return old
     }
 
+    /** Replaces [file] with the garden the old app has: version 8's tables, with something in each. */
+    private fun makeVersion8(file: File) {
+        SQLiteDatabase.deleteDatabase(file)
+        val schema = JSONObject(File(V8_SCHEMA).readText()).getJSONObject("database").getJSONArray("entities")
+        SQLiteDatabase.openOrCreateDatabase(file, null).use { db ->
+            for (i in 0 until schema.length()) {
+                val entity = schema.getJSONObject(i)
+                val indices = entity.optJSONArray("indices")
+                val statements =
+                    listOf(entity) + List(indices?.length() ?: 0) { requireNotNull(indices).getJSONObject(it) }
+                for (statement in statements) {
+                    val sql = statement.getString("createSql")
+                    db.execSQL(sql.replace("\${TABLE_NAME}", entity.getString("tableName")))
+                }
+            }
+            FullV8Garden.forEach(db::execSQL)
+            db.version = 8
+        }
+    }
+
     private fun waitUntil(condition: () -> Boolean) {
         val deadline = System.currentTimeMillis() + WAIT_MILLIS
         while (!condition()) {
@@ -385,5 +407,8 @@ class GardenImportTest {
 
     private companion object {
         const val WAIT_MILLIS = 10_000L
+
+        // Gradle runs unit tests from the module directory.
+        const val V8_SCHEMA = "../shared/schemas/com.gardeningapp.data.GardenDatabase/8.json"
     }
 }

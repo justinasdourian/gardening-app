@@ -33,8 +33,8 @@ class ReminderActions(
     fun snapshots(): Flow<NotificationSnapshot> = combine(
         store.isOn,
         reminders.observeReminders(),
-        garden.observeYardPlantings(),
-        garden.observeYard(),
+        garden.observeAllPlantings(),
+        garden.observeAllBeds(),
         reminders.settings.observeUsual(),
     ) { isOn, reminders, plantings, beds, usual ->
         NotificationSnapshot(

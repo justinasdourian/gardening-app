@@ -98,9 +98,12 @@ data class YardUiState(
         return BedCounts(planted = inBed.count { !it.isPlanned }, planned = inBed.count { it.isPlanned })
     }
 
-    val plantedCount: Int get() = allPlantings().count { !it.isPlanned }
+    /** For the header, which counts the garden on the map. [plantings] holds every garden's. */
+    val plantedCount: Int get() = shownPlantings().count { !it.isPlanned }
 
-    val plannedCount: Int get() = allPlantings().count { it.isPlanned }
+    val plannedCount: Int get() = shownPlantings().count { it.isPlanned }
+
+    private fun shownPlantings(): List<Planting> = beds.flatMap { plantings[it.id].orEmpty() }
 
     private fun allPlantings(): List<Planting> = plantings.values.flatten()
 }

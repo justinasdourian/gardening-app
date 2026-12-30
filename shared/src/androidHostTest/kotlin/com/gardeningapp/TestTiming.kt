@@ -1,6 +1,7 @@
 package com.gardeningapp
 
 import com.gardeningapp.data.GardenDatabase
+import com.gardeningapp.data.GardenList
 import com.gardeningapp.data.InMemoryPreferences
 import com.gardeningapp.data.timing.SuggestionError
 import com.gardeningapp.data.timing.TimingClient
@@ -14,6 +15,7 @@ import kotlinx.coroutines.SupervisorJob
 /** Timing suggestions for a test, offline unless [client] answers. */
 internal fun testTiming(
     db: GardenDatabase,
-    zones: ZoneSettings = ZoneSettings(InMemoryPreferences(), InMemoryPreferences()),
+    zones: ZoneSettings =
+        ZoneSettings(InMemoryPreferences(), InMemoryPreferences(), GardenList(db, InMemoryPreferences())),
     client: TimingClient = TimingClient { _, _ -> TimingReply.Failed(SuggestionError.Offline) },
 ) = TimingSuggestions(db, zones, client, CoroutineScope(Dispatchers.Default + SupervisorJob()))

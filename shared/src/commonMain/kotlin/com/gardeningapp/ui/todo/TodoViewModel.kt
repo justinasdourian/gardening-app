@@ -111,8 +111,8 @@ class TodoViewModel(
     )
 
     private val garden = combine(
-        repository.observeYard(),
-        repository.observeYardPlantings(),
+        repository.observeAllBeds(),
+        repository.observeAllPlantings(),
         seeds.observePackets().map { list -> list.associateBy { it.id } },
         combine(
             reminderRepository.observeReminders(),
