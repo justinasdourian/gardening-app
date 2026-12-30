@@ -20,6 +20,17 @@ The app also saves when she leaves it. With no connection, Android saves later i
 
 **Settings that are saved:** the notifications switch, the timing suggestions switch, the basket animation switch and the basket’s random seed. Phone-only facts, such as whether she was asked about notifications, are not.
 
+**How a bed is saved.** The phone’s database keeps whole feet and quarter turns. A saved bed uses a more general form, so beds can later turn to any angle or be round without converting anyone’s garden:
+
+| Field | Holds |
+| --- | --- |
+| `shape` | `Rectangle`, the only shape in 2.0 |
+| `width`, `length` | Its size before turning: columns, then rows |
+| `centerX`, `centerY` | The middle of the bed in the yard |
+| `angle` | Degrees clockwise, from 0 up to 360 |
+
+Lengths are whole eighths of an inch, like a planting’s area, so 2.0’s beds convert exactly both ways. Every field is always written.
+
 ## Signing in: what happens to the gardens
 
 | On this phone | In her account | What the app does |
@@ -88,6 +99,7 @@ The web page at `heirloomgarden.app/delete-account` does the same thing after sh
 ## Test plan
 
 - **Merging:** a record changed or deleted on one side and on both, taken ground, a taken spot, and a bed that’s gone.
+- **Beds:** every size and quarter turn, on both sides of zero, converts to a saved bed and back unchanged.
 - **Round trip:** save a garden that uses every field, restore it to an empty phone, and compare them with `scripts/compare-gardens.py`. A second test fails if a new database column isn’t saved online.
 - **Saving:** add, edit, delete and Undo each send exactly the right records. Killing the app mid-save loses nothing.
 - **Empty states:** signing in with nothing on the phone, nothing online, or neither. Restoring a garden with beds and no plantings, and one with packets and no beds.
@@ -115,7 +127,9 @@ PR 1 is the [server](../accounts-server/tech-spec.md) and can start first. PRs 2
 - Website changes go live as soon as they reach `main`. The new privacy and Help text must merge with the release, not before.
 - `AndroidManifest.xml` strips the internet permission on purpose. Read the ML Kit note above before touching it.
 - Release, debug and Play builds are signed with different keys. Google sign-in fails until each key’s fingerprint is in Firebase. Debug builds use their own Firebase project.
-- Leave default values out of the JSON. Otherwise adding a field makes every phone save its whole garden again.
+- Record names must match `server/test/sample-garden.json`. PR 4’s tests read that file.
+- In 2.0, any new kind of item or field raises the garden’s format version, because the app drops what it doesn’t know. [Shared gardens](https://claude.ai/artifact/754Mv4NTXHjhdKnWjrWrBL) changes that. A bed 2.0 can’t hold exactly counts as a newer format too.
+- Leave default values out of the JSON, except a bed’s. Otherwise adding a field makes every phone save its whole garden again.
 - Restored rows need new number IDs that were never used on that phone. Old notifications may still hold the old ones. Harvests go in by the order they were logged, because the basket animation counts them that way.
 - Android backups leave out Firebase’s sign-in files, the phone’s ID and the offer dates.
 - Firebase’s app config files can be public, but restrict their keys to our apps. Never create a Firebase service key.
