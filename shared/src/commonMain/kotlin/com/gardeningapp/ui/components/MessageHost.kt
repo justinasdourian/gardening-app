@@ -46,9 +46,9 @@ fun MessageHost(
         showing = message
         val result = hostState.showSnackbar(
             message = text,
-            actionLabel = undoLabel.takeIf { message.undo != null },
+            actionLabel = undoLabel.takeIf { message.isUndoable },
             // With an action, a snackbar otherwise stays until tapped.
-            duration = if (message.undo != null) SnackbarDuration.Long else SnackbarDuration.Short,
+            duration = if (message.isUndoable) SnackbarDuration.Long else SnackbarDuration.Short,
         )
         if (result == SnackbarResult.ActionPerformed) currentUndo(message)
         showing = null

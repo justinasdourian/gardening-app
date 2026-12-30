@@ -18,6 +18,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.gardeningapp.data.Sowing
 import com.gardeningapp.shared.resources.Res
+import com.gardeningapp.shared.resources.bed_in_garden
 import com.gardeningapp.shared.resources.history_days
 import com.gardeningapp.shared.resources.history_growing
 import com.gardeningapp.shared.resources.history_harvesting
@@ -108,21 +109,22 @@ private fun GrowingTag(isHarvesting: Boolean, modifier: Modifier = Modifier) {
  */
 @Composable
 private fun metaLine(item: HistoryItem): String {
+    val bedName = item.gardenName?.let { stringResource(Res.string.bed_in_garden, item.bedName, it) } ?: item.bedName
     if (item.removedDate == null && item.daysInGround == 0) {
         val today = when (item.sowing) {
             Sowing.Sown -> Res.string.history_meta_sown_today
             Sowing.Planted -> Res.string.history_meta_planted_today
         }
-        return stringResource(today, item.bedName)
+        return stringResource(today, bedName)
     }
     val days = pluralStringResource(Res.plurals.history_days, item.daysInGround, item.daysInGround.toWholeNumber())
     // The year header gives the planting year, so only a removal in another year needs one.
     val planted = item.plantedDate.toShortDate(withYear = false)
     val removed = item.removedDate
-        ?: return stringResource(Res.string.history_meta_growing, item.bedName, planted, days)
-    if (removed == item.plantedDate) return stringResource(Res.string.history_meta_same_day, item.bedName, planted)
+        ?: return stringResource(Res.string.history_meta_growing, bedName, planted, days)
+    if (removed == item.plantedDate) return stringResource(Res.string.history_meta_same_day, bedName, planted)
     val removedText = removed.toShortDate(withYear = removed.year != item.plantedDate.year)
-    return stringResource(Res.string.history_meta_cleared, item.bedName, planted, removedText, days)
+    return stringResource(Res.string.history_meta_cleared, bedName, planted, removedText, days)
 }
 
 @Composable

@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 10,
-    "identityHash": "54bc267d731363ed8af9e0becfa31266",
+    "identityHash": "35546718f42923a5ade253e27d356c38",
     "entities": [
       {
         "tableName": "beds",
@@ -968,11 +968,17 @@
       },
       {
         "tableName": "online_collections",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `accountId` TEXT NOT NULL, `changeNumber` INTEGER NOT NULL, `savedAt` TEXT, PRIMARY KEY(`id`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `kind` TEXT NOT NULL, `accountId` TEXT NOT NULL, `changeNumber` INTEGER NOT NULL, `savedAt` TEXT, PRIMARY KEY(`id`))",
         "fields": [
           {
             "fieldPath": "id",
             "columnName": "id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "kind",
+            "columnName": "kind",
             "affinity": "TEXT",
             "notNull": true
           },
@@ -1003,7 +1009,7 @@
       },
       {
         "tableName": "saved_records",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`collectionId` TEXT NOT NULL, `recordId` TEXT NOT NULL, `fingerprint` TEXT NOT NULL, `changeNumber` INTEGER NOT NULL, PRIMARY KEY(`collectionId`, `recordId`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`collectionId` TEXT NOT NULL, `recordId` TEXT NOT NULL, `kind` TEXT NOT NULL, `fingerprint` TEXT NOT NULL, `changeNumber` INTEGER NOT NULL, PRIMARY KEY(`collectionId`, `recordId`))",
         "fields": [
           {
             "fieldPath": "collectionId",
@@ -1014,6 +1020,12 @@
           {
             "fieldPath": "recordId",
             "columnName": "recordId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "kind",
+            "columnName": "kind",
             "affinity": "TEXT",
             "notNull": true
           },
@@ -1041,7 +1053,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '54bc267d731363ed8af9e0becfa31266')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '35546718f42923a5ade253e27d356c38')"
     ]
   }
 }

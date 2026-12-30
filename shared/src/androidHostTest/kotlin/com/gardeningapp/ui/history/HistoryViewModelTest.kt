@@ -113,4 +113,20 @@ class HistoryViewModelTest : DatabaseTestBase() {
 
         assertEquals(listOf("Peas"), awaitState { it.hasHistory }.crops())
     }
+
+    @Test
+    fun `History names each garden until it is narrowed to one`() = runTest {
+        val plot = repo.gardens.add("Plot")
+        plant(0, "Kale")
+        repo.gardens.show(plot)
+        val there = repo.addBed("Far", rowCount = 4, columnCount = 4, placement = BedPlacement(0, 0))
+        repo.plantFoot(there, 0, 0, "Bean", plantedDate = today.minusDays(3), today = today)
+        val all = awaitState { it.crops().size == 2 }
+        assertEquals(setOf("My garden", "Plot"), all.years.flatMap { it.items }.map { it.gardenName }.toSet())
+
+        viewModel.showGarden(plot)
+
+        val narrowed = awaitState { it.crops() == listOf("Bean") }
+        assertEquals(listOf(null), narrowed.years.flatMap { it.items }.map { it.gardenName })
+    }
 }

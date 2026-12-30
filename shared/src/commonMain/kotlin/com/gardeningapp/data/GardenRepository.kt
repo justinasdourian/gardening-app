@@ -220,14 +220,16 @@ class GardenRepository(
      * its id, dates, notes, sowing and packet.
      *
      * @throws AreaOverlapException when [area] overlaps another active planting in that bed.
-     * @throws IllegalArgumentException when there is no such planting or bed, or [area] isn't inside the bed or has a
-     * side under 2 inches.
+     * @throws IllegalArgumentException when there is no such planting or bed, the bed is in another garden, or [area]
+     * isn't inside it or has a side under 2 inches.
      * @throws IllegalStateException when the bed is archived, or the planting was cleared or canceled.
      */
     suspend fun changeArea(plantingId: Long, bedId: Long, area: BedArea) = db.transaction {
         val existing = requirePlanting(plantingId)
         check(existing.removedDate == null) { "Planting $plantingId was cleared" }
-        requireValidArea(area, requireActiveBed(bedId))
+        val bed = requireActiveBed(bedId)
+        require(beds.getById(existing.bedId)?.gardenId == bed.gardenId) { "Bed $bedId is in another garden" }
+        requireValidArea(area, bed)
         requireNoPlantingOverlap(area, bedId, exceptPlantingId = plantingId)
         plantings.update(
             existing.copy(
@@ -407,6 +409,7 @@ internal fun BedEntity.toModel() = Bed(
     rowCount = rowCount,
     columnCount = columnCount,
     placement = BedPlacement(yardX, yardY, quarterTurns),
+    gardenId = gardenId,
 )
 
 internal fun PlantingWithCropName.toModel() = Planting(
@@ -434,4 +437,7 @@ internal fun PlantingWithCropName.toModel() = Planting(
 internal fun PlantingWithBedName.toEntry() = HistoryEntry(
     planting = PlantingWithCropName(planting, cropName, firstHarvestDate).toModel(),
     bedName = bedName,
+    gardenId = gardenId,
+    gardenName = gardenName,
+    isGardenRemoved = isGardenRemoved,
 )

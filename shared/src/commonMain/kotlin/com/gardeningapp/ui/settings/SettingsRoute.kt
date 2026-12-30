@@ -15,6 +15,7 @@ import com.gardeningapp.ui.components.ZoneCallbacks
 fun SettingsRoute(
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
+    onOpenGardens: () -> Unit = {},
     viewModel: SettingsViewModel = viewModel(factory = SettingsViewModel.factory(LocalAppContainer.current)),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -61,7 +62,8 @@ fun SettingsRoute(
             onOpenTiming = { viewModel.show(SettingsPage.Timing) },
             onOpenAnimations = { viewModel.show(SettingsPage.Animations) },
             onToggleSuggestions = viewModel::setSuggestionsOn,
-            onEditZone = viewModel.zoneEditor::open,
+            onOpenGardens = onOpenGardens,
+            onEditZone = { viewModel.zoneEditor.open() },
             zone = ZoneCallbacks(
                 onZipChange = viewModel.zoneEditor::changeZip,
                 onPickerOpen = viewModel.zoneEditor::openPicker,

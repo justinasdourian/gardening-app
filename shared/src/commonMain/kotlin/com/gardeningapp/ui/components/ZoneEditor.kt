@@ -17,12 +17,22 @@ class ZoneEditor(private val zones: ZoneSettings, private val scope: CoroutineSc
     private val state = MutableStateFlow<ZoneFormState?>(null)
     val form: StateFlow<ZoneFormState?> = state.asStateFlow()
 
-    /** Opens with what is saved, if anything. */
+    /** Where [save] puts what she enters, when that isn't the open garden. */
+    private var store: (suspend (zipCode: String?, zone: String) -> Unit)? = null
+
+    /** Opens with what the open garden has, if anything. */
     fun open() {
         scope.launch {
             val zipCode = zones.zipCode.first().orEmpty()
+            store = null
             state.value = ZoneFormState(zipCode = zipCode, zone = zones.zone.first())
         }
+    }
+
+    /** Opens filled in with [zipCode] and [zone], and saves through [save]. A null ZIP code keeps the saved one. */
+    fun open(zipCode: String?, zone: String?, save: suspend (zipCode: String?, zone: String) -> Unit) {
+        store = save
+        state.value = ZoneFormState(zipCode = zipCode.orEmpty(), zone = zone)
     }
 
     fun close() {
@@ -52,11 +62,16 @@ class ZoneEditor(private val zones: ZoneSettings, private val scope: CoroutineSc
     fun save(onSaved: () -> Unit = {}) {
         val form = state.value?.takeIf { it.canSave } ?: return
         val zone = requireNotNull(form.zone) { "Save is off without a zone" }
+        val custom = store
         close()
         scope.launch {
             // A zone picked for a ZIP code the table doesn't have is saved without it.
             val isKnown = form.zipCode.length == ZIP_LENGTH && ZoneTable.zoneFor(form.zipCode) != null
-            if (isKnown) zones.setZip(form.zipCode, zone) else zones.setZone(zone)
+            when {
+                custom != null -> custom(form.zipCode.takeIf { isKnown }, zone)
+                isKnown -> zones.setZip(form.zipCode, zone)
+                else -> zones.setZone(zone)
+            }
             onSaved()
         }
     }

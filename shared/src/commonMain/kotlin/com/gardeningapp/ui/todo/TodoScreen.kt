@@ -30,6 +30,8 @@ import com.gardeningapp.shared.resources.Res
 import com.gardeningapp.shared.resources.tab_todo
 import com.gardeningapp.shared.resources.todo_calendar
 import com.gardeningapp.shared.resources.todo_list
+import com.gardeningapp.ui.components.GardenFilter
+import com.gardeningapp.ui.components.GardenOption
 import com.gardeningapp.ui.components.Message
 import com.gardeningapp.ui.components.MessageHost
 import com.gardeningapp.ui.components.SettingsButton
@@ -88,6 +90,14 @@ fun TodoScreen(
         Box(Modifier.fillMaxSize().padding(padding)) {
             Column(Modifier.fillMaxSize().statusBarsPadding()) {
                 Header(state.view, callbacks.onViewChange, onOpenSettings)
+                if (state.gardens.size > 1) {
+                    GardenFilter(
+                        options = state.gardens.map { GardenOption(it.id, it.name) },
+                        selectedId = state.gardenFilter,
+                        onPick = callbacks.onFilter,
+                        modifier = Modifier.padding(horizontal = Spacing.Large),
+                    )
+                }
                 TodoContent(state, callbacks)
             }
             HarvestAnimationLayer(

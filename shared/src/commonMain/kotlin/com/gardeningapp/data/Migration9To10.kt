@@ -26,12 +26,12 @@ internal val MIGRATION_9_10 = object : Migration(9, 10) {
             connection.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_${table}_uid` ON `$table` (`uid`)")
         }
         connection.execSQL(
-            "CREATE TABLE IF NOT EXISTS `online_collections` (`id` TEXT NOT NULL, `accountId` TEXT NOT NULL, " +
-                "`changeNumber` INTEGER NOT NULL, `savedAt` TEXT, PRIMARY KEY(`id`))",
+            "CREATE TABLE IF NOT EXISTS `online_collections` (`id` TEXT NOT NULL, `kind` TEXT NOT NULL, " +
+                "`accountId` TEXT NOT NULL, `changeNumber` INTEGER NOT NULL, `savedAt` TEXT, PRIMARY KEY(`id`))",
         )
         connection.execSQL(
             "CREATE TABLE IF NOT EXISTS `saved_records` (`collectionId` TEXT NOT NULL, `recordId` TEXT NOT NULL, " +
-                "`fingerprint` TEXT NOT NULL, `changeNumber` INTEGER NOT NULL, " +
+                "`kind` TEXT NOT NULL, `fingerprint` TEXT NOT NULL, `changeNumber` INTEGER NOT NULL, " +
                 "PRIMARY KEY(`collectionId`, `recordId`))",
         )
     }

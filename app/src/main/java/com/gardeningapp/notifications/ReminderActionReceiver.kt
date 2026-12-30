@@ -10,7 +10,6 @@ import kotlinx.datetime.LocalDate
 class ReminderActionReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val app = context.applicationContext as GardenApplication
-        if (app.gardenImport.isNeeded) return
         val reminderId = intent.getLongExtra(EXTRA_REMINDER_ID, 0)
         when (intent.action) {
             ACTION_DONE -> {

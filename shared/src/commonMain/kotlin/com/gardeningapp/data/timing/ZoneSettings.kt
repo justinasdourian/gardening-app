@@ -48,6 +48,15 @@ class ZoneSettings(
     /** The zone of the garden a bed is in, which is what a suggestion for it is asked for. */
     internal suspend fun zoneOfBed(bedId: Long): String? = gardens.zoneOfBed(bedId)
 
+    /** The ZIP code and zone of the garden a bed is in, to fill in the sheet that asks for them. */
+    suspend fun placeOfBed(bedId: Long): Pair<String?, String?> = gardens.placeOfBed(bedId)
+
+    /** Saves to the garden a bed is in, whichever is open. A null [zipCode] keeps the one it has. */
+    suspend fun setForBed(bedId: Long, zipCode: String?, zone: String) {
+        val gardenId = gardens.gardenOfBed(bedId) ?: return
+        gardens.setGardenZone(gardenId, requireZone(zone), zipCode)
+    }
+
     /** A random ID, made the first time it is needed. */
     @OptIn(ExperimentalUuidApi::class)
     suspend fun phoneId(): String {

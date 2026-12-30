@@ -237,7 +237,7 @@ class YardScreenTest {
 
         composeRule.onNodeWithText("Remove Bed 3?").assertIsDisplayed()
         composeRule.onNodeWithText(
-            "It will come off your map. Everything you grew in it will stay in History. You can’t undo this.",
+            "It will come off your map. Everything you grew in it will stay in History.\nYou can’t undo this.",
         ).assertIsDisplayed()
     }
 
@@ -246,7 +246,7 @@ class YardScreenTest {
         showYard(YardPreviewData.state.copy(overlay = Overlay.RemoveBed(bedId = 3, hasHistory = false)))
 
         composeRule.onNodeWithText(
-            "Nothing has grown in this bed yet, so it will be deleted. You can’t undo this.",
+            "Nothing has grown in this bed yet, so it will be deleted.\nYou can’t undo this.",
         ).assertIsDisplayed()
     }
 

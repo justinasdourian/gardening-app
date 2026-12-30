@@ -1,6 +1,7 @@
 package com.gardeningapp.ui.todo
 
 import com.gardeningapp.data.Bed
+import com.gardeningapp.data.Garden
 import com.gardeningapp.data.Harvest
 import com.gardeningapp.data.Planting
 import com.gardeningapp.data.SeedPacket
@@ -51,7 +52,12 @@ data class TodoUiState(
     /** The animation after a harvest, or null. */
     val animation: HarvestAnimation? = null,
     val timing: TimingState = TimingState(),
+    /** Every garden, oldest first. */
+    val gardens: List<Garden> = emptyList(),
+    /** The one garden she is looking at, or null for all of them. */
+    val gardenFilter: Long? = null,
 ) {
+    val filteredGarden: Garden? get() = gardens.firstOrNull { it.id == gardenFilter }
     fun plantingById(id: Long): Planting? = plantings.firstOrNull { it.id == id }
 
     fun bedById(id: Long): Bed? = beds.firstOrNull { it.id == id }

@@ -26,6 +26,7 @@ data class SettingsCallbacks(
     val onOpenTiming: () -> Unit,
     val onOpenAnimations: () -> Unit,
     val onToggleSuggestions: (Boolean) -> Unit,
+    val onOpenGardens: () -> Unit = {},
     val onEditZone: () -> Unit,
     val zone: ZoneCallbacks,
 ) {

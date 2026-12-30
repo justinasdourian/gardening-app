@@ -19,6 +19,29 @@ interface GardenDao {
     @Delete
     suspend fun delete(garden: GardenEntity)
 
+    /** Deletes the harvests, reminders, plantings and beds of a garden, leaving its own row. */
+    @Query(
+        """
+        DELETE FROM harvests WHERE plantingId IN
+            (SELECT plantings.id FROM plantings JOIN beds ON beds.id = plantings.bedId WHERE beds.gardenId = :id)
+        """,
+    )
+    suspend fun deleteHarvestsIn(id: Long)
+
+    @Query(
+        """
+        DELETE FROM reminders WHERE plantingId IN
+            (SELECT plantings.id FROM plantings JOIN beds ON beds.id = plantings.bedId WHERE beds.gardenId = :id)
+        """,
+    )
+    suspend fun deleteRemindersIn(id: Long)
+
+    @Query("DELETE FROM plantings WHERE bedId IN (SELECT id FROM beds WHERE gardenId = :id)")
+    suspend fun deletePlantingsIn(id: Long)
+
+    @Query("DELETE FROM beds WHERE gardenId = :id")
+    suspend fun deleteBedsIn(id: Long)
+
     @Query("SELECT * FROM gardens WHERE id = :id")
     suspend fun getById(id: Long): GardenEntity?
 

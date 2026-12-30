@@ -20,6 +20,7 @@ fun GardenTabContent(
     link: PlantingLink?,
     onLinkOpen: () -> Unit,
     modifier: Modifier = Modifier,
+    onSwitchGarden: () -> Unit = {},
 ) {
     YardRoute(
         onTabBarHiddenProvide = onTabBarHiddenProvide,
@@ -30,5 +31,6 @@ fun GardenTabContent(
         link = link,
         onLinkOpen = onLinkOpen,
         modifier = modifier,
+        onSwitchGarden = onSwitchGarden,
     )
 }

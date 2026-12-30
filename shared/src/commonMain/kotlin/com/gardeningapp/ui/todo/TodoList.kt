@@ -23,12 +23,14 @@ import com.gardeningapp.shared.resources.date_today
 import com.gardeningapp.shared.resources.todo_clear_reminders
 import com.gardeningapp.shared.resources.todo_empty
 import com.gardeningapp.shared.resources.todo_empty_action
+import com.gardeningapp.shared.resources.todo_empty_garden
 import com.gardeningapp.shared.resources.todo_empty_no_reminders
 import com.gardeningapp.shared.resources.todo_no_harvest_date
 import com.gardeningapp.shared.resources.todo_section_earlier
 import com.gardeningapp.shared.resources.todo_section_later_in
 import com.gardeningapp.shared.resources.todo_section_next_week
 import com.gardeningapp.shared.resources.todo_section_this_week
+import com.gardeningapp.ui.components.EmptyGarden
 import com.gardeningapp.ui.components.toFullName
 import com.gardeningapp.ui.theme.Spacing
 import kotlinx.datetime.Month
@@ -52,7 +54,17 @@ fun LazyListScope.todoList(state: TodoUiState, callbacks: TodoCallbacks) {
     // Its details have Suggest timing and the Harvest reminder, so it needn't open the date sheet.
     items(state.undated, key = { "undated-${it.reminderId}" }) { UndatedRow(it, callbacks.onSeePlanting) }
     if (state.sections.isEmpty() && state.undated.isEmpty()) {
-        item(key = "empty") { Empty(state.hasPlantings, callbacks.onGoToGarden) }
+        val garden = state.filteredGarden
+        item(key = "empty") {
+            if (garden == null) {
+                Empty(state.hasPlantings, callbacks.onGoToGarden)
+            } else {
+                EmptyGarden(
+                    text = stringResource(Res.string.todo_empty_garden, garden.name),
+                    onShowAll = { callbacks.onFilter(null) },
+                )
+            }
+        }
     }
 }
 

@@ -20,6 +20,7 @@ data class TodoCallbacks(
     val onSeePlanting: (plantingId: Long) -> Unit,
     val onClearEarlier: () -> Unit,
     val onGoToGarden: () -> Unit,
+    val onFilter: (gardenId: Long?) -> Unit = {},
 ) {
     companion object {
         /** Does nothing. For previews and tests. */

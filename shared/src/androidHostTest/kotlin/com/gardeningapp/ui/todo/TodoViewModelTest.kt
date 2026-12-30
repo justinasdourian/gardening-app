@@ -123,6 +123,20 @@ class TodoViewModelTest : DatabaseTestBase() {
     }
 
     @Test
+    fun `To do names each garden until it is narrowed to one`() = runTest {
+        val plot = repo.gardens.add("Plot")
+        plant(today.minusDays(21))
+        awaitState { it.gardens.size == 2 && lines().isNotEmpty() }
+        assertEquals(listOf("My garden"), lines().single().entries.map { it.gardenName })
+
+        viewModel.showGarden(plot)
+        awaitState { it.filteredGarden?.name == "Plot" && it.sections.isEmpty() && it.undated.isEmpty() }
+
+        viewModel.openedFromBar(1)
+        awaitState { it.gardenFilter == null && it.sections.isNotEmpty() }
+    }
+
+    @Test
     fun `plantings without a harvest date are asked for one`() = runTest {
         plant(today)
 

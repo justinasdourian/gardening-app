@@ -2,6 +2,10 @@
 
 Handing the garden to the renamed app. Newest first. Other areas: [decisions index](README.md).
 
+## 2026-12-29: The receiving code is removed
+
+Both phones have moved, so the app no longer copies a garden from the old one. `GardenImport`, its prompt and the manifest's view of the old app are gone, and the entries below describe what they did.
+
 ## 2026-12-29: The notification prompt shows as the garden arrives
 
 The notification permission can't move to the new app, and until it is granted a due reminder posts nothing. So when a copy has just finished, Android's own prompt shows at once, only if the old app was allowed to notify and her switch is on (Justin, 2026-12-29). Either answer marks her as asked. Rejected: waiting for To do or the next new planting, as on a fresh install, which can miss days of reminders.

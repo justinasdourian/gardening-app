@@ -17,12 +17,6 @@
         android:name="android.permission.ACCESS_NETWORK_STATE"
         tools:node="remove" />
 
-    <!-- The old app, which the garden is copied from the first time this one opens. -->
-    <queries>
-        <package android:name="com.gardeningapp" />
-        <package android:name="com.gardeningapp.dev" />
-    </queries>
-
     <application
         android:name=".GardenApplication"
         android:allowBackup="true"
