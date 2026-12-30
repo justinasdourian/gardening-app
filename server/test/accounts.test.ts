@@ -60,7 +60,7 @@ describe("sign-in", () => {
   });
 
   it.each(REQUESTS)("leaves %s %s unavailable until a project is set", async (method, path) => {
-    const response = await call(method, path, { env: testEnv() });
+    const response = await call(method, path, { env: accountEnv({ FIREBASE_PROJECT_ID: "" }) });
 
     expect(response.status).toBe(503);
     expect(await response.json()).toEqual({ error: "unavailable" });

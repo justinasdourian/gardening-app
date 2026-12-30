@@ -6,9 +6,9 @@ The app's online service: a Cloudflare Worker with a D1 database. [Why it's buil
 | --- | --- | --- |
 | `api.heirloomgarden.app` | Live | `main` |
 | `usage.heirloomgarden.app` | Live, the private usage page | `main` |
-| `api-dev.heirloomgarden.app` | Test, for debug builds | The crop timing feature branch |
+| `api-dev.heirloomgarden.app` | Test, for debug builds | The accounts feature branch |
 
-Accounts aren't deployed yet, and every account request answers 503 until `FIREBASE_PROJECT_ID` is set in `wrangler.jsonc`.
+Accounts run only on the test copy until the accounts branch merges to `main`. Every account request answers 503 if `FIREBASE_PROJECT_ID` is empty in `wrangler.jsonc`.
 
 ## Suggestions
 
