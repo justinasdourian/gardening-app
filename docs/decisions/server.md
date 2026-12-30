@@ -2,6 +2,16 @@
 
 The app's online service, `heirloom-api`, shared by crop timing suggestions and accounts. Newest first. Other areas: [decisions index](README.md).
 
+## 2026-12-30: Staying inside the free plan's 10 ms
+
+The slowest requests on the test copy, most likely saves of 500 records, took about 19 ms of computing time. Measurements are in the [accounts server spec](../in-progress/accounts-server/tech-spec.md).
+
+- **A save's records go to the database once,** into a table that the same transaction empties. Before, 7 statements each carried a copy. Rejected: only sending fewer records at a time, because a save of one change already took more than half as long as a save of 200.
+- **The checks are part of the write.** Only a refused save asks why, with a second trip.
+- **A save holds 200 records or 250 KB,** and a download page 500 records or 250 KB. Rejected: 100 records, which doubles the requests to save little.
+- **Records are counted only when a save could pass 20,000.** Counting on every save read the whole garden each time.
+- **`records` has no hidden row number** (`WITHOUT ROWID`), so a new record counts as 2 rows written, not 3.
+
 ## 2026-12-29: Deleted items stay recoverable
 
 Justin's call. When someone with an account deletes something, the server keeps what it last held until she deletes her account, so we could bring it back by hand. Before, it was gone after 30 days.
