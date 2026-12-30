@@ -2,6 +2,8 @@ package com.gardeningapp.data.online
 
 import com.gardeningapp.data.GardenDatabase
 import com.gardeningapp.data.GardenList
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
 
 /** A garden as the sheet after signing in lists it. [wasRenamed] when it took a new name to tell it apart. */
 data class AddedGarden(val gardenId: Long, val isFromAccount: Boolean, val wasRenamed: Boolean)
@@ -48,21 +50,37 @@ class AccountSignIn internal constructor(
     /** Whether there is no account for the Google account she picked, so its sign-in record can go if she stops. */
     private var isNewToUs = false
 
-    suspend fun signIn(onLoading: () -> Unit = {}): SignInOutcome {
-        if (account.current().isUserDeletionPending && !finishDeletion()) return SignInOutcome.Failed
+    /** True from when this phone starts taking over, after which stopping would leave things half done. */
+    private var isTakingOver = false
+
+    /** [onTakingOver] is called when it is too late to cancel. */
+    suspend fun signIn(onLoading: () -> Unit = {}, onTakingOver: () -> Unit = {}): SignInOutcome {
+        if (!finishRequestedDeletion()) return SignInOutcome.Failed
+        if (account.current().isUserDeletionPending) {
+            val stopped = removeDeletedUser()
+            if (stopped != null) return stopped
+        }
         email = when (val result = auth.signIn()) {
             is SignIn.Result.Done -> result.email
             SignIn.Result.Canceled -> return SignInOutcome.Canceled
             SignIn.Result.Failed, SignIn.Result.WrongAccount -> return SignInOutcome.Failed
         }
-        return proceed(isAddingCopies = false, onLoading)
+        return proceed(isAddingCopies = false, onLoading, onTakingOver)
     }
 
     /** Goes on with a sign-in that asked about copies. */
-    suspend fun addCopies(onLoading: () -> Unit = {}): SignInOutcome = proceed(isAddingCopies = true, onLoading)
+    suspend fun addCopies(onLoading: () -> Unit = {}, onTakingOver: () -> Unit = {}): SignInOutcome =
+        proceed(isAddingCopies = true, onLoading, onTakingOver)
 
-    /** Gives up a sign-in partway, leaving the phone and any other phone as they were. */
+    /**
+     * Gives up a sign-in partway, leaving the phone and any other phone as they were. Does nothing once this phone has
+     * started taking over.
+     */
     suspend fun cancel() {
+        if (!isTakingOver) undoSignIn()
+    }
+
+    private suspend fun undoSignIn() {
         if (isNewToUs) auth.deleteUser()
         auth.signOut()
     }
@@ -75,8 +93,55 @@ class AccountSignIn internal constructor(
         return true
     }
 
-    private suspend fun proceed(isAddingCopies: Boolean, onLoading: () -> Unit): SignInOutcome {
+    /**
+     * For a deletion whose answer never arrived: finds out whether the account went. False when that can't be told.
+     */
+    private suspend fun finishRequestedDeletion(): Boolean {
+        if (!account.current().isDeletionRequested || !auth.isSignedIn) return true
+        return when (val reply = lookUp()) {
+            is AccountReply.Ok -> {
+                account.setDeletionRequested(false)
+                true
+            }
+
+            is AccountReply.Problem -> when (reply.problem) {
+                AccountProblem.NoAccount -> {
+                    forgetDeletedAccount(db, account)
+                    true
+                }
+
+                // Her old sign-in no longer works, so a new one finds out what became of the account.
+                AccountProblem.SignInRequired -> {
+                    auth.signOut()
+                    true
+                }
+
+                else -> false
+            }
+        }
+    }
+
+    /**
+     * Removes the sign-in record of a deleted account, asking her to confirm with Google when her sign-in is too old
+     * to do it. Returns how signing in stops, or null to carry on.
+     */
+    private suspend fun removeDeletedUser(): SignInOutcome? {
+        if (finishDeletion()) return null
+        if (!auth.isSignedIn) return SignInOutcome.Failed
+        return when (auth.confirm()) {
+            is SignIn.Result.Done -> if (finishDeletion()) null else SignInOutcome.Failed
+            SignIn.Result.Canceled -> SignInOutcome.Canceled
+            SignIn.Result.Failed, SignIn.Result.WrongAccount -> SignInOutcome.Failed
+        }
+    }
+
+    private suspend fun proceed(
+        isAddingCopies: Boolean,
+        onLoading: () -> Unit,
+        onTakingOver: () -> Unit,
+    ): SignInOutcome {
         isNewToUs = false
+        isTakingOver = false
         val found = when (val reply = lookUp()) {
             is AccountReply.Ok -> reply.value
 
@@ -85,6 +150,9 @@ class AccountSignIn internal constructor(
         }
         val isNew = found == null
         isNewToUs = isNew
+        // The account this phone knew was deleted, and there is no other to ask her about.
+        val known = account.current()
+        if (isNew && known.accountId != null && known.email == email) forgetAccount(db, account)
         val isFromOtherAccount = db.onlineDao().collections().any { it.accountId != found?.id }
         if (isFromOtherAccount && !isAddingCopies) return SignInOutcome.NeedsCopies
 
@@ -97,6 +165,22 @@ class AccountSignIn internal constructor(
             }
         }
 
+        onTakingOver()
+        isTakingOver = true
+        return try {
+            withContext(NonCancellable) { takeOver(found, copy, isNew, isFromOtherAccount) }
+        } finally {
+            isTakingOver = false
+        }
+    }
+
+    private suspend fun takeOver(
+        found: AccountClient.Account?,
+        loaded: AccountCopy?,
+        isNew: Boolean,
+        isFromOtherAccount: Boolean,
+    ): SignInOutcome {
+        var copy = loaded
         val id = when (val reply = session.call { client.activate(it, phoneModel()) }) {
             is AccountReply.Ok -> reply.value
             is AccountReply.Problem -> return abandon(SignInOutcome.Failed)
@@ -105,9 +189,9 @@ class AccountSignIn internal constructor(
         // Another phone may have saved while this one was loading.
         val now = (lookUp() as? AccountReply.Ok)?.value ?: return abandon(SignInOutcome.Failed)
         if (changes(now) != found?.let(::changes).orEmpty()) {
-            copy = when (val loaded = load(now)) {
-                is Loaded.Copy -> loaded.copy
-                is Loaded.Not -> return abandon(loaded.outcome)
+            copy = when (val again = load(now)) {
+                is Loaded.Copy -> again.copy
+                is Loaded.Not -> return abandon(again.outcome)
             }
         }
         return finish(id, copy, isNew, isFromOtherAccount)
@@ -136,10 +220,7 @@ class AccountSignIn internal constructor(
                     CaughtUp(emptyList(), latestGardenId = null)
                 }
             }.also {
-                if (it != null) {
-                    account.signedIn(id, email)
-                    account.addLeftOut(it.leftOut)
-                }
+                if (it != null) account.signedIn(id, email)
             }
         } ?: return abandon(SignInOutcome.LoadFailed)
         saver.start()
@@ -203,7 +284,7 @@ class AccountSignIn internal constructor(
     private suspend fun lookUp(): AccountReply<AccountClient.Account> = session.call { client.account(it) }
 
     private suspend fun abandon(outcome: SignInOutcome): SignInOutcome {
-        cancel()
+        undoSignIn()
         return outcome
     }
 }

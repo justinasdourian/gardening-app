@@ -94,20 +94,27 @@ async function refuse(db: D1Database, writer: Writer, changes: Changes, records:
   if (!changes.isLeftOut && outdated?.results.length) {
     return failure(409, "old_version", { records: outdated.results });
   }
-  return limit?.results[0]?.isOver ? failure(409, "too_many_records") : null;
+  return !changes.isLeftOut && limit?.results[0]?.isOver ? failure(409, "too_many_records") : null;
 }
 
 /**
  * A statement that fails, and so rolls its whole batch back, when the save isn't allowed: [refuse] then says why.
- * Inserting a row with no collection ID is what fails. [isOutdated] is the check on the records' versions.
+ * Inserting a row with no collection ID is what fails. [isOutdated] is the check on the records' versions, and
+ * [isOverLimit] the one on how many the account holds.
  */
-function guard(db: D1Database, writer: Writer, collections: string, isOutdated: string): D1PreparedStatement {
+function guard(
+  db: D1Database,
+  writer: Writer,
+  collections: string,
+  isOutdated: string,
+  isOverLimit: string,
+): D1PreparedStatement {
   return db
     .prepare(
       `${CHANGED} INSERT INTO records (collection_id)
        SELECT NULL WHERE ${isOutdated}
          OR EXISTS (SELECT 1 FROM incoming WHERE ${IS_OVERSIZED})
-         OR ${IS_OVER_LIMIT}
+         OR ${isOverLimit}
          OR NOT EXISTS (SELECT 1 FROM devices WHERE phone_id = ?2 AND account_id = ?1 AND is_active = 1)
          OR EXISTS (
            SELECT 1 FROM json_each(?3) AS sent WHERE NOT EXISTS (
@@ -123,7 +130,7 @@ async function write(db: D1Database, writer: Writer, changes: Changes, records: 
   const now = new Date().toISOString();
   const results = await db.batch([
     db.prepare("INSERT INTO incoming_save (records) VALUES (?)").bind(records),
-    guard(db, writer, collections, "EXISTS (SELECT 1 FROM changed WHERE current > base)"),
+    guard(db, writer, collections, "EXISTS (SELECT 1 FROM changed WHERE current > base)", IS_OVER_LIMIT),
     db
       .prepare(
         `${CHANGED} INSERT INTO record_history
@@ -174,42 +181,27 @@ async function write(db: D1Database, writer: Writer, changes: Changes, records: 
 }
 
 /**
- * Keeps what a phone is giving up, out of every garden. A record the collection never had is added already deleted,
- * taking the next change number like any other, so its contents stay as long as other deleted records. No record's
- * version is checked, and sending the same one twice adds nothing.
+ * Keeps what a phone is giving up, in history alone. It adds no row to records, where one would read as a deletion
+ * and take the record from a phone that still has it. No record's version or count is checked, and sending the same
+ * one twice adds nothing.
  */
 async function keepLeftOut(db: D1Database, writer: Writer, changes: Changes, records: string): Promise<Response> {
   const collections = JSON.stringify(changes.collections);
   await db.batch([
     db.prepare("INSERT INTO incoming_save (records) VALUES (?)").bind(records),
-    guard(db, writer, collections, "0"),
-    db.prepare(
-      `${INCOMING} INSERT INTO records (collection_id, record_id, kind, contents, change_number)
-       SELECT collection_id, record_id, incoming.kind, NULL,
-              c.last_change + ROW_NUMBER() OVER (PARTITION BY collection_id ORDER BY position)
-       FROM incoming JOIN collections AS c ON c.id = incoming.collection_id
-       WHERE contents IS NOT NULL
-       ON CONFLICT (collection_id, record_id) DO NOTHING`,
-    ),
+    guard(db, writer, collections, "0", "0"),
     db
       .prepare(
         `${INCOMING} INSERT INTO record_history
            (collection_id, record_id, kind, contents, change_number, replaced_day, is_left_out)
-         SELECT collection_id, record_id, i.kind, i.contents, r.change_number, ?1, 1
-         FROM incoming AS i JOIN records AS r USING (collection_id, record_id)
+         SELECT collection_id, record_id, i.kind, i.contents, COALESCE(r.change_number, 0), ?1, 1
+         FROM incoming AS i LEFT JOIN records AS r USING (collection_id, record_id)
          WHERE i.contents IS NOT NULL AND NOT EXISTS (
            SELECT 1 FROM record_history AS h
            WHERE h.collection_id = i.collection_id AND h.record_id = i.record_id
              AND h.is_left_out = 1 AND h.contents IS i.contents)`,
       )
       .bind(today()),
-    db
-      .prepare(
-        `UPDATE collections SET last_change = MAX(last_change,
-           COALESCE((SELECT MAX(change_number) FROM records WHERE collection_id = collections.id), 0))
-         WHERE id IN (SELECT value ->> 'id' FROM json_each(?1))`,
-      )
-      .bind(collections),
     db.prepare("DELETE FROM incoming_save"),
   ]);
   return Response.json({ saved: [] });

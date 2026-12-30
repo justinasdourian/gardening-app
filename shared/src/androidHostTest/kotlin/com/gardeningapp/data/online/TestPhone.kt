@@ -1,6 +1,8 @@
 package com.gardeningapp.data.online
 
 import android.content.Context
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.gardeningapp.data.BedArea
@@ -15,14 +17,14 @@ import com.gardeningapp.data.currentDate
 import kotlinx.coroutines.test.TestScope
 
 /** One phone with its own garden and sign-in, saving to [server]. */
-internal class TestPhone(private val name: String, private val server: FakeAccountServer, scope: TestScope) {
+internal class TestPhone(private val name: String, private val server: AccountClient, scope: TestScope) {
     val db = Room.inMemoryDatabaseBuilder(
         ApplicationProvider.getApplicationContext<Context>(),
         GardenDatabase::class.java,
     )
         .allowMainThreadQueries()
         .build()
-    private val preferences = InMemoryPreferences()
+    val preferences = BreakablePreferences()
     val auth = FakeSignIn()
     val garden = GardenRepository(db, preferences)
     val seeds = SeedRepository(db, garden.crops)
@@ -72,4 +74,15 @@ internal class TestPhone(private val name: String, private val server: FakeAccou
         db.recordDao().gardens().filter { it.removedDate == null }.map { it.name }.sorted()
 
     fun close() = db.close()
+}
+
+/** Settings that can be made to stop taking writes, as when the app closes partway. */
+internal class BreakablePreferences(private val stored: DataStore<Preferences> = InMemoryPreferences()) :
+    DataStore<Preferences> by stored {
+    var isBroken = false
+
+    override suspend fun updateData(transform: suspend (Preferences) -> Preferences): Preferences {
+        check(!isBroken) { "Preferences are broken" }
+        return stored.updateData(transform)
+    }
 }

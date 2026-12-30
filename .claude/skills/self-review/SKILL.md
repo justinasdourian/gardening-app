@@ -13,6 +13,7 @@ Read your whole diff against its base (`git diff <base>...HEAD`) as if someone e
 - What if the app or server stops after each step? Every stopping point must leave one complete garden that can be found.
 - Can a failure look like success? An empty reply, a null and a swallowed exception must all count as failures.
 - What if something is deleted, saved, and then comes back, such as through Undo?
+- After it works once, save, reopen and do it again. Is everything still there?
 - Does an automatic change ever replace or dismiss something she set herself?
 - When a name or type changes, does everything stored under the old one still follow?
 

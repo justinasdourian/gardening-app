@@ -71,7 +71,7 @@ class GardenSaver(
     private val quiet: Duration = 3.seconds,
 ) {
     private val session = AccountSession(auth, phoneId)
-    private val catchUp = CatchUp(db, records, client, session, clock)
+    private val catchUp = CatchUp(db, records, client, session, account, clock)
     private val mutex = Mutex()
     private val state = MutableStateFlow(SaveStatus.Idle)
     private val replaced = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
@@ -206,7 +206,6 @@ class GardenSaver(
             is AccountReply.Problem -> reply.problem
 
             is AccountReply.Ok -> {
-                account.addLeftOut(reply.value.leftOut)
                 replaced.tryEmit(Unit)
                 null
             }
@@ -315,17 +314,27 @@ class GardenSaver(
             }
             dao.putRecords(kept)
             val named = batch.collections.associateBy { it.id }
-            val latest = saved.groupBy { it.collectionId }.mapValues { (_, rows) -> rows.maxOf { it.change } }
+            val sent = saved.groupBy { it.collectionId }.mapValues { (_, rows) -> rows.map { it.change }.toSet() }
             val at = clock.now().toString()
             dao.put(
                 dao.collections().filter { it.id in named }.map { row ->
                     row.copy(
-                        changeNumber = maxOf(row.changeNumber, latest[row.id] ?: 0),
+                        changeNumber = followedOn(row.changeNumber, sent[row.id].orEmpty()),
                         savedAt = if (row.savedAt != null || named.getValue(row.id).isComplete) at else null,
                     )
                 },
             )
         }
+    }
+
+    /**
+     * How far the phone has now seen. It moves past [seen] only through numbers that follow straight on: a gap is a
+     * change made online that the phone doesn't have, so the next open catches up.
+     */
+    private fun followedOn(seen: Long, saved: Set<Long>): Long {
+        var last = seen
+        while (last + 1 in saved) last++
+        return last
     }
 
     private fun print(record: RecordChange): String =
@@ -379,16 +388,18 @@ class GardenSaver(
         stop()
     }
 
-    /** The account was deleted elsewhere. Her gardens stay on the phone, linked to nothing. */
+    /**
+     * The account is gone. Her gardens stay on the phone, linked to nothing. If she asked for that from this phone and
+     * the answer never came, the sign-in record is still to be removed, so she stays signed in to it until then.
+     */
     private suspend fun accountGone() {
-        // Forgotten first: stopping in between would leave only rows that the next sign-in can clear.
-        db.transaction {
-            db.onlineDao().forgetRecords()
-            db.onlineDao().forgetCollections()
+        if (account.current().isDeletionRequested) {
+            forgetDeletedAccount(db, account)
+        } else {
+            forgetAccount(db, account)
+            account.signedOut(SignedOut.AccountDeleted)
+            auth.signOut()
         }
-        account.forget()
-        account.signedOut(SignedOut.AccountDeleted)
-        auth.signOut()
         stop()
     }
 

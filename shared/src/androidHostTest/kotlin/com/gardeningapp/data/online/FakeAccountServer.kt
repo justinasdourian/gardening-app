@@ -32,7 +32,17 @@ internal class FakeAccountServer : AccountClient {
     var savesAllowed = Int.MAX_VALUE
 
     var isDownloadFailing = false
+    var isCreateFailing = false
     var isLeftOutFailing = false
+
+    /** The next left-out records are kept but the answer never arrives. */
+    var isNextLeftOutReplyLost = false
+
+    /** The account is erased but the answer never arrives. */
+    var isDeleteReplyLost = false
+
+    /** Runs as a phone is made the one that saves. */
+    var onActivate: suspend () -> Unit = {}
 
     fun live(): Map<String, JsonObject> = collections.values.flatMap { it.records.entries }
         .mapNotNull { (id, stored) -> stored.contents?.let { id to it } }
@@ -49,6 +59,7 @@ internal class FakeAccountServer : AccountClient {
 
     override suspend fun activate(caller: Caller, model: String): AccountReply<String> = answer {
         activations++
+        onActivate()
         if (accountId == null) accountId = "account"
         activePhone = caller.phoneId to model
         AccountReply.Ok(requireNotNull(accountId))
@@ -60,6 +71,10 @@ internal class FakeAccountServer : AccountClient {
         kind: String,
         formatVersion: Int,
     ): AccountReply<Long> = answer {
+        if (isCreateFailing) return AccountReply.Problem(AccountProblem.Offline)
+        // She has one seed list and one set of settings.
+        val hasAnother = kind != GARDEN && collections.values.any { it.kind == kind && it.isReady }
+        if (id !in collections && hasAnother) return AccountReply.Problem(AccountProblem.Failed)
         AccountReply.Ok(collections.getOrPut(id) { Kept(kind) }.lastChange)
     }
 
@@ -119,6 +134,10 @@ internal class FakeAccountServer : AccountClient {
     ): AccountReply<Unit> = answer {
         if (isLeftOutFailing) return AccountReply.Problem(AccountProblem.Offline)
         leftOut += records
+        if (isNextLeftOutReplyLost) {
+            isNextLeftOutReplyLost = false
+            return AccountReply.Problem(AccountProblem.Offline)
+        }
         AccountReply.Ok(Unit)
     }
 
@@ -126,6 +145,7 @@ internal class FakeAccountServer : AccountClient {
         accountId = null
         activePhone = null
         collections.clear()
+        if (isDeleteReplyLost) return AccountReply.Problem(AccountProblem.Offline)
         AccountReply.Ok(Unit)
     }
 
@@ -146,9 +166,16 @@ internal class FakeSignIn : SignIn {
     var deletedUsers = 0
     var canDeleteUser = true
 
-    override suspend fun signIn(): SignIn.Result = result.also { isSignedIn = it is SignIn.Result.Done }
+    /** Firebase removes a sign-in record only soon after she signed in. */
+    var needsRecentSignIn = false
 
-    override suspend fun confirm(): SignIn.Result = confirmation
+    override suspend fun signIn(): SignIn.Result = result.also {
+        isSignedIn = it is SignIn.Result.Done
+        if (isSignedIn) expired = false
+    }
+
+    override suspend fun confirm(): SignIn.Result =
+        confirmation.also { if (it is SignIn.Result.Done) needsRecentSignIn = false }
 
     override suspend fun token(isFresh: Boolean): SignIn.Token =
         if (expired) SignIn.Token.Expired else SignIn.Token.Current("token")
@@ -158,7 +185,8 @@ internal class FakeSignIn : SignIn {
     }
 
     override suspend fun deleteUser(): Boolean {
-        if (canDeleteUser) deletedUsers++
-        return canDeleteUser
+        val isDeleted = canDeleteUser && !needsRecentSignIn
+        if (isDeleted) deletedUsers++
+        return isDeleted
     }
 }

@@ -224,6 +224,15 @@ class AccountScreensTest {
         assertEquals(listOf("retry"), taps)
     }
 
+    @Test
+    fun `once this phone is taking over there is no Cancel`() {
+        compose.setContent {
+            GardenTheme { AccountLoadingScreen(AccountLoading.Finishing, {}, {}, {}) }
+        }
+
+        compose.onNodeWithText("Cancel").assertDoesNotExist()
+    }
+
     private fun dialog(dialog: AccountDialog) {
         compose.setContent {
             GardenTheme {

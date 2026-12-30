@@ -36,6 +36,8 @@ data class AccountState(
     val leftOut: List<LeftOutPlanting> = emptyList(),
     /** Google still holds the sign-in record of an account she deleted. */
     val isUserDeletionPending: Boolean = false,
+    /** She asked to delete her account and the server hasn't answered that it's gone. */
+    val isDeletionRequested: Boolean = false,
 )
 
 /** [AccountState] in [device], which stays out of the phone's backup so a new phone offers an account again. */
@@ -50,6 +52,7 @@ class AccountStore(private val device: DataStore<Preferences>) {
             it[ACCOUNT_ID] = accountId
             it[EMAIL] = email
             it[IS_SIGNED_IN] = true
+            it.remove(DELETION_REQUESTED)
             // Someone with an account is never offered one, even after deleting it.
             it[FIRST_CLOSED] = true
             it[SECOND_CLOSED] = true
@@ -94,6 +97,10 @@ class AccountStore(private val device: DataStore<Preferences>) {
 
     suspend fun setUserDeletionPending(isPending: Boolean) {
         device.edit { it[PENDING_DELETION] = isPending }
+    }
+
+    suspend fun setDeletionRequested(isRequested: Boolean) {
+        device.edit { it[DELETION_REQUESTED] = isRequested }
     }
 
     /** The account no longer exists. */
@@ -158,6 +165,7 @@ class AccountStore(private val device: DataStore<Preferences>) {
         },
         leftOut = leftOut(saved),
         isUserDeletionPending = saved[PENDING_DELETION] ?: false,
+        isDeletionRequested = saved[DELETION_REQUESTED] ?: false,
     )
 
     private fun leftOut(saved: Preferences): List<LeftOutPlanting> =
@@ -177,6 +185,7 @@ class AccountStore(private val device: DataStore<Preferences>) {
         val SIGNED_OUT_MODEL = stringPreferencesKey("account_signed_out_model")
         val LEFT_OUT = stringPreferencesKey("account_left_out")
         val PENDING_DELETION = booleanPreferencesKey("account_pending_user_deletion")
+        val DELETION_REQUESTED = booleanPreferencesKey("account_deletion_requested")
         const val OTHER_PHONE = "other_phone"
         const val EXPIRED = "expired"
         const val DELETED = "deleted"

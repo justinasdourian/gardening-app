@@ -3,7 +3,6 @@ package com.gardeningapp.data.online
 import com.gardeningapp.data.GardenDatabase
 import com.gardeningapp.data.entity.OnlineCollectionEntity
 import com.gardeningapp.data.entity.SavedRecordEntity
-import com.gardeningapp.data.newUid
 import com.gardeningapp.data.transaction
 import kotlin.time.Clock
 import kotlin.uuid.ExperimentalUuidApi
@@ -28,6 +27,7 @@ internal class CatchUp(
     private val records: RecordStore,
     private val client: AccountClient,
     private val session: AccountSession,
+    private val account: AccountStore,
     private val clock: Clock = Clock.System,
 ) {
     /** Downloads everything ready to restore in [account]. */
@@ -62,13 +62,12 @@ internal class CatchUp(
     }
 
     /**
-     * Gives the gardens new permanent IDs, and forgets what was saved, so they are saved to this account as copies.
-     * The other account's are left as they are. Gardens in [except] are already this account's.
+     * Gives every record a new permanent ID, and forgets what was saved, so they are saved to this account as copies.
+     * The other account's are left as they are. Records in [except] are already this account's.
      */
     suspend fun makeCopies(except: Set<String> = emptySet()) {
         db.transaction {
-            val dao = db.recordDao()
-            dao.gardens().filter { it.uid !in except }.forEach { dao.update(it.copy(uid = newUid())) }
+            copyRecords(db.recordDao(), except)
             db.onlineDao().forgetRecords()
             db.onlineDao().forgetCollections()
         }
@@ -84,8 +83,12 @@ internal class CatchUp(
         val problem = sendGivenUp(merged.givenUp, copy)
         if (problem != null) return AccountReply.Problem(problem)
         records.write(merged.records, phone) {
-            if (isFromOtherAccount) makeCopies(except = copy.collections.map { it.id }.toSet())
+            if (isFromOtherAccount) {
+                makeCopies(except = copy.collections.flatMap { it.records }.map { it.id }.toSet())
+            }
             note(copy, rows)
+            // Stored before the write is done, so closing the app can't lose the list.
+            account.addLeftOut(merged.leftOut)
         }
         noteSettings(copy)
         return AccountReply.Ok(CaughtUp(merged.leftOut, latestGarden(copy)))
@@ -113,12 +116,14 @@ internal class CatchUp(
 
     /**
      * Notes that the phone has what the account holds, so only what the merge changed is sent. An upload of this
-     * phone's that never finished stays noted as it was.
+     * phone's that never finished stays noted as it was, except seeds or settings the account has its own of: it
+     * takes only one of each.
      */
     private suspend fun note(copy: AccountCopy, rows: List<OnlineCollectionEntity>) {
         val dao = db.onlineDao()
         val downloaded = copy.collections.map { it.id }.toSet()
-        val unfinished = rows.filter { it.savedAt == null && it.id !in downloaded }
+        val held = copy.account.collections.map { it.kind }.toSet() - GARDEN
+        val unfinished = rows.filter { it.savedAt == null && it.id !in downloaded && it.kind !in held }
         val kept = unfinished.map { it.id }.toSet()
         val keptRecords = dao.savedRecords().filter { it.collectionId in kept }
         dao.forgetRecords()

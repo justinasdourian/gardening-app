@@ -8,7 +8,8 @@ const UNFINISHED_UPLOAD_DAYS = 7;
 /**
  * The daily job: deletes expired answers, history over 30 days old and first uploads left unfinished for a week,
  * and folds usage without an account that is over 12 months old into totals with no ID. Phones without an account
- * that haven't been seen for that long are forgotten. What a deleted record last held stays until the account is
+ * that haven't been seen for that long are forgotten. What a deleted record last held, and what a phone gave up that isn't
+ * in a garden, stay until the account is
  * deleted, so we can bring it back (docs/decisions/server.md, "Deleted items stay recoverable").
  */
 export async function cleanUp(db: D1Database, day: string): Promise<void> {
@@ -41,13 +42,17 @@ export async function cleanUp(db: D1Database, day: string): Promise<void> {
     db.prepare("DELETE FROM devices WHERE last_seen_day < ? AND account_id IS NULL").bind(oldest),
     db
       .prepare(
-        `DELETE FROM record_history AS old WHERE replaced_day < ? AND NOT (
+        `DELETE FROM record_history AS old WHERE replaced_day < ?
+         AND NOT (is_left_out = 1 AND NOT EXISTS (
+           SELECT 1 FROM records AS r
+           WHERE r.collection_id = old.collection_id AND r.record_id = old.record_id AND r.contents IS NOT NULL))
+         AND NOT (
            EXISTS (SELECT 1 FROM records AS r
                    WHERE r.collection_id = old.collection_id AND r.record_id = old.record_id AND r.contents IS NULL)
-           AND (is_left_out = 1 OR change_number =
+           AND change_number =
              (SELECT MAX(h.change_number) FROM record_history AS h
               WHERE h.collection_id = old.collection_id AND h.record_id = old.record_id
-                AND h.contents IS NOT NULL AND h.is_left_out = 0)))`,
+                AND h.contents IS NOT NULL AND h.is_left_out = 0))`,
       )
       .bind(daysBefore(day, HISTORY_DAYS)),
     db.prepare(`DELETE FROM records WHERE collection_id IN ${unfinished}`).bind(abandoned),

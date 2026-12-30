@@ -127,6 +127,8 @@ class CatchUpTest {
         new.garden.renameBed(new.bedId(), "North")
         new.save()
         server.isLeftOutFailing = true
+        // Signed out before signing in, as in the app. Left signed in, it may or may not have noticed it was replaced.
+        old.accounts.leaving.signOut()
 
         old.signIn()
 
