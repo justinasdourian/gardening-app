@@ -40,7 +40,7 @@ class BedManagementTest : DatabaseTestBase() {
         repo.addBed("  Herbs ", 3, 6, BedPlacement(-2, 5, 1))
 
         val bed = yard().single()
-        assertEquals(Bed(bed.id, "Herbs", 3, 6, BedPlacement(-2, 5, 1)), bed)
+        assertEquals(Bed(bed.id, "Herbs", 3, 6, BedPlacement(-2, 5, 1), gardenId = bed.gardenId), bed)
         assertEquals(YardRect(-2, 5, 1, 11), bed.footprint)
     }
 
