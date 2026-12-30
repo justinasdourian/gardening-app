@@ -18,6 +18,11 @@ val (major, minor, patch) = appVersion.split(".").map(String::toInt)
 // Only the release workflow has the release key. Without it, release builds come out unsigned.
 val releaseKeystore: String? = System.getenv("RELEASE_KEYSTORE_FILE")
 
+// A release signed without Firebase's config would quietly drop accounts and stop saving for everyone.
+check(releaseKeystore == null || file("src/release/google-services.json").exists()) {
+    "A release needs app/src/release/google-services.json"
+}
+
 android {
     namespace = "com.gardeningapp"
     compileSdk {

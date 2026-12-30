@@ -21,7 +21,7 @@
   // Requests per minute: suggestions from one connection, and account requests from one account.
   "ratelimits": [
     { "name": "CONNECTION_LIMIT", "namespace_id": "1002", "simple": { "limit": 20, "period": 60 } },
-    { "name": "ACCOUNT_LIMIT", "namespace_id": "1004", "simple": { "limit": 60, "period": 60 } }
+    { "name": "ACCOUNT_LIMIT", "namespace_id": "1004", "simple": { "limit": 120, "period": 60 } }
   ],
   "env": {
     "production": {
@@ -41,7 +41,7 @@
       ],
       "ratelimits": [
         { "name": "CONNECTION_LIMIT", "namespace_id": "1001", "simple": { "limit": 20, "period": 60 } },
-        { "name": "ACCOUNT_LIMIT", "namespace_id": "1003", "simple": { "limit": 60, "period": 60 } }
+        { "name": "ACCOUNT_LIMIT", "namespace_id": "1003", "simple": { "limit": 120, "period": 60 } }
       ]
     }
   }

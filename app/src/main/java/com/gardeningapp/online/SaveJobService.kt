@@ -18,7 +18,12 @@ class SaveJobService : JobService() {
     override fun onStartJob(params: JobParameters): Boolean {
         val app = application as GardenApplication
         val saver = app.container.accounts?.saver ?: return false
-        saving = app.scope.launch { jobFinished(params, !saver.save()) }
+        saving = app.scope.launch {
+            // Refreshing, so a phone that is behind catches up, which can change its reminders.
+            val isDone = saver.refresh()
+            app.notifications.sync()
+            jobFinished(params, !isDone)
+        }
         return true
     }
 

@@ -13,6 +13,8 @@ internal class Picked(
     phone: List<Entry<RecordContents>>,
     account: List<Entry<RecordContents>>,
     saved: List<SavedRecordEntity>,
+    /** Kinds and IDs of the records the account has deleted since this phone last saw them. */
+    private val deleted: Set<Pair<String, String>>,
 ) {
     private val phone = phone.associateBy { it.key }
     private val account = inBedGardens(account.groupBy { it.key })
@@ -45,6 +47,10 @@ internal class Picked(
     fun online(kind: RecordKind, id: String): Candidate? =
         account[RecordKey(kind, id)]?.let { Candidate(it.first(), isPhone = false) }
 
+    /** Whether this record has ever been online, as far as this phone and the account know. */
+    fun wasOnline(kind: RecordKind, id: String): Boolean =
+        RecordKey(kind, id) in account || saved.containsKey(kind.saved to id)
+
     /** The account's version, else the phone's, for bringing back something another record needs. */
     fun either(kind: RecordKind, id: String): Candidate? =
         online(kind, id) ?: phone[RecordKey(kind, id)]?.let { Candidate(it, isPhone = true) }
@@ -53,19 +59,23 @@ internal class Picked(
         val mine = phone[key]
         val theirs = account[key].orEmpty()
         val last = saved[key.kind.saved to key.id].orEmpty()
-        if (last.isEmpty()) {
-            return theirs.firstOrNull()?.let { Candidate(it, isPhone = false) }
-                ?: mine?.let { Candidate(it, isPhone = true) }
+        // Not there at all means the phone sends it again. Only one marked deleted is gone.
+        if (theirs.isEmpty()) {
+            if (key.kind.saved to key.id in deleted) return null
+            return mine?.let { Candidate(it, isPhone = true) }
         }
+        if (last.isEmpty()) return Candidate(theirs.first(), isPhone = false)
         val print = last.first().fingerprint
         val before = last.map { it.collectionId }.toSet()
         // A save that stopped partway through a move leaves it in both gardens. The new one is the move.
-        val there = theirs.firstOrNull { it.collectionId !in before } ?: theirs.firstOrNull() ?: return null
+        val there = theirs.firstOrNull { it.collectionId !in before } ?: theirs.first()
         val online = theirs.firstOrNull { print(it) != print } ?: there
         val isUnchangedOnline = print(online) == print && there.collectionId in before
         if (mine == null) return Candidate(online, isPhone = false).takeUnless { isUnchangedOnline }
         val contents = if (print(mine) != print && print(online) == print) mine.contents else online.contents
-        val isMoved = mine.collectionId !in before && there.collectionId in before
+        // A bed the account archived stays in the account's garden.
+        val isArchived = (online.contents as? BedContents)?.archivedDate != null
+        val isMoved = mine.collectionId !in before && there.collectionId in before && !isArchived
         val collectionId = if (isMoved) mine.collectionId else there.collectionId
         val winner = Entry(collectionId, key.id, contents)
         return Candidate(winner, isPhone = contents != online.contents || collectionId != there.collectionId)

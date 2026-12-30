@@ -1,17 +1,25 @@
 package com.gardeningapp.ui.account
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextReplacement
+import com.gardeningapp.data.Garden
+import com.gardeningapp.data.online.LeftOutPlanting
 import com.gardeningapp.data.online.SaveStatus
+import com.gardeningapp.data.online.SignedOut
+import com.gardeningapp.ui.gardens.GardenSummary
 import com.gardeningapp.ui.settings.SettingsCallbacks
 import com.gardeningapp.ui.settings.SettingsPage
 import com.gardeningapp.ui.settings.SettingsScreen
 import com.gardeningapp.ui.settings.SettingsUiState
 import com.gardeningapp.ui.theme.GardenTheme
 import kotlin.test.assertEquals
+import kotlin.time.Instant
 import kotlinx.datetime.LocalDate
 import org.junit.Rule
 import org.junit.Test
@@ -36,6 +44,8 @@ class AccountScreensTest {
                         onSignIn = { taps += "sign in" },
                         onOpenAccount = { taps += "account" },
                         onTryAgain = { taps += "try again" },
+                        onSignOut = { taps += "sign out" },
+                        onDeleteAccount = { taps += "delete" },
                     ),
                     account = account,
                 )
@@ -132,4 +142,99 @@ class AccountScreensTest {
         compose.onNodeWithText("Dismiss").assertIsDisplayed()
         compose.onNodeWithText("Try again").assertDoesNotExist()
     }
+
+    @Test
+    fun `the account page offers to sign out and to delete the account`() {
+        settings(available.copy(isSignedIn = true, email = "robin@example.com"), SettingsPage.Account)
+
+        compose.onNodeWithText("Sign out").performScrollTo().performClick()
+        compose.onNodeWithText("Delete account").performScrollTo().performClick()
+
+        assertEquals(listOf("sign out", "delete"), taps)
+    }
+
+    @Test
+    fun `a phone another one took over from says which and offers to sign in`() {
+        compose.setContent {
+            GardenTheme { SignedOutContent(SignedOut.OtherPhone("Pixel 9"), 1, { taps += "sign in" }, {}) }
+        }
+
+        compose.onNodeWithText("Pixel 9", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("Sign in with Google").performClick()
+
+        assertEquals(listOf("sign in"), taps)
+    }
+
+    @Test
+    fun `a deleted account offers nothing to sign in to`() {
+        compose.setContent { GardenTheme { SignedOutContent(SignedOut.AccountDeleted, 2, {}, {}) } }
+
+        compose.onNodeWithText("Sign in with Google").assertDoesNotExist()
+        compose.onNodeWithText("Close").performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun `a renamed garden can be renamed again, though not to a name already used`() {
+        var renamed: Map<Long, String>? = null
+        val gardens = listOf(joined(1, "Home", isFromAccount = true), joined(2, "Home 2", isFromAccount = false))
+        compose.setContent { GardenTheme { JoinedGardensContent(gardens, onDone = { renamed = it }) } }
+
+        compose.onNodeWithText("Home 2").performScrollTo().performTextReplacement("home")
+        compose.onNodeWithText("Done").performScrollTo().assertIsNotEnabled()
+        compose.onNodeWithText("home").performTextReplacement("Plot")
+        compose.onNodeWithText("Done").performScrollTo().performClick()
+
+        assertEquals(mapOf(2L to "Plot"), renamed)
+    }
+
+    @Test
+    fun `plantings that weren't added are listed with their bed`() {
+        val beet = LeftOutPlanting("Beet", null, "Salad bed", LocalDate(2026, 7, 12), isSown = true)
+        compose.setContent { GardenTheme { LeftOutContent(listOf(beet), onClose = {}) } }
+
+        compose.onNodeWithText("Beet").assertIsDisplayed()
+        compose.onNodeWithText("Salad bed", substring = true).assertIsDisplayed()
+    }
+
+    @Test
+    fun `signing out warns of changes that were never saved`() {
+        dialog(AccountDialog.SignOut(Instant.parse("2026-07-01T10:00:00Z"), isNeverSaved = true))
+
+        compose.onNodeWithText("Sign out?").assertIsDisplayed()
+        compose.onNodeWithText("Stay signed in").assertExists()
+    }
+
+    @Test
+    fun `deleting asks first and confirms with Delete`() {
+        dialog(AccountDialog.Delete)
+
+        compose.onNodeWithText("Delete").performClick()
+
+        assertEquals(listOf("delete"), taps)
+    }
+
+    @Test
+    fun `an account that couldn't load offers to try again`() {
+        compose.setContent {
+            GardenTheme { AccountLoadingScreen(AccountLoading.Failed, { taps += "retry" }, {}, {}) }
+        }
+
+        compose.onNodeWithText("Try again").performClick()
+
+        assertEquals(listOf("retry"), taps)
+    }
+
+    private fun dialog(dialog: AccountDialog) {
+        compose.setContent {
+            GardenTheme {
+                AccountDialogs(dialog, "robin@example.com", 1, AccountDialogCallbacks(onDelete = { taps += "delete" }))
+            }
+        }
+    }
+
+    private fun joined(id: Long, name: String, isFromAccount: Boolean) = JoinedGarden(
+        GardenSummary(Garden(id, name, null, null), emptyList(), emptyList()),
+        isFromAccount = isFromAccount,
+        wasRenamed = !isFromAccount,
+    )
 }

@@ -1,6 +1,7 @@
 package com.gardeningapp.ui.settings
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -34,6 +35,10 @@ fun SettingsRoute(
             viewModel.leave()
             onClose()
         }
+    }
+    // The Account page has nothing to show once she is signed out.
+    LaunchedEffect(accountState.isSignedIn) {
+        if (!accountState.isSignedIn && state.page == SettingsPage.Account) viewModel.show(SettingsPage.Main)
     }
     BackHandler(onBack = back)
     SettingsScreen(
@@ -73,6 +78,8 @@ fun SettingsRoute(
             onCreateAccount = account::offerFromSettings,
             onSignIn = account::signIn,
             onTryAgain = account::tryAgain,
+            onSignOut = account::askSignOut,
+            onDeleteAccount = account::askDelete,
             onEditZone = { viewModel.zoneEditor.open() },
             zone = ZoneCallbacks(
                 onZipChange = viewModel.zoneEditor::changeZip,

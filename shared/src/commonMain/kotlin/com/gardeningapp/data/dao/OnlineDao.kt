@@ -26,4 +26,7 @@ interface OnlineDao {
 
     @Query("DELETE FROM saved_records")
     suspend fun forgetRecords()
+
+    @Query("DELETE FROM saved_records WHERE collectionId = :collectionId")
+    suspend fun forgetRecordsIn(collectionId: String)
 }

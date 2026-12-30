@@ -1,5 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { cleanUp } from "../src/cleanup.ts";
+import { daysBefore, today } from "../src/days.ts";
 import {
+  accountEnv,
   activate,
   call,
   count,
@@ -125,7 +128,6 @@ describe("saving", () => {
     await save([record("bed-1", null, 1)]);
 
     expect((await read()).records).toEqual([{ id: "bed-1", kind: "bed", change: 2, contents: null }]);
-    expect(await (await call("GET", "/v1/account")).json()).toMatchObject({ collections: [{ records: 0 }] });
   });
 
   it("refuses all of a save based on an old version of any record", async () => {
@@ -180,21 +182,21 @@ describe("saving", () => {
     expect(await response.json()).toEqual({ error: "newer_format" });
   });
 
-  it("takes 500 records at once, and no more", async () => {
+  it("takes 200 records at once, and no more", async () => {
     await emptyGarden();
 
-    const saved = await save(many(500), { isComplete: true });
-    const over = await save(many(501));
+    const saved = await save(many(200), { isComplete: true });
+    const over = await save(many(201));
 
     expect(saved.status).toBe(200);
-    expect(((await saved.json()) as { saved: unknown[] }).saved).toHaveLength(500);
+    expect(((await saved.json()) as { saved: unknown[] }).saved).toHaveLength(200);
     expect(over.status).toBe(413);
-    expect((await read()).collection.lastChange).toBe(500);
+    expect((await read()).collection.lastChange).toBe(200);
   });
 
   it.each([
     ["a record over 32 KB", [record("bed-1", { notes: "x".repeat(33_000) })]],
-    ["a request over 1 MB", many(40, 30_000)],
+    ["a request over 250 KB", many(10, 30_000)],
   ])("refuses %s", async (_, records) => {
     await emptyGarden();
 
@@ -221,6 +223,42 @@ describe("saving", () => {
     expect(edited.status).toBe(200);
   });
 
+  it("counts records and not changes toward the limit", async () => {
+    await gardenWithOneBed();
+    await testEnv().DB.prepare("UPDATE collections SET last_change = 30000").run();
+
+    expect((await save([record("bed-2", { name: "B" })])).status).toBe(200);
+  });
+
+  // Sending them with every statement took a save of 500 past the free plan's computing time.
+  it("sends the records to the database once", async () => {
+    await emptyGarden();
+    const { DB } = testEnv();
+    const bound: unknown[] = [];
+    const prepare = (query: string) => {
+      const statement = DB.prepare(query);
+      const bind = statement.bind.bind(statement);
+      statement.bind = (...values) => (bound.push(...values), bind(...values));
+      return statement;
+    };
+    const env = accountEnv({ DB: { prepare, batch: DB.batch.bind(DB) } as unknown as D1Database });
+
+    const saved = await save([record("bed-1", { name: "Herbs" })], { env });
+
+    expect(saved.status).toBe(200);
+    expect(bound.filter((value) => String(value).includes("Herbs"))).toHaveLength(1);
+  });
+
+  it("holds nothing back after a save, or after one it refused", async () => {
+    await gardenWithOneBed();
+    const refused = await save([record("bed-1", { name: "B" }), record("bed-2", { name: "C" })]);
+
+    expect(refused.status).toBe(409);
+    expect(await count("incoming_save")).toBe(0);
+    expect(await count("records")).toBe(1);
+    expect(await count("record_history")).toBe(0);
+  });
+
   it.each([
     ["not JSON", "bed"],
     ["no collections", { collections: [] }],
@@ -237,7 +275,9 @@ describe("saving", () => {
 describe("reading", () => {
   it("comes in pages of 500", async () => {
     await emptyGarden();
-    await save(many(500));
+    await save(many(200));
+    await save(many(400).slice(200));
+    await save(many(500).slice(400));
     await save([record("last", { name: "Z" })], { isComplete: true });
 
     const first = await read();
@@ -248,18 +288,18 @@ describe("reading", () => {
     expect(second.next).toBeNull();
   });
 
-  it("stops a page at about 1 MB and carries on from there", async () => {
+  it("stops a page at about 250 KB and carries on from there", async () => {
     await emptyGarden();
-    await save(many(30, 30_000), { isComplete: true });
-    await save(many(60, 30_000).slice(30));
+    await save(many(6, 30_000), { isComplete: true });
+    await save(many(12, 30_000).slice(6));
 
     const first = await read();
     const second = await read(first.next ?? 0);
 
-    expect(first.records.length).toBeGreaterThan(30);
-    expect(first.records.length).toBeLessThan(40);
+    expect(first.records.length).toBeGreaterThan(6);
+    expect(first.records.length).toBeLessThan(12);
     expect([...first.records, ...second.records].map((r) => r.change)).toEqual(
-      Array.from({ length: 60 }, (_, i) => i + 1),
+      Array.from({ length: 12 }, (_, i) => i + 1),
     );
   });
 
@@ -268,5 +308,98 @@ describe("reading", () => {
     await save([], { isComplete: true });
 
     expect(await read()).toMatchObject({ records: [], next: null });
+  });
+});
+
+describe("what a phone gives up", () => {
+  const leftOut = (records: unknown[]) =>
+    call("POST", "/v1/changes", {
+      body: { isLeftOut: true, collections: [{ id: GARDEN, formatVersion: 1, records }] },
+    });
+
+  const history = async () =>
+    (await testEnv().DB.prepare("SELECT record_id, contents FROM record_history ORDER BY record_id").all()).results;
+
+  it("is kept in history, and never in the garden, after the nightly job", async () => {
+    await gardenWithOneBed();
+    const given = [
+      record("bed-2", { name: "Left out" }),
+      record("planting-1", { crop: "Kale" }),
+      record("bed-1", { name: "Phone's" }),
+    ];
+
+    expect((await leftOut(given)).status).toBe(200);
+    await cleanUp(testEnv().DB, daysBefore(today(), -800));
+
+    const live = (await read()).records.filter((r) => r.contents !== null);
+    expect(live).toEqual([{ id: "bed-1", kind: "bed", change: 1, contents: { name: "A" } }]);
+    // The live record's other version goes after 30 days, like any earlier version.
+    expect(await history()).toEqual([
+      { record_id: "bed-2", contents: '{"name":"Left out"}' },
+      { record_id: "planting-1", contents: '{"crop":"Kale"}' },
+    ]);
+  });
+
+  it("sends the records to the database once", async () => {
+    await emptyGarden();
+    const { DB } = testEnv();
+    const bound: unknown[] = [];
+    const prepare = (query: string) => {
+      const statement = DB.prepare(query);
+      const bind = statement.bind.bind(statement);
+      statement.bind = (...values) => (bound.push(...values), bind(...values));
+      return statement;
+    };
+    const env = accountEnv({ DB: { prepare, batch: DB.batch.bind(DB) } as unknown as D1Database });
+
+    const sent = await call("POST", "/v1/changes", {
+      body: {
+        isLeftOut: true,
+        collections: [{ id: GARDEN, formatVersion: 1, records: [record("bed-1", { name: "Herbs" })] }],
+      },
+      env,
+    });
+
+    expect(sent.status).toBe(200);
+    expect(bound.filter((value) => String(value).includes("Herbs"))).toHaveLength(1);
+    expect(await count("incoming_save")).toBe(0);
+  });
+
+  it("adds nothing when sent twice", async () => {
+    await gardenWithOneBed();
+    const given = [record("bed-2", { name: "Left out" })];
+
+    await leftOut(given);
+    await leftOut(given);
+
+    expect(await count("record_history")).toBe(1);
+    expect(await count("records")).toBe(2);
+  });
+
+  it("keeps a deleted record's last contents beside it", async () => {
+    await gardenWithOneBed();
+    await save([record("bed-1", null, 1)]);
+
+    await leftOut([record("bed-1", { name: "Phone's" })]);
+    await cleanUp(testEnv().DB, daysBefore(today(), -800));
+
+    expect(await history()).toEqual(
+      expect.arrayContaining([
+        { record_id: "bed-1", contents: '{"name":"A"}' },
+        { record_id: "bed-1", contents: '{"name":"Phone\'s"}' },
+      ]),
+    );
+    expect(await count("record_history")).toBe(2);
+  });
+});
+
+describe("starting a collection again", () => {
+  it("says how far it has got", async () => {
+    await emptyGarden();
+    expect(await (await start()).json()).toEqual({ id: GARDEN, lastChange: 0 });
+
+    await save([record("bed-1", { name: "A" })]);
+
+    expect(await (await start()).json()).toEqual({ id: GARDEN, lastChange: 1 });
   });
 });

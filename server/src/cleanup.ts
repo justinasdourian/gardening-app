@@ -44,9 +44,10 @@ export async function cleanUp(db: D1Database, day: string): Promise<void> {
         `DELETE FROM record_history AS old WHERE replaced_day < ? AND NOT (
            EXISTS (SELECT 1 FROM records AS r
                    WHERE r.collection_id = old.collection_id AND r.record_id = old.record_id AND r.contents IS NULL)
-           AND change_number = (SELECT MAX(h.change_number) FROM record_history AS h
-                                WHERE h.collection_id = old.collection_id AND h.record_id = old.record_id
-                                  AND h.contents IS NOT NULL))`,
+           AND (is_left_out = 1 OR change_number =
+             (SELECT MAX(h.change_number) FROM record_history AS h
+              WHERE h.collection_id = old.collection_id AND h.record_id = old.record_id
+                AND h.contents IS NOT NULL AND h.is_left_out = 0)))`,
       )
       .bind(daysBefore(day, HISTORY_DAYS)),
     db.prepare(`DELETE FROM records WHERE collection_id IN ${unfinished}`).bind(abandoned),

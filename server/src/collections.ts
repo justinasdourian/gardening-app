@@ -7,7 +7,7 @@ import { badRequest, failure, notFound, parseObject, UUID } from "./http.ts";
 const KINDS = new Set(["garden", "seeds", "settings"]);
 const MAX_BODY_CHARS = 1_000;
 const PAGE_RECORDS = 500;
-const PAGE_BYTES = 1_000_000;
+const PAGE_BYTES = 250_000;
 
 /** POST /v1/collections. The phone picks the ID, so repeating the request is harmless. */
 export async function createCollection(request: Request, env: Env): Promise<Response> {
@@ -22,15 +22,16 @@ export async function createCollection(request: Request, env: Env): Promise<Resp
   const { DB } = env;
 
   const existing = await DB.prepare(
-    `SELECT c.kind, m.account_id FROM collections AS c LEFT JOIN memberships AS m
+    `SELECT c.kind, c.last_change AS lastChange, m.account_id FROM collections AS c LEFT JOIN memberships AS m
        ON m.collection_id = c.id AND m.account_id = ?
      WHERE c.id = ?`,
   )
     .bind(writer.accountId, collectionId)
-    .first<{ kind: string; account_id: string | null }>();
+    .first<{ kind: string; lastChange: number; account_id: string | null }>();
   if (existing) {
     if (!existing.account_id) return notFound();
-    return existing.kind === kind ? Response.json({ id: collectionId }) : badRequest();
+    if (existing.kind !== kind) return badRequest();
+    return Response.json({ id: collectionId, lastChange: existing.lastChange });
   }
   // She has one seed list and one set of settings. Gardens can be many.
   if (kind !== "garden") {
@@ -52,12 +53,12 @@ export async function createCollection(request: Request, env: Env): Promise<Resp
        SELECT ?1, ?2, 'owner' WHERE NOT EXISTS (SELECT 1 FROM memberships WHERE collection_id = ?2)`,
     ).bind(writer.accountId, collectionId),
   ]);
-  return Response.json({ id: collectionId });
+  return Response.json({ id: collectionId, lastChange: 0 });
 }
 
 /**
  * GET /v1/collections/{id}/records?after=N. Deleted records are included, with null contents. The database writes
- * the JSON, so a large page costs the Worker no computing time.
+ * the JSON, so the Worker only passes the text along.
  */
 export async function getRecords(request: Request, env: Env, id: string): Promise<Response> {
   const who = await signInWithinLimit(request, env);
@@ -76,7 +77,7 @@ export async function getRecords(request: Request, env: Env, id: string): Promis
     .first<{ id: string; lastChange: number }>();
   if (!collection) return notFound();
 
-  // A page stops at 500 records or about 1 MB, and always holds at least one.
+  // A page stops at 500 records or about 250 KB, and always holds at least one.
   const page = await env.DB.prepare(
     `SELECT json_group_array(json_object(
               'id', record_id, 'kind', kind, 'change', change_number, 'contents', json(contents))

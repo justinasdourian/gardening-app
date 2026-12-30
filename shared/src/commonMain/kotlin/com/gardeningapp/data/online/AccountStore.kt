@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.datetime.LocalDate
+import kotlinx.serialization.json.Json
 
 /**
  * What this phone knows about her account. [accountId] stays after signing out, so signing in again knows where
@@ -29,6 +30,12 @@ data class AccountState(
     val firstOfferDate: LocalDate? = null,
     val isFirstOfferClosed: Boolean = false,
     val isSecondOfferClosed: Boolean = false,
+    /** Not yet told to her. */
+    val signedOutNotice: SignedOut? = null,
+    /** Plantings that didn't fit when catching up, kept until she closes the list. */
+    val leftOut: List<LeftOutPlanting> = emptyList(),
+    /** Google still holds the sign-in record of an account she deleted. */
+    val isUserDeletionPending: Boolean = false,
 )
 
 /** [AccountState] in [device], which stays out of the phone's backup so a new phone offers an account again. */
@@ -43,11 +50,50 @@ class AccountStore(private val device: DataStore<Preferences>) {
             it[ACCOUNT_ID] = accountId
             it[EMAIL] = email
             it[IS_SIGNED_IN] = true
+            // Someone with an account is never offered one, even after deleting it.
+            it[FIRST_CLOSED] = true
+            it[SECOND_CLOSED] = true
+            it.remove(SIGNED_OUT)
+            it.remove(SIGNED_OUT_MODEL)
         }
     }
 
-    suspend fun signedOut() {
-        device.edit { it[IS_SIGNED_IN] = false }
+    suspend fun signedOut(notice: SignedOut? = null) {
+        device.edit {
+            it[IS_SIGNED_IN] = false
+            when (notice) {
+                null -> Unit
+
+                is SignedOut.OtherPhone -> {
+                    it[SIGNED_OUT] = OTHER_PHONE
+                    it[SIGNED_OUT_MODEL] = notice.model.orEmpty()
+                }
+
+                SignedOut.Expired -> it[SIGNED_OUT] = EXPIRED
+
+                SignedOut.AccountDeleted -> it[SIGNED_OUT] = DELETED
+            }
+        }
+    }
+
+    suspend fun dismissSignedOut() {
+        device.edit {
+            it.remove(SIGNED_OUT)
+            it.remove(SIGNED_OUT_MODEL)
+        }
+    }
+
+    suspend fun addLeftOut(plantings: List<LeftOutPlanting>) {
+        if (plantings.isEmpty()) return
+        device.edit { it[LEFT_OUT] = Json.encodeToString((leftOut(it) + plantings).distinct()) }
+    }
+
+    suspend fun closeLeftOut() {
+        device.edit { it.remove(LEFT_OUT) }
+    }
+
+    suspend fun setUserDeletionPending(isPending: Boolean) {
+        device.edit { it[PENDING_DELETION] = isPending }
     }
 
     /** The account no longer exists. */
@@ -104,7 +150,18 @@ class AccountStore(private val device: DataStore<Preferences>) {
         firstOfferDate = saved[FIRST_OFFER]?.let(LocalDate::parse),
         isFirstOfferClosed = saved[FIRST_CLOSED] ?: false,
         isSecondOfferClosed = saved[SECOND_CLOSED] ?: false,
+        signedOutNotice = when (saved[SIGNED_OUT]) {
+            OTHER_PHONE -> SignedOut.OtherPhone(saved[SIGNED_OUT_MODEL]?.takeUnless { it.isBlank() })
+            EXPIRED -> SignedOut.Expired
+            DELETED -> SignedOut.AccountDeleted
+            else -> null
+        },
+        leftOut = leftOut(saved),
+        isUserDeletionPending = saved[PENDING_DELETION] ?: false,
     )
+
+    private fun leftOut(saved: Preferences): List<LeftOutPlanting> =
+        saved[LEFT_OUT]?.let { Json.decodeFromString<List<LeftOutPlanting>>(it) }.orEmpty()
 
     private companion object {
         val ACCOUNT_ID = stringPreferencesKey("account_id")
@@ -116,5 +173,12 @@ class AccountStore(private val device: DataStore<Preferences>) {
         val FIRST_OFFER = stringPreferencesKey("account_first_offer")
         val FIRST_CLOSED = booleanPreferencesKey("account_first_offer_closed")
         val SECOND_CLOSED = booleanPreferencesKey("account_second_offer_closed")
+        val SIGNED_OUT = stringPreferencesKey("account_signed_out")
+        val SIGNED_OUT_MODEL = stringPreferencesKey("account_signed_out_model")
+        val LEFT_OUT = stringPreferencesKey("account_left_out")
+        val PENDING_DELETION = booleanPreferencesKey("account_pending_user_deletion")
+        const val OTHER_PHONE = "other_phone"
+        const val EXPIRED = "expired"
+        const val DELETED = "deleted"
     }
 }

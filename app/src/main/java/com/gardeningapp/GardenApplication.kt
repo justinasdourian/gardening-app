@@ -7,6 +7,7 @@ import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.preferencesDataStore
 import com.gardeningapp.data.GardenDatabase
 import com.gardeningapp.data.build
+import com.gardeningapp.data.online.SignIn
 import com.gardeningapp.data.scan.MlKitPacketReader
 import com.gardeningapp.data.timing.HttpTimingClient
 import com.gardeningapp.notifications.AndroidNotificationPermissions
@@ -22,6 +23,7 @@ import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 
 private val Context.appPreferences by preferencesDataStore(name = GardenApplication.PREFERENCES_NAME)
 
@@ -39,21 +41,25 @@ class GardenApplication : Application() {
         // Debug builds use the service's test copy.
         val isDebug = applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
         val service = if (isDebug) "https://api-dev.heirloomgarden.app" else "https://api.heirloomgarden.app"
+        val accounts = androidAccounts(this, service, scope)
+        val timing = HttpTimingClient(Android.create(), service) {
+            (accounts?.auth?.token() as? SignIn.Token.Current)?.value
+        }
         AppContainer(
             database,
             appPreferences,
             device,
             AndroidNotificationPermissions(this),
-            HttpTimingClient(Android.create(), service),
+            timing,
             scanning,
-            androidAccounts(this, service, scope),
+            accounts,
         )
     }
 
     override fun onCreate() {
         super.onCreate()
         // Nothing is opened for someone who never signed in.
-        if (isSignedIn()) container.accounts?.saver?.start()
+        if (isSignedIn()) scope.launch { container.accounts?.opened() }
     }
 
     /** For a change made with no screen up, such as from a notification. */

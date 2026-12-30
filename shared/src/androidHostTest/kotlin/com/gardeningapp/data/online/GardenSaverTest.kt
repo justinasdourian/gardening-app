@@ -171,6 +171,57 @@ class GardenSaverTest : DatabaseTestBase() {
     }
 
     @Test
+    fun `an Undo after a save that was never answered brings the record back`() = runTest {
+        signedIn()
+        addKale()
+        SeedRepository(db, garden.crops).addPacket(testPacket("Kale"))
+        val saver = saver(this)
+        saver.save()
+        val row = db.recordDao().packets().single()
+        db.recordDao().delete(row)
+        server.isNextReplyLost = true
+        saver.save()
+
+        db.recordDao().insert(row)
+        assertTrue(saver.save())
+
+        assertEquals(1, server.live().values.count { "cropId" in it })
+    }
+
+    @Test
+    fun `an Undo of an addition that was never answered deletes it`() = runTest {
+        signedIn()
+        addKale()
+        val saver = saver(this)
+        saver.save()
+        SeedRepository(db, garden.crops).addPacket(testPacket("Kale"))
+        server.isNextReplyLost = true
+        saver.save()
+
+        db.recordDao().delete(db.recordDao().packets().single())
+        assertTrue(saver.save())
+
+        assertEquals(0, server.live().values.count { "cropId" in it })
+    }
+
+    @Test
+    fun `an upload the server threw away a week later is all sent again`() = runTest {
+        signedIn()
+        addKale()
+        val packets = SeedRepository(db, garden.crops)
+        repeat(MANY) { packets.addPacket(testPacket("Kale")) }
+        val saver = saver(this)
+        server.savesAllowed = 1
+        saver.save()
+        server.collections.clear()
+
+        server.savesAllowed = Int.MAX_VALUE
+        assertTrue(saver.save())
+
+        assertEquals(MANY, server.live().values.count { "cropId" in it })
+    }
+
+    @Test
     fun `a first save cut off partway stays hidden until it is finished`() = runTest {
         signedIn()
         addKale()

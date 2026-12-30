@@ -945,4 +945,64 @@
         <item quantity="one">Keep your garden if you lose your phone.</item>
         <item quantity="other">Keep your gardens if you lose your phone.</item>
     </plurals>
+    <string name="account_loading_title">Loading your account</string>
+    <string name="account_loading_failed">Couldn’t load your account</string>
+    <string name="account_check_connection">Check your connection and try again.</string>
+    <string name="account_update_to_load">Your account needs a newer version of Heirloom than the one on this phone.</string>
+    <string name="account_update">Update</string>
+    <string name="account_signed_out_title">You’re signed out</string>
+    <string name="account_signed_out_other_phone">You signed in on your %1$s. To use this phone instead, sign in here.</string>
+    <string name="account_phone_other">other phone</string>
+    <string name="account_sign_in_google">Sign in with Google</string>
+    <string name="account_sign_out">Sign out</string>
+    <string name="account_sign_out_title">Sign out?</string>
+    <string name="account_sign_out_unsaved">Your changes since %1$s haven’t been saved online.</string>
+    <string name="account_sign_out_never_saved">Nothing has been saved online.</string>
+    <string name="account_sign_out_keep">Stay signed in</string>
+    <string name="account_signed_out">You’re signed out.</string>
+    <string name="account_delete">Delete account</string>
+    <string name="account_delete_title">Delete your online account?</string>
+    <string name="account_delete_keep">Keep account</string>
+    <string name="account_deleting">Deleting your online account…</string>
+    <string name="account_deleted">Online account deleted.</string>
+    <string name="account_delete_failed">Couldn’t delete your online account</string>
+    <string name="account_delete_wrong_title">That’s a different account</string>
+    <string name="account_delete_wrong_body">Sign in with %1$s to delete your online account.</string>
+    <string name="account_deleted_elsewhere">Your online account was deleted</string>
+    <string name="signed_in_gardens_title">You have %1$d gardens now</string>
+    <string name="signed_in_gardens_body">Everything from this phone was added to your account.</string>
+    <string name="signed_in_from_account">From your account</string>
+    <string name="signed_in_from_phone">From this phone</string>
+    <string name="other_account_title">Add copies to this account?</string>
+    <string name="other_account_body">The gardens on this phone are saved in another account. This account will get its own copies, and the other account won’t change.</string>
+    <string name="other_account_confirm">Add copies</string>
+    <string name="other_account_cancel">Cancel sign-in</string>
+    <plurals name="account_gardens_back">
+        <item quantity="one">Your garden is back.</item>
+        <item quantity="other">Your %1$d gardens are back.</item>
+    </plurals>
+    <plurals name="account_signed_out_line">
+        <item quantity="one">Sign in to keep saving your garden online.</item>
+        <item quantity="other">Sign in to keep saving your gardens online.</item>
+    </plurals>
+    <plurals name="account_sign_out_body">
+        <item quantity="one">Your garden will stay on this phone. New changes won’t be saved online.</item>
+        <item quantity="other">Your gardens will stay on this phone. New changes won’t be saved online.</item>
+    </plurals>
+    <plurals name="account_delete_body">
+        <item quantity="one">Everything saved online will be deleted. Your garden will stay on this phone.</item>
+        <item quantity="other">Everything saved online will be deleted. Your gardens will stay on this phone.</item>
+    </plurals>
+    <plurals name="account_deleted_elsewhere_body">
+        <item quantity="one">Your garden is still on this phone.</item>
+        <item quantity="other">Your gardens are still on this phone.</item>
+    </plurals>
+    <plurals name="plantings_not_added_title">
+        <item quantity="one">%1$d planting couldn’t be added</item>
+        <item quantity="other">%1$d plantings couldn’t be added</item>
+    </plurals>
+    <plurals name="plantings_not_added_body">
+        <item quantity="one">Something else is planted there now, or the bed was removed on another phone. You can add the planting again on open ground.</item>
+        <item quantity="other">Something else is planted there now, or the bed was removed on another phone. You can add these again on open ground.</item>
+    </plurals>
 </resources>

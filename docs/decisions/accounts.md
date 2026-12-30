@@ -2,6 +2,20 @@
 
 Accounts, online saving and several gardens. Newest first. The server's own decisions are in [server.md](server.md). Other areas: [decisions index](README.md).
 
+## 2026-12-30: A second phone, signing out and deleting
+
+Implements PR 6 of the accounts plan.
+
+**A phone that is behind downloads, merges and then saves.** It does so when the app is opened, at sign-in, when a save is refused as old, and after a save that was never answered. Rejected: saving the phone's copy on top of what moved online.
+
+**What a phone gives up is sent to the server before it is taken off the phone,** so a failed send changes nothing and the merge can run again.
+
+**What was sent and never answered is noted beside each record,** and settled against the account before anything is sent again.
+
+**Delete account asks Google to confirm first.** If the sign-in record can't be removed afterwards, it is removed before anyone signs in again.
+
+**Copies made for another account get new garden IDs,** so the first account's gardens are left as they are.
+
 ## 2026-12-30: Signing in and saving on Android
 
 Implements PR 5 of the accounts plan.
@@ -13,8 +27,6 @@ Implements PR 5 of the accounts plan.
 **`ACCESS_NETWORK_STATE` is declared again,** so the app can tell offline from a failed save. The ML Kit reporting service stays removed.
 
 **The Firebase config files are not in git** while their API keys aren't restricted to our apps. A build without them has no account screens. Release builds need them supplied before accounts ship.
-
-**Signing in is refused when it would need a restore or merge:** the account holds a collection this phone isn't level with, or the phone was saved to another account. PR 6 replaces this.
 
 **Android backups leave out shared preferences,** which only Firebase uses, so a restored phone doesn't think it is signed in.
 

@@ -31,6 +31,8 @@ data class SettingsCallbacks(
     val onCreateAccount: () -> Unit = {},
     val onSignIn: () -> Unit = {},
     val onTryAgain: () -> Unit = {},
+    val onSignOut: () -> Unit = {},
+    val onDeleteAccount: () -> Unit = {},
     val onEditZone: () -> Unit,
     val zone: ZoneCallbacks,
 ) {

@@ -1,8 +1,9 @@
 import { isFormatVersion } from "./collections.ts";
 import { isObject, parseObject, UUID } from "./http.ts";
 
-export const MAX_RECORDS = 500;
-export const MAX_BODY_BYTES = 1_000_000;
+// These keep a save inside the free plan's 10 ms of computing time (docs/decisions/server.md).
+export const MAX_RECORDS = 200;
+export const MAX_BODY_BYTES = 250_000;
 const MAX_COLLECTIONS = 50;
 const MAX_RECORD_ID_CHARS = 100;
 const RECORD_KIND = /^[a-z][a-z_]{0,39}$/;
@@ -25,11 +26,16 @@ export interface SavedRecord {
 export interface Changes {
   collections: SavedCollection[];
   records: SavedRecord[];
+  /** The records are what a phone is giving up: kept in history, and left out of the garden. */
+  isLeftOut: boolean;
 }
 
-/** The body of POST /v1/changes, "too_large" past 500 records, or null when it isn't shaped like one. */
+/** The body of POST /v1/changes, "too_large" past 200 records, or null when it isn't shaped like one. */
 export function parseChanges(body: string): Changes | "too_large" | null {
-  const list = parseObject(body)?.collections;
+  const parsed = parseObject(body);
+  const list = parsed?.collections;
+  const isLeftOut = parsed?.isLeftOut ?? false;
+  if (typeof isLeftOut !== "boolean") return null;
   if (!Array.isArray(list) || list.length === 0 || list.length > MAX_COLLECTIONS) return null;
   const collections: SavedCollection[] = [];
   const records: SavedRecord[] = [];
@@ -56,7 +62,7 @@ export function parseChanges(body: string): Changes | "too_large" | null {
       records.push(record);
     }
   }
-  return { collections, records };
+  return { collections, records, isLeftOut };
 }
 
 function parseRecord(collection: string, value: unknown): SavedRecord | null {
