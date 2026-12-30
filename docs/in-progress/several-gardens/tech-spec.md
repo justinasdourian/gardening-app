@@ -24,7 +24,7 @@ A garden is a map. Switching gardens changes the Garden tab, and everything else
 - **Switching.** Each garden’s map keeps its own zoom and position, and a selection or an open tray never carries over. The phone remembers which garden was open. Tapping a notification for another garden switches first.
 - **The first garden.** The update puts every existing bed in one garden called “My garden”, today’s title.
 - **Moving a bed.** It takes its plantings, reminders, harvests and history along and lands on open ground. It gets a number if the name is taken, and she can undo the move. Moving a single planting between gardens is left out.
-- **Removing a garden.** Growing crops are cleared as of today, planned ones are canceled and its history stays. This can’t be undone. A garden where nothing was ever planted or planned is deleted. She can’t remove her only one.
+- **Removing a garden.** Growing crops are cleared as of today, planned ones are canceled and its history stays, unless she checks “Delete its history too” (Justin, from the shared gardens design). This can’t be undone. A garden where nothing was ever planted or planned is deleted. She can’t remove her only one.
 
 ## “You can’t undo this.”
 

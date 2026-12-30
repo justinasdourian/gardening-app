@@ -1,6 +1,6 @@
 {
   "garden": [
-    { "id": "garden", "kind": "garden", "contents": { "name": "Backyard", "zipCode": "20001", "zone": 7 } },
+    { "id": "garden", "kind": "garden", "contents": { "name": "Backyard", "zipCode": "20001", "zone": "7b" } },
     {
       "id": "bed-a",
       "kind": "bed",

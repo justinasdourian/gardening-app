@@ -299,10 +299,12 @@ class YardViewModel(
 
     /**
      * Opens what a notification asked for: the planting, and for "Remind me later" that reminder's calendar. A
-     * planting cleared since just leaves her on the map, and an open form stays as it is.
+     * planting cleared since just leaves her on the map, and an open form stays as it is, in the garden she is in.
      */
     fun open(link: PlantingLink): Job = viewModelScope.launch {
         val planting = repository.getPlanting(link.plantingId)?.takeIf { it.isActive } ?: return@launch
+        // Switching gardens closes its forms, so it waits for this.
+        if (uiState.value.hasOpenForm) return@launch
         repository.gardens.gardenOfBed(planting.bedId)?.let { showGarden(it) }
         val later = link.laterReminderId?.takeIf { id ->
             reminderRepository.observeReminders().first().any { it.id == id }

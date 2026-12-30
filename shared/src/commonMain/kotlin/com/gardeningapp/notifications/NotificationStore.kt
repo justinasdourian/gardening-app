@@ -44,10 +44,11 @@ class NotificationStore(private val preferences: DataStore<Preferences>, private
         device.edit { if (time == null) it.remove(ARMED_AT) else it[ARMED_AT] = time.toString() }
     }
 
-    private companion object {
-        val IS_ON = booleanPreferencesKey("notifications_on")
-        val HAS_ASKED = booleanPreferencesKey("has_asked_to_notify")
-        val LAST_RUN = stringPreferencesKey("last_notified_day")
-        val ARMED_AT = stringPreferencesKey("alarm_time")
+    companion object {
+        /** Her switch's key, which saving online also reads. */
+        internal val IS_ON = booleanPreferencesKey("notifications_on")
+        private val HAS_ASKED = booleanPreferencesKey("has_asked_to_notify")
+        private val LAST_RUN = stringPreferencesKey("last_notified_day")
+        private val ARMED_AT = stringPreferencesKey("alarm_time")
     }
 }

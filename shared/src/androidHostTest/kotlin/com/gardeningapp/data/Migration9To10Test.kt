@@ -5,11 +5,13 @@ import android.database.sqlite.SQLiteDatabase
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.gardeningapp.data.entity.BedEntity
+import com.gardeningapp.data.entity.HarvestEntity
 import java.io.File
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.LocalDate
 import org.json.JSONObject
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -102,7 +104,23 @@ class Migration9To10Test {
 
         val ids = UidTables.flatMap { table -> rows("SELECT uid FROM $table").map { assertNotNull(it.single()) } }
         assertEquals(ids.size, ids.toSet().size)
-        for (id in ids) assertTrue(VERSION_4_UUID.matches(id), id)
+        for (id in ids) assertTrue(RANDOM_UUID.matches(id), id)
+    }
+
+    @Test
+    fun `old harvests keep their logged order by permanent ID`() = runTest {
+        createV9Database { v9 ->
+            FullV9Garden.forEach(v9::execSQL)
+            v9.execSQL("INSERT INTO harvests VALUES (70000, 1, '2026-07-01', NULL)")
+        }
+        val db = upgrade()
+        val planting = db.harvestDao().getById(1)!!.plantingId
+        db.harvestDao().insert(HarvestEntity(plantingId = planting, date = LocalDate(2026, 7, 2)))
+        db.close()
+
+        val inOrder = rows("SELECT id FROM harvests ORDER BY uid").map { it.single()!!.toInt() }
+
+        assertEquals(inOrder.sorted(), inOrder)
     }
 
     @Test
@@ -152,6 +170,8 @@ class Migration9To10Test {
             "saved_reminders",
             "harvests",
         )
-        val VERSION_4_UUID = Regex("[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}")
+
+        // Harvests' are version 7, which sort by age, and the rest are version 4.
+        val RANDOM_UUID = Regex("[0-9a-f]{8}-[0-9a-f]{4}-[47][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}")
     }
 }

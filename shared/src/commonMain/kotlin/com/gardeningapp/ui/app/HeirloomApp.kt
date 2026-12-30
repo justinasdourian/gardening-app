@@ -44,8 +44,8 @@ fun HeirloomApp(
             val gardenState by gardens.uiState.collectAsStateWithLifecycle()
             var barTaps by rememberSaveable { mutableIntStateOf(0) }
             var isInSettings by remember { mutableStateOf(false) }
-            // A notification's planting opens with nothing over the map.
-            LaunchedEffect(link) { if (link != null) gardens.close() }
+            // A notification's planting opens with nothing over the map but what she is typing.
+            LaunchedEffect(link) { if (link != null) gardens.closeUnlessTyping() }
             LaunchedEffect(gardenState.isShowingMap) { if (gardenState.isShowingMap) gardens.mapShown() }
             GardenApp(
                 seeds = { onTabBarHiddenProvide, requestedEditId, onRequestClear ->

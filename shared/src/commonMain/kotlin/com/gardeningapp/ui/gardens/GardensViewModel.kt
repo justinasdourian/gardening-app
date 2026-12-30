@@ -51,6 +51,12 @@ class GardensViewModel(
 
     fun openList() = local.update { it.copy(sheet = GardenSheet.List) }
 
+    /** Closes its sheets for a notification's planting, keeping a garden she is still typing. */
+    fun closeUnlessTyping() {
+        val sheet = local.value.sheet
+        if (sheet !is GardenSheet.Add && sheet !is GardenSheet.Edit) close()
+    }
+
     fun close() {
         zoneEditor.close()
         local.update { it.copy(sheet = GardenSheet.None, dialog = GardenDialog.None) }
