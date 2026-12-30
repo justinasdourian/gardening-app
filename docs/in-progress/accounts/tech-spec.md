@@ -100,6 +100,7 @@ The web page at `heirloomgarden.app/delete-account` does the same thing after sh
 
 - **Merging:** a record changed or deleted on one side and on both, taken ground, a taken spot, and a bed that’s gone.
 - **Beds:** every size and quarter turn, on both sides of zero, converts to a saved bed and back unchanged.
+- **Newer format:** a planting whose bed is an unknown kind asks for an update and changes nothing.
 - **Round trip:** save a garden that uses every field, restore it to an empty phone, and compare them with `scripts/compare-gardens.py`. A second test fails if a new database column isn’t saved online.
 - **Saving:** add, edit, delete and Undo each send exactly the right records. Killing the app mid-save loses nothing.
 - **Empty states:** signing in with nothing on the phone, nothing online, or neither. Restoring a garden with beds and no plantings, and one with packets and no beds.
@@ -128,7 +129,7 @@ PR 1 is the [server](../accounts-server/tech-spec.md) and can start first. PRs 2
 - `AndroidManifest.xml` strips the internet permission on purpose. Read the ML Kit note above before touching it.
 - Release, debug and Play builds are signed with different keys. Google sign-in fails until each key’s fingerprint is in Firebase. Debug builds use their own Firebase project.
 - Record names must match `server/test/sample-garden.json`. PR 4’s tests read that file.
-- In 2.0, any new kind of item or field raises the garden’s format version, because the app drops what it doesn’t know. [Shared gardens](https://claude.ai/artifact/754Mv4NTXHjhdKnWjrWrBL) changes that. A bed 2.0 can’t hold exactly counts as a newer format too.
+- In 2.0, any new kind of item or field raises the garden’s format version, because the app drops what it doesn’t know. [Shared gardens](https://claude.ai/artifact/754Mv4NTXHjhdKnWjrWrBL) changes that. A bed 2.0 can’t hold exactly counts as a newer format too. Check the version before reading any records.
 - Leave default values out of the JSON, except a bed’s. Otherwise adding a field makes every phone save its whole garden again.
 - Restored rows need new number IDs that were never used on that phone. Old notifications may still hold the old ones. Harvests go in by the order they were logged, because the basket animation counts them that way.
 - Android backups leave out Firebase’s sign-in files, the phone’s ID and the offer dates.
