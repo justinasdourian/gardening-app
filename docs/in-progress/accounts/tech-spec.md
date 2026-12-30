@@ -4,7 +4,7 @@ Status: Approved (Justin, 2026-12-28) · Owner: Justin · [Review doc](https://c
 
 Firebase signs her in with Google, and Cloudflare stores her gardens under an account ID, never an email. The online copy decides, and every phone catches up with it. Each phone keeps a full copy, so nothing waits on the network. It costs $0 to start.
 
-This implements the [PRD](prd.md) and the approved [design](design/) ([canvas](https://claude.ai/artifact/V1B2dvrLC1aASKk7kruMwJ)). The app’s words are in [design/strings.md](design/strings.md), and why we chose this shape is in [accounts decisions](../../decisions/accounts.md). Two parts have their own specs: the [server](../accounts-server/tech-spec.md) and [several gardens](../several-gardens/tech-spec.md).
+This implements the [PRD](prd.md) and [design](design/) ([canvas](https://claude.ai/artifact/V1B2dvrLC1aASKk7kruMwJ)). The app’s words are in [design/strings.md](design/strings.md), and why we chose this shape is in [accounts decisions](../../decisions/accounts.md). Two parts have their own specs: the [server](../accounts-server/tech-spec.md) and [several gardens](../several-gardens/tech-spec.md).
 
 ## Saving
 
@@ -12,7 +12,7 @@ This implements the [PRD](prd.md) and the approved [design](design/) ([canvas](h
 2. It sends what is new, changed or deleted. Parents go first, such as a bed before its plantings, so a save that stops partway still leaves a garden we can restore.
 3. When the server confirms, it updates `saved_records` and the saved time.
 
-Comparing everything catches every kind of change, including Undo and migrations, and needs no edits to the repositories. If the app is killed mid-save, the next comparison picks up where it left off. Rejected: database triggers and a queue of changes, because either can miss a change and never notice.
+Comparing everything catches every change, including Undo and migrations, without editing the repositories. If the app is killed mid-save, the next comparison picks up where it left off. Rejected: database triggers and a queue of changes, because either can miss a change and never notice.
 
 The app also saves when she leaves it. With no connection, Android saves later in the background. An iPhone decides for itself when apps may run in the background, so a change made offline may wait until she next opens Heirloom.
 
@@ -49,7 +49,7 @@ Lengths are whole eighths of an inch, like a planting’s area, so 2.0’s beds 
 **Catching up.** The online copy decides (Justin, 2026-12-30). When a phone is behind it, because she used another phone or we fixed something online, the phone catches up:
 
 - Something deleted online is deleted on the phone, with any unsaved changes to it.
-- A bed the phone moved into a garden that was deleted online stays where the account has it.
+- A bed the phone moved into a deleted garden stays where the account has it.
 - A garden or bed removed online stays removed. Anything the phone had added there is treated as if it was there when she removed it: crops are cleared, plans are canceled and the history stays.
 - If both changed the same thing, the online version wins.
 - Anything else the phone hadn’t saved is kept and saved. A bed whose ground is taken moves to open ground.
@@ -57,9 +57,9 @@ Lengths are whole eighths of an inch, like a planting’s area, so 2.0’s beds 
 
 What a phone gives up this way goes to [our server](../accounts-server/tech-spec.md), so we could bring it back by hand. The app checks for changes each time it’s opened, and whenever the server refuses a save as out of date.
 
-**A different account.** Asking first keeps one person’s garden out of another’s account. The first account’s gardens don’t change either way, and every record copied gets a new ID, so going back never mixes the two. If the other account was deleted and she picks the same Google account, there’s nothing to ask: the phone forgets the old one.
+**A different account.** Asking first keeps one person’s garden out of another’s account. The first account’s gardens don’t change either way. Copied records get new IDs. An account since deleted, under the same Google account, is forgotten without asking.
 
-**Order.** The app signs in with Google, looks up the account, asks about a different account if it has to, then loads and checks everything. Only then does it create the account or make this phone the active one. If loading fails or she cancels, she’s signed out, this phone is unchanged and her other phone keeps saving. If she has no Heirloom account at that point, the app also deletes the sign-in record Firebase just made. Once the phone starts taking over there is no Cancel, and signing in runs to the end.
+**Order.** The app signs in with Google, looks up the account, asks about a different account if it has to, then loads and checks everything. Only then does it create the account or make this phone the active one. If loading fails or she cancels, she’s signed out, this phone is unchanged and her other phone keeps saving. If she has no Heirloom account at that point, the app also deletes the sign-in record Firebase just made. Once the phone starts taking over, there’s no Cancel.
 
 **Restoring** downloads and checks everything before it touches the phone. One transaction then updates the phone, so a failure leaves it as it was. Afterward the app opens her account’s most recently changed garden, drops any pending Undo and resets notifications.
 
@@ -67,7 +67,7 @@ What a phone gives up this way goes to [our server](../accounts-server/tech-spec
 
 ## Moving to another phone
 
-Signing in on a new phone makes it the active one. The old phone checks whenever it’s opened or saves. It then signs out, and tells her once that she signed in on the other phone, by name. An expired sign-in does the same, without naming a phone. Its gardens stay, with any changes it hadn’t saved. Signing in there makes it the active phone again and combines both, following the table above. The tradeoff is that someone who switches between two phones signs in each time. The phone’s ID stays out of backups, so a restored phone always counts as new.
+Signing in on a new phone makes it the active one. The old phone checks whenever it’s opened or saves. It then signs out, and tells her once that she signed in on the other phone, by name. An expired sign-in does the same, without naming a phone. Its gardens stay, with any changes it hadn’t saved. Signing in there makes it the active phone again and combines both, following the table above. Switching between two phones means signing in each time. The phone’s ID stays out of backups, so a restored phone always counts as new.
 
 **Phone names.** Many Android phones report a code such as SM-S921U instead of a name. Pixels use their model name, iPhones say “iPhone”, and the rest use the maker, such as “Samsung phone”. If both phones would have the same name, or the maker is unknown, the app says “other phone”. Rejected: the name she gave the phone in its settings, because it often includes a person’s name.
 
@@ -83,13 +83,13 @@ Opening the Account page starts a save, so there’s rarely anything unsaved by 
 
 ## When the offer appears
 
-The app records the date of its first open, or the first open of 2.0 for people who update. It shows the screen then, and once more 7 days later if she has planted something and never signed in on this phone. The second one waits until the app is opened normally, not from a notification. These facts stay out of backups, so a new phone shows the screen, and its sign-in option, again.
+The app records the date of its first open, or the first open of 2.0 for people who update. It shows the screen then, and once more 7 days later if she has planted something and never signed in on this phone. The second one waits until the app is opened normally, not from a notification. These facts stay out of backups, so a new phone offers sign-in again.
 
 ## Deleting an account
 
 1. She confirms with Google. If she picks a different Google account, nothing is deleted.
 2. Our [server erases](../accounts-server/tech-spec.md) everything it holds, including items she deleted earlier.
-3. The app deletes the Firebase user. If that fails, it retries and doesn’t create a new account in the meantime. Firebase only allows it soon after a sign-in, so signing in asks her to confirm with Google first. The phone notes that she asked before it sends step 2, so a lost answer still ends with the user deleted. Google keeps the sign-in record, including her email, in backups for [up to 180 days](https://firebase.google.com/support/privacy.md).
+3. The app deletes the Firebase user. If that fails, it retries and doesn’t create a new account in the meantime. An old sign-in has to be confirmed with Google first. The phone notes her request before step 2, in case the answer is lost. Google keeps the sign-in record, including her email, in backups for [up to 180 days](https://firebase.google.com/support/privacy.md).
 4. The gardens on the phone stay, no longer linked to any account. Her other phones keep theirs too. The next time one is opened, it signs itself out and says the account was deleted.
 
 The web page at `heirloomgarden.app/delete-account` does the same thing after she signs in there, because Google Play [requires](https://support.google.com/googleplay/android-developer/answer/13327111?hl=en) a way to delete without the app. It loads Google’s sign-in code only after she taps the button, so the rest of the website is unaffected. It also gives the support address for anyone who can’t sign in, and says how long Cloudflare’s and Google’s backups last. If she has no Heirloom account, the page says so and deletes the sign-in record Firebase just made.
@@ -118,11 +118,10 @@ The web page at `heirloomgarden.app/delete-account` does the same thing after sh
 
 ## Build PRs
 
-PRs 1 to 5 are merged into the feature branch: the server, phone data, several gardens, records, and sign-in and saving on Android. Line counts are estimates and leave out tests.
+PRs 1 to 6 are merged into the feature branch. The delete-account web page is left.
 
 | PR | What it delivers | Files | Lines |
 | --- | --- | --- | --- |
-| **6. Second phone and leaving** | Restore, what sign-in added, active phone, sign out, delete, the web page | `ui/account/`, `data/online/`, `ui/settings/*`, `site/` | 1,400 |
 | **7. iPhone, and wrap-up** | Google sign-in, background save, tour steps, README, release notes, privacy and Help text | `iosApp/Heirloom/*`, `iosApp/project.yml`, `shared/src/iosMain/`, `site/copy.md`, `README.md`, `docs/` | 1,200 |
 
 ### Traps for the builder
