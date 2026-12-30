@@ -2,6 +2,20 @@
 
 Accounts, online saving and several gardens. Newest first. The server's own decisions are in [server.md](server.md). Other areas: [decisions index](README.md).
 
+## 2026-12-29: Permanent IDs and gardens (schema v10)
+
+Implements PR 2 of the accounts plan, the [several gardens spec](../in-progress/several-gardens/tech-spec.md).
+
+**A row's `uid` has no default in Kotlin mappers.** `Reminder.toEntity` and the packet draft take it as an argument, because they rebuild a row from a model that leaves it out. Rejected: a fresh default there, which would give an edited row a new identity and save it online as a new one.
+
+**The first garden is made only when something needs it,** so a phone with just seeds has none, and signing in adds no empty garden. The upgrade makes one only when there are beds.
+
+**A ZIP code in settings moves to the garden on first read,** not in the migration, which can't read settings. It is removed from settings only after the garden holds it.
+
+**Migration 9 to 10 rebuilds `beds`** while foreign keys are off, and carries `sqlite_sequence` over so a deleted bed's number is never reused. An Undo kept by a notification from before the update has no `uid`, and keeps the row's own.
+
+**A garden name is unique among the gardens she has,** so a removed garden's name is free again, as with bed names.
+
 ## 2026-12-28: Several gardens
 
 Approved by Justin in the [several gardens design](../in-progress/several-gardens/design/) and [tech spec](../in-progress/several-gardens/tech-spec.md). Not built yet.

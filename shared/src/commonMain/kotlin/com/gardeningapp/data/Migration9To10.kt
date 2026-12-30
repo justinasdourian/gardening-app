@@ -14,7 +14,7 @@ private val UidTables = listOf("crops", "plantings", "seed_packets", "reminders"
 
 /**
  * Gives every row a permanent ID, puts every bed in one garden, and adds what saving online will need, for both
- * phones. No existing value changes. See docs/decisions/data.md.
+ * phones. No existing value changes. See docs/decisions/accounts.md.
  */
 internal val MIGRATION_9_10 = object : Migration(9, 10) {
     override fun migrate(connection: SQLiteConnection) {
