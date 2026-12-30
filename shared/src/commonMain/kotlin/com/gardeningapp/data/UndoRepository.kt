@@ -13,10 +13,11 @@ class UndoRepository(private val db: GardenDatabase) {
      * Restores what the action changed: reminders, usual timing, list entries, harvests, and planting dates and flags.
      *
      * @throws AreaOverlapException when it would bring back a cleared planting and something else is on that ground.
-     * @throws IllegalStateException when the planting was cleared since, its bed was removed, or a harvest would no
+     * @throws IllegalStateException when the planting was cleared or deleted since, its bed was removed, or a harvest would no
      * longer fall between planting and clearing. Nothing changes.
      */
     suspend fun undo(undo: GardenUndo) = db.transaction {
+        requirePlantings(undo)
         for (change in undo.plantings) restore(change)
         restoreHarvests(undo)
         for (id in undo.addedReminderIds) reminders.delete(id)
@@ -25,11 +26,19 @@ class UndoRepository(private val db: GardenDatabase) {
         for (reminder in undo.reminders) {
             // Its list entry may have been deleted since.
             val savedId = reminder.savedReminderId?.takeIf { reminders.getSaved(it) != null }
-            reminders.upsert(reminder.copy(savedReminderId = savedId))
+            val uid = reminder.uid.ifEmpty { reminders.getById(reminder.id)?.uid ?: newUid() }
+            reminders.upsert(reminder.copy(savedReminderId = savedId, uid = uid))
         }
         for ((type, usual) in undo.usual) {
             if (usual == null) reminders.deleteUsual(type) else reminders.upsertUsual(usual)
         }
+    }
+
+    /** A planting can be deleted with its garden's history, or by a change from another phone. */
+    private suspend fun requirePlantings(undo: GardenUndo) {
+        val needed = undo.plantings.map { it.plantingId } + undo.reminders.map { it.plantingId } +
+            undo.harvests.map { it.plantingId }
+        for (id in needed.distinct()) checkNotNull(plantings.getById(id)) { "Planting $id was deleted" }
     }
 
     /** Puts back only what the action changed, so later edits and clearing survive an Undo. */

@@ -9,6 +9,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 import kotlinx.cinterop.ExperimentalForeignApi
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonArray
@@ -93,7 +94,7 @@ class Migration8To9Test {
         createV8Database {}
         val db = openGardenDatabase(folder)
 
-        assertEquals(emptyList(), db.bedDao().getActive())
+        assertEquals(emptyList(), db.bedDao().observeActive().first())
         assertEquals(null, db.timingSuggestionDao().find("kale", "", Sowing.Sown, 7))
         db.close()
     }

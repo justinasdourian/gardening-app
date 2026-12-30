@@ -24,11 +24,15 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.gardeningapp.shared.resources.Res
 import com.gardeningapp.shared.resources.history_empty_body
+import com.gardeningapp.shared.resources.history_empty_garden
 import com.gardeningapp.shared.resources.history_empty_title
 import com.gardeningapp.shared.resources.history_no_match_body
+import com.gardeningapp.shared.resources.history_no_match_garden
 import com.gardeningapp.shared.resources.history_no_match_title
 import com.gardeningapp.shared.resources.history_search
 import com.gardeningapp.shared.resources.tab_history
+import com.gardeningapp.ui.components.EmptyGarden
+import com.gardeningapp.ui.components.GardenFilter
 import com.gardeningapp.ui.components.HeirloomMark
 import com.gardeningapp.ui.components.SearchField
 import com.gardeningapp.ui.theme.GardenTheme
@@ -45,6 +49,7 @@ fun HistoryScreen(
     onQueryChange: (String) -> Unit,
     onItemClick: (plantingId: Long) -> Unit,
     modifier: Modifier = Modifier,
+    onFilter: (gardenId: Long?) -> Unit = {},
 ) {
     // The details would otherwise open under the search field's keyboard.
     val focusManager = LocalFocusManager.current
@@ -64,11 +69,14 @@ fun HistoryScreen(
                     modifier = Modifier.padding(horizontal = Spacing.ExtraSmall),
                 )
                 if (state.hasHistory) SearchField(state.query, onQueryChange, stringResource(Res.string.history_search))
+                if (state.hasHistory && state.gardens.size > 1) {
+                    GardenFilter(state.gardens, state.gardenFilter, onFilter)
+                }
             }
             when {
                 !state.isLoaded -> Unit
                 !state.hasHistory -> NothingGrown()
-                state.years.isEmpty() -> NoMatch(state.query)
+                state.years.isEmpty() -> NothingShown(state) { onFilter(null) }
                 else -> HistoryYears(state.years, openItem)
             }
         }
@@ -113,10 +121,22 @@ private fun ColumnScope.NothingGrown() {
     }
 }
 
+/** The search matched nothing, or the garden picked has nothing in History. */
+@Composable
+private fun NothingShown(state: HistoryUiState, onShowAll: () -> Unit) {
+    val garden = state.filteredGarden
+    val query = state.query.trim()
+    when {
+        garden == null -> NoMatch(query)
+        query.isEmpty() -> EmptyGarden(stringResource(Res.string.history_empty_garden, garden.name), onShowAll)
+        else -> EmptyGarden(stringResource(Res.string.history_no_match_garden, garden.name, query), onShowAll)
+    }
+}
+
 @Composable
 private fun NoMatch(query: String) {
     CenteredMessage(
-        title = stringResource(Res.string.history_no_match_title, query.trim()),
+        title = stringResource(Res.string.history_no_match_title, query),
         body = stringResource(Res.string.history_no_match_body),
         modifier = Modifier.padding(top = MessageMargin),
     )

@@ -13,13 +13,14 @@ export function testEnv(changes: Partial<Env> = {}): Env {
     ...(bindings as unknown as Env),
     ANTHROPIC_API_KEY: "test-key",
     CONNECTION_LIMIT: { limit: async () => ({ success: true }) },
+    ACCOUNT_LIMIT: { limit: async () => ({ success: true }) },
     ...changes,
   };
 }
 
 export async function resetDatabase(): Promise<void> {
   const { DB } = testEnv();
-  await DB.batch(["answers", "devices", "usage"].map((table) => DB.prepare(`DELETE FROM ${table}`)));
+  await DB.batch(["answers", "devices", "usage", "accounts", "collections", "memberships", "records", "record_history"].map((table) => DB.prepare(`DELETE FROM ${table}`)));
 }
 
 export function ask(body: unknown, env: Env = testEnv()): Promise<Response> {

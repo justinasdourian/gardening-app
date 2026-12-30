@@ -161,9 +161,9 @@ class ReminderEditor(
         }
     }
 
-    /** Empties Earlier in To do. Nothing is marked done. */
-    fun clearEarlier() = attempt {
-        val undo = reminders.clearEarlier(today())
+    /** Empties Earlier in To do, or only [gardenId]'s part of it. Nothing is marked done. */
+    fun clearEarlier(gardenId: Long? = null) = attempt {
+        val undo = reminders.clearEarlier(today(), gardenId)
         message.value = Message(Res.string.reminder_message_cleared, undo = undo)
     }
 

@@ -7,10 +7,13 @@ import com.gardeningapp.data.Reminder
 import com.gardeningapp.data.ReminderRepository
 import com.gardeningapp.data.ReminderSchedule
 import com.gardeningapp.data.ReminderType
+import com.gardeningapp.shared.resources.Res
+import com.gardeningapp.shared.resources.bed_in_garden
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.datetime.LocalDate
+import org.jetbrains.compose.resources.getString
 
 /** What tapping Mark done, Mark planted or Start harvest came to. */
 sealed interface DoneOutcome {
@@ -33,18 +36,28 @@ class ReminderActions(
     fun snapshots(): Flow<NotificationSnapshot> = combine(
         store.isOn,
         reminders.observeReminders(),
-        garden.observeYardPlantings(),
-        garden.observeYard(),
+        garden.observeAllPlantings(),
+        bedNames(),
         reminders.settings.observeUsual(),
-    ) { isOn, reminders, plantings, beds, usual ->
+    ) { isOn, reminders, plantings, bedNames, usual ->
         NotificationSnapshot(
             isOn = isOn,
             reminders = reminders,
             plantings = plantings.associateBy { it.id },
-            bedNames = beds.associate { it.id to it.name },
+            bedNames = bedNames,
             usual = usual,
         )
     }
+
+    /** What to call each bed: with its garden, once she has two. */
+    private fun bedNames(): Flow<Map<Long, String>> =
+        combine(garden.observeAllBeds(), garden.gardens.all) { beds, gardens ->
+            val names = gardens.takeIf { it.size > 1 }.orEmpty().associate { it.id to it.name }
+            beds.associate { bed ->
+                val gardenName = names[bed.gardenId]
+                bed.id to (gardenName?.let { getString(Res.string.bed_in_garden, bed.name, it) } ?: bed.name)
+            }
+        }
 
     /** A button on a notification that spoke of [posted]: records [today]. */
     suspend fun markDone(reminderId: Long, posted: LocalDate, today: LocalDate): DoneOutcome {

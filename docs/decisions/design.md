@@ -18,6 +18,10 @@ Justin: a Done with a fill, and then one with a strong outline, read as already 
 
 From the designer's iPhone review. A short Add a bed card drops its title, then its note, so the sizes show whole. From 1.5x text the planting card keeps Done and Planted under the part that scrolls, and the planting date goes under Plants. A title whose longest word doesn't fit is set smaller rather than broken. Rejected: scrolling to the sizes, and buttons that scroll away with the text.
 
+## 2026-12-28: Several gardens and account screens
+
+Approved by Justin. The calls are in [accounts.md](accounts.md).
+
 ## 2026-12-28: Crop timing suggestions
 
 Approved by Justin. The calls are in [suggestions.md](suggestions.md).

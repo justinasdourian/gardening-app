@@ -21,12 +21,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.gardeningapp.data.Bed
 import com.gardeningapp.shared.resources.Res
+import com.gardeningapp.shared.resources.a11y_tray_move_garden
 import com.gardeningapp.shared.resources.tray_empty
+import com.gardeningapp.shared.resources.tray_move_garden
 import com.gardeningapp.shared.resources.tray_planted
 import com.gardeningapp.shared.resources.tray_remove
 import com.gardeningapp.shared.resources.tray_rename
@@ -55,6 +59,8 @@ fun BedEditTray(
     onRenameClick: () -> Unit,
     onRemoveClick: () -> Unit,
     modifier: Modifier = Modifier,
+    /** Null with only one garden. */
+    onMoveClick: (() -> Unit)? = null,
 ) {
     Surface(
         modifier = modifier,
@@ -89,6 +95,10 @@ fun BedEditTray(
             Row(horizontalArrangement = Arrangement.spacedBy(Spacing.ExtraSmall)) {
                 TrayAction(YardIcons.Rotate, stringResource(Res.string.tray_rotate), onRotateClick)
                 TrayAction(YardIcons.Rename, stringResource(Res.string.tray_rename), onRenameClick)
+                onMoveClick?.let {
+                    val spoken = stringResource(Res.string.a11y_tray_move_garden)
+                    TrayAction(YardIcons.Garden, stringResource(Res.string.tray_move_garden), it, description = spoken)
+                }
                 TrayAction(
                     YardIcons.Delete,
                     stringResource(Res.string.tray_remove),
@@ -106,10 +116,13 @@ private fun TrayAction(
     label: String,
     onClick: () -> Unit,
     color: Color = MaterialTheme.colorScheme.primary,
+    description: String? = null,
 ) {
     TextButton(
         onClick = onClick,
-        modifier = Modifier.widthIn(min = ActionMinWidth),
+        modifier = Modifier
+            .widthIn(min = ActionMinWidth)
+            .semantics { description?.let { contentDescription = it } },
         contentPadding = PaddingValues(horizontal = Spacing.Small, vertical = Spacing.Small),
         colors = ButtonDefaults.textButtonColors(contentColor = color),
     ) {

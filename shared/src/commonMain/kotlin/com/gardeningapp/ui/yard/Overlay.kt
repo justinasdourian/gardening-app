@@ -13,6 +13,9 @@ sealed interface Overlay {
     /** Says [bedId] can't be removed while it still has plantings. */
     data class RemoveBlocked(val bedId: Long) : Overlay
 
+    /** Asks which other garden [bedId] should move to. */
+    data class MoveBed(val bedId: Long) : Overlay
+
     /** Says the yard already holds the most beds it can. */
     data object YardFull : Overlay
 }

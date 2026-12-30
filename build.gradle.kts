@@ -4,8 +4,10 @@ plugins {
     alias(libs.plugins.kotlin.multiplatform) apply false
     alias(libs.plugins.compose.multiplatform) apply false
     alias(libs.plugins.kotlin.compose) apply false
+    alias(libs.plugins.kotlin.serialization) apply false
     alias(libs.plugins.ksp) apply false
     alias(libs.plugins.room) apply false
+    alias(libs.plugins.google.services) apply false
     alias(libs.plugins.spotless)
 }
 
@@ -22,7 +24,9 @@ spotless {
             // add a parameter to each screen for one value. The same goes for the status bar, which only the iPhone
             // needs threaded down to its screens and dialogs. Spotless doesn't pass this on from .editorconfig.
             .editorConfigOverride(
-                mapOf("compose_allowed_composition_locals" to "LocalAppContainer,LocalStatusIconClaims"),
+                mapOf(
+                    "compose_allowed_composition_locals" to "LocalAppContainer,LocalPhoneVersion,LocalStatusIconClaims",
+                ),
             )
     }
     kotlinGradle {

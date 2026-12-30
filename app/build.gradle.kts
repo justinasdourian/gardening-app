@@ -1,6 +1,13 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.google.services)
+}
+
+// The Firebase configs stay out of the public repo. A build without them works, with no accounts.
+googleServices {
+    missingGoogleServicesStrategy =
+        com.google.gms.googleservices.GoogleServicesPlugin.MissingGoogleServicesStrategy.WARN
 }
 
 // The release workflow passes -PappVersion=X.Y.Z. versionCode follows from it, so a later release always
@@ -10,6 +17,11 @@ val (major, minor, patch) = appVersion.split(".").map(String::toInt)
 
 // Only the release workflow has the release key. Without it, release builds come out unsigned.
 val releaseKeystore: String? = System.getenv("RELEASE_KEYSTORE_FILE")
+
+// A release signed without Firebase's config would quietly drop accounts and stop saving for everyone.
+check(releaseKeystore == null || file("src/release/google-services.json").exists()) {
+    "A release needs app/src/release/google-services.json"
+}
 
 android {
     namespace = "com.gardeningapp"
@@ -107,6 +119,11 @@ dependencies {
     implementation(libs.mlkit.text.recognition)
     implementation(libs.kotlinx.datetime)
     implementation(libs.ktor.client.android)
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.auth)
+    implementation(libs.androidx.credentials)
+    implementation(libs.androidx.credentials.play)
+    implementation(libs.googleid)
 
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.ui)

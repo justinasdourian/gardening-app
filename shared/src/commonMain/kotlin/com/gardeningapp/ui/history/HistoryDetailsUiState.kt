@@ -29,6 +29,8 @@ data class HistoryDetailsUiState(
     /** What she logged for the planting, oldest first. */
     val harvests: List<Harvest> = emptyList(),
     val harvestSheet: HarvestSheet = HarvestSheet.None,
+    /** The bed is named with its garden: she has two, or removed this one. */
+    val isNamingGarden: Boolean = false,
 ) {
     /** The planting's variety as the crop lists it, with what else uses it. */
     val variety: CropVariety?

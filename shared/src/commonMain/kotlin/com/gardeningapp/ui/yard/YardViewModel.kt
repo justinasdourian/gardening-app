@@ -7,6 +7,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.gardeningapp.AppContainer
 import com.gardeningapp.data.AnimationSettings
+import com.gardeningapp.data.BedMove
 import com.gardeningapp.data.BedPlacement
 import com.gardeningapp.data.GardenRepository
 import com.gardeningapp.data.Harvest
@@ -18,9 +19,12 @@ import com.gardeningapp.data.currentDate
 import com.gardeningapp.data.timing.TimingSuggestions
 import com.gardeningapp.notifications.PlantingLink
 import com.gardeningapp.shared.resources.Res
+import com.gardeningapp.shared.resources.bed_moved
 import com.gardeningapp.shared.resources.message_add_bed_tip
+import com.gardeningapp.shared.resources.reminder_message_save_failed
 import com.gardeningapp.ui.components.Message
 import com.gardeningapp.ui.components.MessageUndo
+import com.gardeningapp.ui.gardens.observeGardenSummaries
 import com.gardeningapp.ui.harvests.HarvestAnimation
 import com.gardeningapp.ui.harvests.HarvestCelebrator
 import com.gardeningapp.ui.harvests.HarvestEditor
@@ -36,6 +40,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -49,6 +55,7 @@ class YardViewModel(
     private val currentDate: () -> LocalDate,
     animationSettings: AnimationSettings,
     timingSuggestions: TimingSuggestions,
+    private val notices: MutableStateFlow<Message?> = MutableStateFlow(null),
 ) : ViewModel() {
     private val today = MutableStateFlow(currentDate())
     private val overlay = MutableStateFlow<Overlay>(Overlay.None)
@@ -70,7 +77,7 @@ class YardViewModel(
         today = { today.value },
     )
 
-    private val plantings: StateFlow<Map<Long, List<Planting>>> = repository.observeYardPlantings()
+    private val plantings: StateFlow<Map<Long, List<Planting>>> = repository.observeAllPlantings()
         .map { list -> list.groupBy { it.bedId } }
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
 
@@ -79,8 +86,27 @@ class YardViewModel(
 
     private val packets = seeds.observePackets().map { list -> list.associateBy { it.id } }
 
-    private val yard = combine(repository.observeYard(), plantings, packets, today) { beds, plantings, packets, today ->
-        YardUiState(isLoaded = true, beds = beds, plantings = plantings, packets = packets, today = today)
+    /** The garden whose map and selection are showing, or null before there is one. */
+    private val shownGarden = MutableStateFlow<Long?>(null)
+
+    private val gardens = combine(repository.observeGardenSummaries(), repository.gardens.openGarden, ::Pair)
+
+    private val yard = combine(repository.observeYard(), plantings, packets, today, gardens) {
+            beds,
+            plantings,
+            packets,
+            today,
+            (summaries, open),
+        ->
+        YardUiState(
+            isLoaded = true,
+            beds = beds,
+            plantings = plantings,
+            packets = packets,
+            today = today,
+            gardens = summaries,
+            openGarden = open,
+        )
     }
 
     private val plantingOverlay = MutableStateFlow<PlantingOverlay>(PlantingOverlay.None)
@@ -207,6 +233,19 @@ class YardViewModel(
         viewModelScope.launch { decideWelcome() }
         viewModelScope.launch { showAddBedTipOnce() }
         viewModelScope.launch {
+            repository.gardens.openGarden.map { it?.id }.distinctUntilChanged().collect { id ->
+                // A selection or an open tray never carries over to another garden.
+                if (shownGarden.value != null) leaveGarden()
+                shownGarden.value = id
+            }
+        }
+        viewModelScope.launch {
+            notices.filterNotNull().collect {
+                message.value = it
+                notices.value = null
+            }
+        }
+        viewModelScope.launch {
             plantings.collect { byBed ->
                 val all = byBed.values.flatten()
                 selection.forgetMissing(all)
@@ -246,7 +285,7 @@ class YardViewModel(
      * lasts until the first bed exists.
      */
     private suspend fun decideWelcome() {
-        val hasBeds = repository.observeYard().first().isNotEmpty()
+        val hasBeds = repository.observeAllBeds().first().isNotEmpty()
         val hasSeen = repository.hasSeenWelcome.first()
         // The flag is written before the decision is shown, so a launch that dies mid-welcome never replays it.
         if (!hasSeen) repository.markWelcomeSeen()
@@ -260,10 +299,13 @@ class YardViewModel(
 
     /**
      * Opens what a notification asked for: the planting, and for "Remind me later" that reminder's calendar. A
-     * planting cleared since just leaves her on the map, and an open form stays as it is.
+     * planting cleared since just leaves her on the map, and an open form stays as it is, in the garden she is in.
      */
     fun open(link: PlantingLink): Job = viewModelScope.launch {
         val planting = repository.getPlanting(link.plantingId)?.takeIf { it.isActive } ?: return@launch
+        // Switching gardens closes its forms, so it waits for this.
+        if (uiState.value.hasOpenForm) return@launch
+        repository.gardens.gardenOfBed(planting.bedId)?.let { showGarden(it) }
         val later = link.laterReminderId?.takeIf { id ->
             reminderRepository.observeReminders().first().any { it.id == id }
         }
@@ -277,10 +319,64 @@ class YardViewModel(
         later?.let(reminders::open)
     }
 
+    private suspend fun showGarden(gardenId: Long) {
+        if (shownGarden.value == gardenId) return
+        repository.gardens.show(gardenId)
+        shownGarden.first { it == gardenId }
+    }
+
+    private fun leaveGarden() {
+        mode.value = YardMode.Garden
+        overlay.value = Overlay.None
+        editor.dismiss()
+        reminders.dismiss()
+        harvests.dismiss()
+        timing.zones.close()
+    }
+
+    /** Asks which garden the bed being edited should move to. */
+    fun startMovingBed() {
+        val bedId = (mode.value as? YardMode.Editing)?.bedId ?: return
+        overlay.value = Overlay.MoveBed(bedId)
+    }
+
+    /** Moves it there, and follows it, still selected so she can put it in place. */
+    fun moveBed(toGardenId: Long) {
+        val bedId = (overlay.value as? Overlay.MoveBed)?.bedId ?: return
+        overlay.value = Overlay.None
+        viewModelScope.launch {
+            val to = uiState.value.gardens.firstOrNull { it.garden.id == toGardenId }?.garden ?: return@launch
+            try {
+                val move = repository.gardens.moveBed(bedId, toGardenId)
+                showGarden(toGardenId)
+                mode.value = YardMode.Editing(bedId)
+                message.value = Message(Res.string.bed_moved, listOf(move.newName, to.name), bedMove = move)
+            } catch (e: IllegalArgumentException) {
+                message.value = Message(Res.string.reminder_message_save_failed)
+            } catch (e: IllegalStateException) {
+                message.value = Message(Res.string.reminder_message_save_failed)
+            }
+        }
+    }
+
+    private fun undoMove(shown: Message, move: BedMove) {
+        message.compareAndSet(shown, null)
+        viewModelScope.launch {
+            try {
+                repository.gardens.undoMove(move)
+                showGarden(move.fromGardenId)
+                mode.value = YardMode.Editing(move.bedId)
+            } catch (e: IllegalStateException) {
+                message.value = Message(Res.string.reminder_message_save_failed)
+            }
+        }
+    }
+
     /** Takes back what the banner reports. A planting it puts back is selected again. */
     fun undo(shown: Message) {
         celebrator.end()
-        messageUndo.undo(shown, ::reselect)
+        val move = shown.bedMove
+        if (move != null) undoMove(shown, move) else messageUndo.undo(shown, ::reselect)
     }
 
     /** Unless she has opened something else meanwhile. */
@@ -379,6 +475,7 @@ class YardViewModel(
                     ::currentDate,
                     container.animationSettings,
                     container.timing,
+                    container.gardenNotices,
                 )
             }
         }

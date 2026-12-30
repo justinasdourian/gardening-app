@@ -96,7 +96,7 @@ class TimingSuggestions(
 
     private suspend fun request(plantingId: Long, today: LocalDate): SuggestionResult {
         val planting = activePlanting(plantingId) ?: return SuggestionResult.Gone
-        val zone = zones.zone.first() ?: return SuggestionResult.NoZone
+        val zone = zones.zoneOfBed(planting.bedId) ?: return SuggestionResult.NoZone
         val key = key(planting, SuggestionRules.zoneNumber(zone))
         val suggestion = find(key) ?: when (val reply = ask(planting, key.zone)) {
             is TimingReply.Failed -> return SuggestionResult.Failed(reply.error)

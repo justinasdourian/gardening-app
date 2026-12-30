@@ -111,16 +111,16 @@ class TodoViewModel(
     )
 
     private val garden = combine(
-        repository.observeYard(),
-        repository.observeYardPlantings(),
+        repository.observeAllBeds(),
+        repository.observeAllPlantings(),
         seeds.observePackets().map { list -> list.associateBy { it.id } },
         combine(
             reminderRepository.observeReminders(),
             reminderRepository.settings.observeUsual(),
             reminderRepository.settings.observeSaved(),
         ) { reminders, usual, saved -> ReminderBook(reminders.groupBy { it.plantingId }, usual, saved) },
-        today,
-    ) { beds, plantings, packets, book, today ->
+        combine(today, repository.gardens.all, ::Pair),
+    ) { beds, plantings, packets, book, (today, gardens) ->
         TodoUiState(
             isLoaded = true,
             today = today,
@@ -129,6 +129,7 @@ class TodoViewModel(
             beds = beds,
             packets = packets,
             reminderBook = book,
+            gardens = gardens,
         )
     }
 
@@ -161,6 +162,20 @@ class TodoViewModel(
         today.value = now
     }
 
+    /** Narrows To do to one garden, or shows them all again with null. */
+    fun showGarden(gardenId: Long?) = selection.update {
+        it.copy(gardenId = gardenId, openKey = null, unticked = emptySet())
+    }
+
+    /** The next reminder's bar covers every garden, so a tap on it, the [taps]th, shows them all. */
+    fun openedFromBar(taps: Int) {
+        if (taps == handledBarTaps) return
+        handledBarTaps = taps
+        showGarden(null)
+    }
+
+    private var handledBarTaps = 0
+
     fun show(view: TodoView) = selection.update { it.copy(view = view, openKey = null, unticked = emptySet()) }
 
     fun showMonth(month: YearMonth) = selection.update { it.copy(month = month) }
@@ -192,12 +207,18 @@ class TodoViewModel(
 
     private fun TodoUiState.listed(selection: Selection): TodoUiState {
         val bedNames = beds.associate { it.id to it.name }
+        // A garden removed since takes the filter with it, and one garden needs none.
+        val filter = selection.gardenId?.takeIf { id -> gardens.size > 1 && gardens.any { it.id == id } }
+        val named = if (gardens.size > 1 && filter == null) gardens else emptyList()
         val entries = listedEntries(plantings, bedNames, reminderBook, today)
+            .inGardens(beds, named)
+            .filter { filter == null || it.gardenId == filter }
         val byDay = calendarEntries(entries, selection.month)
         return copy(
             view = selection.view,
             sections = todoSections(entries, today, firstDayOfWeek),
-            undated = undatedHarvests(),
+            undated = undatedHarvests(filter),
+            gardenFilter = filter,
             month = selection.month,
             day = selection.day,
             marks = byDay.mapValues { (_, onDay) -> onDay.map { it.toMark() } },
@@ -207,11 +228,14 @@ class TodoViewModel(
         )
     }
 
-    private fun TodoUiState.undatedHarvests(): List<UndatedHarvest> = plantings.sortedBy { it.id }.flatMap { planting ->
-        reminderBook.of(planting.id)
-            .filter { ReminderSchedule.needsHarvestDate(it, planting, reminderBook.usual) }
-            .map { UndatedHarvest(it.id, planting.id, planting.displayName) }
-    }
+    private fun TodoUiState.undatedHarvests(filter: Long?): List<UndatedHarvest> = plantings
+        .filter { filter == null || bedById(it.bedId)?.gardenId == filter }
+        .sortedBy { it.id }
+        .flatMap { planting ->
+            reminderBook.of(planting.id)
+                .filter { ReminderSchedule.needsHarvestDate(it, planting, reminderBook.usual) }
+                .map { UndatedHarvest(it.id, planting.id, planting.displayName) }
+        }
 
     private fun TodoEntry.toMark() = CalendarMark(planting.cropName, planting.variety, planting.isPlanned, isLater)
 
@@ -220,6 +244,7 @@ class TodoViewModel(
         val month: YearMonth,
         val day: LocalDate,
         val view: TodoView = TodoView.List,
+        val gardenId: Long? = null,
         val openKey: String? = null,
         val unticked: Set<Long> = emptySet(),
     )

@@ -82,6 +82,7 @@ private fun ReminderEntity.toJsonObject() = buildJsonObject {
     put("isDismissed", isDismissed)
     put("isReminding", isReminding)
     put("isKept", isKept)
+    put("uid", uid)
 }
 
 private fun JsonObject.toReminderEntity(): ReminderEntity {
@@ -105,6 +106,8 @@ private fun JsonObject.toReminderEntity(): ReminderEntity {
         isDismissed = flag("isDismissed"),
         isReminding = flag("isReminding"),
         isKept = flag("isKept"),
+        // Text saved before rows had one is filled in by UndoRepository.
+        uid = text("uid").orEmpty(),
     )
 }
 

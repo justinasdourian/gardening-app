@@ -8,10 +8,13 @@ import json
 import os
 import sqlite3
 import sys
+import uuid
 from datetime import date, timedelta
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 UNITS_PER_FOOT = 96  # BedArea.UNITS_PER_FOOT
+# Tables whose rows carry a permanent ID.
+UID_TABLES = {"gardens", "beds", "crops", "plantings", "seed_packets", "reminders", "saved_reminders", "harvests"}
 
 
 def day(offset):
@@ -42,14 +45,17 @@ class Garden:
     def __init__(self, db):
         self.db = db
         self.crops = {}
+        self.garden = self.insert("gardens", name="My garden", createdDate=day(-100))
 
     def insert(self, table, **values):
+        if table in UID_TABLES:
+            values["uid"] = str(uuid.uuid4())
         columns = ", ".join(values)
         marks = ", ".join("?" * len(values))
         return self.db.execute(f"INSERT INTO {table} ({columns}) VALUES ({marks})", list(values.values())).lastrowid
 
     def bed(self, name, rows, columns, x, y, turns=0):
-        return self.insert("beds", name=name, rowCount=rows, columnCount=columns, yardX=x, yardY=y, quarterTurns=turns)
+        return self.insert("beds", gardenId=self.garden, name=name, rowCount=rows, columnCount=columns, yardX=x, yardY=y, quarterTurns=turns)
 
     def crop(self, name, sowing):
         if name not in self.crops:

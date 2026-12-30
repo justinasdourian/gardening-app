@@ -3,7 +3,7 @@ import { today } from "./days.ts";
 import type { Env } from "./env.ts";
 import { monthUsage, type PersonUsage } from "./usage-report.ts";
 
-const HEADINGS = ["Account", "ID", "Suggestions", "Cost this month (USD)", "Cost to date (USD)", "Last active"];
+const HEADINGS = ["Account", "ID", "Suggestions", "Cost this month (USD)", "Cost to date (USD)", "Saved records", "Last active"];
 
 /** The private page at usage.heirloomgarden.app, and its spreadsheet download. */
 export async function handleUsagePage(request: Request, env: Env): Promise<Response> {
@@ -18,7 +18,7 @@ export async function handleUsagePage(request: Request, env: Env): Promise<Respo
   const headers = { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" };
 
   if (url.pathname === "/usage.csv") {
-    const rows = [HEADINGS, ...people.map(cells)].map((row) => row.join(",")).join("\r\n");
+    const rows = [HEADINGS, ...people.map(cells)].map((row) => row.map(csvCell).join(",")).join("\r\n");
     return new Response(`${rows}\r\n`, {
       headers: {
         ...headers,
@@ -30,7 +30,16 @@ export async function handleUsagePage(request: Request, env: Env): Promise<Respo
   return new Response(page(month, people), { headers: { ...headers, "Content-Type": "text/html; charset=utf-8" } });
 }
 
-/** IDs and dates come from our own checks, so no cell needs quoting or escaping. */
+/** A Firebase ID isn't ours: quoted when it could break a row, and never read as a formula. */
+function csvCell(value: string): string {
+  const safe = /^[=+\-@\t\r]/.test(value) ? `'${value}` : value;
+  return safe !== value || /[",\r\n]/.test(value) ? `"${safe.replaceAll('"', '""')}"` : value;
+}
+
+function escapeHtml(value: string): string {
+  return value.replace(/[&<>"']/g, (character) => `&#${character.charCodeAt(0)};`);
+}
+
 function cells(person: PersonUsage): string[] {
   const account = { phone: "No account", none: "Older usage, no ID" }[person.kind] ?? "Account";
   return [
@@ -39,6 +48,7 @@ function cells(person: PersonUsage): string[] {
     String(person.suggestions),
     person.costUsd.toFixed(4),
     person.costToDateUsd.toFixed(4),
+    String(person.savedRecords),
     person.lastActiveDay,
   ];
 }
@@ -48,7 +58,7 @@ function page(month: string, people: PersonUsage[]): string {
   const suggestions = people.reduce((sum, person) => sum + person.suggestions, 0);
   const cost = people.reduce((sum, person) => sum + person.costUsd, 0);
   const average = named.length ? named.reduce((sum, person) => sum + person.costUsd, 0) / named.length : 0;
-  const row = (values: string[], tag: string) => `<tr>${values.map((v) => `<${tag}>${v}</${tag}>`).join("")}</tr>`;
+  const row = (values: string[], tag: string) => `<tr>${values.map((v) => `<${tag}>${escapeHtml(v)}</${tag}>`).join("")}</tr>`;
 
   return `<!doctype html>
 <html lang="en">

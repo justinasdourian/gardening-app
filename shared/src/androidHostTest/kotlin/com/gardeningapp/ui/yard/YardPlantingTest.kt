@@ -539,7 +539,7 @@ class YardPlantingTest : DatabaseTestBase() {
     }
 
     private suspend fun awaitSavedArea(plantingId: Long, area: BedArea) {
-        repo.observeYardPlantings().first { list -> list.firstOrNull { it.id == plantingId }?.area == area }
+        repo.observeAllPlantings().first { list -> list.firstOrNull { it.id == plantingId }?.area == area }
         // The map holds a pending area on screen and the test clock can end that early, so wait for the screen too.
         awaitState { it.plantingById(plantingId)?.area == area }
     }
@@ -605,7 +605,7 @@ class YardPlantingTest : DatabaseTestBase() {
             release.countDown()
         }
 
-        repo.observeYardPlantings().first { list -> list.any { it.id == id && it.bedId == other } }
+        repo.observeAllPlantings().first { list -> list.any { it.id == id && it.bedId == other } }
         awaitState { it.plantingById(id)?.bedId == other }
     }
 

@@ -6,7 +6,14 @@ import kotlinx.datetime.LocalDate
  * An active bed as the app sees it. Its plantings' areas are measured inside it, from its top-left corner before
  * turning, so they keep those numbers wherever the bed sits or however it is turned.
  */
-data class Bed(val id: Long, val name: String, val rowCount: Int, val columnCount: Int, val placement: BedPlacement) {
+data class Bed(
+    val id: Long,
+    val name: String,
+    val rowCount: Int,
+    val columnCount: Int,
+    val placement: BedPlacement,
+    val gardenId: Long = 0,
+) {
     /** The yard cells the bed covers, which depends on its rotation. */
     val footprint: YardRect get() = YardGeometry.footprint(rowCount, columnCount, placement)
 }
@@ -54,12 +61,44 @@ data class Planting(
  */
 data class LastTime(val days: Int, val harvestDays: Int? = null)
 
-/** One planting as History lists it, with the bed's name as it was when the crop was cleared (current while growing). */
-data class HistoryEntry(val planting: Planting, val bedName: String)
+/**
+ * One planting as History lists it, with the bed's name as it was when the crop was cleared (current while growing) and
+ * the garden it is in. [isGardenRemoved] marks a garden she removed, whose plantings History keeps.
+ */
+data class HistoryEntry(
+    val planting: Planting,
+    val bedName: String,
+    val gardenId: Long = 0,
+    val gardenName: String = "",
+    val isGardenRemoved: Boolean = false,
+)
 
 /** Thrown when an area would overlap the active plantings [plantingIds] in its bed. */
 class AreaOverlapException(val plantingIds: List<Long>) :
     IllegalStateException("Area overlaps plantings $plantingIds")
+
+/** One map of beds. [zone], such as "7b", is null until she enters a ZIP code or picks one. */
+data class Garden(val id: Long, val name: String, val zipCode: String?, val zone: String?)
+
+/** A bed move, as [GardenList.undoMove] takes it back: the bed as it was. */
+data class BedMove(
+    val bedId: Long,
+    val fromGardenId: Long,
+    val toGardenId: Long,
+    val oldName: String,
+    /** The name the move left it with: [oldName], or a "Bed N" one when that was taken. */
+    val newName: String,
+    val oldPlacement: BedPlacement,
+)
+
+/** Thrown when adding a garden while she has [limit]. */
+class GardenLimitException(val limit: Int) : IllegalStateException("At most $limit gardens can be added")
+
+/** Thrown when another of her gardens is already named [name], ignoring case. */
+class GardenNameTakenException(val name: String) : IllegalStateException("Another garden is already named $name")
+
+/** Thrown when removing her only garden. */
+class LastGardenException : IllegalStateException("Her only garden can't be removed")
 
 /** Thrown when adding a bed to a yard that already has [limit] active beds. */
 class BedLimitException(val limit: Int) : IllegalStateException("A yard holds at most $limit beds")

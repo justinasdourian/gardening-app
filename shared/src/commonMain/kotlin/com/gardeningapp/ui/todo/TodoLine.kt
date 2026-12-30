@@ -19,7 +19,7 @@ data class TodoLine(val entries: List<TodoEntry>) {
     /** What identifies this line while the list changes around it. */
     val key: String
         get() = if (isGroup) {
-            "g|$type|${first.reminder.title.orEmpty()}|$date"
+            "g|$type|${first.reminder.title.orEmpty()}|$date|${first.gardenId}"
         } else {
             "r|${first.reminder.id}|$date"
         }

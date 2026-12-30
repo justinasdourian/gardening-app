@@ -10,6 +10,7 @@ data class YardOverlayCallbacks(
     val onRenameConfirm: () -> Unit,
     val onShowPlantings: () -> Unit,
     val onRemoveConfirm: () -> Unit,
+    val onMoveBed: (gardenId: Long) -> Unit = {},
 ) {
     companion object {
         /** Does nothing. For previews and tests. */

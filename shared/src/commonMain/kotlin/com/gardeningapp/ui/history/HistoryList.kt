@@ -9,11 +9,16 @@ import kotlinx.datetime.LocalDate
  * [entries] as History lists them: those whose crop or variety contains [query], ignoring case and extra
  * spaces, under the year they were planted. Keeps the order of [entries], which is newest planted first.
  */
-fun historyYears(entries: List<HistoryEntry>, query: String, today: LocalDate): List<HistoryYear> {
+fun historyYears(
+    entries: List<HistoryEntry>,
+    query: String,
+    today: LocalDate,
+    isNamingGardens: Boolean = false,
+): List<HistoryYear> {
     val key = CropNames.key(query)
     return entries
         .filter { it.matches(key) }
-        .map { it.toItem(today) }
+        .map { it.toItem(today, isNamingGardens) }
         .groupBy { it.plantedDate.year }
         .map { (year, items) -> HistoryYear(year, items) }
 }
@@ -21,7 +26,8 @@ fun historyYears(entries: List<HistoryEntry>, query: String, today: LocalDate): 
 private fun HistoryEntry.matches(key: String): Boolean =
     key in CropNames.key(planting.cropName) || planting.variety?.let { key in CropNames.key(it) } == true
 
-private fun HistoryEntry.toItem(today: LocalDate) = HistoryItem(
+private fun HistoryEntry.toItem(today: LocalDate, isNamingGardens: Boolean) = HistoryItem(
+    gardenName = gardenName.takeIf { isNamingGardens },
     plantingId = planting.id,
     cropName = planting.cropName,
     variety = planting.variety,

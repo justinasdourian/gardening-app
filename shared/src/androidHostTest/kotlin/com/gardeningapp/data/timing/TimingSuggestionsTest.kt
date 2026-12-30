@@ -52,7 +52,7 @@ class TimingSuggestionsTest : DatabaseTestBase() {
     fun createRepositories() = runTest {
         garden = GardenRepository(db, preferences)
         reminders = ReminderRepository(db)
-        zones = ZoneSettings(preferences, InMemoryPreferences())
+        zones = ZoneSettings(preferences, InMemoryPreferences(), garden.gardens)
         val client = TimingClient { question, phoneId ->
             asked += question
             phoneIds += phoneId
@@ -152,7 +152,7 @@ class TimingSuggestionsTest : DatabaseTestBase() {
         reply = TimingReply.Failed(SuggestionError.DailyLimit)
 
         assertEquals(SuggestionResult.Failed(SuggestionError.DailyLimit), timing.suggest(id, today))
-        preferences.updateData { it.toMutablePreferences().apply { clear() } }
+        db.gardenDao().getActive().forEach { db.gardenDao().update(it.copy(zipCode = null, zone = null)) }
         assertEquals(SuggestionResult.NoZone, timing.suggest(id, today))
         assertEquals(before, of(id))
         assertNull(zoneOf(id))
@@ -169,6 +169,21 @@ class TimingSuggestionsTest : DatabaseTestBase() {
         assertEquals(SuggestionResult.Gone, timing.suggest(cleared, today))
         assertNull(zoneOf(changed))
         assertEquals(today.plusDays(21), of(changed).getValue(ReminderType.Thin).dueDate)
+    }
+
+    @Test
+    fun `a suggestion uses the zone of the garden the planting is in`() = runTest {
+        val plot = garden.gardens.add("Plot")
+        garden.gardens.show(plot)
+        zones.setZip("97201", "9a")
+        bedId = garden.addBed("Bed 1", 8, 4, BedPlacement(0, 0))
+        val id = plant()
+        garden.gardens.show(garden.gardens.all.first().first().id)
+
+        timing.suggest(id, today)
+
+        assertEquals(9, asked.single().zone)
+        assertEquals("9a", zoneOf(id))
     }
 
     @Test

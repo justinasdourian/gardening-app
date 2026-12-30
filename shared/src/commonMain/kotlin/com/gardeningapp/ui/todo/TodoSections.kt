@@ -1,5 +1,7 @@
 package com.gardeningapp.ui.todo
 
+import com.gardeningapp.data.Bed
+import com.gardeningapp.data.Garden
 import com.gardeningapp.data.Planting
 import com.gardeningapp.data.ReminderSchedule
 import com.gardeningapp.data.plusDays
@@ -29,9 +31,19 @@ fun listedEntries(
         }
 }.sortedWith(compareBy({ it.date }, { it.reminder.id }))
 
+/** Each entry with its garden, named after the [gardens] given, which is none when there is no need to say. */
+fun List<TodoEntry>.inGardens(beds: List<Bed>, gardens: List<Garden>): List<TodoEntry> {
+    val gardenOfBed = beds.associate { it.id to it.gardenId }
+    val names = gardens.associate { it.id to it.name }
+    return map {
+        val gardenId = gardenOfBed[it.planting.bedId] ?: 0
+        it.copy(gardenId = gardenId, gardenName = names[gardenId])
+    }
+}
+
 /** The same action on the same day is one line from 2 plantings up. Keeps the order of [entries]. */
 fun todoLines(entries: List<TodoEntry>): List<TodoLine> = entries
-    .groupBy { listOf(it.reminder.type, it.reminder.title, it.date, it.isLater) }
+    .groupBy { listOf(it.reminder.type, it.reminder.title, it.date, it.isLater, it.gardenId) }
     .values
     .flatMap { same ->
         val isGroup = same.distinctBy { it.planting.id }.size > 1

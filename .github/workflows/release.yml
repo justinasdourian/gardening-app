@@ -47,6 +47,16 @@ jobs:
           distribution: temurin
           java-version: 21
       - uses: gradle/actions/setup-gradle@v4
+      - name: Add the Firebase config
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.RELEASE_GOOGLE_SERVICES_JSON }}
+        run: |
+          if [ -z "$GOOGLE_SERVICES_JSON" ]; then
+            echo "::error::Set the RELEASE_GOOGLE_SERVICES_JSON secret to app/src/release/google-services.json."
+            exit 1
+          fi
+          mkdir -p app/src/release
+          printf '%s' "$GOOGLE_SERVICES_JSON" > app/src/release/google-services.json
       - name: Build the signed APK and bundle
         env:
           KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}

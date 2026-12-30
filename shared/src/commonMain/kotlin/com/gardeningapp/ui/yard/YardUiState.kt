@@ -1,10 +1,12 @@
 package com.gardeningapp.ui.yard
 
 import com.gardeningapp.data.Bed
+import com.gardeningapp.data.Garden
 import com.gardeningapp.data.Harvest
 import com.gardeningapp.data.Planting
 import com.gardeningapp.data.SeedPacket
 import com.gardeningapp.ui.components.Message
+import com.gardeningapp.ui.gardens.GardenSummary
 import com.gardeningapp.ui.harvests.HarvestAnimation
 import com.gardeningapp.ui.harvests.HarvestSheet
 import com.gardeningapp.ui.planting.PlantingOverlay
@@ -42,7 +44,19 @@ data class YardUiState(
     /** The animation after a harvest, or null. */
     val animation: HarvestAnimation? = null,
     val timing: TimingState = TimingState(),
+    /** Every garden, oldest first. */
+    val gardens: List<GardenSummary> = emptyList(),
+    /** The garden whose map this is, or null before there is one. */
+    val openGarden: Garden? = null,
 ) {
+    /** Garden names and the switcher show once she has two. */
+    val hasGardens: Boolean get() = gardens.size > 1
+
+    /** The name of the garden [gardenId], or null when it is the one on the map. */
+    fun gardenNameElsewhere(gardenId: Long): String? = gardens.takeIf {
+        hasGardens
+    }?.firstOrNull { it.garden.id == gardenId && gardenId != openGarden?.id }?.garden?.name
+
     /** True while a sheet holds something she may be typing, which opening anything else would lose. */
     val hasOpenForm: Boolean
         get() = plantingOverlay is PlantingOverlay.Form ||
@@ -98,9 +112,12 @@ data class YardUiState(
         return BedCounts(planted = inBed.count { !it.isPlanned }, planned = inBed.count { it.isPlanned })
     }
 
-    val plantedCount: Int get() = allPlantings().count { !it.isPlanned }
+    /** For the header, which counts the garden on the map. [plantings] holds every garden's. */
+    val plantedCount: Int get() = shownPlantings().count { !it.isPlanned }
 
-    val plannedCount: Int get() = allPlantings().count { it.isPlanned }
+    val plannedCount: Int get() = shownPlantings().count { it.isPlanned }
+
+    private fun shownPlantings(): List<Planting> = beds.flatMap { plantings[it.id].orEmpty() }
 
     private fun allPlantings(): List<Planting> = plantings.values.flatten()
 }

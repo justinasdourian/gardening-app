@@ -7,7 +7,7 @@ import com.gardeningapp.ui.components.Message
 import com.gardeningapp.ui.components.ZoneFormState
 import kotlinx.datetime.LocalDate
 
-enum class SettingsPage { Main, Reminders, Timing, Animations }
+enum class SettingsPage { Main, Reminders, Timing, Animations, Account }
 
 sealed interface SettingsDialog {
     data object None : SettingsDialog
@@ -41,6 +41,8 @@ data class SettingsUiState(
     val sheet: TimingForm? = null,
     val dialog: SettingsDialog = SettingsDialog.None,
     val message: Message? = null,
+    /** Every garden's name, oldest first. */
+    val gardenNames: List<String> = emptyList(),
 ) {
     /** Whether the Notifications switch reads on. */
     val isSwitchOn: Boolean get() = isNotifying && !isBlocked

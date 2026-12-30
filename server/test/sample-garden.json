@@ -1,0 +1,53 @@
+{
+  "garden": [
+    { "id": "garden", "kind": "garden", "contents": { "name": "Backyard", "zipCode": "20001", "zone": "7b" } },
+    {
+      "id": "bed-a",
+      "kind": "bed",
+      "contents": {
+        "name": "A", "shape": "Rectangle", "width": 384, "length": 768, "centerX": 384, "centerY": 192, "angle": 90
+      }
+    },
+    {
+      "id": "bed-old",
+      "kind": "bed",
+      "contents": {
+        "name": "Old", "shape": "Rectangle", "width": 192, "length": 192, "centerX": 960, "centerY": 96, "angle": 0,
+        "archivedDate": "2026-05-01"
+      }
+    },
+    {
+      "id": "planting-tomato",
+      "kind": "planting",
+      "contents": {
+        "bedId": "bed-a", "cropName": "Tomato", "variety": "Sungold", "areaLeft": 0, "areaTop": 0, "areaWidth": 96,
+        "areaHeight": 192, "sowing": "Planted", "plantCount": 2, "plantedDate": "2026-05-04", "notes": "Secret notes"
+      }
+    },
+    {
+      "id": "planting-beans",
+      "kind": "planting",
+      "contents": {
+        "bedId": "bed-a", "cropName": "Bean", "areaLeft": 96, "areaTop": 0, "areaWidth": 96, "areaHeight": 96,
+        "sowing": "Sown", "plantedDate": "2026-06-01", "isPlanned": true
+      }
+    },
+    {
+      "id": "planting-cleared",
+      "kind": "planting",
+      "contents": {
+        "bedId": "bed-a", "cropName": "Radish", "areaLeft": 0, "areaTop": 192, "areaWidth": 96, "areaHeight": 96,
+        "sowing": "Sown", "plantedDate": "2026-04-01", "removedDate": "2026-05-01"
+      }
+    },
+    { "id": "harvest-1", "kind": "harvest", "contents": { "plantingId": "planting-tomato", "date": "2026-07-01" } }
+  ],
+  "seeds": [
+    { "id": "crop-tomato", "kind": "crop", "contents": { "name": "Tomato" } },
+    {
+      "id": "packet-1",
+      "kind": "packet",
+      "contents": { "cropId": "crop-tomato", "variety": "Sungold", "year": 2026, "amount": "Some", "notes": "Secret" }
+    }
+  ]
+}

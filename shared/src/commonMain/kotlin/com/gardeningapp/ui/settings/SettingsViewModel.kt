@@ -23,10 +23,13 @@ import com.gardeningapp.ui.components.MessageArg
 import com.gardeningapp.ui.components.ZoneEditor
 import com.gardeningapp.ui.components.ZoneFormState
 import com.gardeningapp.ui.reminders.labelRes
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -40,6 +43,7 @@ class SettingsViewModel(
     private val currentDate: () -> LocalDate,
     private val animations: AnimationSettings,
     private val zones: ZoneSettings,
+    private val gardenNames: Flow<List<String>> = flowOf(emptyList()),
 ) : ViewModel() {
     /** The Your zone sheet. */
     val zoneEditor = ZoneEditor(zones, viewModelScope)
@@ -70,18 +74,19 @@ class SettingsViewModel(
 
     private val timing = combine(zones.isOn, zones.zipCode, zones.zone, zoneEditor.form, ::Timing)
 
-    private val switches = combine(animations.isHarvestBasketOn, timing, ::Pair)
+    private val switches = combine(animations.isHarvestBasketOn, timing, gardenNames, ::Triple)
 
     val uiState: StateFlow<SettingsUiState> = combine(data, local, blocked, switches) {
             data,
             local,
             isBlocked,
-            (isHarvestBasketOn, timing),
+            (isHarvestBasketOn, timing, gardens),
         ->
         data.copy(
             isLoaded = isBlocked != null,
             isHarvestBasketOn = isHarvestBasketOn,
             isSuggestionsOn = timing.isOn,
+            gardenNames = gardens,
             zipCode = timing.zipCode,
             zone = timing.zone,
             zoneForm = timing.form,
@@ -224,6 +229,7 @@ class SettingsViewModel(
                     currentDate = ::currentDate,
                     animations = container.animationSettings,
                     zones = container.timing.zones,
+                    gardenNames = container.repository.gardens.all.map { list -> list.map { it.name } },
                 )
             }
         }

@@ -1,16 +1,31 @@
 package com.gardeningapp.data.entity
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
+import androidx.room.ForeignKey
+import androidx.room.Index
 import androidx.room.PrimaryKey
 import com.gardeningapp.data.YardGeometry
+import com.gardeningapp.data.newUid
 import kotlinx.datetime.LocalDate
 
 /**
  * A raised bed laid out as a grid of one-foot squares. [yardX] and [yardY] are the top-left corner of its
- * footprint on the yard grid, [quarterTurns] is its clockwise rotation, and [archivedDate] is null while the
+ * footprint on its garden's map, [quarterTurns] is its clockwise rotation, and [archivedDate] is null while the
  * bed is on the map.
  */
-@Entity(tableName = "beds")
+@Entity(
+    tableName = "beds",
+    foreignKeys = [
+        ForeignKey(
+            entity = GardenEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["gardenId"],
+            onDelete = ForeignKey.RESTRICT,
+        ),
+    ],
+    indices = [Index(value = ["gardenId"]), Index(value = ["uid"], unique = true)],
+)
 data class BedEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val name: String,
@@ -20,6 +35,8 @@ data class BedEntity(
     val yardY: Int,
     val quarterTurns: Int,
     val archivedDate: LocalDate? = null,
+    val gardenId: Long,
+    @ColumnInfo(defaultValue = "") val uid: String = newUid(),
 ) {
     init {
         require(rowCount in SIZE_RANGE) { "rowCount must be in $SIZE_RANGE, was $rowCount" }

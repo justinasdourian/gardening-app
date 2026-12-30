@@ -1,0 +1,66 @@
+{
+ "how": {
+  "x": -640,
+  "y": 0,
+  "text": "How it works\n\nShe can create an account the first time she opens the app, or skip it and never need one. With an account, her gardens save by themselves and come back on a new phone.\n\nOne screen does it all. “Continue with Google” creates an account or signs in to the one she has, so she never has to say which.\n\nIn the prototype: “Not right now” leads to the welcome. For Google, pick robin@example.com to bring back two gardens, or the other address to start fresh. Then open Settings, then Account, to sign out or delete.\n\nGoogle draws the account list and sets the rules for its button, including the wording. Its button is the main one here because it’s the only way in. Apple’s button can go under it later, the same size.\n\nThe screen doesn’t mention iPhone yet, because that app isn’t public. The line can change when it is.",
+  "w": 560,
+  "size": "m",
+  "fill": "gray"
+ },
+ "look": {
+  "x": -1240,
+  "y": 0,
+  "text": "Approved by Justin, December 28, with the copywriter’s final wording. What changed after the comments:\n\n1. The picture is her garden with a cloud and a check. The cracked phone is gone.\n2. The title says “Create a free account”, and “It’s free” is gone.\n3. “Stopped saving” is gone everywhere. The app says “You’re signed out” or “You’re offline”, with a way to sign in and a Dismiss link.\n4. A deleted account is called “Your online account”, and the next line says her garden is still on the phone.\n5. The offline message opens by itself only after changes have waited 7 days. Until then, Settings says “You’re offline”.",
+  "w": 560,
+  "size": "m",
+  "fill": "orange"
+ },
+ "again": {
+  "x": -640,
+  "y": 1244,
+  "text": "Updating, and the 7-day reminder\n\n1. Same screen, but the picture is her own garden, drawn from her beds.\n2. The 7-day offer only appears if she has planted something and has no account. It never opens over something she’s doing, or after she taps a notification.\n3. Afterward she’s back on the map with one short message.\n4. If the phone and the account both have gardens, she sees the “You have 2 gardens now” sheet from the several gardens design.\n5. Backing out of Google’s list brings her back here with no message.",
+  "w": 560,
+  "size": "m",
+  "fill": "gray"
+ },
+ "phone": {
+  "x": -640,
+  "y": 2488,
+  "text": "A new phone\n\n1. There’s no “done” screen. The garden itself shows it worked.\n2. The app opens the garden she changed most recently.\n3. If loading fails or she cancels, she’s signed out and the phone is as it was. She can use the app and try again from Settings.\n4. Her ZIP code comes back too, so she isn’t asked again.\n5. If the account has seeds but no gardens, the message is “You’re signed in.”",
+  "w": 560,
+  "size": "m",
+  "fill": "gray"
+ },
+ "stop": {
+  "x": -640,
+  "y": 3732,
+  "text": "Signed out or offline\n\n1. Signing in on a new phone signs the old one out. The old phone says so the next time she opens the app, and names the new phone when it can.\n2. If she signs in on the old phone again, it becomes the one in use. Changes from both phones are kept, with no question.\n3. Each message shows once. After that, only Settings mentions it.\n4. If changes have waited 7 days, the offline message shows once. If she’s online and saving keeps failing, it says “Couldn’t save” instead.\n5. If she deletes her account on another phone or the website, this phone says so once. Settings then offers “Create an account” again.\n6. If she signs in with a different Google account, she gets the “Add copies to this account?” question from the several gardens design.\n\nThe tradeoff: someone who switches between two phones has to sign in each time. I think that’s fine for 2.0, because the app is built around one phone.\n\nWith several gardens, these messages say “your gardens”.",
+  "w": 560,
+  "size": "m",
+  "fill": "gray"
+ },
+ "set": {
+  "x": -640,
+  "y": 4976,
+  "text": "Settings and the Account page\n\n1. One row at the top of Settings, in the space the several gardens design left for it. It shows “Create an account” until she has one, then the save status, or “Sign in” if she’s signed out.\n2. The Account page has her email, the save status, Sign out and Delete account.\n3. There’s no Save button, because saving is automatic. “Try again” appears only after a save fails.\n4. Before the first save finishes, “Last saved” is left out.",
+  "w": 560,
+  "size": "m",
+  "fill": "gray"
+ },
+ "leave": {
+  "x": -640,
+  "y": 6220,
+  "text": "Signing out and deleting\n\n1. Both leave everything on the phone as it was.\n2. Signing out tries to save one last time. It warns her only if some changes still haven’t been saved.\n3. Delete asks once, then Google confirms it’s her, then it’s deleted.\n4. “You can’t undo this.” is bold and red, as you decided.",
+  "w": 560,
+  "size": "m",
+  "fill": "gray"
+ },
+ "web": {
+  "x": -640,
+  "y": 7464,
+  "text": "The web page\n\nGoogle Play requires a way to delete an account without the app. It uses the website’s header and type, and stays out of the menu. Help and the privacy policy link to it.\n\nGoogle Play also wants the page to say what is kept and for how long, so the backup lines stay here and out of the app.",
+  "w": 560,
+  "size": "m",
+  "fill": "gray"
+ }
+}

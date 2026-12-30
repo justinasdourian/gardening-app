@@ -150,12 +150,15 @@ class ReminderRepository(private val db: GardenDatabase) {
     /**
      * Empties Earlier in To do as of [today]: repeats move to their next round and the rest are dismissed. Nothing is
      * marked done.
+     * With [gardenId], only that garden's.
      */
-    suspend fun clearEarlier(today: LocalDate): GardenUndo = change {
+    suspend fun clearEarlier(today: LocalDate, gardenId: Long? = null): GardenUndo = change {
         val usual = usualByType(reminders.getAllUsual())
+        val beds = gardenId?.let { id -> db.bedDao().getAllIn(id).mapTo(mutableSetOf()) { it.id } }
         for (row in reminders.getActive()) {
             val reminder = row.toModel()
             val planting = model(requireActivePlanting(reminder.plantingId).id)
+            if (beds != null && planting.bedId !in beds) continue
             val due = ReminderSchedule.dueOn(reminder, planting, today)
             if (due != null && due < today && ReminderSchedule.isListed(reminder, planting, usual, today)) {
                 update(ReminderSchedule.movedToNextRound(reminder, planting, today))

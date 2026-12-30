@@ -19,4 +19,6 @@ data class HistoryItem(
     val sowing: Sowing,
     /** Still growing, and she's picking from it. */
     val isHarvesting: Boolean = false,
+    /** Set when her gardens are mixed, so each row says which one it grew in. */
+    val gardenName: String? = null,
 )

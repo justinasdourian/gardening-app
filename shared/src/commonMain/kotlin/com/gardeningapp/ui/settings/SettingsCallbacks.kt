@@ -26,6 +26,13 @@ data class SettingsCallbacks(
     val onOpenTiming: () -> Unit,
     val onOpenAnimations: () -> Unit,
     val onToggleSuggestions: (Boolean) -> Unit,
+    val onOpenGardens: () -> Unit = {},
+    val onOpenAccount: () -> Unit = {},
+    val onCreateAccount: () -> Unit = {},
+    val onSignIn: () -> Unit = {},
+    val onTryAgain: () -> Unit = {},
+    val onSignOut: () -> Unit = {},
+    val onDeleteAccount: () -> Unit = {},
     val onEditZone: () -> Unit,
     val zone: ZoneCallbacks,
 ) {

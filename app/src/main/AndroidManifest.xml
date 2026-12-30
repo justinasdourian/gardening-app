@@ -12,20 +12,14 @@
 
     <!-- Timing suggestions. Only what she asks about is sent; see docs/decisions/suggestions.md. -->
     <uses-permission android:name="android.permission.INTERNET" />
-    <!-- ML Kit's usage reporting asks for this one. Nothing here needs it, so it is taken back out. -->
-    <uses-permission
-        android:name="android.permission.ACCESS_NETWORK_STATE"
-        tools:node="remove" />
-
-    <!-- The old app, which the garden is copied from the first time this one opens. -->
-    <queries>
-        <package android:name="com.gardeningapp" />
-        <package android:name="com.gardeningapp.dev" />
-    </queries>
+    <!-- Saving online waits for a connection in the background, which needs this. -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
     <application
         android:name=".GardenApplication"
         android:allowBackup="true"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
@@ -48,6 +42,11 @@
         <service
             android:name="com.google.android.datatransport.runtime.backends.TransportBackendDiscovery"
             tools:node="remove" />
+
+        <service
+            android:name=".online.SaveJobService"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
 
         <receiver
             android:name=".notifications.ReminderReceiver"

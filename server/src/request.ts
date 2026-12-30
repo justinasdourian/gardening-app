@@ -1,3 +1,4 @@
+import { UUID } from "./http.ts";
 import type { Question } from "./question.ts";
 
 export interface TimingRequest {
@@ -8,7 +9,6 @@ export interface TimingRequest {
 const MAX_BODY_CHARS = 2_000;
 const MAX_NAME_CHARS = 100;
 const KEYS = new Set(["crop", "variety", "sowing", "zone", "phoneId"]);
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** Returns null unless the body has exactly the shape the app sends. */
 export function parseRequest(body: string): TimingRequest | null {

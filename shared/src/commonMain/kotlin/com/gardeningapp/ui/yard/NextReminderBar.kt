@@ -30,6 +30,7 @@ import com.gardeningapp.shared.resources.a11y_todo_bar_next
 import com.gardeningapp.shared.resources.a11y_todo_bar_open
 import com.gardeningapp.shared.resources.a11y_todo_bar_this_week
 import com.gardeningapp.shared.resources.date_today
+import com.gardeningapp.shared.resources.next_reminder_in_garden
 import com.gardeningapp.shared.resources.todo_bar_action
 import com.gardeningapp.shared.resources.todo_bar_action_custom
 import com.gardeningapp.shared.resources.todo_bar_line
@@ -49,6 +50,7 @@ import com.gardeningapp.ui.theme.GardenTheme
 import com.gardeningapp.ui.theme.Spacing
 import com.gardeningapp.ui.todo.NextReminder
 import com.gardeningapp.ui.todo.TodoPreviewData
+import com.gardeningapp.ui.todo.inGardens
 import com.gardeningapp.ui.todo.listedEntries
 import com.gardeningapp.ui.todo.nextReminder
 import com.gardeningapp.ui.todo.weekEnd
@@ -61,14 +63,22 @@ private const val BRIEF_FROM_FONT_SCALE = 1.5f
 
 /** The next reminder across the garden, over the bottom of the map. A tap opens To do. */
 @Composable
-fun NextReminderBar(next: NextReminder, today: LocalDate, onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun NextReminderBar(
+    next: NextReminder,
+    today: LocalDate,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    /** The reminder's garden, named only when it isn't the one on the map. */
+    gardenName: String? = null,
+) {
     val top = if (next.isThisWeek) {
         pluralStringResource(Res.plurals.todo_bar_this_week, next.thisWeek, next.thisWeek)
     } else {
         stringResource(Res.string.todo_bar_next)
     }
     val day = dayText(next, today)
-    val what = actionText(next)
+    val action = actionText(next)
+    val what = gardenName?.let { stringResource(Res.string.next_reminder_in_garden, action, it) } ?: action
     val spoken = stringResource(Res.string.a11y_todo_bar_line, day, what)
     val description = if (next.isThisWeek) {
         pluralStringResource(Res.plurals.a11y_todo_bar_this_week, next.thisWeek, next.thisWeek, spoken)
@@ -161,9 +171,11 @@ private fun actionText(next: NextReminder): String {
 fun nextReminderFor(state: YardUiState): NextReminder? {
     if (state.isWelcoming || state.isTrayOpen || state.adding != null) return null
     val firstDay = firstDayOfWeek(LocalLocale.current)
-    return remember(state.plantings, state.beds, state.reminderBook, state.today, firstDay) {
-        val bedNames = state.beds.associate { it.id to it.name }
+    return remember(state.plantings, state.beds, state.gardens, state.reminderBook, state.today, firstDay) {
+        val beds = state.gardens.flatMap { it.beds }.ifEmpty { state.beds }
+        val bedNames = beds.associate { it.id to it.name }
         val entries = listedEntries(state.plantings.values.flatten(), bedNames, state.reminderBook, state.today)
+            .inGardens(beds, emptyList())
         nextReminder(entries, state.today, weekEnd(state.today, firstDay))
     }
 }

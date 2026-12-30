@@ -14,6 +14,9 @@ data class PlantingWithBedName(
     @Embedded val planting: PlantingEntity,
     val cropName: String,
     val bedName: String,
+    val gardenId: Long,
+    val gardenName: String,
+    val isGardenRemoved: Boolean,
     val firstHarvestDate: LocalDate?,
 )
 
@@ -71,7 +74,7 @@ interface PlantingDao {
         ORDER BY plantings.bedId, plantings.areaTop, plantings.areaLeft, plantings.id
         """,
     )
-    fun observeActiveInYard(): Flow<List<PlantingWithCropName>>
+    fun observeActiveInAllBeds(): Flow<List<PlantingWithCropName>>
 
     @Query("SELECT * FROM plantings WHERE bedId = :bedId AND removedDate IS NULL ORDER BY areaTop, areaLeft, id")
     suspend fun getActiveInBed(bedId: Long): List<PlantingEntity>
@@ -103,10 +106,12 @@ interface PlantingDao {
     @Query(
         """
         SELECT plantings.*, crops.name AS cropName, COALESCE(plantings.clearedBedName, beds.name) AS bedName,
+            beds.gardenId AS gardenId, gardens.name AS gardenName, gardens.removedDate IS NOT NULL AS isGardenRemoved,
             (SELECT MIN(date) FROM harvests WHERE plantingId = plantings.id) AS firstHarvestDate
         FROM plantings
         JOIN crops ON crops.id = plantings.cropId
         JOIN beds ON beds.id = plantings.bedId
+        JOIN gardens ON gardens.id = beds.gardenId
         WHERE plantings.isCanceled = 0 AND plantings.isPlanned = 0
         ORDER BY plantings.plantedDate DESC, plantings.id DESC
         """,
@@ -125,10 +130,12 @@ interface PlantingDao {
     @Query(
         """
         SELECT plantings.*, crops.name AS cropName, COALESCE(plantings.clearedBedName, beds.name) AS bedName,
+            beds.gardenId AS gardenId, gardens.name AS gardenName, gardens.removedDate IS NOT NULL AS isGardenRemoved,
             (SELECT MIN(date) FROM harvests WHERE plantingId = plantings.id) AS firstHarvestDate
         FROM plantings
         JOIN crops ON crops.id = plantings.cropId
         JOIN beds ON beds.id = plantings.bedId
+        JOIN gardens ON gardens.id = beds.gardenId
         WHERE plantings.id = :id AND plantings.isCanceled = 0
         """,
     )

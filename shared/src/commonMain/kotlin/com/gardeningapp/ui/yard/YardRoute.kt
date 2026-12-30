@@ -21,7 +21,8 @@ import com.gardeningapp.ui.timing.TimingCallbacks
 /**
  * The Garden tab's map, wired to its view model. [onTabBarHiddenProvide] lets the shell ask whether a tray for a bed or a
  * planting is open, and [onLoad] that the yard has been read from the database. [welcomeStart] says when the first-launch welcome
- * plays, [onOpenTodo] is a tap on the next reminder's bar and [onOpenSettings] on the cog. [link] is a planting a
+ * plays, [onOpenTodo] is a tap on the next reminder's bar, [onOpenSettings] on the cog and [onSwitchGarden] on the
+ * garden's name. [link] is a planting a
  * notification asked for, reported through [onLinkOpen] once opened.
  */
 @Composable
@@ -34,6 +35,7 @@ fun YardRoute(
     link: PlantingLink?,
     onLinkOpen: () -> Unit,
     modifier: Modifier = Modifier,
+    onSwitchGarden: () -> Unit = {},
     viewModel: YardViewModel = viewModel(factory = YardViewModel.factory(LocalAppContainer.current)),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -58,6 +60,7 @@ fun YardRoute(
             onRenameConfirm = viewModel::confirmRename,
             onShowPlantings = viewModel::showPlantings,
             onRemoveConfirm = viewModel::confirmRemoving,
+            onMoveBed = viewModel::moveBed,
         )
     }
     val editCallbacks = remember(viewModel) {
@@ -76,6 +79,7 @@ fun YardRoute(
             onResizeAdding = viewModel::resizeAdding,
             onCancelAdding = viewModel::cancelAdding,
             onConfirmAdding = viewModel::confirmAdding,
+            onMoveToGarden = viewModel::startMovingBed,
         )
     }
     val plantingCallbacks = remember(viewModel) { plantingMapCallbacks(viewModel) }
@@ -100,6 +104,7 @@ fun YardRoute(
         welcomeStart = welcomeStart,
         onOpenTodo = onOpenTodo,
         onOpenSettings = onOpenSettings,
+        onSwitchGarden = onSwitchGarden,
         harvestCallbacks = harvestCallbacks,
         onAnimationFinish = viewModel.celebrator::finish,
         timingCallbacks = timingCallbacks,

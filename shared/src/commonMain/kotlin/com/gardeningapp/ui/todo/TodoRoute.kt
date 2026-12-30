@@ -1,6 +1,7 @@
 package com.gardeningapp.ui.todo
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -23,6 +24,7 @@ fun TodoRoute(
     onGoToGarden: () -> Unit,
     onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier,
+    barTaps: Int = 0,
     viewModel: TodoViewModel = viewModel(factory = TodoViewModel.factory(LocalAppContainer.current)),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -30,6 +32,7 @@ fun TodoRoute(
         viewModel.refreshToday()
         onPauseOrDispose {}
     }
+    LaunchedEffect(barTaps) { viewModel.openedFromBar(barTaps) }
     val callbacks = remember(viewModel, onGoToGarden) {
         TodoCallbacks(
             onViewChange = viewModel::show,
@@ -43,8 +46,9 @@ fun TodoRoute(
             onDelete = viewModel.reminders::askDelete,
             onCancelPlan = viewModel::cancelPlan,
             onSeePlanting = viewModel.editor::showDetails,
-            onClearEarlier = viewModel.reminders::clearEarlier,
+            onClearEarlier = { viewModel.reminders.clearEarlier(viewModel.uiState.value.gardenFilter) },
             onGoToGarden = onGoToGarden,
+            onFilter = viewModel::showGarden,
         )
     }
     val sheetCallbacks = remember(viewModel) {
