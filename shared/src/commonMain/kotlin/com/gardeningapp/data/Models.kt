@@ -65,7 +65,13 @@ class AreaOverlapException(val plantingIds: List<Long>) :
 data class Garden(val id: Long, val name: String, val zipCode: String?, val zone: String?)
 
 /** A bed move, as [GardenList.undoMove] takes it back: the bed as it was. */
-data class BedMove(val bedId: Long, val fromGardenId: Long, val oldName: String, val oldPlacement: BedPlacement)
+data class BedMove(
+    val bedId: Long,
+    val fromGardenId: Long,
+    val toGardenId: Long,
+    val oldName: String,
+    val oldPlacement: BedPlacement,
+)
 
 /** Thrown when adding a garden while she has [limit]. */
 class GardenLimitException(val limit: Int) : IllegalStateException("At most $limit gardens can be added")

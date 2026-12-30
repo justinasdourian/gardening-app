@@ -195,6 +195,19 @@ class GardenListTest : DatabaseTestBase() {
     }
 
     @Test
+    fun `only the latest move of a bed can be undone`() = runTest {
+        val (_, plot) = twoGardens()
+        val balcony = gardens.add("Balcony")
+        val bed = addBed()
+        val first = gardens.moveBed(bed, plot)
+        gardens.moveBed(bed, balcony)
+
+        assertFailsWith<IllegalStateException> { gardens.undoMove(first) }
+
+        assertEquals(balcony, db.bedDao().getById(bed)?.gardenId)
+    }
+
+    @Test
     fun `a bed can't move into a full garden`() = runTest {
         val (_, plot) = twoGardens()
         gardens.show(plot)

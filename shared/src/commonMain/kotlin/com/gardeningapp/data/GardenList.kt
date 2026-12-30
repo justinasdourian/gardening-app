@@ -134,7 +134,7 @@ class GardenList(
                 yardY = spot.yardY,
             ),
         )
-        BedMove(bedId, bed.gardenId, bed.name, BedPlacement(bed.yardX, bed.yardY, bed.quarterTurns))
+        BedMove(bedId, bed.gardenId, toGardenId, bed.name, BedPlacement(bed.yardX, bed.yardY, bed.quarterTurns))
     }
 
     /**
@@ -144,6 +144,7 @@ class GardenList(
      */
     suspend fun undoMove(move: BedMove) = db.transaction {
         val bed = requireActiveBed(move.bedId)
+        check(bed.gardenId == move.toGardenId) { "Bed ${move.bedId} has moved again" }
         check(gardens.getById(move.fromGardenId)?.removedDate == null) { "Garden ${move.fromGardenId} was removed" }
         val there = beds.getActive(move.fromGardenId)
         check(there.size < GardenRepository.MAX_BEDS) { "Garden ${move.fromGardenId} is full" }
