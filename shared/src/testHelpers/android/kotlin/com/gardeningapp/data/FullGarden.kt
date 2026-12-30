@@ -17,7 +17,7 @@ fun GardenDatabase.fillEveryColumn() {
         "INSERT INTO usual_reminders VALUES ('THIN', 0, 21, 7)",
         "INSERT INTO harvests VALUES (1, 1, '2026-07-21', '3 big ones', 'uid-harvest')",
         "INSERT INTO timing_suggestions VALUES ('tomato', 'cherokee purple', 'PLANTED', 7, 70, 14, 30, 21)",
-        "INSERT INTO online_collections VALUES ('uid-garden', 'account', 3, '2026-09-30T12:00:00Z')",
-        "INSERT INTO saved_records VALUES ('uid-garden', 'uid-bed', 'abc', 2)",
+        "INSERT INTO online_collections VALUES ('uid-garden', 'garden', 'account', 3, '2026-09-30T12:00:00Z')",
+        "INSERT INTO saved_records VALUES ('uid-garden', 'uid-bed', 'bed', 'abc', 2)",
     ).forEach(openHelper.writableDatabase::execSQL)
 }

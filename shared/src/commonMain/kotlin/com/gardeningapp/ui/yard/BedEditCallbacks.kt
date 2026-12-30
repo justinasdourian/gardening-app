@@ -27,6 +27,8 @@ data class BedEditCallbacks(
     val onResizeAdding: (width: Int, length: Int) -> Unit,
     val onCancelAdding: () -> Unit,
     val onConfirmAdding: () -> Unit,
+    /** Asks to move the bed being edited to another garden. */
+    val onMoveToGarden: () -> Unit = {},
 ) {
     companion object {
         /** Does nothing. For previews and tests. */

@@ -29,6 +29,16 @@ fun YardOverlay(state: YardUiState, callbacks: YardOverlayCallbacks, modifier: M
             )
         }
 
+        is Overlay.MoveBed -> state.beds.firstOrNull { it.id == overlay.bedId }?.let { bed ->
+            MoveBedSheet(
+                bedName = bed.name,
+                gardens = state.gardens.filter { it.garden.id != bed.gardenId },
+                onPick = callbacks.onMoveBed,
+                onDismiss = callbacks.onDismiss,
+                modifier = modifier,
+            )
+        }
+
         Overlay.YardFull -> YardFullDialog(onDismiss = callbacks.onDismiss, modifier = modifier)
 
         is Overlay.RenameBed -> RenameBedDialog(

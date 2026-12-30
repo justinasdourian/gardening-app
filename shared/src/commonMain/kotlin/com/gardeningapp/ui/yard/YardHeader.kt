@@ -1,28 +1,37 @@
 package com.gardeningapp.ui.yard
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.gardeningapp.shared.resources.Res
+import com.gardeningapp.shared.resources.a11y_gardens_switch
 import com.gardeningapp.shared.resources.done
 import com.gardeningapp.shared.resources.edit_hint
 import com.gardeningapp.shared.resources.edit_title
@@ -33,6 +42,7 @@ import com.gardeningapp.shared.resources.yard_planned_count
 import com.gardeningapp.shared.resources.yard_planted_count
 import com.gardeningapp.shared.resources.yard_summary_separator
 import com.gardeningapp.shared.resources.yard_title
+import com.gardeningapp.ui.components.ChevronDown
 import com.gardeningapp.ui.components.SettingsButton
 import com.gardeningapp.ui.components.SystemBarIcons
 import com.gardeningapp.ui.components.toWholeNumber
@@ -53,18 +63,27 @@ fun YardHeader(
     onSettingsClick: () -> Unit = {},
     /** A short screen, such as a phone sideways: the title and counts share one line. */
     isCompact: Boolean = false,
+    onSwitchGarden: () -> Unit = {},
 ) {
     val isEditing = state.mode is YardMode.Editing
     SystemBarIcons(areStatusIconsWhite = !isEditing)
     if (isEditing) {
         EditHeader(onDoneClick, modifier)
     } else {
-        GardenHeader(yardSummary(state), isCompact, onSettingsClick, modifier)
+        val title = GardenTitle(
+            name = state.openGarden?.name ?: stringResource(Res.string.yard_title),
+            onSwitch = onSwitchGarden.takeIf { state.hasGardens },
+        )
+        GardenHeader(title, yardSummary(state), isCompact, onSettingsClick, modifier)
     }
 }
 
+/** The garden's name, a button that switches gardens once [onSwitch] is set. */
+private class GardenTitle(val name: String, val onSwitch: (() -> Unit)?)
+
 @Composable
 private fun GardenHeader(
+    title: GardenTitle,
     summary: String,
     isCompact: Boolean,
     onSettingsClick: () -> Unit,
@@ -80,42 +99,55 @@ private fun GardenHeader(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (isCompact) {
-            CompactTitle(summary, Modifier.weight(1f))
+            CompactTitle(title, summary, Modifier.weight(1f))
         } else {
-            Title(summary, Modifier.weight(1f))
+            Title(title, summary, Modifier.weight(1f))
         }
         SettingsButton(onClick = onSettingsClick, tint = MaterialTheme.colorScheme.onError)
     }
 }
 
 @Composable
-private fun Title(summary: String, modifier: Modifier = Modifier) {
+private fun Title(title: GardenTitle, summary: String, modifier: Modifier = Modifier) {
     // The summary sits beside the title when both fit on a line, and drops below it when they don't.
     FlowRow(
         modifier = modifier.padding(vertical = Spacing.Small),
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
-        Text(
-            text = stringResource(Res.string.yard_title),
-            style = MaterialTheme.typography.headlineLarge,
-            color = MaterialTheme.colorScheme.onError,
-            modifier = Modifier.alignByBaseline().padding(end = Spacing.Medium),
-        )
+        Name(title, MaterialTheme.typography.headlineLarge, Modifier.alignByBaseline().padding(end = Spacing.Medium))
         Summary(summary, maxLines = 2, Modifier.alignByBaseline())
     }
 }
 
 @Composable
-private fun CompactTitle(summary: String, modifier: Modifier = Modifier) {
+private fun CompactTitle(title: GardenTitle, summary: String, modifier: Modifier = Modifier) {
     Row(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(Spacing.Medium)) {
-        Text(
-            text = stringResource(Res.string.yard_title),
-            style = MaterialTheme.typography.titleLarge,
-            color = MaterialTheme.colorScheme.onError,
-            maxLines = 1,
-            modifier = Modifier.alignByBaseline(),
-        )
+        Name(title, MaterialTheme.typography.titleLarge, Modifier.alignByBaseline())
         Summary(summary, maxLines = 1, Modifier.alignByBaseline().weight(1f))
+    }
+}
+
+/** The garden's name, with a chevron and tappable once she has two. A long one shrinks, then is cut off. */
+@Composable
+private fun Name(title: GardenTitle, style: TextStyle, modifier: Modifier = Modifier) {
+    val spoken = stringResource(Res.string.a11y_gardens_switch, title.name)
+    val onSwitch = title.onSwitch
+    val tap = if (onSwitch == null) {
+        Modifier
+    } else {
+        Modifier.clickable(role = Role.Button, onClick = onSwitch).heightIn(min = MinSwitchHeight)
+            .semantics(mergeDescendants = true) { contentDescription = spoken }
+    }
+    Row(modifier = modifier.then(tap), verticalAlignment = Alignment.CenterVertically) {
+        BasicText(
+            text = title.name,
+            style = style.copy(color = MaterialTheme.colorScheme.onError),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            autoSize = TextAutoSize.StepBased(minFontSize = SmallestName, maxFontSize = style.fontSize),
+            modifier = Modifier.weight(1f, fill = false),
+        )
+        if (onSwitch != null) Icon(ChevronDown, contentDescription = null, tint = MaterialTheme.colorScheme.onError)
     }
 }
 
@@ -165,6 +197,8 @@ private fun EditHeader(onDoneClick: () -> Unit, modifier: Modifier = Modifier) {
 
 private const val NO_BREAK_SPACE = '\u00A0'
 private val SmallestSummary = 10.sp
+private val SmallestName = 20.sp
+private val MinSwitchHeight = 48.dp
 
 /** "3 beds · 12 squares planted · 2 planned", or "No beds yet". */
 @Composable

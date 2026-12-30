@@ -2,10 +2,22 @@ package com.gardeningapp.ui.app
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.gardeningapp.AppContainer
 import com.gardeningapp.LocalAppContainer
 import com.gardeningapp.notifications.PlantingLink
+import com.gardeningapp.ui.gardens.GardensRoute
+import com.gardeningapp.ui.gardens.GardensViewModel
 import com.gardeningapp.ui.history.HistoryRoute
 import com.gardeningapp.ui.seeds.SeedsRoute
 import com.gardeningapp.ui.settings.SettingsRoute
@@ -28,6 +40,13 @@ fun HeirloomApp(
 ) {
     CompositionLocalProvider(LocalAppContainer provides container) {
         GardenTheme {
+            val gardens: GardensViewModel = viewModel(factory = GardensViewModel.factory(container))
+            val gardenState by gardens.uiState.collectAsStateWithLifecycle()
+            var barTaps by rememberSaveable { mutableIntStateOf(0) }
+            var isInSettings by remember { mutableStateOf(false) }
+            // A notification's planting opens with nothing over the map.
+            LaunchedEffect(link) { if (link != null) gardens.close() }
+            LaunchedEffect(gardenState.isShowingMap) { if (gardenState.isShowingMap) gardens.mapShown() }
             GardenApp(
                 seeds = { onTabBarHiddenProvide, requestedEditId, onRequestClear ->
                     SeedsRoute(
@@ -41,18 +60,29 @@ fun HeirloomApp(
                         onTabBarHiddenProvide = onTabBarHiddenProvide,
                         onLoad = onYardLoad,
                         welcomeStart = welcomeStart,
-                        onOpenTodo = onOpenTodo,
+                        onOpenTodo = {
+                            barTaps++
+                            onOpenTodo()
+                        },
                         onOpenSettings = onOpenSettings,
                         link = link,
                         onLinkOpen = onLinkOpen,
+                        onSwitchGarden = gardens::openList,
                     )
                 },
-                todo = { onGoToGarden, onOpenSettings -> TodoRoute(onGoToGarden, onOpenSettings) },
+                todo = { onGoToGarden, onOpenSettings -> TodoRoute(onGoToGarden, onOpenSettings, barTaps = barTaps) },
                 history = { tabTaps, onEditPacket -> HistoryRoute(tabTaps, onEditPacket) },
-                settings = { onClose -> SettingsRoute(onClose) },
+                settings = { onClose ->
+                    DisposableEffect(Unit) {
+                        isInSettings = true
+                        onDispose { isInSettings = false }
+                    }
+                    SettingsRoute(onClose, onOpenGardens = gardens::openList)
+                },
                 modifier = modifier,
-                isOpeningPlanting = link != null,
+                isOpeningPlanting = link != null || gardenState.isShowingMap,
             )
+            GardensRoute(gardens, isFromSettings = isInSettings)
         }
     }
 }

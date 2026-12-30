@@ -59,13 +59,20 @@ class GardenList(
         preferences.edit { it[OPEN_GARDEN] = gardenId }
     }
 
+    /** The open garden's ZIP code and zone, which a new one starts with. */
+    suspend fun openZone(): Pair<String?, String?> {
+        adoptSettingsZone()
+        val garden = open()
+        return garden?.zipCode to garden?.zone
+    }
+
     /**
-     * Adds a garden with the open one's ZIP code and zone. Returns its id. The open garden stays open.
+     * Adds a garden with [zipCode] and [zone], by default the open one's. Returns its id. The open garden stays open.
      *
      * @throws GardenLimitException when she has [MAX_GARDENS].
      * @throws GardenNameTakenException when another garden has the name, ignoring case.
      */
-    suspend fun add(name: String): Long {
+    suspend fun add(name: String, place: Pair<String?, String?>? = null): Long {
         adoptSettingsZone()
         return db.transaction {
             val current = openOrCreate()
@@ -73,9 +80,8 @@ class GardenList(
             if (active.size >= MAX_GARDENS) throw GardenLimitException(MAX_GARDENS)
             val cleanName = cleanName(name)
             requireNameFree(cleanName, active, exceptId = null)
-            gardens.insert(
-                GardenEntity(name = cleanName, zipCode = current.zipCode, zone = current.zone, createdDate = today()),
-            )
+            val (zipCode, zone) = place ?: (current.zipCode to current.zone)
+            gardens.insert(GardenEntity(name = cleanName, zipCode = zipCode, zone = zone, createdDate = today()))
         }
     }
 
@@ -89,13 +95,20 @@ class GardenList(
 
     /**
      * Removes a garden. Growing crops are cleared as of [today] and planned ones canceled, and History keeps them. A
-     * garden where nothing was ever planted or planned is deleted with its beds. This can't be undone.
+     * garden where nothing was ever planted or planned is deleted with its beds, and so is everything in one removed
+     * with [deletesHistory]. This can't be undone.
      *
      * @throws LastGardenException when it is her only one.
      */
-    suspend fun remove(gardenId: Long, today: LocalDate) = db.transaction {
+    suspend fun remove(gardenId: Long, today: LocalDate, deletesHistory: Boolean = false) = db.transaction {
         val garden = requireActive(gardenId)
         if (gardens.getActive().size < 2) throw LastGardenException()
+        if (deletesHistory) {
+            gardens.deleteHarvestsIn(gardenId)
+            gardens.deleteRemindersIn(gardenId)
+            gardens.deletePlantingsIn(gardenId)
+            gardens.deleteBedsIn(gardenId)
+        }
         var hasHistory = false
         for (bed in beds.getAllIn(gardenId)) {
             if (plantings.countInBed(bed.id) == 0) {
@@ -126,40 +139,54 @@ class GardenList(
         val footprint = bed.toModel().footprint
         val footprints = there.map { it.toModel().footprint }
         val spot = YardGeometry.findOpenPlacement(footprint.width, footprint.height, middle(footprints), footprints)
-        beds.update(
-            bed.copy(
-                gardenId = toGardenId,
-                name = if (isTaken) defaultBedName(there) else bed.name,
-                yardX = spot.yardX,
-                yardY = spot.yardY,
-            ),
-        )
-        BedMove(bedId, bed.gardenId, toGardenId, bed.name, BedPlacement(bed.yardX, bed.yardY, bed.quarterTurns))
+        val newName = if (isTaken) defaultBedName(there) else bed.name
+        beds.update(bed.copy(gardenId = toGardenId, name = newName, yardX = spot.yardX, yardY = spot.yardY))
+        val oldPlacement = BedPlacement(bed.yardX, bed.yardY, bed.quarterTurns)
+        BedMove(bedId, bed.gardenId, toGardenId, bed.name, newName, oldPlacement)
     }
 
     /**
-     * Puts a moved bed back where it was.
+     * Puts a moved bed back where it was. What she has changed since stays: its turn, and its name unless it is still
+     * the one the move gave it.
      *
-     * @throws IllegalStateException when its garden, name or ground there has been taken since. Nothing changes.
+     * @throws IllegalStateException when it, its garden, its name or the ground there is gone. Nothing changes.
      */
     suspend fun undoMove(move: BedMove) = db.transaction {
-        val bed = requireActiveBed(move.bedId)
+        val bed = checkNotNull(beds.getById(move.bedId)) { "Bed ${move.bedId} was deleted" }
+        check(bed.archivedDate == null) { "Bed ${move.bedId} is archived" }
         check(bed.gardenId == move.toGardenId) { "Bed ${move.bedId} has moved again" }
-        check(gardens.getById(move.fromGardenId)?.removedDate == null) { "Garden ${move.fromGardenId} was removed" }
+        val from = checkNotNull(gardens.getById(move.fromGardenId)) { "Garden ${move.fromGardenId} was deleted" }
+        check(from.removedDate == null) { "Garden ${move.fromGardenId} was removed" }
         val there = beds.getActive(move.fromGardenId)
         check(there.size < GardenRepository.MAX_BEDS) { "Garden ${move.fromGardenId} is full" }
-        check(there.none { CropNames.key(it.name) == CropNames.key(move.oldName) }) { "${move.oldName} is taken" }
+        val name = if (bed.name == move.newName) move.oldName else bed.name
+        check(there.none { CropNames.key(it.name) == CropNames.key(name) }) { "$name is taken" }
         val back = bed.copy(
             gardenId = move.fromGardenId,
-            name = move.oldName,
+            name = name,
             yardX = move.oldPlacement.yardX,
             yardY = move.oldPlacement.yardY,
-            quarterTurns = move.oldPlacement.quarterTurns,
         )
         val footprint = back.toModel().footprint
         check(there.none { it.toModel().footprint.overlaps(footprint) }) { "That ground is taken" }
         beds.update(back)
     }
+
+    /** Saves one garden's ZIP code and zone. A null [zipCode] keeps the one it has. */
+    suspend fun setGardenZone(gardenId: Long, zone: String, zipCode: String?) = db.transaction {
+        val garden = requireActive(gardenId)
+        gardens.update(garden.copy(zipCode = zipCode ?: garden.zipCode, zone = zone))
+    }
+
+    /** The ZIP code and zone of the garden a bed is in. */
+    suspend fun placeOfBed(bedId: Long): Pair<String?, String?> {
+        adoptSettingsZone()
+        val garden = beds.getById(bedId)?.let { gardens.getById(it.gardenId) }
+        return garden?.zipCode to garden?.zone
+    }
+
+    /** The id of the garden a bed is in, or null when the bed is gone. */
+    suspend fun gardenOfBed(bedId: Long): Long? = beds.getById(bedId)?.gardenId
 
     /** Saves the open garden's ZIP code and zone, making the first garden if she has none. */
     internal suspend fun setZone(zone: String, zipCode: String? = null) {

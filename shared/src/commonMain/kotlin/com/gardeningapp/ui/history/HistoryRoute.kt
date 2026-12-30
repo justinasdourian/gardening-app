@@ -44,6 +44,7 @@ fun HistoryRoute(
             HistoryScreen(
                 state = state,
                 onQueryChange = viewModel::updateQuery,
+                onFilter = viewModel::showGarden,
                 onItemClick = {
                     openedId = it
                     openedAtTabTaps = tabTaps

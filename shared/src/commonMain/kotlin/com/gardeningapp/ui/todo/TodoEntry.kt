@@ -14,4 +14,7 @@ data class TodoEntry(
     val bedName: String,
     val date: LocalDate,
     val isLater: Boolean = false,
+    val gardenId: Long = 0,
+    /** Set when her gardens are mixed, so each line says which one it is in. */
+    val gardenName: String? = null,
 )

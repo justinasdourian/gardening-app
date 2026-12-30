@@ -3,6 +3,7 @@ package com.gardeningapp.ui.todo
 import androidx.compose.runtime.Composable
 import com.gardeningapp.data.ReminderType
 import com.gardeningapp.shared.resources.Res
+import com.gardeningapp.shared.resources.bed_in_garden
 import com.gardeningapp.shared.resources.todo_group_more
 import com.gardeningapp.shared.resources.todo_group_title
 import com.gardeningapp.shared.resources.todo_group_title_custom
@@ -34,10 +35,13 @@ fun lineTitle(line: TodoLine): String {
 @Composable
 fun lineSubtitle(line: TodoLine): String {
     val first = line.entries.first()
+    val garden = first.gardenName
     var text = if (line.isGroup) {
-        groupNames(line.entries.map { it.planting.displayName }.distinct())
+        val names = groupNames(line.entries.map { it.planting.displayName }.distinct())
+        garden?.let { stringResource(Res.string.todo_row_place, names, it) } ?: names
     } else {
-        stringResource(Res.string.todo_row_place, first.planting.displayName, first.bedName)
+        val bed = garden?.let { stringResource(Res.string.bed_in_garden, first.bedName, it) } ?: first.bedName
+        stringResource(Res.string.todo_row_place, first.planting.displayName, bed)
     }
     if (line.type == ReminderType.Harvest) text = stringResource(Res.string.todo_row_may_be_ready, text)
     val every = first.reminder.everyDays

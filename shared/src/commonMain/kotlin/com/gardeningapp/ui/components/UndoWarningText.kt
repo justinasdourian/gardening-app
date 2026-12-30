@@ -21,7 +21,7 @@ fun UndoWarningText(body: String, modifier: Modifier = Modifier, color: Color = 
     Text(
         text = buildAnnotatedString {
             append(body)
-            append(' ')
+            append('\n')
             withStyle(SpanStyle(color = red, fontWeight = FontWeight.Bold)) { append(warning) }
         },
         modifier = modifier,

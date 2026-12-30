@@ -46,7 +46,7 @@ class TimingEditor(
         scope.launch {
             val error = suggestionError(planting, state.first())
             if (isFinalError(error)) return@launch
-            if (timing.zones.zone.first() == null) askZone(plantingId) else request(plantingId)
+            if (timing.zones.placeOfBed(planting.bedId).second == null) askZone(plantingId) else request(plantingId)
         }
     }
 
@@ -76,8 +76,11 @@ class TimingEditor(
         }
     }
 
-    private fun askZone(plantingId: Long) {
+    /** Asks for the ZIP code of the garden the planting is in, which may not be the open one. */
+    private suspend fun askZone(plantingId: Long) {
+        val bedId = plantingAt(plantingId)?.bedId ?: return
         waiting = plantingId
-        zones.open()
+        val (zipCode, zone) = timing.zones.placeOfBed(bedId)
+        zones.open(zipCode, zone) { newZip, newZone -> timing.zones.setForBed(bedId, newZip, newZone) }
     }
 }

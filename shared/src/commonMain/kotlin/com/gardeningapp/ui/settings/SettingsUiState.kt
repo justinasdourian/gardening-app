@@ -41,6 +41,8 @@ data class SettingsUiState(
     val sheet: TimingForm? = null,
     val dialog: SettingsDialog = SettingsDialog.None,
     val message: Message? = null,
+    /** Every garden's name, oldest first. */
+    val gardenNames: List<String> = emptyList(),
 ) {
     /** Whether the Notifications switch reads on. */
     val isSwitchOn: Boolean get() = isNotifying && !isBlocked

@@ -74,7 +74,10 @@ class HistoryDetailsViewModel(
 
     // A view model stays around per planting opened, so it stops reading once its details are closed.
     val uiState: StateFlow<HistoryDetailsUiState> = combine(
-        repository.observeHistoryEntry(plantingId).flatMapLatest { entry -> withNames(entry) },
+        repository.observeHistoryEntry(plantingId).flatMapLatest { entry -> withNames(entry) }
+            .combine(repository.gardens.all) { loaded, gardens ->
+                loaded.copy(isNamingGarden = gardens.size > 1 || loaded.entry?.isGardenRemoved == true)
+            },
         openGround,
         today,
         message,
@@ -92,6 +95,7 @@ class HistoryDetailsViewModel(
             message = message,
             harvests = log,
             harvestSheet = sheet,
+            isNamingGarden = loaded.isNamingGarden,
         )
     }.stateIn(
         viewModelScope,
@@ -169,6 +173,7 @@ class HistoryDetailsViewModel(
         val seedPacket: SeedPacket? = null,
         val crop: CropDetails? = null,
         val cropNames: List<String> = emptyList(),
+        val isNamingGarden: Boolean = false,
     )
 
     companion object {

@@ -13,7 +13,9 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.gardeningapp.LocalAppContainer
+import com.gardeningapp.data.HistoryEntry
 import com.gardeningapp.shared.resources.Res
+import com.gardeningapp.shared.resources.bed_in_garden
 import com.gardeningapp.shared.resources.rename_crop_taken
 import com.gardeningapp.shared.resources.rename_name_title
 import com.gardeningapp.shared.resources.rename_variety_taken
@@ -57,7 +59,7 @@ fun HistoryDetailsRoute(
     val harvestCallbacks = remember(viewModel) { HarvestCallbacks.of(viewModel.harvests) }
     val isHarvestOpen = state.harvestSheet != HarvestSheet.None
     HistoryDetailsScreen(
-        entry = state.entry,
+        entry = shownEntry(state),
         today = state.today,
         onBack = onBack,
         onNotesClick = { isEditingNotes = true },
@@ -77,7 +79,7 @@ fun HistoryDetailsRoute(
     HarvestOverlay(
         sheet = state.harvestSheet,
         planting = state.entry?.planting,
-        bedName = state.entry?.bedName.orEmpty(),
+        bedName = shownEntry(state)?.bedName.orEmpty(),
         harvests = state.harvests,
         today = state.today,
         callbacks = harvestCallbacks,
@@ -139,4 +141,12 @@ private fun RenameDialogs(
             )
         }
     }
+}
+
+/** The entry with its bed named after its garden, when there is more than one to tell apart. */
+@Composable
+private fun shownEntry(state: HistoryDetailsUiState): HistoryEntry? {
+    val entry = state.entry ?: return null
+    if (!state.isNamingGarden) return entry
+    return entry.copy(bedName = stringResource(Res.string.bed_in_garden, entry.bedName, entry.gardenName))
 }

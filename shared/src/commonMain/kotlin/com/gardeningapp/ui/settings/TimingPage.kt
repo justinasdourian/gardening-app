@@ -19,7 +19,8 @@ internal fun TimingPage(state: SettingsUiState, callbacks: SettingsCallbacks) {
         isOn = state.isSuggestionsOn,
         onToggle = callbacks.onToggleSuggestions,
     )
-    if (!state.isSuggestionsOn) return
+    // With two gardens each has its own ZIP code, under Gardens.
+    if (!state.isSuggestionsOn || state.gardenNames.size > 1) return
     val zone = state.zone
     val zipCode = state.zipCode
     LinkRow(

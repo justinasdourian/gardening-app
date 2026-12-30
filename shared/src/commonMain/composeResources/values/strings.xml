@@ -848,4 +848,62 @@
     <string name="zone_range">%1$s to %2$s°F</string>
     <string name="zone_change">Change zone</string>
     <string name="zone_get">Get suggestions</string>
+    <!-- Several gardens -->
+    <string name="gardens_title">Your gardens</string>
+    <string name="gardens_add">Add a garden</string>
+    <string name="a11y_gardens_switch">%1$s. Switch gardens</string>
+    <string name="a11y_garden_edit">Edit %1$s</string>
+    <string name="a11y_garden_open">Open %1$s</string>
+    <string name="a11y_garden_on_map">On the map now</string>
+    <string name="garden_name">Name</string>
+    <string name="garden_name_hint">e.g. Community plot</string>
+    <string name="garden_add_confirm">Add garden</string>
+    <string name="garden_name_taken">You already have a garden called %1$s. Pick another name.</string>
+    <string name="garden_zone">%1$s · Zone %2$s</string>
+    <string name="garden_zone_change">Change</string>
+    <string name="a11y_garden_zone_change">Change ZIP code</string>
+    <string name="garden_edit_title">Edit garden</string>
+    <string name="garden_remove">Remove garden</string>
+    <string name="garden_remove_body_growing_planned">%1$s will come off your map. %2$s will be cleared today and %3$s will be canceled. Everything you grew will stay in History.</string>
+    <string name="garden_remove_body_growing">%1$s will come off your map. %2$s will be cleared today. Everything you grew will stay in History.</string>
+    <string name="garden_remove_body_plans">%1$s will come off your map. %2$s will be canceled.</string>
+    <string name="garden_remove_body_plans_past">%1$s will come off your map. %2$s will be canceled. Everything you grew will stay in History.</string>
+    <string name="garden_remove_body_past">%1$s will come off your map. Everything you grew will stay in History.</string>
+    <string name="garden_remove_body_past_nobeds">Everything you grew will stay in History.</string>
+    <string name="garden_remove_body_empty">The garden and any beds in it will be deleted.</string>
+    <string name="garden_remove_keep">Keep garden</string>
+    <string name="garden_removed">%1$s removed.</string>
+    <string name="gardens_full_title">You can’t add another garden</string>
+    <string name="gardens_full_body">To add one, remove gardens until you have fewer than 10.</string>
+    <string name="settings_gardens">Gardens</string>
+    <string name="next_reminder_in_garden">%1$s in %2$s</string>
+    <string name="bed_in_garden">%1$s, %2$s</string>
+    <string name="tray_move_garden">Garden</string>
+    <string name="a11y_tray_move_garden">Move to another garden</string>
+    <string name="bed_move_title">Move %1$s to</string>
+    <string name="bed_move_full">Full · 20 beds</string>
+    <string name="bed_moved">%1$s moved to %2$s.</string>
+    <string name="garden_filter_all">All gardens</string>
+    <string name="garden_filter_title">Show</string>
+    <string name="garden_filter_removed">Removed</string>
+    <string name="a11y_garden_filter">%1$s. Choose a garden to show</string>
+    <string name="garden_filter_clear">Show all gardens</string>
+    <string name="todo_empty_garden">No reminders in %1$s right now.</string>
+    <string name="history_empty_garden">Nothing grown in %1$s yet</string>
+    <string name="history_no_match_garden">No crops in %1$s match “%2$s”</string>
+    <string name="a11y_signed_in_name">Name for %1$s</string>
+    <string name="garden_remove_history_too">Delete its history too</string>
+    <string name="garden_remove_body_all_nobeds">Everything you grew there will be deleted.</string>
+    <plurals name="garden_remove_plantings">
+        <item quantity="one">%1$d planting</item>
+        <item quantity="other">%1$d plantings</item>
+    </plurals>
+    <plurals name="garden_remove_plans">
+        <item quantity="one">%1$d plan</item>
+        <item quantity="other">%1$d plans</item>
+    </plurals>
+    <plurals name="garden_remove_body_all">
+        <item quantity="one">%1$d bed and everything you grew there will be deleted.</item>
+        <item quantity="other">%1$d beds and everything you grew there will be deleted.</item>
+    </plurals>
 </resources>

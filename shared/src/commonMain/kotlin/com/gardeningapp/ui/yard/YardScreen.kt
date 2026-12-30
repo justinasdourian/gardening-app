@@ -20,6 +20,7 @@ import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -90,10 +91,13 @@ fun YardScreen(
     harvestCallbacks: HarvestCallbacks = HarvestCallbacks.None,
     onAnimationFinish: (Long) -> Unit = {},
     timingCallbacks: TimingCallbacks = TimingCallbacks.None,
+    onSwitchGarden: () -> Unit = {},
 ) {
     val anchor = remember { AnimationAnchor() }
     val detailsAnchor = remember { AnimationAnchor() }
-    val viewport = rememberSaveable(saver = YardViewport.Saver) { YardViewport() }
+    // Each garden's map keeps its own zoom and position.
+    val viewports = rememberSaveable(saver = GardenViewports.Saver) { GardenViewports() }
+    val viewport = viewports.of(state.openGarden?.id)
     // Only the sheet or screen on top shows the message.
     val hasHarvestSheet = state.harvestSheet != HarvestSheet.None
     val hasReminderSheet = state.reminderSheet != ReminderSheet.None || hasHarvestSheet
@@ -149,16 +153,20 @@ fun YardScreen(
                     onDoneClick = editCallbacks.onFinishEditing,
                     onSettingsClick = onOpenSettings,
                     isCompact = isShort,
+                    onSwitchGarden = onSwitchGarden,
                 )
             }
+            // Another garden's map is measured and framed afresh.
             Box(modifier = Modifier.weight(1f)) {
-                YardMap(
-                    state = state,
-                    viewport = viewport,
-                    editCallbacks = editCallbacks,
-                    plantingCallbacks = plantingCallbacks,
-                    bottomCover = if (isShort) 0.dp else barHeight,
-                )
+                key(state.openGarden?.id) {
+                    YardMap(
+                        state = state,
+                        viewport = viewport,
+                        editCallbacks = editCallbacks,
+                        plantingCallbacks = plantingCallbacks,
+                        bottomCover = if (isShort) 0.dp else barHeight,
+                    )
+                }
                 Box(insetRoom.onSizeChanged { overlayHeight = it.height }) {
                     MapOverlays(state, viewport, editCallbacks, welcomeStart, barRoom, room) { trayHeight = it }
                 }
@@ -169,7 +177,10 @@ fun YardScreen(
                     originIn = { state.originOf(mapAnimation, viewport, it) },
                 )
                 Box(insetRoom) {
-                    next?.let { BottomBar(it, state.today, onOpenTodo) { height -> barHeight = height } }
+                    next?.let {
+                        val elsewhere = state.gardenNameElsewhere(it.entry.gardenId)
+                        BottomBar(it, state.today, onOpenTodo, elsewhere) { height -> barHeight = height }
+                    }
                     PlantingTrays(
                         state = state,
                         viewport = viewport,
@@ -281,6 +292,7 @@ private fun BoxScope.MapOverlays(
             onRotateClick = editCallbacks.onRotate,
             onRenameClick = editCallbacks.onRename,
             onRemoveClick = editCallbacks.onRemove,
+            onMoveClick = editCallbacks.onMoveToGarden.takeIf { state.hasGardens },
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 // Measured outside the padding, so the toast clears the margin too.
@@ -307,6 +319,7 @@ private fun BoxScope.BottomBar(
     next: NextReminder,
     today: LocalDate,
     onClick: () -> Unit,
+    gardenName: String?,
     onHeightChange: (Dp) -> Unit,
 ) {
     val density = LocalDensity.current
@@ -314,6 +327,7 @@ private fun BoxScope.BottomBar(
         next = next,
         today = today,
         onClick = onClick,
+        gardenName = gardenName,
         modifier = Modifier
             .align(Alignment.BottomCenter)
             // Measured outside the padding, so what sits above clears the margin too.

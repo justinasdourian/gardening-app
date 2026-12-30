@@ -6,7 +6,14 @@ import kotlinx.datetime.LocalDate
  * An active bed as the app sees it. Its plantings' areas are measured inside it, from its top-left corner before
  * turning, so they keep those numbers wherever the bed sits or however it is turned.
  */
-data class Bed(val id: Long, val name: String, val rowCount: Int, val columnCount: Int, val placement: BedPlacement) {
+data class Bed(
+    val id: Long,
+    val name: String,
+    val rowCount: Int,
+    val columnCount: Int,
+    val placement: BedPlacement,
+    val gardenId: Long = 0,
+) {
     /** The yard cells the bed covers, which depends on its rotation. */
     val footprint: YardRect get() = YardGeometry.footprint(rowCount, columnCount, placement)
 }
@@ -54,8 +61,17 @@ data class Planting(
  */
 data class LastTime(val days: Int, val harvestDays: Int? = null)
 
-/** One planting as History lists it, with the bed's name as it was when the crop was cleared (current while growing). */
-data class HistoryEntry(val planting: Planting, val bedName: String)
+/**
+ * One planting as History lists it, with the bed's name as it was when the crop was cleared (current while growing) and
+ * the garden it is in. [isGardenRemoved] marks a garden she removed, whose plantings History keeps.
+ */
+data class HistoryEntry(
+    val planting: Planting,
+    val bedName: String,
+    val gardenId: Long = 0,
+    val gardenName: String = "",
+    val isGardenRemoved: Boolean = false,
+)
 
 /** Thrown when an area would overlap the active plantings [plantingIds] in its bed. */
 class AreaOverlapException(val plantingIds: List<Long>) :
@@ -70,6 +86,8 @@ data class BedMove(
     val fromGardenId: Long,
     val toGardenId: Long,
     val oldName: String,
+    /** The name the move left it with: [oldName], or a "Bed N" one when that was taken. */
+    val newName: String,
     val oldPlacement: BedPlacement,
 )
 

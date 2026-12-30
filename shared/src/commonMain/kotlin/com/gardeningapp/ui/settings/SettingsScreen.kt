@@ -26,6 +26,7 @@ import com.gardeningapp.shared.resources.reminder_save
 import com.gardeningapp.shared.resources.settings
 import com.gardeningapp.shared.resources.settings_about
 import com.gardeningapp.shared.resources.settings_animations
+import com.gardeningapp.shared.resources.settings_gardens
 import com.gardeningapp.shared.resources.settings_off
 import com.gardeningapp.shared.resources.settings_on
 import com.gardeningapp.shared.resources.settings_reminders
@@ -131,6 +132,14 @@ private fun MainPage(state: SettingsUiState, callbacks: SettingsCallbacks) {
         line = onOff(state.isHarvestBasketOn),
         onClick = callbacks.onOpenAnimations,
     )
+    // Before anything needs a garden there is none to name.
+    if (state.gardenNames.isNotEmpty()) {
+        LinkRow(
+            title = stringResource(Res.string.settings_gardens),
+            line = state.gardenNames.joinToString(", "),
+            onClick = callbacks.onOpenGardens,
+        )
+    }
     val version = appVersion()
     TextRow(
         title = stringResource(Res.string.settings_about),

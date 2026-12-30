@@ -1,5 +1,6 @@
 package com.gardeningapp.ui.components
 
+import com.gardeningapp.data.BedMove
 import com.gardeningapp.data.GardenUndo
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.PluralStringResource
@@ -17,7 +18,11 @@ data class Message(
     val undo: GardenUndo? = null,
     val pluralsRes: PluralStringResource? = null,
     val quantity: Int = 0,
-)
+    /** A bed moved to another garden, which Undo puts back. */
+    val bedMove: BedMove? = null,
+) {
+    val isUndoable: Boolean get() = undo != null || bedMove != null
+}
 
 /** An argument of a [Message] that needs resources to become text. */
 sealed interface MessageArg {
