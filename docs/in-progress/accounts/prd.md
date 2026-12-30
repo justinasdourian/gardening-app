@@ -28,15 +28,15 @@ This release keeps one person’s gardens safe, with one active phone per accoun
 
 **Signing in.** Google only for now, on both phones. There are no passwords or emailed codes. The App Store requires a second option, so Sign in with Apple is added to both phones with the public iPhone release.
 
-**Saving online.** Once she signs in, the app saves all her gardens online after she makes changes and has a connection: beds, plantings, harvests, seeds, notes, reminders, settings and her ZIP code, so a new phone never asks for it again. Settings shows when it last saved. The phone’s copy stays the main one, so nothing waits on the network.
+**Saving online.** Once she signs in, the app saves all her gardens online after she makes changes and has a connection: beds, plantings, harvests, seeds, notes, reminders, settings and her ZIP code, so a new phone never asks for it again. Settings shows when it last saved. The online copy decides: anything she changes or removes in her account reaches every phone she signs in on. Each phone keeps a full copy, so nothing waits on the network.
 
-**A new phone.** She installs Heirloom, signs in and gets her gardens back. One phone is active at a time. The old phone keeps its copy but is signed out, and tells her so the next time she opens it.
+**A new phone.** She installs Heirloom, signs in and gets her gardens back. One phone is active at a time. The old phone keeps its copy but is signed out, and tells her so the next time she opens it. If she signs in there again, it catches up with her account and adds what it hadn’t saved.
 
 **Several gardens.** She can add gardens, name them and switch between them, with or without an account. Switching changes the map. Her seeds are the same in every garden, and To do and History show all of them, with a filter to pick one. If she signs in on a phone that already has a garden, it joins the ones in her account, so she never has to pick one. The screens are in the approved [several gardens design](../several-gardens/design/).
 
 **Signing out and deleting.** Signing out leaves the gardens on the phone. She can delete her account in the app or on heirloomgarden.app. That removes everything online and also leaves the phone’s copy alone. Deleting the account really erases everything, including items she deleted earlier. We never delete an account for being quiet, because gardeners take winters off.
 
-**Deleting something in the app.** For someone with an account, a deleted garden, bed, packet or harvest is gone from her point of view, but its record stays on our server until she deletes her account. We could bring it back by hand. The app doesn’t offer this. Something deleted before she had an account, or before it was ever saved online, can’t be brought back.
+**Deleting something in the app.** For someone with an account, a deleted garden, bed, packet or harvest is gone from her point of view, but its record stays on our server until she deletes her account. We could bring it back by hand. The app doesn’t offer this. Something deleted before she had an account, or added and deleted before it was ever saved online, can’t be brought back.
 
 **Design.** The screens for creating an account, signing in, a new phone, signing out and deleting are in the approved [account screens design](design/).
 
@@ -46,6 +46,7 @@ Justin, December 28, 2026:
 
 - Safekeeping ships first. Sharing follows soon after, with its own PRD.
 - Deleted items stay recoverable on our server for people with an account. Deleting the account is the exception and erases everything (December 29).
+- The online copy decides, on every phone and for a household’s garden. Something she removed in her account is removed on an old phone when she signs in there (December 30).
 - Sign-in is Google only for now. Apple and emailed codes are left out.
 - We record usage and cost for each account, so Justin can decide later on limits or subscriptions. People without an account are counted by phone. He sees it on a private web page.
 - Her ZIP code is saved on the phone and, once she has an account, online. She can change it in Settings.

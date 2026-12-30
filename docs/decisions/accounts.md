@@ -36,6 +36,14 @@ Implements PR 4 of the accounts plan, in `data/online/`.
 
 **A garden's zone is saved as its name, such as "7b".** A number would lose the letter.
 
+## 2026-12-30: The online copy decides
+
+- **Every phone catches up with the account, and a household's phones with its shared garden** (Justin). Something removed in the account is removed everywhere. This replaces "the phone's copy is the main one". Rejected: bringing a removed garden back for a bed an old phone had added.
+- **Unsaved changes that don't conflict are kept.** They aren't the account's yet, so they are added when the phone catches up. If both sides changed the same thing, the online version wins.
+- **What an old phone added to a removed garden goes into History,** as if it had been there when she removed the garden. If the garden was deleted outright, because nothing had grown there or she deleted its history too, it's left out.
+- **Whatever a phone gives up is kept on the server** like other deleted items, so we can bring it back by hand. Rejected: dropping it, because it was never online.
+- **Only a record marked deleted counts as deleted.** Rejected: reading a missing record as deleted, which would let a lost upload empty a phone.
+
 ## 2026-12-30: How a bed is saved online
 
 - **A saved bed holds a shape, size, center and angle,** in the [accounts tech spec](../in-progress/accounts/tech-spec.md). Beds may later turn to any angle or be round, and nobody's saved garden should need converting. The phone's database keeps whole feet and quarter turns until then.
@@ -85,7 +93,7 @@ Approved in the [accounts tech spec](../in-progress/accounts/tech-spec.md). Not 
 - **Firebase for sign-in, Cloudflare for the rest.** Google holds her email and the sign-in security, and our server knows her only by an ID. A breach of our server would leak gardens with no emails. It is free up to [50,000 monthly users](https://firebase.google.com/pricing?hl=EN). Rejected: our own sign-in on Cloudflare, which would put emails, sessions and gardens in one database, and make a sign-in mistake ours. The cost is a second provider and Google's libraries in both apps.
 - **Google only** (Justin). Rejected for now: Apple, which needs its $99 a year membership, and emailed codes, which Firebase doesn't offer. Sign in with Apple comes to both phones with the public iPhone release, because the App Store requires a [second option](https://developer.apple.com/app-store/review/guidelines/).
 - **Our own account ID, with Firebase's in one column,** so we can leave Firebase later.
-- **The phone's copy is the main one, and one phone is active at a time.** Rejected: two active phones, which waits for shared gardens.
+- **One phone is active at a time,** and it keeps a full copy. Rejected: two active phones, which waits for shared gardens. The online copy decides (2026-12-30, above).
 - **Changes are found by comparing every record with a saved fingerprint.** This catches Undo and migrations too. Rejected: database triggers and a queue of changes, because either can miss a change and never notice.
 - **Permanent IDs sit beside the number IDs.** Rejected: replacing the number IDs, which every screen and notification uses.
 - **Signing in never makes her choose a garden.** Every garden is kept, and two copies of the same one are merged. If both sides changed a record, the online one wins.

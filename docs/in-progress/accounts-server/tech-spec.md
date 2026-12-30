@@ -6,7 +6,7 @@ The server side of accounts and online storage: it checks who is asking, saves g
 
 ## How the parts fit
 
-- **The phone** holds the main copy of the garden, works with no signal and sends only what changed.
+- **The phone** holds a full copy of the garden, works with no signal and sends only what changed. The server’s copy is the one every phone follows.
 - **Firebase** signs her in with Google and holds her email address. The phone gets a signed token from it.
 - **Our server** gets the token with each change. It checks it against Google’s [public keys](https://firebase.google.com/docs/auth/admin/verify-id-tokens), so it holds no Firebase secret, and knows her by an ID, never an email.
 - **Crop timing** runs in the same Worker and works without an account.
@@ -43,7 +43,7 @@ Both features use one random phone ID. Once she signs in, her suggestions count 
 
 **Our own history replaces Cloudflare’s for fixing one garden.** Cloudflare’s [Time Travel](https://developers.cloudflare.com/d1/platform/limits/index.md) restores the whole database, so using it for one gardener would undo everyone else’s changes. `record_history` lets us undo one garden for 30 days on either plan. Time Travel remains the fallback if we damage the whole database.
 
-**Deleted items stay recoverable** (Justin, 2026-12-29). When she deletes something, its row in `records` stays, marked deleted, and `record_history` keeps what it last held for as long as she has the account. To bring one back, we save those contents again as a new change, and her phone picks it up. There’s no button for it in the app. If she asks us to erase one item for good, we delete it from both tables by hand.
+**Deleted items stay recoverable** (Justin, 2026-12-29). When she deletes something, its row in `records` stays, marked deleted, and `record_history` keeps what it last held for as long as she has the account. To bring one back, we save those contents again as a new change, and her phone picks it up. There’s no button for it in the app. If she asks us to erase one item for good, we erase its contents from both tables by hand and leave it marked deleted, so an old phone can’t send it back.
 
 ## Requests
 
@@ -57,6 +57,8 @@ Both features use one random phone ID. Once she signs in, her suggestions count 
 | `DELETE /v1/account` | Deletes everything we hold, if she signed in within the last 5 minutes |
 
 A save from a phone that isn’t active is refused, with the name of the phone that is. So is a save based on an older version of a record than the server has, which happens if we undo a bad save online. The app then downloads the online version and merges, as the [accounts spec](../accounts/tech-spec.md) describes. Repeating a save after a dropped connection changes nothing.
+
+**What a phone gives up.** When a phone [catches up](../accounts/tech-spec.md), some of its unsaved changes can lose to the online copy. It sends those in `POST /v1/changes` marked `isLeftOut`, before it changes anything on the phone. The server puts their contents in `record_history` and never in the garden. If the collection has no such record, it adds one already marked deleted, so the contents stay as long as other deleted items. Sending the same one twice adds nothing.
 
 **Limits per account:** 20,000 records, 32 KB a record, 500 records or 1 MB a request, and 60 requests a minute.
 

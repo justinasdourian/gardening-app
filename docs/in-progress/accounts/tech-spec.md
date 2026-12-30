@@ -2,7 +2,7 @@
 
 Status: Approved (Justin, 2026-12-28) · Owner: Justin · [Review doc](https://claude.ai/artifact/4StL2ZThbJMqq4YwokQi21)
 
-Firebase signs her in with Google, and Cloudflare stores her gardens under an account ID, never an email. The phone’s copy stays the main one, and the app sends only what changed. It costs $0 to start.
+Firebase signs her in with Google, and Cloudflare stores her gardens under an account ID, never an email. The online copy decides, and every phone catches up with it. Each phone keeps a full copy, so nothing waits on the network. It costs $0 to start.
 
 This implements the [PRD](prd.md) and the approved [design](design/) ([canvas](https://claude.ai/artifact/V1B2dvrLC1aASKk7kruMwJ)). The app’s words are in [design/strings.md](design/strings.md), and why we chose this shape is in [accounts decisions](../../decisions/accounts.md). Two parts have their own specs: the [server](../accounts-server/tech-spec.md) and [several gardens](../several-gardens/tech-spec.md).
 
@@ -38,7 +38,7 @@ Lengths are whole eighths of an inch, like a planting’s area, so 2.0’s beds 
 | Gardens | Nothing | Saves them online |
 | Nothing | Gardens | Restores them all |
 | Gardens | Different gardens | Keeps them all, on the phone and online |
-| The same garden | The same garden | Keeps the changes from both, without asking |
+| The same garden | The same garden | Catches up with the account, then saves what this phone hadn’t |
 | Gardens saved to a different account | Anything | Asks first: add copies to this account, or cancel signing in |
 | Nothing | Nothing | Starts saving once she adds something |
 
@@ -46,12 +46,15 @@ Lengths are whole eighths of an inch, like a planting’s area, so 2.0’s beds 
 
 **Seeds and settings combine.** Packets from both sides are kept, and crops with the same name become one. The account’s reminder timings and settings win over the phone’s.
 
-**Merging the same garden.** Both sides have changed when an old phone comes back with edits it never saved. `saved_records` shows which side changed each record:
+**Catching up.** The online copy decides (Justin, 2026-12-30). When a phone is behind it, because she used another phone or we fixed something online, the phone catches up:
 
-- If only one side changed it, that change is kept.
-- If both did, the online one wins, because that’s the phone she’s been using.
-- A phone’s bed whose ground is now taken moves to open ground.
-- A phone’s planting can’t be added if its spot is taken or its bed is gone. The app tells her which one, with its bed and date, and keeps that list on the phone until she closes it.
+- Something deleted online is deleted on the phone, with any unsaved changes to it.
+- A garden or bed removed online stays removed. Anything the phone had added there is treated as if it was there when she removed it: crops are cleared, plans are canceled and the history stays.
+- If both changed the same thing, the online version wins.
+- Anything else the phone hadn’t saved is kept and saved. A bed whose ground is taken moves to open ground.
+- A new planting whose spot is taken, or whose bed was deleted, is left out. The app tells her which one, with its bed and date, and keeps that list until she closes it.
+
+What a phone gives up this way goes to [our server](../accounts-server/tech-spec.md), so we could bring it back by hand. The app checks for changes each time it’s opened, and whenever the server refuses a save as out of date.
 
 **A different account.** Asking first keeps one person’s garden out of another’s account. The first account’s gardens don’t change either way.
 
@@ -98,7 +101,7 @@ The web page at `heirloomgarden.app/delete-account` does the same thing after sh
 
 ## Test plan
 
-- **Merging:** a record changed or deleted on one side and on both, taken ground, a taken spot, and a bed that’s gone.
+- **Catching up:** a record changed or deleted on one side and on both, taken ground, a taken spot, and a bed or garden that was removed or deleted. On random gardens, nothing deleted or removed online ever comes back, and everything the phone gives up reaches the server.
 - **Beds:** every size and quarter turn, on both sides of zero, converts to a saved bed and back unchanged.
 - **Newer format:** a planting whose bed is an unknown kind asks for an update and changes nothing.
 - **Round trip:** save a garden that uses every field, restore it to an empty phone, and compare them with `scripts/compare-gardens.py`. A second test fails if a new database column isn’t saved online.
@@ -114,12 +117,10 @@ The web page at `heirloomgarden.app/delete-account` does the same thing after sh
 
 ## Build PRs
 
-PR 1 is the [server](../accounts-server/tech-spec.md) and can start first. PRs 2 and 3 are [several gardens](../several-gardens/tech-spec.md). PRs 2 to 7 wait until the iPhone fixes and crop timing are on `main`. All seven merge into one feature branch. Line counts are estimates and leave out tests.
+PRs 1 to 5 are merged into the feature branch: the server, phone data, several gardens, records, and sign-in and saving on Android. Line counts are estimates and leave out tests.
 
 | PR | What it delivers | Files | Lines |
 | --- | --- | --- | --- |
-| **4. Records** | Records to and from JSON, comparing, restoring and merging. Nothing visible | New `data/online/` | 1,500 |
-| **5. Sign in and save, Android** | Create an account screen, Google sign-in, saving, account status in Settings, offer dates | New `ui/account/`, `data/online/GardenSaver.kt`, `AppContainer.kt`, `HeirloomApp.kt`, `ui/settings/*`, `app/` sign-in, background save and backup rules, `libs.versions.toml` | 1,500 |
 | **6. Second phone and leaving** | Restore, what sign-in added, active phone, sign out, delete, the web page | `ui/account/`, `data/online/`, `ui/settings/*`, `site/` | 1,400 |
 | **7. iPhone, and wrap-up** | Google sign-in, background save, tour steps, README, release notes, privacy and Help text | `iosApp/Heirloom/*`, `iosApp/project.yml`, `shared/src/iosMain/`, `site/copy.md`, `README.md`, `docs/` | 1,200 |
 
@@ -128,14 +129,12 @@ PR 1 is the [server](../accounts-server/tech-spec.md) and can start first. PRs 2
 - Website changes go live as soon as they reach `main`. The new privacy and Help text must merge with the release, not before.
 - `AndroidManifest.xml` strips the internet permission on purpose. Read the ML Kit note above before touching it.
 - Release, debug and Play builds are signed with different keys. Google sign-in fails until each key’s fingerprint is in Firebase. Debug builds use their own Firebase project.
-- Record names must match `server/test/sample-garden.json`. PR 4’s tests read that file.
+- A record counts as deleted online only if the server marks it deleted. If it’s just missing, send it again. Otherwise one lost upload would empty her phone.
 - In 2.0, any new kind of item or field raises the garden’s format version, because the app drops what it doesn’t know. [Shared gardens](https://claude.ai/artifact/754Mv4NTXHjhdKnWjrWrBL) changes that. A bed 2.0 can’t hold exactly counts as a newer format too. Check the version before reading any records.
 - Leave default values out of the JSON, except a bed’s. Otherwise adding a field makes every phone save its whole garden again.
 - Restored rows need new number IDs that were never used on that phone. Old notifications may still hold the old ones. Harvests go in by the order they were logged, because the basket animation counts them that way.
-- Android backups leave out Firebase’s sign-in files, the phone’s ID and the offer dates.
 - Firebase’s app config files can be public, but restrict their keys to our apps. Never create a Firebase service key.
 
 ### Setup only Justin can do
 
-- Before PR 5: two Firebase projects, for testing and release, with Google sign-in on.
 - Before release: two-step sign-in on the Google and Cloudflare accounts that own these projects, the new privacy policy approved, and Play’s Data safety form updated.
