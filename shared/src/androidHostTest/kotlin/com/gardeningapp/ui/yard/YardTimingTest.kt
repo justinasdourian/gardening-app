@@ -55,7 +55,7 @@ class YardTimingTest : DatabaseTestBase() {
         val repo = GardenRepository(db, preferences)
         repo.markAddBedTipSeen()
         val bedId = repo.addBed("Bed 2", rowCount = 8, columnCount = 4, placement = BedPlacement(0, 0))
-        zones = ZoneSettings(preferences, InMemoryPreferences())
+        zones = ZoneSettings(preferences, InMemoryPreferences(), repo.gardens)
         viewModel = YardViewModel(
             repo,
             SeedRepository(db, repo.crops) { today },

@@ -9,6 +9,7 @@ import com.gardeningapp.data.dao.PlantingWithCropName
 import com.gardeningapp.data.entity.BedEntity
 import com.gardeningapp.data.entity.PlantingEntity
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.datetime.LocalDate
 
@@ -18,13 +19,16 @@ import kotlinx.datetime.LocalDate
  *
  * Invalid input throws [IllegalArgumentException]. An area that overlaps an active planting
  * throws [AreaOverlapException]. Every bed write runs in one transaction that re-reads the active beds, so the
- * size, 20-bed and overlap limits hold even when two edits race.
+ * size, 20-bed and overlap limits hold even when two edits race. Those limits and bed names count one garden.
  */
 class GardenRepository(
     private val db: GardenDatabase,
     private val preferences: DataStore<Preferences>,
     val crops: CropRepository = CropRepository(db),
 ) {
+    /** Her gardens: which one is open, and adding, removing and moving between them. */
+    val gardens = GardenList(db, preferences)
+
     private val beds = db.bedDao()
     private val plantings = db.plantingDao()
     private val plantingReminders = PlantingReminders(db)
@@ -50,22 +54,28 @@ class GardenRepository(
         preferences.edit { it[HAS_SEEN_ADD_BED_TIP] = true }
     }
 
-    /** Active beds, updated live. Archived beds are not on the map. */
-    fun observeYard(): Flow<List<Bed>> = beds.observeActive().map { rows -> rows.map { it.toModel() } }
+    /** The open garden's active beds, updated live. Archived beds are not on the map. */
+    fun observeYard(): Flow<List<Bed>> = combine(gardens.openGarden, beds.observeActive()) { garden, rows ->
+        rows.filter { it.gardenId == garden?.id }.map { it.toModel() }
+    }
 
-    /** Active plantings in every active bed, in one query, updated live. */
-    fun observeYardPlantings(): Flow<List<Planting>> =
-        plantings.observeActiveInYard().map { rows -> rows.map { it.toModel() } }
+    /** The active beds of every garden, updated live, for what covers them all, such as To do. */
+    fun observeAllBeds(): Flow<List<Bed>> = beds.observeActive().map { rows -> rows.map { it.toModel() } }
+
+    /** Active plantings in every garden's active beds, in one query, updated live. */
+    fun observeAllPlantings(): Flow<List<Planting>> =
+        plantings.observeActiveInAllBeds().map { rows -> rows.map { it.toModel() } }
 
     /**
-     * Adds a bed of [rowCount] by [columnCount] feet, 1 to 10 each. Returns its id.
+     * Adds a bed of [rowCount] by [columnCount] feet, 1 to 10 each, to the open garden. Returns its id.
      *
-     * @throws BedLimitException when the yard already has [MAX_BEDS] active beds.
+     * @throws BedLimitException when the garden already has [MAX_BEDS] active beds.
      * @throws BedOverlapException when the bed would sit on another active bed.
      * @throws BedNameTakenException when another active bed has the same name, ignoring case.
      */
     suspend fun addBed(name: String, rowCount: Int, columnCount: Int, placement: BedPlacement): Long = db.transaction {
-        val active = beds.getActive()
+        val gardenId = gardens.openOrCreate().id
+        val active = beds.getActive(gardenId)
         if (active.size >= MAX_BEDS) throw BedLimitException(MAX_BEDS)
         val cleanName = cleanBedName(name)
         requireNameFree(cleanName, active, exceptBedId = null)
@@ -76,6 +86,7 @@ class GardenRepository(
             yardX = placement.yardX,
             yardY = placement.yardY,
             quarterTurns = placement.quarterTurns,
+            gardenId = gardenId,
         )
         requireNoOverlap(bed.toModel(), active)
         beds.insert(bed)
@@ -94,7 +105,7 @@ class GardenRepository(
             yardY = placement.yardY,
             quarterTurns = placement.quarterTurns,
         )
-        requireNoOverlap(moved.toModel(), beds.getActive())
+        requireNoOverlap(moved.toModel(), beds.getActive(moved.gardenId))
         beds.update(moved)
     }
 
@@ -102,7 +113,7 @@ class GardenRepository(
     suspend fun renameBed(bedId: Long, name: String) = db.transaction {
         val bed = requireActiveBed(bedId)
         val cleanName = cleanBedName(name)
-        requireNameFree(cleanName, beds.getActive(), exceptBedId = bedId)
+        requireNameFree(cleanName, beds.getActive(bed.gardenId), exceptBedId = bedId)
         beds.update(bed.copy(name = cleanName))
     }
 
@@ -130,15 +141,12 @@ class GardenRepository(
     /** Whether any planting, active or cleared, was ever recorded in the bed. It decides delete versus archive. */
     suspend fun hasPlantingHistory(bedId: Long): Boolean = plantings.countInBed(bedId) > 0
 
-    /** "Bed N" for the lowest N that no active bed uses, so a removed bed's number is reused. */
-    suspend fun nextDefaultBedName(): String {
-        val used = beds.getActive().map { CropNames.key(it.name) }.toSet()
-        return generateSequence(1) { it + 1 }.map { "$BED_NAME_PREFIX$it" }.first { CropNames.key(it) !in used }
-    }
+    /** "Bed N" for the lowest N no bed in the open garden uses, so a removed bed's number is reused. */
+    suspend fun nextDefaultBedName(): String = defaultBedName(openBeds())
 
     /** A spot for a new bed, as close as possible to the yard cell [near] without touching other beds. */
     suspend fun findOpenPlacement(rowCount: Int, columnCount: Int, near: YardCell): BedPlacement =
-        YardGeometry.findOpenPlacement(columnCount, rowCount, near, beds.getActive().map { it.toModel().footprint })
+        YardGeometry.findOpenPlacement(columnCount, rowCount, near, openBeds().map { it.toModel().footprint })
 
     /** Active plantings in a bed, updated live. */
     fun observeActivePlantings(bedId: Long): Flow<List<Planting>> =
@@ -355,6 +363,8 @@ class GardenRepository(
         return bed
     }
 
+    private suspend fun openBeds(): List<BedEntity> = gardens.open()?.let { beds.getActive(it.id) }.orEmpty()
+
     private fun cleanBedName(rawName: String): String =
         CropNames.clean(rawName).also { require(it.isNotEmpty()) { "Bed name can't be blank" } }
 
@@ -378,14 +388,19 @@ class GardenRepository(
 
         /** Feet per side of a bed. */
         val BED_SIZE_RANGE: IntRange = BedEntity.SIZE_RANGE
-        private const val BED_NAME_PREFIX = "Bed "
 
         /** Longest notes, in Unicode code points, so an emoji counts as one. */
         const val MAX_NOTES_LENGTH = 5_000
     }
 }
 
-private fun BedEntity.toModel() = Bed(
+/** "Bed N" for the lowest N that none of [beds] uses. */
+internal fun defaultBedName(beds: List<BedEntity>): String {
+    val used = beds.map { CropNames.key(it.name) }.toSet()
+    return generateSequence(1) { it + 1 }.map { "Bed $it" }.first { CropNames.key(it) !in used }
+}
+
+internal fun BedEntity.toModel() = Bed(
     id = id,
     name = name,
     rowCount = rowCount,

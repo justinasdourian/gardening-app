@@ -37,7 +37,7 @@ class AppContainer(
     val notificationStore: NotificationStore = NotificationStore(preferences, devicePreferences)
     val timing: TimingSuggestions = TimingSuggestions(
         database,
-        ZoneSettings(preferences, devicePreferences),
+        ZoneSettings(preferences, devicePreferences, repository.gardens),
         timingClient,
         CoroutineScope(Dispatchers.Default + SupervisorJob()),
     )

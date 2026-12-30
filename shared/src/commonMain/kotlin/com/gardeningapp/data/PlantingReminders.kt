@@ -42,7 +42,7 @@ internal class PlantingReminders(db: GardenDatabase) {
         }.plantedDate
         val usual = usualByType(reminders.getAllUsual())
         for (row in reminders.getForPlanting(plantingId)) {
-            val passed = SuggestionRules.notLate(row.toModel(), plantedDate, usual, today).toEntity()
+            val passed = SuggestionRules.notLate(row.toModel(), plantedDate, usual, today).toEntity(row.uid)
             if (passed != row) reminders.update(passed)
         }
     }
@@ -55,10 +55,11 @@ internal class PlantingReminders(db: GardenDatabase) {
         val old = savedSuggestion(before)
         val usual = usualByType(reminders.getAllUsual())
         val rows = reminders.getForPlanting(after.id)
-        for (reminder in rows.map { it.toModel() }) {
+        for (row in rows) {
+            val reminder = row.toModel()
             if (reminder.source != ReminderSource.Suggested) continue
             if (SuggestionRules.isHers(reminder, after.plantedDate, usual, old)) continue
-            reminders.update(SuggestionRules.withoutSuggestion(reminder, after.plantedDate, usual).toEntity())
+            reminders.update(SuggestionRules.withoutSuggestion(reminder, after.plantedDate, usual).toEntity(row.uid))
         }
         if (old == null) return
         // A type she deleted herself had suggested days, so only the ones the suggestion had none for return.
@@ -90,7 +91,7 @@ internal class PlantingReminders(db: GardenDatabase) {
     /** Moves the reminders counted from the planted date by [days]. */
     suspend fun shift(plantingId: Long, days: Int) {
         for (row in reminders.getForPlanting(plantingId)) {
-            val moved = ReminderSchedule.shifted(row.toModel(), days).toEntity()
+            val moved = ReminderSchedule.shifted(row.toModel(), days).toEntity(row.uid)
             if (moved != row) reminders.update(moved)
         }
     }
@@ -112,7 +113,7 @@ internal class PlantingReminders(db: GardenDatabase) {
         val days = packetDays(planting.seedPacketId)
         for (type in types) {
             val reminder = ReminderSchedule.create(planting.id, planting.plantedDate, usual.getValue(type), days)
-            reminders.insert(reminder.toEntity())
+            reminders.insert(reminder.toEntity(newUid()))
         }
     }
 
@@ -120,7 +121,7 @@ internal class PlantingReminders(db: GardenDatabase) {
         val row = reminders.getForPlanting(planting.id).firstOrNull { it.type == ReminderType.Harvest } ?: return
         val days = packetDays(planting.seedPacketId)
         val followed = ReminderSchedule.withPacketDays(row.toModel(), planting.plantedDate, days)
-        reminders.update(orSuggested(followed, planting).toEntity())
+        reminders.update(orSuggested(followed, planting).toEntity(row.uid))
     }
 
     /**

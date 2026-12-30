@@ -22,8 +22,13 @@ interface BedDao {
     @Query("SELECT * FROM beds WHERE id = :id")
     suspend fun getById(id: Long): BedEntity?
 
-    @Query("SELECT * FROM beds WHERE archivedDate IS NULL ORDER BY id")
-    suspend fun getActive(): List<BedEntity>
+    /** The beds on a garden's map. */
+    @Query("SELECT * FROM beds WHERE gardenId = :gardenId AND archivedDate IS NULL ORDER BY id")
+    suspend fun getActive(gardenId: Long): List<BedEntity>
+
+    /** Every bed of a garden, archived ones too. */
+    @Query("SELECT * FROM beds WHERE gardenId = :gardenId ORDER BY id")
+    suspend fun getAllIn(gardenId: Long): List<BedEntity>
 
     @Query("SELECT * FROM beds WHERE archivedDate IS NULL ORDER BY id")
     fun observeActive(): Flow<List<BedEntity>>

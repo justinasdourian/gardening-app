@@ -35,7 +35,7 @@ class HarvestCelebratorTest : DatabaseTestBase() {
         val id = garden.plantFoot(bedId, 0, 0, "Lettuce", plantedDate = today, today = today)
         val harvests = HarvestRepository(db)
         harvests.log(id, today, null, today)
-        val planting = garden.observeYardPlantings().first().single()
+        val planting = garden.observeAllPlantings().first().single()
         // Stands in for whatever a phone's database throws: the table the basket reads is gone.
         db.openHelper.writableDatabase.execSQL("ALTER TABLE crops RENAME TO crops_gone")
         val scope = CoroutineScope(Dispatchers.Main + Job())

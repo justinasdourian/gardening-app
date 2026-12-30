@@ -57,6 +57,7 @@ private fun ReminderEntity.toBundle() = Bundle().also { b ->
     b.putBoolean("isDismissed", isDismissed)
     b.putBoolean("isReminding", isReminding)
     b.putBoolean("isKept", isKept)
+    b.putString("uid", uid)
 }
 
 private fun Bundle.toReminderEntity(): ReminderEntity {
@@ -80,6 +81,8 @@ private fun Bundle.toReminderEntity(): ReminderEntity {
         isDismissed = getBoolean("isDismissed"),
         isReminding = getBoolean("isReminding"),
         isKept = getBoolean("isKept"),
+        // A notification posted before rows had one is filled in by UndoRepository.
+        uid = getString("uid").orEmpty(),
     )
 }
 

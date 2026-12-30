@@ -25,7 +25,9 @@ internal fun ReminderEntity.toModel() = Reminder(
     isKept = isKept,
 )
 
-internal fun Reminder.toEntity() = ReminderEntity(
+/** The model leaves out the row's `uid`, so the caller says which row this is. */
+internal fun Reminder.toEntity(uid: String) = ReminderEntity(
+    uid = uid,
     id = id,
     plantingId = plantingId,
     type = type,

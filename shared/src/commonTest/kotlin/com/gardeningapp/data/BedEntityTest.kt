@@ -5,8 +5,15 @@ import kotlin.test.Test
 import kotlin.test.assertFailsWith
 
 class BedEntityTest {
-    private fun bed(rows: Int = 4, columns: Int = 4, x: Int = 0, y: Int = 0, turns: Int = 0) =
-        BedEntity(name = "Bed", rowCount = rows, columnCount = columns, yardX = x, yardY = y, quarterTurns = turns)
+    private fun bed(rows: Int = 4, columns: Int = 4, x: Int = 0, y: Int = 0, turns: Int = 0) = BedEntity(
+        name = "Bed",
+        rowCount = rows,
+        columnCount = columns,
+        yardX = x,
+        yardY = y,
+        quarterTurns = turns,
+        gardenId = 1,
+    )
 
     @Test
     fun `sizes from 1 to 10 are accepted and anything else is rejected`() {

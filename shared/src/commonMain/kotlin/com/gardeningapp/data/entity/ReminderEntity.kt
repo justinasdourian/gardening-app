@@ -1,11 +1,13 @@
 package com.gardeningapp.data.entity
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
 import com.gardeningapp.data.ReminderSource
 import com.gardeningapp.data.ReminderType
+import com.gardeningapp.data.newUid
 import kotlinx.datetime.LocalDate
 
 /** One reminder of a planting. See [com.gardeningapp.data.Reminder] for what the columns mean. */
@@ -25,7 +27,11 @@ import kotlinx.datetime.LocalDate
             onDelete = ForeignKey.SET_NULL,
         ),
     ],
-    indices = [Index(value = ["plantingId"]), Index(value = ["savedReminderId"])],
+    indices = [
+        Index(
+            value = ["plantingId"],
+        ), Index(value = ["savedReminderId"]), Index(value = ["uid"], unique = true),
+    ],
 )
 data class ReminderEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
@@ -46,4 +52,5 @@ data class ReminderEntity(
     val isDismissed: Boolean,
     val isReminding: Boolean,
     val isKept: Boolean,
+    @ColumnInfo(defaultValue = "") val uid: String = newUid(),
 )

@@ -71,7 +71,7 @@ interface PlantingDao {
         ORDER BY plantings.bedId, plantings.areaTop, plantings.areaLeft, plantings.id
         """,
     )
-    fun observeActiveInYard(): Flow<List<PlantingWithCropName>>
+    fun observeActiveInAllBeds(): Flow<List<PlantingWithCropName>>
 
     @Query("SELECT * FROM plantings WHERE bedId = :bedId AND removedDate IS NULL ORDER BY areaTop, areaLeft, id")
     suspend fun getActiveInBed(bedId: Long): List<PlantingEntity>

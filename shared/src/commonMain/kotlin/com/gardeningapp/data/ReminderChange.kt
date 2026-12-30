@@ -15,11 +15,14 @@ internal class ReminderChange(private val db: GardenDatabase) {
     private val addedSaved = mutableListOf<Long>()
 
     suspend fun update(reminder: Reminder) {
-        remember(reminder.id)
-        db.reminderDao().update(reminder.toEntity())
+        val stored = remember(reminder.id)
+        db.reminderDao().update(reminder.toEntity(stored.uid))
     }
 
-    suspend fun insert(reminder: Reminder): Long = db.reminderDao().insert(reminder.toEntity()).also { added += it }
+    suspend fun insert(reminder: Reminder): Long = db.reminderDao().insert(reminder.toEntity(newUid())).also {
+        added +=
+            it
+    }
 
     suspend fun delete(id: Long) {
         remember(id)
@@ -41,7 +44,7 @@ internal class ReminderChange(private val db: GardenDatabase) {
         update(to)
         for (row in db.reminderDao().getForPlanting(planting.id)) {
             val moved = ReminderSchedule.shifted(row.toModel(), days)
-            if (moved.toEntity() != row) update(moved)
+            if (moved.toEntity(row.uid) != row) update(moved)
         }
         return to
     }
@@ -52,7 +55,7 @@ internal class ReminderChange(private val db: GardenDatabase) {
         val usual = usualByType(db.reminderDao().getAllUsual())
         for (row in db.reminderDao().getForPlanting(plantingId)) {
             val passed = SuggestionRules.notLate(row.toModel(), planting.plantedDate, usual, today)
-            if (passed.toEntity() != row) update(passed)
+            if (passed.toEntity(row.uid) != row) update(passed)
         }
     }
 
@@ -63,8 +66,10 @@ internal class ReminderChange(private val db: GardenDatabase) {
         addedSavedIds = addedSaved.toList(),
     )
 
-    private suspend fun remember(id: Long) {
-        if (id in added || id in before) return
-        before[id] = requireNotNull(db.reminderDao().getById(id)) { "No reminder with id $id" }
+    /** Returns the row as it is now, having kept how it was before the action first changed it. */
+    private suspend fun remember(id: Long): ReminderEntity {
+        val row = requireNotNull(db.reminderDao().getById(id)) { "No reminder with id $id" }
+        if (id !in added && id !in before) before[id] = row
+        return row
     }
 }

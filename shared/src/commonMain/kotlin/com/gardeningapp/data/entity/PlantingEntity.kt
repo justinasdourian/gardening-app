@@ -7,6 +7,7 @@ import androidx.room.Index
 import androidx.room.PrimaryKey
 import com.gardeningapp.data.BedArea
 import com.gardeningapp.data.Sowing
+import com.gardeningapp.data.newUid
 import kotlinx.datetime.LocalDate
 
 /**
@@ -53,6 +54,7 @@ import kotlinx.datetime.LocalDate
         Index(value = ["bedId"]),
         Index(value = ["cropId"]),
         Index(value = ["seedPacketId"]),
+        Index(value = ["uid"], unique = true),
     ],
 )
 data class PlantingEntity(
@@ -76,6 +78,7 @@ data class PlantingEntity(
     val harvestStartedDate: LocalDate? = null,
     @ColumnInfo(defaultValue = "1") val isNotifying: Boolean = true,
     val suggestedZone: String? = null,
+    @ColumnInfo(defaultValue = "") val uid: String = newUid(),
 ) {
     init {
         require(

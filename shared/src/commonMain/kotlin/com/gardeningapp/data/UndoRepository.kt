@@ -25,7 +25,8 @@ class UndoRepository(private val db: GardenDatabase) {
         for (reminder in undo.reminders) {
             // Its list entry may have been deleted since.
             val savedId = reminder.savedReminderId?.takeIf { reminders.getSaved(it) != null }
-            reminders.upsert(reminder.copy(savedReminderId = savedId))
+            val uid = reminder.uid.ifEmpty { reminders.getById(reminder.id)?.uid ?: newUid() }
+            reminders.upsert(reminder.copy(savedReminderId = savedId, uid = uid))
         }
         for ((type, usual) in undo.usual) {
             if (usual == null) reminders.deleteUsual(type) else reminders.upsertUsual(usual)

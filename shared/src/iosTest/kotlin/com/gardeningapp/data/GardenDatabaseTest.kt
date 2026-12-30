@@ -1,6 +1,7 @@
 package com.gardeningapp.data
 
 import com.gardeningapp.data.entity.BedEntity
+import com.gardeningapp.data.entity.GardenEntity
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -34,34 +35,34 @@ class GardenDatabaseTest {
 
         val reopened = repository()
         assertEquals(listOf("Back fence"), reopened.observeYard().first().map { it.name })
-        assertEquals(listOf("Tomato"), reopened.observeYardPlantings().first().map { it.cropName })
+        assertEquals(listOf("Tomato"), reopened.observeAllPlantings().first().map { it.cropName })
     }
 
     @Test
     fun `an error partway through a transaction leaves nothing saved`() = runTest {
         assertFailsWith<IllegalStateException> {
             db.transaction {
-                db.bedDao().insert(bed("First"))
+                insertBed("First")
                 error("stopped partway")
             }
         }
 
-        assertEquals(emptyList(), db.bedDao().getActive())
+        assertEquals(emptyList(), db.bedDao().observeActive().first())
     }
 
     @Test
     fun `an error in a transaction inside another leaves nothing saved`() = runTest {
         assertFailsWith<IllegalStateException> {
             db.transaction {
-                db.bedDao().insert(bed("Outer"))
+                insertBed("Outer")
                 db.transaction {
-                    db.bedDao().insert(bed("Inner"))
+                    insertBed("Inner")
                     error("stopped inside")
                 }
             }
         }
 
-        assertEquals(emptyList(), db.bedDao().getActive())
+        assertEquals(emptyList(), db.bedDao().observeActive().first())
     }
 
     @Test
@@ -86,8 +87,22 @@ class GardenDatabaseTest {
 
     private fun repository() = GardenRepository(db, InMemoryPreferences())
 
-    private fun bed(name: String) =
-        BedEntity(name = name, rowCount = 8, columnCount = 4, yardX = 0, yardY = 0, quarterTurns = 0)
+    private suspend fun insertBed(name: String) {
+        val gardenId = db.gardenDao().insert(
+            GardenEntity(name = name, zipCode = null, zone = null, createdDate = DAY),
+        )
+        db.bedDao().insert(
+            BedEntity(
+                name = name,
+                rowCount = 8,
+                columnCount = 4,
+                yardX = 0,
+                yardY = 0,
+                quarterTurns = 0,
+                gardenId = gardenId,
+            ),
+        )
+    }
 
     private companion object {
         val DAY = kotlinx.datetime.LocalDate(2026, 4, 5)
