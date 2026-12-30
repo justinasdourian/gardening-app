@@ -12,7 +12,7 @@ fun AccountOverlay(state: AccountUiState, viewModel: AccountViewModel, modifier:
     val links = LocalUriHandler.current
     val loading = state.loading
     if (loading != null) {
-        val isLoading = loading == AccountLoading.Loading
+        val isLoading = loading == AccountLoading.Loading || loading == AccountLoading.Finishing
         val onCancel = if (isLoading) viewModel::cancelSignIn else viewModel::closeLoading
         Dialog(onDismissRequest = onCancel, properties = fullScreenDialogProperties()) {
             AccountLoadingScreen(

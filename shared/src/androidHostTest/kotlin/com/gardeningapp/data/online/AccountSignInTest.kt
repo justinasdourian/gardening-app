@@ -107,6 +107,7 @@ class AccountSignInTest {
         val before = phone.db.recordDao().gardens().map { it.uid }
         phone.accounts.leaving.signOut()
         server.deleteAccount(Caller("token", "a"))
+        phone.auth.result = SignIn.Result.Done("sam@example.com")
 
         assertEquals(SignInOutcome.NeedsCopies, phone.signIn())
         assertEquals(SignInOutcome.Created, phone.accounts.signIn.addCopies())

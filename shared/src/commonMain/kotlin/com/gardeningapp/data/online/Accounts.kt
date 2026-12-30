@@ -54,18 +54,19 @@ class Accounts(
         client = platform.client,
         account = store,
         saver = saver,
-        catchUp = CatchUp(db, records, platform.client, session),
+        catchUp = CatchUp(db, records, platform.client, session, store),
         session = session,
         phoneModel = platform.phoneModel,
     )
-    val leaving = AccountLeaving(db, platform.auth, platform.client, store, saver, session, signIn)
+    val leaving =
+        AccountLeaving(db, platform.auth, platform.client, store, saver, session, signIn, platform.scope)
 
     /** For when the app is opened: finishes anything left over, then catches up and saves. */
     suspend fun opened() {
-        if (store.current().isUserDeletionPending) signIn.finishDeletion()
         if (store.current().isSignedIn) {
             saver.start()
             saver.refresh()
         }
+        if (store.current().isUserDeletionPending) signIn.finishDeletion()
     }
 }

@@ -373,7 +373,29 @@ describe("what a phone gives up", () => {
     await leftOut(given);
 
     expect(await count("record_history")).toBe(1);
-    expect(await count("records")).toBe(2);
+    expect(await count("records")).toBe(1);
+  });
+
+  it("adds no row a phone could read as a deletion", async () => {
+    await gardenWithOneBed();
+
+    await leftOut([record("bed-2", { name: "Left out" })]);
+
+    expect((await read()).records.map((r) => r.id)).toEqual(["bed-1"]);
+  });
+
+  it("is taken even when the account is full", async () => {
+    await gardenWithOneBed();
+    await testEnv()
+      .DB.prepare(
+        `WITH RECURSIVE n(i) AS (SELECT 2 UNION ALL SELECT i + 1 FROM n WHERE i < 20000)
+         INSERT INTO records SELECT ?, 'row-' || i, 'bed', '{}', i FROM n`,
+      )
+      .bind(GARDEN)
+      .run();
+    await testEnv().DB.prepare("UPDATE collections SET last_change = 20000").run();
+
+    expect((await leftOut([record("one-more", { name: "B" })])).status).toBe(200);
   });
 
   it("keeps a deleted record's last contents beside it", async () => {

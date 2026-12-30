@@ -157,6 +157,9 @@ class GoogleSignIn(private val app: Application, private val auth: FirebaseAuth,
         return try {
             user.delete().await()
             true
+        } catch (e: FirebaseAuthInvalidUserException) {
+            // Already gone, which is what was asked for.
+            e.errorCode == "ERROR_USER_NOT_FOUND"
         } catch (_: FirebaseException) {
             false
         } catch (_: TaskCanceled) {

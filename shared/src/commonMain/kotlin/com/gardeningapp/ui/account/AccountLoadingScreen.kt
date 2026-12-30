@@ -76,13 +76,15 @@ internal fun AccountLoadingScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 when (loading) {
-                    AccountLoading.Loading -> Unit
+                    AccountLoading.Loading, AccountLoading.Finishing -> Unit
                     AccountLoading.Failed -> MainButton(stringResource(Res.string.account_try_again), onRetry)
                     AccountLoading.NeedsUpdate -> MainButton(stringResource(Res.string.account_update), onUpdate)
                 }
-                TextButton(onClick = onCancel) {
-                    val isLoading = loading == AccountLoading.Loading
-                    Text(stringResource(if (isLoading) Res.string.cancel else Res.string.account_not_now))
+                if (loading != AccountLoading.Finishing) {
+                    TextButton(onClick = onCancel) {
+                        val isLoading = loading == AccountLoading.Loading
+                        Text(stringResource(if (isLoading) Res.string.cancel else Res.string.account_not_now))
+                    }
                 }
             }
         }
@@ -93,7 +95,7 @@ internal fun AccountLoadingScreen(
 private fun ColumnScope.Message(loading: AccountLoading) {
     HeirloomMark(Modifier.size(MarkWidth, MarkHeight))
     val title = when (loading) {
-        AccountLoading.Loading -> Res.string.account_loading_title
+        AccountLoading.Loading, AccountLoading.Finishing -> Res.string.account_loading_title
         AccountLoading.Failed -> Res.string.account_loading_failed
         AccountLoading.NeedsUpdate -> Res.string.account_update_title
     }
@@ -105,7 +107,7 @@ private fun ColumnScope.Message(loading: AccountLoading) {
         modifier = Modifier.semantics { heading() },
     )
     val line = when (loading) {
-        AccountLoading.Loading -> null
+        AccountLoading.Loading, AccountLoading.Finishing -> null
         AccountLoading.Failed -> Res.string.account_check_connection
         AccountLoading.NeedsUpdate -> Res.string.account_update_to_load
     }

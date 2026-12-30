@@ -116,18 +116,19 @@ class AccountViewModel(
 
     fun signIn() {
         val accounts = accounts ?: return
-        run { accounts.signIn.signIn(::showLoading) }
+        run { accounts.signIn.signIn(::showLoading, ::showFinishing) }
     }
 
     fun addCopies() {
         val accounts = accounts ?: return
         local.update { it.copy(dialog = null) }
-        run { accounts.signIn.addCopies(::showLoading) }
+        run { accounts.signIn.addCopies(::showLoading, ::showFinishing) }
     }
 
     /** Stops a sign-in that is loading or asking about copies. */
     fun cancelSignIn() {
         val accounts = accounts ?: return
+        if (local.value.loading == AccountLoading.Finishing) return
         signingIn?.cancel()
         local.update { it.copy(isSigningIn = false, loading = null, dialog = null) }
         viewModelScope.launch { accounts.signIn.cancel() }
@@ -136,6 +137,10 @@ class AccountViewModel(
     fun closeLoading() = local.update { it.copy(loading = null) }
 
     private fun showLoading() = local.update { it.copy(loading = AccountLoading.Loading) }
+
+    private fun showFinishing() = local.update {
+        if (it.loading == null) it else it.copy(loading = AccountLoading.Finishing)
+    }
 
     private fun run(attempt: suspend () -> SignInOutcome) {
         if (local.value.isSigningIn) return

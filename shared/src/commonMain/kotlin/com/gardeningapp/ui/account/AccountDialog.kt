@@ -23,6 +23,9 @@ sealed interface AccountDialog {
 /** The full screen shown while her account loads, or in its place when it can't. */
 enum class AccountLoading {
     Loading,
+
+    /** Loaded, and this phone is taking over, so it is too late to cancel. */
+    Finishing,
     Failed,
     NeedsUpdate,
 }

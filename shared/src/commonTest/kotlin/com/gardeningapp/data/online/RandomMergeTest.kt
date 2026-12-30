@@ -24,8 +24,15 @@ class RandomMergeTest {
         val notes: String? = null,
     )
 
+    private data class Harvest(val id: String, val planting: String)
+
     /** A yard that only ever changes the ways the app can change one. */
-    private data class Yard(val gardens: List<Garden>, val beds: List<Bed>, val plantings: List<Planting>) {
+    private data class Yard(
+        val gardens: List<Garden>,
+        val beds: List<Bed>,
+        val plantings: List<Planting>,
+        val harvests: List<Harvest> = emptyList(),
+    ) {
         fun records(): List<OnlineRecord> {
             val gardenOf = beds.associate { it.id to it.garden }
             return gardens.map {
@@ -48,6 +55,10 @@ class RandomMergeTest {
                     notes = it.notes,
                 )
                 record(gardenOf.getValue(it.bed), it.id, contents)
+            } + plantings.flatMap { planting ->
+                harvests.filter { it.planting == planting.id }.map {
+                    record(gardenOf.getValue(planting.bed), it.id, HarvestContents(it.planting, DAY))
+                }
             }
         }
 
@@ -56,7 +67,7 @@ class RandomMergeTest {
             val standing = beds.filter { bed -> !bed.archived && live.any { it.id == bed.garden } }
             val growing = plantings.filter { planting -> !planting.cleared && standing.any { it.id == planting.bed } }
             val name = "$side$step"
-            return when (random.nextInt(8)) {
+            return when (random.nextInt(10)) {
                 0 -> live.randomOrNull(random)?.let { remove(it.id, keepsHistory = random.nextBoolean()) }
                 1 -> standing.randomOrNull(random)?.let { removeBed(it.id) }
                 2 -> growing.randomOrNull(random)?.let { clear(it.id) }
@@ -64,11 +75,21 @@ class RandomMergeTest {
                 4 -> growing.randomOrNull(random)?.let { edit(it.id, name) }
                 5 -> live.randomOrNull(random)?.let { addBed(Bed(name, it.id, random.nextInt(SPOTS))) }
                 6 -> standing.randomOrNull(random)?.let { addPlanting(Planting(name, it.id, random.nextInt(4))) }
+                7 -> standing.randomOrNull(random)?.let { moveBed(it, live.random(random).id) }
+                8 -> growing.randomOrNull(random)?.let { copy(harvests = harvests + Harvest(name, it.id)) }
                 else -> addGarden(Garden(name))
             } ?: this
         }
 
         private fun addGarden(garden: Garden) = copy(gardens = gardens + garden)
+
+        /** Onto open ground in another garden, as the app moves one. */
+        private fun moveBed(bed: Bed, to: String): Yard? {
+            val taken = beds.filter { it.garden == to && !it.archived }.map { it.spot }
+            val spot = (0 until SPOTS * 2).first { it !in taken }
+            if (to == bed.garden) return null
+            return copy(beds = beds.map { if (it.id == bed.id) it.copy(garden = to, spot = spot) else it })
+        }
 
         /** Kept off other beds, as the app keeps them. */
         private fun addBed(bed: Bed): Yard? = copy(beds = beds + bed)
@@ -83,7 +104,10 @@ class RandomMergeTest {
         private fun clear(id: String) =
             copy(plantings = plantings.map { if (it.id == id) it.copy(cleared = true) else it })
 
-        private fun delete(id: String) = copy(plantings = plantings.filter { it.id != id })
+        private fun delete(id: String) = copy(
+            plantings = plantings.filter { it.id != id },
+            harvests = harvests.filter { it.planting != id },
+        )
 
         private fun removeBed(id: String): Yard = if (plantings.none { it.bed == id }) {
             copy(beds = beds.filter { it.id != id })
@@ -99,7 +123,12 @@ class RandomMergeTest {
             val inIt = beds.filter { it.garden == id }.map { it.id }.toSet()
             val planted = plantings.filter { it.bed in inIt }
             if (!keepsHistory || planted.isEmpty()) {
-                return Yard(gardens.filter { it.id != id }, beds.filter { it.id !in inIt }, plantings - planted.toSet())
+                return Yard(
+                    gardens.filter { it.id != id },
+                    beds.filter { it.id !in inIt },
+                    plantings - planted.toSet(),
+                    harvests.filter { harvest -> planted.none { it.id == harvest.planting } },
+                )
             }
             var yard: Yard = this
             inIt.forEach { yard = yard.removeBed(it) }
@@ -134,7 +163,17 @@ class RandomMergeTest {
             val result = mergeRecords(phone, account(online, since = start), saved(start))
 
             check(seed, start, phone, online, result)
+            checkSavedAndOpenedAgain(seed, start + online, result)
         }
+    }
+
+    /** Once the merge is saved, the account holds it, and merging again must change nothing. */
+    private fun checkSavedAndOpenedAgain(seed: Int, before: List<OnlineRecord>, result: MergeResult) {
+        val kept = result.records
+        val again = mergeRecords(kept, account(kept, since = before), saved(kept))
+
+        assertEquals(kept.toSet(), again.records.toSet(), "seed $seed: the next open changed the yard")
+        assertTrue(again.leftOut.isEmpty() && again.givenUp.isEmpty(), "seed $seed: the next open gave something up")
     }
 
     private fun check(
@@ -156,6 +195,10 @@ class RandomMergeTest {
             assertNotNull(garden, "seed $seed: $id has no garden")
             assertNull(garden.removedDate, "seed $seed: $id is in a removed garden")
         }
+        for ((id, entry) in entries) {
+            val harvest = entry.contents as? HarvestContents ?: continue
+            assertNotNull(entries[harvest.plantingId], "seed $seed: $id has no planting")
+        }
         for (record in start.filter { it.id !in held }) {
             assertTrue(record.id !in entries, "seed $seed: ${record.id} came back after the account deleted it")
         }
@@ -163,7 +206,13 @@ class RandomMergeTest {
             val merged = entries[record.id]
             if (merged == null) {
                 val isDeletedHere = start.any { it.id == record.id } && phone.none { it.id == record.id }
-                assertTrue(isDeletedHere, "seed $seed: ${record.id} is in the account and gone")
+                // A harvest goes with its planting, when it is the phone that deleted that.
+                val planting = (RecordFormat.read(record).contents as? HarvestContents)?.plantingId
+                val isWithDeleted = planting != null && planting !in entries && phone.none { it.id == planting }
+                assertTrue(
+                    isDeletedHere || isWithDeleted,
+                    "seed $seed: $record is in the account and gone\nphone=$phone",
+                )
                 continue
             }
             assertEquals(true, isEnded(RecordFormat.read(record)) <= isEnded(merged), "seed $seed: ${record.id}")

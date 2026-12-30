@@ -49,6 +49,7 @@ Lengths are whole eighths of an inch, like a planting’s area, so 2.0’s beds 
 **Catching up.** The online copy decides (Justin, 2026-12-30). When a phone is behind it, because she used another phone or we fixed something online, the phone catches up:
 
 - Something deleted online is deleted on the phone, with any unsaved changes to it.
+- A bed the phone moved into a garden that was deleted online stays where the account has it.
 - A garden or bed removed online stays removed. Anything the phone had added there is treated as if it was there when she removed it: crops are cleared, plans are canceled and the history stays.
 - If both changed the same thing, the online version wins.
 - Anything else the phone hadn’t saved is kept and saved. A bed whose ground is taken moves to open ground.
@@ -56,9 +57,9 @@ Lengths are whole eighths of an inch, like a planting’s area, so 2.0’s beds 
 
 What a phone gives up this way goes to [our server](../accounts-server/tech-spec.md), so we could bring it back by hand. The app checks for changes each time it’s opened, and whenever the server refuses a save as out of date.
 
-**A different account.** Asking first keeps one person’s garden out of another’s account. The first account’s gardens don’t change either way.
+**A different account.** Asking first keeps one person’s garden out of another’s account. The first account’s gardens don’t change either way, and every record copied gets a new ID, so going back never mixes the two. If the other account was deleted and she picks the same Google account, there’s nothing to ask: the phone forgets the old one.
 
-**Order.** The app signs in with Google, looks up the account, asks about a different account if it has to, then loads and checks everything. Only then does it create the account or make this phone the active one. If loading fails or she cancels, she’s signed out, this phone is unchanged and her other phone keeps saving. If she has no Heirloom account at that point, the app also deletes the sign-in record Firebase just made.
+**Order.** The app signs in with Google, looks up the account, asks about a different account if it has to, then loads and checks everything. Only then does it create the account or make this phone the active one. If loading fails or she cancels, she’s signed out, this phone is unchanged and her other phone keeps saving. If she has no Heirloom account at that point, the app also deletes the sign-in record Firebase just made. Once the phone starts taking over there is no Cancel, and signing in runs to the end.
 
 **Restoring** downloads and checks everything before it touches the phone. One transaction then updates the phone, so a failure leaves it as it was. Afterward the app opens her account’s most recently changed garden, drops any pending Undo and resets notifications.
 
@@ -88,7 +89,7 @@ The app records the date of its first open, or the first open of 2.0 for people 
 
 1. She confirms with Google. If she picks a different Google account, nothing is deleted.
 2. Our [server erases](../accounts-server/tech-spec.md) everything it holds, including items she deleted earlier.
-3. The app deletes the Firebase user. If that fails, it retries and doesn’t create a new account in the meantime. Google keeps the sign-in record, including her email, in backups for [up to 180 days](https://firebase.google.com/support/privacy.md).
+3. The app deletes the Firebase user. If that fails, it retries and doesn’t create a new account in the meantime. Firebase only allows it soon after a sign-in, so signing in asks her to confirm with Google first. The phone notes that she asked before it sends step 2, so a lost answer still ends with the user deleted. Google keeps the sign-in record, including her email, in backups for [up to 180 days](https://firebase.google.com/support/privacy.md).
 4. The gardens on the phone stay, no longer linked to any account. Her other phones keep theirs too. The next time one is opened, it signs itself out and says the account was deleted.
 
 The web page at `heirloomgarden.app/delete-account` does the same thing after she signs in there, because Google Play [requires](https://support.google.com/googleplay/android-developer/answer/13327111?hl=en) a way to delete without the app. It loads Google’s sign-in code only after she taps the button, so the rest of the website is unaffected. It also gives the support address for anyone who can’t sign in, and says how long Cloudflare’s and Google’s backups last. If she has no Heirloom account, the page says so and deletes the sign-in record Firebase just made.

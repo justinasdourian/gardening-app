@@ -1,9 +1,10 @@
 package com.gardeningapp.data.online
 
 import com.gardeningapp.data.GardenDatabase
-import com.gardeningapp.data.transaction
 import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 
@@ -28,6 +29,8 @@ class AccountLeaving internal constructor(
     private val saver: GardenSaver,
     private val session: AccountSession,
     private val signIn: AccountSignIn,
+    /** The app's own, so that closing the screen can't stop a deletion partway. */
+    private val scope: CoroutineScope,
 ) {
     /** Tries once more to save what is left, for a few seconds, and signs out either way. */
     suspend fun signOut() {
@@ -49,13 +52,19 @@ class AccountLeaving internal constructor(
             SignIn.Result.Failed -> return DeleteOutcome.Failed
         }
         onDeleting()
+        return scope.async { erase() }.await()
+    }
+
+    private suspend fun erase(): DeleteOutcome {
         // Saving stops first, so nothing is made again in an account that is going.
         saver.stop()
         val isDeleted = saver.alone {
+            // Written down first, in case the answer never arrives.
+            account.setDeletionRequested(true)
             val reply = session.call { client.deleteAccount(it) }
             val isGone = reply is AccountReply.Ok ||
                 (reply as AccountReply.Problem).problem == AccountProblem.NoAccount
-            if (isGone) forget()
+            if (isGone) forgetDeletedAccount(db, account)
             isGone
         }
         if (!isDeleted) {
@@ -65,14 +74,5 @@ class AccountLeaving internal constructor(
         // If Google's record can't go now, it is tried again before anyone can sign in.
         signIn.finishDeletion()
         return DeleteOutcome.Deleted
-    }
-
-    private suspend fun forget() {
-        account.setUserDeletionPending(true)
-        db.transaction {
-            db.onlineDao().forgetRecords()
-            db.onlineDao().forgetCollections()
-        }
-        account.forget()
     }
 }

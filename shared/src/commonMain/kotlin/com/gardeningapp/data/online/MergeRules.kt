@@ -24,17 +24,24 @@ internal class MergeRules(private val picked: Picked) {
         // Restoring first, so a crop brought back is combined with one of the same name.
         restoreCrops()
         combineCrops()
-        reviveGardens()
-        emptyRemovedGardens()
-        requireBeds()
-        reviveGardens()
+        settleRemovedGardens()
         requireGardens()
+        // A bed put back where the account has it may be on a garden that was removed.
+        settleRemovedGardens()
         renameGardens()
         placeBeds()
         placePlantings()
         hideNothing()
         followParents()
         return leftOut
+    }
+
+    private fun settleRemovedGardens() {
+        reviveGardens()
+        emptyRemovedGardens()
+        reviveGardens()
+        requireBeds()
+        reviveGardens()
     }
 
     /** Crops with the same name become one, and packets move to the one kept. */
@@ -92,8 +99,9 @@ internal class MergeRules(private val picked: Picked) {
         for (bed in picked.all(RecordKind.Bed)) {
             val contents = bed.contents<BedContents>()
             if (contents.archivedDate != null || !isRemoved(bed.entry.collectionId)) continue
+            // One only the phone removed is revived next.
             val online = picked.online(RecordKind.Bed, bed.entry.id)
-                ?.takeUnless { isRemoved(it.entry.collectionId) }
+                ?.takeUnless { isRemovedOnline(it.entry.collectionId) }
             val plantings = plantingsIn(bed.entry.id)
             val removed = requireNotNull(picked[RecordKind.Garden, bed.entry.collectionId])
                 .contents<GardenContents>().removedDate
@@ -107,6 +115,9 @@ internal class MergeRules(private val picked: Picked) {
             }
         }
     }
+
+    private fun isRemovedOnline(gardenId: String): Boolean =
+        picked.online(RecordKind.Garden, gardenId)?.contents<GardenContents>()?.removedDate != null
 
     private fun plantingsIn(bedId: String): List<Candidate> =
         picked.all(RecordKind.Planting).filter { it.contents<PlantingContents>().bedId == bedId }
@@ -169,15 +180,20 @@ internal class MergeRules(private val picked: Picked) {
 
     /**
      * A garden comes back only when the account still has it and only this phone removed it. Otherwise it is deleted,
-     * and so is every bed in it.
+     * and a bed in it goes back where the account has it, or goes too when the account has no garden for it.
      */
     private fun requireGardens() {
         for (bed in picked.all(RecordKind.Bed)) {
             val gardenId = bed.entry.collectionId
             if (picked[RecordKind.Garden, gardenId] != null) continue
             val online = picked.online(RecordKind.Garden, gardenId)
+            val theirs = picked.online(RecordKind.Bed, bed.entry.id)
+            val theirGarden = theirs?.let { picked.online(RecordKind.Garden, it.entry.collectionId) }
             if (online != null) {
                 picked.put(online)
+            } else if (theirs != null && theirGarden != null) {
+                picked.put(theirs)
+                if (picked[RecordKind.Garden, theirs.entry.collectionId] == null) picked.put(theirGarden)
             } else {
                 plantingsIn(bed.entry.id).forEach(::leaveOut)
                 picked.remove(bed.entry)
