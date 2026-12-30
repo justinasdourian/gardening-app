@@ -94,8 +94,9 @@ class GardensViewModel(
     /** Adds the new garden and shows it, or saves the new name. Editing from Settings goes back to the list. */
     fun save(isFromSettings: Boolean) {
         val state = uiState.value
-        if (!state.canSave) return
-        val sheet = state.sheet
+        val sheet = local.value.sheet
+        // A second quick tap finds the sheet already gone, though the state shown may not have caught up.
+        if (!state.canSave || sheet == GardenSheet.None) return
         local.update { it.copy(sheet = GardenSheet.None) }
         attempt {
             when (sheet) {

@@ -14,6 +14,7 @@ import com.gardeningapp.shared.resources.garden_removed
 import com.gardeningapp.ui.components.Message
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
+import kotlin.test.assertNull
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
@@ -71,6 +72,20 @@ class GardensViewModelTest : DatabaseTestBase() {
         val state = awaitState { it.openId == it.gardens.last().garden.id }
 
         assertEquals("37206" to "7b", state.gardens.last().garden.let { it.zipCode to it.zone })
+    }
+
+    @Test
+    fun `a second quick tap on Save adds no second garden and says nothing went wrong`() = runTest {
+        viewModel.openAdd()
+        awaitState { it.sheet is GardenSheet.Add }
+        viewModel.setName("Plot")
+        awaitState { it.canSave }
+
+        viewModel.save(isFromSettings = false)
+        viewModel.save(isFromSettings = false)
+
+        awaitState { it.gardens.size == 2 && it.isShowingMap }
+        assertNull(notices.value)
     }
 
     @Test
