@@ -1,6 +1,6 @@
 # Website launch copy
 
-Launch copy for all nine pages. Round 3, approved by Justin 2026-12-28, checked against app version 1.4.1. Two copywriters cut and rewrote the first draft after he said it over-explained. The text about timing suggestions was updated on 2026-12-29 and needs his approval before it goes live.
+Launch copy for all nine pages. Round 3, approved by Justin 2026-12-28, checked against app version 1.4.1. Two copywriters cut and rewrote the first draft after he said it over-explained. Justin approved the text about timing suggestions on 2026-12-29.
 
 ## How to use this file
 
