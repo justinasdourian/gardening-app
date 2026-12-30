@@ -8,7 +8,7 @@ Go through the list with the finished work open. Fix every "no" before you share
 ## The proposal
 
 1. **Is it the best thing for the gardener?** Recommend that, with the tradeoff and why it's worth it. Don't settle for what the current privacy policy or code happens to allow.
-2. **Does it leave the iPhone out of the schedule?** Android features never wait for the public iPhone app. Don't suggest it.
+2. **Is it the whole right thing, and only that?** Check it against `docs/build-the-right-thing.md`. Nothing is cut, split or put off for effort, a date or a release, and everything in it earns its place with her. Android features never wait for the public iPhone app.
 3. **Have you checked what he already decided?** Search `docs/decisions/` and project memory. Don't ask again, and don't quietly reverse a call.
 4. **Is every question his to answer?** Product choices go to him with options and a recommendation. Engineering choices don't.
 5. **Is new behavior pointed out?** Name anything the PRD doesn't have, such as an extra switch or step.
