@@ -37,11 +37,38 @@ internal class MergeRules(private val picked: Picked) {
     }
 
     private fun settleRemovedGardens() {
+        returnToAccount()
         reviveGardens()
         emptyRemovedGardens()
         reviveGardens()
         requireBeds()
         reviveGardens()
+    }
+
+    /**
+     * A planting this phone moved into a bed that goes with its garden returns to where the account has it, so that
+     * dropping or emptying the bed can't take it along. If only this phone ended it, it stays ended there.
+     */
+    private fun returnToAccount() {
+        for (planting in picked.all(RecordKind.Planting)) {
+            val mine = planting.contents<PlantingContents>()
+            val bed = picked[RecordKind.Bed, mine.bedId] ?: continue
+            val garden = bed.entry.collectionId
+            if (picked[RecordKind.Garden, garden] != null && !isRemoved(garden)) continue
+            val online = picked.online(RecordKind.Planting, planting.entry.id) ?: continue
+            val accounts = online.contents<PlantingContents>()
+            val theirs = picked.online(RecordKind.Bed, accounts.bedId) ?: continue
+            if (theirs.entry.id == bed.entry.id) continue
+            picked.put(online)
+            val isEndedHere = accounts.removedDate == null && mine.removedDate != null
+            if (isEndedHere) {
+                val ended = accounts.copy(removedDate = mine.removedDate, isCanceled = mine.isCanceled)
+                picked.put(online.entry.copy(contents = ended))
+            }
+            val here = picked[RecordKind.Bed, theirs.entry.id]
+            val isHidden = here?.contents<BedContents>()?.archivedDate != null
+            if (here == null || (isHidden && accounts.removedDate == null && !isEndedHere)) picked.put(theirs)
+        }
     }
 
     /** Crops with the same name become one, and packets move to the one kept. */

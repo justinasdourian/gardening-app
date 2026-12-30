@@ -67,7 +67,7 @@ class RandomMergeTest {
             val standing = beds.filter { bed -> !bed.archived && live.any { it.id == bed.garden } }
             val growing = plantings.filter { planting -> !planting.cleared && standing.any { it.id == planting.bed } }
             val name = "$side$step"
-            return when (random.nextInt(10)) {
+            return when (random.nextInt(12)) {
                 0 -> live.randomOrNull(random)?.let { remove(it.id, keepsHistory = random.nextBoolean()) }
                 1 -> standing.randomOrNull(random)?.let { removeBed(it.id) }
                 2 -> growing.randomOrNull(random)?.let { clear(it.id) }
@@ -77,11 +77,29 @@ class RandomMergeTest {
                 6 -> standing.randomOrNull(random)?.let { addPlanting(Planting(name, it.id, random.nextInt(4))) }
                 7 -> standing.randomOrNull(random)?.let { moveBed(it, live.random(random).id) }
                 8 -> growing.randomOrNull(random)?.let { copy(harvests = harvests + Harvest(name, it.id)) }
+                9 -> growing.randomOrNull(random)?.let { movePlanting(it, standing.random(random).id) }
+                10 -> growing.randomOrNull(random)?.let { moveToNewBed(it, name, random.nextInt(SPOTS)) }
                 else -> addGarden(Garden(name))
             } ?: this
         }
 
         private fun addGarden(garden: Garden) = copy(gardens = gardens + garden)
+
+        /** Onto a free spot in another bed of its garden, as dragging it on the map does. */
+        private fun movePlanting(planting: Planting, to: String): Yard? {
+            val gardenOf = beds.associate { it.id to it.garden }
+            if (to == planting.bed || gardenOf[to] != gardenOf[planting.bed]) return null
+            val taken = plantings.filter { it.bed == to && !it.cleared }.map { it.spot }
+            val spot = (0 until 4).firstOrNull { it !in taken } ?: return null
+            val moved = planting.copy(bed = to, spot = spot)
+            return copy(plantings = plantings.map { if (it.id == planting.id) moved else it })
+        }
+
+        /** Into a bed added for it, in the same garden. */
+        private fun moveToNewBed(planting: Planting, name: String, spot: Int): Yard? {
+            val garden = beds.first { it.id == planting.bed }.garden
+            return addBed(Bed(name, garden, spot))?.movePlanting(planting, name)
+        }
 
         /** Onto open ground in another garden, as the app moves one. */
         private fun moveBed(bed: Bed, to: String): Yard? {
@@ -217,11 +235,24 @@ class RandomMergeTest {
             }
             assertEquals(true, isEnded(RecordFormat.read(record)) <= isEnded(merged), "seed $seed: ${record.id}")
         }
+        for (record in online.filter { isGrowing(it) }) {
+            val mine = phone.firstOrNull { it.id == record.id }
+            val isEndedHere = if (mine == null) start.any { it.id == record.id } else !isGrowing(mine)
+            val merged = entries[record.id]?.contents as? PlantingContents
+            if (!isEndedHere) {
+                assertTrue(merged != null && merged.removedDate == null, "seed $seed: ${record.id} stopped growing")
+            }
+        }
         val given = result.givenUp.map { it.id }.toSet()
         for (record in phone.filter { it.id !in entries && it.id !in held }) {
             val isAccounted = record.id in given || start.any { it.id == record.id }
             assertTrue(isAccounted, "seed $seed: ${record.id} is neither kept nor given up")
         }
+    }
+
+    private fun isGrowing(record: OnlineRecord): Boolean {
+        val planting = RecordFormat.read(record).contents as? PlantingContents
+        return planting != null && planting.removedDate == null
     }
 
     private fun isEnded(entry: Entry<RecordContents>): Boolean = when (val contents = entry.contents) {

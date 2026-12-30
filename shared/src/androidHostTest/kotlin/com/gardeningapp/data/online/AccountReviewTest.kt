@@ -1,6 +1,9 @@
 package com.gardeningapp.data.online
 
+import com.gardeningapp.data.BedArea
+import com.gardeningapp.data.BedPlacement
 import com.gardeningapp.data.currentDate
+import com.gardeningapp.data.entity.HarvestEntity
 import kotlin.test.assertEquals
 import kotlin.test.assertFails
 import kotlin.test.assertFalse
@@ -167,6 +170,66 @@ class AccountReviewTest {
         assertEquals(listOf("Herbs"), old.bedNames())
         assertEquals(2, old.growing())
         assertEquals(2, server.live().values.count { "bedId" in it })
+    }
+
+    /**
+     * The old phone drags Chard into a new bed in Plot, while the current one moves Chard's bed home and removes Plot.
+     * Returns the old phone once it has signed in again.
+     */
+    private suspend fun TestScope.chardDraggedIntoRemovedGarden(
+        isHistoryKept: Boolean,
+        isClearedThere: Boolean = false,
+    ): TestPhone {
+        val old = savedPhone()
+        old.garden.gardens.add("Plot")
+        old.garden.gardens.show(old.gardenId("Plot"))
+        old.addBed("Three", "Chard")
+        val chard = old.db.recordDao().plantings().last()
+        old.db.recordDao().insert(HarvestEntity(plantingId = chard.id, date = currentDate()))
+        if (isHistoryKept) {
+            old.addBed("Past", "Leek", across = 10)
+            old.garden.clearSquare(old.db.recordDao().plantings().last().id, currentDate(), notes = null)
+        }
+        old.save()
+        val new = phone("new")
+        new.signIn()
+        old.accounts.leaving.signOut()
+        val fresh = old.garden.addBed("Fresh", 4, 4, BedPlacement(5, 0, 0))
+        old.garden.changeArea(chard.id, fresh, BedArea(0, 0, FOOT, FOOT))
+        if (isClearedThere) old.garden.clearSquare(chard.id, currentDate(), notes = null)
+        new.garden.gardens.moveBed(new.bedId("Three"), new.gardenId("My garden"))
+        new.garden.gardens.remove(new.gardenId("Plot"), currentDate())
+        new.save()
+
+        old.signIn()
+        old.saveAndReopen()
+        return old
+    }
+
+    private suspend fun TestPhone.assertChardGrowsInThree() {
+        val chard = db.recordDao().plantings().single { it.bedId == bedId("Three") }
+        assertNull(chard.removedDate)
+        assertEquals(listOf(chard.id), db.recordDao().harvests().map { it.plantingId })
+        assertEquals(1, server.live().values.count { "plantingId" in it && "date" in it })
+    }
+
+    @Test
+    fun `a crop dragged into a garden since deleted stays where the account has it growing`() = runTest {
+        chardDraggedIntoRemovedGarden(isHistoryKept = false).assertChardGrowsInThree()
+    }
+
+    @Test
+    fun `a crop dragged into a garden since removed isn't ended`() = runTest {
+        chardDraggedIntoRemovedGarden(isHistoryKept = true).assertChardGrowsInThree()
+    }
+
+    @Test
+    fun `a crop cleared after being dragged there keeps its history where the account has it`() = runTest {
+        val old = chardDraggedIntoRemovedGarden(isHistoryKept = false, isClearedThere = true)
+
+        val chard = old.db.recordDao().plantings().single { it.bedId == old.bedId("Three") }
+        assertTrue(chard.removedDate != null)
+        assertEquals(listOf(chard.id), old.db.recordDao().harvests().map { it.plantingId })
     }
 
     @Test
