@@ -15,11 +15,13 @@ class ReminderActionReceiver : BroadcastReceiver() {
             ACTION_DONE -> {
                 val due = intent.getStringExtra(EXTRA_DUE)?.let(LocalDate::parse) ?: return
                 finishLater(app.scope) { app.notifications.markDone(reminderId, due) }
+                app.saveLaterIfSignedIn()
             }
 
             ACTION_UNDO -> {
                 val undo = intent.getBundleExtra(EXTRA_UNDO) ?: return
                 finishLater(app.scope) { app.notifications.undo(reminderId, undo) }
+                app.saveLaterIfSignedIn()
             }
         }
     }

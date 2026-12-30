@@ -11,8 +11,12 @@ import com.gardeningapp.data.scan.MlKitPacketReader
 import com.gardeningapp.data.timing.HttpTimingClient
 import com.gardeningapp.notifications.AndroidNotificationPermissions
 import com.gardeningapp.notifications.ReminderNotifications
+import com.gardeningapp.online.SaveJobService
+import com.gardeningapp.online.androidAccounts
 import com.gardeningapp.ui.scan.AndroidPhoneCamera
 import com.gardeningapp.ui.scan.PacketScanning
+import com.google.firebase.FirebaseApp
+import com.google.firebase.auth.FirebaseAuth
 import io.ktor.client.engine.android.Android
 import java.io.File
 import kotlinx.coroutines.CoroutineScope
@@ -34,12 +38,31 @@ class GardenApplication : Application() {
         val scanning = PacketScanning(MlKitPacketReader(), AndroidPhoneCamera(this))
         // Debug builds use the service's test copy.
         val isDebug = applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
-        val timing = HttpTimingClient(
-            Android.create(),
-            if (isDebug) "https://api-dev.heirloomgarden.app" else "https://api.heirloomgarden.app",
+        val service = if (isDebug) "https://api-dev.heirloomgarden.app" else "https://api.heirloomgarden.app"
+        AppContainer(
+            database,
+            appPreferences,
+            device,
+            AndroidNotificationPermissions(this),
+            HttpTimingClient(Android.create(), service),
+            scanning,
+            androidAccounts(this, service, scope),
         )
-        AppContainer(database, appPreferences, device, AndroidNotificationPermissions(this), timing, scanning)
     }
+
+    override fun onCreate() {
+        super.onCreate()
+        // Nothing is opened for someone who never signed in.
+        if (isSignedIn()) container.accounts?.saver?.start()
+    }
+
+    /** For a change made with no screen up, such as from a notification. */
+    fun saveLaterIfSignedIn() {
+        if (isSignedIn()) SaveJobService.schedule(this)
+    }
+
+    private fun isSignedIn(): Boolean =
+        FirebaseApp.getApps(this).isNotEmpty() && FirebaseAuth.getInstance().currentUser != null
 
     val notifications: ReminderNotifications by lazy {
         ReminderNotifications(this, container.repository, container.reminders, container.notificationStore)

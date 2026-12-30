@@ -19,10 +19,13 @@ internal class MergeRules(private val picked: Picked) {
     private val leftOut = mutableListOf<LeftOutPlanting>()
 
     fun apply(): List<LeftOutPlanting> {
-        combineCrops()
+        // Restoring first, so a crop brought back is combined with one of the same name.
         restoreCrops()
+        combineCrops()
+        reviveGardens()
         emptyRemovedGardens()
         requireBeds()
+        reviveGardens()
         requireGardens()
         renameGardens()
         placeBeds()
@@ -60,6 +63,24 @@ internal class MergeRules(private val picked: Picked) {
     }
 
     /**
+     * A garden removed on the phone comes back when the account has a bed on its map that is kept, since the account
+     * wins when both sides changed. Otherwise the bed would be on no map.
+     */
+    private fun reviveGardens() {
+        for (bed in picked.all(RecordKind.Bed)) {
+            val gardenId = bed.entry.collectionId
+            val online = picked.online(RecordKind.Bed, bed.entry.id) ?: continue
+            val isActiveThere = online.entry.collectionId == gardenId &&
+                online.contents<BedContents>().archivedDate == null &&
+                bed.contents<BedContents>().archivedDate == null
+            val accounts = picked.online(RecordKind.Garden, gardenId)?.contents<GardenContents>()
+            if (!isActiveThere || !isRemoved(gardenId) || accounts == null || accounts.removedDate != null) continue
+            val garden = requireNotNull(picked[RecordKind.Garden, gardenId]) { "A removed garden is picked" }
+            picked.put(garden.entry.copy(contents = garden.contents<GardenContents>().copy(removedDate = null)))
+        }
+    }
+
+    /**
      * A bed still on the map of a garden that was removed goes where the account has it, or else is gone like the
      * rest of that garden, so nothing sits where she can't see it.
      */
@@ -75,7 +96,10 @@ internal class MergeRules(private val picked: Picked) {
     private fun isRemoved(gardenId: String): Boolean =
         picked[RecordKind.Garden, gardenId]?.contents<GardenContents>()?.removedDate != null
 
-    /** A planting whose bed is gone takes the account's version with its bed, or is left out. */
+    /**
+     * A planting whose bed is gone takes the account's version with its bed. One that has been cleared needs no
+     * ground, so its bed comes back archived and keeps the history. Any other is left out.
+     */
     private fun requireBeds() {
         for (planting in picked.all(RecordKind.Planting)) {
             if (hasBed(planting.contents(), picked[RecordKind.Bed, planting.contents<PlantingContents>().bedId])) {
@@ -86,10 +110,17 @@ internal class MergeRules(private val picked: Picked) {
             if (online != null && bed != null && hasBed(online.contents(), bed)) {
                 picked.put(online)
                 picked.put(bed)
-            } else {
+            } else if (!archiveBedFor(planting.contents())) {
                 leaveOut(planting)
             }
         }
+    }
+
+    private fun archiveBedFor(planting: PlantingContents): Boolean {
+        val cleared = planting.removedDate ?: return false
+        val bed = picked.either(RecordKind.Bed, planting.bedId) ?: return false
+        picked.put(bed.entry.copy(contents = bed.contents<BedContents>().copy(archivedDate = cleared)))
+        return true
     }
 
     private fun hasBed(planting: PlantingContents, bed: Candidate?): Boolean =
@@ -159,35 +190,49 @@ internal class MergeRules(private val picked: Picked) {
         (rects.minOf { it.top } + rects.maxOf { it.bottom }) / 2,
     )
 
-    /** A phone's planting whose spot is taken goes back to the account's version, or is left out. */
+    /**
+     * A phone's planting whose spot is taken goes back to the account's version, in whichever bed that is. That can
+     * take the spot of another of the phone's, so it repeats until nothing moves. Only a planting the account has never
+     * had is left out.
+     */
     private fun placePlantings() {
-        val beds = picked.all(RecordKind.Planting)
-            .filter { it.contents<PlantingContents>().removedDate == null }
-            .groupBy { it.contents<PlantingContents>().bedId }
-        for ((bedId, plantings) in beds) {
-            val bed = picked[RecordKind.Bed, bedId]?.contents<BedContents>() ?: continue
+        while (true) {
+            val blocked = blockedPlantings()
+            val back = blocked.mapNotNull { picked.online(RecordKind.Planting, it.entry.id) }
+            if (back.isEmpty()) {
+                blocked.forEach(::leaveOut)
+                return
+            }
+            back.forEach(::takeBack)
+        }
+    }
+
+    /** The phone's plantings in the ground that don't fit beside the account's and the phone's before them. */
+    private fun blockedPlantings(): List<Candidate> = picked.all(RecordKind.Planting)
+        .filter { it.contents<PlantingContents>().removedDate == null }
+        .groupBy { it.contents<PlantingContents>().bedId }
+        .flatMap { (bedId, plantings) ->
+            val bed = picked[RecordKind.Bed, bedId]?.contents<BedContents>() ?: return@flatMap emptyList()
             val ground = BedArea.bed(BedShape.rowCount(bed), BedShape.columnCount(bed))
             val taken = mutableListOf<BedArea>()
-
-            fun fits(area: BedArea) = BedAreas.fits(area, ground) && taken.none { BedAreas.overlaps(it, area) }
-            for (planting in plantings.sortedBy { it.isPhone }) {
+            plantings.sortedBy { it.isPhone }.filter { planting ->
                 val area = area(planting.contents())
-                if (!planting.isPhone || fits(area)) {
-                    taken += area
-                    continue
-                }
-                val online = picked.online(RecordKind.Planting, planting.entry.id)
-                    ?.takeIf { it.contents<PlantingContents>().bedId == bedId }
-                    ?.takeIf { it.contents<PlantingContents>().removedDate == null }
-                    ?.takeIf { fits(area(it.contents())) }
-                if (online == null) {
-                    leaveOut(planting)
-                } else {
-                    picked.put(online)
-                    taken += area(online.contents())
-                }
+                val fits = BedAreas.fits(area, ground) && taken.none { BedAreas.overlaps(it, area) }
+                if (!planting.isPhone || fits) taken += area
+                planting.isPhone && !fits
             }
         }
+
+    private fun takeBack(online: Candidate) {
+        picked.put(online)
+        val bedId = online.contents<PlantingContents>().bedId
+        if (picked[RecordKind.Bed, bedId] != null) return
+        val bed = picked.online(RecordKind.Bed, bedId) ?: return
+        picked.put(bed)
+        picked.online(RecordKind.Garden, bed.entry.collectionId)
+            ?.takeIf { picked[RecordKind.Garden, bed.entry.collectionId] == null }
+            ?.let(picked::put)
+        placeBeds()
     }
 
     private fun area(planting: PlantingContents) =

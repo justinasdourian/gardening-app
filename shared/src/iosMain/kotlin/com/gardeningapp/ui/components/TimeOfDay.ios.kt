@@ -14,6 +14,11 @@ actual fun LocalTime.toTimeOfDay(is24Hour: Boolean, locale: Locale): String {
     return formatter.stringFromDate(NSDate.dateWithTimeIntervalSince1970(toSecondOfDay().toDouble()))
 }
 
+actual fun LocalTime.toClockTime(is24Hour: Boolean, locale: Locale): String {
+    val formatter = templateFormatter(if (is24Hour) "Hm" else "hm", NSLocale(localeIdentifier = locale.toLanguageTag()))
+    return formatter.stringFromDate(NSDate.dateWithTimeIntervalSince1970(toSecondOfDay().toDouble()))
+}
+
 @Composable
 actual fun is24HourClock(): Boolean {
     // "j" is the hour as this phone shows it, with an "a" only on a 12-hour clock.
