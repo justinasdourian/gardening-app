@@ -49,7 +49,7 @@ Both features use one random phone ID. Once she signs in, her suggestions count 
 
 | Request | Does |
 | --- | --- |
-| `GET /v1/account` | Returns her account, the active phone, and each collection’s size and last save. Says so if there’s no account, and never creates one |
+| `GET /v1/account` | Returns her account, the active phone, and each collection’s last change and last save. Says so if there’s no account, and never creates one |
 | `POST /v1/account/activate` | Makes this phone the active one for all her gardens. Creates the account if she has none, and says whether it did |
 | `POST /v1/collections` | Starts a collection for a first upload. It stays hidden until the upload finishes |
 | `POST /v1/changes` | Saves changed records in one transaction, across collections, and returns the new change numbers |
@@ -60,11 +60,23 @@ A save from a phone that isn’t active is refused, with the name of the phone t
 
 **What a phone gives up.** When a phone [catches up](../accounts/tech-spec.md), some of its unsaved changes can lose to the online copy. It sends those in `POST /v1/changes` marked `isLeftOut`, before it changes anything on the phone. The server puts their contents in `record_history` and never in the garden. If the collection has no such record, it adds one already marked deleted, so the contents stay as long as other deleted items. Sending the same one twice adds nothing.
 
-**Limits per account:** 20,000 records, 32 KB a record, 500 records or 1 MB a request, and 60 requests a minute.
+**Limits per account:** 20,000 records, 32 KB a record and 120 requests a minute. A save holds up to 200 records or 250 KB. A download page holds up to 500 records or about 250 KB. A bed that moves to another garden is added there and removed from the old one in the same request, even if that request has to start early.
 
 ## When the free plan runs out
 
-Cloudflare’s free plan allows [100,000 database rows written a day](https://developers.cloudflare.com/d1/platform/pricing/index.md) and [100,000 requests a day](https://developers.cloudflare.com/workers/platform/limits/index.md), with 500 MB per database. By our estimate, that covers about 100 new gardeners a day bringing 1,000 records each, and roughly 500 such gardeners stored.
+**The size of a garden doesn’t matter.** Cloudflare’s free plan allows [10 ms of computing time per request](https://developers.cloudflare.com/workers/platform/limits/), so what counts is the size of each request. It lets a server go over now and then, but stops one that does so regularly. On 2026-12-30, the slowest requests on the test copy took about 19 ms, most likely its saves of 500 records. The server was sending the records to the database with each of 7 statements. Now it sends them once, and a save holds 200.
+
+| Request | Before | After |
+| --- | --- | --- |
+| Save of 500 records | 9.3 ms | Not allowed |
+| Save of 200 records | 5.0 ms | 1.8 ms |
+| Save of one change | 2.8 ms | 0.9 ms |
+| Save of 200, first request on a freshly started server | 9.2 ms | 6.0 ms |
+| Download of 500 records | 2.2 ms | 1.6 ms |
+
+These are medians from a local copy of the server. Cloudflare’s reading of 19 ms suggests its times run 1.5 to 2 times higher. So we expect 3 to 4 ms for a full save, and 9 to 12 ms when it’s the first request on a fresh server, which is rare enough for the free plan. To be confirmed on the test copy’s CPU chart after accounts PR 6.
+
+**The number of gardeners does matter.** The free plan also allows [100,000 rows written and 5 million read a day](https://developers.cloudflare.com/d1/platform/pricing/), 100,000 requests a day and 500 MB per database. Each new record writes 2 rows, counting its index. So about 50 new gardeners a day can bring 1,000 records each, and roughly 500 such gardeners fit. A garden of 8,400 records uses 17% of one day’s writes when it’s first saved. A small edit reads about 40 rows, whatever the garden’s size.
 
 Past a daily limit, saves fail until midnight UTC, and the app keeps the changes and tries again. We should move to the $5 plan when any limit reaches half, or before promoting the app widely. Switching needs no app change.
 
@@ -122,7 +134,7 @@ One PR into the accounts feature branch, once crop timing’s server PR is in it
 
 ### Traps for the builder
 
-- The server gets 10 ms of computing time per request on the free plan. Pass a batch to the database as one JSON value instead of looping over it.
+- The server gets 10 ms of computing time per request on the free plan. Send a save’s records to the database once, through `incoming_save`, and let every statement read them from there.
 - `GET /v1/account` never creates an account. Otherwise a deleted account would come back the next time another phone was opened.
 - The daily tidy-up forgets phones not seen for 12 months. It must skip phones that belong to an account, or a gardener who takes a year off is signed out for no reason.
 - The delete page calls `GET` and `DELETE /v1/account` from the browser. Allow `https://heirloomgarden.app` on those two requests only.
